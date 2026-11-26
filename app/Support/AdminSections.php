@@ -6,7 +6,7 @@ use App\Models\Admin;
 
 /**
  * Registry of the three CMS sections (the grouping from the AgencyOS plan,
- * docs/agencyos/gap-analysis-and-development-plan.md section 7) and which
+ * docs/agencyos/implemented/07-cms-sections.md) and which
  * module belongs to which. It only GROUPS modules: module access is still
  * decided by AdminPermissions keys, the lead role and the mother-admin
  * gates, exactly as before.
