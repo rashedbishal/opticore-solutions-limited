@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Leads\Enums\LeadSourceType;
 use App\Leads\Enums\MessageChannel;
 use App\Leads\Enums\MessageStatus;
+use App\Leads\Jobs\ReclaimMessengerThread;
 use App\Leads\Jobs\ReconcileOutboundMessageStatus;
 use App\Leads\Models\LeadSource;
 use App\Leads\Services\Meta\InboundChannels;
@@ -68,6 +69,22 @@ class LeadWebhookController extends Controller
                 if ($source !== null) {
                     $this->safely('Facebook Messenger', fn () => $this->channels->messengerItem($source, $messaging));
                 }
+            }
+
+            // Another app (Business Suite Inbox, Meta Business AI, …) controls
+            // these threads, so Meta only sends this app a `standby` copy.
+            // Record the customer's message like any other, and take the
+            // thread back so the next ones arrive normally.
+            foreach (($entry['standby'] ?? []) as $standby) {
+                $source = $this->source(LeadSourceType::FacebookMessenger, 'page_id', $pageId);
+                $senderId = (string) ($standby['sender']['id'] ?? '');
+
+                if ($source === null || ! is_array($standby) || ! $this->isCustomerMessage($standby, $pageId)) {
+                    continue;
+                }
+
+                $this->safely('Facebook Messenger (standby)', fn () => $this->channels->messengerItem($source, $standby));
+                ReclaimMessengerThread::dispatchThrottled($source, $senderId);
             }
 
             foreach (($entry['changes'] ?? []) as $change) {
@@ -281,7 +298,7 @@ class LeadWebhookController extends Controller
         $count = 0;
 
         foreach ($entries as $entry) {
-            foreach (($entry['messaging'] ?? []) as $messaging) {
+            foreach ([...($entry['messaging'] ?? []), ...($entry['standby'] ?? [])] as $messaging) {
                 if (! isset($messaging['delivery']) && ! isset($messaging['read'])) {
                     $count++;
                 }
@@ -289,6 +306,22 @@ class LeadWebhookController extends Controller
         }
 
         return $count;
+    }
+
+    /**
+     * A message or postback the customer sent — not the Page's own reply
+     * echoed back, and not a delivery/read receipt.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function isCustomerMessage(array $item, string $pageId): bool
+    {
+        $senderId = (string) ($item['sender']['id'] ?? '');
+
+        return $senderId !== ''
+            && $senderId !== $pageId
+            && ! ($item['message']['is_echo'] ?? false)
+            && (isset($item['message']) || isset($item['postback']));
     }
 
     private function overCap(int $count): bool
