@@ -109,9 +109,9 @@ class MetaGraph
      * @param  array<int, string>  $alsoKeep
      * @return array{success: bool, error: string|null, fields: array<int, string>}
      */
-    public function subscribePage(string $pageId, string $accessToken, string $fields, array $alsoKeep = []): array
+    public function subscribePage(string $pageId, string $accessToken, string $fields, array $alsoKeep = [], ?string $appId = null): array
     {
-        $merged = collect([...($this->pageSubscribedFields($pageId, $accessToken) ?? []), ...explode(',', $fields), ...$alsoKeep])
+        $merged = collect([...($this->pageSubscribedFields($pageId, $accessToken, $appId) ?? []), ...explode(',', $fields), ...$alsoKeep])
             ->map(fn ($field) => trim((string) $field))
             ->filter()
             ->unique()
@@ -126,12 +126,12 @@ class MetaGraph
     /**
      * The webhook fields this app is currently subscribed to on a Page, or
      * null when Meta can't be asked. When several apps are subscribed, only
-     * this app's entry counts (matched by META_APP_ID); with no app id set,
-     * a lone entry is assumed to be ours.
+     * this app's entry counts (matched by the Meta App ID saved on the lead
+     * source in the CMS); with no app id set, a lone entry is assumed ours.
      *
      * @return array<int, string>|null
      */
-    public function pageSubscribedFields(string $pageId, string $accessToken): ?array
+    public function pageSubscribedFields(string $pageId, string $accessToken, ?string $appId = null): ?array
     {
         try {
             $response = Http::timeout(10)->get(self::GRAPH."/{$pageId}/subscribed_apps", ['access_token' => $accessToken]);
@@ -148,14 +148,14 @@ class MetaGraph
         }
 
         $apps = collect($response->json('data') ?? [])->filter(fn ($app) => is_array($app));
-        $appId = (string) config('services.meta.app_id', '');
+        $appId = (string) $appId;
 
         $ours = $appId !== ''
             ? $apps->first(fn (array $app) => (string) ($app['id'] ?? '') === $appId)
             : ($apps->count() === 1 ? $apps->first() : null);
 
         if ($ours === null && $apps->count() > 1) {
-            Log::warning("Facebook Page {$pageId}: several apps are subscribed and META_APP_ID is not set, so existing fields could not be merged.");
+            Log::warning("Facebook Page {$pageId}: several apps are subscribed and no Meta App ID is set on the lead source, so existing fields could not be merged.");
         }
 
         $fields = $ours['subscribed_fields'] ?? [];

@@ -156,3 +156,35 @@ it('keeps the fields other sources on the same Page need, even when existing fie
 
     Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'leadgen,messages,messaging_postbacks');
 });
+
+it('lets the mother admin set the Meta App ID on a Facebook source from the CMS', function () {
+    $mother = Admin::factory()->create();
+    $source = metaSource(LeadSourceType::FacebookMessenger);
+
+    $this->actingAs($mother, 'admin')
+        ->put(route('admin.lead-settings.sources.update', $source), ['name' => 'Page', 'config' => ['page_id' => 'PAGE1', 'app_id' => 'not-a-number']])
+        ->assertSessionHasErrors('config.app_id');
+
+    $this->actingAs($mother, 'admin')
+        ->put(route('admin.lead-settings.sources.update', $source), ['name' => 'Page', 'config' => ['page_id' => 'PAGE1', 'app_id' => ' 1590183945916847 ']])
+        ->assertSessionHasNoErrors();
+
+    expect($source->fresh()->config['app_id'])->toBe('1590183945916847');
+});
+
+it('merges only this app\'s fields when several apps are subscribed, using the App ID from the CMS', function () {
+    metaSource(LeadSourceType::FacebookMessenger, ['app_id' => 'APP_OURS']);
+    $leadAds = metaSource(LeadSourceType::FacebookLeadAds);
+    Http::fake(function ($request) {
+        return $request->method() === 'GET'
+            ? Http::response(['data' => [
+                ['id' => 'APP_OTHER', 'subscribed_fields' => ['feed']],
+                ['id' => 'APP_OURS', 'subscribed_fields' => ['messages', 'message_echoes']],
+            ]])
+            : Http::response(['success' => true]);
+    });
+
+    $this->artisan('meta:subscribe-leadgen', ['leadSourceId' => $leadAds->id])->assertSuccessful();
+
+    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'messages,message_echoes,leadgen,messaging_postbacks');
+});

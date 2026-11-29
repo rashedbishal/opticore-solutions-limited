@@ -53,7 +53,7 @@ class SourceConnectionTester
         }
 
         $name = $this->graph->pageName($pageId, $token) ?? $pageId;
-        $subscription = $this->graph->subscribePage($pageId, $token, $fields, PageWebhookFields::neededByOthersOnPage($pageId, $source->id));
+        $subscription = $this->graph->subscribePage($pageId, $token, $fields, PageWebhookFields::neededByOthersOnPage($pageId, $source->id), PageWebhookFields::appIdFor($source));
 
         return $subscription['success']
             ? ['success' => true, 'message' => "Connected to Facebook Page \"{$name}\" and subscribed it to {$purpose}."]

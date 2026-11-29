@@ -44,4 +44,28 @@ class PageWebhookFields
             ->values()
             ->all();
     }
+
+    /**
+     * The Meta App ID set in the CMS on this source, or else on another
+     * active Facebook source for the same Page.
+     */
+    public static function appIdFor(LeadSource $source): ?string
+    {
+        $own = trim((string) ($source->config['app_id'] ?? ''));
+
+        if ($own !== '') {
+            return $own;
+        }
+
+        $pageId = (string) ($source->config['page_id'] ?? '');
+
+        $other = LeadSource::query()
+            ->whereIn('type', [LeadSourceType::FacebookMessenger, LeadSourceType::FacebookLeadAds])
+            ->where('is_active', true)
+            ->get()
+            ->first(fn (LeadSource $candidate) => (string) ($candidate->config['page_id'] ?? '') === $pageId
+                && trim((string) ($candidate->config['app_id'] ?? '')) !== '');
+
+        return $other !== null ? trim((string) $other->config['app_id']) : null;
+    }
 }

@@ -45,7 +45,7 @@ class SubscribeLeadgenWebhook extends Command
                 continue;
             }
 
-            $result = $graph->subscribePage($pageId, $token, PageWebhookFields::LEAD_ADS, PageWebhookFields::neededByOthersOnPage($pageId, $source->id));
+            $result = $graph->subscribePage($pageId, $token, PageWebhookFields::LEAD_ADS, PageWebhookFields::neededByOthersOnPage($pageId, $source->id), PageWebhookFields::appIdFor($source));
 
             if ($result['success']) {
                 $this->info("[{$source->name}] Page {$pageId} subscribed to: ".implode(', ', $result['fields']).'.');

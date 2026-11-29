@@ -36,12 +36,6 @@ return [
         'redirect' => env('FACEBOOK_REDIRECT_URI'),
     ],
 
-    // The Meta app the Lead Management webhooks belong to — used to pick this
-    // app's entry out of a Page's subscribed_apps list.
-    'meta' => [
-        'app_id' => env('META_APP_ID'),
-    ],
-
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

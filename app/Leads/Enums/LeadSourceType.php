@@ -68,6 +68,7 @@ enum LeadSourceType: string
                 ['key' => 'page_access_token', 'label' => 'Page Access Token', 'type' => 'password', 'sensitive' => true],
                 $verifyToken,
                 $appSecret,
+                ['key' => 'app_id', 'label' => 'Meta App ID (keeps webhook subscriptions merged when several apps are on the Page)', 'type' => 'text', 'sensitive' => false],
             ],
             self::Whatsapp => [
                 ['key' => 'phone_number_id', 'label' => 'Phone Number ID', 'type' => 'text', 'sensitive' => false],
@@ -125,6 +126,7 @@ enum LeadSourceType: string
                 'config.page_access_token' => [$secret, 'string'],
                 'config.verify_token' => [$secret, 'string'],
                 'config.app_secret' => ['nullable', 'string'],
+                'config.app_id' => ['nullable', 'string', 'regex:/^\d+$/', 'max:32'],
             ],
             self::Whatsapp => [
                 'config.phone_number_id' => ['required', 'string', 'max:255'],
