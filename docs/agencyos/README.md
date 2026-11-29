@@ -6,7 +6,7 @@
 
 ## Current phase
 
-**Phase 0 (Decisions).** Still open: Q6, five owner decisions (#1, #2, #4, #8, #10), the ERD and the permission matrix. See [05-roadmap.md](05-roadmap.md) and [06-decisions-and-risks.md](06-decisions-and-risks.md).
+**Phase 0 (Decisions).** Still open: Q6, five owner decisions (#1, #2, #4, #8, #10), the ERD and the permission matrix. See [05-roadmap.md](05-roadmap.md) and [06-decisions-and-risks.md](06-decisions-and-risks.md). A deep review (2026-11-29) found 32 problems and 456 open questions, collected in a workbook for management and the development team leads to decide together: see [09-plan-review.md](09-plan-review.md) and [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx). Nothing in it is decided yet. Tier 0 answers come before the ERD.
 
 ## Documents
 
@@ -20,5 +20,7 @@
 | [06-decisions-and-risks.md](06-decisions-and-risks.md) | 6. Blocking questions Q1–Q9, owner decisions (PDF §22), risks |
 | [implemented/07-cms-sections.md](implemented/07-cms-sections.md) | 7. CMS scaffolding: three sections for the mother admin (implemented) |
 | [implemented/08-section-sidebar.md](implemented/08-section-sidebar.md) | 8. Section-separated sidebar (implemented) |
+| [09-plan-review.md](09-plan-review.md) | 9. Deep plan review: 32 problems found, how to use and return the decision workbook, remaining Phase 0 steps |
+| [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx) | 9. Decision workbook: all 456 open questions with options and examples, problems, previously recorded decisions, glossary (to be filled in) |
 
 Section numbers are kept from the original single document so earlier references (for example "section 7") still match.
