@@ -4,12 +4,15 @@ require_once __DIR__.'/ChannelHelpers.php';
 
 use App\Leads\Enums\LeadSourceType;
 use App\Leads\Jobs\DownloadLeadAttachment;
+use App\Leads\Jobs\ReclaimMessengerThread;
 use App\Leads\Models\Lead;
 use App\Leads\Models\LeadAttachment;
 use App\Leads\Models\LeadMessage;
 use App\Leads\Notifications\NewLeadNotification;
+use App\Leads\Services\Meta\MetaGraph;
 use App\Models\Admin;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 
@@ -128,4 +131,56 @@ it('ignores a delivery carrying too many messages', function () {
     signedPost('/api/webhook/facebook', $payload)->assertOk();
 
     expect(Lead::count())->toBe(0);
+});
+
+function standbyPayload(array $items): array
+{
+    return ['object' => 'page', 'entry' => [['id' => 'PAGE1', 'standby' => $items]]];
+}
+
+it('records a customer message that arrives as standby, and takes the thread back once', function () {
+    Queue::fake([DownloadLeadAttachment::class, ReclaimMessengerThread::class]);
+    Http::fake();
+    $source = metaSource(LeadSourceType::FacebookMessenger, ['app_secret' => 'shh']);
+    $item = ['sender' => ['id' => 'PSID7'], 'recipient' => ['id' => 'PAGE1'], 'timestamp' => now()->getTimestampMs(), 'message' => ['mid' => 'm.S1', 'text' => 'Are you there?']];
+
+    signedPost('/api/webhook/facebook', standbyPayload([$item]), 'shh')->assertOk();
+    signedPost('/api/webhook/facebook', standbyPayload([[...$item, 'message' => ['mid' => 'm.S2', 'text' => 'Hello?']]]), 'shh')->assertOk();
+
+    expect(Lead::sole()->source_data['facebook_user_id'])->toBe('PSID7')
+        ->and(LeadMessage::count())->toBe(2);
+    Queue::assertPushed(ReclaimMessengerThread::class, 1);
+    Queue::assertPushed(ReclaimMessengerThread::class, fn ($job) => $job->psid === 'PSID7' && $job->source->is($source));
+});
+
+it('ignores the Page\'s own replies and receipts in standby', function () {
+    Queue::fake([DownloadLeadAttachment::class, ReclaimMessengerThread::class]);
+    Http::fake();
+    metaSource(LeadSourceType::FacebookMessenger, ['app_secret' => 'shh']);
+
+    signedPost('/api/webhook/facebook', standbyPayload([
+        ['sender' => ['id' => 'PAGE1'], 'recipient' => ['id' => 'PSID7'], 'timestamp' => now()->getTimestampMs(), 'message' => ['mid' => 'm.E1', 'text' => 'AI reply', 'is_echo' => true]],
+        ['sender' => ['id' => 'PSID7'], 'recipient' => ['id' => 'PAGE1'], 'timestamp' => now()->getTimestampMs(), 'read' => ['watermark' => now()->getTimestampMs()]],
+    ]), 'shh')->assertOk();
+
+    expect(Lead::count())->toBe(0)->and(LeadMessage::count())->toBe(0);
+    Queue::assertNotPushed(ReclaimMessengerThread::class);
+});
+
+it('takes thread control back and logs who owned it', function () {
+    $source = metaSource(LeadSourceType::FacebookMessenger);
+    Http::fake([
+        'graph.facebook.com/v20.0/me/thread_owner*' => Http::sequence()
+            ->push(['data' => [['thread_owner' => ['app_id' => '263902037430900']]]])
+            ->push(['data' => [['thread_owner' => ['app_id' => '1590183945916847']]]]),
+        'graph.facebook.com/v20.0/me/take_thread_control' => Http::response(['success' => true]),
+    ]);
+    Log::spy();
+
+    (new ReclaimMessengerThread($source, 'PSID7'))->handle(app(MetaGraph::class));
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'take_thread_control') && $request['recipient'] === ['id' => 'PSID7']);
+    Log::shouldHaveReceived('log')->withArgs(fn ($level, $message, $context) => $level === 'info'
+        && $context['thread_owner_before'] === '263902037430900'
+        && $context['thread_owner_after'] === '1590183945916847');
 });

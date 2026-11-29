@@ -12,7 +12,7 @@ use App\Leads\Models\LeadSource;
  */
 class PageWebhookFields
 {
-    public const MESSENGER = 'messages,messaging_postbacks';
+    public const MESSENGER = 'messages,messaging_postbacks,standby';
 
     public const LEAD_ADS = 'leadgen';
 
