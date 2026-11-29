@@ -100,11 +100,108 @@ class MetaGraph
      * Subscribes a Facebook Page to this app for the given webhook fields
      * (e.g. "messages,messaging_postbacks" or "leadgen").
      *
+     * Meta's POST /{page}/subscribed_apps REPLACES the app's field list, so
+     * subscribing Messenger and Lead Ads separately would let whichever ran
+     * last silently drop the other. The fields already subscribed for this
+     * app are read first and merged with $fields (plus $alsoKeep, the fields
+     * other active sources on the same Page need) into one POST.
+     *
+     * @param  array<int, string>  $alsoKeep
+     * @return array{success: bool, error: string|null, fields: array<int, string>}
+     */
+    public function subscribePage(string $pageId, string $accessToken, string $fields, array $alsoKeep = []): array
+    {
+        $merged = collect([...($this->pageSubscribedFields($pageId, $accessToken) ?? []), ...explode(',', $fields), ...$alsoKeep])
+            ->map(fn ($field) => trim((string) $field))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $result = $this->subscribe(self::GRAPH."/{$pageId}/subscribed_apps", ['subscribed_fields' => implode(',', $merged), 'access_token' => $accessToken]);
+
+        return [...$result, 'fields' => $merged];
+    }
+
+    /**
+     * The webhook fields this app is currently subscribed to on a Page, or
+     * null when Meta can't be asked. When several apps are subscribed, only
+     * this app's entry counts (matched by META_APP_ID); with no app id set,
+     * a lone entry is assumed to be ours.
+     *
+     * @return array<int, string>|null
+     */
+    public function pageSubscribedFields(string $pageId, string $accessToken): ?array
+    {
+        try {
+            $response = Http::timeout(10)->get(self::GRAPH."/{$pageId}/subscribed_apps", ['access_token' => $accessToken]);
+        } catch (ConnectionException) {
+            Log::warning("Facebook Page {$pageId}: could not read existing webhook subscriptions (no connection).");
+
+            return null;
+        }
+
+        if (! $response->successful()) {
+            Log::warning("Facebook Page {$pageId}: could not read existing webhook subscriptions: ".($response->json('error.message') ?? "HTTP {$response->status()}"));
+
+            return null;
+        }
+
+        $apps = collect($response->json('data') ?? [])->filter(fn ($app) => is_array($app));
+        $appId = (string) config('services.meta.app_id', '');
+
+        $ours = $appId !== ''
+            ? $apps->first(fn (array $app) => (string) ($app['id'] ?? '') === $appId)
+            : ($apps->count() === 1 ? $apps->first() : null);
+
+        if ($ours === null && $apps->count() > 1) {
+            Log::warning("Facebook Page {$pageId}: several apps are subscribed and META_APP_ID is not set, so existing fields could not be merged.");
+        }
+
+        $fields = $ours['subscribed_fields'] ?? [];
+
+        return array_values(array_filter(is_array($fields) ? $fields : [], 'is_string'));
+    }
+
+    /**
+     * Which app currently controls a Messenger thread (handover protocol),
+     * or null when Meta can't say.
+     */
+    public function threadOwner(string $psid, string $pageAccessToken): ?string
+    {
+        try {
+            $response = Http::withToken($pageAccessToken)->timeout(10)->get(self::GRAPH.'/v20.0/me/thread_owner', ['recipient' => $psid]);
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        $owner = $response->successful() ? $response->json('data.0.thread_owner.app_id') : null;
+
+        return $owner !== null ? (string) $owner : null;
+    }
+
+    /**
+     * Takes control of a Messenger thread back from another app. Only works
+     * when this app is the Page's primary receiver in Conversation routing.
+     *
      * @return array{success: bool, error: string|null}
      */
-    public function subscribePage(string $pageId, string $accessToken, string $fields): array
+    public function takeThreadControl(string $psid, string $pageAccessToken): array
     {
-        return $this->subscribe(self::GRAPH."/{$pageId}/subscribed_apps", ['subscribed_fields' => $fields, 'access_token' => $accessToken]);
+        try {
+            $response = Http::withToken($pageAccessToken)->timeout(10)->post(self::GRAPH.'/v20.0/me/take_thread_control', [
+                'recipient' => ['id' => $psid],
+                'metadata' => 'Opticore CRM agent reply',
+            ]);
+        } catch (ConnectionException) {
+            return ['success' => false, 'error' => 'Could not reach the Facebook Graph API.'];
+        }
+
+        if (! $response->successful() || $response->json('success') !== true) {
+            return ['success' => false, 'error' => $response->json('error.message') ?? 'unknown error'];
+        }
+
+        return ['success' => true, 'error' => null];
     }
 
     /**

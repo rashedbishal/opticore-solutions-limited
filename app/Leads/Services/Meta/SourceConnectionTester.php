@@ -29,8 +29,8 @@ class SourceConnectionTester
         $config = $source->config ?? [];
 
         return match ($source->type) {
-            LeadSourceType::FacebookMessenger => $this->facebookPage($config, 'messages,messaging_postbacks', 'receive messages'),
-            LeadSourceType::FacebookLeadAds => $this->facebookPage($config, 'leadgen', 'receive lead ad submissions'),
+            LeadSourceType::FacebookMessenger => $this->facebookPage($source, $config, PageWebhookFields::MESSENGER, 'receive messages'),
+            LeadSourceType::FacebookLeadAds => $this->facebookPage($source, $config, PageWebhookFields::LEAD_ADS, 'receive lead ad submissions'),
             LeadSourceType::Whatsapp => $this->whatsapp($config),
             LeadSourceType::Instagram => $this->instagram($config),
             LeadSourceType::LinkedInLeadGen => $this->linkedIn($config),
@@ -43,7 +43,7 @@ class SourceConnectionTester
      * @param  array<string, mixed>  $config
      * @return array{success: bool, message: string}
      */
-    private function facebookPage(array $config, string $fields, string $purpose): array
+    private function facebookPage(LeadSource $source, array $config, string $fields, string $purpose): array
     {
         $pageId = (string) ($config['page_id'] ?? '');
         $token = (string) ($config['page_access_token'] ?? '');
@@ -53,7 +53,7 @@ class SourceConnectionTester
         }
 
         $name = $this->graph->pageName($pageId, $token) ?? $pageId;
-        $subscription = $this->graph->subscribePage($pageId, $token, $fields);
+        $subscription = $this->graph->subscribePage($pageId, $token, $fields, PageWebhookFields::neededByOthersOnPage($pageId, $source->id));
 
         return $subscription['success']
             ? ['success' => true, 'message' => "Connected to Facebook Page \"{$name}\" and subscribed it to {$purpose}."]

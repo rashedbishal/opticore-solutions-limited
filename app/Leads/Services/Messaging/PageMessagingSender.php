@@ -6,7 +6,10 @@ use App\Leads\Enums\MessageChannel;
 use App\Leads\Enums\MessageType;
 use App\Leads\Models\LeadConversation;
 use App\Leads\Models\LeadMessage;
+use App\Leads\Services\Meta\MetaGraph;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -16,6 +19,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class PageMessagingSender implements MessageSender
 {
+    public function __construct(private readonly MetaGraph $graph) {}
+
     public function send(LeadConversation $conversation, string $body): SendResult
     {
         return $this->sendMessage($conversation, ['text' => $body]);
@@ -69,7 +74,7 @@ class PageMessagingSender implements MessageSender
             return SendResult::failure('Messenger credentials are not configured for this source.');
         }
 
-        $response = Http::withToken($token)->timeout(15)->post("https://graph.facebook.com/v26.0/{$pageId}/messages", [
+        $response = $this->withThreadControl($conversation, $token, fn (): Response => Http::withToken($token)->timeout(15)->post("https://graph.facebook.com/v26.0/{$pageId}/messages", [
             'recipient' => ['id' => $conversation->external_thread_id],
             'messaging_type' => 'UTILITY',
             'message' => ['template' => [
@@ -80,7 +85,7 @@ class PageMessagingSender implements MessageSender
                     'parameters' => array_map(fn (string $value): array => ['type' => 'text', 'text' => $value], $message->template_variables ?? []),
                 ]],
             ]],
-        ]);
+        ]));
 
         if (! $response->successful()) {
             return SendResult::failure($response->json('error.message') ?? 'Messenger rejected the template message.', $response->json());
@@ -108,7 +113,7 @@ class PageMessagingSender implements MessageSender
             $payload['messaging_type'] = 'RESPONSE';
         }
 
-        $response = Http::withToken($token)->timeout(15)->post("https://{$host}/v20.0/me/messages", $payload);
+        $response = $this->withThreadControl($conversation, $token, fn (): Response => Http::withToken($token)->timeout(15)->post("https://{$host}/v20.0/me/messages", $payload));
 
         if (! $response->successful()) {
             return SendResult::failure($response->json('error.message') ?? "{$conversation->channel->label()} rejected the message.", $response->json());
@@ -117,6 +122,58 @@ class PageMessagingSender implements MessageSender
         $id = $response->json('message_id');
 
         return SendResult::success(is_string($id) ? $id : null, $response->json());
+    }
+
+    /**
+     * Sends, and if Messenger refuses with (#10) "another app is controlling
+     * this thread" (handover protocol — e.g. Business Suite Inbox or Meta
+     * Business AI took the conversation), takes thread control back and
+     * retries exactly once. Taking control only works while this app is the
+     * Page's primary receiver in Conversation routing.
+     *
+     * @param  callable(): Response  $send
+     */
+    private function withThreadControl(LeadConversation $conversation, string $token, callable $send): Response
+    {
+        $response = $send();
+
+        if ($conversation->channel !== MessageChannel::Messenger || ! self::isThreadControlError($response)) {
+            return $response;
+        }
+
+        $psid = (string) $conversation->external_thread_id;
+        $context = ['conversation_id' => $conversation->id, 'psid' => $psid];
+
+        Log::warning('Messenger send blocked: another app controls the thread. Taking control back.', [
+            ...$context, 'thread_owner_before' => $this->graph->threadOwner($psid, $token),
+        ]);
+
+        $taken = $this->graph->takeThreadControl($psid, $token);
+
+        Log::info('Messenger take_thread_control '.($taken['success'] ? 'succeeded' : 'failed').'.', [
+            ...$context, 'error' => $taken['error'], 'thread_owner_after' => $this->graph->threadOwner($psid, $token),
+        ]);
+
+        if (! $taken['success']) {
+            return $response;
+        }
+
+        $retry = $send();
+
+        if (! $retry->successful()) {
+            Log::warning('Messenger send still failed after taking thread control (not retried again).', [
+                ...$context, 'error' => $retry->json('error.message'), 'code' => $retry->json('error.code'),
+            ]);
+        }
+
+        return $retry;
+    }
+
+    private static function isThreadControlError(Response $response): bool
+    {
+        return ! $response->successful()
+            && (int) $response->json('error.code') === 10
+            && str_contains(strtolower((string) $response->json('error.message')), 'controlling this thread');
     }
 
     /**

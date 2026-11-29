@@ -5,6 +5,7 @@ namespace App\Leads\Console\Commands;
 use App\Leads\Enums\LeadSourceType;
 use App\Leads\Models\LeadSource;
 use App\Leads\Services\Meta\MetaGraph;
+use App\Leads\Services\Meta\PageWebhookFields;
 use Illuminate\Console\Command;
 
 /**
@@ -44,10 +45,10 @@ class SubscribeLeadgenWebhook extends Command
                 continue;
             }
 
-            $result = $graph->subscribePage($pageId, $token, 'leadgen');
+            $result = $graph->subscribePage($pageId, $token, PageWebhookFields::LEAD_ADS, PageWebhookFields::neededByOthersOnPage($pageId, $source->id));
 
             if ($result['success']) {
-                $this->info("[{$source->name}] Page {$pageId} subscribed to leadgen.");
+                $this->info("[{$source->name}] Page {$pageId} subscribed to: ".implode(', ', $result['fields']).'.');
             } else {
                 $this->error("[{$source->name}] Subscription failed: {$result['error']}");
                 $failed = true;

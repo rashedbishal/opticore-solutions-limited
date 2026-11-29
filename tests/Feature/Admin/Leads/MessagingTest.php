@@ -317,3 +317,52 @@ it('moves a lead to the top when we send it a message', function () {
 
     expect($lead->fresh()->updated_at->gt(now()->subMinute()))->toBeTrue();
 });
+
+it('takes Messenger thread control back from another app and retries the template once', function () {
+    [$lead, $conversation, $agent] = chatLead(LeadSourceType::FacebookMessenger, hoursAgo: 48);
+    $template = MessengerMessageTemplate::create(['lead_source_id' => $conversation->lead_source_id, 'name' => 'inquiry_update', 'language' => 'en_US', 'body_text' => 'Hi {{1}}', 'variable_count' => 1]);
+    $controlled = ['error' => ['message' => '(#10) Message failed to send because another app is controlling this thread now.', 'type' => 'OAuthException', 'code' => 10]];
+    Http::fake([
+        'graph.facebook.com/v26.0/PAGE1/messages' => Http::sequence()->push($controlled, 400)->push(['message_id' => 'mid.T']),
+        'graph.facebook.com/v20.0/me/take_thread_control' => Http::response(['success' => true]),
+        'graph.facebook.com/v20.0/me/thread_owner*' => Http::response(['data' => [['thread_owner' => ['app_id' => '263902037430900']]]]),
+    ]);
+
+    $this->actingAs($agent, 'admin')
+        ->post(route('admin.leads.messages.template', $lead), ['template_id' => $template->id, 'variables' => ['Rina']])
+        ->assertSessionHas('success');
+
+    expect(LeadMessage::sole()->status)->toBe(MessageStatus::Sent);
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'take_thread_control') && $request['recipient'] === ['id' => 'PSID1']);
+    Http::assertSentCount(5); // send, owner, take, owner, retry
+});
+
+it('retries only once when Messenger still refuses after taking thread control', function () {
+    [$lead, , $agent] = chatLead(LeadSourceType::FacebookMessenger);
+    $controlled = ['error' => ['message' => '(#10) Message failed to send because another app is controlling this thread now.', 'code' => 10]];
+    Http::fake([
+        'graph.facebook.com/v20.0/me/messages' => Http::response($controlled, 400),
+        'graph.facebook.com/v20.0/me/take_thread_control' => Http::response(['success' => true]),
+        'graph.facebook.com/v20.0/me/thread_owner*' => Http::response(['data' => []]),
+    ]);
+
+    $this->actingAs($agent, 'admin')->post(route('admin.leads.messages.send', $lead), ['body' => 'Hi']);
+
+    expect(LeadMessage::sole()->status)->toBe(MessageStatus::Failed)
+        ->and(LeadMessage::sole()->failure_reason)->toContain('another app is controlling this thread');
+    Http::assertSentCount(5);
+});
+
+it('does not retry when taking thread control is refused', function () {
+    [$lead, , $agent] = chatLead(LeadSourceType::FacebookMessenger);
+    Http::fake([
+        'graph.facebook.com/v20.0/me/messages' => Http::response(['error' => ['message' => '(#10) Message failed to send because another app is controlling this thread now.', 'code' => 10]], 400),
+        'graph.facebook.com/v20.0/me/take_thread_control' => Http::response(['error' => ['message' => 'Not the primary receiver']], 400),
+        'graph.facebook.com/v20.0/me/thread_owner*' => Http::response(['data' => []]),
+    ]);
+
+    $this->actingAs($agent, 'admin')->post(route('admin.leads.messages.send', $lead), ['body' => 'Hi']);
+
+    expect(LeadMessage::sole()->status)->toBe(MessageStatus::Failed);
+    Http::assertSentCount(4); // send, owner, take (refused), owner — no retry
+});

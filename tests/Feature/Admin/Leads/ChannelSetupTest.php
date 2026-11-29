@@ -88,7 +88,7 @@ it('tests a Facebook channel and subscribes the Page', function () {
         ->post(route('admin.lead-settings.sources.test', $source))
         ->assertSessionHas('success', 'Connected to Facebook Page "Opticore" and subscribed it to receive lead ad submissions.');
 
-    Http::assertSent(fn ($request) => str_contains($request->url(), 'subscribed_apps') && $request['subscribed_fields'] === 'leadgen');
+    Http::assertSent(fn ($request) => $request->method() === 'POST' && str_contains($request->url(), 'subscribed_apps') && $request['subscribed_fields'] === 'leadgen');
 });
 
 it('checks keys daily and warns when one is rejected', function () {
@@ -117,4 +117,42 @@ it('opens an attachment only for someone who can see the lead', function () {
     $this->actingAs(Admin::factory()->leadAgent()->create(), 'admin')
         ->get(route('admin.leads.attachments.show', $attachment))
         ->assertForbidden();
+});
+
+it('keeps the Page\'s existing webhook fields when subscribing, instead of replacing them', function () {
+    $source = metaSource(LeadSourceType::FacebookLeadAds);
+    Http::fake(function ($request) {
+        if (str_contains($request->url(), 'subscribed_apps')) {
+            return $request->method() === 'GET'
+                ? Http::response(['data' => [['id' => 'APP1', 'subscribed_fields' => ['messages', 'messaging_postbacks']]]])
+                : Http::response(['success' => true]);
+        }
+
+        return Http::response(['id' => 'PAGE1', 'name' => 'Opticore']);
+    });
+
+    $this->actingAs(Admin::factory()->create(), 'admin')
+        ->post(route('admin.lead-settings.sources.test', $source))
+        ->assertSessionHas('success');
+
+    Http::assertSent(fn ($request) => $request->method() === 'POST'
+        && str_contains($request->url(), 'subscribed_apps')
+        && $request['subscribed_fields'] === 'messages,messaging_postbacks,leadgen');
+});
+
+it('keeps the fields other sources on the same Page need, even when existing fields can\'t be read', function () {
+    metaSource(LeadSourceType::FacebookMessenger);
+    $leadAds = metaSource(LeadSourceType::FacebookLeadAds);
+    metaSource(LeadSourceType::FacebookMessenger, ['page_id' => 'OTHER_PAGE']);
+    Http::fake(function ($request) {
+        return $request->method() === 'GET'
+            ? Http::response(['error' => ['message' => 'nope']], 400)
+            : Http::response(['success' => true]);
+    });
+
+    $this->artisan('meta:subscribe-leadgen', ['leadSourceId' => $leadAds->id])
+        ->expectsOutputToContain('leadgen, messages, messaging_postbacks')
+        ->assertSuccessful();
+
+    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'leadgen,messages,messaging_postbacks');
 });
