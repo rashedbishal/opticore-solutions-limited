@@ -151,10 +151,10 @@ it('keeps the fields other sources on the same Page need, even when existing fie
     });
 
     $this->artisan('meta:subscribe-leadgen', ['leadSourceId' => $leadAds->id])
-        ->expectsOutputToContain('leadgen, messages, messaging_postbacks, standby')
+        ->expectsOutputToContain('leadgen, messages, messaging_postbacks')
         ->assertSuccessful();
 
-    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'leadgen,messages,messaging_postbacks,standby');
+    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'leadgen,messages,messaging_postbacks');
 });
 
 it('lets the mother admin set the Meta App ID on a Facebook source from the CMS', function () {
@@ -186,22 +186,5 @@ it('merges only this app\'s fields when several apps are subscribed, using the A
 
     $this->artisan('meta:subscribe-leadgen', ['leadSourceId' => $leadAds->id])->assertSuccessful();
 
-    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'messages,message_echoes,leadgen,messaging_postbacks,standby');
-});
-
-it('subscribes a Messenger source to standby too, so messages still arrive while another app controls a thread', function () {
-    $source = metaSource(LeadSourceType::FacebookMessenger);
-    Http::fake(function ($request) {
-        if (str_contains($request->url(), 'subscribed_apps')) {
-            return $request->method() === 'GET' ? Http::response(['data' => []]) : Http::response(['success' => true]);
-        }
-
-        return Http::response(['id' => 'PAGE1', 'name' => 'Opticore']);
-    });
-
-    $this->actingAs(Admin::factory()->create(), 'admin')
-        ->post(route('admin.lead-settings.sources.test', $source))
-        ->assertSessionHas('success');
-
-    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'messages,messaging_postbacks,standby');
+    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request['subscribed_fields'] === 'messages,message_echoes,leadgen,messaging_postbacks');
 });
