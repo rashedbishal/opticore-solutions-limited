@@ -9,6 +9,7 @@ A Laravel 13 + Inertia v3 + React 19 marketing site and client portal for Optico
 ## Commands
 
 ### Backend (PHP)
+- `composer setup` — first-time bootstrap: `composer install`, copy `.env.example` → `.env`, `key:generate`, `migrate --force`, `npm install`, `npm run build`.
 - `composer dev` — run dev stack concurrently: `php artisan serve`, `php artisan horizon` (queue worker + dashboard at `/horizon`, mother-admin-only — requires `QUEUE_CONNECTION=redis`), `pail` logs, `npm run dev` (Vite), and `php artisan schedule:work` (ticks the task scheduler every minute — required for any `withSchedule()` entry in `bootstrap/app.php`, e.g. `WarmCache`, `PruneOrphanedCheckoutUploads`, `AutoDeclineMealSelections`, to actually fire locally). `deploy.sh` itself doesn't provision a scheduler runner — on the VPS this is a `* * * * * cd /var/www/opticore/current && php8.3 artisan schedule:run` crontab entry for the `rashed` user (set up manually, outside this repo; not something `deploy.sh` manages or restarts, since it always points at the `current` symlink and needs no per-deploy changes).
 - `php artisan test --compact` — run the Pest/PHPUnit suite. Filter with `--filter=testName`.
 - `composer test` — clears config cache, runs `pint --test`, then the full test suite (used in CI-like checks).
@@ -24,7 +25,7 @@ A Laravel 13 + Inertia v3 + React 19 marketing site and client portal for Optico
 - `npm run lint` / `npm run lint:check` — ESLint (fix / check-only).
 - `npm run format` / `npm run format:check` — Prettier.
 - `npm run types:check` — TypeScript, no emit.
-- `npm run test` — Vitest unit tests (jsdom). `npm run test:e2e` — Playwright specs in `e2e/`.
+- `npm run test` — Vitest unit tests (jsdom, config lives in the `test` block of `vite.config.ts`, setup in `resources/js/test-setup.js`; watch mode by default — use `npx vitest run <path>` for a single one-shot file). `npm run test:e2e` — Playwright specs in `e2e/` (single spec: `npx playwright test e2e/01-admin-login.spec.ts`).
 - `npm run perf:bundle-check` — fails the build if JS bundle size regresses (see `scripts/perf/check-bundle-size.mjs`).
 - `php artisan wayfinder:generate` — regenerate typed route/controller helpers in `resources/js/actions` and `resources/js/routes` after changing controllers or `routes/web.php`.
 
@@ -32,7 +33,7 @@ A Laravel 13 + Inertia v3 + React 19 marketing site and client portal for Optico
 `load-testing/` (see its `README.md`) has k6 scripts run manually/out-of-band, not part of `composer ci:check` or GitHub Actions CI: `checkout-browse.js`, `order-creation.js`, and `callback-race.js` (specifically exercises the SSLCommerz `success()`/`ipn()` race described below), with shared auth helpers in `load-testing/lib/auth.js`.
 
 ### Combined CI check
-- `composer ci:check` — regenerates Wayfinder, then runs `lint:check`, `format:check`, `types:check`, `analyse` (Larastan), and the test suite. Run this (or the equivalent individual commands) before considering backend+frontend work done.
+- `composer ci:check` — regenerates Wayfinder, then runs `npm run lint:check` (ESLint), `npm run format:check`, `npm run types:check`, `analyse` (Larastan), and `composer test` (which is where Pint's check runs). Run this (or the equivalent individual commands) before considering backend+frontend work done.
 - GitHub Actions CI (`ci.yml`) additionally runs `npm run build:ssr`, `npm run perf:bundle-check`, `composer audit` (blocking), and `npm audit --audit-level=high` (advisory, `continue-on-error` — the dependency tree has real unresolved moderate/high findings not yet triaged) — make sure the blocking ones pass locally before pushing to `main`.
 
 ## Architecture
@@ -145,7 +146,7 @@ SSR is disabled for `admin/*`, `dashboard`, `profile`, `checkout`, `checkout/*`,
 ### Other CMS-managed content models
 These simpler models are managed through the admin CMS and are largely independent of the core business logic:
 - `Portfolio` / `PortfolioSubCategory` — `Admin/PortfolioController` / `Admin/PortfolioSubCategoryController`. The update method auto-generates slug from `name` when the payload omits it.
-- `Brand`, `Testimonial`, `ClientReview`, `Faq` — each has a corresponding `Admin/*Controller`; content is surfaced on public pages via shared or per-page props.
+- `Brand` (logo marquee), `Testimonial`, `Faq`, `ClientReview` — each has a corresponding `Admin/*Controller`. `Brand` and `Testimonial` are Redis-cached by `HomeController` (`home.brands`, `home.testimonials`, 60 min) and their admin controllers bust those keys on every write; `Faq` and `ClientReview` are queried fresh (no cache layer).
 
 ### Frontend structure
 - Pages: `resources/js/pages` (Inertia `Inertia::render()` targets), split into `Admin`, `Auth`, `Blogs`, `Dashboard`, `HireUs`, `Home`, `Offer`, `Portfolio`, `Services`.
@@ -184,11 +185,8 @@ Health's `ScheduleCheck` needs `ScheduleCheckHeartbeatCommand` scheduled every m
 ### Career & job applications
 `JobListing` (has `is_active`, `sort_order`) drives the public career page (`/careers`). `CareerController::apply()` uploads résumés to the `local` disk under `resumes/` — intentionally not publicly accessible. `Admin/JobApplicationController` provides staff download access to résumés; `Admin/JobListingController` manages the listings. Both require the `job-listings` / `job-applications` permission keys respectively.
 
-### Other CMS-managed homepage content
-`Brand` (logo marquee), `Testimonial`, `Faq`, and `ClientReview` are each managed by a corresponding `Admin/*Controller`. `Brand` and `Testimonial` are Redis-cached by `HomeController` (`home.brands`, `home.testimonials`, 60 min) and their admin controllers bust those keys on every write. `Faq` and `ClientReview` are queried fresh (no cache layer).
-
 ### Deployment (self-hosted, atomic releases)
-Pushes to `main` that pass `ci.yml` trigger `deploy.yml` (`workflow_run` on CI success) on a **self-hosted** runner — there is no separate build-and-deploy path, so production always runs the exact `frontend-build-{sha}` / `ssr-build-{sha}` artifacts CI just verified, not a fresh rebuild. `deploy.yml` hands off to `scripts/deploy/deploy.sh`, which performs a Capistrano-style atomic release under `/var/www/opticore`: rsyncs the checkout into a timestamped `releases/<name>` dir, links shared `.env`/`storage`, runs `composer install --no-dev`, drops in the pre-built frontend, enables maintenance mode, migrates both DB connections, caches config/routes/views/events, swaps the `current` symlink, restarts PHP-FPM/Reverb and signals `queue:restart`, health-checks `/up`, and auto-rolls back on failure — keeping the last 5 releases. `rollback.yml` is a manual `workflow_dispatch` (requires typing `confirm: yes`) that runs `scripts/deploy/rollback.sh` against a named or previous release. Both workflows share the `production-deploy` concurrency group (queued, not cancelled) so overlapping deploys/rollbacks can't race each other.
+Pushes to `main` that pass `ci.yml` trigger `deploy.yml` (`workflow_run` on CI success) on a **self-hosted** runner — there is no separate build-and-deploy path, so production always runs the exact `frontend-build-{sha}` / `ssr-build-{sha}` artifacts CI just verified, not a fresh rebuild. `deploy.yml` hands off to `scripts/deploy/deploy.sh`, which performs a Capistrano-style atomic release under `/var/www/opticore`: rsyncs the checkout into a timestamped `releases/<name>` dir, links shared `.env`/`storage`, runs `composer install --no-dev`, drops in the pre-built frontend, enables maintenance mode, runs a single `migrate --force` that covers all three connections (`pgsql`/`admin`/`meal` — admin/meal migrations target their own connection; don't add a second `--database=` migrate, see the comment in `deploy.sh`), caches config/routes/views/events, swaps the `current` symlink, restarts PHP-FPM/Reverb and signals `queue:restart`, health-checks `/up`, and auto-rolls back on failure — keeping the last 5 releases. `rollback.yml` is a manual `workflow_dispatch` (requires typing `confirm: yes`) that runs `scripts/deploy/rollback.sh` against a named or previous release. Both workflows share the `production-deploy` concurrency group (queued, not cancelled) so overlapping deploys/rollbacks can't race each other.
 
 ### Roadmap doc
 `docs/agencyos/` is the source of truth for the planned AgencyOS expansion (modules M1–M21, phases, decisions such as the three-section grouping), split into topic files indexed by `docs/agencyos/README.md`. Check it before building a new CMS module and update its statuses/decisions when one lands. `AGENTS.md` holds the Laravel Boost guidelines (package versions, which skills to activate per domain).
