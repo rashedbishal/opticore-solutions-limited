@@ -152,14 +152,16 @@ Main actions only. Scopes follow 11.1. Details come with Tier 1–3 answers.
 
 ## 11.9 Draft design choices needing review
 
-| # | Choice | Why | Alternative |
-| --- | --- | --- | --- |
-| DP-1 | Today's 21 keys keep their exact names as permissions | Route middleware, sidebar and channel checks keep working | Rename into `module.action.scope` form (touches many files) |
-| DP-2 | Starter role bundles: Employee, HR, Finance, Counselling/Sales, plus the three section bundles | Gives Super Admins a starting point | Start with no bundles |
-| DP-3 | PM powers come with the project assignment, limited to that project | ORG-17: PM is an assignment | A separate `pm` permission granted per person |
-| DP-4 | A baseline "Employee" bundle (own profile, own attendance, own leave, own payslips, own tasks) pre-ticked for every designation | ORG-03: every staff member lands on a personal portal | Grant per person |
-| DP-5 | Section roles become three role bundles | PRM-03 roles; identical behaviour | Keep `section_roles` as a separate column |
-| DP-6 | Mother-only tools stay hard-coded to the mother admin | They are break-glass and ops tools, not delegable today | Make them permissions only the mother admin holds |
+Reviewed one by one by Rashed on 2026-12-01; the answers are **proposals pending management and tech-lead confirmation**.
+
+| # | Choice | Why | Alternative | Draft answer (2026-12-01) |
+| --- | --- | --- | --- | --- |
+| DP-1 | Today's 21 keys keep their exact names as permissions | Route middleware, sidebar and channel checks keep working | Rename into `module.action.scope` form (touches many files) | Kept as drafted |
+| DP-2 | Starter role bundles: Employee, HR, Finance, Counselling/Sales, plus the three section bundles | Gives Super Admins a starting point | Start with no bundles | Kept as drafted |
+| DP-3 | PM powers come with the project assignment, limited to that project | ORG-17: PM is an assignment | A separate `pm` permission granted per person | Kept as drafted |
+| DP-4 | A baseline "Employee" bundle (own profile, own attendance, own leave, own payslips, own tasks) pre-ticked for every designation | ORG-03: every staff member lands on a personal portal | Grant per person | Kept as drafted |
+| DP-5 | Section roles become three role bundles | PRM-03 roles; identical behaviour | Keep `section_roles` as a separate column | Kept as drafted |
+| DP-6 | Mother-only tools stay hard-coded to the mother admin | They are break-glass and ops tools, not delegable today | Make them permissions only the mother admin holds | Kept as drafted |
 
 ## 11.10 Questions this draft raised (draft answers, 2026-12-01)
 

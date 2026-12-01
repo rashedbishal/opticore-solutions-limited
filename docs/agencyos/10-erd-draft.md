@@ -399,16 +399,18 @@ These are what the drawing implies for today's code once building starts. Each o
 
 ## 10.7 Draft design choices needing review
 
-| # | Choice made while drawing | Why | Alternative |
-| --- | --- | --- | --- |
-| DC-1 | New project tasks table is `project_tasks` | `tasks` already exists (today's post-payment item) | Rename the old table instead (touches existing code) |
-| DC-2 | spatie tables on the admin connection | Staff live there (D1) | Put them in the main database and reference staff ids |
-| DC-3 | `client_companies` is separate from `users`, linked one-to-one | If the owner keeps several logins per company, only a members table is added | Put company fields directly on `users` |
-| DC-4 | Settings only in the main database | One store, one history (ARC-18) | A settings table in each database |
-| DC-5 | New `files` table; existing checkout uploads untouched | No change to the checkout pipeline | Migrate existing uploads into `files` |
-| DC-6 | Department per category in a new `category_departments` table | Leaves `categories` (marketing pages, caches) untouched | Add a column to `categories` |
-| DC-7 | Text columns are plain strings (English only) | UX-01, CAT-11 | Translatable JSON columns now, to avoid rework later |
-| DC-8 | `service_order_payments` link table | No change to `orders`/`transactions` (risk R5) | Add `service_order_id` to `transactions` |
-| DC-9 | Internal chat in the main database | Reuses Reverb and chat patterns; not salary data | Admin database |
-| DC-10 | Keep the `is_super_admin` column name for now | Avoids touching Pulse/Health/Horizon gates now | Rename to `is_mother_admin` in Phase 1 |
-| DC-11 | Decimal precision: `decimal(15,2)` for amounts, `decimal(18,6)` for exchange rates | Enough for BDT and USD; exact | Other precision |
+Reviewed one by one by Rashed on 2026-12-01; the answers are **proposals pending management and tech-lead confirmation**, like the Tier 0 answers.
+
+| # | Choice made while drawing | Why | Alternative | Draft answer (2026-12-01) |
+| --- | --- | --- | --- | --- |
+| DC-1 | New project tasks table is `project_tasks` | `tasks` already exists (today's post-payment item) | Rename the old table instead (touches existing code) | Kept as drafted |
+| DC-2 | spatie tables on the admin connection | Staff live there (D1) | Put them in the main database and reference staff ids | Kept as drafted |
+| DC-3 | `client_companies` is separate from `users`, linked one-to-one | If the owner keeps several logins per company, only a members table is added | Put company fields directly on `users` | Kept as drafted |
+| DC-4 | Settings only in the main database | One store, one history (ARC-18) | A settings table in each database | Kept as drafted |
+| DC-5 | New `files` table; existing checkout uploads untouched | No change to the checkout pipeline | Migrate existing uploads into `files` | Kept as drafted |
+| DC-6 | Department per category in a new `category_departments` table | Leaves `categories` (marketing pages, caches) untouched | Add a column to `categories` | Kept as drafted |
+| DC-7 | Text columns are plain strings (English only) | UX-01, CAT-11 | Translatable JSON columns now, to avoid rework later | English only for now; **storage format left to the tech leads** (plain text vs translatable) |
+| DC-8 | `service_order_payments` link table | No change to `orders`/`transactions` (risk R5) | Add `service_order_id` to `transactions` | Kept as drafted |
+| DC-9 | Internal chat in the main database | Reuses Reverb and chat patterns; not salary data | Admin database | Kept as drafted |
+| DC-10 | Keep the `is_super_admin` column name for now | Avoids touching Pulse/Health/Horizon gates now | Rename to `is_mother_admin` in Phase 1 | Kept as drafted |
+| DC-11 | Decimal precision: `decimal(15,2)` for amounts, `decimal(18,6)` for exchange rates | Enough for BDT and USD; exact | Other precision | Kept as drafted |
