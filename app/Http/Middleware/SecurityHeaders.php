@@ -82,9 +82,18 @@ class SecurityHeaders
         // fonts.googleapis.com/fonts.gstatic.com.
         $isSelfHostedDashboard = $request->routeIs('pulse') || $request->routeIs('health') || $request->routeIs('horizon.*');
 
+        // Cloudflare Web Analytics: the site is proxied through Cloudflare,
+        // which injects its beacon script (static.cloudflareinsights.com)
+        // into every page itself — it's not referenced anywhere in our code.
+        // The beacon then reports to cloudflareinsights.com (or same-origin
+        // /cdn-cgi/rum, already covered by 'self'). Without these two the
+        // beacon was blocked and logged a CSP violation on every page view.
+        $cloudflareBeaconScript = 'https://static.cloudflareinsights.com';
+        $cloudflareBeaconReport = 'https://cloudflareinsights.com';
+
         $directives = [
             "default-src 'self'",
-            "script-src 'self' 'wasm-unsafe-eval' ".($isSelfHostedDashboard ? "'unsafe-eval' " : '')."{$this->scriptHashes($response)}https://pay.google.com https://sandbox.sslcommerz.com https://securepay.sslcommerz.com https://seamless-epay.sslcommerz.com https://www.googletagmanager.com",
+            "script-src 'self' 'wasm-unsafe-eval' ".($isSelfHostedDashboard ? "'unsafe-eval' " : '')."{$this->scriptHashes($response)}https://pay.google.com https://sandbox.sslcommerz.com https://securepay.sslcommerz.com https://seamless-epay.sslcommerz.com https://www.googletagmanager.com {$cloudflareBeaconScript}",
             // Inertia injects the progress-bar/error-modal CSS inline at
             // runtime with no nonce support in the installed package
             // version (added later in the 3.x line) — 'unsafe-inline' here
@@ -93,7 +102,7 @@ class SecurityHeaders
             "font-src 'self' https://fonts.gstatic.com".($isSelfHostedDashboard ? ' https://fonts.bunny.net' : ''),
             "img-src 'self' data: https:",
             "media-src 'self' https:",
-            "connect-src 'self' https://pay.google.com {$reverbOrigin} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com",
+            "connect-src 'self' https://pay.google.com {$reverbOrigin} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com {$cloudflareBeaconReport}",
             $frameSrc,
             "form-action 'self' https:",
             "worker-src 'self' blob:",

@@ -48,6 +48,31 @@ it('sends a CSP and HSTS header in production that allowlists every required int
     expect($csp)->toContain("frame-ancestors 'self'");
 });
 
+it('allows the Cloudflare Web Analytics beacon to load and to report', function () {
+    app()->instance('env', 'production');
+
+    try {
+        $response = $this->get('/');
+    } finally {
+        app()->instance('env', 'testing');
+    }
+
+    // Split into directives so each origin is checked in the right one,
+    // not just anywhere in the header.
+    $directives = collect(explode(';', (string) $response->headers->get('Content-Security-Policy')))
+        ->map(fn (string $directive): string => trim($directive))
+        ->keyBy(fn (string $directive): string => strtok($directive, ' '));
+
+    // Cloudflare injects beacon.min.js from this host into proxied pages.
+    expect($directives['script-src'])->toContain('https://static.cloudflareinsights.com')
+        // ...and the beacon posts its measurements here.
+        ->and($directives['connect-src'])->toContain('https://cloudflareinsights.com')
+        // Nothing else got loosened along the way.
+        ->and($directives['script-src'])->not->toContain("'unsafe-inline'")
+        ->and($directives['script-src'])->not->toContain("'unsafe-eval'")
+        ->and($directives['default-src'])->toBe("default-src 'self'");
+});
+
 it('widens frame-src to any HTTPS origin on the checkout page only, not site-wide', function () {
     $user = User::factory()->create();
     app()->instance('env', 'production');
