@@ -8,6 +8,8 @@
 
 **Phase 0 (Decisions).** Still open: Q6, five owner decisions (#1, #2, #4, #8, #10), the ERD and the permission matrix. See [05-roadmap.md](05-roadmap.md) and [06-decisions-and-risks.md](06-decisions-and-risks.md). A deep review (2026-11-29) found 32 problems and 456 open questions, collected in a workbook for management and the development team leads to decide together: see [09-plan-review.md](09-plan-review.md) and [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx). Nothing in it is decided yet. Tier 0 answers come before the ERD.
 
+**2026-12-01:** all 95 Tier 0 questions have **draft proposals** in the workbook (by Rashed, pending management confirmation). Draft ERD and permission matrix built on those proposals are in [10-erd-draft.md](10-erd-draft.md) and [11-permission-matrix-draft.md](11-permission-matrix-draft.md), for review by tech leads and management. Nothing in them is decided.
+
 ## Documents
 
 | File | Contents |
@@ -21,6 +23,8 @@
 | [implemented/07-cms-sections.md](implemented/07-cms-sections.md) | 7. CMS scaffolding: three sections for the mother admin (implemented) |
 | [implemented/08-section-sidebar.md](implemented/08-section-sidebar.md) | 8. Section-separated sidebar (implemented) |
 | [09-plan-review.md](09-plan-review.md) | 9. Deep plan review: 32 problems found, how to use and return the decision workbook, remaining Phase 0 steps |
-| [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx) | 9. Decision workbook: all 456 open questions with options and examples, problems, previously recorded decisions, glossary (to be filled in) |
+| [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx) | 9. Decision workbook: all 456 open questions with options and examples, problems, previously recorded decisions, glossary (Tier 0 holds draft proposals; Tiers 1–3 to be filled in) |
+| [10-erd-draft.md](10-erd-draft.md) | 10. **Draft** ERD: tables per database, key fields, cross-database references, design choices to review |
+| [11-permission-matrix-draft.md](11-permission-matrix-draft.md) | 11. **Draft** permission matrix: roles × actions × scope, approval chains, migration of today's access, open questions |
 
 Section numbers are kept from the original single document so earlier references (for example "section 7") still match.
