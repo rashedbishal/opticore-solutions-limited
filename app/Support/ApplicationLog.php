@@ -46,11 +46,16 @@ class ApplicationLog
 
     /**
      * Every entry's position and level, oldest first. Only the header line
-     * of each entry is looked at, so this stays cheap on large files.
+     * of each entry is parsed, so this stays cheap on large files.
      *
-     * @return array<int, array{offset: int, length: int, level: string}>
+     * With $search, every line (message, stack trace and context alike) is
+     * also checked for that plain text, ignoring case, in the same single
+     * pass, and `matched` says whether the entry contains it. Without a
+     * search, `matched` is always true.
+     *
+     * @return array<int, array{offset: int, length: int, level: string, matched: bool}>
      */
-    public function index(): array
+    public function index(?string $search = null): array
     {
         if (! $this->exists()) {
             return [];
@@ -65,7 +70,7 @@ class ApplicationLog
         try {
             flock($handle, LOCK_SH);
 
-            return $this->scan($handle);
+            return $this->scan($handle, $search);
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);
@@ -74,20 +79,32 @@ class ApplicationLog
 
     /**
      * @param  resource  $handle
-     * @return array<int, array{offset: int, length: int, level: string}>
+     * @return array<int, array{offset: int, length: int, level: string, matched: bool}>
      */
-    private function scan($handle): array
+    private function scan($handle, ?string $search = null): array
     {
         rewind($handle);
         $entries = [];
         $offset = 0;
+        $search = $search === '' ? null : $search;
+        // An ASCII needle can never match inside a multi-byte UTF-8
+        // character, so the much faster byte-wise stripos() is safe for it.
+        $ascii = $search !== null && mb_check_encoding($search, 'ASCII');
 
         while (($line = fgets($handle)) !== false) {
             if ($line[0] === '[' && preg_match(self::HEADER, rtrim($line, "\r\n"), $m) === 1) {
-                $entries[] = ['offset' => $offset, 'length' => 0, 'level' => strtolower($m[3])];
+                $entries[] = ['offset' => $offset, 'length' => 0, 'level' => strtolower($m[3]), 'matched' => $search === null];
             } elseif ($entries === []) {
                 // Text before the first header (rare): keep it as its own entry.
-                $entries[] = ['offset' => 0, 'length' => 0, 'level' => 'unknown'];
+                $entries[] = ['offset' => 0, 'length' => 0, 'level' => 'unknown', 'matched' => $search === null];
+            }
+
+            $last = array_key_last($entries);
+
+            if ($search !== null && ! $entries[$last]['matched']) {
+                $entries[$last]['matched'] = $ascii
+                    ? stripos($line, $search) !== false
+                    : mb_stripos(mb_scrub($line), $search) !== false;
             }
 
             $offset += strlen($line);
@@ -106,7 +123,7 @@ class ApplicationLog
     /**
      * Full details of the given entries (from index()).
      *
-     * @param  array<int, array{offset: int, length: int, level: string}>  $entries
+     * @param  array<int, array{offset: int, length: int, level: string, matched?: bool}>  $entries
      * @return array<int, array{id: string, datetime: string|null, environment: string|null, level: string, message: string, details: string, truncated: bool, size: int}>
      */
     public function read(array $entries): array

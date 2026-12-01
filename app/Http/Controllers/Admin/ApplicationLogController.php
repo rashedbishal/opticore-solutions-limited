@@ -15,7 +15,8 @@ use Inertia\Response;
 
 /**
  * Application Log (mother admin only): pick a log file (laravel.log or a
- * dated laravel-YYYY-MM-DD.log), read it entry by entry, newest first, and
+ * dated laravel-YYYY-MM-DD.log), read it entry by entry, newest first
+ * (optionally searched for plain text and/or filtered by level), and
  * remove single entries, selected entries or everything in it. Removing
  * entries only changes a file's contents. A past dated file can also be
  * deleted as a whole, after the mother admin's password is entered twice.
@@ -23,6 +24,8 @@ use Inertia\Response;
 class ApplicationLogController extends Controller
 {
     private const int PER_PAGE = 50;
+
+    private const int MAX_SEARCH_LENGTH = 200;
 
     public function index(Request $request, ApplicationLogFiles $files): Response
     {
@@ -32,14 +35,26 @@ class ApplicationLogController extends Controller
         $current = collect($all)->firstWhere('name', (string) $request->query('file', '')) ?? ($all[0] ?? null);
         $log = $current !== null ? $files->log($current['name']) : null;
 
-        $index = $log !== null ? array_reverse($log->index()) : [];
-        $levels = array_count_values(array_column($index, 'level'));
+        // Plain text, ignoring case, matched against each entry's full text.
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, self::MAX_SEARCH_LENGTH);
+        $search = $search !== '' ? $search : null;
+
+        $index = $log !== null ? array_reverse($log->index($search)) : [];
+        $matches = array_values(array_filter($index, fn (array $entry): bool => $entry['matched']));
+
+        // Every level in the file gets a chip; its count is how many entries
+        // of that level match the search (the whole file without one).
+        $levels = array_fill_keys(array_column($index, 'level'), 0);
         ksort($levels);
+
+        foreach ($matches as $entry) {
+            $levels[$entry['level']]++;
+        }
 
         $level = (string) $request->query('level', '');
         $filtered = $level !== '' && isset($levels[$level])
-            ? array_values(array_filter($index, fn (array $entry): bool => $entry['level'] === $level))
-            : $index;
+            ? array_values(array_filter($matches, fn (array $entry): bool => $entry['level'] === $level))
+            : $matches;
 
         $total = count($filtered);
         $lastPage = max(1, (int) ceil($total / self::PER_PAGE));
@@ -53,6 +68,8 @@ class ApplicationLogController extends Controller
             'pagination' => ['page' => $page, 'lastPage' => $lastPage, 'total' => $total, 'perPage' => self::PER_PAGE],
             'levels' => $levels,
             'level' => isset($levels[$level]) ? $level : null,
+            'search' => $search,
+            'matches' => count($matches),
         ]);
     }
 

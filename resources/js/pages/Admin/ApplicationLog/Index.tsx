@@ -5,7 +5,9 @@ import {
     ChevronLeft,
     ChevronRight,
     FileText,
+    Search,
     Trash2,
+    X,
 } from 'lucide-react';
 import { useState } from 'react';
 import DeleteLogFileDialog from '@/components/Admin/ApplicationLog/DeleteLogFileDialog';
@@ -13,6 +15,7 @@ import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import {
     CARD,
     CARD_TITLE,
+    INPUT,
     PRIMARY_BUTTON,
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
@@ -52,6 +55,10 @@ interface Props {
     };
     levels: Record<string, number>;
     level: string | null;
+    /** Active search text (plain, case-insensitive), or null. */
+    search: string | null;
+    /** Entries matching the search (all levels); the whole file without one. */
+    matches: number;
 }
 
 type Confirm =
@@ -94,6 +101,33 @@ function formatSize(bytes: number): string {
     return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
 }
 
+/**
+ * Wraps every case-insensitive occurrence of `term` in a <mark>, matching
+ * the server's plain-text search (special characters taken literally).
+ */
+function highlight(text: string, term: string | null): ReactNode {
+    if (!term) {
+        return text;
+    }
+
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // With a capture group, split() puts the matches at the odd indexes.
+    const parts = text.split(new RegExp(`(${escaped})`, 'giu'));
+
+    return parts.map((part, i) =>
+        i % 2 === 1 ? (
+            <mark
+                key={i}
+                className="rounded-sm bg-amber-400/30 px-0.5 text-amber-100"
+            >
+                {part}
+            </mark>
+        ) : (
+            part
+        ),
+    );
+}
+
 function formatModified(iso: string): string {
     return new Date(iso).toLocaleString(undefined, {
         month: 'short',
@@ -118,7 +152,10 @@ export default function ApplicationLog({
     levels,
     level,
     file,
+    search,
+    matches,
 }: Props) {
+    const [searchText, setSearchText] = useState(search ?? '');
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [expanded, setExpanded] = useState<Set<string>>(new Set());
     const [busy, setBusy] = useState(false);
@@ -147,7 +184,11 @@ export default function ApplicationLog({
         file?: string | null;
         level?: string | null;
         page?: number;
+        /** Omit to keep the current search (also when switching files). */
+        search?: string;
     }) => {
+        const nextSearch = (query.search ?? search ?? '').trim();
+
         setSelected(new Set());
         setExpanded(new Set());
         router.get(
@@ -155,6 +196,7 @@ export default function ApplicationLog({
                 query: {
                     file: query.file ?? file?.name ?? undefined,
                     level: query.level ?? undefined,
+                    search: nextSearch !== '' ? nextSearch : undefined,
                     page: query.page && query.page > 1 ? query.page : undefined,
                 },
             }),
@@ -181,7 +223,11 @@ export default function ApplicationLog({
 
     const confirmMessage = (): string => {
         if (confirm?.kind === 'all') {
-            return `Remove all ${file?.entries ?? 0} entries from ${file?.name ?? 'this file'}? The file stays, but it will be empty. This can't be undone.`;
+            const searchWarning = search
+                ? ` This removes EVERY entry in the file, not only the ${matches} matching "${search}".`
+                : '';
+
+            return `Remove all ${file?.entries ?? 0} entries from ${file?.name ?? 'this file'}?${searchWarning} The file stays, but it will be empty. This can't be undone.`;
         }
 
         if (confirm?.kind === 'selected') {
@@ -346,6 +392,64 @@ export default function ApplicationLog({
                         )}
                     </div>
 
+                    {file.entries > 0 && (
+                        <form
+                            role="search"
+                            className="mb-3 flex flex-wrap items-center gap-2"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                visit({ level, search: searchText });
+                            }}
+                        >
+                            <div className="relative min-w-0 flex-1">
+                                <Search
+                                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500"
+                                    aria-hidden
+                                />
+                                <input
+                                    type="search"
+                                    value={searchText}
+                                    onChange={(e) =>
+                                        setSearchText(e.target.value)
+                                    }
+                                    maxLength={200}
+                                    placeholder="Search this file (message, stack trace, context)…"
+                                    aria-label="Search log entries"
+                                    className={`${INPUT} pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden`}
+                                />
+                                {searchText !== '' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSearchText('');
+
+                                            if (search) {
+                                                visit({ level, search: '' });
+                                            }
+                                        }}
+                                        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-zinc-500 transition-colors hover:bg-white/5 hover:text-white"
+                                        aria-label="Clear search"
+                                        title="Clear search"
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </button>
+                                )}
+                            </div>
+                            <button type="submit" className={SECONDARY_BUTTON}>
+                                <Search className="h-4 w-4" /> Search
+                            </button>
+                            {search && (
+                                <p className="w-full font-mono text-xs text-zinc-400">
+                                    {matches} entr
+                                    {matches === 1
+                                        ? 'y matches'
+                                        : 'ies match'}{' '}
+                                    “{search}” (ignoring case)
+                                </p>
+                            )}
+                        </form>
+                    )}
+
                     {levelNames.length > 0 && (
                         <div className="mb-3 flex flex-wrap gap-2">
                             <button
@@ -357,7 +461,7 @@ export default function ApplicationLog({
                                         : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
                                 }`}
                             >
-                                All · {file.entries}
+                                All · {matches}
                             </button>
                             {levelNames.map((name) => (
                                 <button
@@ -378,7 +482,9 @@ export default function ApplicationLog({
 
                     {entries.length === 0 ? (
                         <p className="text-sm text-zinc-400">
-                            This file is empty. 🎉
+                            {file.entries === 0
+                                ? 'This file is empty. 🎉'
+                                : `No entries match${search ? ` “${search}”` : ''}${level ? ` at the ${level.toUpperCase()} level` : ''}.`}
                         </p>
                     ) : (
                         <>
@@ -478,8 +584,12 @@ export default function ApplicationLog({
                                                                     : 'line-clamp-2'
                                                             }`}
                                                         >
-                                                            {entry.message ||
-                                                                '(no message)'}
+                                                            {entry.message
+                                                                ? highlight(
+                                                                      entry.message,
+                                                                      search,
+                                                                  )
+                                                                : '(no message)'}
                                                         </span>
                                                     </span>
                                                 </button>
@@ -503,7 +613,10 @@ export default function ApplicationLog({
                                             {isOpen && (
                                                 <div className="mt-2 ml-7">
                                                     <pre className="max-h-[32rem] overflow-auto rounded-lg border border-white/8 bg-black/40 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-zinc-300">
-                                                        {entry.details}
+                                                        {highlight(
+                                                            entry.details,
+                                                            search,
+                                                        )}
                                                     </pre>
                                                     <p className="mt-1 font-mono text-[10px] text-zinc-500">
                                                         {formatSize(entry.size)}

@@ -103,6 +103,100 @@ it('filters by level', function () {
     expect(array_column(logPage(Admin::factory()->create(), ['level' => 'error'])['entries'], 'level'))->toBe(['error']);
 });
 
+it('shows every entry and whole-file counts without a search', function () {
+    writeLog('laravel.log', sampleLog());
+
+    $props = logPage(Admin::factory()->create());
+
+    expect($props['search'])->toBeNull()
+        ->and($props['matches'])->toBe(3)
+        ->and($props['levels'])->toBe(['error' => 1, 'info' => 1, 'warning' => 1]);
+});
+
+it('searches the message, ignoring case', function () {
+    writeLog('laravel.log', sampleLog());
+
+    $props = logPage(Admin::factory()->create(), ['search' => 'careful NOW']);
+
+    expect(array_column($props['entries'], 'message'))->toBe(['Careful now'])
+        ->and($props['search'])->toBe('careful NOW')
+        ->and($props['matches'])->toBe(1)
+        ->and($props['pagination']['total'])->toBe(1)
+        // The header still describes the whole file.
+        ->and($props['file']['entries'])->toBe(3);
+});
+
+it('searches inside stack traces too', function () {
+    writeLog('laravel.log', sampleLog());
+
+    expect(array_column(logPage(Admin::factory()->create(), ['search' => '/app/y.php'])['entries'], 'level'))->toBe(['error']);
+});
+
+it('takes special characters in the search literally', function () {
+    writeLog('laravel.log', sampleLog()."[2026-11-23 09:00:00] production.INFO: Price is 5.00 (incl. tax)\n");
+    $mother = Admin::factory()->create();
+
+    expect(array_column(logPage($mother, ['search' => '5.00 (incl'])['entries'], 'message'))->toBe(['Price is 5.00 (incl. tax)'])
+        ->and(logPage($mother, ['search' => '.*'])['entries'])->toBe([]);
+});
+
+it('searches non-ASCII text, ignoring case', function () {
+    writeLog('laravel.log', sampleLog()."[2026-11-23 09:00:00] production.INFO: Zahlung für Bestellung ÄÖÜ\n");
+
+    expect(array_column(logPage(Admin::factory()->create(), ['search' => 'äöü'])['entries'], 'message'))->toBe(['Zahlung für Bestellung ÄÖÜ']);
+});
+
+it('combines the search with the level filter and counts levels within the matches', function () {
+    writeLog('laravel.log', sampleLog());
+    $mother = Admin::factory()->create();
+
+    // "happened" is only in the INFO entry; "broke" only in the ERROR one.
+    $props = logPage($mother, ['search' => 'happened']);
+    expect($props['levels'])->toBe(['error' => 0, 'info' => 1, 'warning' => 0])
+        ->and($props['matches'])->toBe(1);
+
+    $props = logPage($mother, ['search' => 'happened', 'level' => 'error']);
+    expect($props['entries'])->toBe([])
+        ->and($props['level'])->toBe('error')
+        ->and($props['pagination']['total'])->toBe(0);
+
+    expect(array_column(logPage($mother, ['search' => 'broke', 'level' => 'error'])['entries'], 'level'))->toBe(['error']);
+});
+
+it('paginates search results', function () {
+    $contents = '';
+
+    foreach (range(1, 60) as $i) {
+        $contents .= "[2026-11-20 10:00:00] production.INFO: needle {$i}\n[2026-11-20 10:00:01] production.INFO: hay {$i}\n";
+    }
+
+    writeLog('laravel.log', $contents);
+    $props = logPage(Admin::factory()->create(), ['search' => 'needle', 'page' => 2]);
+
+    expect($props['pagination'])->toMatchArray(['page' => 2, 'lastPage' => 2, 'total' => 60])
+        ->and(array_column($props['entries'], 'message'))->toBe(array_map(fn (int $i): string => "needle {$i}", range(10, 1)));
+});
+
+it('ignores a blank search and caps a very long one', function () {
+    writeLog('laravel.log', sampleLog());
+    $mother = Admin::factory()->create();
+
+    expect(logPage($mother, ['search' => '   '])['search'])->toBeNull()
+        ->and(logPage($mother, ['search' => str_repeat('a', 500)])['search'])->toHaveLength(200);
+});
+
+it('removes an entry found by a search and keeps the rest', function () {
+    $path = writeLog('laravel.log', sampleLog());
+    $mother = Admin::factory()->create();
+    $found = logPage($mother, ['search' => 'broke'])['entries'][0];
+
+    $this->delete(route('admin.application-log.destroy'), ['file' => 'laravel.log', 'ids' => [$found['id']]])->assertRedirect();
+
+    expect(file_get_contents($path))->not->toContain('Something broke')
+        ->toContain('First thing happened')
+        ->toContain('Careful now');
+});
+
 it('removes one entry from the chosen file and keeps the rest and the file', function () {
     $path = writeLog('laravel-2026-11-24.log', sampleLog(), 1);
     $mother = Admin::factory()->create();
