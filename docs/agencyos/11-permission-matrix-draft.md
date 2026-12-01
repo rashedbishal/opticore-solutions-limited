@@ -3,7 +3,7 @@
 - **Status: DRAFT for review. Nothing here is decided.** Built on the Tier 0 answers in [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx), which are **proposals by Rashed, pending management confirmation** (2026-12-01).
 - **Approval:** tech leads and management (GOV-06 proposal).
 - **Coverage:** foundations and existing access in full detail (11.3–11.6); other modules outlined (11.7).
-- Design choices made while drafting are tagged **[DP-n]** and listed in [11.9](#119-draft-design-choices-needing-review). Open questions this draft found are in [11.10](#1110-questions-this-draft-raises).
+- Design choices made while drafting are tagged **[DP-n]** and listed in [11.9](#119-draft-design-choices-needing-review). Questions this draft raised, with their draft answers, are in [11.10](#1110-questions-this-draft-raised-draft-answers-2026-12-01).
 - Companion document: [10-erd-draft.md](10-erd-draft.md).
 
 ## 11.1 How it works (from Tier 0 proposals)
@@ -59,7 +59,7 @@
 | Verify and activate a new employee | `employees.activate` | ● | ● | ◐ | | | | | | |
 | View employee profiles | `employees.view.{team,dept,all}` | ● | ● (all) | ◐ (all) | | ○ (dept) | ○ (team) | | ● (own) | |
 | Edit employment details | `employees.edit.all` | ● | ● | ◐ | | | | | | |
-| See salary fields | `field.salary.view.{own,all}` | ● | ● (all) | **TBD** | **TBD** | | | | ● (own) | |
+| See salary fields | `field.salary.view.{own,all}` | ● | ● (all) | ✕ by default (Q-P3) | ✕ by default (Q-P3) | | | | ● (own) | |
 | See personal fields (NID, birth date, bank) | `field.personal.view.{own,all}` | ● | ● (all) | ◐ (all) | | | | | ● (own) | |
 | See evaluation details | `field.evaluation.view.{own,team,dept,all}` | ● | ● (all) | ◐ (all) | | ○ (dept) | ○ (team) | | ● (own) | |
 
@@ -67,7 +67,7 @@
 
 | Action | Permission | MA | SA | HR | FIN | DM | TL | PM | EMP | CL |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Search the activity history | `audit.view.{dept,all}` | ● | ● (all) | **TBD** | **TBD** | **TBD** | | | | |
+| Search the activity history | `audit.view.all` | ● | ● (all) | ✕ (Q-P4) | ✕ (Q-P4) | ✕ (Q-P4) | ✕ | ✕ | ✕ | ✕ |
 | See Super Admins' own activity | (built in) | ● | ● | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ |
 | Restore from the recycle bin | `recycle.restore` | ● | ● | | | | | | | |
 | Permanently delete (not protected records) | `recycle.purge` | ● | ● | | | | | | | |
@@ -112,10 +112,10 @@ PRM-11 and PRM-12 propose moving everything into the new system in Phase 1 **wit
 | --- | --- | --- |
 | 21 CMS keys (`customer-conversations`, `portfolios`, `categories`, `sub-categories`, `blogs`, `faqs`, `job-listings`, `job-applications`, `chats`, `contacts`, `brands`, `users`, `clients`, `tasks`, `client-reviews`, `testimonials`, `orders`, `transactions`, `configuration`, `subscriptions`, `meal-management`) | 21 permissions with the **same names**, given to the same people [DP-1] | `admin.permission` middleware, sidebar, section pages and Reverb channel checks keep working unchanged |
 | Section roles (`client-facing`, `agency-operations`, `management-administration`) | Three role bundles `section:client-facing` and so on, holding that section's keys [DP-5] | An admin with a section role sees the same modules |
-| `full_access` flag | **TBD**: the role `super-admin`, or a bundle with all 21 keys? See 11.10 Q-P1 | Today it opens every CMS key but not the mother-only tools |
+| `full_access` flag | The role **`super-admin`** (Q-P1) | **Changes behaviour:** they gain all salaries and permission management. Mother-only tools stay closed to them. Because only the mother admin creates Super Admins (SA-01), the mother admin confirms the list before the switch |
 | Lead role `agent` | Permission `leads.work.assigned` | Sees assigned leads plus unowned leads from sources opened to them (`LeadAccess`) |
 | Lead role `manager` | Permission `leads.manage.all` | Sees all leads, can delete, gets manager alerts and fallback calls |
-| Meal-only admins (only `meal-management`) | Still derived: only that permission | Sent straight to Meal self-service. **Conflict with ORG-03**, see 11.10 Q-P2 |
+| Meal-only admins (only `meal-management`) | Same permission; no special redirect | **Changes behaviour** (Q-P2): they land on their personal employee portal like everyone else (ORG-03) instead of going straight to Meal self-service |
 | Mother-only tools: Storage clean-up, Application Log, Pulse, Health, Horizon, Lead settings | **Stay built in for the mother admin**, not permissions [DP-6] | Super Admins and `full_access` admins still cannot open them |
 | `users` key (Admins screen) | Keeps the screen, but giving or removing permissions needs `permissions.manage` (SA and MA only) | **Changes behaviour** (PRM-06): holders of `users` lose permission management |
 | Session security stamp | Must include roles, extra permissions and denied permissions | A permission change still logs the person out mid-session |
@@ -135,7 +135,7 @@ Main actions only. Scopes follow 11.1. Details come with Tier 1–3 answers.
 | **M9 Attendance** | `attendance.view.{team,dept,all}`, `attendance.correct.{team,dept}` | TL/DM (○), HR (◐) |
 | **M10 Performance** | `evaluations.score.{team,dept}`, `evaluations.appeal.decide` | TL scores (60 %), DM scores (40 %), SA decides appeals |
 | **M12 Finance** | `finance.ledger.post`, `finance.reports.view`, `expenses.approve.{limit}` | FIN (◐); expense limits configurable |
-| **M19 Payroll** | `payroll.prepare`, `payroll.approve`, `payslips.view.own` | HR prepares; SA final; everyone sees **own** payslips only |
+| **M19 Payroll** | `payroll.prepare`, `payroll.approve`, `payslips.view.own` | HR prepares and approves (needs a granted `field.salary.view.all`, Q-P3); SA final; everyone sees **own** payslips only |
 | **M20 Billing** | `invoices.manage`, `collections.suspend-project` | FIN; suspension needs a reason |
 | **M14 Automation** | `automation.manage`, `ai.settings.manage` | SA |
 | **Client (CL)** | Own company only: orders, quotations (approve or reject), projects (approved client milestones only), files, invoices, payments, feature switches, chat | Built in. Before approval: communication only, but **instant checkout is allowed** (CLI-13) |
@@ -144,9 +144,9 @@ Main actions only. Scopes follow 11.1. Details come with Tier 1–3 answers.
 
 | Field group | Who sees it (draft) |
 | --- | --- |
-| Salary, payslips, salary history | The employee (own), SA (all, PRM-16), MA; HR and FIN **TBD** |
+| Salary, payslips, salary history | The employee (own), SA (all, PRM-16), MA. HR and Finance: **not by default**; a Super Admin may grant it to a specific person (Q-P3). The HR person who approves payroll needs this grant |
 | NID, date of birth, bank/bKash | The employee (own), SA, MA, HR (◐) |
-| Project costs and profit margins | SA, MA, FIN (◐); PM **TBD**; never clients |
+| Project costs and profit margins | SA, MA, FIN (◐); a PM sees **the budget and spending against it only**, not revenue or margin (Q-P5); never clients |
 | Evaluation details | The employee (own), their evaluators (team/dept), HR (◐), SA, MA; other employees never |
 | Internal project channel, internal notes | Project members; never clients |
 
@@ -161,12 +161,14 @@ Main actions only. Scopes follow 11.1. Details come with Tier 1–3 answers.
 | DP-5 | Section roles become three role bundles | PRM-03 roles; identical behaviour | Keep `section_roles` as a separate column |
 | DP-6 | Mother-only tools stay hard-coded to the mother admin | They are break-glass and ops tools, not delegable today | Make them permissions only the mother admin holds |
 
-## 11.10 Questions this draft raises
+## 11.10 Questions this draft raised (draft answers, 2026-12-01)
 
-| # | Question | Why it matters |
-| --- | --- | --- |
-| Q-P1 | Today's **`full_access`** admins: do they become **Super Admins**, or get a bundle with all 21 keys (and no AgencyOS powers)? | Super Admin is far more powerful (salaries, permissions). Wrong choice gives or removes a lot of access |
-| Q-P2 | **ORG-03** says every staff member lands on a personal employee portal; **PRM-11** says meal-only admins keep going straight to Meal self-service. Which wins for meal-only staff? | The two proposals contradict each other for those accounts |
-| Q-P3 | May **HR** and **Finance** see salaries (all, or only for payroll work)? | Blueprint restricts salaries to authorised roles; PRM-16 only covers Super Admins |
-| Q-P4 | Who besides Super Admins may search the **activity history** (HR? Department Managers for their department?) | Audit data can contain salaries and personal data |
-| Q-P5 | May a **Project Manager** see the project's costs and margin? | Blueprint §15 project finance vs PRM-13 field protection |
+Answered by Rashed as **proposals, pending management confirmation**, like the Tier 0 answers.
+
+| # | Question | Draft answer | Effect |
+| --- | --- | --- | --- |
+| Q-P1 | What do today's **`full_access`** admins become? | **Super Admins** | They gain salaries and permission management; the mother admin confirms the list first (SA-01) |
+| Q-P2 | ORG-03 (everyone lands on the employee portal) vs PRM-11 (meal-only admins go straight to Meal) | **Employee portal wins** | The one deliberate exception to PRM-11's "identical behaviour" |
+| Q-P3 | May **HR** and **Finance** see salaries? | **Neither by default**; a Super Admin may grant it per person | The HR person who approves payroll needs the grant |
+| Q-P4 | Who besides Super Admins may search the **activity history**? | **Super Admins (and the mother admin) only** | HR and managers cannot search it |
+| Q-P5 | May a **Project Manager** see the project's money figures? | **Budget and spending only**, not revenue or margin | Margin stays with Finance and Super Admins |

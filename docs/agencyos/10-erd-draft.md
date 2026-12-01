@@ -392,7 +392,7 @@ Each line is a table. Unless noted, tables are in the **main** database, use ULI
 These are what the drawing implies for today's code once building starts. Each one will be raised before it is done.
 
 1. **Two meanings of "Super Admin".** In code, `admins.is_super_admin` means **the mother admin**, and `isMotherAdmin()` checks it. The new blueprint **Super Admin** (ORG-01) becomes a spatie role named `super-admin`. The column keeps its meaning, but its name will confuse developers; renaming it is a separate, later decision [DC-10].
-2. **Today's `full_access` flag and section roles** must map onto the new roles without anyone gaining or losing access. How exactly is **TBD** (see [11-permission-matrix-draft.md](11-permission-matrix-draft.md), 11.6).
+2. **Today's `full_access` admins become Super Admins** (draft answer Q-P1, so they gain access), and section roles become role bundles with identical access (see [11-permission-matrix-draft.md](11-permission-matrix-draft.md), 11.6).
 3. **The session security stamp** (`EnsureAdminSessionIsCurrent`) must include roles, extra permissions and denied permissions, or permission changes stop logging people out.
 4. **`TaskGenerator`** after a payment would create a `service_order` and project instead of a `tasks` row (CLI-14). The SSLCommerz handlers stay untouched.
 5. **The Admins screen** (`users` key) loses the ability to manage permissions for anyone except Super Admins and the mother admin (PRM-06).
