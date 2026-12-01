@@ -272,18 +272,14 @@ function isMotherAdmin(
  * AdminPermissions key, and (b) separate non-Inertia dashboards rendered as
  * plain <a> links below rather than Inertia <Link>s.
  */
-const MOTHER_ADMIN_ONLY_EXTERNAL_KEYS = [
-    'pulse',
-    'health',
-    'horizon',
-    'storage-cleanup',
-];
+const MOTHER_ADMIN_ONLY_EXTERNAL_KEYS = ['pulse', 'health', 'horizon'];
 
 /**
  * Mother-admin-only nav keys that are normal Inertia pages (opened in place,
- * unlike MOTHER_ADMIN_ONLY_EXTERNAL_KEYS above).
+ * unlike MOTHER_ADMIN_ONLY_EXTERNAL_KEYS above). Visibility is gated the
+ * same way as the list above; only how the link opens differs.
  */
-const MOTHER_ADMIN_ONLY_KEYS = ['application-log'];
+const MOTHER_ADMIN_ONLY_KEYS = ['application-log', 'storage-cleanup'];
 
 /**
  * The module key the server's AdminSections registry uses for a nav item:
