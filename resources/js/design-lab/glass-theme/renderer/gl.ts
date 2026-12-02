@@ -1,6 +1,7 @@
 /**
  * Minimal WebGL2 helpers for the glass renderer. The renderer only draws
- * two full-screen shader passes, so a 3D library would be dead weight.
+ * full-screen shader passes and one batch of image tiles, so a 3D library
+ * would be dead weight.
  */
 
 export class ShaderError extends Error {}
@@ -75,8 +76,8 @@ export function createProgram(
     };
 }
 
-/** A colour texture with a full mip chain, rendered into via a framebuffer. */
-export class MipTarget {
+/** A colour texture rendered into via a framebuffer (linear filtering). */
+export class RenderTarget {
     texture: WebGLTexture;
     framebuffer: WebGLFramebuffer;
 
@@ -92,21 +93,9 @@ export class MipTarget {
 
     private allocate() {
         const gl = this.gl;
-        const levels =
-            Math.floor(Math.log2(Math.max(this.width, this.height))) + 1;
         gl.bindTexture(gl.TEXTURE_2D, this.texture);
-        gl.texStorage2D(
-            gl.TEXTURE_2D,
-            levels,
-            gl.RGBA8,
-            this.width,
-            this.height,
-        );
-        gl.texParameteri(
-            gl.TEXTURE_2D,
-            gl.TEXTURE_MIN_FILTER,
-            gl.LINEAR_MIPMAP_LINEAR,
-        );
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, this.width, this.height);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);

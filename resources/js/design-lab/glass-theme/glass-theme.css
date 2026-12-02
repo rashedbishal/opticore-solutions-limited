@@ -44,6 +44,11 @@
     border-radius: 999px;
 }
 
+/* Jelly that can be held and dragged: touch moves it, not the page. */
+.gl-stage .gl-drag {
+    touch-action: none;
+}
+
 /* Buttons: a visible ring. Fields show focus as a lit rim on the glass. */
 .gl-stage .gl-hit:focus-visible {
     outline: 2px solid var(--gl-accent);

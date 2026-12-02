@@ -1,24 +1,26 @@
-import type { Interaction, Liquid, PhysicsPreset } from '../tokens';
+import type { Drag, Interaction, Liquid, Physics, Press } from '../tokens';
 
 /**
- * Soft-body model of one glass object: a water-filled rubber packet.
+ * Soft-body model of one jelly glass object.
  *
- * Three coupled parts, all integrated with semi-implicit Euler at a fixed
+ * Four coupled parts, all integrated with semi-implicit Euler at a fixed
  * step (see `PHYSICS_HZ`):
  *
  * 1. Body: centre (x, y), area and aspect ratio are damped springs chasing
- *    the layout target. Area and aspect are separate so the body conserves
- *    volume while it wobbles: it can squash wide-and-flat or tall-and-thin,
- *    but its area only changes as fast as the stiff "incompressibility"
- *    spring allows.
- * 2. Skin: a ring of `RIM_NODES` radial offsets around the outline. Each
+ *    the layout target (or the pointer, while dragged). Area and aspect are
+ *    separate so the body conserves volume while it wobbles: it can squash
+ *    wide-and-flat or spring up tall-and-thin, but its area barely changes.
+ * 2. Dent: how far a finger has sunk into the face (0 = rest, 1 = full,
+ *    below 0 = the face domes up on the rebound). Holding sinks it; letting
+ *    go sticks for a moment, then it springs back past rest. The dent
+ *    squashes the body and pushes the sides out, because jelly can't
+ *    compress: it has to go somewhere.
+ * 3. Skin: a ring of `RIM_NODES` radial offsets around the outline. Each
  *    node has a spring back to the rest outline, tension to its neighbours
  *    (so a dent travels around the rim as a wave) and damping. The mean
- *    offset is held at zero, so pushing the skin in at one point makes it
- *    bulge out elsewhere: the water has to go somewhere.
- * 3. Liquid: a 1D shallow-water simulation of `LIQUID_COLUMNS` columns
+ *    offset follows the dent, so the outline only swells while pressed.
+ * 4. Liquid: a 1D shallow-water simulation of `LIQUID_COLUMNS` columns
  *    across the body's width. Volume is conserved exactly (flux form).
- *    It sloshes when the body accelerates and gathers toward the cursor.
  */
 
 export const PHYSICS_HZ = 120;
@@ -33,16 +35,18 @@ export interface BodyTarget {
 }
 
 export interface BodyInput {
-    hovered: boolean;
-    /** Pointer position relative to the body centre, px. */
-    pointerX: number;
-    pointerY: number;
+    /** A finger is holding the body down (not dragging). */
+    pressed: boolean;
+    /** The body is being dragged. */
+    dragging: boolean;
     /** Target excitation (light-up) of the liquid, 0–1. */
     excitation: number;
 }
 
 export interface StepParams {
-    preset: PhysicsPreset;
+    physics: Physics;
+    press: Press;
+    drag: Drag;
     liquid: Liquid;
     interaction: Interaction;
     /** Reduced motion: critically damped, no skin waves, no slosh. */
@@ -83,6 +87,10 @@ function angleDelta(a: number, b: number) {
     return d;
 }
 
+function nodeAngle(i: number) {
+    return (i / RIM_NODES) * Math.PI * 2 - Math.PI;
+}
+
 export class SoftBody {
     readonly cx: Spring;
     readonly cy: Spring;
@@ -91,12 +99,11 @@ export class SoftBody {
     /** log(width / height). */
     readonly logAspect: Spring;
     readonly excitation = new Spring(0);
-    /**
-     * Face dent: pressing the top face of a water packet pushes water
-     * sideways, so the whole outline swells, then springs back. The skin's
-     * mean offset follows this value instead of being held at zero.
-     */
+    /** Finger dent, 0 = rest, 1 = fully sunk, < 0 = domed up (rebound). */
     readonly dent = new Spring(0);
+    /** Where the finger went in, relative to the centre, px. */
+    pressX = 0;
+    pressY = 0;
 
     /** Radial skin offset per rim node, px (positive = outward). */
     readonly rim = new Float32Array(RIM_NODES);
@@ -109,9 +116,11 @@ export class SoftBody {
 
     /** Press glow, decays exponentially. */
     glow = 0;
-    private lastVx = 0;
-    private lastVy = 0;
-    private settled = false;
+    private holding = false;
+    /** Seconds since release; the jelly sticks for `press.stick` first. */
+    private releaseAge = Infinity;
+    private letGoPending = false;
+    private letGo = false;
 
     constructor(target: BodyTarget, fill: number) {
         this.cx = new Spring(target.cx);
@@ -129,39 +138,18 @@ export class SoftBody {
         return { w: Math.sqrt(area * aspect), h: Math.sqrt(area / aspect) };
     }
 
-    /** Jump straight to a target without animating (first frame). */
-    snap(target: BodyTarget) {
-        this.cx.snap(target.cx);
-        this.cy.snap(target.cy);
-        this.logArea.snap(Math.log(Math.max(1, target.w * target.h)));
-        this.logAspect.snap(Math.log(target.w / Math.max(1, target.h)));
-    }
-
-    /**
-     * A press at (x, y) relative to the centre. The finger dents the face;
-     * the displaced water swells the outline (most near the press) and the
-     * impact rings the skin's vibration modes, which is what makes the
-     * outline go lumpy.
-     */
+    /** A finger goes down at (x, y) relative to the centre. */
     press(x: number, y: number, interaction: Interaction, calm: boolean) {
         this.glow = 1;
-        this.settled = false;
+        this.holding = true;
+        this.releaseAge = Infinity;
+        this.letGoPending = false;
+        this.pressX = x;
+        this.pressY = y;
 
         if (calm) {
             return;
         }
-
-        const angle = Math.atan2(y, x);
-
-        for (let i = 0; i < RIM_NODES; i++) {
-            const nodeAngle = (i / RIM_NODES) * Math.PI * 2 - Math.PI;
-            const d = angleDelta(nodeAngle, angle);
-            const near = Math.exp(-(d * d) / 0.35);
-            const modes = 0.35 * Math.cos(3 * d) + 0.25 * Math.cos(5 * d);
-            this.rimV[i] += interaction.pressImpulse * (0.6 * near + modes);
-        }
-
-        this.dent.v += interaction.pressImpulse * 0.35;
 
         const { w } = this.size();
         const px = Math.min(1, Math.max(0, x / w + 0.5));
@@ -175,7 +163,7 @@ export class SoftBody {
             added += drop;
         }
 
-        // The drop is a disturbance, not new liquid: keep volume constant.
+        // The pulse is a disturbance, not new liquid: keep volume constant.
         const mean = added / LIQUID_COLUMNS;
 
         for (let i = 0; i < LIQUID_COLUMNS; i++) {
@@ -183,29 +171,54 @@ export class SoftBody {
         }
     }
 
-    /** Whether everything is at rest (lets the engine skip work). */
-    isSettled() {
-        return this.settled;
+    /** The finger lifts. The jelly sticks for a moment, then lets go. */
+    release() {
+        if (!this.holding) {
+            return;
+        }
+
+        this.holding = false;
+        this.releaseAge = 0;
+        this.letGoPending = true;
+    }
+
+    /**
+     * True once, on the step the jelly lets go of the finger (after the
+     * sticky moment). The engine starts the surface ripple then.
+     */
+    consumeLetGo() {
+        const value = this.letGo;
+        this.letGo = false;
+
+        return value;
     }
 
     step(target: BodyTarget, input: BodyInput, p: StepParams, dt: number) {
-        const { preset, liquid, interaction, calm } = p;
-        const m = preset.mass;
+        const { physics, press, drag, liquid, interaction, calm } = p;
+        const m = physics.mass;
         // Reduced motion: raise damping to critical so nothing overshoots.
-        const critical = 2 * Math.sqrt(preset.stiffness * m);
-        const c = calm ? Math.max(preset.damping, critical) : preset.damping;
+        const critical = 2 * Math.sqrt(physics.stiffness * m);
+        const c = calm ? Math.max(physics.damping, critical) : physics.damping;
 
         const vx0 = this.cx.v;
         const vy0 = this.cy.v;
-        this.cx.step(target.cx, preset.stiffness, c, m, dt);
-        this.cy.step(target.cy, preset.stiffness, c, m, dt);
+        // A dragged body follows the finger closely; it still lags a little,
+        // which is what makes it stretch.
+        const followK = input.dragging
+            ? physics.stiffness * 2.2
+            : physics.stiffness;
+        const followC = input.dragging ? 2 * Math.sqrt(followK * m) * 0.9 : c;
+        this.cx.step(target.cx, followK, followC, m, dt);
+        this.cy.step(target.cy, followK, followC, m, dt);
+
+        this.stepDent(press, calm, dt);
 
         // Area is held by a much stiffer spring than aspect: volume barely
         // changes while the shape wobbles.
-        const areaK = preset.stiffness * (1 + 3 * preset.incompressibility);
+        const areaK = physics.stiffness * (1 + 3 * physics.incompressibility);
         const areaC = calm
             ? 2 * Math.sqrt(areaK * m)
-            : c * (1 + preset.incompressibility);
+            : c * (1 + physics.incompressibility);
         this.logArea.step(
             Math.log(Math.max(1, target.w * target.h)),
             areaK,
@@ -214,14 +227,25 @@ export class SoftBody {
             dt,
         );
 
-        // Inertia squashes the body along its acceleration, like a water
-        // balloon that is pushed: it flattens against the push.
+        // Aspect: the dent squashes the body wide and flat (and the rebound
+        // makes it tall and narrow); motion stretches it along its path.
         const ax = (this.cx.v - vx0) / dt;
         const ay = (this.cy.v - vy0) / dt;
-        const squash = calm ? 0 : (Math.abs(ay) - Math.abs(ax)) * 0.00012;
+        let shape = press.squash * this.dent.x;
+
+        if (!calm) {
+            shape += (Math.abs(ay) - Math.abs(ax)) * 0.00006;
+
+            if (input.dragging) {
+                shape +=
+                    (Math.abs(this.cx.v) - Math.abs(this.cy.v)) * drag.stretch;
+            }
+        }
+
         this.logAspect.step(
-            Math.log(target.w / Math.max(1, target.h)) + squash,
-            preset.stiffness,
+            Math.log(target.w / Math.max(1, target.h)) +
+                Math.max(-0.6, Math.min(0.6, shape)),
+            physics.stiffness,
             c,
             m,
             dt,
@@ -237,39 +261,76 @@ export class SoftBody {
             1,
             dt,
         );
-        this.dent.step(
-            0,
-            preset.rimStiffness * 0.6,
-            calm ? 2 * Math.sqrt(preset.rimStiffness) : preset.rimDamping * 1.5,
-            preset.mass,
-            dt,
-        );
         this.glow *= Math.exp(-interaction.glowDecay * dt);
 
-        this.stepRim(input, preset, interaction, calm, dt);
+        this.stepRim(input, physics, press, drag, calm, dt);
         this.stepLiquid(input, liquid, calm, ax, dt);
+    }
 
-        const moving =
-            Math.abs(this.cx.v) +
-            Math.abs(this.cy.v) +
-            Math.abs(this.logArea.v) * 100 +
-            Math.abs(this.logAspect.v) * 100;
-        this.settled =
-            moving < 0.02 &&
-            this.glow < 0.002 &&
-            Math.abs(this.excitation.x - input.excitation) < 0.002;
-        this.lastVx = this.cx.v;
-        this.lastVy = this.cy.v;
+    private stepDent(press: Press, calm: boolean, dt: number) {
+        let k: number;
+        let zeta: number;
+
+        if (this.holding) {
+            // Sinking under the finger: firm, barely overshooting.
+            k = press.sink;
+            zeta = 0.85;
+        } else if (this.releaseAge < press.stick) {
+            // Sticky: the jelly clings to the lifting finger for a moment.
+            k = press.sink * 0.12;
+            zeta = 2.5;
+        } else {
+            k = press.rebound;
+            zeta = press.reboundDamping;
+
+            if (this.letGoPending) {
+                this.letGoPending = false;
+                this.letGo = true;
+                this.kickRim(press.wave * Math.max(0.25, this.dent.x), calm);
+            }
+        }
+
+        if (calm) {
+            zeta = Math.max(1, zeta);
+        }
+
+        this.releaseAge += dt;
+        this.dent.step(this.holding ? 1 : 0, k, 2 * zeta * Math.sqrt(k), 1, dt);
+    }
+
+    /**
+     * Letting go sends waves around the outline from the press point, like
+     * the surface of a water drop after an air bubble bursts inside it.
+     */
+    private kickRim(strength: number, calm: boolean) {
+        if (calm) {
+            return;
+        }
+
+        const angle = Math.atan2(this.pressY, this.pressX);
+
+        for (let i = 0; i < RIM_NODES; i++) {
+            const d = angleDelta(nodeAngle(i), angle);
+            const near = Math.exp(-(d * d) / 0.35);
+            const modes =
+                0.4 * Math.cos(2 * d) +
+                0.3 * Math.cos(3 * d) +
+                0.18 * Math.cos(5 * d);
+            this.rimV[i] += strength * (0.5 * near + modes);
+        }
     }
 
     private stepRim(
         input: BodyInput,
-        preset: PhysicsPreset,
-        interaction: Interaction,
+        physics: Physics,
+        press: Press,
+        drag: Drag,
         calm: boolean,
         dt: number,
     ) {
-        const hoverAngle = Math.atan2(input.pointerY, input.pointerX);
+        const speed = Math.hypot(this.cx.v, this.cy.v);
+        const motionAngle = Math.atan2(this.cy.v, this.cx.v);
+        const tail = input.dragging && !calm ? (drag.tail * speed) / 1000 : 0;
         let mean = 0;
 
         for (let i = 0; i < RIM_NODES; i++) {
@@ -279,23 +340,22 @@ export class SoftBody {
             // Rim nodes are ~1/RIM_NODES of the perimeter apart; tension is
             // scaled so the travelling-wave speed doesn't depend on node count.
             const tension =
-                (preset.rimTension * (left + right - 2 * u)) /
+                (physics.rimTension * (left + right - 2 * u)) /
                 (RIM_NODES / 16) ** 2;
-            let force =
-                -preset.rimStiffness * u +
-                tension -
-                preset.rimDamping * this.rimV[i];
+            let rest = 0;
 
-            if (input.hovered && !calm) {
-                const nodeAngle = (i / RIM_NODES) * Math.PI * 2 - Math.PI;
-                const d = angleDelta(nodeAngle, hoverAngle);
-                force +=
-                    preset.rimStiffness *
-                    interaction.hoverBulge *
-                    Math.exp(-(d * d) / 0.5);
+            if (tail > 0) {
+                // Dragged: the trailing side lags into a tail, the leading
+                // side flattens against the motion.
+                const d = Math.cos(angleDelta(nodeAngle(i), motionAngle));
+                rest = d < 0 ? -d * tail : -d * tail * 0.4;
             }
 
-            this.rimV[i] += (force / preset.mass) * dt;
+            const force =
+                -physics.rimStiffness * (u - rest) +
+                tension -
+                physics.rimDamping * this.rimV[i];
+            this.rimV[i] += (force / physics.mass) * dt;
         }
 
         for (let i = 0; i < RIM_NODES; i++) {
@@ -308,9 +368,10 @@ export class SoftBody {
         }
 
         // Incompressible: the skin can move, but the enclosed volume can't,
-        // so the mean offset is pinned to the face dent (zero at rest).
+        // so the mean offset follows the dent (the sides swell as the face
+        // goes in) and is zero at rest.
         mean /= RIM_NODES;
-        const shift = mean - this.dent.x;
+        const shift = mean - press.bulge * this.dent.x;
 
         for (let i = 0; i < RIM_NODES; i++) {
             this.rim[i] -= shift;
@@ -329,7 +390,7 @@ export class SoftBody {
         const g = liquid.gravity;
         const meanDepth = Math.max(0.02, liquid.fill);
         const { w } = this.size();
-        const px = input.pointerX / Math.max(1, w) + 0.5;
+        const px = this.pressX / Math.max(1, w) + 0.5;
         // Two substeps keep the wave CFL number well under 1.
         const sub = 2;
         const h = dt / sub;
@@ -343,8 +404,8 @@ export class SoftBody {
                     // The body accelerating right pushes the liquid left.
                     force -= ax * liquid.inertia;
 
-                    if (input.hovered) {
-                        // Potential well at the cursor: liquid flows toward it.
+                    if (input.pressed) {
+                        // The liquid gathers under the pressing finger.
                         const d = x - px;
                         force +=
                             -liquid.attraction * d * Math.exp(-(d * d) / 0.06);
@@ -378,10 +439,5 @@ export class SoftBody {
         for (let i = 0; i < n; i++) {
             this.liquid[i] = Math.max(0, this.liquid[i] + correction);
         }
-    }
-
-    /** Velocity of the centre last step, px/s (used for motion effects). */
-    velocity() {
-        return { vx: this.lastVx, vy: this.lastVy };
     }
 }

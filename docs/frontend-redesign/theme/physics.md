@@ -1,8 +1,8 @@
 # Physics
 
-Every glass object is modelled as a **water-filled rubber packet**. Motion is simulated, not
-keyframed, so it responds to where and how you touch it. Implementation:
-`resources/js/design-lab/glass-theme/physics/softBody.ts`.
+Every object is modelled as a **jelly packet**: clear, heavy, incompressible, a little sticky.
+Motion is simulated, not keyframed, so it responds to where and how you touch it.
+Implementation: `resources/js/design-lab/glass-theme/physics/softBody.ts`.
 
 ## Units and integration
 
@@ -11,77 +11,78 @@ keyframed, so it responds to where and how you touch it. Implementation:
 - **Integration:** semi-implicit Euler at a **fixed 120 Hz** step, independent of frame rate.
   Frames that take longer run several steps, capped at 0.1 s per frame. The liquid runs two
   substeps per step to keep its waves stable.
-- **Two derived numbers** describe any spring (the tuning panel shows both):
+- **Two derived numbers** describe any spring:
     - natural frequency `f = √(k/m) / 2π`
     - damping ratio `ζ = c / (2√(km))`. Below 1 it wobbles; 1 or more means no overshoot.
 
 ## 1. Body: position and size
 
 - **Following the layout.** The body's centre and size are damped springs chasing the layout
-  target (the DOM element's box, scaled by hover and press). Layout changes never snap; the
-  glass travels and settles.
-- **Volume conservation.** Size is stored as **area** and **aspect ratio**, not width and
-  height.
-    - Area has a much stiffer spring (`incompressibility`), so the body keeps its volume while its
-      aspect wobbles: it flattens and widens, then narrows and heightens, like a water balloon.
-    - When the layout target itself grows (the button becoming a container), the area grows to
-      match, still through the springs.
-- **Inertia squash.** Accelerating vertically flattens the body against the push; accelerating
-  horizontally narrows it.
+  target (the DOM element's box). Layout changes never snap; the jelly travels and settles.
+  Hover never changes the target.
+- **Volume conservation.** Size is stored as **area** and **aspect ratio**. Area has a much
+  stiffer spring (`incompressibility`), so the body keeps its volume while its aspect wobbles.
+- **Content is firmer.** Panels that carry content use the same jelly, `contentFirmness` times
+  stiffer and better damped, with a shallower dent, so text stays readable.
 
-## 2. Skin: the outline
+## 2. Dent: press, hold, release
 
-- **The outline is a ring of 64 points**, each able to move in or out. Three forces act on each
-  point:
-    - **Stiffness** pulls it back to the rest outline.
-    - **Tension** couples it to its neighbours, so a dent travels around the rim as a wave.
-    - **Damping** removes energy.
-- **Incompressible.** The skin's mean offset is pinned, so pushing in at one place bulges it out
-  elsewhere.
-- **A press dents the face.** The displaced water swells the outline for a moment (the face
-  dent, a spring of its own). The impact also rings the skin's low vibration modes, which makes
-  the outline go lumpy, then settle (image 3).
-- **Hover** pulls a gentle bulge toward the cursor (`interaction.hoverBulge`).
+The dent is one number: 0 at rest, 1 fully pressed, below 0 domed up (the rebound).
 
-## 3. Liquid
+- **Hold:** it sinks toward 1 at `press.sink` (ζ 0.85: firm, barely overshooting).
+- **Stick:** after release it clings for `press.stick` seconds (weak, overdamped spring), as
+  thick jelly holds on to a lifting finger.
+- **Rebound:** then it springs back at `press.rebound` with ζ = `press.reboundDamping`, so it
+  overshoots below 0: the face domes and the body stands taller, then settles.
+- **What the dent drives:**
+    - the face: a smooth bowl `press.depth` px deep and `press.radius` × the shorter side wide,
+      which tilts the surface (it bends the backdrop and the label)
+    - the shape: aspect target + `press.squash` × dent (wide and flat while pressed, tall and
+      narrow on the rebound; area stays constant)
+    - the sides: the skin's mean offset is `press.bulge` × dent
 
-- **The liquid is a 1D shallow-water simulation**: 64 columns across the body's width.
-    - Volume is conserved exactly.
-    - Wave speed comes from `liquid.gravity` and the fill level.
-    - Sloshing settles at a rate set by `liquid.viscosity`.
-- **Forces on the liquid:**
-    - the body's acceleration (it lags behind, `liquid.inertia`)
-    - a potential well at the cursor while hovered (it gathers toward you, `liquid.attraction`)
-    - a press, which drops a pulse into the liquid at the press point
-- **Light-up.** Excitation comes on fast (an impact is instant) and fades slowly (a fluorescent
-  liquid relaxing).
+## 3. Skin: the outline
 
-## 4. Ripples
+- **A ring of 64 points**, each able to move in or out, with stiffness back to the rest outline,
+  tension to its neighbours (a dent travels round the rim as a wave) and damping.
+- **Incompressible:** the mean offset is pinned to the dent's bulge, so pushing in at one place
+  bulges out elsewhere.
+- **Letting go sends waves round the outline** (the air-bubble clip): an impulse into the
+  skin's low modes (2, 3 and 5 lobes) plus a bump at the press angle, scaled by `press.wave`.
+- **Drag:** the trailing side lags into a tail and the leading side flattens (`drag.tail`), and
+  the body stretches along its motion (`drag.stretch`). While dragged, the centre follows the
+  finger on a stiffer, near-critical spring; released, it springs home on the normal one.
 
-- **A press starts a ring wave at the press point.** It's the closed-form damped travelling
-  wave for a drop:
-    - crests move out at `ripple.speed`, `ripple.wavelength` apart, within a packet `ripple.width`
-      wide
-    - the wave spreads as 1/√r and decays at `ripple.decay` per second
-- **Ripples tilt the surface,** so they bend the backdrop, the highlights and the label.
-- **Limits:** up to 8 ripples at a time; the oldest is dropped first.
+## 4. Liquid
 
-## Presets
+- **A 1D shallow-water simulation**: 64 columns across the body's width; volume conserved;
+  waves from `liquid.gravity`; settles at `liquid.viscosity`.
+- **Forces:** the body's acceleration (it lags, `liquid.inertia`); a well under a pressing
+  finger (`liquid.attraction`); a pulse dropped in at the press point. Hover doesn't move it.
+- **Light-up** comes on fast and fades slowly (a fluorescent liquid relaxing).
 
-| Preset            | Use for                                           | Character                                                          |
-| ----------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
-| `water` (default) | Buttons, containers, most objects                 | Heavy, soft, incompressible; wobbles and settles in about a second |
-| `jelly`           | Playful, small objects (toggles, badges)          | Springier; keeps wobbling longer                                   |
-| `firm`            | Insets, large surfaces, anything carrying content | Barely deforms; settles quickly; no visible wobble                 |
+## 5. Ripples
 
-Rule of thumb: **the more content an object carries, the firmer it is.** A container full of
-text shouldn't wobble enough to make the text hard to read.
+- **Closed-form damped ring waves** from the press point: a small one on press, the main one
+  when the jelly lets go. Crests move at `ripple.speed`, `ripple.wavelength` apart, in a packet
+  `ripple.width` wide; spread as 1/√r and decay at `ripple.decay`.
+- **Ripples tilt the surface**, so they bend the backdrop, the highlights and the label.
+- **Limits:** up to 8 at a time; the oldest is dropped first.
+
+## Tunes
+
+Three ready-made feels (`TUNES` in `tokens.ts`); one click in the Design Lab applies one.
+
+| Tune             | From                        | Character                                                    |
+| ---------------- | --------------------------- | ------------------------------------------------------------ |
+| `soft` (default) | The jelly-button press clip | Deep, squishy press; a soft sticky lift; one tall rebound    |
+| `bouncy`         | The "Jelly Inside" clip     | Quick squash wide and flat; springs up tall; several wobbles |
+| `thick`          | Heavy, viscous jelly        | Slow to give; sticky; barely overshoots; slow rolling waves  |
 
 ## Reduced motion
 
-When the OS asks for reduced motion:
-
-- Every spring is critically damped, so nothing overshoots.
-- The skin doesn't wave, the liquid doesn't slosh, there are no ripples, and the backdrop
-  doesn't drift.
-- State changes still happen (size, light-up), but quickly and without bounce.
+- Every spring is critically damped, so nothing overshoots; the dent still shows, without a
+  rebound.
+- No skin waves, no slosh, no ripples, no drag stretch, no backdrop drift, no breathing tiles.
+- State changes still happen, quickly and without bounce. Scroll scenes follow the scroll
+  directly.

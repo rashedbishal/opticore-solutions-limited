@@ -20,7 +20,7 @@ Implementation: `renderer/shaders.ts` (`GLASS_FRAGMENT`, `BACKDROP_FRAGMENT`).
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
 | Refraction | The view through the glass shifts by the surface tilt × `(1 − 1/ior)`, as in Snell's law at small angles. Water ≈ 1.33, glass ≈ 1.5; we use 1.42 | `material.ior`, `material.refraction` |
 | Dispersion | Red bends a little less and blue a little more, so edges over contrast get faint rainbow fringes                                                 | `material.dispersion`                 |
-| Frost      | What's seen through the glass is slightly softened. Keep it low: this is clear glass, not frosted acrylic                                        | `material.frost`                      |
+| Frost      | What's behind is blurred (a real Gaussian, mixed from half- and quarter-resolution passes). Light on buttons, strong behind content panels       | `material.frost`, `panelFrost`        |
 | Tint       | A faint body colour. Keep it barely visible in idle                                                                                              | `material.tint`, `palette.*.tint`     |
 
 ## Reflecting light
@@ -36,7 +36,7 @@ Implementation: `renderer/shaders.ts` (`GLASS_FRAGMENT`, `BACKDROP_FRAGMENT`).
 ## The liquid inside
 
 - **Every raised body is partly filled with liquid**, `liquid.fill` of its height at rest. It's
-  always there (it's what makes the object a water packet), but invisible while idle.
+  always there (it's what makes the object a filled jelly), but invisible while idle.
 - **Excitation lights it up.** Hover brings it to `interaction.hoverExcitation` and a press to
   `pressExcitation`. Think of a fluorescent liquid lit by touch.
 - **Colour.** The liquid colour runs across the body through the three `palette.*.liquid` stops
@@ -49,6 +49,17 @@ Implementation: `renderer/shaders.ts` (`GLASS_FRAGMENT`, `BACKDROP_FRAGMENT`).
 - **Lighting up throughout.** A struck body lights up throughout (`liquid.pressTint`), as in
   reference image 3.
 
+## The finger dent
+
+- A press sinks a smooth bowl into the face (`press.depth`, `press.radius`); on the rebound it
+  becomes a shallow dome. Its slope bends the backdrop and the label toward the press point.
+- A deep dent is slightly darker at its centre (thinner jelly).
+
+## Images behind the glass
+
+- Project images (the logo of images, the galaxy) and the story's drawings are drawn into the
+  WebGL scene, so the glass refracts and blurs them. DOM content can't be refracted.
+
 ## Below and around the body
 
 | Effect         | Rule                                                                                                                                                                        | Token(s)                                   |
@@ -60,8 +71,10 @@ Implementation: `renderer/shaders.ts` (`GLASS_FRAGMENT`, `BACKDROP_FRAGMENT`).
 
 ## Text in the glass
 
-- **Short labels** (buttons) are drawn _inside_ the glass: ripples and the liquid surface bend
-  them, as in image 3. A visually hidden DOM copy keeps them accessible.
+- **Short labels** (buttons) are drawn _inside_ the jelly. They are laid out in the body's rest
+  shape, so squash and stretch carry them, and the same refraction that bends the backdrop
+  (bevel, finger dent, ripples, liquid surface) bends them at half strength, as if they sat
+  halfway into the body. A visually hidden DOM copy keeps them accessible.
 - **Long and editable text** is real DOM on top of the glass, never refracted: crisp,
   selectable, readable.
 - **Ink colours.** `palette.*.ink` at rest, shifting to `inkActive` (and from `labelWeight` to

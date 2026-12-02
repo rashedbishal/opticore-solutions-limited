@@ -78,7 +78,8 @@ Rules:
 - **One canvas and one WebGL context** for the whole page; at most 6 bodies and 8 ripples.
 - **The drawing buffer is capped** at 2× device pixel ratio and about 4.2 M pixels (so 4K
   screens stay fast).
-- **Frost is cheap:** a mipmap level of the backdrop, not a blur pass.
+- **Frost is a separable Gaussian** at half and quarter resolution (four cheap passes per
+  frame), shared by every body; each body only mixes the levels.
 - **Shaders skip pixels** outside each body's bounds early.
 - **Browsers pause the loop** when the tab is hidden.
 - **Target:** 60 fps on a mid-range laptop and a recent phone. Not yet measured on real

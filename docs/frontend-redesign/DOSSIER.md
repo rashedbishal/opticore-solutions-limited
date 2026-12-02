@@ -3,16 +3,16 @@
 **Read this first in every session.** It records where the redesign stands, what has been
 decided, what's open and what to remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-02 (iteration 1).
+Last updated: 2026-12-02 (iteration 2).
 
 ## Where we are
 
-| Item          | Status                                                                                                         |
-| ------------- | -------------------------------------------------------------------------------------------------------------- |
-| Current phase | Theme iteration 1, built and awaiting your review                                                              |
-| Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `glass-theme`, `liquid-glass`                   |
-| Next step     | Review `/design-lab/home` and `/design-lab/glass-theme` with the designer; tune using the panel; send feedback |
-| Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved                     |
+| Item          | Status                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| Current phase | Iteration 2 (jelly glass theme, new homepage flow), built and awaiting your review                       |
+| Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `liquid-glass` (kept as a reference)      |
+| Next step     | Review `/design-lab/home` on a real laptop and phone; try the Soft / Bouncy / Thick tunes; send feedback |
+| Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved               |
 
 ## How we work
 
@@ -27,23 +27,36 @@ Last updated: 2026-12-02 (iteration 1).
 
 ## Decisions log
 
-| Date       | Decision                                                                                                                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-02 | Design work lives in this repo's Design Lab. The old `video-animation-test` folder is frozen                                                                                                                                                           |
-| 2026-12-02 | Design Lab is public but unlisted (no links, not in the sitemap, `noindex`)                                                                                                                                                                            |
-| 2026-12-02 | Rendering: **WebGL for all glass**. One shared full-screen canvas draws every glass body                                                                                                                                                               |
-| 2026-12-02 | The renderer uses **plain WebGL2, not three.js**. three.js put the lab's chunk 18 KiB over the CI largest-chunk budget (106 KiB), which would block deploys; the renderer only needs two full-screen shader passes. The storefront bundle is unchanged |
-| 2026-12-02 | Motion: **our own physics core** (soft body + liquid + ripples), no animation library for glass                                                                                                                                                        |
-| 2026-12-02 | Text: short labels are drawn inside the glass (they refract and ripple); typed and long text stays real DOM. Labels keep a hidden DOM copy for accessibility                                                                                           |
-| 2026-12-02 | Glass refracts only what's in the WebGL scene (backdrop, images, video, other glass). DOM text is laid out so it never needs to sit _under_ glass; where unavoidable, the glass shows a frosted tint                                                   |
-| 2026-12-02 | Theme modes: **light and dark** from the start                                                                                                                                                                                                         |
-| 2026-12-02 | Colours: **placeholders** until the new brand guide arrives (the new logo is purplish). The palette is tokenised so swapping it is a token edit                                                                                                        |
-| 2026-12-02 | Font: SF Pro via the system font stack on Apple devices (its licence forbids self-hosting); **Inter** elsewhere (already self-hosted in this repo)                                                                                                     |
-| 2026-12-02 | Iteration 1 builds only what the homepage needs: Button, expanding container, text field. The other components are specified as rules in the guideline and built later                                                                                 |
-| 2026-12-02 | Tuning: a live panel in the Design Lab with "Copy values"; approved values go into `tokens.ts`                                                                                                                                                         |
-| 2026-12-02 | Homepage layout: studio backdrop with silk (drifts slowly and reacts to the cursor), placeholder logo, placeholder headline, Start Now button at bottom-centre                                                                                         |
-| 2026-12-02 | Start flow: clicking Start Now grows a container out of the button with an "Enter your name" field. Submitting shows "Nice to meet you, {name}". Nothing is stored or sent                                                                             |
-| 2026-12-02 | The dossier lives in the repo (this file), linked from `CLAUDE.md`                                                                                                                                                                                     |
+| Date       | Decision                                                                                                                                                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-02 | Design work lives in this repo's Design Lab. The old `video-animation-test` folder is frozen                                                                                                                                                               |
+| 2026-12-02 | Design Lab is public but unlisted (no links, not in the sitemap, `noindex`)                                                                                                                                                                                |
+| 2026-12-02 | Rendering: **WebGL for all glass**. One shared full-screen canvas draws every glass body                                                                                                                                                                   |
+| 2026-12-02 | The renderer uses **plain WebGL2, not three.js**. three.js put the lab's chunk 18 KiB over the CI largest-chunk budget (106 KiB), which would block deploys; the renderer only needs two full-screen shader passes. The storefront bundle is unchanged     |
+| 2026-12-02 | Motion: **our own physics core** (soft body + liquid + ripples), no animation library for glass                                                                                                                                                            |
+| 2026-12-02 | Text: short labels are drawn inside the glass (they refract and ripple); typed and long text stays real DOM. Labels keep a hidden DOM copy for accessibility                                                                                               |
+| 2026-12-02 | Glass refracts only what's in the WebGL scene (backdrop, images, video, other glass). DOM text is laid out so it never needs to sit _under_ glass; where unavoidable, the glass shows a frosted tint                                                       |
+| 2026-12-02 | Theme modes: **light and dark** from the start                                                                                                                                                                                                             |
+| 2026-12-02 | Colours: **placeholders** until the new brand guide arrives (the new logo is purplish). The palette is tokenised so swapping it is a token edit                                                                                                            |
+| 2026-12-02 | Font: SF Pro via the system font stack on Apple devices (its licence forbids self-hosting); **Inter** elsewhere (already self-hosted in this repo)                                                                                                         |
+| 2026-12-02 | Iteration 1 builds only what the homepage needs: Button, expanding container, text field. The other components are specified as rules in the guideline and built later                                                                                     |
+| 2026-12-02 | Tuning: a live panel in the Design Lab with "Copy values"; approved values go into `tokens.ts`                                                                                                                                                             |
+| 2026-12-02 | Homepage layout: studio backdrop with silk (drifts slowly and reacts to the cursor), placeholder logo, placeholder headline, Start Now button at bottom-centre                                                                                             |
+| 2026-12-02 | Start flow: clicking Start Now grows a container out of the button with an "Enter your name" field. Submitting shows "Nice to meet you, {name}". Nothing is stored or sent                                                                                 |
+| 2026-12-02 | The dossier lives in the repo (this file), linked from `CLAUDE.md`                                                                                                                                                                                         |
+| 2026-12-02 | Iteration 2: **jelly glass is the theme.** One material (no water/firm presets); panels that carry content are a firmer jelly (`physics.contentFirmness`). The glass-theme specimen page is removed                                                        |
+| 2026-12-02 | **Hover is light only**: rim, cursor light, a glow pool in the liquid. Nothing moves or grows                                                                                                                                                              |
+| 2026-12-02 | **Button text is part of the effect**: the label is laid out in the body's rest shape and refracted with it, so it squashes, dents and ripples                                                                                                             |
+| 2026-12-02 | **Press physics** from the reference clips: hold sinks a dent and squashes the body wide (sides bulge); release sticks briefly, rebounds taller, and sends waves round the outline (the air-bubble clip). See `theme/physics.md`                           |
+| 2026-12-02 | **Hold and drag** any raised jelly; it stretches and trails, then **springs back home** on release. The DOM element moves with the jelly (content and hit area follow)                                                                                     |
+| 2026-12-02 | **Tunes**: three ready-made feels chosen by us (Soft, default; Bouncy; Thick), one click each. Sliders are behind "Advanced"                                                                                                                               |
+| 2026-12-02 | Adopted from the liquid-glass demo (as theme, not page flow): the panel **dropping in from the top** (project panel) and the **droplet-then-grow** morph (Start flow). The demo page stays as a reference                                                  |
+| 2026-12-02 | **Blur behind glass** is a real Gaussian (half- and quarter-resolution passes), set per body: light on buttons (`material.frost`), strong on panels (`material.panelFrost`). Images are drawn in the WebGL scene so the glass bends and blurs them         |
+| 2026-12-02 | Homepage: the **logo is formed from hundreds of project images**, sampled from the logo file (`glass-home/content.ts` `LOGO_SRC`; swapping the logo is a one-line change). Scrolling **bursts it into a fly-through galaxy** of projects; it loops forever |
+| 2026-12-02 | Clicking a project image opens a **side panel** (title, category, description, "Let's discuss" CTA, which opens the Start flow). Closes with Close, Escape or a click outside                                                                              |
+| 2026-12-02 | Start flow: slower (1.5 s expand via a droplet, 1.15 s collapse); logo, headline and button re-centre as it resizes; **a click outside closes it**                                                                                                         |
+| 2026-12-02 | **Services live inside the Start flow**: after the name, the container grows full-screen into a scroll story (greeting → "Services" → each service with a line drawing → "Make your sales grow" circle and seedling → reverses → back to the button)       |
+| 2026-12-02 | Content is **placeholder** (projects, services, images, seedling instead of the tree video), all in `glass-home/content.ts` and `story/storyArt.ts`                                                                                                        |
 
 ## Iteration log
 
@@ -78,12 +91,41 @@ Provisional choices, made because the brief didn't cover them. Accept or reject 
   reference images were framed differently, so the exact value isn't reliable. Tune it.
 - **Placeholder headline:** "Clarity, in motion."
 
+### Iteration 2 (2026-12-02)
+
+Feedback addressed: hover without bounce; text inside the effect; jelly press/hold/release from
+the three reference clips; drag; ready-made tunes; jelly-only theme; liquid-glass motion
+adopted; proper blur; bigger logo made of images; galaxy fly-through with clickable projects;
+slower, re-centring Start flow with click-away; services story and "Make your sales grow"; loop.
+
+Built:
+
+- Theme: `tokens.ts` (tunes, `press`, `drag`), `physics/softBody.ts` (dent, release waves, drag
+  stretch), `renderer/` (Gaussian blur passes, image tiles, canvas layer, dent and label in the
+  shader, DOM follows the jelly), `react/` (drag, tunes panel).
+- Homepage `glass-home/`: `HomeDemo.tsx` (hero, loop, wiring), `StartFlow.tsx`,
+  `ProjectPanel.tsx`, `galaxy/` (logo sampling, tile atlas, fly-through), `story/` (services
+  story and its drawings), `scroll.ts` (wheel/touch/keys drive the scenes), `content.ts`.
+
+Verified in headless Chromium (software WebGL, about 2 fps): hover, hold, drag and spring-back,
+burst and flight, tile hover and panel, Start expand, click-away, story stages, exit. Not
+verified: smoothness on a real GPU, phones, Safari and Firefox.
+
+Provisional choices (accept or reject):
+
+- The project CTA "Let's discuss" returns to the hero and opens the name step.
+- Scrolling is paused while the name step, the story or a project panel is open.
+- Service cards have no buttons (GPG has "Learn more"; we have no service pages to link yet).
+- The story's Close button and Escape both end the story early.
+- In the hero, the logo tiles breathe slightly and shy away from the cursor.
+
 ## Open items (waiting on you or the team)
 
 - [ ] New brand guide: colours, logo (purplish), fonts. Then replace the placeholder palette in
       `tokens.ts` and the logo on the homepage.
 - [ ] Headline copy for the homepage.
-- [ ] What happens after the name step (the next step of the Start flow).
+- [ ] The real tree video for "Make your sales grow" (the seedling drawing is a placeholder).
+- [ ] Real projects and services from the CMS (Portfolio items, service Categories).
 - [ ] Designer review of the material and physics. Feedback goes into the next iteration.
 - [ ] Confirm the provisional choices above.
 
@@ -91,15 +133,15 @@ Provisional choices, made because the brief didn't cover them. Accept or reject 
 
 - [ ] Tune the material against reference image 1. Idle glass should be clearer, with thicker
       rim refraction.
-- [ ] Liquid shape on hover: image 2 shows a taller crest under the cursor.
 - [ ] Adaptive ink: text and labels switch between light and dark depending on what's behind
       the glass (a principle from the reference video; not implemented yet).
 - [ ] Metaball merging (two bodies joining with a liquid neck), needed for menus and toggles.
-- [ ] Drag interactions (slider and toggle thumbs that become magnifying lenses).
+- [ ] Slider and toggle thumbs that become magnifying lenses while dragged.
 - [ ] The remaining components: nav bar, sidebar, cards, modal, dropdown, toggle, slider,
       floating action controls, image containers and animated navigation. Their rules are in
       `theme/components.md`.
-- [ ] Images and video in the WebGL scene, so glass can refract them.
+- [ ] Video in the WebGL scene (images are done), for the tree video.
+- [ ] Glass on glass: a body refracts the scene, not other bodies in front of it.
 - [ ] Performance pass on a real mid-range laptop and phone.
 - [ ] Accessibility pass: contrast in both modes, focus, reduced motion and screen readers.
 
@@ -110,6 +152,12 @@ Provisional choices, made because the brief didn't cover them. Accept or reject 
   change.
 - **React StrictMode mounts twice in dev.** The engine and bodies must survive
   mount → unmount → mount. For example, label-atlas slots are reclaimed on every mount.
+- **The engine writes `style.transform` on draggable bodies** so the DOM follows the jelly.
+  Never put your own `transform` on a body element; move a wrapper instead (see the service
+  cards and the project panel).
+- **An ancestor with `transform` or `filter` traps `position: fixed` children.** The story's
+  reveal wrapper is itself fixed for this reason.
+- **At most 8 bodies draw at once** (`MAX_BODIES`); hidden bodies (appear ≈ 0) don't count.
 - **Draw order:** raised bodies draw first, inset bodies (fields) last, because children
   register before parents.
 - **A shader compile error switches to the CSS fallback** instead of showing a black screen.
@@ -133,5 +181,6 @@ Provisional choices, made because the brief didn't cover them. Accept or reject 
 | Physics                     | `resources/js/design-lab/glass-theme/physics/softBody.ts` |
 | Renderer and shaders        | `resources/js/design-lab/glass-theme/renderer/`           |
 | Components and tuning panel | `resources/js/design-lab/glass-theme/react/`              |
-| Homepage demo               | `resources/js/design-lab/glass-home/HomeDemo.tsx`         |
+| Homepage demo               | `resources/js/design-lab/glass-home/`                     |
+| Placeholder content, logo   | `resources/js/design-lab/glass-home/content.ts`           |
 | Designer's briefs (summary) | `theme/README.md`, "Sources"                              |

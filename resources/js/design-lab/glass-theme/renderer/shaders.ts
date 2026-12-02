@@ -1,16 +1,21 @@
 /**
- * GLSL (WebGL2 / GLSL ES 3.00) for the glass renderer.
+ * GLSL (WebGL2 / GLSL ES 3.00) for the jelly glass renderer.
  *
- * Pass 1, BACKDROP: the studio scene the glass sits in, rendered into a
- * mip-mapped target. It already contains each body's contact shadow, the
+ * Pass 1, BACKDROP: the studio scene the glass sits in, rendered into the
+ * scene target. It already contains each body's contact shadow, the
  * caustic light it focuses below itself and the coloured light it spills,
  * so neighbouring glass sees (and refracts) each other's light.
+ * Pass 1b, TILES / LAYER: image tiles (the logo and the projects galaxy)
+ * and an optional canvas layer, drawn into the same scene target, so the
+ * glass bends and blurs them like everything else behind it.
+ * Pass 2, BLUR: the scene is blurred at half and quarter resolution with a
+ * separable Gaussian. Glass mixes sharp, half and quarter by its frost.
+ * Pass 3, GLASS: draws the scene to the screen, then every body on top.
  *
- * Pass 2, GLASS: draws the backdrop to the screen, then every glass body on
- * top. Coordinates are CSS px with y pointing down, matching the DOM.
+ * Coordinates are CSS px with y pointing down, matching the DOM.
  */
 
-export const MAX_BODIES = 6;
+export const MAX_BODIES = 8;
 export const MAX_RIPPLES = 8;
 
 export const VERTEX = /* glsl */ `
@@ -146,15 +151,138 @@ void main() {
 }
 `;
 
+/* ---------------------------------------------------------------------- */
+/* Image tiles: one instanced batch of rounded squares from an atlas        */
+/* ---------------------------------------------------------------------- */
+
+export const TILE_VERTEX = /* glsl */ `
+precision highp float;
+
+uniform vec2 uRes;      // viewport, CSS px
+uniform float uGrid;    // tiles per atlas row
+
+// x, y (CSS px), half size (px), alpha
+layout(location = 0) in vec4 aPos;
+// atlas index, highlight (0-1), 0, 0
+layout(location = 1) in vec4 aTile;
+
+out vec2 vLocal;
+out vec2 vAtlas;
+out float vAlpha;
+out float vHighlight;
+
+void main() {
+    // Two triangles from the vertex id: corners of a unit square.
+    int id = gl_VertexID;
+    vec2 corner = vec2(
+        (id == 1 || id == 2 || id == 4) ? 1.0 : 0.0,
+        (id == 2 || id == 4 || id == 5) ? 1.0 : 0.0
+    );
+    vLocal = corner;
+    float index = aTile.x;
+    vec2 cell = vec2(mod(index, uGrid), floor(index / uGrid));
+    vAtlas = (cell + corner) / uGrid;
+    vAlpha = aPos.w;
+    vHighlight = aTile.y;
+
+    vec2 p = aPos.xy + (corner * 2.0 - 1.0) * aPos.z;
+    gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);
+}
+`;
+
+export const TILE_FRAGMENT = /* glsl */ `
+precision highp float;
+
+uniform sampler2D uAtlas;
+
+in vec2 vLocal;
+in vec2 vAtlas;
+in float vAlpha;
+in float vHighlight;
+out vec4 fragColor;
+
+void main() {
+    // Rounded corners with a soft (antialiased) edge.
+    vec2 q = abs(vLocal - 0.5) - 0.5 + 0.14;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.14;
+    float w = fwidth(d);
+    float mask = 1.0 - smoothstep(-w, w, d);
+    vec3 c = texture(uAtlas, vAtlas).rgb;
+    // Hovered tile: a bright ring and a lift in brightness.
+    float ring = smoothstep(-w * 3.0, -w, d) * vHighlight;
+    c = mix(c * (1.0 + vHighlight * 0.12), vec3(1.0), ring * 0.9);
+    float a = mask * vAlpha;
+    fragColor = vec4(c * a, a);
+}
+`;
+
+/** Composites a canvas layer (premultiplied) over the scene. */
+export const LAYER_FRAGMENT = /* glsl */ `
+precision highp float;
+
+uniform sampler2D uLayer;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+void main() {
+    fragColor = texture(uLayer, vec2(vUv.x, 1.0 - vUv.y));
+}
+`;
+
+/* ---------------------------------------------------------------------- */
+/* Blur: downsample, then a separable 9-tap Gaussian (linear sampling)      */
+/* ---------------------------------------------------------------------- */
+
+export const COPY_FRAGMENT = /* glsl */ `
+precision highp float;
+
+uniform sampler2D uSource;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+void main() {
+    fragColor = texture(uSource, vUv);
+}
+`;
+
+export const GAUSS_FRAGMENT = /* glsl */ `
+precision highp float;
+
+uniform sampler2D uSource;
+uniform vec2 uStep;     // one texel along the blur direction, times the spread
+
+in vec2 vUv;
+out vec4 fragColor;
+
+void main() {
+    vec4 c = texture(uSource, vUv) * 0.2270270270;
+    c += texture(uSource, vUv + uStep * 1.3846153846) * 0.3162162162;
+    c += texture(uSource, vUv - uStep * 1.3846153846) * 0.3162162162;
+    c += texture(uSource, vUv + uStep * 3.2307692308) * 0.0702702703;
+    c += texture(uSource, vUv - uStep * 3.2307692308) * 0.0702702703;
+    fragColor = c;
+}
+`;
+
+/* ---------------------------------------------------------------------- */
+/* Glass                                                                    */
+/* ---------------------------------------------------------------------- */
+
 export const GLASS_FRAGMENT = /* glsl */ `
 ${COMMON}
 uniform sampler2D uScene;
+uniform sampler2D uBlur1;     // half resolution, blurred
+uniform sampler2D uBlur2;     // quarter resolution, blurred more
 uniform sampler2D uLabels;
 uniform sampler2D uBodyData;  // r: skin offset per rim node, g: liquid depth per column
 uniform vec2 uLabelSize;      // atlas size, px
 uniform float uLabelRow;      // atlas row height, px
 uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, 0
 uniform vec4 uPtr[MAXB];      // pointer x, y (CSS px), press glow x, y
+uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), 0
+uniform vec4 uDent[MAXB];     // x, y (CSS px), depth (px, < 0 = dome), radius (px)
 uniform vec4 uRipple[MAXR];   // x, y (CSS px), age (s), amplitude
 uniform float uRippleBody[MAXR];
 uniform int uRippleCount;
@@ -162,7 +290,6 @@ uniform int uRippleCount;
 uniform float uIor;
 uniform float uRefraction;
 uniform float uDispersion;
-uniform float uFrost;
 uniform float uTintAmount;
 uniform float uFresnel;
 uniform float uRim;
@@ -239,14 +366,22 @@ vec3 liquidColor(float x01) {
     return mix(mix(uLiq0, uLiq1, smoothstep(0.0, 0.55, t)), uLiq2, smoothstep(0.5, 1.0, t));
 }
 
-vec3 sceneAt(vec2 p, float lod) {
-    return textureLod(uScene, clamp(vec2(p.x / uRes.x, 1.0 - p.y / uRes.y), 0.001, 0.999), lod).rgb;
+// What's behind the glass: sharp, or blurred by the body's frost (0-1).
+vec3 sceneAt(vec2 p, float frost) {
+    vec2 uv = clamp(vec2(p.x / uRes.x, 1.0 - p.y / uRes.y), 0.001, 0.999);
+    vec3 a = texture(uScene, uv).rgb;
+    if (frost <= 0.001) return a;
+    vec3 b = texture(uBlur1, uv).rgb;
+    if (frost <= 0.5) return mix(a, b, frost * 2.0);
+    return mix(b, texture(uBlur2, uv).rgb, frost * 2.0 - 1.0);
 }
 
-float labelAt(int b, vec2 p) {
+// The label lives inside the jelly, so it is laid out in the body's REST
+// shape: q is an offset from the centre in rest-shape CSS px.
+float labelAt(int b, vec2 q) {
     vec4 L = uLabel[b];
     if (L.x < 0.0 || L.y <= 0.001) return 0.0;
-    vec2 local = (p - uRect[b].xy) * uDpr;
+    vec2 local = q * uDpr;
     // Stay inside this label's own row, or neighbouring rows bleed in.
     if (abs(local.y) > uLabelRow * 0.5 - 1.0 || abs(local.x) > uLabelSize.x * 0.5 - 1.0) return 0.0;
     vec2 regular = vec2(uLabelSize.x * 0.5 + local.x, (L.x * 2.0 + 0.5) * uLabelRow + local.y);
@@ -265,6 +400,7 @@ void main() {
         vec4 R = uRect[b];
         vec4 S = uState[b];
         vec4 Sh = uShape[b];
+        vec4 X = uExtra[b];
 
         // Cheap reject outside the body's bounds (+ room for skin bulges).
         vec2 q = p - R.xy;
@@ -296,13 +432,21 @@ void main() {
         }
 
         // ---- Surface shape -------------------------------------------------
-        // Thick glass with a round bevel: steep at the rim, flat in the middle.
+        // Thick jelly with a round bevel: steep at the rim, flat in the middle.
         float B = max(Sh.y, 1.0);
         float T = Sh.z;
         float s = clamp(e / B, 0.0, 1.0);
         float root = sqrt(max(1.0 - (1.0 - s) * (1.0 - s), 1e-3));
         float slope = min(T * (1.0 - s) / (B * root), 6.0);
         vec3 n = vec3(g * slope, 1.0);
+
+        // The finger dent (or, on the rebound, a dome): a smooth bowl in
+        // the face. Its slope tilts the surface toward the press point.
+        vec4 D = uDent[b];
+        vec2 dq = p - D.xy;
+        float dR2 = max(D.w * D.w, 1.0);
+        float bowl = exp(-dot(dq, dq) / dR2);
+        n.xy -= D.z * bowl * 2.0 * dq / dR2 * 2.4;
 
         // Ripples on the skin.
         float rh = rippleHeight(b, p);
@@ -324,11 +468,11 @@ void main() {
         // Snell, small-angle: the view ray bends by (1 - 1/ior) of the tilt.
         float power = uRefraction * (1.0 - 1.0 / uIor) / (1.0 - 1.0 / 1.42) * appear;
         vec2 bend = -n.xy * power;
-        float lod = uFrost * appear;
+        float frost = X.z * smoothstep(0.0, 0.6, appear);
         vec3 refracted = vec3(
-            sceneAt(p + bend * (1.0 - uDispersion), lod).r,
-            sceneAt(p + bend, lod).g,
-            sceneAt(p + bend * (1.0 + uDispersion), lod).b
+            sceneAt(p + bend * (1.0 - uDispersion), frost).r,
+            sceneAt(p + bend, frost).g,
+            sceneAt(p + bend * (1.0 + uDispersion), frost).b
         );
         refracted = mix(refracted, refracted * uTint, uTintAmount);
 
@@ -364,24 +508,34 @@ void main() {
         vec3 H2 = normalize(vec3(-uKeyDir.xy, uKeyDir.z) + V);
         spec += pow(max(dot(n, H2), 0.0), uShininess * 0.6) * uKeyIntensity * 0.2;
 
+        // Hover is light only: the cursor is a small lamp above the jelly.
+        // Its highlight slides over the surface and it lights a soft pool
+        // in the liquid below it. Nothing moves.
         vec4 P = uPtr[b];
         vec3 Lp = normalize(vec3(P.xy - p, uPointerHeight));
         float pointerSpec = pow(max(dot(n, normalize(Lp + V)), 0.0), uShininess * 1.5) * uPointerLight * S.y;
+        float pool = exp(-dot(p - P.xy, p - P.xy) / (R.w * R.w * 2.2)) * S.y;
         float pressGlow = S.z * exp(-dot(p - P.zw, p - P.zw) / (R.w * R.w * 1.6));
 
         float rimLine = exp(-e / 1.1);
         float lit = 0.55 + 0.45 * dot(g, normalize(-uKeyDir.xy + 1e-5));
-        vec3 rim = uKeyColor * rimLine * uRim * (0.5 + lit) ;
+        vec3 rim = uKeyColor * rimLine * uRim * (0.5 + lit + S.y * 0.5);
         vec3 fringe = spectrum(fract(atan(g.y, g.x) / 6.2831853 + p.x * 0.0015 + uTime * 0.02))
             * exp(-e / 4.0) * smoothstep(B * 1.2, 0.0, e) * uSpectral * (0.35 + 0.65 * max(exc, S.y));
 
         vec3 body = refracted * (1.0 - fresnel) + env * fresnel;
         body += uKeyColor * spec + mix(uKeyColor, lc, 0.5) * pointerSpec + rim + fringe;
-        body += lc * pressGlow * 0.35;
+        body += lc * (pressGlow * 0.35 + pool * 0.16);
+        // A deep dent is thinner jelly: a touch darker at its centre.
+        body *= 1.0 - 0.06 * bowl * clamp(D.z / 8.0, 0.0, 1.0);
 
-        // ---- Label: drawn inside the glass, so ripples and liquid bend it --
-        vec2 warp = rg * 30.0 + vec2(-surfaceSlope, 1.0) * meniscus * S.x * 2.0;
-        float ink = labelAt(b, p + warp);
+        // ---- Label: inside the jelly, so it deforms with it ---------------
+        // Laid out in the rest shape (squash and stretch carry it), then
+        // displaced by the same refraction as the backdrop (half strength:
+        // it sits halfway into the body), plus the liquid's surface.
+        vec2 rest = X.xy / max(R.zw, vec2(1.0));
+        vec2 warp = bend * 0.5 + rg * 18.0 + vec2(-surfaceSlope, 1.0) * meniscus * S.x * 2.0;
+        float ink = labelAt(b, (q + warp) * rest);
         body = mix(body, mix(uInk, uInkActive, uLabel[b].z), ink);
 
         col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));

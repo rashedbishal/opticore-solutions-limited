@@ -4,9 +4,9 @@ import { useEffect, useRef } from 'react';
 import { useGlassEngine } from './GlassStage';
 
 /**
- * Turns a DOM element into a glass body. The element keeps doing layout,
- * input and accessibility; the engine follows its box every frame and
- * draws the glass where it is.
+ * Turns a DOM element into a jelly glass body. The element keeps doing
+ * layout, input and accessibility; the engine follows its box every frame,
+ * draws the glass where it is, and moves the element with the jelly.
  *
  * Returns a ref to the body handle, for use in event handlers only.
  */
@@ -16,7 +16,7 @@ export function useGlassBody(
 ) {
     const engine = useGlassEngine();
     const handle = useRef<GlassBodyHandle | null>(null);
-    const { variant, radius, preset, label } = options;
+    const { variant, radius, content, frost, draggable, label } = options;
 
     useEffect(() => {
         const el = ref.current;
@@ -25,7 +25,14 @@ export function useGlassBody(
             return;
         }
 
-        const body = engine.register(el, { variant, radius, preset, label });
+        const body = engine.register(el, {
+            variant,
+            radius,
+            content,
+            frost,
+            draggable,
+            label,
+        });
         handle.current = body;
 
         return () => {
@@ -34,7 +41,7 @@ export function useGlassBody(
         };
         // Label changes are applied below without re-creating the body.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [engine, ref, variant, radius, preset]);
+    }, [engine, ref, variant, radius, content, frost, draggable]);
 
     useEffect(() => {
         if (label !== undefined) {

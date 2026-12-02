@@ -1,6 +1,6 @@
-import type { GlassMode, GlassTheme, PresetName } from '../tokens';
+import type { GlassMode, GlassTheme, TuneName } from '../tokens';
 import { useState } from 'react';
-import { glassTheme } from '../tokens';
+import { glassTheme, TUNES } from '../tokens';
 import { useGlassTheme } from './GlassStage';
 
 type Slider = [
@@ -11,16 +11,61 @@ type Slider = [
     step: number,
 ];
 
-const PRESETS: PresetName[] = ['water', 'jelly', 'firm'];
-
-function groups(
-    mode: GlassMode,
-    preset: PresetName,
-): { title: string; sliders: Slider[] }[] {
+function groups(mode: GlassMode): { title: string; sliders: Slider[] }[] {
     const l = `lighting.${mode}`;
-    const p = `physics.${preset}`;
 
     return [
+        {
+            title: 'Press and release',
+            sliders: [
+                ['press.depth', 'Dent depth (px)', 0, 24, 0.5],
+                ['press.radius', 'Dent size', 0.3, 1.6, 0.01],
+                ['press.sink', 'Sink speed', 10, 400, 5],
+                ['press.stick', 'Sticky moment (s)', 0, 0.4, 0.01],
+                ['press.rebound', 'Rebound stiffness', 20, 500, 5],
+                [
+                    'press.reboundDamping',
+                    'Rebound damping (ζ)',
+                    0.05,
+                    1.2,
+                    0.01,
+                ],
+                ['press.squash', 'Squash', 0, 0.6, 0.01],
+                ['press.bulge', 'Side bulge (px)', 0, 16, 0.5],
+                ['press.wave', 'Release waves', 0, 800, 10],
+            ],
+        },
+        {
+            title: 'Jelly body',
+            sliders: [
+                ['physics.mass', 'Mass', 0.2, 5, 0.05],
+                ['physics.stiffness', 'Stiffness', 20, 1500, 5],
+                ['physics.damping', 'Damping', 0, 80, 0.5],
+                ['physics.incompressibility', 'Incompressibility', 0, 1, 0.01],
+                ['physics.rimStiffness', 'Skin stiffness', 20, 3000, 10],
+                ['physics.rimTension', 'Skin tension', 0, 4000, 10],
+                ['physics.rimDamping', 'Skin damping', 0, 60, 0.5],
+                ['physics.contentFirmness', 'Panel firmness (×)', 1, 6, 0.1],
+            ],
+        },
+        {
+            title: 'Drag',
+            sliders: [
+                ['drag.threshold', 'Start after (px)', 1, 30, 1],
+                ['drag.stretch', 'Stretch', 0, 0.001, 0.00001],
+                ['drag.tail', 'Tail', 0, 30, 0.5],
+            ],
+        },
+        {
+            title: 'Ripples',
+            sliders: [
+                ['ripple.speed', 'Speed (px/s)', 20, 600, 5],
+                ['ripple.wavelength', 'Wavelength (px)', 4, 60, 1],
+                ['ripple.decay', 'Decay (1/s)', 0.2, 8, 0.1],
+                ['ripple.width', 'Packet width (px)', 4, 120, 1],
+                ['ripple.amplitude', 'Amplitude', 0, 4, 0.05],
+            ],
+        },
         {
             title: 'Material',
             sliders: [
@@ -29,7 +74,8 @@ function groups(
                 ['material.dispersion', 'Dispersion', 0, 0.6, 0.01],
                 ['material.thickness', 'Thickness (px)', 4, 60, 1],
                 ['material.bevel', 'Bevel (px)', 4, 60, 1],
-                ['material.frost', 'Frost (mip)', 0, 5, 0.1],
+                ['material.frost', 'Blur behind buttons', 0, 1, 0.01],
+                ['material.panelFrost', 'Blur behind panels', 0, 1, 0.01],
                 ['material.tint', 'Tint', 0, 1, 0.01],
                 ['material.fresnel', 'Fresnel F0', 0, 0.3, 0.005],
                 ['material.rim', 'Rim light', 0, 2, 0.01],
@@ -51,51 +97,17 @@ function groups(
             ],
         },
         {
-            title: `Body physics (${preset})`,
+            title: 'Liquid and light-up',
             sliders: [
-                [`${p}.mass`, 'Mass', 0.2, 5, 0.05],
-                [`${p}.stiffness`, 'Stiffness', 20, 1500, 5],
-                [`${p}.damping`, 'Damping', 0, 80, 0.5],
-                [`${p}.incompressibility`, 'Incompressibility', 0, 1, 0.01],
-                [`${p}.rimStiffness`, 'Skin stiffness', 20, 3000, 10],
-                [`${p}.rimTension`, 'Skin tension', 0, 4000, 10],
-                [`${p}.rimDamping`, 'Skin damping', 0, 60, 0.5],
-            ],
-        },
-        {
-            title: 'Liquid',
-            sliders: [
+                ['interaction.hoverExcitation', 'Hover light-up', 0, 1, 0.01],
+                ['interaction.pressExcitation', 'Press light-up', 0, 1, 0.01],
                 ['liquid.fill', 'Fill level', 0, 0.9, 0.01],
                 ['liquid.gravity', 'Gravity', 1, 30, 0.5],
                 ['liquid.viscosity', 'Viscosity', 0, 10, 0.1],
-                ['liquid.attraction', 'Cursor attraction', 0, 60, 0.5],
-                ['liquid.inertia', 'Inertia', 0, 0.02, 0.0005],
+                ['liquid.attraction', 'Gathers under finger', 0, 60, 0.5],
                 ['liquid.absorption', 'Absorption', 0, 6, 0.05],
                 ['liquid.glow', 'Glow', 0, 2, 0.01],
                 ['liquid.pressTint', 'Press tint', 0, 1, 0.01],
-            ],
-        },
-        {
-            title: 'Ripples',
-            sliders: [
-                ['ripple.speed', 'Speed (px/s)', 20, 600, 5],
-                ['ripple.wavelength', 'Wavelength (px)', 4, 60, 1],
-                ['ripple.decay', 'Decay (1/s)', 0.2, 8, 0.1],
-                ['ripple.width', 'Packet width (px)', 4, 120, 1],
-                ['ripple.amplitude', 'Amplitude', 0, 4, 0.05],
-            ],
-        },
-        {
-            title: 'Interaction',
-            sliders: [
-                ['interaction.hoverScale', 'Hover scale', 1, 1.6, 0.01],
-                ['interaction.pressScale', 'Press scale', 0.8, 1.3, 0.01],
-                ['interaction.hoverExcitation', 'Hover light-up', 0, 1, 0.01],
-                ['interaction.pressExcitation', 'Press light-up', 0, 1, 0.01],
-                ['interaction.hoverBulge', 'Hover bulge (px)', 0, 20, 0.5],
-                ['interaction.pressImpulse', 'Press impulse', 0, 1200, 10],
-                ['interaction.pressDrop', 'Press liquid drop', 0, 0.6, 0.01],
-                ['interaction.glowDecay', 'Glow decay (1/s)', 0.2, 10, 0.1],
             ],
         },
         {
@@ -119,22 +131,20 @@ function read(theme: GlassTheme, path: string): number {
     return node as number;
 }
 
+const CHIP =
+    'rounded-full border border-white/20 bg-black/55 px-4 py-2 text-sm text-white backdrop-blur-md hover:bg-black/70';
+
 /**
- * Live tuning for the glass theme. Every slider writes a token; the renderer
- * picks it up next frame. "Copy values" puts the full theme JSON on the
- * clipboard so an approved setting can be pasted into tokens.ts.
+ * Tuning for the jelly theme. The three tunes are ready-made feels; pick
+ * one and press the jelly. "Advanced" opens every token as a slider, and
+ * "Copy values" puts the full theme JSON on the clipboard so an approved
+ * setting can be pasted into tokens.ts.
  */
 export function TuningPanel() {
     const theme = useGlassTheme();
-    const [open, setOpen] = useState(false);
-    const [preset, setPreset] = useState<PresetName>('water');
+    const [advanced, setAdvanced] = useState(false);
     const [copied, setCopied] = useState(false);
     const palette = theme.palette[theme.mode];
-    const physics = theme.physics[preset];
-    const frequency =
-        Math.sqrt(physics.stiffness / physics.mass) / (2 * Math.PI);
-    const zeta =
-        physics.damping / (2 * Math.sqrt(physics.stiffness * physics.mass));
 
     const copy = () => {
         navigator.clipboard
@@ -146,8 +156,30 @@ export function TuningPanel() {
     };
 
     return (
-        <div className="fixed top-4 right-4 z-50 flex max-h-[calc(100dvh-2rem)] flex-col items-end gap-2 font-sans">
-            <div className="flex gap-2">
+        <div
+            data-no-scroll
+            className="fixed top-4 right-4 z-50 flex max-h-[calc(100dvh-2rem)] flex-col items-end gap-2 font-sans"
+        >
+            <div className="flex flex-wrap justify-end gap-2">
+                <div
+                    role="radiogroup"
+                    aria-label="Jelly tune"
+                    className="flex rounded-full border border-white/20 bg-black/55 p-1 text-sm text-white backdrop-blur-md"
+                >
+                    {(Object.keys(TUNES) as TuneName[]).map((name) => (
+                        <button
+                            key={name}
+                            type="button"
+                            role="radio"
+                            aria-checked={theme.tune === name}
+                            title={TUNES[name].description}
+                            onClick={() => glassTheme.applyTune(name)}
+                            className={`rounded-full px-3 py-1 ${theme.tune === name ? 'bg-white text-black' : 'hover:bg-white/15'}`}
+                        >
+                            {TUNES[name].title}
+                        </button>
+                    ))}
+                </div>
                 <button
                     type="button"
                     onClick={() =>
@@ -155,22 +187,28 @@ export function TuningPanel() {
                             theme.mode === 'light' ? 'dark' : 'light',
                         )
                     }
-                    className="rounded-full border border-white/20 bg-black/55 px-4 py-2 text-sm text-white backdrop-blur-md hover:bg-black/70"
+                    className={CHIP}
                 >
                     {theme.mode === 'light' ? 'Dark mode' : 'Light mode'}
                 </button>
                 <button
                     type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpen(!open)}
-                    className="rounded-full border border-white/20 bg-black/55 px-4 py-2 text-sm text-white backdrop-blur-md hover:bg-black/70"
+                    aria-expanded={advanced}
+                    onClick={() => setAdvanced(!advanced)}
+                    className={CHIP}
                 >
-                    {open ? 'Close tuning' : 'Tune'}
+                    {advanced ? 'Close advanced' : 'Advanced'}
                 </button>
             </div>
 
-            {open && (
-                <div className="w-80 overflow-y-auto rounded-2xl border border-white/15 bg-zinc-950/85 p-4 text-xs text-zinc-200 shadow-2xl backdrop-blur-xl">
+            {advanced && (
+                <div className="w-80 overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-zinc-950/85 p-4 text-xs text-zinc-200 shadow-2xl backdrop-blur-xl">
+                    <p className="mb-3 text-zinc-400">
+                        Tune:{' '}
+                        {theme.tune === 'custom'
+                            ? 'custom (edited)'
+                            : TUNES[theme.tune].title}
+                    </p>
                     <div className="mb-3 flex gap-2">
                         <button
                             type="button"
@@ -188,35 +226,7 @@ export function TuningPanel() {
                         </button>
                     </div>
 
-                    <label className="mb-3 flex items-center justify-between gap-2">
-                        <span className="text-zinc-400">
-                            Physics preset to tune
-                        </span>
-                        <select
-                            value={preset}
-                            onChange={(e) =>
-                                setPreset(e.target.value as PresetName)
-                            }
-                            className="rounded bg-white/10 px-2 py-1"
-                        >
-                            {PRESETS.map((name) => (
-                                <option
-                                    key={name}
-                                    value={name}
-                                    className="bg-zinc-900"
-                                >
-                                    {name}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <p className="mb-3 text-zinc-500">
-                        {preset}: natural frequency {frequency.toFixed(2)} Hz,
-                        damping ratio ζ {zeta.toFixed(2)}
-                        {zeta < 1 ? ' (wobbles)' : ' (no overshoot)'}
-                    </p>
-
-                    {groups(theme.mode, preset).map((group) => (
+                    {groups(theme.mode).map((group) => (
                         <fieldset key={group.title} className="mb-4">
                             <legend className="mb-2 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
                                 {group.title}
