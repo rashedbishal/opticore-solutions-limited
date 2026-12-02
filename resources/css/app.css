@@ -8,6 +8,10 @@
 @source '../views';
 @source '../js/**/*.{ts,tsx}';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+/* The Design Lab compiles its own utilities (resources/js/design-lab/design-lab.css)
+   so its classes never add weight to the storefront/CMS stylesheet. */
+@source not '../js/design-lab';
+@source not '../js/pages/DesignLab';
 
 /* Public-site fonts (Inter for body copy, Metropolis for headings), sourced
    from resources/fonts/Inter and resources/fonts/metropolis so Vite manages

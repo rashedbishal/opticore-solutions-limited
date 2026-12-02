@@ -82,6 +82,7 @@ use App\Http\Middleware\RedirectAdminToPanel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 use Spatie\Health\Http\Controllers\HealthCheckResultsController;
 
 // Broadcasting Auth — accessible by web users and admins.
@@ -98,6 +99,20 @@ Route::post('/broadcasting/auth', function (Request $request) {
 })->middleware(['web', 'auth:web,admin']);
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+// Design Lab — standalone sandbox for the next storefront design (see
+// resources/js/design-lab). Public but unlisted: not linked anywhere, not in
+// the sitemap, and sent with noindex. Kept outside RedirectAdminToPanel so
+// staff can open it while logged in to the CMS. Unknown slugs are handled by
+// the page itself (it falls back to the demo index).
+Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = null) {
+    $response = Inertia::render('DesignLab/Index', ['demo' => $demo])->toResponse($request);
+    $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+    return $response;
+})
+    ->where('demo', '[a-z0-9-]+')
+    ->name('design-lab');
 
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {

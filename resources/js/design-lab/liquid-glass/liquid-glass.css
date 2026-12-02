@@ -1,0 +1,39 @@
+/*
+ * Imported from the video-animation-test prototype's src/index.css.
+ * Only the `.liquid-glass` component classes are kept. The prototype's global
+ * `html`/`body` rules and `@theme` tokens were left out so nothing here can
+ * restyle the storefront or the CMS. The DesignLab page sets the dark
+ * backdrop and system font on its own wrapper instead.
+ *
+ * Liquid glass surface. Mostly transparent so the scene behind shows through,
+ * with bright rim highlights on opposite edges and a soft contact shadow.
+ */
+@layer components {
+    .liquid-glass {
+        position: absolute;
+        overflow: hidden;
+        isolation: isolate;
+        background: radial-gradient(
+            120% 120% at 50% 35%,
+            rgb(255 255 255 / 0.05),
+            rgb(255 255 255 / 0.01) 60%,
+            rgb(255 255 255 / 0.08)
+        );
+        backdrop-filter: blur(1.2px) saturate(1.1) brightness(1.04);
+        box-shadow:
+            inset 0 0 0 1px rgb(255 255 255 / 0.35),
+            inset 10px -10px 14px -12px rgb(255 255 255 / 1),
+            inset -8px 8px 12px -12px rgb(255 255 255 / 0.9),
+            inset 0 0 40px rgb(255 255 255 / 0.06),
+            0 40px 60px -35px rgb(0 0 0 / 0.3);
+    }
+
+    .liquid-glass--sheet {
+        backdrop-filter: brightness(1.05) contrast(1.18);
+        box-shadow:
+            inset 0 0 0 2px rgb(255 255 255 / 0.35),
+            inset 18px -18px 30px -20px rgb(255 255 255 / 0.9),
+            inset -18px -18px 30px -20px rgb(255 255 255 / 0.6),
+            0 50px 80px -40px rgb(0 0 0 / 0.5);
+    }
+}

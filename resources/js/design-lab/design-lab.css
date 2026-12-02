@@ -1,0 +1,13 @@
+/*
+ * Tailwind utilities for the Design Lab only. resources/css/app.css excludes
+ * the lab's files from its scan, so lab-only classes live here and never ship
+ * in the storefront/CMS stylesheet. Theme tokens are referenced, not emitted
+ * (app.css already defines them), and no preflight or base styles are output.
+ * This file loads only when /design-lab is opened.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme) theme(reference);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@source './';
+@source '../pages/DesignLab';
