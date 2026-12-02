@@ -1,0 +1,392 @@
+/**
+ * GLSL (WebGL2 / GLSL ES 3.00) for the glass renderer.
+ *
+ * Pass 1, BACKDROP: the studio scene the glass sits in, rendered into a
+ * mip-mapped target. It already contains each body's contact shadow, the
+ * caustic light it focuses below itself and the coloured light it spills,
+ * so neighbouring glass sees (and refracts) each other's light.
+ *
+ * Pass 2, GLASS: draws the backdrop to the screen, then every glass body on
+ * top. Coordinates are CSS px with y pointing down, matching the DOM.
+ */
+
+export const MAX_BODIES = 6;
+export const MAX_RIPPLES = 8;
+
+export const VERTEX = /* glsl */ `
+out vec2 vUv;
+
+// One triangle covering the screen; no vertex buffers needed.
+void main() {
+    vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+    vUv = p;
+    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+`;
+
+const COMMON = /* glsl */ `
+precision highp float;
+precision highp int;
+
+#define MAXB ${MAX_BODIES}
+#define MAXR ${MAX_RIPPLES}
+
+uniform vec2 uRes;      // viewport, CSS px
+uniform float uDpr;     // drawing-buffer px per CSS px
+uniform float uTime;
+uniform int uCount;
+uniform vec4 uRect[MAXB];   // centre x, centre y, half width, half height
+uniform vec4 uShape[MAXB];  // corner radius, bevel, thickness, variant (0 raised, 1 inset)
+uniform vec4 uState[MAXB];  // excitation, hover/focus, press glow, appear
+
+float sdRoundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+vec2 pixel() {
+    return vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+}
+
+vec3 spectrum(float t) {
+    // Smooth rainbow, t in 0..1.
+    return clamp(abs(mod(t * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+}
+`;
+
+export const BACKDROP_FRAGMENT = /* glsl */ `
+${COMMON}
+uniform vec2 uPointer;        // smoothed pointer, 0..1
+uniform vec3 uCanvasTop;
+uniform vec3 uCanvasBottom;
+uniform vec3 uSilk;
+uniform vec3 uSilkShade;
+uniform vec3 uCaustic;
+uniform vec3 uShadowColor;
+uniform vec3 uLiq0;
+uniform vec3 uLiq1;
+uniform vec3 uLiq2;
+uniform float uDrift;
+uniform float uPointerReact;
+uniform float uSilkContrast;
+uniform float uCaustics;
+uniform float uShadow;
+uniform float uSpill;
+uniform float uDark;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+// One fold of silk: a bright crest line with shade falling away below it.
+vec3 fold(vec3 col, vec2 uv, float base, float amp, float freq, float phase, float width, float strength) {
+    float y = base
+        + amp * sin(uv.x * freq + phase)
+        + amp * 0.35 * sin(uv.x * freq * 2.1 + phase * 1.7 + 1.3);
+    float d = uv.y - y;
+    float crest = exp(-(d * d) / (width * width));
+    float below = smoothstep(0.0, width * 6.0, d) * (1.0 - smoothstep(width * 6.0, width * 22.0, d));
+    col = mix(col, uSilk, crest * 0.55 * strength * uSilkContrast);
+    col = mix(col, uSilkShade, below * 0.22 * strength * uSilkContrast);
+    return col;
+}
+
+void main() {
+    vec2 p = pixel();
+    vec2 uv = vec2(p.x / uRes.y, p.y / uRes.y); // aspect-correct, height = 1
+    float t = uTime * uDrift;
+    vec2 ptr = (uPointer - 0.5) * uPointerReact;
+
+    vec3 col = mix(uCanvasTop, uCanvasBottom, smoothstep(0.0, 1.0, p.y / uRes.y));
+
+    // Silk folds. They lean toward the cursor (parallax) and drift slowly.
+    col = fold(col, uv + vec2(0.0, -ptr.y * 0.04), 0.38 + ptr.y * 0.03, 0.16, 2.2, t * 6.0 + ptr.x * 0.9, 0.006, 1.0);
+    col = fold(col, uv + vec2(ptr.x * 0.03, -ptr.y * 0.02), 0.62, 0.12, 1.6, 2.4 - t * 4.0 + ptr.x * 0.6, 0.004, 0.75);
+    col = fold(col, uv, 0.2 - ptr.y * 0.02, 0.1, 3.1, 4.1 + t * 5.0 - ptr.x * 0.5, 0.003, 0.5);
+
+    // A broad soft light follows the cursor, like a lamp being moved.
+    vec2 lamp = vec2(uPointer.x * uRes.x / uRes.y, uPointer.y);
+    float lampLight = exp(-dot(uv - lamp, uv - lamp) * 1.6) * 0.06 * uPointerReact;
+    col += uSilk * lampLight * (1.0 - uDark * 0.6);
+
+    // Floor: the lower part of the studio darkens slightly toward the viewer.
+    col *= 1.0 - smoothstep(0.75, 1.0, p.y / uRes.y) * 0.04;
+
+    for (int i = 0; i < MAXB; i++) {
+        if (i >= uCount) break;
+        if (uShape[i].w > 0.5) continue; // inset bodies sit in a surface; no shadow
+        vec4 R = uRect[i];
+        vec4 S = uState[i];
+        float appear = S.w;
+        float exc = S.x;
+
+        // Contact shadow: soft, slightly below and smaller than the body.
+        float sd = sdRoundBox(p - R.xy - vec2(0.0, R.w * 0.55), R.zw * vec2(0.9, 0.55), min(uShape[i].x, R.w));
+        float shadow = 1.0 - smoothstep(-R.w * 0.6, R.w * 0.9, sd);
+        col = mix(col, uShadowColor, shadow * uShadow * appear);
+
+        // Caustic: the body is a lens; it focuses light into a bright band
+        // just below it, with dispersed colour at the band's ends.
+        vec2 cq = (p - R.xy - vec2(0.0, R.w * 1.15)) / vec2(R.z * 0.95, R.w * 0.38);
+        float ce = dot(cq, cq);
+        float band = exp(-ce * 2.2);
+        float edge = exp(-pow(ce - 0.55, 2.0) * 18.0);
+        vec3 liquid = mix(mix(uLiq0, uLiq1, smoothstep(0.0, 0.5, cq.x * 0.5 + 0.5)), uLiq2, smoothstep(0.5, 1.0, cq.x * 0.5 + 0.5));
+        vec3 causticColor = mix(uCaustic, liquid, clamp(exc * 1.1, 0.0, 1.0));
+        vec3 fringe = spectrum(fract(cq.x * 0.35 + 0.5)) * edge * 0.35;
+        col += (causticColor * band * (0.25 + exc * 0.9) + fringe * (0.3 + exc)) * uCaustics * appear;
+
+        // Spill: an excited body glows onto its surroundings, which nearby
+        // glass then refracts. This is how neighbours share light.
+        float od = sdRoundBox(p - R.xy, R.zw, min(uShape[i].x, R.w));
+        float spill = exp(-max(od, 0.0) / (R.w * 0.9)) * step(0.0, od);
+        col += liquid * spill * exc * exc * uSpill * 0.35 * appear;
+    }
+
+    fragColor = vec4(col, 1.0);
+}
+`;
+
+export const GLASS_FRAGMENT = /* glsl */ `
+${COMMON}
+uniform sampler2D uScene;
+uniform sampler2D uLabels;
+uniform sampler2D uBodyData;  // r: skin offset per rim node, g: liquid depth per column
+uniform vec2 uLabelSize;      // atlas size, px
+uniform float uLabelRow;      // atlas row height, px
+uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, 0
+uniform vec4 uPtr[MAXB];      // pointer x, y (CSS px), press glow x, y
+uniform vec4 uRipple[MAXR];   // x, y (CSS px), age (s), amplitude
+uniform float uRippleBody[MAXR];
+uniform int uRippleCount;
+
+uniform float uIor;
+uniform float uRefraction;
+uniform float uDispersion;
+uniform float uFrost;
+uniform float uTintAmount;
+uniform float uFresnel;
+uniform float uRim;
+uniform float uSpectral;
+uniform vec3 uTint;
+uniform vec3 uEnvTop;
+uniform vec3 uEnvBottom;
+uniform vec3 uKeyColor;
+uniform vec3 uKeyDir;
+uniform float uKeyIntensity;
+uniform float uShininess;
+uniform float uPointerLight;
+uniform float uPointerHeight;
+uniform vec3 uInk;
+uniform vec3 uInkActive;
+uniform vec3 uLiq0;
+uniform vec3 uLiq1;
+uniform vec3 uLiq2;
+uniform float uAbsorption;
+uniform float uLiquidGlow;
+uniform float uPressTint;
+uniform float uRipSpeed;
+uniform float uRipK;
+uniform float uRipDecay;
+uniform float uRipWidth;
+uniform float uDark;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+float rimAt(int b, vec2 q) {
+    float t = (atan(q.y, q.x) / 6.2831853 + 0.5) * 64.0 - 0.5;
+    float i0 = floor(t);
+    float f = t - i0;
+    int a = int(mod(i0, 64.0));
+    int c = int(mod(i0 + 1.0, 64.0));
+    return mix(texelFetch(uBodyData, ivec2(a, b), 0).r, texelFetch(uBodyData, ivec2(c, b), 0).r, f);
+}
+
+float liquidAt(int b, float x01) {
+    float t = clamp(x01, 0.0, 1.0) * 64.0 - 0.5;
+    float i0 = clamp(floor(t), 0.0, 63.0);
+    float f = clamp(t - i0, 0.0, 1.0);
+    int a = int(i0);
+    int c = int(min(i0 + 1.0, 63.0));
+    return mix(texelFetch(uBodyData, ivec2(a, b), 0).g, texelFetch(uBodyData, ivec2(c, b), 0).g, f);
+}
+
+float sdBody(int b, vec2 p) {
+    vec4 R = uRect[b];
+    vec2 q = p - R.xy;
+    float r = min(uShape[b].x, min(R.z, R.w));
+    return sdRoundBox(q, R.zw, r) - rimAt(b, q);
+}
+
+// Damped travelling ring waves, the closed-form solution for a dropped
+// pebble: crests move out at uRipSpeed, spread (1/sqrt r) and decay.
+float rippleHeight(int b, vec2 p) {
+    float h = 0.0;
+    for (int i = 0; i < MAXR; i++) {
+        if (i >= uRippleCount) break;
+        if (int(uRippleBody[i] + 0.5) != b) continue;
+        vec4 R = uRipple[i];
+        float r = length(p - R.xy);
+        float x = r - uRipSpeed * R.z;
+        float env = x > 0.0 ? exp(-pow(x / (uRipWidth * 0.35), 2.0)) : exp(-pow(x / uRipWidth, 2.0));
+        h += R.w * exp(-uRipDecay * R.z) * env * cos(uRipK * x) / sqrt(1.0 + r * 0.05);
+    }
+    return h;
+}
+
+vec3 liquidColor(float x01) {
+    float t = clamp(x01 + 0.08 * sin(uTime * 0.7 + x01 * 5.0), 0.0, 1.0);
+    return mix(mix(uLiq0, uLiq1, smoothstep(0.0, 0.55, t)), uLiq2, smoothstep(0.5, 1.0, t));
+}
+
+vec3 sceneAt(vec2 p, float lod) {
+    return textureLod(uScene, clamp(vec2(p.x / uRes.x, 1.0 - p.y / uRes.y), 0.001, 0.999), lod).rgb;
+}
+
+float labelAt(int b, vec2 p) {
+    vec4 L = uLabel[b];
+    if (L.x < 0.0 || L.y <= 0.001) return 0.0;
+    vec2 local = (p - uRect[b].xy) * uDpr;
+    // Stay inside this label's own row, or neighbouring rows bleed in.
+    if (abs(local.y) > uLabelRow * 0.5 - 1.0 || abs(local.x) > uLabelSize.x * 0.5 - 1.0) return 0.0;
+    vec2 regular = vec2(uLabelSize.x * 0.5 + local.x, (L.x * 2.0 + 0.5) * uLabelRow + local.y);
+    vec2 bold = regular + vec2(0.0, uLabelRow);
+    float a0 = texture(uLabels, regular / uLabelSize).a;
+    float a1 = texture(uLabels, bold / uLabelSize).a;
+    return mix(a0, a1, L.z) * L.y;
+}
+
+void main() {
+    vec2 p = pixel();
+    vec3 col = sceneAt(p, 0.0);
+
+    for (int b = 0; b < MAXB; b++) {
+        if (b >= uCount) break;
+        vec4 R = uRect[b];
+        vec4 S = uState[b];
+        vec4 Sh = uShape[b];
+
+        // Cheap reject outside the body's bounds (+ room for skin bulges).
+        vec2 q = p - R.xy;
+        if (abs(q.x) > R.z + 40.0 || abs(q.y) > R.w + 40.0) continue;
+
+        float d = sdBody(b, p);
+        if (d > 1.5) continue;
+
+        float coverage = clamp(0.5 - d, 0.0, 1.0);
+        float appear = S.w;
+        float e = max(-d, 0.0);
+
+        // Outward direction of the surface (gradient of the distance field).
+        vec2 g = vec2(sdBody(b, p + vec2(1.0, 0.0)) - d, sdBody(b, p + vec2(0.0, 1.0)) - d);
+        g = length(g) > 1e-4 ? normalize(g) : vec2(0.0);
+
+        if (Sh.w > 0.5) {
+            // INSET: a well pressed into the surface it sits on. No new
+            // refraction; it shades what's already there.
+            float lip = exp(-e / 5.0);
+            float top = clamp(-g.y, 0.0, 1.0);
+            vec3 well = col * (1.0 - 0.06 - lip * top * 0.16);
+            well += uEnvTop * lip * clamp(g.y, 0.0, 1.0) * 0.35;
+            well += uEnvTop * exp(-e / 1.2) * 0.25;
+            // Focus: the well's lip lights up in the accent colour.
+            well = mix(well, uLiq1, S.y * (exp(-e / 2.0) * 0.9 + 0.06));
+            col = mix(col, well, coverage * appear);
+            continue;
+        }
+
+        // ---- Surface shape -------------------------------------------------
+        // Thick glass with a round bevel: steep at the rim, flat in the middle.
+        float B = max(Sh.y, 1.0);
+        float T = Sh.z;
+        float s = clamp(e / B, 0.0, 1.0);
+        float root = sqrt(max(1.0 - (1.0 - s) * (1.0 - s), 1e-3));
+        float slope = min(T * (1.0 - s) / (B * root), 6.0);
+        vec3 n = vec3(g * slope, 1.0);
+
+        // Ripples on the skin.
+        float rh = rippleHeight(b, p);
+        vec2 rg = vec2(rippleHeight(b, p + vec2(1.0, 0.0)) - rh, rippleHeight(b, p + vec2(0.0, 1.0)) - rh);
+        n.xy += rg * 2.2;
+
+        // Liquid inside: depth below its sloshing surface.
+        float x01 = (p.x - (R.x - R.z)) / (2.0 * R.z);
+        float yb = (R.y + R.w - p.y) / (2.0 * R.w);
+        float level = liquidAt(b, x01);
+        float depth = clamp(level - yb, 0.0, 1.0);
+        float surfaceSlope = (liquidAt(b, x01 + 0.02) - liquidAt(b, x01 - 0.02)) / 0.04;
+        float meniscus = exp(-pow((yb - level) * 2.0 * R.w / 2.5, 2.0));
+        n.xy += vec2(-surfaceSlope, 1.0) * meniscus * 0.35 * S.x;
+
+        n = normalize(n);
+
+        // ---- Refraction ----------------------------------------------------
+        // Snell, small-angle: the view ray bends by (1 - 1/ior) of the tilt.
+        float power = uRefraction * (1.0 - 1.0 / uIor) / (1.0 - 1.0 / 1.42) * appear;
+        vec2 bend = -n.xy * power;
+        float lod = uFrost * appear;
+        vec3 refracted = vec3(
+            sceneAt(p + bend * (1.0 - uDispersion), lod).r,
+            sceneAt(p + bend, lod).g,
+            sceneAt(p + bend * (1.0 + uDispersion), lod).b
+        );
+        refracted = mix(refracted, refracted * uTint, uTintAmount);
+
+        // ---- Liquid --------------------------------------------------------
+        float exc = S.x;
+        vec3 lc = liquidColor(x01);
+        float pathLength = depth * (T / 22.0) * 2.0;
+        // Beer-Lambert: light passing through liquid loses the colours the
+        // liquid absorbs; the excited liquid also scatters its own colour.
+        vec3 absorbed = refracted * exp(-uAbsorption * (1.0 - lc) * pathLength * exc);
+        refracted = mix(refracted, absorbed, smoothstep(0.0, 0.05, depth));
+        // Excited liquid is a lit, coloured medium: it takes over the view
+        // through it in proportion to depth, brightest just under the surface.
+        float body01 = smoothstep(0.0, 0.16, depth) * exc;
+        vec3 liquidLit = lc * (0.7 + 0.5 * uLiquidGlow) + uKeyColor * 0.12;
+        refracted = mix(refracted, liquidLit, clamp(body01 * 0.8, 0.0, 1.0));
+        refracted += lc * uLiquidGlow * exc * smoothstep(0.0, 0.25, depth) * 0.25;
+        refracted += mix(uKeyColor, lc, 0.4) * meniscus * exc * 0.6;
+        // A struck body lights up throughout.
+        refracted = mix(refracted, refracted * 0.55 + lc * 0.6, uPressTint * exc * exc);
+
+        // ---- Reflection, highlights, rim ------------------------------------
+        float cosTheta = clamp(n.z, 0.0, 1.0);
+        float fresnel = uFresnel + (1.0 - uFresnel) * pow(1.0 - cosTheta, 5.0);
+        vec3 refl = reflect(vec3(0.0, 0.0, -1.0), n);
+        vec3 env = mix(uEnvBottom, uEnvTop, clamp(-refl.y * 0.5 + 0.5, 0.0, 1.0));
+
+        vec3 V = vec3(0.0, 0.0, 1.0);
+        vec3 H = normalize(uKeyDir + V);
+        float spec = pow(max(dot(n, H), 0.0), uShininess) * uKeyIntensity;
+        // Highlights also catch the opposite edge, softer (light passing
+        // through the body and reflecting off the far wall).
+        vec3 H2 = normalize(vec3(-uKeyDir.xy, uKeyDir.z) + V);
+        spec += pow(max(dot(n, H2), 0.0), uShininess * 0.6) * uKeyIntensity * 0.2;
+
+        vec4 P = uPtr[b];
+        vec3 Lp = normalize(vec3(P.xy - p, uPointerHeight));
+        float pointerSpec = pow(max(dot(n, normalize(Lp + V)), 0.0), uShininess * 1.5) * uPointerLight * S.y;
+        float pressGlow = S.z * exp(-dot(p - P.zw, p - P.zw) / (R.w * R.w * 1.6));
+
+        float rimLine = exp(-e / 1.1);
+        float lit = 0.55 + 0.45 * dot(g, normalize(-uKeyDir.xy + 1e-5));
+        vec3 rim = uKeyColor * rimLine * uRim * (0.5 + lit) ;
+        vec3 fringe = spectrum(fract(atan(g.y, g.x) / 6.2831853 + p.x * 0.0015 + uTime * 0.02))
+            * exp(-e / 4.0) * smoothstep(B * 1.2, 0.0, e) * uSpectral * (0.35 + 0.65 * max(exc, S.y));
+
+        vec3 body = refracted * (1.0 - fresnel) + env * fresnel;
+        body += uKeyColor * spec + mix(uKeyColor, lc, 0.5) * pointerSpec + rim + fringe;
+        body += lc * pressGlow * 0.35;
+
+        // ---- Label: drawn inside the glass, so ripples and liquid bend it --
+        vec2 warp = rg * 30.0 + vec2(-surfaceSlope, 1.0) * meniscus * S.x * 2.0;
+        float ink = labelAt(b, p + warp);
+        body = mix(body, mix(uInk, uInkActive, uLabel[b].z), ink);
+
+        col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));
+    }
+
+    fragColor = vec4(col, 1.0);
+}
+`;

@@ -1,0 +1,86 @@
+# Material and light
+
+How the glass looks, and why. Each rule names its token(s); see [tokens.md](tokens.md).
+Implementation: `renderer/shaders.ts` (`GLASS_FRAGMENT`, `BACKDROP_FRAGMENT`).
+
+## Shape and thickness
+
+- **A body is a rounded slab of glass.** Its outline is a rounded rectangle (a pill when the
+  radius is half the height), deformed by the skin physics.
+- **The face is flat in the middle and rounds over at the edge**, like a thick lens. The
+  rounding has a circular profile across `material.bevel` px; the body's optical thickness is
+  `material.thickness`.
+- **Bending happens at the rim.** The steeper the surface, the more it bends what's behind it.
+  The flat centre shows the backdrop almost undistorted, and the rim magnifies and curves it.
+  This is the single most important visual cue of "glass, not blur".
+
+## Seeing through it
+
+| Effect     | Rule                                                                                                                                             | Token(s)                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| Refraction | The view through the glass shifts by the surface tilt × `(1 − 1/ior)`, as in Snell's law at small angles. Water ≈ 1.33, glass ≈ 1.5; we use 1.42 | `material.ior`, `material.refraction` |
+| Dispersion | Red bends a little less and blue a little more, so edges over contrast get faint rainbow fringes                                                 | `material.dispersion`                 |
+| Frost      | What's seen through the glass is slightly softened. Keep it low: this is clear glass, not frosted acrylic                                        | `material.frost`                      |
+| Tint       | A faint body colour. Keep it barely visible in idle                                                                                              | `material.tint`, `palette.*.tint`     |
+
+## Reflecting light
+
+| Effect             | Rule                                                                                                                                                                                        | Token(s)                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Fresnel reflection | Glass reflects more at grazing angles, so the rim reflects the studio and the centre is see-through                                                                                         | `material.fresnel`                                                 |
+| Key light          | One studio light, from the top-left by default. Its highlight sits on the bevel facing it, with a softer echo on the opposite bevel (light passing through and reflecting off the far wall) | `lighting.*.keyAngle`, `keyElevation`, `keyIntensity`, `shininess` |
+| Rim                | A thin bright line traces the edge, brighter on the lit side                                                                                                                                | `material.rim`                                                     |
+| Rainbow edge       | The rim splits light into a soft spectrum. Faint at rest, stronger when hovered or excited                                                                                                  | `material.spectral`                                                |
+| Cursor light       | The cursor is a small light hovering above the glass; its highlight slides across the surface as you move                                                                                   | `lighting.*.pointerLight`, `pointerHeight`                         |
+
+## The liquid inside
+
+- **Every raised body is partly filled with liquid**, `liquid.fill` of its height at rest. It's
+  always there (it's what makes the object a water packet), but invisible while idle.
+- **Excitation lights it up.** Hover brings it to `interaction.hoverExcitation` and a press to
+  `pressExcitation`. Think of a fluorescent liquid lit by touch.
+- **Colour.** The liquid colour runs across the body through the three `palette.*.liquid` stops
+  (cyan → blue → violet placeholders), slowly shifting.
+- **Absorption (Beer–Lambert).** Light through the liquid loses the colours the liquid absorbs,
+  more with depth (`liquid.absorption`). Deep liquid is richer in colour; the shallow edge is
+  paler.
+- **Glow and surface.** Excited liquid also glows (`liquid.glow`). Its surface (the meniscus)
+  catches a bright line and bends the view slightly where it slopes.
+- **Lighting up throughout.** A struck body lights up throughout (`liquid.pressTint`), as in
+  reference image 3.
+
+## Below and around the body
+
+| Effect         | Rule                                                                                                                                                                        | Token(s)                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Contact shadow | Soft, slightly below and narrower than the body. Never a hard drop shadow                                                                                                   | `lighting.*.shadow`                        |
+| Caustics       | The body is a lens, so it focuses light into a bright band just below itself, with rainbow ends. The band takes the liquid colour as the body is excited                    | `lighting.*.caustics`, `palette.*.caustic` |
+| Light spill    | An excited body casts coloured light onto its surroundings                                                                                                                  | `lighting.*.spill`                         |
+| Shared light   | Spill and caustics are drawn into the backdrop, so **neighbouring glass refracts them**. That's how nearby components shed light on each other. Don't fake it per component | —                                          |
+
+## Text in the glass
+
+- **Short labels** (buttons) are drawn _inside_ the glass: ripples and the liquid surface bend
+  them, as in image 3. A visually hidden DOM copy keeps them accessible.
+- **Long and editable text** is real DOM on top of the glass, never refracted: crisp,
+  selectable, readable.
+- **Ink colours.** `palette.*.ink` at rest, shifting to `inkActive` (and from `labelWeight` to
+  `labelWeightActive`) on hover or focus.
+
+## Light vs dark mode
+
+|                | Light                                | Dark                                                |
+| -------------- | ------------------------------------ | --------------------------------------------------- |
+| Studio         | Pale lavender-white, soft silk folds | Near-black, silk catches cool rim light             |
+| Glass reads by | Refraction and caustics              | Rim light and reflections (the body itself is dark) |
+| Liquid         | Coloured, absorbing                  | Coloured, glowing more strongly                     |
+| Shadow         | Light, soft                          | Deep                                                |
+| Ink            | Slate → navy (placeholder)           | Near-white → white                                  |
+
+## Insets (wells)
+
+An **inset** is a well pressed into the body it sits on: a text field, for example.
+
+- It adds no refraction of its own; it shades what's already there.
+- Its upper lip is darker and its lower lip catches light.
+- On focus its lip lights up in the accent colour.

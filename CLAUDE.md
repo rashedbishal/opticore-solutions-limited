@@ -191,6 +191,8 @@ Pushes to `main` that pass `ci.yml` trigger `deploy.yml` (`workflow_run` on CI s
 ### Design Lab (next storefront sandbox)
 `/design-lab` and `/design-lab/{slug}` (closure route `design-lab` in `routes/web.php`, outside `RedirectAdminToPanel`, sent with `X-Robots-Tag: noindex`, not in the sitemap or linked anywhere) render `pages/DesignLab/Index.tsx`, a standalone sandbox for the redesign that will eventually replace the storefront. Demos live self-contained under `resources/js/design-lab/<slug>/` and are registered in `resources/js/design-lab/registry.ts` (lazy-loaded, mounted client-only). Adding a demo needs no backend change. Demo CSS must never add global `html`/`body`/`@theme` rules. See `resources/js/design-lab/README.md`. Specs and keyframes are in `docs/design-lab/`. Keep storefront/CMS code free of imports from `design-lab/` until the redesign is promoted.
 
+**Frontend redesign status lives in `docs/frontend-redesign/DOSSIER.md` — read it first when working on the redesign** (decisions, iteration log, open items, gotchas). The glass theme (WebGL renderer, soft-body physics, tokens, tuning panel) is in `resources/js/design-lab/glass-theme/`; its rules are in `docs/frontend-redesign/theme/`.
+
 ### Roadmap doc
 `docs/agencyos/` is the source of truth for the planned AgencyOS expansion (modules M1–M21, phases, decisions such as the three-section grouping), split into topic files indexed by `docs/agencyos/README.md`. Check it before building a new CMS module and update its statuses/decisions when one lands. `AGENTS.md` holds the Laravel Boost guidelines (package versions, which skills to activate per domain).
 

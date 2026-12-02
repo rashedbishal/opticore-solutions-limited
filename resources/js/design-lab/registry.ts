@@ -18,6 +18,22 @@ export interface DesignLabDemo {
 
 export const DEMOS: DesignLabDemo[] = [
     {
+        slug: 'home',
+        title: 'Home — Start flow',
+        description:
+            'The new demo homepage: a liquid-glass Start Now button on a pointer-reactive studio backdrop that grows into a container asking for your name.',
+        tags: ['Glass theme', 'WebGL', 'Soft-body physics', 'Iteration 1'],
+        Component: lazy(() => import('./glass-home/HomeDemo')),
+    },
+    {
+        slug: 'glass-theme',
+        title: 'Glass theme',
+        description:
+            'Material and physics specimens for the glass theme in light and dark, with a live tuning panel for every token.',
+        tags: ['Glass theme', 'Tuning panel', 'Iteration 1'],
+        Component: lazy(() => import('./glass-theme/ThemeDemo')),
+    },
+    {
         slug: 'liquid-glass',
         title: 'Liquid Glass control',
         description:
