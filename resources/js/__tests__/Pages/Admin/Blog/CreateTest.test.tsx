@@ -63,5 +63,11 @@ describe('Admin Blog Create', () => {
         expect(
             screen.getByText(/Post content is required\./),
         ).toBeInTheDocument();
+        expect(
+            screen.getByText(/Meta description is required\./),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/Author name is required\./),
+        ).toBeInTheDocument();
     });
 });

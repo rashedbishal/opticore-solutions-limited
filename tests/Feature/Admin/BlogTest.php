@@ -42,6 +42,7 @@ it('stores a new blog post and redirects to index', function () {
             'excerpt' => 'A short excerpt.',
             'author' => 'Rashed',
             'read_time' => '5 min read',
+            'meta_description' => 'A short description for search results.',
         ])
         ->assertRedirect(route('admin.blogs.index'));
 
@@ -54,6 +55,8 @@ it('auto-generates a unique slug on store', function () {
             'title' => 'My Blog Post',
             'category' => 'Digital Marketing',
             'content' => 'Content here.',
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ]);
 
     $blog = Blog::where('title', 'My Blog Post')->first();
@@ -70,6 +73,8 @@ it('stores a blog post with an uploaded image', function () {
             'category' => 'Web Development',
             'content' => 'Content here.',
             'image' => UploadedFile::fake()->image('cover.webp', 800, 400),
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ]);
 
     $blog = Blog::where('title', 'Blog With Image')->first();
@@ -89,6 +94,8 @@ it('clears the blog index cache when storing a new post', function () {
             'title' => 'Cache Buster Post',
             'category' => 'Graphic Design',
             'content' => 'Some content.',
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ]);
 
     expect(Cache::has('blog.index'))->toBeFalse();
@@ -105,6 +112,8 @@ it('validates category is required when storing a blog', function () {
         ->post(route('admin.blogs.store'), [
             'title' => 'Title Only',
             'content' => 'Content here.',
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ])
         ->assertInvalid(['category']);
 });
@@ -115,6 +124,8 @@ it('rejects a category that is not in the Categories CMS', function () {
             'title' => 'Title Only',
             'category' => 'Not A Real Category',
             'content' => 'Content here.',
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ])
         ->assertInvalid(['category']);
 });
@@ -128,6 +139,8 @@ it('rejects a blog image exceeding 10 MB', function () {
             'category' => 'Graphic Design',
             'content' => 'Content.',
             'image' => UploadedFile::fake()->create('huge.webp', 11_000, 'image/webp'),
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ])
         ->assertInvalid(['image']);
 });
@@ -155,6 +168,8 @@ it('updates a blog post and redirects to index', function () {
             'title' => 'New Title',
             'category' => 'Graphic Design',
             'content' => 'Updated content.',
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ])
         ->assertRedirect(route('admin.blogs.index'));
 
@@ -177,6 +192,8 @@ it('replaces the blog image when a new one is uploaded', function () {
             'category' => $blog->category,
             'content' => 'Updated content.',
             'image' => UploadedFile::fake()->image('new.webp'),
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ]);
 
     Storage::disk('public')->assertMissing($oldPath);
@@ -194,6 +211,8 @@ it('clears slug and post caches when updating a blog', function () {
             'title' => 'Updated',
             'category' => 'Graphic Design',
             'content' => 'Content.',
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ]);
 
     expect(Cache::has('blog.index'))->toBeFalse()

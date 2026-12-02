@@ -18,16 +18,20 @@ const blog = {
     title: 'Existing Post',
     category: 'Graphic Design',
     excerpt: 'Existing excerpt',
+    meta_description: 'Existing meta description',
     content: 'Existing content',
     author: 'Jane Doe',
     read_time: '5 min read',
     image: null,
+    image_alt: null,
 };
 
 const emptyBlog = {
     ...blog,
     title: '',
     content: '',
+    meta_description: '',
+    author: '',
 };
 
 const categories = ['Graphic Design', 'Digital Marketing'];
@@ -70,6 +74,20 @@ describe('Admin Blog Edit', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(/Post content is required\./),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/Meta description is required\./),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/Author name is required\./),
+        ).toBeInTheDocument();
+    });
+
+    it('shows the saved meta description', () => {
+        render(<BlogEdit blog={blog} categories={categories} />);
+
+        expect(
+            screen.getByDisplayValue('Existing meta description'),
         ).toBeInTheDocument();
     });
 });

@@ -15,8 +15,10 @@ class Blog extends Model
         'slug',
         'category',
         'excerpt',
+        'meta_description',
         'content',
         'image',
+        'image_alt',
         'author',
         'read_time',
     ];

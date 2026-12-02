@@ -78,6 +78,8 @@ it('busts the sitemap cache when a blog post is stored', function () {
             'title' => 'Sitemap Cache Buster Post',
             'category' => 'Graphic Design',
             'content' => 'Some content.',
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
         ]);
 
     expect(Cache::has('sitemap.xml'))->toBeFalse();

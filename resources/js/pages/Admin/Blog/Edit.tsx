@@ -12,10 +12,12 @@ interface Props {
         title: string;
         category: string;
         excerpt: string | null;
+        meta_description: string | null;
         content: string;
         author: string | null;
         read_time: string | null;
         image: string | null;
+        image_alt: string | null;
     };
     categories: string[];
 }
@@ -30,10 +32,12 @@ export default function BlogEdit({ blog, categories }: Props) {
         title: blog.title,
         category: blog.category,
         excerpt: blog.excerpt || '',
+        meta_description: blog.meta_description || '',
         content: blog.content,
         author: blog.author || '',
         read_time: blog.read_time || '',
         image: null as File | null,
+        image_alt: blog.image_alt || '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -46,6 +50,14 @@ export default function BlogEdit({ blog, categories }: Props) {
 
         if (!data.content.trim()) {
             v.push('Post content is required.');
+        }
+
+        if (!data.meta_description.trim()) {
+            v.push('Meta description is required.');
+        }
+
+        if (!data.author.trim()) {
+            v.push('Author name is required.');
         }
 
         if (v.length > 0) {
@@ -151,6 +163,25 @@ export default function BlogEdit({ blog, categories }: Props) {
 
                     <div>
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            Meta Description (search results only)
+                        </label>
+                        <textarea
+                            value={data.meta_description}
+                            onChange={(e) =>
+                                setData('meta_description', e.target.value)
+                            }
+                            rows={2}
+                            maxLength={255}
+                            placeholder="Shown in Google results, not on the page (about 150–160 characters)..."
+                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
+                        ></textarea>
+                        <p className="mt-1 text-right font-mono text-[10px] text-white/30">
+                            {data.meta_description.length}/255
+                        </p>
+                    </div>
+
+                    <div>
+                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Content (HTML allowed)
                         </label>
                         <textarea
@@ -182,6 +213,22 @@ export default function BlogEdit({ blog, categories }: Props) {
                                 setData('image', e.target.files?.[0] || null)
                             }
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            Image Alt Text
+                        </label>
+                        <input
+                            type="text"
+                            value={data.image_alt}
+                            onChange={(e) =>
+                                setData('image_alt', e.target.value)
+                            }
+                            maxLength={255}
+                            placeholder="Describe the image (empty = post title)"
+                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
                         />
                     </div>
 

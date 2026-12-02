@@ -61,7 +61,11 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
     return (
         <>
             <Head title={post.title}>
-                <meta name="description" content={post.excerpt} />
+                {/* Meta description is head-only; the excerpt stays the visible intro. */}
+                <meta
+                    name="description"
+                    content={post.metaDescription || post.excerpt}
+                />
                 <meta property="og:type" content="article" />
                 <meta property="og:title" content={post.title} />
                 <meta property="og:description" content={post.excerpt} />
@@ -136,6 +140,9 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
                                 <div className="flex items-center gap-1.5 md:gap-2">
                                     <Calendar className="h-3.5 w-3.5 md:h-4 md:w-4" />
                                     <span>{post.publishedAt}</span>
+                                    {post.updatedAt && (
+                                        <span>· Updated {post.updatedAt}</span>
+                                    )}
                                 </div>
                                 <div className="flex items-center gap-1.5 md:gap-2">
                                     <Clock className="h-3.5 w-3.5 md:h-4 md:w-4" />
@@ -153,7 +160,7 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
                         >
                             <img
                                 src={post.image}
-                                alt={post.title}
+                                alt={post.imageAlt || post.title}
                                 decoding="async"
                                 className="h-full w-full object-cover"
                             />

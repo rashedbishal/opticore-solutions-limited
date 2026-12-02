@@ -22,10 +22,13 @@ class UpdateBlogRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', Rule::in(array_column(Category::configShape(), 'label'))],
             'excerpt' => ['nullable', 'string'],
+            // Shown only in the page head (search results); the excerpt stays the visible intro.
+            'meta_description' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'author' => ['nullable', 'string', 'max:255'],
+            'author' => ['required', 'string', 'max:255'],
             'read_time' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:webp', 'max:10240'],
+            'image_alt' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

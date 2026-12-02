@@ -174,6 +174,11 @@
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+        {{-- Per-page structured data (e.g. Article on blog posts), already
+             JSON-encoded and tag-escaped by the controller. --}}
+        @isset($articleSchema)
+            <script type="application/ld+json">{!! $articleSchema !!}</script>
+        @endisset
         <x-inertia::head>
             <title>{{ $pageTitle ?? 'Opticore Solutions Limited' }}</title>
             @isset($pageDescription)

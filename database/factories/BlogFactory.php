@@ -26,10 +26,12 @@ class BlogFactory extends Factory
                 'Web Development',
             ]),
             'excerpt' => fake()->sentence(12),
+            'meta_description' => fake()->sentence(14),
             'content' => fake()->paragraphs(4, true),
             'author' => fake()->name(),
             'read_time' => fake()->numberBetween(1, 15).' min read',
             'image' => null,
+            'image_alt' => null,
         ];
     }
 }
