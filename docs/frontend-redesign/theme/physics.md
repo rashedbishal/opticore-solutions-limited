@@ -1,5 +1,7 @@
 # Physics
 
+> **Iteration 3 (2026-12-06) supersedes parts of this page.** The liquid simulation (section 4) is removed. There is one feel only (`JELLY` in `tokens.ts`, the old Bouncy retuned); the Soft/Thick tunes and the tuning panel are gone. The skin is now the main source of jelly motion: **acceleration** (dragging, stopping, the spring home) lags the skin through `drag.jiggle` (trailing side bulges, leading side dents, then it wobbles back), replacing the rigid stretch and tail. A **hover** starts a mild wave and a **click** a hard one (`interaction.hoverRipple/hoverKick`, `clickRipple/clickKick`); each is randomised (`interaction.randomness`): spot, wobble-mode mix and strength differ every time.
+
 Every object is modelled as a **jelly packet**: clear, heavy, incompressible, a little sticky.
 Motion is simulated, not keyframed, so it responds to where and how you touch it.
 Implementation: `resources/js/design-lab/glass-theme/physics/softBody.ts`.

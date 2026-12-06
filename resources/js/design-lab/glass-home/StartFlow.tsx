@@ -1,18 +1,17 @@
-import type { CSSProperties, FormEvent, KeyboardEvent } from 'react';
+import type { CSSProperties } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GlassField, glassInteractions } from '../glass-theme/react/components';
+import { glassInteractions } from '../glass-theme/react/components';
 import { useGlassBody } from '../glass-theme/react/useGlassBody';
 
-export type StartStep = 'button' | 'name' | 'story';
+export type StartStep = 'button' | 'story';
 
 /** Box sizes per step. The jelly springs between them. */
 const SIZES: Record<StartStep, CSSProperties> = {
     button: { width: '320px', height: '80px' },
-    name: { width: 'min(460px, calc(100vw - 32px))', height: '196px' },
     story: { width: '100vw', height: '100dvh' },
 };
 
-/** Corner radius of the body: a pill as a button, a soft card when open. */
+/** Corner radius of the body: a pill as a button. */
 const RADIUS = 40;
 
 /**
@@ -28,29 +27,18 @@ const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 interface StartFlowProps {
     /** The homepage has scrolled away from the hero: hide the button. */
     hidden: boolean;
-    /** Bump to open the name step from elsewhere (e.g. a project's CTA). */
-    openRequest: number;
     /** The services story is showing (this body has grown full-screen). */
     storyOpen: boolean;
     onStep: (step: StartStep) => void;
-    onName: (name: string) => void;
 }
 
 /**
  * The Start flow: one jelly body that is first a button, then grows (as
- * the same body) into a container asking for the visitor's name, then
- * fills the screen and hands over to the services story. Nothing is
- * stored or sent.
+ * the same body, via a droplet) to fill the screen and hands over to the
+ * services story. Nothing is stored or sent.
  */
-export function StartFlow({
-    hidden,
-    openRequest,
-    storyOpen,
-    onStep,
-    onName,
-}: StartFlowProps) {
+export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
     const [step, setStep] = useState<StartStep>('button');
-    const [name, setName] = useState('');
     const host = useRef<HTMLDivElement>(null);
     const startButton = useRef<HTMLButtonElement>(null);
     const handle = useGlassBody(host, { label: 'START NOW', radius: RADIUS });
@@ -159,83 +147,23 @@ export function StartFlow({
     useEffect(() => {
         if (!storyOpen && step === 'story') {
             returnFocus.current = true;
-            setName('');
             go('button');
         }
         // go() is a fresh closure each render; only the story flag matters.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [storyOpen]);
 
-    // Opened from elsewhere (a project's call to action).
-    useEffect(() => {
-        if (openRequest > 0 && step === 'button') {
-            go('name');
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [openRequest]);
-
-    const collapse = () => {
-        returnFocus.current = true;
-        setName('');
-        go('button');
-    };
-
-    // Clicking anywhere outside the open container closes it.
-    useEffect(() => {
-        if (step !== 'name') {
-            return;
-        }
-
-        const onDown = (e: PointerEvent) => {
-            const target = e.target as Element | null;
-
-            if (
-                target &&
-                !host.current?.contains(target) &&
-                !target.closest('[data-no-scroll]')
-            ) {
-                returnFocus.current = false;
-                setName('');
-                go('button');
-            }
-        };
-
-        document.addEventListener('pointerdown', onDown);
-
-        return () => document.removeEventListener('pointerdown', onDown);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [step]);
-
     const expand = () => {
         // A short beat so the press reads before the jelly morphs.
         window.setTimeout(() => {
             handle.current?.setHovered(false);
-            go('name');
+            go('story');
         }, 160);
-    };
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault();
-        const trimmed = name.trim();
-
-        if (!trimmed) {
-            return;
-        }
-
-        onName(trimmed);
-        go('story');
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape' && step === 'name') {
-            collapse();
-        }
     };
 
     return (
         <div
             ref={host}
-            onKeyDown={onKeyDown}
             inert={hidden}
             className={`gl-body relative shrink-0 ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}
             style={
@@ -256,31 +184,6 @@ export function StartFlow({
                 >
                     <span className="gl-label-dom">Start now</span>
                 </button>
-            )}
-
-            {step === 'name' && (
-                <form
-                    onSubmit={submit}
-                    className="gl-reveal flex h-full flex-col justify-center gap-4 px-7"
-                    style={{ animationDelay: '900ms' }}
-                >
-                    <label
-                        htmlFor="start-name"
-                        className="text-[17px] font-medium text-(--gl-ink)"
-                    >
-                        Enter your name
-                    </label>
-                    <GlassField
-                        id="start-name"
-                        className="h-14"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        autoComplete="given-name"
-                        enterKeyHint="go"
-                        autoFocus
-                        placeholder="Your name"
-                    />
-                </form>
             )}
         </div>
     );

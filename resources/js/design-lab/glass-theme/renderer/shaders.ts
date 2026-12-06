@@ -15,7 +15,7 @@
  * Coordinates are CSS px with y pointing down, matching the DOM.
  */
 
-export const MAX_BODIES = 8;
+export const MAX_BODIES = 12;
 export const MAX_RIPPLES = 8;
 
 export const VERTEX = /* glsl */ `
@@ -68,9 +68,6 @@ uniform vec3 uSilk;
 uniform vec3 uSilkShade;
 uniform vec3 uCaustic;
 uniform vec3 uShadowColor;
-uniform vec3 uLiq0;
-uniform vec3 uLiq1;
-uniform vec3 uLiq2;
 uniform float uDrift;
 uniform float uPointerReact;
 uniform float uSilkContrast;
@@ -82,31 +79,69 @@ uniform float uDark;
 in vec2 vUv;
 out vec4 fragColor;
 
-// One fold of silk: a bright crest line with shade falling away below it.
-vec3 fold(vec3 col, vec2 uv, float base, float amp, float freq, float phase, float width, float strength) {
-    float y = base
-        + amp * sin(uv.x * freq + phase)
-        + amp * 0.35 * sin(uv.x * freq * 2.1 + phase * 1.7 + 1.3);
-    float d = uv.y - y;
-    float crest = exp(-(d * d) / (width * width));
-    float below = smoothstep(0.0, width * 6.0, d) * (1.0 - smoothstep(width * 6.0, width * 22.0, d));
-    col = mix(col, uSilk, crest * 0.55 * strength * uSilkContrast);
-    col = mix(col, uSilkShade, below * 0.22 * strength * uSilkContrast);
+// Slow, random-feeling gusts: 0 (still air) to 1 (a strong gust). Incommensurate
+// sines never repeat in any time a visitor will notice.
+float gust(float t) {
+    float g = 0.5 * sin(t * 0.37) + 0.3 * sin(t * 0.91 + 1.3) + 0.2 * sin(t * 1.73 + 4.1);
+    return smoothstep(-0.25, 0.85, g);
+}
+
+// A hanging curtain with wind passing through it. Returns the lit cloth.
+//   q: aspect-correct position (height = 1, y down), t: wind time,
+//   breeze: pointer position in the same space, strength: how much it pushes.
+vec3 curtain(vec3 base, vec2 q, float t, vec2 breeze, float strength) {
+    // The hem swings more than the rail the curtain hangs from.
+    float hang = smoothstep(0.0, 1.0, q.y);
+    float g1 = gust(t);
+    float g2 = gust(t * 1.6 + 3.0);
+
+    // Billows: waves of cloth travelling through it, stronger in a gust.
+    float billow = 0.5 * sin(q.x * 1.7 - t * 1.25 + q.y * 2.5)
+        + 0.5 * sin(q.x * 0.8 - t * 0.7 - q.y * 1.2 + 2.0);
+    float flutter = sin(q.y * 4.0 - t * 2.3 + q.x * 2.0);
+    float sway = hang * ((0.05 + 0.16 * g1) * billow + 0.05 * g2 * flutter);
+
+    // The cursor is a gentle breeze: it pushes the cloth sideways, away
+    // from where it passes.
+    vec2 pd = q - breeze;
+    sway += strength * 0.5 * pd.x * exp(-dot(pd, pd) * 5.0);
+
+    // Pleats run down the cloth. They are gathered at the rail and open
+    // out toward the hem, and the wind shifts them sideways.
+    float x = q.x + sway;
+    float spacing = 0.62 + 0.26 * hang + 0.1 * sin(q.x * 0.9 + 1.0);
+    float ph = x / spacing * 6.2831853;
+    float cloth = cos(ph) + 0.3 * cos(2.0 * ph + 1.0 + billow * 0.9);
+    float slope = -(sin(ph) + 0.6 * sin(2.0 * ph + 1.0 + billow * 0.9));
+
+    // Light comes from the upper left: slopes facing it brighten.
+    float lit = clamp(0.5 - 0.5 * slope * 0.55, 0.0, 1.0);
+    float crest = pow(clamp(0.5 + 0.5 * cloth * 0.75, 0.0, 1.0), 5.0);
+    float valley = pow(clamp(0.5 - 0.5 * cloth * 0.75, 0.0, 1.0), 2.5);
+
+    // A thin sheen along each ridge, like light running on silk.
+    float ridge = abs(fract(ph / 6.2831853 + 0.5) - 0.5) * 2.0;
+    float sheen = exp(-pow(ridge / 0.035, 2.0)) * smoothstep(0.0, 0.6, cloth) * (0.35 + 0.65 * g1);
+
+    vec3 col = base;
+    col = mix(col, uSilkShade, valley * 0.22 * uSilkContrast);
+    col = mix(col, uSilk, (crest * 0.4 + (lit - 0.5) * 0.22) * uSilkContrast);
+    col = mix(col, uSilk, sheen * 0.5 * uSilkContrast);
+    // Gusts brighten the cloth a touch as it billows toward the light.
+    col += uSilk * g1 * hang * 0.025 * (1.0 - uDark * 0.6);
     return col;
 }
 
 void main() {
     vec2 p = pixel();
     vec2 uv = vec2(p.x / uRes.y, p.y / uRes.y); // aspect-correct, height = 1
-    float t = uTime * uDrift;
-    vec2 ptr = (uPointer - 0.5) * uPointerReact;
+    float t = uTime * uDrift * 14.0;
 
     vec3 col = mix(uCanvasTop, uCanvasBottom, smoothstep(0.0, 1.0, p.y / uRes.y));
 
-    // Silk folds. They lean toward the cursor (parallax) and drift slowly.
-    col = fold(col, uv + vec2(0.0, -ptr.y * 0.04), 0.38 + ptr.y * 0.03, 0.16, 2.2, t * 6.0 + ptr.x * 0.9, 0.006, 1.0);
-    col = fold(col, uv + vec2(ptr.x * 0.03, -ptr.y * 0.02), 0.62, 0.12, 1.6, 2.4 - t * 4.0 + ptr.x * 0.6, 0.004, 0.75);
-    col = fold(col, uv, 0.2 - ptr.y * 0.02, 0.1, 3.1, 4.1 + t * 5.0 - ptr.x * 0.5, 0.003, 0.5);
+    // The curtain: wind gusts move it, and the cursor is a gentle breeze.
+    vec2 breeze = vec2(uPointer.x * uRes.x / uRes.y, uPointer.y);
+    col = curtain(col, uv, t, breeze, uPointerReact);
 
     // A broad soft light follows the cursor, like a lamp being moved.
     vec2 lamp = vec2(uPointer.x * uRes.x / uRes.y, uPointer.y);
@@ -135,8 +170,9 @@ void main() {
         float ce = dot(cq, cq);
         float band = exp(-ce * 2.2);
         float edge = exp(-pow(ce - 0.55, 2.0) * 18.0);
-        vec3 liquid = mix(mix(uLiq0, uLiq1, smoothstep(0.0, 0.5, cq.x * 0.5 + 0.5)), uLiq2, smoothstep(0.5, 1.0, cq.x * 0.5 + 0.5));
-        vec3 causticColor = mix(uCaustic, liquid, clamp(exc * 1.1, 0.0, 1.0));
+        // Colourless glass focuses plain light; colour only comes from
+        // what is around it (and the dispersion at the band's ends).
+        vec3 causticColor = uCaustic;
         vec3 fringe = spectrum(fract(cq.x * 0.35 + 0.5)) * edge * 0.35;
         col += (causticColor * band * (0.25 + exc * 0.9) + fringe * (0.3 + exc)) * uCaustics * appear;
 
@@ -144,7 +180,7 @@ void main() {
         // glass then refracts. This is how neighbours share light.
         float od = sdRoundBox(p - R.xy, R.zw, min(uShape[i].x, R.w));
         float spill = exp(-max(od, 0.0) / (R.w * 0.9)) * step(0.0, od);
-        col += liquid * spill * exc * exc * uSpill * 0.35 * appear;
+        col += uCaustic * spill * exc * exc * uSpill * 0.3 * appear;
     }
 
     fragColor = vec4(col, 1.0);
@@ -163,13 +199,18 @@ uniform float uGrid;    // tiles per atlas row
 
 // x, y (CSS px), half size (px), alpha
 layout(location = 0) in vec4 aPos;
-// atlas index, highlight (0-1), 0, 0
+// atlas index, highlight (0-1), hologram (0-1), tint mix (0-1)
 layout(location = 1) in vec4 aTile;
+// tint colour (rgb), shimmer phase
+layout(location = 2) in vec4 aTint;
 
 out vec2 vLocal;
 out vec2 vAtlas;
 out float vAlpha;
 out float vHighlight;
+out float vHolo;
+out float vTintMix;
+out vec4 vTint;
 
 void main() {
     // Two triangles from the vertex id: corners of a unit square.
@@ -184,6 +225,9 @@ void main() {
     vAtlas = (cell + corner) / uGrid;
     vAlpha = aPos.w;
     vHighlight = aTile.y;
+    vHolo = aTile.z;
+    vTintMix = aTile.w;
+    vTint = aTint;
 
     vec2 p = aPos.xy + (corner * 2.0 - 1.0) * aPos.z;
     gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);
@@ -194,11 +238,16 @@ export const TILE_FRAGMENT = /* glsl */ `
 precision highp float;
 
 uniform sampler2D uAtlas;
+uniform float uGrid;
+uniform float uTime;
 
 in vec2 vLocal;
 in vec2 vAtlas;
 in float vAlpha;
 in float vHighlight;
+in float vHolo;
+in float vTintMix;
+in vec4 vTint;
 out vec4 fragColor;
 
 void main() {
@@ -207,12 +256,34 @@ void main() {
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.14;
     float w = fwidth(d);
     float mask = 1.0 - smoothstep(-w, w, d);
-    vec3 c = texture(uAtlas, vAtlas).rgb;
+
+    // Hologram: the nearer a card is, the more it splits its colours.
+    float split = vHolo * 0.35 / uGrid * 0.1;
+    vec3 c = vec3(
+        texture(uAtlas, vAtlas + vec2(split, 0.0)).r,
+        texture(uAtlas, vAtlas).g,
+        texture(uAtlas, vAtlas - vec2(split, 0.0)).b
+    );
+
+    // Logo tiles are tinted toward the logo's colour at their spot, keeping
+    // their own light and dark, so the logo reads as one figure.
+    float lum = dot(c, vec3(0.299, 0.587, 0.114));
+    c = mix(c, vTint.rgb * (0.55 + 0.75 * lum), vTintMix);
+
     // Hovered tile: a bright ring and a lift in brightness.
     float ring = smoothstep(-w * 3.0, -w, d) * vHighlight;
     c = mix(c * (1.0 + vHighlight * 0.12), vec3(1.0), ring * 0.9);
-    float a = mask * vAlpha;
-    fragColor = vec4(c * a, a);
+
+    // Hologram body: solid from afar; close up it is thin light with a
+    // glowing edge and slow scan lines, and you can see through it.
+    float edge = exp(d / 0.035);
+    float scan = 0.5 + 0.5 * sin(vLocal.y * 90.0 - uTime * 3.0 + vTint.w * 6.283);
+    vec3 glowColor = mix(vec3(0.35, 0.85, 1.0), vec3(0.75, 0.5, 1.0), vLocal.y);
+    float holo = vHolo * vHolo * (3.0 - 2.0 * vHolo);
+    float body = mix(1.0, 0.16 + 0.2 * scan, holo);
+    float a = mask * vAlpha * clamp(body + edge * holo * 0.9, 0.0, 1.0);
+    vec3 lit = c * mix(1.0, 0.8 + 0.4 * scan, holo) + glowColor * edge * holo * 0.9;
+    fragColor = vec4(lit * a, a);
 }
 `;
 
@@ -276,11 +347,11 @@ uniform sampler2D uScene;
 uniform sampler2D uBlur1;     // half resolution, blurred
 uniform sampler2D uBlur2;     // quarter resolution, blurred more
 uniform sampler2D uLabels;
-uniform sampler2D uBodyData;  // r: skin offset per rim node, g: liquid depth per column
+uniform sampler2D uBodyData;  // r: skin offset per rim node
 uniform vec2 uLabelSize;      // atlas size, px
 uniform float uLabelRow;      // atlas row height, px
 uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, 0
-uniform vec4 uPtr[MAXB];      // pointer x, y (CSS px), press glow x, y
+uniform vec4 uPtr[MAXB];      // pointer x, y (CSS px), 0, 0
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), 0
 uniform vec4 uDent[MAXB];     // x, y (CSS px), depth (px, < 0 = dome), radius (px)
 uniform vec4 uRipple[MAXR];   // x, y (CSS px), age (s), amplitude
@@ -293,6 +364,7 @@ uniform float uDispersion;
 uniform float uTintAmount;
 uniform float uFresnel;
 uniform float uRim;
+uniform float uReflect;
 uniform float uSpectral;
 uniform vec3 uTint;
 uniform vec3 uEnvTop;
@@ -305,12 +377,6 @@ uniform float uPointerLight;
 uniform float uPointerHeight;
 uniform vec3 uInk;
 uniform vec3 uInkActive;
-uniform vec3 uLiq0;
-uniform vec3 uLiq1;
-uniform vec3 uLiq2;
-uniform float uAbsorption;
-uniform float uLiquidGlow;
-uniform float uPressTint;
 uniform float uRipSpeed;
 uniform float uRipK;
 uniform float uRipDecay;
@@ -327,15 +393,6 @@ float rimAt(int b, vec2 q) {
     int a = int(mod(i0, 64.0));
     int c = int(mod(i0 + 1.0, 64.0));
     return mix(texelFetch(uBodyData, ivec2(a, b), 0).r, texelFetch(uBodyData, ivec2(c, b), 0).r, f);
-}
-
-float liquidAt(int b, float x01) {
-    float t = clamp(x01, 0.0, 1.0) * 64.0 - 0.5;
-    float i0 = clamp(floor(t), 0.0, 63.0);
-    float f = clamp(t - i0, 0.0, 1.0);
-    int a = int(i0);
-    int c = int(min(i0 + 1.0, 63.0));
-    return mix(texelFetch(uBodyData, ivec2(a, b), 0).g, texelFetch(uBodyData, ivec2(c, b), 0).g, f);
 }
 
 float sdBody(int b, vec2 p) {
@@ -359,11 +416,6 @@ float rippleHeight(int b, vec2 p) {
         h += R.w * exp(-uRipDecay * R.z) * env * cos(uRipK * x) / sqrt(1.0 + r * 0.05);
     }
     return h;
-}
-
-vec3 liquidColor(float x01) {
-    float t = clamp(x01 + 0.08 * sin(uTime * 0.7 + x01 * 5.0), 0.0, 1.0);
-    return mix(mix(uLiq0, uLiq1, smoothstep(0.0, 0.55, t)), uLiq2, smoothstep(0.5, 1.0, t));
 }
 
 // What's behind the glass: sharp, or blurred by the body's frost (0-1).
@@ -425,8 +477,8 @@ void main() {
             vec3 well = col * (1.0 - 0.06 - lip * top * 0.16);
             well += uEnvTop * lip * clamp(g.y, 0.0, 1.0) * 0.35;
             well += uEnvTop * exp(-e / 1.2) * 0.25;
-            // Focus: the well's lip lights up in the accent colour.
-            well = mix(well, uLiq1, S.y * (exp(-e / 2.0) * 0.9 + 0.06));
+            // Focus: the well's lip catches the light.
+            well = mix(well, uKeyColor, S.y * (exp(-e / 2.0) * 0.8 + 0.05));
             col = mix(col, well, coverage * appear);
             continue;
         }
@@ -453,15 +505,6 @@ void main() {
         vec2 rg = vec2(rippleHeight(b, p + vec2(1.0, 0.0)) - rh, rippleHeight(b, p + vec2(0.0, 1.0)) - rh);
         n.xy += rg * 2.2;
 
-        // Liquid inside: depth below its sloshing surface.
-        float x01 = (p.x - (R.x - R.z)) / (2.0 * R.z);
-        float yb = (R.y + R.w - p.y) / (2.0 * R.w);
-        float level = liquidAt(b, x01);
-        float depth = clamp(level - yb, 0.0, 1.0);
-        float surfaceSlope = (liquidAt(b, x01 + 0.02) - liquidAt(b, x01 - 0.02)) / 0.04;
-        float meniscus = exp(-pow((yb - level) * 2.0 * R.w / 2.5, 2.0));
-        n.xy += vec2(-surfaceSlope, 1.0) * meniscus * 0.35 * S.x;
-
         n = normalize(n);
 
         // ---- Refraction ----------------------------------------------------
@@ -476,29 +519,22 @@ void main() {
         );
         refracted = mix(refracted, refracted * uTint, uTintAmount);
 
-        // ---- Liquid --------------------------------------------------------
-        float exc = S.x;
-        vec3 lc = liquidColor(x01);
-        float pathLength = depth * (T / 22.0) * 2.0;
-        // Beer-Lambert: light passing through liquid loses the colours the
-        // liquid absorbs; the excited liquid also scatters its own colour.
-        vec3 absorbed = refracted * exp(-uAbsorption * (1.0 - lc) * pathLength * exc);
-        refracted = mix(refracted, absorbed, smoothstep(0.0, 0.05, depth));
-        // Excited liquid is a lit, coloured medium: it takes over the view
-        // through it in proportion to depth, brightest just under the surface.
-        float body01 = smoothstep(0.0, 0.16, depth) * exc;
-        vec3 liquidLit = lc * (0.7 + 0.5 * uLiquidGlow) + uKeyColor * 0.12;
-        refracted = mix(refracted, liquidLit, clamp(body01 * 0.8, 0.0, 1.0));
-        refracted += lc * uLiquidGlow * exc * smoothstep(0.0, 0.25, depth) * 0.25;
-        refracted += mix(uKeyColor, lc, 0.4) * meniscus * exc * 0.6;
-        // A struck body lights up throughout.
-        refracted = mix(refracted, refracted * 0.55 + lc * 0.6, uPressTint * exc * exc);
-
         // ---- Reflection, highlights, rim ------------------------------------
+        float exc = S.x;
         float cosTheta = clamp(n.z, 0.0, 1.0);
         float fresnel = uFresnel + (1.0 - uFresnel) * pow(1.0 - cosTheta, 5.0);
         vec3 refl = reflect(vec3(0.0, 0.0, -1.0), n);
         vec3 env = mix(uEnvBottom, uEnvTop, clamp(-refl.y * 0.5 + 0.5, 0.0, 1.0));
+
+        // The glass has no colour of its own, but it mirrors what is around
+        // it. Light that has crossed the refraction point is turned back at
+        // the far wall, so near the rim the body shows the scene just
+        // OUTSIDE it, reversed (mirrored across the edge), strongest where
+        // the surface turns away (grazing angles).
+        float rimBand = 1.0 - smoothstep(0.0, B * 1.1, e);
+        vec2 mirrorAt = p + g * (2.0 * e + 3.0);
+        vec3 mirrored = sceneAt(mirrorAt, frost * 0.6);
+        float mirrorAmount = rimBand * (0.3 + 0.7 * fresnel + 0.35 * (1.0 - cosTheta)) * uReflect * appear;
 
         vec3 V = vec3(0.0, 0.0, 1.0);
         vec3 H = normalize(uKeyDir + V);
@@ -508,33 +544,34 @@ void main() {
         vec3 H2 = normalize(vec3(-uKeyDir.xy, uKeyDir.z) + V);
         spec += pow(max(dot(n, H2), 0.0), uShininess * 0.6) * uKeyIntensity * 0.2;
 
-        // Hover is light only: the cursor is a small lamp above the jelly.
-        // Its highlight slides over the surface and it lights a soft pool
-        // in the liquid below it. Nothing moves.
+        // The cursor is a light source: as it comes near, its light is
+        // reflected on the glass. No lamp, no pool: just glints on the
+        // surface and rim that face it, growing as it approaches.
         vec4 P = uPtr[b];
+        float pd = sdRoundBox(P.xy - R.xy, R.zw, min(Sh.x, min(R.z, R.w)));
+        float near = P.x < -9000.0 ? 0.0 : exp(-max(pd, 0.0) / (R.w * 1.6 + 36.0));
         vec3 Lp = normalize(vec3(P.xy - p, uPointerHeight));
-        float pointerSpec = pow(max(dot(n, normalize(Lp + V)), 0.0), uShininess * 1.5) * uPointerLight * S.y;
-        float pool = exp(-dot(p - P.xy, p - P.xy) / (R.w * R.w * 2.2)) * S.y;
-        float pressGlow = S.z * exp(-dot(p - P.zw, p - P.zw) / (R.w * R.w * 1.6));
+        float pointerSpec = pow(max(dot(n, normalize(Lp + V)), 0.0), uShininess * 1.5) * uPointerLight * near;
+        float facing = max(dot(g, normalize(P.xy - p + 1e-4)), 0.0);
 
         float rimLine = exp(-e / 1.1);
         float lit = 0.55 + 0.45 * dot(g, normalize(-uKeyDir.xy + 1e-5));
-        vec3 rim = uKeyColor * rimLine * uRim * (0.5 + lit + S.y * 0.5);
+        vec3 rim = uKeyColor * rimLine * uRim * (0.45 + lit + near * facing * 0.5 + S.y * 0.1);
         vec3 fringe = spectrum(fract(atan(g.y, g.x) / 6.2831853 + p.x * 0.0015 + uTime * 0.02))
-            * exp(-e / 4.0) * smoothstep(B * 1.2, 0.0, e) * uSpectral * (0.35 + 0.65 * max(exc, S.y));
+            * exp(-e / 4.0) * smoothstep(B * 1.2, 0.0, e) * uSpectral * (0.3 + 0.7 * max(exc, near));
 
         vec3 body = refracted * (1.0 - fresnel) + env * fresnel;
-        body += uKeyColor * spec + mix(uKeyColor, lc, 0.5) * pointerSpec + rim + fringe;
-        body += lc * (pressGlow * 0.35 + pool * 0.16);
+        body = mix(body, mirrored, clamp(mirrorAmount * 0.55, 0.0, 0.6));
+        body += uKeyColor * (spec + pointerSpec) + rim + fringe;
         // A deep dent is thinner jelly: a touch darker at its centre.
         body *= 1.0 - 0.06 * bowl * clamp(D.z / 8.0, 0.0, 1.0);
 
         // ---- Label: inside the jelly, so it deforms with it ---------------
         // Laid out in the rest shape (squash and stretch carry it), then
         // displaced by the same refraction as the backdrop (half strength:
-        // it sits halfway into the body), plus the liquid's surface.
+        // it sits halfway into the body).
         vec2 rest = X.xy / max(R.zw, vec2(1.0));
-        vec2 warp = bend * 0.5 + rg * 18.0 + vec2(-surfaceSlope, 1.0) * meniscus * S.x * 2.0;
+        vec2 warp = bend * 0.5 + rg * 18.0;
         float ink = labelAt(b, (q + warp) * rest);
         body = mix(body, mix(uInk, uInkActive, uLabel[b].z), ink);
 

@@ -7,6 +7,8 @@ export interface LogoShape {
     /** x, y pairs, centred, in units of the logo's longer side (−0.5…0.5). */
     points: Float32Array;
     count: number;
+    /** r, g, b (0–1) of the logo at each point. */
+    colors: Float32Array;
     /** Grid spacing, in the same units. */
     spacing: number;
     /** Width / height of the logo. */
@@ -37,9 +39,9 @@ export async function sampleLogo(
     }
 
     ctx.drawImage(img, 0, 0, w, h);
-    const alpha = ctx.getImageData(0, 0, w, h).data;
+    const pixels = ctx.getImageData(0, 0, w, h).data;
     const inside = (x: number, y: number) =>
-        alpha[(Math.floor(y) * w + Math.floor(x)) * 4 + 3] > 140;
+        pixels[(Math.floor(y) * w + Math.floor(x)) * 4 + 3] > 140;
 
     const collect = (step: number) => {
         const found: number[] = [];
@@ -66,14 +68,21 @@ export async function sampleLogo(
 
     const longer = Math.max(w, h);
     const points = new Float32Array(found.length);
+    const colors = new Float32Array((found.length / 2) * 3);
 
     for (let i = 0; i < found.length; i += 2) {
         points[i] = (found[i] - w / 2) / longer;
         points[i + 1] = (found[i + 1] - h / 2) / longer;
+        const px = (Math.floor(found[i + 1]) * w + Math.floor(found[i])) * 4;
+        const k = (i / 2) * 3;
+        colors[k] = pixels[px] / 255;
+        colors[k + 1] = pixels[px + 1] / 255;
+        colors[k + 2] = pixels[px + 2] / 255;
     }
 
     return {
         points,
+        colors,
         count: found.length / 2,
         spacing: step / longer,
         aspect,

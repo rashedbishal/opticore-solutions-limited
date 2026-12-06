@@ -1,5 +1,7 @@
 # Tokens
 
+> **Iteration 3 (2026-12-06):** the `tune`, `liquid` and `drag.stretch`/`drag.tail` tokens are removed, and there is no tuning panel. Added: `material.reflect`, `drag.jiggle`, `interaction.hoverRipple/hoverKick/clickRipple/clickKick/randomness`. Defaults now come from `JELLY` in `tokens.ts`. To retune, edit `tokens.ts` (the JSDoc comments define each token). Values in the tables below are from iteration 2.
+
 All values live in `resources/js/design-lab/glass-theme/tokens.ts` (`DEFAULT_THEME`, and the
 three `TUNES`). Its JSDoc comments define each token's meaning and unit and are authoritative.
 The table below lists the defaults as of iteration 2 (the `soft` tune applied).

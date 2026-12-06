@@ -1,6 +1,12 @@
+import type { StoryShared } from './StoryShared';
 import type { LayerSource } from '../../glass-theme/renderer/GlassEngine';
-import { useEffect, useRef } from 'react';
-import { GlassButton, GlassPanel } from '../../glass-theme/react/components';
+import type { FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+    GlassButton,
+    GlassField,
+    GlassPanel,
+} from '../../glass-theme/react/components';
 import { useGlassEngine } from '../../glass-theme/react/GlassStage';
 import { glassTheme } from '../../glass-theme/tokens';
 import { SERVICES } from '../content';
@@ -8,24 +14,35 @@ import { bindScrollInput, VirtualScroll } from '../scroll';
 import { drawSales, drawServiceArt } from './storyArt';
 
 /** Scrolling (px) for the whole story. */
-const STORY_LENGTH = 9000;
+const STORY_LENGTH = 11000;
+
+/** The tree-growing video (an all-keyframe copy, so it scrubs both ways). */
+const TREE_VIDEO = '/design-lab/tree-grow.mp4';
 
 /**
  * The story's timeline, as fractions of its scroll:
- * greeting → "Services" → each service in turn → "Make your sales grow"
- * (the circle grows, the seedling grows) → the circle and seedling reverse
- * → back to the homepage.
+ * logo + greeting + name field → the logo loosens into a cloud while cards
+ * fly past, then re-forms → "Services" → each service in turn → "Make your
+ * sales grow" (the circle grows, the tree video plays) → reverses → back to
+ * the homepage.
  */
 const T = {
-    greetOut: [0.05, 0.1],
-    titleIn: [0.07, 0.11],
-    titleOut: [0.14, 0.18],
-    services: [0.17, 0.7],
-    salesIn: [0.7, 0.74],
-    grow: [0.74, 0.86],
-    reverse: [0.9, 0.985],
+    greetOut: [0.02, 0.05],
+    /** Flight of the cards; the logo loosens and re-forms across it. */
+    flight: [0.04, 0.22],
+    logoOut: [0.22, 0.26],
+    titleIn: [0.25, 0.29],
+    titleOut: [0.31, 0.35],
+    services: [0.33, 0.76],
+    salesIn: [0.76, 0.79],
+    grow: [0.79, 0.88],
+    reverse: [0.91, 0.985],
     exit: 0.995,
 } as const;
+
+/** The parts of the timeline the homepage's tiles follow. */
+export const FLIGHT = T.flight;
+export const LOGO_OUT = T.logoOut;
 
 function ramp(x: number, [a, b]: readonly [number, number]) {
     const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -49,7 +66,9 @@ function mixHex(a: string, b: string, t: number) {
 }
 
 interface ServicesStoryProps {
-    name: string;
+    shared: StoryShared;
+    /** Width / height of the logo, for its slot. */
+    logoAspect: number;
     /** The story finished (or was closed): return to the homepage. */
     onExit: () => void;
 }
@@ -59,12 +78,27 @@ interface ServicesStoryProps {
  * their name. Text is real DOM; line art and the seedling are drawn into
  * the scene behind the jelly, so the cards bend and blur them.
  */
-export function ServicesStory({ name, onExit }: ServicesStoryProps) {
+export function ServicesStory({
+    shared,
+    logoAspect,
+    onExit,
+}: ServicesStoryProps) {
     const engine = useGlassEngine();
     const greetRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
     const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
     const salesRef = useRef<HTMLDivElement>(null);
+    const salesLeft = useRef<HTMLSpanElement>(null);
+    const salesRight = useRef<HTMLSpanElement>(null);
+    const openingRef = useRef<HTMLDivElement>(null);
+    const nameInput = useRef<HTMLInputElement>(null);
+    const scrollRef = useRef<VirtualScroll | null>(null);
+    const [name, setName] = useState('');
+    const [draft, setDraft] = useState('');
+    const [openingShown, setOpeningShown] = useState(true);
+    // Only the cards on (or near) the screen are glass bodies: the engine
+    // draws a limited number at once.
+    const [cardMask, setCardMask] = useState(0);
     const hintRef = useRef<HTMLParagraphElement>(null);
     const exitRef = useRef(onExit);
 
@@ -74,6 +108,35 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
 
     useEffect(() => {
         const scroll = new VirtualScroll(STORY_LENGTH, { min: 0, max: 1 });
+        scrollRef.current = scroll;
+        shared.onRestart(() => {
+            scroll.goTo(0);
+            nameInput.current?.focus();
+        });
+
+        // The tree video: scrubbed by scroll, never played.
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.addEventListener('loadeddata', () => {
+            video.dataset.ready = '1';
+        });
+        // Loaded whole as a blob: seeking then works on any server, even one
+        // that doesn't answer range requests.
+        let videoUrl: string | null = null;
+        let disposed = false;
+        fetch(TREE_VIDEO)
+            .then((response) => response.blob())
+            .then((blob) => {
+                if (!disposed) {
+                    videoUrl = URL.createObjectURL(blob);
+                    video.src = videoUrl;
+                }
+            })
+            .catch((error: unknown) => {
+                console.warn('[story] could not load the tree video', error);
+            });
         const canvas = document.createElement('canvas');
         const layer: LayerSource = { canvas, dirty: true };
         const ctx = canvas.getContext('2d');
@@ -81,13 +144,20 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
         let exited = false;
         engine.setLayer(layer);
 
-        const unbind = bindScrollInput((px) => scroll.push(px));
+        const unbind = bindScrollInput((px) => {
+            if (!shared.paused) {
+                scroll.push(px);
+            }
+        });
+        let opening = true;
+        let maskNow = 0;
 
         const unframe = engine.onFrame((dt) => {
             const calm = engine.isCalm();
             time += dt;
             scroll.step(dt, calm);
             const p = scroll.value;
+            shared.setProgress(p);
 
             if (p >= T.exit && !exited) {
                 exited = true;
@@ -107,6 +177,15 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
                 const o = 1 - ramp(p, T.greetOut);
                 greet.style.opacity = String(o);
                 greet.style.transform = `translateY(${(-(1 - o) * 60).toFixed(1)}px)`;
+                greet.inert = o < 0.6;
+            }
+
+            // The name container exists only in the opening scene.
+            const nowOpening = p < T.greetOut[1];
+
+            if (nowOpening !== opening) {
+                opening = nowOpening;
+                setOpeningShown(nowOpening);
             }
 
             const title = titleRef.current;
@@ -123,6 +202,8 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
             let activeU = 0;
             let artAlpha = 0;
 
+            let mask = 0;
+
             cardRefs.current.forEach((card, i) => {
                 if (!card) {
                     return;
@@ -135,6 +216,7 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
                 const y = (1 - enter) * h * 0.85 - leave * h * 0.85;
                 const shown = u > -0.05 && u < 1.05;
                 card.style.visibility = shown ? 'visible' : 'hidden';
+                mask |= shown ? 1 << i : 0;
                 card.style.transform = wide
                     ? `translate3d(0, calc(-50% + ${y.toFixed(1)}px), 0)`
                     : `translate3d(0, ${y.toFixed(1)}px, 0)`;
@@ -147,6 +229,11 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
                 }
             });
 
+            if (mask !== maskNow) {
+                maskNow = mask;
+                setCardMask(mask);
+            }
+
             const salesIn = ramp(p, T.salesIn);
             const grow = ramp(p, T.grow) * (1 - ramp(p, T.reverse));
             const cover = Math.hypot(w, h) / 2 + 4;
@@ -156,6 +243,18 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
             if (sales) {
                 const out = 1 - ramp(p, [0.96, 0.99]);
                 sales.style.opacity = String(salesIn * out);
+                // "Make your" slides in from the left, "sales grow" from the
+                // right (and back out the same way on the reverse).
+                const away = (1 - salesIn * out) * w * 0.6;
+
+                if (salesLeft.current) {
+                    salesLeft.current.style.transform = `translateX(${(-away).toFixed(1)}px)`;
+                }
+
+                if (salesRight.current) {
+                    salesRight.current.style.transform = `translateX(${away.toFixed(1)}px)`;
+                }
+
                 // Over the grown circle the words turn light.
                 sales.style.color = mixHex(
                     palette.inkActive,
@@ -203,15 +302,24 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
                 });
             }
 
-            drawSales({
-                ctx,
-                width: w,
-                height: h,
-                radius,
-                growth: grow,
-                time,
-                calm,
-            });
+            // The video plays through the grown circle and runs back on the
+            // reverse.
+            const playhead =
+                ramp(p, [T.grow[0], T.reverse[0]]) * (1 - ramp(p, T.reverse));
+
+            if (
+                Number.isFinite(video.duration) &&
+                video.duration > 0 &&
+                radius > 0.5
+            ) {
+                const target = playhead * (video.duration - 0.05);
+
+                if (Math.abs(video.currentTime - target) > 0.02) {
+                    video.currentTime = target;
+                }
+            }
+
+            drawSales({ ctx, width: w, height: h, radius, video });
 
             layer.dirty = true;
         });
@@ -220,8 +328,30 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
             unframe();
             unbind();
             engine.setLayer(null);
+            disposed = true;
+            video.removeAttribute('src');
+            video.load();
+
+            if (videoUrl) {
+                URL.revokeObjectURL(videoUrl);
+            }
+
+            scrollRef.current = null;
         };
-    }, [engine]);
+    }, [engine, shared]);
+
+    const submitName = (e: FormEvent) => {
+        e.preventDefault();
+        const trimmed = draft.trim();
+
+        if (!trimmed) {
+            return;
+        }
+
+        setName(trimmed);
+        // Let the personal greeting land, then carry on into the story.
+        window.setTimeout(() => scrollRef.current?.goTo(0.1), 1100);
+    };
 
     return (
         <section
@@ -234,16 +364,60 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
                 className="absolute top-4 left-4 z-10 h-12 w-32"
             />
 
-            <div
-                ref={greetRef}
-                className="absolute inset-x-4 top-1/2 -mt-16 text-center"
-            >
-                <p className="text-[clamp(28px,4vw,52px)] leading-tight font-semibold tracking-[-0.02em] text-(--gl-ink-active)">
-                    Nice to meet you, {name}.
-                </p>
-                <p className="mt-3 text-[clamp(17px,1.6vw,22px)] text-(--gl-ink)">
-                    Here’s how we can help.
-                </p>
+            {/* Opening scene: the logo (tiles are drawn into its slot), a
+                greeting, and an optional name. Scrolling carries on without
+                a name. */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-[2.5vh] px-4 text-center">
+                <div
+                    ref={(el) => {
+                        shared.setSlot(el);
+                    }}
+                    aria-hidden="true"
+                    className="shrink-0"
+                    style={{
+                        height: 'clamp(150px, 32vh, 360px)',
+                        aspectRatio: String(logoAspect),
+                    }}
+                />
+                <div ref={greetRef} className="shrink-0">
+                    <p className="text-[clamp(28px,4vw,52px)] leading-tight font-semibold tracking-[-0.02em] text-(--gl-ink-active)">
+                        {name ? `Nice to meet you, ${name}.` : 'Welcome.'}
+                    </p>
+                    <p className="mt-2 text-[clamp(17px,1.6vw,22px)] text-(--gl-ink)">
+                        Here’s how we can help.
+                    </p>
+                </div>
+                <div
+                    ref={openingRef}
+                    className="pointer-events-auto h-[132px] w-[min(440px,100%)] shrink-0"
+                >
+                    {openingShown && (
+                        <form onSubmit={submitName}>
+                            <GlassPanel
+                                radius={32}
+                                draggable={false}
+                                className="flex flex-col gap-2 px-6 py-4 text-left"
+                            >
+                                <label
+                                    htmlFor="story-name"
+                                    className="text-[15px] font-medium text-(--gl-ink)"
+                                >
+                                    Your name (optional)
+                                </label>
+                                <GlassField
+                                    id="story-name"
+                                    inputRef={nameInput}
+                                    className="h-14"
+                                    value={draft}
+                                    onChange={(e) => setDraft(e.target.value)}
+                                    autoComplete="given-name"
+                                    enterKeyHint="go"
+                                    placeholder="Type it here, or just scroll"
+                                />
+                            </GlassPanel>
+                        </form>
+                    )}
+                </div>
             </div>
 
             <h2
@@ -261,18 +435,20 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
                     }}
                     className="invisible absolute inset-x-4 bottom-[6vh] md:inset-x-auto md:top-1/2 md:right-[6vw] md:bottom-auto md:w-[min(520px,44vw)]"
                 >
-                    <GlassPanel radius={36} className="p-7 md:p-9">
-                        <p className="text-sm font-medium tracking-[0.2em] text-(--gl-ink-muted)">
-                            {String(i + 1).padStart(2, '0')} /{' '}
-                            {String(SERVICES.length).padStart(2, '0')}
-                        </p>
-                        <h3 className="mt-3 text-[clamp(30px,3.4vw,48px)] leading-[1.05] font-semibold tracking-[-0.02em] text-(--gl-ink-active)">
-                            {service.title}
-                        </h3>
-                        <p className="mt-4 text-[17px] leading-relaxed text-(--gl-ink)">
-                            {service.summary}
-                        </p>
-                    </GlassPanel>
+                    {(cardMask >> i) & 1 ? (
+                        <GlassPanel radius={36} className="p-7 md:p-9">
+                            <p className="text-sm font-medium tracking-[0.2em] text-(--gl-ink-muted)">
+                                {String(i + 1).padStart(2, '0')} /{' '}
+                                {String(SERVICES.length).padStart(2, '0')}
+                            </p>
+                            <h3 className="mt-3 text-[clamp(30px,3.4vw,48px)] leading-[1.05] font-semibold tracking-[-0.02em] text-(--gl-ink-active)">
+                                {service.title}
+                            </h3>
+                            <p className="mt-4 text-[17px] leading-relaxed text-(--gl-ink)">
+                                {service.summary}
+                            </p>
+                        </GlassPanel>
+                    ) : null}
                 </div>
             ))}
 
@@ -281,8 +457,8 @@ export function ServicesStory({ name, onExit }: ServicesStoryProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-[4vw] top-1/2 flex -translate-y-1/2 items-center justify-between text-[clamp(30px,5vw,76px)] font-semibold tracking-[-0.03em] opacity-0"
             >
-                <span>Make your</span>
-                <span>sales grow</span>
+                <span ref={salesLeft}>Make your</span>
+                <span ref={salesRight}>sales grow</span>
             </div>
             <p className="sr-only">Make your sales grow.</p>
 

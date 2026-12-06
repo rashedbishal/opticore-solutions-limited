@@ -1,5 +1,7 @@
 # Foundations
 
+> **Iteration 3 (2026-12-06):** the studio backdrop is a pale monochrome **curtain** hanging in wind (random gusts; the cursor is a gentle breeze that pushes it), not silk folds that drift left to right. `backdrop.drift` is the wind's speed and `backdrop.pointerReact` the breeze strength. The tuning panel no longer exists; only a light/dark toggle remains.
+
 ## Studio backdrop
 
 - **The page is a softly lit studio:** a vertical gradient (`palette.*.canvasTop` →

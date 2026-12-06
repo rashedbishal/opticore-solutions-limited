@@ -193,18 +193,17 @@ export interface SalesFrame {
     height: number;
     /** Radius of the centre circle, CSS px. */
     radius: number;
-    /** How far the seedling has grown, 0–1. */
-    growth: number;
-    time: number;
-    calm: boolean;
+    /** The tree-growing video, scrubbed by the caller. Null until loaded. */
+    video: HTMLVideoElement | null;
 }
 
 /**
- * PLACEHOLDER for the tree video: a seedling grows in a soft grey circle.
- * The circle grows with scroll until it fills the screen.
+ * The tree-growing video inside a circle that grows with scroll until it
+ * fills the screen. The caller sets the video's time; this only draws the
+ * current frame, cover-fitted to the circle's square.
  */
 export function drawSales(f: SalesFrame) {
-    const { ctx, width: w, height: h, radius, growth } = f;
+    const { ctx, width: w, height: h, radius, video } = f;
 
     if (radius <= 0.5) {
         return;
@@ -217,79 +216,22 @@ export function drawSales(f: SalesFrame) {
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.clip();
 
-    // Soft grey studio, lighter sand below the horizon.
-    const sky = ctx.createLinearGradient(0, cy - radius, 0, cy + radius);
-    sky.addColorStop(0, '#d9d9db');
-    sky.addColorStop(0.55, '#c9c9cb');
-    sky.addColorStop(0.56, '#e4e2df');
-    sky.addColorStop(1, '#f2f0ec');
-    ctx.fillStyle = sky;
-    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-
-    const groundY = cy + Math.min(radius * 0.12, h * 0.12);
-    const scale = Math.min(radius, h * 0.6);
-    const stem = scale * 0.5 * growth;
-
-    if (growth > 0.01) {
-        const sway = f.calm ? 0 : Math.sin(f.time * 0.9) * 0.04;
-        const topX = cx + stem * (0.08 + sway);
-        const topY = groundY - stem;
-
-        // Shadow on the sand.
-        ctx.fillStyle = 'rgb(0 0 0 / 0.08)';
-        ctx.beginPath();
-        ctx.ellipse(
-            cx + 4,
-            groundY + 2,
-            scale * 0.05 + stem * 0.12,
-            scale * 0.012,
-            0,
-            0,
-            Math.PI * 2,
+    // A seeking video drops its readyState but still holds its last frame,
+    // so only the first load is waited for.
+    if (video && video.dataset.ready === '1' && video.videoWidth > 0) {
+        // Cover the circle's bounding square (which covers the screen once
+        // the circle has grown to fill it).
+        const side = radius * 2;
+        const scale = Math.max(
+            side / video.videoWidth,
+            side / video.videoHeight,
         );
-        ctx.fill();
-
-        ctx.strokeStyle = '#6a7a3c';
-        ctx.lineWidth = Math.max(2, scale * 0.012);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cx, groundY);
-        ctx.quadraticCurveTo(
-            cx - stem * 0.08,
-            groundY - stem * 0.55,
-            topX,
-            topY,
-        );
-        ctx.stroke();
-
-        const leaf = scale * 0.2 * Math.min(1, Math.max(0, growth * 1.6 - 0.5));
-
-        if (leaf > 0.5) {
-            [
-                [-1, '#c9b544', '#8a9a3a'],
-                [1, '#5f8a36', '#3f6a2a'],
-            ].forEach(([side, light, dark]) => {
-                const s = side as number;
-                ctx.save();
-                ctx.translate(topX, topY);
-                ctx.rotate(s * (0.9 - growth * 0.25) + sway);
-                const g = ctx.createLinearGradient(0, 0, s * leaf, -leaf * 0.3);
-                g.addColorStop(0, dark as string);
-                g.addColorStop(1, light as string);
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.quadraticCurveTo(
-                    s * leaf * 0.5,
-                    -leaf * 0.55,
-                    s * leaf,
-                    -leaf * 0.12,
-                );
-                ctx.quadraticCurveTo(s * leaf * 0.55, leaf * 0.2, 0, 0);
-                ctx.fill();
-                ctx.restore();
-            });
-        }
+        const dw = video.videoWidth * scale;
+        const dh = video.videoHeight * scale;
+        ctx.drawImage(video, cx - dw / 2, cy - dh / 2, dw, dh);
+    } else {
+        ctx.fillStyle = '#e4e2df';
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
     }
 
     ctx.restore();

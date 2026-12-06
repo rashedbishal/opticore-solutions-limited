@@ -23,6 +23,7 @@ export interface Palette {
     ink: string;
     inkActive: string;
     inkMuted: string;
+    /** Accent colours for UI art (the story's drawings). The glass has none. */
     liquid: [string, string, string];
     envTop: string;
     envBottom: string;
@@ -53,6 +54,8 @@ export interface Material {
     fresnel: number;
     /** Strength of the thin bright edge line. */
     rim: number;
+    /** How strongly the rim mirrors what's around the body (edge reflection). */
+    reflect: number;
     /** Strength of the rainbow edge (light dispersed by the rim). */
     spectral: number;
 }
@@ -122,29 +125,12 @@ export interface Press {
 export interface Drag {
     /** Distance the pointer must move before a press becomes a drag, px. */
     threshold: number;
-    /** How much the body stretches along its motion, per px/s. */
-    stretch: number;
-    /** How far the trailing edge lags (skin tail), px per 1000 px/s. */
-    tail: number;
-}
-
-export interface Liquid {
-    /** Resting liquid level, fraction of body height (0–1). */
-    fill: number;
-    /** Effective gravity of the liquid; sets slosh wave speed. */
-    gravity: number;
-    /** Viscosity: how quickly sloshing settles. */
-    viscosity: number;
-    /** How strongly the liquid gathers toward a pressing finger. */
-    attraction: number;
-    /** How much the liquid lags when the body accelerates. */
-    inertia: number;
-    /** Light absorbed per unit depth (Beer–Lambert). */
-    absorption: number;
-    /** Light scattered/emitted by excited liquid. */
-    glow: number;
-    /** Tint of the whole body at full excitation (a struck body lights up). */
-    pressTint: number;
+    /**
+     * How much the jelly's skin lags when the body speeds up or slows down:
+     * force on the outline per px/s² of acceleration. The leading side
+     * dents, the trailing side bulges, and the skin wobbles back.
+     */
+    jiggle: number;
 }
 
 export interface Ripple {
@@ -161,22 +147,28 @@ export interface Ripple {
 }
 
 export interface Interaction {
-    /** Light-up while hovered, 0–1. Hover is light only: nothing moves. */
+    /** Light-up while hovered, 0–1. */
     hoverExcitation: number;
     /** Light-up while pressed, 0–1. */
     pressExcitation: number;
-    /** Liquid pulse at the press point. */
-    pressDrop: number;
-    /** Decay of the press glow, 1/s. */
-    glowDecay: number;
+    /** Hover: height of the soft wave a touching cursor starts (1 = a click's release). */
+    hoverRipple: number;
+    /** Hover: push on the outline, px/s (a mild nudge). */
+    hoverKick: number;
+    /** Click: height of the wave a hard press starts. */
+    clickRipple: number;
+    /** Click: push on the outline, px/s (a hard shove). */
+    clickKick: number;
+    /** How much each event differs from the last (0 = identical, 1 = very). */
+    randomness: number;
 }
 
 export interface Backdrop {
-    /** Speed of the silk drift (0 = still). */
+    /** Speed of the curtain's wind (0 = still air). */
     drift: number;
-    /** How much the silk and its light follow the cursor. */
+    /** How much the cursor pushes the curtain (a gentle breeze). */
     pointerReact: number;
-    /** Contrast of the silk folds. */
+    /** Contrast of the curtain's folds. */
     silkContrast: number;
 }
 
@@ -192,15 +184,12 @@ export interface Typography {
 
 export interface GlassTheme {
     mode: GlassMode;
-    /** Name of the tune last applied (see TUNES); 'custom' after slider edits. */
-    tune: TuneName | 'custom';
     palette: Record<GlassMode, Palette>;
     material: Material;
     lighting: Record<GlassMode, Lighting>;
     physics: Physics;
     press: Press;
     drag: Drag;
-    liquid: Liquid;
     ripple: Ripple;
     interaction: Interaction;
     backdrop: Backdrop;
@@ -208,132 +197,49 @@ export interface GlassTheme {
 }
 
 /* ------------------------------------------------------------------ */
-/* Tunes: ready-made feels, chosen from the reference clips            */
+/* The jelly: one material, tuned from the reference clips             */
 /* ------------------------------------------------------------------ */
 
-export type TuneName = 'soft' | 'bouncy' | 'thick';
+type JellyValues = Pick<GlassTheme, 'physics' | 'press' | 'ripple'>;
 
-type TuneValues = Pick<GlassTheme, 'physics' | 'press' | 'ripple'>;
-
-export const TUNES: Record<
-    TuneName,
-    { title: string; description: string; values: TuneValues }
-> = {
-    // The squishy jelly buttons: the finger sinks deep, the sides swell,
-    // a soft sticky lift, one tall rebound, then it settles.
-    soft: {
-        title: 'Soft',
-        description: 'Deep, squishy press; one soft rebound',
-        values: {
-            physics: {
-                mass: 1,
-                stiffness: 300,
-                damping: 7,
-                incompressibility: 1,
-                rimStiffness: 300,
-                rimTension: 1100,
-                rimDamping: 4,
-                contentFirmness: 2.4,
-            },
-            press: {
-                depth: 9,
-                radius: 0.9,
-                sink: 70,
-                stick: 0.09,
-                rebound: 150,
-                reboundDamping: 0.26,
-                squash: 0.22,
-                bulge: 5,
-                wave: 220,
-            },
-            ripple: {
-                speed: 150,
-                wavelength: 16,
-                decay: 2,
-                width: 28,
-                amplitude: 1,
-            },
-        },
+/**
+ * The only feel the theme has (the former "Bouncy" tune, retuned): a quick
+ * squash, a tall springy rebound and lots of wobble. Not water: jelly keeps
+ * its shape and shivers.
+ */
+export const JELLY: JellyValues = {
+    physics: {
+        mass: 1,
+        stiffness: 380,
+        damping: 5.5,
+        incompressibility: 1,
+        rimStiffness: 300,
+        rimTension: 1300,
+        rimDamping: 2.2,
+        contentFirmness: 2.6,
     },
-    // The "Jelly Inside" button: a quick squash wide-and-flat, then it
-    // springs up taller and wobbles a few times.
-    bouncy: {
-        title: 'Bouncy',
-        description: 'Quick squash, tall springy rebound, lots of wobble',
-        values: {
-            physics: {
-                mass: 1,
-                stiffness: 380,
-                damping: 5,
-                incompressibility: 1,
-                rimStiffness: 420,
-                rimTension: 1500,
-                rimDamping: 2.6,
-                contentFirmness: 2.6,
-            },
-            press: {
-                depth: 7,
-                radius: 1,
-                sink: 160,
-                stick: 0.03,
-                rebound: 260,
-                reboundDamping: 0.16,
-                squash: 0.3,
-                bulge: 6,
-                wave: 320,
-            },
-            ripple: {
-                speed: 200,
-                wavelength: 14,
-                decay: 2.4,
-                width: 24,
-                amplitude: 1.1,
-            },
-        },
+    press: {
+        depth: 8,
+        radius: 1,
+        sink: 150,
+        stick: 0.04,
+        rebound: 250,
+        reboundDamping: 0.16,
+        squash: 0.12,
+        bulge: 6,
+        wave: 380,
     },
-    // Thick, heavy jelly: slow to give, sticky on release, barely
-    // overshoots; the waves roll slowly around the outline.
-    thick: {
-        title: 'Thick',
-        description: 'Heavy and slow; sticky release, gentle settle',
-        values: {
-            physics: {
-                mass: 1.6,
-                stiffness: 260,
-                damping: 14,
-                incompressibility: 1,
-                rimStiffness: 260,
-                rimTension: 800,
-                rimDamping: 6,
-                contentFirmness: 2.2,
-            },
-            press: {
-                depth: 11,
-                radius: 0.85,
-                sink: 40,
-                stick: 0.16,
-                rebound: 90,
-                reboundDamping: 0.42,
-                squash: 0.18,
-                bulge: 4,
-                wave: 160,
-            },
-            ripple: {
-                speed: 110,
-                wavelength: 18,
-                decay: 1.6,
-                width: 34,
-                amplitude: 0.8,
-            },
-        },
+    ripple: {
+        speed: 190,
+        wavelength: 15,
+        decay: 2.2,
+        width: 26,
+        amplitude: 1.1,
     },
 };
 
-export const DEFAULT_TUNE: TuneName = 'soft';
-
 export const DEFAULT_THEME: GlassTheme = {
     mode: 'light',
-    tune: DEFAULT_TUNE,
     palette: {
         light: {
             canvasTop: '#f2f3f8',
@@ -349,7 +255,7 @@ export const DEFAULT_THEME: GlassTheme = {
             keyLight: '#ffffff',
             caustic: '#fff8ee',
             shadow: '#5a6075',
-            tint: '#eef0ff',
+            tint: '#f2f2f4',
         },
         dark: {
             canvasTop: '#181a22',
@@ -365,13 +271,13 @@ export const DEFAULT_THEME: GlassTheme = {
             keyLight: '#dfe6ff',
             caustic: '#cfd9ff',
             shadow: '#000000',
-            tint: '#dde3ff',
+            tint: '#e6e6ec',
         },
     },
     material: {
         ior: 1.42,
         refraction: 26,
-        dispersion: 0.16,
+        dispersion: 0.09,
         thickness: 22,
         bevel: 26,
         frost: 0.25,
@@ -379,7 +285,8 @@ export const DEFAULT_THEME: GlassTheme = {
         tint: 0.03,
         fresnel: 0.04,
         rim: 0.55,
-        spectral: 0.4,
+        reflect: 0.6,
+        spectral: 0.16,
     },
     lighting: {
         light: {
@@ -405,27 +312,19 @@ export const DEFAULT_THEME: GlassTheme = {
             spill: 0.6,
         },
     },
-    ...TUNES[DEFAULT_TUNE].values,
+    ...JELLY,
     drag: {
         threshold: 6,
-        stretch: 0.00018,
-        tail: 7,
-    },
-    liquid: {
-        fill: 0.4,
-        gravity: 9,
-        viscosity: 1.6,
-        attraction: 14,
-        inertia: 0.0025,
-        absorption: 1.6,
-        glow: 0.55,
-        pressTint: 0.45,
+        jiggle: 0.1,
     },
     interaction: {
         hoverExcitation: 0.6,
         pressExcitation: 1,
-        pressDrop: 0.14,
-        glowDecay: 2.4,
+        hoverRipple: 0.45,
+        hoverKick: 70,
+        clickRipple: 1.5,
+        clickKick: 420,
+        randomness: 0.35,
     },
     backdrop: {
         drift: 0.05,
@@ -453,8 +352,6 @@ export interface ThemeStore {
     /** Set a value by dot path, e.g. `material.ior` or `lighting.light.shininess`. */
     set: (path: string, value: number | string) => void;
     setMode: (mode: GlassMode) => void;
-    /** Apply one of the ready-made tunes. */
-    applyTune: (name: TuneName) => void;
     reset: () => void;
     subscribe: (listener: Listener) => () => void;
 }
@@ -486,22 +383,10 @@ export function createThemeStore(initial: GlassTheme): ThemeStore {
 
             node[keys[keys.length - 1]] = value;
 
-            if (keys[0] !== 'palette') {
-                theme.tune = 'custom';
-            }
-
             emit();
         },
         setMode: (mode) => {
             theme = { ...theme, mode };
-            emit();
-        },
-        applyTune: (name) => {
-            theme = {
-                ...clone(theme),
-                ...clone(TUNES[name].values),
-                tune: name,
-            };
             emit();
         },
         reset: () => {

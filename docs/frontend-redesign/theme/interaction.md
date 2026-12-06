@@ -1,5 +1,7 @@
 # Interaction
 
+> **Iteration 3 (2026-12-06):** hover is no longer "light only": the cursor's light glints on the glass as it nears, and entering starts a **mild random jelly wave** across the body. A click starts the same wave **much harder**. Dragging and stopping morph the outline (inertial skin lag) instead of squashing a rigid pill. No liquid level, no bottom fill, no lamp.
+
 How jelly glass responds to every event. Feedback runs in the engine at frame rate; React
 state is only used for real UI changes (for example, the button becoming a form).
 

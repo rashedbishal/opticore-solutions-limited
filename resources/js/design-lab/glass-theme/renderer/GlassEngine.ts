@@ -1,12 +1,7 @@
 import type { BodyTarget, StepParams } from '../physics/softBody';
 import type { GlassTheme, Physics, Press, ThemeStore } from '../tokens';
 import type { Program } from './gl';
-import {
-    LIQUID_COLUMNS,
-    PHYSICS_HZ,
-    RIM_NODES,
-    SoftBody,
-} from '../physics/softBody';
+import { PHYSICS_HZ, RIM_NODES, SoftBody } from '../physics/softBody';
 import {
     createCanvasTexture,
     createFloatTexture,
@@ -46,8 +41,10 @@ export interface BodyOptions {
 
 /**
  * Image tiles drawn into the scene behind the glass (so the glass bends and
- * blurs them). Instances are 8 floats each:
- * x, y (CSS px), half size (px), alpha, atlas index, highlight, 0, 0.
+ * blurs them). Instances are 12 floats each:
+ * x, y (CSS px), half size (px), alpha;
+ * atlas index, highlight, hologram (0-1), tint mix (0-1);
+ * tint r, g, b (0-1), shimmer phase (0-1).
  * Draw order is array order (put far tiles first).
  */
 export interface TileSource {
@@ -104,8 +101,6 @@ class Body {
     readonly appear = new Ease(0);
     readonly labelAlpha = new Ease(1);
     readonly active = new Ease(0);
-    glowX = 0;
-    glowY = 0;
     /** Pointer while pressed/dragged, and where the press started. */
     pointerX = 0;
     pointerY = 0;
@@ -295,11 +290,14 @@ export class GlassEngine {
             gl.bindVertexArray(tileVao);
             gl.bindBuffer(gl.ARRAY_BUFFER, tileBuffer);
             gl.enableVertexAttribArray(0);
-            gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
+            gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 48, 0);
             gl.vertexAttribDivisor(0, 1);
             gl.enableVertexAttribArray(1);
-            gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+            gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 48, 16);
             gl.vertexAttribDivisor(1, 1);
+            gl.enableVertexAttribArray(2);
+            gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 48, 32);
+            gl.vertexAttribDivisor(2, 1);
             gl.bindVertexArray(null);
 
             this.gpu = {
@@ -408,6 +406,10 @@ export class GlassEngine {
 
         return {
             setHovered: (hovered) => {
+                if (hovered && !body.hovered) {
+                    this.touch(body, 'hover');
+                }
+
                 body.hovered = hovered;
             },
             press: (clientX, clientY) => this.press(body, clientX, clientY),
@@ -470,15 +472,44 @@ export class GlassEngine {
 
         body.grabX = sb.cx.x - clientX;
         body.grabY = sb.cy.x - clientY;
-        body.glowX = clientX;
-        body.glowY = clientY;
-        sb.press(
-            clientX - sb.cx.x,
-            clientY - sb.cy.x,
-            this.store.get().interaction,
-            this.calm,
+        sb.press(clientX - sb.cx.x, clientY - sb.cy.x);
+        this.touch(body, 'click', clientX, clientY);
+    }
+
+    /**
+     * A touch on the jelly: a soft wave from a hover, a hard one from a
+     * click. The skin is shoved at the touch point and a ripple spreads
+     * across the face. Each one is a little different.
+     */
+    private touch(
+        body: Body,
+        kind: 'hover' | 'click',
+        clientX = this.pointer.x,
+        clientY = this.pointer.y,
+    ) {
+        const sb = body.sb;
+
+        if (!sb || body.inset || this.calm) {
+            return;
+        }
+
+        const { interaction } = this.store.get();
+        const hard = kind === 'click';
+        const spread = 1 + (Math.random() * 2 - 1) * interaction.randomness;
+        const x = clientX - sb.cx.x;
+        const y = clientY - sb.cy.x;
+        sb.poke(
+            x,
+            y,
+            hard ? interaction.clickKick : interaction.hoverKick,
+            interaction.randomness,
         );
-        this.addRipple(body, clientX - sb.cx.x, clientY - sb.cy.x, 0.35);
+        this.addRipple(
+            body,
+            x,
+            y,
+            (hard ? interaction.clickRipple : interaction.hoverRipple) * spread,
+        );
     }
 
     private move(body: Body, clientX: number, clientY: number) {
@@ -673,7 +704,6 @@ export class GlassEngine {
                 physics,
                 press,
                 drag: theme.drag,
-                liquid: theme.liquid,
                 interaction: theme.interaction,
                 calm: this.calm,
             },
@@ -700,7 +730,7 @@ export class GlassEngine {
                 const target = this.targetFor(body, layout);
 
                 if (!body.sb) {
-                    body.sb = new SoftBody(target, theme.liquid.fill);
+                    body.sb = new SoftBody(target);
                 }
 
                 const { interaction } = theme;
@@ -848,12 +878,28 @@ export class GlassEngine {
 
         /* Per-body data ------------------------------------------------- */
         // Draw order: raised bodies first, then insets on top of them (a
-        // field is carved into the panel it sits in). Children register
+        // field is carved into the panel it sits in). Within each group a
+        // body nested in another is drawn after it (a button on a panel
+        // must not be buried under the panel's glass). Children register
         // before parents, so registration order can't be relied on.
         const isInset = (body: Body) => (body.inset ? 1 : 0);
+        const domDepth = (el: Element) => {
+            let depth = 0;
+
+            for (let n = el.parentElement; n; n = n.parentElement) {
+                depth++;
+            }
+
+            return depth;
+        };
         const live = this.bodies
             .filter((body) => body.sb && body.appear.x > 0.002)
-            .sort((a, b) => isInset(a) - isInset(b))
+            .map((body) => ({ body, depth: domDepth(body.el) }))
+            .sort(
+                (a, b) =>
+                    isInset(a.body) - isInset(b.body) || a.depth - b.depth,
+            )
+            .map(({ body }) => body)
             .slice(0, MAX_BODIES);
 
         live.forEach((body, i) => {
@@ -881,7 +927,7 @@ export class GlassEngine {
                 [
                     Math.max(0, sb.excitation.x),
                     body.active.x,
-                    sb.glow,
+                    0,
                     Math.min(1.2, Math.max(0, body.appear.x)),
                 ],
                 o,
@@ -895,10 +941,7 @@ export class GlassEngine {
                 ],
                 o,
             );
-            this.ptrs.set(
-                [this.pointer.x, this.pointer.y, body.glowX, body.glowY],
-                o,
-            );
+            this.ptrs.set([this.pointer.x, this.pointer.y, 0, 0], o);
             this.extras.set([layout.w / 2, layout.h / 2, frost, 0], o);
             this.dents.set(
                 [
@@ -913,7 +956,6 @@ export class GlassEngine {
             for (let n = 0; n < RIM_NODES; n++) {
                 const d = (i * RIM_NODES + n) * 4;
                 this.bodyData[d] = inset ? 0 : sb.rim[n];
-                this.bodyData[d + 1] = n < LIQUID_COLUMNS ? sb.liquid[n] : 0;
             }
         });
 
@@ -970,9 +1012,6 @@ export class GlassEngine {
             gl.uniform4fv(p.uniform('uShape'), this.shapes);
             gl.uniform4fv(p.uniform('uState'), this.states);
             gl.uniform1f(p.uniform('uDark'), dark);
-            gl.uniform3fv(p.uniform('uLiq0'), hex(palette.liquid[0]));
-            gl.uniform3fv(p.uniform('uLiq1'), hex(palette.liquid[1]));
-            gl.uniform3fv(p.uniform('uLiq2'), hex(palette.liquid[2]));
         };
 
         gl.bindVertexArray(gpu.vao);
@@ -1096,14 +1135,12 @@ export class GlassEngine {
             ['uTintAmount', m.tint],
             ['uFresnel', m.fresnel],
             ['uRim', m.rim],
+            ['uReflect', m.reflect],
             ['uSpectral', m.spectral],
             ['uKeyIntensity', light.keyIntensity],
             ['uShininess', light.shininess],
             ['uPointerLight', light.pointerLight],
             ['uPointerHeight', light.pointerHeight],
-            ['uAbsorption', theme.liquid.absorption],
-            ['uLiquidGlow', theme.liquid.glow],
-            ['uPressTint', theme.liquid.pressTint],
             ['uRipSpeed', theme.ripple.speed],
             ['uRipK', (Math.PI * 2) / Math.max(1, theme.ripple.wavelength)],
             ['uRipDecay', theme.ripple.decay],
@@ -1162,7 +1199,7 @@ export class GlassEngine {
         gl.bindBuffer(gl.ARRAY_BUFFER, gpu.tileBuffer);
         gl.bufferData(
             gl.ARRAY_BUFFER,
-            tiles.data.subarray(0, tiles.count * 8),
+            tiles.data.subarray(0, tiles.count * 12),
             gl.STREAM_DRAW,
         );
 
@@ -1170,6 +1207,7 @@ export class GlassEngine {
         gl.useProgram(t.program);
         gl.uniform2f(t.uniform('uRes'), this.width, this.height);
         gl.uniform1f(t.uniform('uGrid'), tiles.grid);
+        gl.uniform1f(t.uniform('uTime'), this.time);
         gl.uniform1i(t.uniform('uAtlas'), 5);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, tiles.count);
     }

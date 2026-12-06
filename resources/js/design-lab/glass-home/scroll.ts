@@ -26,6 +26,13 @@ export class VirtualScroll {
         }
     }
 
+    /** Ease toward a position (e.g. after a name is entered). */
+    goTo(value: number) {
+        this.target = this.range
+            ? Math.min(this.range.max, Math.max(this.range.min, value))
+            : value;
+    }
+
     /** Jump without easing. */
     set(value: number) {
         this.value = this.target = value;

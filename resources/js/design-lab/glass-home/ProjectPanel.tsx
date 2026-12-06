@@ -108,7 +108,7 @@ export function ProjectPanel({
                 <GlassPanel
                     radius={36}
                     draggable={false}
-                    className="flex h-full flex-col overflow-y-auto overscroll-contain p-7"
+                    className="flex h-full flex-col overflow-hidden p-6 md:p-7"
                 >
                     <div className="flex items-start justify-between gap-4">
                         <p className="pt-1 text-sm font-medium tracking-[0.2em] text-(--gl-ink-muted)">
@@ -127,28 +127,28 @@ export function ProjectPanel({
                         width={512}
                         height={512}
                         aria-hidden="true"
-                        className="mx-auto mt-6 aspect-square w-full max-w-[34vh] shrink-0 rounded-3xl"
+                        className="mt-5 aspect-square max-h-[34vh] min-h-0 max-w-full flex-1 shrink self-center rounded-3xl"
                     />
 
                     <h2
                         ref={heading}
                         tabIndex={-1}
-                        className="mt-6 text-[clamp(28px,3vw,40px)] leading-[1.05] font-semibold tracking-[-0.02em] text-(--gl-ink-active) outline-none"
+                        className="mt-5 shrink-0 text-[clamp(26px,3vw,40px)] leading-[1.05] font-semibold tracking-[-0.02em] text-(--gl-ink-active) outline-none"
                     >
                         {project.title}
                     </h2>
-                    <p className="mt-2 text-[15px] font-medium text-(--gl-ink-muted)">
+                    <p className="mt-1 shrink-0 text-[15px] font-medium text-(--gl-ink-muted)">
                         {project.category}
                     </p>
-                    <p className="mt-4 text-[17px] leading-relaxed text-(--gl-ink)">
+                    <p className="mt-3 line-clamp-4 shrink-0 text-[16px] leading-relaxed text-(--gl-ink)">
                         {project.description}
                     </p>
 
-                    <div className="mt-auto pt-8">
+                    <div className="mt-auto shrink-0 pt-5">
                         <GlassButton
                             label="Let's discuss"
                             onClick={onDiscuss}
-                            className="h-16 w-full"
+                            className="h-14 w-full"
                         />
                     </div>
                 </GlassPanel>

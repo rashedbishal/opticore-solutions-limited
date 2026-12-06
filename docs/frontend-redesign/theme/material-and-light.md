@@ -1,5 +1,7 @@
 # Material and light
 
+> **Iteration 3 (2026-12-06) supersedes parts of this page.** There is no liquid inside the glass any more (no fill, absorption, glow, meniscus or press tint; the `liquid` tokens are gone). The glass has **no colour of its own**: it shows the colours of what is around it (curtain, logo and image tiles) through refraction, and **mirrors** them at the rim (`material.reflect`): light that has crossed the refraction point is turned back at the far wall, so the rim shows the scene just outside the body, reversed. The cursor is a light source, not a lamp: as it nears, it adds glints on the surface and rim facing it (no pool, no bulb). `palette.*.liquid` survives only as accent colours for the story's drawings. The studio is now a **wind-blown curtain**, not silk folds. Nearby DOM text does not yet cast light on the glass (open item in the dossier).
+
 How the glass looks, and why. Each rule names its token(s); see [tokens.md](tokens.md).
 Implementation: `renderer/shaders.ts` (`GLASS_FRAGMENT`, `BACKDROP_FRAGMENT`).
 

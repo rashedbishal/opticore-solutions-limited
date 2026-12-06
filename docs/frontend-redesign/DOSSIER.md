@@ -3,16 +3,16 @@
 **Read this first in every session.** It records where the redesign stands, what has been
 decided, what's open and what to remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-02 (iteration 2).
+Last updated: 2026-12-06 (iteration 3).
 
 ## Where we are
 
-| Item          | Status                                                                                                   |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| Current phase | Iteration 2 (jelly glass theme, new homepage flow), built and awaiting your review                       |
-| Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `liquid-glass` (kept as a reference)      |
-| Next step     | Review `/design-lab/home` on a real laptop and phone; try the Soft / Bouncy / Thick tunes; send feedback |
-| Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved               |
+| Item          | Status                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| Current phase | Iteration 3 (curtain, jelly morph, new home and services flow), built and awaiting your review      |
+| Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `liquid-glass` (kept as a reference) |
+| Next step     | Review `/design-lab/home` on a real laptop and phone (see the iteration 3 list); send feedback      |
+| Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved          |
 
 ## How we work
 
@@ -68,7 +68,7 @@ Built:
     - **Tokens:** `tokens.ts`, the one source of truth for every value.
     - **Physics:** `physics/softBody.ts`.
     - **WebGL renderer:** `renderer/`.
-    - **React components and tuning panel:** `react/`.
+    - **React components and light/dark toggle:** `react/`.
 - Theme guideline in `docs/frontend-redesign/theme/`.
 - Demo pages: `/design-lab/home` (Start flow) and `/design-lab/glass-theme` (specimens).
 
@@ -119,12 +119,89 @@ Provisional choices (accept or reject):
 - The story's Close button and Escape both end the story early.
 - In the hero, the logo tiles breathe slightly and shy away from the cursor.
 
+### Iteration 3 (2026-12-06): plan, approved
+
+Feedback items 1-8 from the 2026-12-06 review. Decisions made with you:
+
+| Topic         | Decision                                                                                                                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home          | Static logo (plain image), company name, Start now. Single screen, scrolling does nothing. No galaxy on home                                                                                       |
+| Start now     | Opens the services flow directly (droplet-then-grow as before). The separate name step is removed                                                                                                  |
+| Flow opening  | Logo as image tiles + greeting + **optional** name field in a glass container. A name personalises the greeting; scrolling continues with a generic one                                            |
+| Logo tiles    | Hold the logo shape (no scrambling), tinted and sized from the logo pixels, denser. Loosen into an outline-keeping cloud on scroll, others stream past, then re-form (reference: vadimcarazan.com) |
+| Cards         | Holographic by distance: solid when far, see-through (edge glow, scanlines, colour split) as the camera nears and passes through                                                                   |
+| Project panel | Fix: Close button below the screen and an unwanted scrollbar, desktop and mobile                                                                                                                   |
+| Tree video    | `Garvinpromo.mp4` replaces the seedling; scrubbed by scroll (all-keyframe copy); drawn into the scene layer                                                                                        |
+| Sliding text  | Only "Make your" (from left) and "sales grow" (from right)                                                                                                                                         |
+| Background    | Pale monochrome pleated curtain, random wind gusts plus the cursor as a breeze (reference image `WhatsApp Image 2026-12-06 at 1.20.55 PM.jpeg`)                                                    |
+| Glass         | Colourless; takes colour from nearby scene objects and cursor light. Remove cursor bulb, bottom fill and slosh. Keep **Bouncy only**; remove the tuner                                             |
+| Jelly motion  | Hover = mild random wave from the cursor point; click = same, much stronger; drag/stop = soft outline deformation, not a rigid squash                                                              |
+
+Build order: 1+3, then 2, then 4, then 5. Status and results are logged below as each lands.
+
+### Iteration 3 (2026-12-06)
+
+Feedback addressed (items 1-8, plan above): tree video, sliding text, static logo on home,
+logo that holds its shape, holographic cards and the project panel bug, new home and services
+flow, curtain background, colourless jelly glass and its motion.
+
+Built:
+
+- **Home** (`glass-home/HomeDemo.tsx`): static logo image, headline, Start now. No galaxy, no
+  scroll. Start now grows the body straight into the services flow (`StartFlow.tsx`, the name
+  step is gone).
+- **Services flow** (`story/ServicesStory.tsx`): opens on the logo (as image tiles), a greeting and
+  an optional name field in a glass container (a name personalises the greeting and moves on;
+  scrolling moves on with "Welcome."). Scrolling then loosens the logo into a cloud that keeps
+  its outline while cards stream past, then it re-forms; then Services, the five services,
+  "Make your / sales grow" (slide in from the left and right) and the tree video. The story
+  shares state with the home through `story/StoryShared.ts` (the home owns the tiles and the
+  project panel).
+- **Tiles** (`galaxy/Galaxy.ts`, `logoShape.ts`, tile shader): about 2200 logo tiles, each tinted
+  from the logo's colour at its spot, hold their cells (only a small bounded loosening). 260 cards
+  fly past; each gets a hologram amount from its depth: solid far away, see-through with an edge
+  glow, scan lines and a colour split as it nears.
+- **Project panel** (`ProjectPanel.tsx`): no scrollbar (the image shrinks to fit), Close and
+  "Let's discuss" always on screen. Root cause of the missing Close: see "Points to remember"
+  (draw order and the body limit).
+- **Tree video:** `public/design-lab/tree-grow.mp4`, an all-keyframe 1280-wide copy of
+  `Garvinpromo.mp4` (4.7 MB), loaded as a blob so seeking works on any server (the PHP dev server
+  has no range requests). Drawn into the scene layer inside the growing circle, scrubbed by scroll.
+- **Curtain** (`BACKDROP_FRAGMENT`): pleated cloth, random gusts, the cursor as a breeze.
+- **Glass** (`tokens.ts`, `softBody.ts`, `GlassEngine.ts`, `GLASS_FRAGMENT`): liquid, bulb/pool,
+  colour tint and the tuning panel removed; Bouncy kept as the only feel (`JELLY`); edge
+  reflection of nearby objects; cursor glints; hover wave, hard click wave and inertial skin lag for
+  drag and stop, all randomised. Only a light/dark toggle (`react/ModeToggle.tsx`) remains.
+
+Verified in Chrome with a real GPU (1536x650 window): home, Start now, opening scene, logo
+cloud and cards, panel Close and CTA, curtain, tree video drawing, hover/drag rendering, lint,
+types, Prettier, build and `perf:bundle-check` all pass. Vitest has 5 failing tests in Career,
+Profile and Admin PortfolioSubCategory pages, which this iteration does not touch.
+
+Not verified: the feel of the motion in real time (screenshots only show single frames; judge
+hover, click, drag and spring-back by hand), phones, Safari and Firefox, the video's last frames
+(the playhead was reached only partly while testing), dark mode with the new glass.
+
+Provisional choices (accept or reject each):
+
+- The home headline stays the placeholder "Clarity, in motion." (you said "company name": say if
+  you want the name written out instead).
+- The project panel's "Let's discuss" closes the panel and returns the story to its opening scene,
+  where the name field is.
+- A dark/light toggle stays top right (only the tuner itself was removed).
+- Nearby text does **not** yet cast light on the glass; only scene objects (curtain, tiles, logo
+  tiles) and the cursor do.
+- The tiles' tint blends the logo colour with each project image (72%), so the logo reads as one
+  figure.
+- Placeholders unchanged: project images, services text, headline.
+
 ## Open items (waiting on you or the team)
 
 - [ ] New brand guide: colours, logo (purplish), fonts. Then replace the placeholder palette in
       `tokens.ts` and the logo on the homepage.
 - [ ] Headline copy for the homepage.
-- [ ] The real tree video for "Make your sales grow" (the seedling drawing is a placeholder).
+- [x] The tree video is in (iteration 3).
+- [ ] Light cast by nearby text onto the glass (not built).
 - [ ] Real projects and services from the CMS (Portfolio items, service Categories).
 - [ ] Designer review of the material and physics. Feedback goes into the next iteration.
 - [ ] Confirm the provisional choices above.
@@ -157,9 +234,10 @@ Provisional choices (accept or reject):
   cards and the project panel).
 - **An ancestor with `transform` or `filter` traps `position: fixed` children.** The story's
   reveal wrapper is itself fixed for this reason.
-- **At most 8 bodies draw at once** (`MAX_BODIES`); hidden bodies (appear ≈ 0) don't count.
-- **Draw order:** raised bodies draw first, inset bodies (fields) last, because children
-  register before parents.
+- **At most 12 bodies draw at once** (`MAX_BODIES`, was 8); hidden bodies (appear ≈ 0) don't count. Mount glass bodies only while they are near the screen (the story's service cards do): bodies beyond the limit silently don't draw, which hid the project panel's Close button in iteration 2.
+- **Draw order:** raised bodies draw first, inset bodies (fields) last; within each group, a
+  body nested inside another draws after it (sorted by DOM depth). Without this a button on a
+  panel is buried under the panel's glass.
 - **A shader compile error switches to the CSS fallback** instead of showing a black screen.
   Check the console for `[glass] shader error`.
 - **Lab CSS never adds global rules.** Everything is scoped under `.gl-stage`, and the
