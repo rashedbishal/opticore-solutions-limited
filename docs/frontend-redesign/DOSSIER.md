@@ -3,7 +3,7 @@
 **Read this first in every session.** It records where the redesign stands, what has been
 decided, what's open and what to remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-06 (iteration 3).
+Last updated: 2026-12-06 (iteration 4).
 
 ## Where we are
 
@@ -194,6 +194,44 @@ Provisional choices (accept or reject each):
 - The tiles' tint blends the logo colour with each project image (72%), so the logo reads as one
   figure.
 - Placeholders unchanged: project images, services text, headline.
+
+### Iteration 4 (2026-12-06)
+
+Second round of feedback on iteration 3. Decisions: the jelly wave is a sine wave along the
+edge only; its colour comes from refracted and reflected scene colours; the video circle grows a
+little then holds (about 60% of the screen height across, my proposal, adjust `maxRadius` in
+`ServicesStory.tsx`).
+
+Built:
+
+- **Jelly** (`softBody.ts`, `GlassEngine.ts`, `GLASS_FRAGMENT`, `tokens.ts`): the skin is a wave
+  equation on a ring; hover, click and speed changes start random sine `Wave`s. Face ripples, the
+  centre dent and the sideways body swing are gone (body springs are critically damped). Waves
+  tilt the surface along the edge, so they show as lensing; the label warps only while a wave
+  runs. No cursor light, bulb, caustic or spill.
+- **Labels** are crisp at rest; `typography.labelSize` 21 to 17 so Close and "Let's discuss" are not
+  oversized.
+- **Start now** (`StartFlow.tsx`): no droplet. The container grows from its own place to the full
+  page (fixed to the viewport while it travels; its slot keeps the page layout). The logo then
+  forms slowly (`Galaxy` `form`), then the greeting, then the name field and the hint, all on
+  delays. The back animation is unchanged.
+- **Cards** (`Galaxy.ts`): the random galaxy is gone. 150 cards are thrown out one by one, each
+  from its own tile of the logo, growing as they fly at the camera, larger than before and
+  hologram-like near the camera.
+- **Video circle and text:** the circle grows from small to a capped size and holds; "Make your" and
+  "sales grow" slide from the sides (from top and bottom on narrow screens) and stay dark.
+- **Curtain:** much larger, softer folds, slower and subtler sway, fewer thin lines.
+
+Verified in Chrome (real GPU): hover and drag render, the grow-to-page sequence and the logo
+forming, cards leaving the logo with the hologram look, the capped video circle with the text
+beside it, lint, types, Prettier, build and bundle check.
+
+Not verified: how the waves feel in motion (tune `interaction`, `drag` and `JELLY` in `tokens.ts`),
+phones, Safari and Firefox. One frame of huge navy letters was seen once while scrolling between
+the last service and "Make your sales grow"; it did not reproduce.
+
+Gotchas found: `npm run build` deletes `public/hot`, so run it only when the dev server is stopped
+(or recreate the file), otherwise the page silently loads the old build.
 
 ## Open items (waiting on you or the team)
 

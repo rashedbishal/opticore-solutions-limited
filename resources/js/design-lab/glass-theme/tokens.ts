@@ -101,10 +101,6 @@ export interface Physics {
 
 /** Press and hold: the finger sinking into the jelly, then letting go. */
 export interface Press {
-    /** Deepest dent while held, px. */
-    depth: number;
-    /** Dent radius, as a fraction of the body's shorter side. */
-    radius: number;
     /** How fast the jelly gives way under the finger (spring stiffness). */
     sink: number;
     /** Sticky moment after release before the jelly lets go, s. */
@@ -126,24 +122,13 @@ export interface Drag {
     /** Distance the pointer must move before a press becomes a drag, px. */
     threshold: number;
     /**
-     * How much the jelly's skin lags when the body speeds up or slows down:
-     * force on the outline per px/s² of acceleration. The leading side
-     * dents, the trailing side bulges, and the skin wobbles back.
+     * How strongly the skin reacts when the body speeds up or slows down:
+     * wave height (px) per px/s of speed change. Changes of speed start
+     * sine waves on the side the inertia pushes against.
      */
     jiggle: number;
-}
-
-export interface Ripple {
-    /** Wave speed across the surface, px/s. */
-    speed: number;
-    /** Distance between ripple crests, px. */
-    wavelength: number;
-    /** Amplitude decay rate, 1/s (viscous damping). */
-    decay: number;
-    /** Width of the travelling wave packet, px. */
-    width: number;
-    /** Initial height of a ripple from a release. */
-    amplitude: number;
+    /** Tallest wave a change of speed can start, px. */
+    maxWave: number;
 }
 
 export interface Interaction {
@@ -151,14 +136,10 @@ export interface Interaction {
     hoverExcitation: number;
     /** Light-up while pressed, 0–1. */
     pressExcitation: number;
-    /** Hover: height of the soft wave a touching cursor starts (1 = a click's release). */
-    hoverRipple: number;
-    /** Hover: push on the outline, px/s (a mild nudge). */
-    hoverKick: number;
-    /** Click: height of the wave a hard press starts. */
-    clickRipple: number;
-    /** Click: push on the outline, px/s (a hard shove). */
-    clickKick: number;
+    /** Hover: height of the mild wave a touching cursor starts, px. */
+    hoverWave: number;
+    /** Click: height of the wave a hard press starts, px (much stronger). */
+    clickWave: number;
     /** How much each event differs from the last (0 = identical, 1 = very). */
     randomness: number;
 }
@@ -190,7 +171,6 @@ export interface GlassTheme {
     physics: Physics;
     press: Press;
     drag: Drag;
-    ripple: Ripple;
     interaction: Interaction;
     backdrop: Backdrop;
     typography: Typography;
@@ -200,7 +180,7 @@ export interface GlassTheme {
 /* The jelly: one material, tuned from the reference clips             */
 /* ------------------------------------------------------------------ */
 
-type JellyValues = Pick<GlassTheme, 'physics' | 'press' | 'ripple'>;
+type JellyValues = Pick<GlassTheme, 'physics' | 'press'>;
 
 /**
  * The only feel the theme has (the former "Bouncy" tune, retuned): a quick
@@ -211,30 +191,21 @@ export const JELLY: JellyValues = {
     physics: {
         mass: 1,
         stiffness: 380,
-        damping: 5.5,
+        damping: 40,
         incompressibility: 1,
-        rimStiffness: 300,
-        rimTension: 1300,
-        rimDamping: 2.2,
+        rimStiffness: 30,
+        rimTension: 60000,
+        rimDamping: 5,
         contentFirmness: 2.6,
     },
     press: {
-        depth: 8,
-        radius: 1,
         sink: 150,
         stick: 0.04,
         rebound: 250,
-        reboundDamping: 0.16,
-        squash: 0.12,
-        bulge: 6,
-        wave: 380,
-    },
-    ripple: {
-        speed: 190,
-        wavelength: 15,
-        decay: 2.2,
-        width: 26,
-        amplitude: 1.1,
+        reboundDamping: 0.9,
+        squash: 0.06,
+        bulge: 3,
+        wave: 7,
     },
 };
 
@@ -315,15 +286,14 @@ export const DEFAULT_THEME: GlassTheme = {
     ...JELLY,
     drag: {
         threshold: 6,
-        jiggle: 0.1,
+        jiggle: 0.03,
+        maxWave: 14,
     },
     interaction: {
         hoverExcitation: 0.6,
         pressExcitation: 1,
-        hoverRipple: 0.45,
-        hoverKick: 70,
-        clickRipple: 1.5,
-        clickKick: 420,
+        hoverWave: 4.5,
+        clickWave: 14,
         randomness: 0.35,
     },
     backdrop: {
@@ -333,7 +303,7 @@ export const DEFAULT_THEME: GlassTheme = {
     },
     typography: {
         family: '"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, system-ui, sans-serif',
-        labelSize: 21,
+        labelSize: 17,
         labelWeight: 500,
         labelWeightActive: 650,
         labelTracking: 0.03,

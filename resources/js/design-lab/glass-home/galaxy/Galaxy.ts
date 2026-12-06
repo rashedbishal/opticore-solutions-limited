@@ -14,6 +14,8 @@ export interface GalaxyFrame {
     t: number;
     dt: number;
     time: number;
+    /** The logo forming, 0–1: tiles fly in to their cells one by one. */
+    form: number;
     /** Where the logo sits on screen. */
     logo: ScreenRect;
     width: number;
@@ -23,16 +25,16 @@ export interface GalaxyFrame {
     calm: boolean;
 }
 
-/** Depth of the card field, world units; the camera flies through it. */
-const DEPTH = 10;
-/** Nearest a card gets before it has passed the camera. */
-const NEAR = 0.32;
-/** Times the camera crosses the whole field during one flight. */
-const PASSES = 2;
-/** Card size in world units. */
-const CARD_WORLD = 0.06;
-/** How many cards stream past (the logo's own tiles are separate). */
-const CARDS = 260;
+/** Start depth of a card (the logo's plane), and how near it gets to the camera. */
+const FAR = 8;
+const NEAR = 0.34;
+/** A card's half size at the logo, px (cards are bigger than the logo's tiles). */
+const CARD_HALF = 15;
+/** How many cards the logo throws out. */
+const CARDS = 150;
+/** The share of the flight in which cards are launched, and each one's life. */
+const LAUNCH_SPAN = 0.62;
+const LIFE = 0.34;
 /** How far the logo's tiles loosen, as a share of the logo's longer side. */
 const LOOSEN = 0.03;
 /** How strongly the logo tiles are tinted toward the logo's colours. */
@@ -65,9 +67,10 @@ function random(seed: number) {
  *   own cell, tinted by the logo's colour there. During a flight they only
  *   loosen into a cloud that keeps the logo's outline (a little scatter and
  *   depth), then tighten back.
- * - **Cards** (project images) stream past in depth, around and in front of
- *   the logo. Far away they look solid; the nearer they come the more
- *   holographic they get, so the camera passes through them.
+ * - **Cards** (project images) are thrown out by the logo, one after
+ *   another, each from a tile of the logo. They fly at the camera and past
+ *   it, growing as they come. Far away they look solid; the nearer they get
+ *   the more holographic they become, so the camera passes through them.
  *
  * Tiles are drawn by the glass engine, behind the glass.
  */
@@ -86,9 +89,9 @@ export class Galaxy implements TileSource {
     private n = 0;
     private total = 0;
     private project = new Int16Array(0);
-    private wx = new Float32Array(0);
-    private wy = new Float32Array(0);
-    private wz = new Float32Array(0);
+    /** Per card: the logo tile it comes from, and when it launches (0–1). */
+    private emitter = new Int32Array(0);
+    private launch = new Float32Array(0);
     /** Per logo tile: a random direction (x, y) and depth (z), −1…1. */
     private jitter = new Float32Array(0);
     private phase = new Float32Array(0);
@@ -99,8 +102,6 @@ export class Galaxy implements TileSource {
     private holo = new Float32Array(0);
     private highlight = new Float32Array(0);
     private order: number[] = [];
-    private camX = 0;
-    private camY = 0;
     hovered = -1;
 
     constructor(private readonly projectCount: number) {}
@@ -118,9 +119,8 @@ export class Galaxy implements TileSource {
         this.n = n;
         this.total = total;
         this.project = new Int16Array(total);
-        this.wx = new Float32Array(total);
-        this.wy = new Float32Array(total);
-        this.wz = new Float32Array(total);
+        this.emitter = new Int32Array(total);
+        this.launch = new Float32Array(total);
         this.jitter = new Float32Array(total * 3);
         this.phase = new Float32Array(total);
         this.sx = new Float32Array(total);
@@ -143,14 +143,22 @@ export class Galaxy implements TileSource {
             this.jitter[i * 3 + 2] = rand() * 2 - 1;
         }
 
-        for (let i = n; i < total; i++) {
-            // A ring-shaped field: the centre stays clear, so the camera
-            // flies down a tunnel with the work passing all around it.
-            const a = rand() * Math.PI * 2;
-            const r = 0.2 + 1.3 * Math.sqrt(rand());
-            this.wx[i] = Math.cos(a) * r;
-            this.wy[i] = Math.sin(a) * r * 0.62;
-            this.wz[i] = rand() * DEPTH;
+        // Cards: each from its own part of the logo, launched in a random
+        // order one after another.
+        const order = Array.from({ length: CARDS }, (_, k) => k);
+
+        for (let k = CARDS - 1; k > 0; k--) {
+            const j = Math.floor(rand() * (k + 1));
+            [order[k], order[j]] = [order[j], order[k]];
+        }
+
+        for (let k = 0; k < CARDS; k++) {
+            const i = n + k;
+            this.emitter[i] = Math.min(
+                n - 1,
+                Math.floor(((k + rand()) / CARDS) * n),
+            );
+            this.launch[i] = (order[k] / CARDS) * LAUNCH_SPAN;
         }
     }
 
@@ -192,22 +200,10 @@ export class Galaxy implements TileSource {
         }
 
         const t = Math.min(1, Math.max(0, f.t));
-        const focal = f.height * 0.9;
-        const cz = t * DEPTH * PASSES;
         const longer = Math.max(f.logo.w, f.logo.h);
-        const aspectStretch = Math.max(1, f.width / f.height) * 0.85;
 
         // How loose the logo is: 0 held, 1 a cloud (mid-flight).
         const loose = smooth(t / 0.2) * (1 - smooth((t - 0.8) / 0.2));
-        // Cards exist only while flying.
-        const flying = smooth(t / 0.1) * (1 - smooth((t - 0.9) / 0.1));
-
-        // Camera sways slightly with the pointer while flying.
-        const ease = 1 - Math.exp(-f.dt * 3);
-        const px = f.pointerX < -9000 ? 0 : f.pointerX / f.width - 0.5;
-        const py = f.pointerY < -9000 ? 0 : f.pointerY / f.height - 0.5;
-        this.camX += (px * 0.18 - this.camX) * ease;
-        this.camY += (py * 0.12 - this.camY) * ease;
         const hlEase = 1 - Math.exp(-f.dt * 12);
 
         for (let i = 0; i < this.total; i++) {
@@ -221,41 +217,62 @@ export class Galaxy implements TileSource {
                 const wobX = Math.sin(f.time * 0.9 + ph) * 0.35 * drift;
                 const wobY = Math.cos(f.time * 0.8 + ph * 1.3) * 0.35 * drift;
                 const spread = longer * LOOSEN * loose;
+                // Forming: each tile glides in from a wide scatter, one
+                // after another.
+                const formed = smooth((f.form - this.phase[i] * 0.55) / 0.45);
+                const away = (1 - formed) * longer * 0.9;
                 this.sx[i] =
                     f.logo.cx +
                     shape.points[i * 2] * longer +
-                    (jx + wobX) * spread;
+                    (jx + wobX) * spread +
+                    jx * away;
                 this.sy[i] =
                     f.logo.cy +
                     shape.points[i * 2 + 1] * longer +
-                    (jy + wobY) * spread;
+                    (jy + wobY) * spread +
+                    jy * away;
                 // Near tiles are bigger, far ones smaller and dimmer.
                 const depth = 1 + jz * 0.4 * loose;
-                this.size[i] = shape.spacing * longer * 0.5 * depth;
+                this.size[i] =
+                    shape.spacing * longer * 0.5 * depth * (0.4 + 0.6 * formed);
                 this.alpha[i] =
-                    (1 - 0.3 * loose * (0.5 - 0.5 * jz)) * this.visibility;
+                    (1 - 0.3 * loose * (0.5 - 0.5 * jz)) *
+                    this.visibility *
+                    formed;
                 this.holo[i] = 0;
             } else {
-                // Card: perspective projection of the star field.
-                let zr = (this.wz[i] - cz) % DEPTH;
+                // Card: leaves its tile of the logo and flies at the camera.
+                // u is its own progress, 0 at the logo to 1 passing the camera.
+                const u = (t - this.launch[i]) / LIFE;
 
-                if (zr < 0) {
-                    zr += DEPTH;
+                if (u <= 0 || u >= 1) {
+                    this.alpha[i] = 0;
+                    this.size[i] = 0;
+                    this.sx[i] = -9999;
+                    this.sy[i] = -9999;
+                    this.holo[i] = 0;
+                } else {
+                    const e = this.emitter[i];
+                    const tx = f.logo.cx + shape.points[e * 2] * longer;
+                    const ty = f.logo.cy + shape.points[e * 2 + 1] * longer;
+                    // Perspective: depth shrinks from FAR to NEAR; the card
+                    // grows and drifts outward from the logo as it nears.
+                    const depth = FAR * (1 - u) + NEAR * u;
+                    const scale = FAR / depth;
+                    // A little sideways, so cards don't all stack in the middle.
+                    const sideX = this.jitter[i * 3] * longer * 0.12;
+                    const sideY = this.jitter[i * 3 + 1] * longer * 0.12;
+                    this.sx[i] = f.logo.cx + (tx + sideX - f.logo.cx) * scale;
+                    this.sy[i] = f.logo.cy + (ty + sideY - f.logo.cy) * scale;
+                    this.size[i] = CARD_HALF * scale;
+                    // In from nothing at the logo; solid far away, hologram
+                    // as it nears, gone as it passes through the camera.
+                    this.alpha[i] =
+                        smooth(u / 0.08) *
+                        (1 - smooth((scale - 14) / 8)) *
+                        this.visibility;
+                    this.holo[i] = smooth((scale - 3) / 9);
                 }
-
-                zr += NEAR;
-                this.sx[i] =
-                    f.width / 2 +
-                    ((this.wx[i] * aspectStretch - this.camX) * focal) / zr;
-                this.sy[i] =
-                    f.height / 2 + ((this.wy[i] - this.camY) * focal) / zr;
-                this.size[i] = (CARD_WORLD * focal) / zr;
-                const ga =
-                    smooth((zr - NEAR) / NEAR) *
-                    (1 - smooth((zr - DEPTH * 0.7) / (DEPTH * 0.3)));
-                this.alpha[i] = ga * flying * this.visibility;
-                // Solid from afar; see-through as the camera closes in.
-                this.holo[i] = 1 - smooth((zr - 0.7) / 3.2);
             }
 
             this.highlight[i] +=

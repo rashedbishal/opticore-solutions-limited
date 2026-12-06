@@ -5,24 +5,35 @@ import { useGlassBody } from '../glass-theme/react/useGlassBody';
 
 export type StartStep = 'button' | 'story';
 
-/** Box sizes per step. The jelly springs between them. */
-const SIZES: Record<StartStep, CSSProperties> = {
-    button: { width: '320px', height: '80px' },
-    story: { width: '100vw', height: '100dvh' },
-};
+/** The button's size. */
+const BUTTON = { width: 320, height: 80 };
 
 /** Corner radius of the body: a pill as a button. */
 const RADIUS = 40;
 
 /**
- * Motion, adopted from the liquid-glass demo's panel moves: shrink into a
- * droplet first, then spring open; closing squeezes into a rounded square,
- * then settles into the pill. Durations are deliberately unhurried.
+ * Motion. Forward: the button's own container grows, from where it stands,
+ * to fill the whole page. Back (kept as it was): it squeezes into a rounded
+ * square at the centre, then settles into the pill. Unhurried.
  */
-const DROPLET = 112;
-const EXPAND = { pause: 0.3, duration: 1500 };
-const COLLAPSE = { duration: 1150 };
+export const EXPAND_MS = 1500;
+const COLLAPSE_MS = 1150;
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const EASE_GROW = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+interface Box {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
+const px = (box: Box): Keyframe => ({
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+});
 
 interface StartFlowProps {
     /** The homepage has scrolled away from the hero: hide the button. */
@@ -34,89 +45,97 @@ interface StartFlowProps {
 
 /**
  * The Start flow: one jelly body that is first a button, then grows (as
- * the same body, via a droplet) to fill the screen and hands over to the
- * services story. Nothing is stored or sent.
+ * the same body) to fill the screen and hands over to the services story.
+ * While it travels it is fixed to the viewport; the button's slot keeps its
+ * place on the page so nothing around it moves. Nothing is stored or sent.
  */
 export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
     const [step, setStep] = useState<StartStep>('button');
+    // Fixed to the viewport while it is big (and while it travels).
+    const [floating, setFloating] = useState(false);
+    const slot = useRef<HTMLDivElement>(null);
     const host = useRef<HTMLDivElement>(null);
     const startButton = useRef<HTMLButtonElement>(null);
     const handle = useGlassBody(host, { label: 'START NOW', radius: RADIUS });
     const returnFocus = useRef(false);
-    const previous = useRef<{ w: number; h: number; from: StartStep } | null>(
-        null,
-    );
+    const pending = useRef<'expand' | 'collapse' | null>(null);
 
     const go = (next: StartStep) => {
-        const el = host.current;
-
-        if (el) {
-            // offsetWidth ignores the jelly's own transform: the layout size.
-            previous.current = {
-                w: el.offsetWidth,
-                h: el.offsetHeight,
-                from: step,
-            };
-        }
-
+        pending.current = next === 'story' ? 'expand' : 'collapse';
+        setFloating(true);
         setStep(next);
         onStep(next);
     };
 
-    // Animate the layout box between steps. The column around it is
-    // centred, so the logo and headline glide to stay centred too.
+    // Animate the fixed box between the slot and the whole page.
     useLayoutEffect(() => {
         const el = host.current;
-        const prev = previous.current;
-        previous.current = null;
+        const direction = pending.current;
+        pending.current = null;
 
-        if (!el || !prev) {
+        if (!el || !direction || !floating) {
             return;
         }
 
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
+        const rect = slot.current?.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const home: Box = rect
+            ? {
+                  left: rect.left,
+                  top: rect.top,
+                  width: rect.width,
+                  height: rect.height,
+              }
+            : { left: vw / 2 - 160, top: vh / 2 - 40, ...BUTTON };
+        const full: Box = { left: 0, top: 0, width: vw, height: vh };
         const calm = window.matchMedia(
             '(prefers-reduced-motion: reduce)',
         ).matches;
 
         if (calm) {
+            if (direction === 'collapse') {
+                setFloating(false);
+            }
+
             return;
         }
 
         const frames: Keyframe[] =
-            prev.from === 'button' && step !== 'button'
-                ? [
-                      { width: `${prev.w}px`, height: `${prev.h}px` },
+            direction === 'expand'
+                ? [px(home), px(full)]
+                : [
+                      px(full),
                       {
-                          width: `${DROPLET}px`,
-                          height: `${DROPLET}px`,
-                          offset: EXPAND.pause,
+                          ...px({
+                              left: vw / 2 - 110,
+                              top: vh / 2 - 100,
+                              width: 220,
+                              height: 200,
+                          }),
+                          offset: 0.3,
                           easing: EASE_OUT,
                       },
-                      { width: `${w}px`, height: `${h}px` },
-                  ]
-                : step === 'button'
-                  ? [
-                        { width: `${prev.w}px`, height: `${prev.h}px` },
-                        {
-                            width: `${Math.min(prev.w, 220)}px`,
-                            height: `${Math.min(prev.h, 200)}px`,
-                            offset: 0.3,
-                            easing: EASE_OUT,
-                        },
-                        { width: `${w}px`, height: `${h}px` },
-                    ]
-                  : [
-                        { width: `${prev.w}px`, height: `${prev.h}px` },
-                        { width: `${w}px`, height: `${h}px` },
-                    ];
-
-        el.animate(frames, {
-            duration: step === 'button' ? COLLAPSE.duration : EXPAND.duration,
-            easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
+                      px(home),
+                  ];
+        const animation = el.animate(frames, {
+            duration: direction === 'expand' ? EXPAND_MS : COLLAPSE_MS,
+            easing:
+                direction === 'expand'
+                    ? EASE_GROW
+                    : 'cubic-bezier(0.45, 0, 0.55, 1)',
+            // Stay at the end so the box doesn't flash back before the
+            // state change below takes over.
+            fill: 'forwards',
         });
-    }, [step]);
+
+        if (direction === 'collapse') {
+            animation.onfinish = () => {
+                setFloating(false);
+                animation.cancel();
+            };
+        }
+    }, [step, floating]);
 
     useEffect(() => {
         handle.current?.setLabelVisible(step === 'button');
@@ -134,7 +153,7 @@ export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
             // Melt only once it has grown to fill the screen.
             const id = window.setTimeout(
                 () => handle.current?.setVisible(false),
-                EXPAND.duration - 200,
+                EXPAND_MS - 200,
             );
 
             return () => window.clearTimeout(id);
@@ -154,7 +173,7 @@ export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
     }, [storyOpen]);
 
     const expand = () => {
-        // A short beat so the press reads before the jelly morphs.
+        // A short beat so the press reads before the container grows.
         window.setTimeout(() => {
             handle.current?.setHovered(false);
             go('story');
@@ -162,29 +181,26 @@ export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
     };
 
     return (
-        <div
-            ref={host}
-            inert={hidden}
-            className={`gl-body relative shrink-0 ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}
-            style={
-                {
-                    ...SIZES[step],
-                    '--gl-radius': `${RADIUS}px`,
-                } as CSSProperties
-            }
-        >
-            {step === 'button' && (
-                <button
-                    ref={startButton}
-                    type="button"
-                    className="gl-hit gl-drag absolute inset-0 rounded-full"
-                    aria-expanded={false}
-                    onClick={expand}
-                    {...glassInteractions(handle)}
-                >
-                    <span className="gl-label-dom">Start now</span>
-                </button>
-            )}
+        <div ref={slot} className="relative shrink-0" style={BUTTON}>
+            <div
+                ref={host}
+                inert={hidden}
+                className={`gl-body ${floating ? 'fixed z-10' : 'absolute inset-0'} ${hidden ? 'pointer-events-none' : 'pointer-events-auto'}`}
+                style={{ '--gl-radius': `${RADIUS}px` } as CSSProperties}
+            >
+                {step === 'button' && (
+                    <button
+                        ref={startButton}
+                        type="button"
+                        className="gl-hit gl-drag absolute inset-0 rounded-full"
+                        aria-expanded={false}
+                        onClick={expand}
+                        {...glassInteractions(handle)}
+                    >
+                        <span className="gl-label-dom">Start now</span>
+                    </button>
+                )}
+            </div>
         </div>
     );
 }

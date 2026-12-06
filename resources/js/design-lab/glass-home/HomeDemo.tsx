@@ -14,6 +14,9 @@ import { StartFlow } from './StartFlow';
 import { FLIGHT, LOGO_OUT, ServicesStory } from './story/ServicesStory';
 import { StoryShared } from './story/StoryShared';
 
+/** After the container starts growing, the logo waits this long (s) then forms over FORM_TIME (s). */
+const FORM_DELAY = 1.2;
+const FORM_TIME = 2.6;
 /** That many logo tiles (about) form the logo in the services flow. */
 const LOGO_TILES = 2200;
 /** Width / height of the placeholder logo, until the real one is sampled. */
@@ -86,12 +89,28 @@ function HomeScene() {
 
         let time = 0;
         let hoveredProject = -1;
+        let openedAt = -1;
 
         const unframe = engine.onFrame((dt) => {
             const calm = engine.isCalm();
             const m = mode.current;
             time += dt;
 
+            // The logo forms slowly once the container has grown.
+            if (m.storyOpen && openedAt < 0) {
+                openedAt = time;
+            } else if (!m.storyOpen) {
+                openedAt = -1;
+            }
+
+            const form = calm
+                ? 1
+                : m.storyOpen
+                  ? Math.min(
+                        1,
+                        Math.max(0, (time - openedAt - FORM_DELAY) / FORM_TIME),
+                    )
+                  : 0;
             const p = shared.progress;
             const flight = Math.min(
                 1,
@@ -109,6 +128,7 @@ function HomeScene() {
 
             galaxy.update({
                 t: flight,
+                form,
                 dt,
                 time,
                 logo: slot
@@ -203,11 +223,10 @@ function HomeScene() {
                 <div
                     className="flex shrink-0 justify-center"
                     style={{
-                        height: collapsed ? 0 : 'clamp(240px, 48vh, 560px)',
+                        height: 'clamp(240px, 48vh, 560px)',
                         aspectRatio: String(logoAspect),
                         opacity: collapsed ? 0 : 1,
-                        transition:
-                            'height 1.3s cubic-bezier(0.45, 0, 0.55, 1), opacity 0.8s ease',
+                        transition: 'opacity 0.7s ease',
                     }}
                 >
                     <img
@@ -221,10 +240,9 @@ function HomeScene() {
                 <h1
                     className="shrink-0 overflow-hidden text-center text-[clamp(36px,5vw,72px)] leading-[1.05] font-semibold tracking-[-0.03em] text-(--gl-ink-active)"
                     style={{
-                        maxHeight: collapsed ? 0 : 240,
+                        maxHeight: 240,
                         opacity: collapsed ? 0 : 1,
-                        transition:
-                            'max-height 1.3s cubic-bezier(0.45, 0, 0.55, 1), opacity 0.8s ease',
+                        transition: 'opacity 0.7s ease',
                     }}
                 >
                     <span className="sr-only">Opticore Solutions. </span>
@@ -276,10 +294,7 @@ function HomeScene() {
             </nav>
 
             {storyOpen && (
-                <div
-                    className="gl-reveal fixed inset-0 z-20"
-                    style={{ animationDelay: '1100ms' }}
-                >
+                <div className="fixed inset-0 z-20">
                     <ServicesStory
                         shared={shared}
                         logoAspect={logoAspect}

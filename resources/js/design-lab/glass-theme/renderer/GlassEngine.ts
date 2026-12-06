@@ -16,7 +16,6 @@ import {
     GLASS_FRAGMENT,
     LAYER_FRAGMENT,
     MAX_BODIES,
-    MAX_RIPPLES,
     TILE_FRAGMENT,
     TILE_VERTEX,
     VERTEX,
@@ -78,14 +77,6 @@ class Ease {
         this.v += (-k * (this.x - target) - c * this.v) * dt;
         this.x += this.v * dt;
     }
-}
-
-interface Ripple {
-    body: Body;
-    x: number;
-    y: number;
-    age: number;
-    amplitude: number;
 }
 
 class Body {
@@ -194,7 +185,6 @@ export class GlassEngine {
     private readonly listeners = new Set<() => void>();
     private readonly frameListeners = new Set<(dt: number) => void>();
     private readonly bodies: Body[] = [];
-    private ripples: Ripple[] = [];
     private tiles: TileSource | null = null;
     private layerSource: LayerSource | null = null;
 
@@ -209,9 +199,6 @@ export class GlassEngine {
     private readonly labelData = new Float32Array(MAX_BODIES * 4);
     private readonly ptrs = new Float32Array(MAX_BODIES * 4);
     private readonly extras = new Float32Array(MAX_BODIES * 4);
-    private readonly dents = new Float32Array(MAX_BODIES * 4);
-    private readonly rippleData = new Float32Array(MAX_RIPPLES * 4);
-    private readonly rippleBody = new Float32Array(MAX_RIPPLES);
     private readonly bodyData = new Float32Array(RIM_NODES * MAX_BODIES * 4);
 
     private raf = 0;
@@ -478,8 +465,8 @@ export class GlassEngine {
 
     /**
      * A touch on the jelly: a soft wave from a hover, a hard one from a
-     * click. The skin is shoved at the touch point and a ripple spreads
-     * across the face. Each one is a little different.
+     * click. A sine wave starts in the skin at the touch point and runs round
+     * the outline. Each one is a little different.
      */
     private touch(
         body: Body,
@@ -493,22 +480,17 @@ export class GlassEngine {
             return;
         }
 
-        const { interaction } = this.store.get();
+        const { interaction, physics } = this.store.get();
         const hard = kind === 'click';
-        const spread = 1 + (Math.random() * 2 - 1) * interaction.randomness;
-        const x = clientX - sb.cx.x;
-        const y = clientY - sb.cy.x;
+        // Panels that carry content are firmer: their waves are smaller.
+        const firmness = body.options.content
+            ? Math.max(1, physics.contentFirmness)
+            : 1;
         sb.poke(
-            x,
-            y,
-            hard ? interaction.clickKick : interaction.hoverKick,
+            clientX - sb.cx.x,
+            clientY - sb.cy.x,
+            (hard ? interaction.clickWave : interaction.hoverWave) / firmness,
             interaction.randomness,
-        );
-        this.addRipple(
-            body,
-            x,
-            y,
-            (hard ? interaction.clickRipple : interaction.hoverRipple) * spread,
         );
     }
 
@@ -543,18 +525,6 @@ export class GlassEngine {
         }
 
         return dragged;
-    }
-
-    private addRipple(body: Body, x: number, y: number, amplitude: number) {
-        if (this.calm) {
-            return;
-        }
-
-        this.ripples.push({ body, x, y, age: 0, amplitude });
-
-        if (this.ripples.length > MAX_RIPPLES) {
-            this.ripples.shift();
-        }
     }
 
     private onPointerMove = (event: PointerEvent) => {
@@ -692,7 +662,6 @@ export class GlassEngine {
                 ? theme.press
                 : {
                       ...theme.press,
-                      depth: theme.press.depth / f,
                       squash: theme.press.squash / (f * 2),
                       bulge: theme.press.bulge / f,
                       wave: theme.press.wave / f,
@@ -752,17 +721,6 @@ export class GlassEngine {
                     step,
                 );
 
-                if (body.sb.consumeLetGo()) {
-                    // The jelly lets go of the finger: waves spread from
-                    // where it was pressed.
-                    this.addRipple(
-                        body,
-                        body.sb.pressX,
-                        body.sb.pressY,
-                        theme.ripple.amplitude,
-                    );
-                }
-
                 const k = this.calm ? 400 : 90;
                 body.appear.step(
                     body.leaving || !body.visible ? 0 : 1,
@@ -787,18 +745,9 @@ export class GlassEngine {
 
             if (body.leaving && body.appear.x < 0.01) {
                 this.labels?.release(body.labelSlot);
-                this.ripples = this.ripples.filter((r) => r.body !== body);
                 this.bodies.splice(i, 1);
             }
         }
-
-        const decay = theme.ripple.decay;
-        this.ripples.forEach((r) => {
-            r.age += dt;
-        });
-        this.ripples = this.ripples.filter(
-            (r) => Math.exp(-decay * r.age) > 0.01,
-        );
 
         const ease = 1 - Math.exp(-dt * 2.5);
         const tx =
@@ -912,7 +861,6 @@ export class GlassEngine {
             );
             const bevel = inset ? 6 : Math.min(m.bevel, h * 0.45);
             const layout = body.layout ?? { w, h };
-            const press = this.paramsFor(body, theme).press;
             const frost =
                 body.options.frost ??
                 (body.options.content ? m.panelFrost : m.frost);
@@ -943,32 +891,11 @@ export class GlassEngine {
             );
             this.ptrs.set([this.pointer.x, this.pointer.y, 0, 0], o);
             this.extras.set([layout.w / 2, layout.h / 2, frost, 0], o);
-            this.dents.set(
-                [
-                    sb.cx.x + sb.pressX,
-                    sb.cy.x + sb.pressY,
-                    inset ? 0 : sb.dent.x * press.depth,
-                    press.radius * Math.min(w, h),
-                ],
-                o,
-            );
 
             for (let n = 0; n < RIM_NODES; n++) {
                 const d = (i * RIM_NODES + n) * 4;
                 this.bodyData[d] = inset ? 0 : sb.rim[n];
             }
-        });
-
-        const activeRipples = this.ripples
-            .filter((r) => live.includes(r.body))
-            .slice(-MAX_RIPPLES);
-        activeRipples.forEach((r, i) => {
-            const sb = r.body.sb as SoftBody;
-            this.rippleData.set(
-                [sb.cx.x + r.x, sb.cy.x + r.y, r.age, r.amplitude],
-                i * 4,
-            );
-            this.rippleBody[i] = live.indexOf(r.body);
         });
 
         /* Textures ------------------------------------------------------- */
@@ -1114,10 +1041,6 @@ export class GlassEngine {
         gl.uniform4fv(g.uniform('uLabel'), this.labelData);
         gl.uniform4fv(g.uniform('uPtr'), this.ptrs);
         gl.uniform4fv(g.uniform('uExtra'), this.extras);
-        gl.uniform4fv(g.uniform('uDent'), this.dents);
-        gl.uniform4fv(g.uniform('uRipple'), this.rippleData);
-        gl.uniform1fv(g.uniform('uRippleBody'), this.rippleBody);
-        gl.uniform1i(g.uniform('uRippleCount'), activeRipples.length);
 
         const key = (light.keyAngle * Math.PI) / 180;
         const elevation = (light.keyElevation * Math.PI) / 180;
@@ -1141,10 +1064,6 @@ export class GlassEngine {
             ['uShininess', light.shininess],
             ['uPointerLight', light.pointerLight],
             ['uPointerHeight', light.pointerHeight],
-            ['uRipSpeed', theme.ripple.speed],
-            ['uRipK', (Math.PI * 2) / Math.max(1, theme.ripple.wavelength)],
-            ['uRipDecay', theme.ripple.decay],
-            ['uRipWidth', theme.ripple.width],
         ];
         floats.forEach(([name, value]) => gl.uniform1f(g.uniform(name), value));
 

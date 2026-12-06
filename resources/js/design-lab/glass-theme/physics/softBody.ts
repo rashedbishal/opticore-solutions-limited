@@ -12,13 +12,15 @@ import type { Drag, Interaction, Physics, Press } from '../tokens';
  * 2. Dent: how far a finger has sunk into the face (0 = rest, 1 = full,
  *    below 0 = the face domes up on the rebound). Holding sinks it; letting
  *    go sticks for a moment, then it springs back past rest.
- * 3. Skin: a ring of `RIM_NODES` radial offsets around the outline. Each
- *    node has a spring back to the rest outline, tension to its neighbours
- *    (so a poke travels around the rim as a wave) and damping. This is what
- *    makes it jelly rather than a rigid pill: when the body speeds up or
- *    slows down, the skin lags (inertia pushes the trailing side out and
- *    the leading side in) and then wobbles back; a hover or click shoves
- *    the skin at the touch point and the wave spreads around.
+ * 3. Skin: a ring of `RIM_NODES` radial offsets around the outline. It is a
+ *    damped wave equation on a ring (weak spring to rest, strong tension
+ *    between neighbours), so a disturbance travels round the outline as a
+ *    sine wave in both directions and fades. This is what makes it jelly
+ *    rather than a rigid pill. A touch (hover, click) or a change of speed
+ *    (dragging, stopping) starts a `Wave`: a short burst of sine motion at a
+ *    point on the outline with a random frequency, length and phase, so no
+ *    two feel the same. The body itself never swings: its position and
+ *    shape springs are critically damped.
  */
 
 export const PHYSICS_HZ = 120;
@@ -47,6 +49,18 @@ export interface StepParams {
     interaction: Interaction;
     /** Reduced motion: critically damped, no skin waves. */
     calm: boolean;
+}
+
+/** A burst of sine motion driven into the skin at one point. */
+interface Wave {
+    angle: number;
+    /** Peak displacement, px. */
+    amplitude: number;
+    /** Cycles per second. */
+    freq: number;
+    age: number;
+    /** How long it is driven, s. */
+    duration: number;
 }
 
 class Spring {
@@ -105,9 +119,14 @@ export class SoftBody {
     readonly rim = new Float32Array(RIM_NODES);
     private readonly rimV = new Float32Array(RIM_NODES);
 
-    /** Smoothed acceleration of the centre, px/s²: what the skin lags behind. */
+    /** Waves being driven into the skin right now. */
+    private readonly waves: Wave[] = [];
+    /** Smoothed acceleration of the centre, px/s². */
     private accX = 0;
     private accY = 0;
+    /** Speed change since the last drag wave, px/s, and time since it. */
+    private impulse = 0;
+    private sinceWave = 1;
     private holding = false;
     /** Seconds since release; the jelly sticks for `press.stick` first. */
     private releaseAge = Infinity;
@@ -139,16 +158,34 @@ export class SoftBody {
     }
 
     /**
-     * Shove the skin at a point (relative to the centre): a hover is a soft
-     * touch, a click a hard one. `strength` is a velocity, px/s. Each shove
-     * is a little different: the mix of wobble modes and the exact spot
-     * are randomised, so no two feel the same.
+     * Start a wave in the skin where something touched it (x, y relative to
+     * the centre). `amplitude` is the wave's height in px: a hover is a mild
+     * wave, a click a much stronger one. Spot, frequency and length are
+     * randomised, so each is a little different.
      */
-    poke(x: number, y: number, strength: number, randomness: number) {
+    poke(x: number, y: number, amplitude: number, randomness: number) {
+        this.startWave(
+            Math.atan2(y, x) + (Math.random() * 2 - 1) * 0.3 * randomness,
+            amplitude,
+            randomness,
+        );
+    }
+
+    private startWave(angle: number, amplitude: number, randomness: number) {
         const rnd = (spread: number) => 1 + (Math.random() * 2 - 1) * spread;
-        const angle =
-            Math.atan2(y, x) + (Math.random() * 2 - 1) * 0.35 * randomness;
-        this.kickRim(strength * rnd(randomness), angle, randomness);
+        const freq = 3.4 * rnd(0.35 + randomness * 0.4);
+        const cycles = 1.5 + Math.random() * 1.5;
+        this.waves.push({
+            angle,
+            amplitude: amplitude * rnd(randomness),
+            freq,
+            age: 0,
+            duration: cycles / freq,
+        });
+
+        if (this.waves.length > 6) {
+            this.waves.shift();
+        }
     }
 
     /** The finger lifts. The jelly sticks for a moment, then lets go. */
@@ -177,8 +214,10 @@ export class SoftBody {
         const { physics, press, drag, calm } = p;
         const m = physics.mass;
         // Reduced motion: raise damping to critical so nothing overshoots.
+        // Never underdamped: the body glides to where it belongs without
+        // swinging back and forth. The jelly's wobble lives in the skin.
         const critical = 2 * Math.sqrt(physics.stiffness * m);
-        const c = calm ? Math.max(physics.damping, critical) : physics.damping;
+        const c = Math.max(physics.damping, critical);
 
         const vx0 = this.cx.v;
         const vy0 = this.cy.v;
@@ -187,7 +226,7 @@ export class SoftBody {
         const followK = input.dragging
             ? physics.stiffness * 2.2
             : physics.stiffness;
-        const followC = input.dragging ? 2 * Math.sqrt(followK * m) * 0.9 : c;
+        const followC = input.dragging ? 2 * Math.sqrt(followK * m) : c;
         this.cx.step(target.cx, followK, followC, m, dt);
         this.cy.step(target.cy, followK, followC, m, dt);
 
@@ -196,9 +235,10 @@ export class SoftBody {
         // Area is held by a much stiffer spring than aspect: volume barely
         // changes while the shape wobbles.
         const areaK = physics.stiffness * (1 + 3 * physics.incompressibility);
-        const areaC = calm
-            ? 2 * Math.sqrt(areaK * m)
-            : c * (1 + physics.incompressibility);
+        const areaC = Math.max(
+            2 * Math.sqrt(areaK * m),
+            c * (1 + physics.incompressibility),
+        );
         this.logArea.step(
             Math.log(Math.max(1, target.w * target.h)),
             areaK,
@@ -216,6 +256,7 @@ export class SoftBody {
         const mix = 1 - Math.exp(-dt * 40);
         this.accX += (ax - this.accX) * mix;
         this.accY += (ay - this.accY) * mix;
+        this.dragWaves(drag, calm, dt);
 
         this.logAspect.step(
             Math.log(target.w / Math.max(1, target.h)) +
@@ -236,7 +277,7 @@ export class SoftBody {
             1,
             dt,
         );
-        this.stepRim(physics, press, drag, calm, dt);
+        this.stepRim(physics, press, calm, dt);
     }
 
     private stepDent(press: Press, calm: boolean, dt: number) {
@@ -279,66 +320,83 @@ export class SoftBody {
     }
 
     /**
-     * A shove at one point on the outline: a bump right there plus a random
-     * mix of the outline's wobble modes (oval, triangle, pentagon...), so
-     * the wave spreads round and the whole body shivers.
+     * Speeding up, slowing down or changing direction starts waves on the
+     * side the jelly's inertia pushes against: bigger changes, bigger waves.
      */
-    private kickRim(strength: number, angle: number, randomness: number) {
-        const mode = (base: number) =>
-            base * (1 + (Math.random() * 2 - 1) * randomness);
-        const phase2 = (Math.random() * 2 - 1) * 0.4 * randomness;
-        const phase3 = (Math.random() * 2 - 1) * 0.4 * randomness;
+    private dragWaves(drag: Drag, calm: boolean, dt: number) {
+        this.sinceWave += dt;
 
-        for (let i = 0; i < RIM_NODES; i++) {
-            const d = angleDelta(nodeAngle(i), angle);
-            const near = Math.exp(-(d * d) / 0.35);
-            const modes =
-                mode(0.4) * Math.cos(2 * (d + phase2)) +
-                mode(0.3) * Math.cos(3 * (d + phase3)) +
-                mode(0.18) * Math.cos(5 * d);
-            this.rimV[i] += strength * (0.5 * near + modes);
+        if (calm) {
+            return;
         }
+
+        const a = Math.hypot(this.accX, this.accY);
+        this.impulse += a * dt;
+
+        if (this.impulse > 90 && this.sinceWave > 0.09) {
+            const amplitude = Math.min(
+                drag.maxWave,
+                this.impulse * drag.jiggle,
+            );
+            // The trailing side: opposite to the acceleration.
+            this.startWave(Math.atan2(-this.accY, -this.accX), amplitude, 0.5);
+            this.impulse = 0;
+            this.sinceWave = 0;
+        }
+
+        this.impulse *= Math.exp(-dt * 6);
     }
 
-    private stepRim(
-        physics: Physics,
-        press: Press,
-        drag: Drag,
-        calm: boolean,
-        dt: number,
-    ) {
-        // Inertia: when the body accelerates, the skin lags. Material on the
-        // trailing side is flung outward and the leading side is pushed in,
-        // then the skin's spring and tension pull it back and it wobbles.
-        const accel = calm ? 0 : drag.jiggle;
+    private stepRim(physics: Physics, press: Press, calm: boolean, dt: number) {
         let mean = 0;
 
         for (let i = 0; i < RIM_NODES; i++) {
             const u = this.rim[i];
             const left = this.rim[(i + RIM_NODES - 1) % RIM_NODES];
             const right = this.rim[(i + 1) % RIM_NODES];
-            // Rim nodes are ~1/RIM_NODES of the perimeter apart; tension is
-            // scaled so the travelling-wave speed doesn't depend on node count.
+            // Wave equation on the ring: tension between neighbours carries
+            // a disturbance round the outline at a speed set by
+            // `rimTension` (scaled so it doesn't depend on node count).
             const tension =
                 (physics.rimTension * (left + right - 2 * u)) /
                 (RIM_NODES / 16) ** 2;
-            const a = nodeAngle(i);
-            const inertia =
-                -accel * (this.accX * Math.cos(a) + this.accY * Math.sin(a));
             const force =
                 -physics.rimStiffness * u +
-                tension +
-                inertia -
+                tension -
                 physics.rimDamping * this.rimV[i];
             this.rimV[i] += (force / physics.mass) * dt;
         }
 
         for (let i = 0; i < RIM_NODES; i++) {
-            if (calm) {
-                this.rimV[i] *= 0.5;
+            this.rim[i] += this.rimV[i] * dt;
+        }
+
+        // Drive each wave: the skin near its point is moved along a sine
+        // (shaped by a smooth window), which sends travelling waves both ways.
+        for (let w = this.waves.length - 1; w >= 0; w--) {
+            const wave = this.waves[w];
+            wave.age += dt;
+
+            if (calm || wave.age > wave.duration) {
+                this.waves.splice(w, 1);
+                continue;
             }
 
-            this.rim[i] += this.rimV[i] * dt;
+            const window =
+                0.5 * (1 - Math.cos((2 * Math.PI * wave.age) / wave.duration));
+            const target =
+                wave.amplitude *
+                window *
+                Math.sin(2 * Math.PI * wave.freq * wave.age);
+
+            for (let i = 0; i < RIM_NODES; i++) {
+                const d = angleDelta(nodeAngle(i), wave.angle);
+                const weight = Math.exp(-(d * d) / 0.12);
+                this.rim[i] += (target - this.rim[i]) * weight * 0.6;
+            }
+        }
+
+        for (let i = 0; i < RIM_NODES; i++) {
             mean += this.rim[i];
         }
 

@@ -56,15 +56,6 @@ function rgbOf(hex: string) {
     return `${(v >> 16) & 255} ${(v >> 8) & 255} ${v & 255}`;
 }
 
-function mixHex(a: string, b: string, t: number) {
-    const pa = parseInt(a.replace('#', ''), 16);
-    const pb = parseInt(b.replace('#', ''), 16);
-    const ch = (shift: number) =>
-        Math.round(((pa >> shift) & 255) * (1 - t) + ((pb >> shift) & 255) * t);
-
-    return `rgb(${ch(16)} ${ch(8)} ${ch(0)})`;
-}
-
 interface ServicesStoryProps {
     shared: StoryShared;
     /** Width / height of the logo, for its slot. */
@@ -96,11 +87,20 @@ export function ServicesStory({
     const [name, setName] = useState('');
     const [draft, setDraft] = useState('');
     const [openingShown, setOpeningShown] = useState(true);
+    // The name field appears last, after the container has grown and the
+    // logo and greeting have formed.
+    const [fieldReady, setFieldReady] = useState(false);
     // Only the cards on (or near) the screen are glass bodies: the engine
     // draws a limited number at once.
     const [cardMask, setCardMask] = useState(0);
     const hintRef = useRef<HTMLParagraphElement>(null);
     const exitRef = useRef(onExit);
+
+    useEffect(() => {
+        const id = window.setTimeout(() => setFieldReady(true), 3200);
+
+        return () => window.clearTimeout(id);
+    }, []);
 
     useEffect(() => {
         exitRef.current = onExit;
@@ -236,33 +236,30 @@ export function ServicesStory({
 
             const salesIn = ramp(p, T.salesIn);
             const grow = ramp(p, T.grow) * (1 - ramp(p, T.reverse));
-            const cover = Math.hypot(w, h) / 2 + 4;
-            const radius = salesIn > 0 ? 70 * salesIn + (cover - 70) * grow : 0;
+            // The circle grows a little and then holds (it never zooms to fill
+            // the screen): about 60% of the screen's height across.
+            const maxRadius = Math.min(h * 0.3, w * 0.3);
+            const radius =
+                salesIn > 0 ? 70 * salesIn + (maxRadius - 70) * grow : 0;
             const sales = salesRef.current;
 
             if (sales) {
                 const out = 1 - ramp(p, [0.96, 0.99]);
                 sales.style.opacity = String(salesIn * out);
                 // "Make your" slides in from the left, "sales grow" from the
-                // right (and back out the same way on the reverse).
-                const away = (1 - salesIn * out) * w * 0.6;
+                // right (and back out the same way on the reverse). On a
+                // narrow screen they sit above and below the circle and
+                // slide from the top and bottom instead.
+                const away = (1 - salesIn * out) * (wide ? w : h) * 0.6;
+                const axis = wide ? 'X' : 'Y';
 
                 if (salesLeft.current) {
-                    salesLeft.current.style.transform = `translateX(${(-away).toFixed(1)}px)`;
+                    salesLeft.current.style.transform = `translate${axis}(${(-away).toFixed(1)}px)`;
                 }
 
                 if (salesRight.current) {
-                    salesRight.current.style.transform = `translateX(${away.toFixed(1)}px)`;
+                    salesRight.current.style.transform = `translate${axis}(${away.toFixed(1)}px)`;
                 }
-
-                // Over the grown circle the words turn light.
-                sales.style.color = mixHex(
-                    palette.inkActive,
-                    '#ffffff',
-                    Math.min(1, grow * 1.4),
-                );
-                sales.style.textShadow =
-                    grow > 0.4 ? '0 2px 24px rgb(0 0 0 / 0.25)' : 'none';
             }
 
             if (hintRef.current) {
@@ -358,11 +355,16 @@ export function ServicesStory({
             aria-label="Our services"
             className="absolute inset-0 overflow-hidden"
         >
-            <GlassButton
-                label="Close"
-                onClick={onExit}
-                className="absolute top-4 left-4 z-10 h-12 w-32"
-            />
+            <div
+                className="gl-reveal absolute top-4 left-4 z-10"
+                style={{ animationDelay: '1800ms' }}
+            >
+                <GlassButton
+                    label="Close"
+                    onClick={onExit}
+                    className="h-11 w-28"
+                />
+            </div>
 
             {/* Opening scene: the logo (tiles are drawn into its slot), a
                 greeting, and an optional name. Scrolling carries on without
@@ -379,19 +381,24 @@ export function ServicesStory({
                         aspectRatio: String(logoAspect),
                     }}
                 />
-                <div ref={greetRef} className="shrink-0">
-                    <p className="text-[clamp(28px,4vw,52px)] leading-tight font-semibold tracking-[-0.02em] text-(--gl-ink-active)">
-                        {name ? `Nice to meet you, ${name}.` : 'Welcome.'}
-                    </p>
-                    <p className="mt-2 text-[clamp(17px,1.6vw,22px)] text-(--gl-ink)">
-                        Here’s how we can help.
-                    </p>
+                <div
+                    className="gl-reveal shrink-0"
+                    style={{ animationDelay: '2600ms' }}
+                >
+                    <div ref={greetRef}>
+                        <p className="text-[clamp(28px,4vw,52px)] leading-tight font-semibold tracking-[-0.02em] text-(--gl-ink-active)">
+                            {name ? `Nice to meet you, ${name}.` : 'Welcome.'}
+                        </p>
+                        <p className="mt-2 text-[clamp(17px,1.6vw,22px)] text-(--gl-ink)">
+                            Here’s how we can help.
+                        </p>
+                    </div>
                 </div>
                 <div
                     ref={openingRef}
                     className="pointer-events-auto h-[132px] w-[min(440px,100%)] shrink-0"
                 >
-                    {openingShown && (
+                    {openingShown && fieldReady && (
                         <form onSubmit={submitName}>
                             <GlassPanel
                                 radius={32}
@@ -455,7 +462,7 @@ export function ServicesStory({
             <div
                 ref={salesRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-[4vw] top-1/2 flex -translate-y-1/2 items-center justify-between text-[clamp(30px,5vw,76px)] font-semibold tracking-[-0.03em] opacity-0"
+                className="pointer-events-none absolute inset-x-[4vw] inset-y-[14vh] flex flex-col items-center justify-between text-[clamp(30px,5vw,76px)] font-semibold tracking-[-0.03em] text-(--gl-ink-active) opacity-0 md:inset-y-0 md:flex-row"
             >
                 <span ref={salesLeft}>Make your</span>
                 <span ref={salesRight}>sales grow</span>
@@ -464,7 +471,8 @@ export function ServicesStory({
 
             <p
                 ref={hintRef}
-                className="absolute inset-x-0 bottom-6 text-center text-sm text-(--gl-ink-muted)"
+                className="gl-reveal absolute inset-x-0 bottom-6 text-center text-sm text-(--gl-ink-muted)"
+                style={{ animationDelay: '3600ms' }}
             >
                 Scroll to continue
             </p>
