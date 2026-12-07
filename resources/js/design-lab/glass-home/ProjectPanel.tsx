@@ -5,8 +5,14 @@ import { GlassButton, GlassPanel } from '../glass-theme/react/components';
 import { ATLAS_GRID } from './galaxy/tileArt';
 import { EASE_GROW, EXPAND_MS } from './StartFlow';
 
-/** When the contents start to appear, ms into the growth. */
-const CONTENT_AT = EXPAND_MS * 0.72;
+/** Closing is a little quicker than opening, ms. */
+const CLOSE_MS = 500;
+/** When the contents start to appear, ms into the growth, and how long
+ * they take to leave. */
+const CONTENT_AT = EXPAND_MS * 0.65;
+const CONTENT_OUT = 150;
+/** How far it swells past its size before settling, px a side. */
+const OVERSHOOT = 10;
 /** Side of the square it grows from when there is no image, px. */
 const NO_IMAGE = 80;
 
@@ -45,8 +51,9 @@ interface ProjectPanelProps {
 
 /**
  * A glass side panel describing one project. Like Start now, one body grows:
- * from the clicked image to the panel, and back into it on closing. The
- * contents are laid out at their final size and appear as it arrives.
+ * from the clicked image to the panel, swelling a little past it, and back
+ * into the image on closing. The contents are laid out at their final size;
+ * they blur away before it shrinks and sharpen as it arrives.
  */
 export function ProjectPanel({
     project,
@@ -64,13 +71,15 @@ export function ProjectPanel({
     // The body exists while open and while shrinking back.
     const [present, setPresent] = useState(false);
     const [arrived, setArrived] = useState(false);
+    // Which way it last finished moving (null once gone).
+    const [settled, setSettled] = useState<boolean | null>(null);
 
     if (open && !present) {
         setPresent(true);
     }
 
-    if (!open && arrived) {
-        setArrived(false);
+    if (!present && settled !== null) {
+        setSettled(null);
     }
 
     // A layout effect, so it is current before the growth below reads it.
@@ -94,22 +103,35 @@ export function ProjectPanel({
         const place = el.getBoundingClientRect();
         const image = frameOf(originRef.current());
         const timing = {
-            duration: calm ? 1 : EXPAND_MS,
-            easing: EASE_GROW,
+            duration: calm ? 1 : open ? EXPAND_MS : CLOSE_MS,
             fill: 'forwards' as const,
         };
 
         if (open) {
-            const full = frame(
-                place.left,
-                place.top,
-                place.width,
-                place.height,
+            const over = calm ? 0 : OVERSHOOT;
+            const animation = el.animate(
+                [
+                    { ...image, easing: EASE_GROW },
+                    {
+                        ...frame(
+                            place.left - over,
+                            place.top - over,
+                            place.width + over * 2,
+                            place.height + over * 2,
+                        ),
+                        offset: 0.78,
+                        easing: 'ease-in-out',
+                    },
+                    frame(place.left, place.top, place.width, place.height),
+                ],
+                timing,
             );
-            const animation = el.animate([image, full], timing);
             growth.current = animation;
-            // Its own CSS box is the same: stop holding it.
-            animation.onfinish = () => animation.cancel();
+            animation.onfinish = () => {
+                // Its own CSS box is the same: stop holding it.
+                animation.cancel();
+                setSettled(true);
+            };
             const id = window.setTimeout(
                 () => setArrived(true),
                 calm ? 0 : CONTENT_AT,
@@ -120,10 +142,19 @@ export function ProjectPanel({
 
         const animation = el.animate(
             [frame(now.left, now.top, now.width, now.height), image],
-            timing,
+            { ...timing, easing: EASE_GROW },
         );
         growth.current = animation;
-        animation.onfinish = () => setPresent(false);
+        animation.onfinish = () => {
+            setSettled(false);
+            setPresent(false);
+        };
+        const id = window.setTimeout(
+            () => setArrived(false),
+            calm ? 0 : CONTENT_OUT,
+        );
+
+        return () => window.clearTimeout(id);
     }, [open, present]);
 
     // Let go of the held end position once the body has gone.
@@ -211,12 +242,12 @@ export function ProjectPanel({
                 <GlassPanel
                     radius={36}
                     draggable={false}
+                    changing={settled !== open}
                     className="relative h-full w-full overflow-hidden"
                 >
                     {arrived && (
                         <div
-                            className="gl-reveal absolute top-0 left-0 flex h-[calc(100dvh-92px)] w-[min(440px,calc(100vw-32px))] flex-col p-6 md:p-7"
-                            style={{ animationDelay: '0ms' }}
+                            className={`absolute top-0 left-0 flex h-[calc(100dvh-92px)] w-[min(440px,calc(100vw-32px))] flex-col p-6 md:p-7 ${open ? 'gl-change-in' : 'gl-change-out'}`}
                         >
                             <div className="flex items-start justify-between gap-4">
                                 <p className="pt-1 text-sm font-medium tracking-[0.2em] text-(--gl-ink-muted)">

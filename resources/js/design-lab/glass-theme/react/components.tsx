@@ -163,6 +163,8 @@ interface GlassPanelProps {
     /** Blur of what's behind, 0–1 (defaults to the theme's panel frost). */
     frost?: number;
     draggable?: boolean;
+    /** The panel is changing shape. */
+    changing?: boolean;
     className?: string;
     style?: CSSProperties;
     children?: ReactNode;
@@ -176,6 +178,7 @@ export function GlassPanel({
     radius = 32,
     frost,
     draggable = true,
+    changing = false,
     className = '',
     style,
     children,
@@ -187,6 +190,10 @@ export function GlassPanel({
         frost,
         draggable,
     });
+
+    useEffect(() => {
+        handle.current?.setChanging(changing);
+    }, [changing, handle]);
 
     return (
         <div

@@ -301,7 +301,7 @@ uniform sampler2D uLabels;
 uniform vec2 uLabelSize;      // atlas size, px
 uniform float uLabelRow;      // atlas row height, px
 uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, dark ink mix
-uniform vec4 uWarp[MAXB];     // stretch x, y (see sdBody), 0, 0
+uniform vec4 uWarp[MAXB];     // stretch x, y (see sdBody), shape-change glow, 0
 uniform float uGlow;          // strength of a tap's light inside the body
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), 0
 
@@ -498,6 +498,8 @@ void main() {
         // The tap's light, in the lower half.
         float low = smoothstep(-0.3, 0.9, q.y / max(R.w, 1.0));
         body = mix(body, vec3(1.0), clamp(S.z * uGlow * low, 0.0, 1.0));
+        // A fainter light fills the shape while it changes.
+        body = mix(body, vec3(1.0), clamp(uWarp[b].z * uGlow * (0.2 + 0.3 * low), 0.0, 1.0));
 
         // ---- Label: inside the glass ---------------------------------------
         // It scales and stretches with the body, and turns soft while a tap

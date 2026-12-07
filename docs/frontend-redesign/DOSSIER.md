@@ -9,9 +9,9 @@ Last updated: 2026-12-07 (iteration 8 built).
 
 | Item          | Status                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------- |
-| Current phase | Motion stage 2 and three fixes built, awaiting your review                                          |
+| Current phase | Motion stage 3 built, awaiting your review                                                          |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `liquid-glass` (kept as a reference) |
-| Next step     | Review stage 2; then plan stage 3 (shape change with content blur)                                  |
+| Next step     | Review stage 3; then plan stage 4 (liquid merge and split)                                          |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved          |
 
 ## How we work
@@ -572,6 +572,56 @@ Built as planned above. Not committed.
   closing and an interrupted close; Start now back to 320 x 80 after repeated closes (desktop and
   phone width); no green edge in dark mode. Not checked: the feel in motion, real touch devices,
   Safari, Firefox, frame rate.
+
+### Motion stage 3 plan (2026-12-07): direct shape change, approved
+
+Stages 1 and 2 were committed (`ab87ff8`) and pushed to GitHub and GitLab. Requirements: C1, C2,
+C4 to C7 and G3 to G5 in `motion-spec.md` (no droplet).
+
+**Decisions:** open in 0.6 s as in the clip; keep Start now's two-step squeeze on closing; a subtle
+overshoot.
+
+**Plan**
+
+1. **Timing:** Start now and the project container open in 0.6 s. The container closes in 0.5 s
+   (C7). Start now's closing squeeze stays as it is (1.15 s).
+2. **Story timings:** what appears after Start now (logo forming, Close, greeting, name field,
+   scroll hint) comes 0.9 s earlier, so the faster growth leaves no gap.
+3. **Overshoot (G3):** the container, and the button on its return, swell at most 10 px a side
+   past their size and settle. Full-screen growth stays exact.
+4. **Contents blur (C2, C5, G4):** on leaving, text blurs, stretches slightly and fades before the
+   shape moves much; on arriving, it fades in blurred and sharpens. Applies to the container's
+   contents and the "Start now" label. Labels of buttons that are appearing also start soft. Page
+   text can blur and stretch, but cannot truly be bent by the glass.
+5. **Glow (C6):** a soft white glow inside the shape while it changes, with no spill below.
+6. **Reduced motion:** no blur, overshoot or glow.
+
+Files: `StartFlow.tsx`, `ProjectPanel.tsx`, `ServicesStory.tsx`, `HomeDemo.tsx`,
+`GlassEngine.ts`, `shaders.ts`, `glass-theme.css`.
+
+### Motion stage 3 (2026-12-07): built, awaiting your review
+
+Built as planned above, plus a `changing` prop on `GlassPanel` (`components.tsx`) for the glow. Committed
+after the review below.
+
+- Tuning knobs: `EXPAND_MS`, `OVERSHOOT` (`StartFlow.tsx`); `CLOSE_MS`, `CONTENT_AT`,
+  `CONTENT_OUT`, `OVERSHOOT` (`ProjectPanel.tsx`); blur in `glass-theme.css` (`gl-change-*`).
+- The springs soften the button's 8 px overshoot to about 6 px a side.
+- Checked in headless Chromium: frames of both openings, the container's overshoot and close, the
+  button's return (desktop and phone width), closing part-way through. Not checked: the feel in
+  motion, reduced motion by eye, real devices, Safari, Firefox, frame rate.
+
+### Stage 3 review (2026-12-07): approved changes, built
+
+Feedback: the old Start now opening was better. Decisions:
+
+- **Start now opens as in stage 2:** the tap, then 1.5 s growth, with no change glow. The story's
+  timings (logo forming, Close, greeting, name field, hint) are back to their stage 2 values. Its
+  label still softens as it fades, which stage 2 did not do.
+- **Project container:** opens in 1.5 s too, keeping its blur, overshoot and glow; closes in 0.5 s.
+- **Closing the story:** keeps the stage 3 overshoot, glow and late label.
+
+This replaces the 0.6 s opening (C7) for both. Committed and pushed with stage 3.
 
 ## Open items (waiting on you or the team)
 

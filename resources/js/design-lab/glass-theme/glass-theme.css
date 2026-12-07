@@ -151,7 +151,38 @@
     }
 }
 
+/* Contents of a shape that is changing: they arrive blurred and sharpen,
+   and blur and stretch away before it moves. */
+.gl-stage .gl-change-in {
+    animation: gl-change-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.gl-stage .gl-change-out {
+    animation: gl-change-out 150ms ease-in both;
+}
+
+@keyframes gl-change-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96, 1.04);
+        filter: blur(12px);
+    }
+}
+
+@keyframes gl-change-out {
+    to {
+        opacity: 0;
+        transform: scale(1.05, 0.96);
+        filter: blur(12px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .gl-stage .gl-change-in,
+    .gl-stage .gl-change-out {
+        animation-duration: 1ms;
+    }
+
     .gl-stage .gl-reveal {
         animation-duration: 1ms;
         animation-delay: 0ms;

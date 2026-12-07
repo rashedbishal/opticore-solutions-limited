@@ -86,6 +86,9 @@ class Body {
     labelVisible = true;
     /** The label sits over something pale: draw it in the dark ink. */
     labelDark = false;
+    /** Changing shape: lit softly from inside. */
+    changing = false;
+    readonly morph = new Ease(0);
     readonly darkness = new Ease(0);
     readonly appear = new Ease(0);
     readonly labelAlpha = new Ease(1);
@@ -139,6 +142,8 @@ export interface GlassBodyHandle {
     setLabel: (text: string) => void;
     /** Materialise (true) or dematerialise (false) without unregistering. */
     setVisible: (visible: boolean) => void;
+    /** The shape is changing (a soft glow inside while it does). */
+    setChanging: (changing: boolean) => void;
     /** Take the element's current place and size at once, without moving. */
     snap: () => void;
     dispose: () => void;
@@ -444,6 +449,9 @@ export class GlassEngine {
             },
             setVisible: (visible) => {
                 body.visible = visible;
+            },
+            setChanging: (changing) => {
+                body.changing = changing;
             },
             snap: () => {
                 // The next frame builds a fresh body where the element is.
@@ -795,6 +803,7 @@ export class GlassEngine {
                 );
                 body.labelAlpha.step(body.labelVisible ? 1 : 0, 220, step);
                 body.darkness.step(body.labelDark ? 1 : 0, 220, step);
+                body.morph.step(body.changing && !this.calm ? 1 : 0, 160, step);
                 body.active.step(
                     body.hovered || body.pressed || body.focused ? 1 : 0,
                     160,
@@ -943,9 +952,15 @@ export class GlassEngine {
                 [radius, bevel, inset ? 4 : m.thickness, inset ? 1 : 0],
                 o,
             );
+            // A label leaving or arriving is soft, as on a tap.
+            const unsettled = this.calm
+                ? 0
+                : 1 -
+                  Math.min(1, Math.max(0, body.labelAlpha.x)) *
+                      Math.min(1, Math.max(0, body.appear.x));
             this.states.set(
                 [
-                    sb.soft,
+                    Math.min(1, Math.max(sb.soft, unsettled)),
                     body.active.x,
                     Math.max(0, sb.glow.x),
                     Math.min(1.2, Math.max(0, body.appear.x)),
@@ -961,7 +976,10 @@ export class GlassEngine {
                 ],
                 o,
             );
-            this.warps.set([stretch.x, stretch.y, 0, 0], o);
+            this.warps.set(
+                [stretch.x, stretch.y, Math.max(0, body.morph.x), 0],
+                o,
+            );
             this.extras.set([layout.w / 2, layout.h / 2, frost, 0], o);
         });
 

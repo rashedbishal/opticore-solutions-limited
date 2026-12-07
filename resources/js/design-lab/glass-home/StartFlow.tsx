@@ -13,11 +13,13 @@ const RADIUS = 40;
 
 /**
  * Motion. Forward: the button's own container grows, from where it stands,
- * to fill the whole page. Back (kept as it was): it squeezes into a rounded
- * square at the centre, then settles into the pill. Unhurried.
+ * to fill the whole page, unhurried. Back: it squeezes into a rounded square
+ * at the centre, then settles into the pill, swelling a little first.
  */
 export const EXPAND_MS = 1500;
 const COLLAPSE_MS = 1150;
+/** On its way back the button swells this far past its size, px a side. */
+const OVERSHOOT = 8;
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 export const EASE_GROW = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
@@ -125,6 +127,16 @@ export function StartFlow({
                           offset: 0.3,
                           easing: EASE_OUT,
                       },
+                      {
+                          ...px({
+                              left: home.left - OVERSHOOT,
+                              top: home.top - OVERSHOOT,
+                              width: home.width + OVERSHOOT * 2,
+                              height: home.height + OVERSHOOT * 2,
+                          }),
+                          offset: 0.86,
+                          easing: 'ease-in-out',
+                      },
                       px(home),
                   ];
         const animation = el.animate(frames, {
@@ -144,6 +156,8 @@ export function StartFlow({
             return;
         }
 
+        // Lit from inside while it squeezes back.
+        handle.current?.setChanging(true);
         const previous = grown.current;
         grown.current = null;
 
@@ -151,19 +165,21 @@ export function StartFlow({
             // Both must go, or the grow animation's hold can come back
             // and leave the button full-page sized.
             previous?.cancel();
+            handle.current?.setChanging(false);
             setFloating(false);
             animation.cancel();
         };
-    }, [step, floating]);
+    }, [step, floating, handle]);
 
     useEffect(() => {
-        handle.current?.setLabelVisible(step === 'button');
+        // The label returns only as the button arrives.
+        handle.current?.setLabelVisible(step === 'button' && !floating);
 
         if (step === 'button' && returnFocus.current) {
             returnFocus.current = false;
             startButton.current?.focus();
         }
-    }, [step, handle]);
+    }, [step, floating, handle]);
 
     // While the story shows, the full-screen body melts away so you are
     // "inside" it; it re-forms when the story ends.
