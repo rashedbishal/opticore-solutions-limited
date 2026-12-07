@@ -120,6 +120,8 @@ export interface Interaction {
     tapMax: number;
     /** Shortest time a tap stays up, s (rise included). */
     tapHold: number;
+    /** Gap at which liquid glass joins another with a neck, px. */
+    mergeReach: number;
 }
 
 export interface Backdrop {
@@ -252,6 +254,7 @@ export const DEFAULT_THEME: GlassTheme = {
         tapScale: 1.2,
         tapMax: 16,
         tapHold: 0.35,
+        mergeReach: 14,
     },
     backdrop: {
         image: '/design-lab/backdrop.jpg',

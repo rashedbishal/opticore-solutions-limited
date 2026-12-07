@@ -126,6 +126,11 @@ export class SoftBody {
         return { x: x * k, y: y * k };
     }
 
+    /** Dragged, or still on its way home. */
+    get adrift() {
+        return this.returning;
+    }
+
     /** A finger or key goes down. */
     press() {
         this.sincePress = 0;

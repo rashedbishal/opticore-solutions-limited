@@ -26,6 +26,14 @@ export const DEMOS: DesignLabDemo[] = [
         Component: lazy(() => import('./glass-home/HomeDemo')),
     },
     {
+        slug: 'glass-specimens',
+        title: 'Glass specimens',
+        description:
+            'Glass shapes to try on their own: a capsule that splits and joins like liquid, and shapes that merge when dragged together.',
+        tags: ['Jelly glass', 'WebGL', 'Motion stage 4'],
+        Component: lazy(() => import('./glass-specimens/SpecimensDemo')),
+    },
+    {
         slug: 'liquid-glass',
         title: 'Liquid Glass control',
         description:

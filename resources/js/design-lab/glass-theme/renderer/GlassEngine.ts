@@ -89,6 +89,9 @@ class Body {
     /** Changing shape: lit softly from inside. */
     changing = false;
     readonly morph = new Ease(0);
+    /** Asked to join like liquid, and how liquid it is now, 0-1. */
+    liquidWanted = false;
+    readonly liquid = new Ease(0);
     readonly darkness = new Ease(0);
     readonly appear = new Ease(0);
     readonly labelAlpha = new Ease(1);
@@ -121,6 +124,11 @@ class Body {
         return this.options.variant === 'inset';
     }
 
+    /** Buttons and plain shapes can join; text panels and fields can't. */
+    get mergeable() {
+        return !this.inset && !this.options.content;
+    }
+
     get draggable() {
         return !this.inset && this.options.draggable !== false;
     }
@@ -144,6 +152,8 @@ export interface GlassBodyHandle {
     setVisible: (visible: boolean) => void;
     /** The shape is changing (a soft glow inside while it does). */
     setChanging: (changing: boolean) => void;
+    /** Join like liquid with other buttons and shapes, without a drag. */
+    setLiquid: (liquid: boolean) => void;
     /** Take the element's current place and size at once, without moving. */
     snap: () => void;
     dispose: () => void;
@@ -452,6 +462,9 @@ export class GlassEngine {
             },
             setChanging: (changing) => {
                 body.changing = changing;
+            },
+            setLiquid: (liquid) => {
+                body.liquidWanted = liquid;
             },
             snap: () => {
                 // The next frame builds a fresh body where the element is.
@@ -803,6 +816,15 @@ export class GlassEngine {
                 );
                 body.labelAlpha.step(body.labelVisible ? 1 : 0, 220, step);
                 body.darkness.step(body.labelDark ? 1 : 0, 220, step);
+                body.liquid.step(
+                    !this.calm &&
+                        body.mergeable &&
+                        (body.liquidWanted || body.sb.adrift)
+                        ? 1
+                        : 0,
+                    160,
+                    step,
+                );
                 body.morph.step(body.changing && !this.calm ? 1 : 0, 160, step);
                 body.active.step(
                     body.hovered || body.pressed || body.focused ? 1 : 0,
@@ -928,6 +950,14 @@ export class GlassEngine {
             .map(({ body }) => body)
             .slice(0, MAX_BODIES);
 
+        // How liquid the glass is: bodies join only while one of them is.
+        const liquid = Math.max(
+            0,
+            ...live.map((body) => Math.min(1, body.liquid.x)),
+        );
+        const mergeK =
+            liquid > 0.01 ? 2 * theme.interaction.mergeReach * liquid : 0;
+
         live.forEach((body, i) => {
             const sb = body.sb as SoftBody;
             const { w, h } = sb.size();
@@ -977,7 +1007,12 @@ export class GlassEngine {
                 o,
             );
             this.warps.set(
-                [stretch.x, stretch.y, Math.max(0, body.morph.x), 0],
+                [
+                    stretch.x,
+                    stretch.y,
+                    Math.max(0, body.morph.x),
+                    body.mergeable ? (body.liquid.x > 0.01 ? 2 : 1) : 0,
+                ],
                 o,
             );
             this.extras.set([layout.w / 2, layout.h / 2, frost, 0], o);
@@ -1111,6 +1146,7 @@ export class GlassEngine {
         gl.uniform1f(g.uniform('uLabelRow'), labels.rowHeight);
         gl.uniform4fv(g.uniform('uLabel'), this.labelData);
         gl.uniform4fv(g.uniform('uWarp'), this.warps);
+        gl.uniform1f(g.uniform('uMergeK'), mergeK);
         gl.uniform1f(g.uniform('uGlow'), light.spill);
         gl.uniform4fv(g.uniform('uExtra'), this.extras);
 

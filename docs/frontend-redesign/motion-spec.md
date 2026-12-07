@@ -1,7 +1,7 @@
 # Motion and material requirements (from the reference clip)
 
-**Status: open points settled 2026-12-07. Stages 1 to 3 of the build plan (end of file) are built;
-stage 3 awaits review. Stages 4 and 5 are not started.** Section J describes the state before stage 1.
+**Status: open points settled 2026-12-07. Stages 1 to 4 of the build plan (end of file) are built;
+stage 4 awaits review. Stage 5 is not started.** Section J describes the state before stage 1.
 The rainbow fringe (A8) was removed on review: it showed colour with no source.
 Written 2026-12-07. Where sections A to G differ from the decisions in H and I, H and I win.
 

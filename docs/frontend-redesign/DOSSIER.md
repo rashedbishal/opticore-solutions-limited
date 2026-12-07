@@ -7,12 +7,12 @@ Last updated: 2026-12-07 (iteration 8 built).
 
 ## Where we are
 
-| Item          | Status                                                                                              |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| Current phase | Motion stage 3 built, awaiting your review                                                          |
-| Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `liquid-glass` (kept as a reference) |
-| Next step     | Review stage 3; then plan stage 4 (liquid merge and split)                                          |
-| Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved          |
+| Item          | Status                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| Current phase | Motion stage 4 built, awaiting your review                                                       |
+| Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `glass-specimens`, `liquid-glass` |
+| Next step     | Review stage 4; then plan stage 5 (toggle, sliders, toolbar menu, sidebar)                       |
+| Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved       |
 
 ## How we work
 
@@ -622,6 +622,46 @@ Feedback: the old Start now opening was better. Decisions:
 - **Closing the story:** keeps the stage 3 overshoot, glow and late label.
 
 This replaces the 0.6 s opening (C7) for both. Committed and pushed with stage 3.
+
+### Motion stage 4 plan (2026-12-07): liquid merge and split, approved
+
+Stage 3 was committed (`b60e1cd`) and pushed to GitHub and GitLab. Requirements: D1 to D5 and H5 in
+`motion-spec.md`.
+
+**Decisions:** a new demo page as well as the homepage; only buttons and plain shapes merge (text
+panels and fields stay solid); on the demo a capsule splits and joins on tap.
+
+**Plan**
+
+1. **Merge by dragging:** while a button is dragged (and until it is home again), its glass and any
+   nearby button's glass are drawn as one surface: a neck jumps the gap at about 14 px, widens, and
+   snaps when pulled apart. Highlights run across the neck. Labels stay with their own button.
+   Buttons resting near each other do not merge.
+2. **Release:** the dragged button springs home, so the two separate.
+3. **Demo page** `/design-lab/glass-specimens` (public but unlisted, like the other demos): a
+   capsule that splits into a circle and a capsule on tap and joins on the next tap (0.6 s each
+   way); a circle and two buttons to drag onto each other; a light/dark switch. Behind them, a
+   faint grid and two coloured discs, so lensing and colour can be judged. Stage 5 adds its
+   controls to this page.
+4. **Volume (D5):** kept by eye; the neck adds a little glass while joined.
+5. **Reduced motion:** no merging; the capsule splits and joins at once.
+
+Files: `shaders.ts`, `GlassEngine.ts`, `tokens.ts` (merge reach), `theme/tokens.md`, new
+`design-lab/glass-specimens/`, `design-lab/registry.ts`.
+
+### Motion stage 4 (2026-12-07): built
+
+Built as planned above. Committed and pushed.
+
+- Tuning knobs: `interaction.mergeReach` (`tokens.ts`); `SPLIT_MS`, grid and discs
+  (`glass-specimens/SpecimensDemo.tsx`).
+- At rest nothing is drawn differently; the joined drawing runs only while something is liquid.
+- Seen while checking, not changed: deeply overlapped shapes bulge a little and show a faint inner
+  line; over the saturated discs, the glass looks more vivid than the disc itself (stage 1 colour
+  pick-up).
+- Checked in headless Chromium: split, join, drag merge and release, dark mode; the homepage's
+  opening and closing again. Not checked: the feel in motion, frame rate while merged, real touch
+  devices, Safari, Firefox.
 
 ## Open items (waiting on you or the team)
 

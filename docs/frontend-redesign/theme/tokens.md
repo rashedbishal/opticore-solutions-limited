@@ -110,6 +110,7 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `interaction.tapScale`         | `1.2`                                                                                                                |
 | `interaction.tapMax`           | `16`                                                                                                                 |
 | `interaction.tapHold`          | `0.35`                                                                                                               |
+| `interaction.mergeReach`       | `14`                                                                                                                 |
 | `backdrop.image`               | `/design-lab/backdrop.jpg`                                                                                           |
 | `backdrop.sway`                | `4`                                                                                                                  |
 | `backdrop.bend`                | `12`                                                                                                                 |

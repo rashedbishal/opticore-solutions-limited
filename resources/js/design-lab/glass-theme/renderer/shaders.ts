@@ -301,7 +301,8 @@ uniform sampler2D uLabels;
 uniform vec2 uLabelSize;      // atlas size, px
 uniform float uLabelRow;      // atlas row height, px
 uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, dark ink mix
-uniform vec4 uWarp[MAXB];     // stretch x, y (see sdBody), shape-change glow, 0
+uniform vec4 uWarp[MAXB];     // stretch x, y (see sdBody), shape-change glow, merging (0 solid, 1 may join, 2 liquid)
+uniform float uMergeK;        // how far liquid glass reaches to join, px (0 = off)
 uniform float uGlow;          // strength of a tap's light inside the body
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), 0
 
@@ -374,153 +375,216 @@ float labelAt(int b, vec2 q) {
     return mix(a0, a1, L.z) * L.y;
 }
 
+// One body's glass over col, at distance d with outward direction g. Sh and
+// S are its shape and state (blended when bodies are joined).
+void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S) {
+    vec4 R = uRect[b];
+    vec4 X = uExtra[b];
+    vec2 q = p - R.xy;
+    vec2 w = uWarp[b].xy;
+    float coverage = clamp(0.5 - d, 0.0, 1.0);
+    float appear = S.w;
+    float e = max(-d, 0.0);
+
+    if (Sh.w > 0.5) {
+        // INSET: a well pressed into the surface it sits on. No new
+        // refraction; it shades what's already there.
+        float lip = exp(-e / 5.0);
+        float top = clamp(-g.y, 0.0, 1.0);
+        vec3 well = col * (1.0 - 0.06 - lip * top * 0.16);
+        well += uEnvTop * lip * clamp(g.y, 0.0, 1.0) * 0.35;
+        well += uEnvTop * exp(-e / 1.2) * 0.25;
+        // Focus: the well's lip catches the light.
+        well = mix(well, uKeyColor, S.y * (exp(-e / 2.0) * 0.8 + 0.05));
+        col = mix(col, well, coverage * appear);
+        return;
+    }
+
+    // ---- Surface shape -------------------------------------------------
+    // Thick jelly with a round bevel: steep at the rim, flat in the middle.
+    float B = max(Sh.y, 1.0);
+    float T = Sh.z;
+    float s = clamp(e / B, 0.0, 1.0);
+    float root = sqrt(max(1.0 - (1.0 - s) * (1.0 - s), 1e-3));
+    float slope = min(T * (1.0 - s) / (B * root), 6.0);
+    vec3 n = vec3(g * slope, 1.0);
+
+    n = normalize(n);
+
+    // ---- Refraction ----------------------------------------------------
+    // Snell, small-angle: the view ray bends by (1 - 1/ior) of the tilt.
+    float power = uRefraction * (1.0 - 1.0 / uIor) / (1.0 - 1.0 / 1.42) * appear;
+    vec2 bend = -n.xy * power;
+    float frost = X.z * smoothstep(0.0, 0.6, appear);
+    vec3 refracted = vec3(
+        sceneAt(p + bend * (1.0 - uDispersion), frost).r,
+        sceneAt(p + bend, frost).g,
+        sceneAt(p + bend * (1.0 + uDispersion), frost).b
+    );
+    refracted = mix(refracted, refracted * uTint, uTintAmount);
+
+    // Frosted panels take the colour of what is behind them, and are
+    // washed toward the page's tone so their text stays readable.
+    float frosted = smoothstep(0.5, 0.85, frost);
+    if (frosted > 0.0) {
+        refracted += vivid(sceneAt(p, 1.0)) * 0.7 * frosted * uPickup;
+        refracted = mix(refracted, vec3(uDark < 0.5 ? 1.0 : 0.06), 0.16 * frosted);
+    }
+
+    // ---- Reflection, highlights, rim ------------------------------------
+    float cosTheta = clamp(n.z, 0.0, 1.0);
+    float fresnel = uFresnel + (1.0 - uFresnel) * pow(1.0 - cosTheta, 5.0);
+    vec3 refl = reflect(vec3(0.0, 0.0, -1.0), n);
+    vec3 env = mix(uEnvBottom, uEnvTop, clamp(-refl.y * 0.5 + 0.5, 0.0, 1.0));
+
+    // The glass has no colour of its own, but it mirrors what is around
+    // it. Light that has crossed the refraction point is turned back at
+    // the far wall, so near the rim the body shows the scene just
+    // OUTSIDE it, reversed (mirrored across the edge), strongest where
+    // the surface turns away (grazing angles).
+    float rimBand = 1.0 - smoothstep(0.0, B * 1.1, e);
+    vec2 mirrorAt = p + g * (2.0 * e + 3.0);
+    vec3 mirrored = sceneAt(mirrorAt, frost * 0.6);
+    float mirrorAmount = rimBand * (0.3 + 0.7 * fresnel + 0.35 * (1.0 - cosTheta)) * uReflect * appear;
+
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    vec3 H = normalize(uKeyDir + V);
+    float spec = pow(max(dot(n, H), 0.0), uShininess) * uKeyIntensity;
+    // Highlights also catch the opposite edge, softer (light passing
+    // through the body and reflecting off the far wall).
+    vec3 H2 = normalize(vec3(-uKeyDir.xy, uKeyDir.z) + V);
+    spec += pow(max(dot(n, H2), 0.0), uShininess * 0.6) * uKeyIntensity * 0.2;
+
+    // The edge is uneven: a bright arc faces the light, a weaker one
+    // sits opposite (light leaving through the far side), and a thin
+    // darker line runs where neither catches.
+    float facing = dot(g, normalize(uKeyDir.xy + 1e-5));
+    float arc = pow(max(facing, 0.0), 3.0) + 0.7 * pow(max(-facing, 0.0), 4.0);
+    float rimLine = exp(-e / 1.3);
+    // Hover and focus brighten the edge.
+    float glint = clamp(rimLine * arc * uRim * (1.8 + 1.4 * S.y), 0.0, 1.0);
+    float darkLine = exp(-e / 2.2) * (1.0 - clamp(arc * 1.4, 0.0, 1.0)) * uEdge;
+
+    vec3 body = refracted * (1.0 - fresnel) + env * fresnel;
+    body = mix(body, mirrored, clamp(mirrorAmount * 0.55, 0.0, 0.6));
+
+    // Colour pick-up. Only vivid colour is taken (not brightness), so
+    // plain surroundings add nothing. The rim takes the colour beneath
+    // it; bright artwork alongside tints the near edge softly.
+    body += vivid(sceneAt(p - g * B * 0.6, 0.0)) * rimBand * 0.9 * uPickup * appear;
+    body += vivid(sceneAt(p + g * (e + 36.0), 1.0))
+        * exp(-e / (B * 1.2)) * 0.8 * uPickup * appear;
+
+    body *= 1.0 - darkLine;
+    body += uKeyColor * spec;
+    body = mix(body, uKeyColor, glint);
+
+    // The tap's light, in the lower half.
+    float low = smoothstep(-0.3, 0.9, q.y / max(R.w, 1.0));
+    body = mix(body, vec3(1.0), clamp(S.z * uGlow * low, 0.0, 1.0));
+    // A fainter light fills the shape while it changes.
+    body = mix(body, vec3(1.0), clamp(uWarp[b].z * uGlow * (0.2 + 0.3 * low), 0.0, 1.0));
+
+    // ---- Label: inside the glass ---------------------------------------
+    // It scales and stretches with the body, and turns soft while a tap
+    // holds the thicker lens up.
+    vec2 rest = X.xy / max(R.zw, vec2(1.0));
+    vec2 unstretched = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x) / (1.0 - dot(w, w));
+    vec2 at = unstretched * rest;
+    float ink = labelAt(b, at);
+    if (S.x > 0.01) {
+        float reach = 2.2 * S.x;
+        // Two rings of samples, so the letters soften instead of doubling.
+        for (int k = 0; k < 16; k++) {
+            float a = float(k) * 0.7853981634 + (k < 8 ? 0.0 : 0.3926990817);
+            ink += labelAt(b, at + vec2(cos(a), sin(a)) * reach * (k < 8 ? 1.0 : 0.5));
+        }
+        ink /= 17.0;
+    }
+    vec3 inkColor = mix(mix(uInk, uInkActive, uLabel[b].z), uInkDark, uLabel[b].w);
+    body = mix(body, inkColor, ink);
+
+    col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));
+}
+
+// Polynomial smooth union: surfaces closer than k / 2 grow a neck.
+float join(float a, float b, float k) {
+    float h = max(k - abs(a - b), 0.0) / k;
+    return min(a, b) - h * h * k * 0.25;
+}
+
+// The one surface of the joined glass. Liquid bodies (being dragged, or
+// splitting) join each other and whatever may join; bodies at rest never
+// join among themselves. owner is the nearest body.
+float joined(vec2 p, out int owner) {
+    float liquid = 1e5;
+    float nearest = 1e5;
+    owner = -1;
+    for (int b = 0; b < MAXB; b++) {
+        if (b >= uCount) break;
+        if (uWarp[b].w < 0.5) continue;
+        float d = sdBody(b, p);
+        if (d < nearest) {
+            nearest = d;
+            owner = b;
+        }
+        if (uWarp[b].w > 1.5) liquid = join(liquid, d, uMergeK);
+    }
+    float field = liquid;
+    for (int b = 0; b < MAXB; b++) {
+        if (b >= uCount) break;
+        if (uWarp[b].w < 0.5 || uWarp[b].w > 1.5) continue;
+        field = min(field, join(liquid, sdBody(b, p), uMergeK));
+    }
+    return field;
+}
+
 void main() {
     vec2 p = pixel();
     vec3 col = sceneAt(p, 0.0);
+    bool merging = uMergeK > 0.0;
 
     for (int b = 0; b < MAXB; b++) {
         if (b >= uCount) break;
+        if (merging && uWarp[b].w > 0.5) continue; // drawn joined, below
         vec4 R = uRect[b];
-        vec4 S = uState[b];
-        vec4 Sh = uShape[b];
-        vec4 X = uExtra[b];
 
         // Cheap reject outside the body's bounds (+ room for stretch).
         vec2 q = p - R.xy;
-        vec2 w = uWarp[b].xy;
-        float room = 4.0 + length(w) * max(R.z, R.w);
+        float room = 4.0 + length(uWarp[b].xy) * max(R.z, R.w);
         if (abs(q.x) > R.z + room || abs(q.y) > R.w + room) continue;
 
         float d = sdBody(b, p);
         if (d > 1.5) continue;
 
-        float coverage = clamp(0.5 - d, 0.0, 1.0);
-        float appear = S.w;
-        float e = max(-d, 0.0);
-
         // Outward direction of the surface (gradient of the distance field).
         vec2 g = vec2(sdBody(b, p + vec2(1.0, 0.0)) - d, sdBody(b, p + vec2(0.0, 1.0)) - d);
         g = length(g) > 1e-4 ? normalize(g) : vec2(0.0);
+        paint(col, p, b, d, g, uShape[b], uState[b]);
+    }
 
-        if (Sh.w > 0.5) {
-            // INSET: a well pressed into the surface it sits on. No new
-            // refraction; it shades what's already there.
-            float lip = exp(-e / 5.0);
-            float top = clamp(-g.y, 0.0, 1.0);
-            vec3 well = col * (1.0 - 0.06 - lip * top * 0.16);
-            well += uEnvTop * lip * clamp(g.y, 0.0, 1.0) * 0.35;
-            well += uEnvTop * exp(-e / 1.2) * 0.25;
-            // Focus: the well's lip catches the light.
-            well = mix(well, uKeyColor, S.y * (exp(-e / 2.0) * 0.8 + 0.05));
-            col = mix(col, well, coverage * appear);
-            continue;
-        }
-
-        // ---- Surface shape -------------------------------------------------
-        // Thick jelly with a round bevel: steep at the rim, flat in the middle.
-        float B = max(Sh.y, 1.0);
-        float T = Sh.z;
-        float s = clamp(e / B, 0.0, 1.0);
-        float root = sqrt(max(1.0 - (1.0 - s) * (1.0 - s), 1e-3));
-        float slope = min(T * (1.0 - s) / (B * root), 6.0);
-        vec3 n = vec3(g * slope, 1.0);
-
-        n = normalize(n);
-
-        // ---- Refraction ----------------------------------------------------
-        // Snell, small-angle: the view ray bends by (1 - 1/ior) of the tilt.
-        float power = uRefraction * (1.0 - 1.0 / uIor) / (1.0 - 1.0 / 1.42) * appear;
-        vec2 bend = -n.xy * power;
-        float frost = X.z * smoothstep(0.0, 0.6, appear);
-        vec3 refracted = vec3(
-            sceneAt(p + bend * (1.0 - uDispersion), frost).r,
-            sceneAt(p + bend, frost).g,
-            sceneAt(p + bend * (1.0 + uDispersion), frost).b
-        );
-        refracted = mix(refracted, refracted * uTint, uTintAmount);
-
-        // Frosted panels take the colour of what is behind them, and are
-        // washed toward the page's tone so their text stays readable.
-        float frosted = smoothstep(0.5, 0.85, frost);
-        if (frosted > 0.0) {
-            refracted += vivid(sceneAt(p, 1.0)) * 0.7 * frosted * uPickup;
-            refracted = mix(refracted, vec3(uDark < 0.5 ? 1.0 : 0.06), 0.16 * frosted);
-        }
-
-        // ---- Reflection, highlights, rim ------------------------------------
-        float cosTheta = clamp(n.z, 0.0, 1.0);
-        float fresnel = uFresnel + (1.0 - uFresnel) * pow(1.0 - cosTheta, 5.0);
-        vec3 refl = reflect(vec3(0.0, 0.0, -1.0), n);
-        vec3 env = mix(uEnvBottom, uEnvTop, clamp(-refl.y * 0.5 + 0.5, 0.0, 1.0));
-
-        // The glass has no colour of its own, but it mirrors what is around
-        // it. Light that has crossed the refraction point is turned back at
-        // the far wall, so near the rim the body shows the scene just
-        // OUTSIDE it, reversed (mirrored across the edge), strongest where
-        // the surface turns away (grazing angles).
-        float rimBand = 1.0 - smoothstep(0.0, B * 1.1, e);
-        vec2 mirrorAt = p + g * (2.0 * e + 3.0);
-        vec3 mirrored = sceneAt(mirrorAt, frost * 0.6);
-        float mirrorAmount = rimBand * (0.3 + 0.7 * fresnel + 0.35 * (1.0 - cosTheta)) * uReflect * appear;
-
-        vec3 V = vec3(0.0, 0.0, 1.0);
-        vec3 H = normalize(uKeyDir + V);
-        float spec = pow(max(dot(n, H), 0.0), uShininess) * uKeyIntensity;
-        // Highlights also catch the opposite edge, softer (light passing
-        // through the body and reflecting off the far wall).
-        vec3 H2 = normalize(vec3(-uKeyDir.xy, uKeyDir.z) + V);
-        spec += pow(max(dot(n, H2), 0.0), uShininess * 0.6) * uKeyIntensity * 0.2;
-
-        // The edge is uneven: a bright arc faces the light, a weaker one
-        // sits opposite (light leaving through the far side), and a thin
-        // darker line runs where neither catches.
-        float facing = dot(g, normalize(uKeyDir.xy + 1e-5));
-        float arc = pow(max(facing, 0.0), 3.0) + 0.7 * pow(max(-facing, 0.0), 4.0);
-        float rimLine = exp(-e / 1.3);
-        // Hover and focus brighten the edge.
-        float glint = clamp(rimLine * arc * uRim * (1.8 + 1.4 * S.y), 0.0, 1.0);
-        float darkLine = exp(-e / 2.2) * (1.0 - clamp(arc * 1.4, 0.0, 1.0)) * uEdge;
-
-        vec3 body = refracted * (1.0 - fresnel) + env * fresnel;
-        body = mix(body, mirrored, clamp(mirrorAmount * 0.55, 0.0, 0.6));
-
-        // Colour pick-up. Only vivid colour is taken (not brightness), so
-        // plain surroundings add nothing. The rim takes the colour beneath
-        // it; bright artwork alongside tints the near edge softly.
-        body += vivid(sceneAt(p - g * B * 0.6, 0.0)) * rimBand * 0.9 * uPickup * appear;
-        body += vivid(sceneAt(p + g * (e + 36.0), 1.0))
-            * exp(-e / (B * 1.2)) * 0.8 * uPickup * appear;
-
-        body *= 1.0 - darkLine;
-        body += uKeyColor * spec;
-        body = mix(body, uKeyColor, glint);
-
-        // The tap's light, in the lower half.
-        float low = smoothstep(-0.3, 0.9, q.y / max(R.w, 1.0));
-        body = mix(body, vec3(1.0), clamp(S.z * uGlow * low, 0.0, 1.0));
-        // A fainter light fills the shape while it changes.
-        body = mix(body, vec3(1.0), clamp(uWarp[b].z * uGlow * (0.2 + 0.3 * low), 0.0, 1.0));
-
-        // ---- Label: inside the glass ---------------------------------------
-        // It scales and stretches with the body, and turns soft while a tap
-        // holds the thicker lens up.
-        vec2 rest = X.xy / max(R.zw, vec2(1.0));
-        vec2 unstretched = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x) / (1.0 - dot(w, w));
-        vec2 at = unstretched * rest;
-        float ink = labelAt(b, at);
-        if (S.x > 0.01) {
-            float reach = 2.2 * S.x;
-            // Two rings of samples, so the letters soften instead of doubling.
-            for (int k = 0; k < 16; k++) {
-                float a = float(k) * 0.7853981634 + (k < 8 ? 0.0 : 0.3926990817);
-                ink += labelAt(b, at + vec2(cos(a), sin(a)) * reach * (k < 8 ? 1.0 : 0.5));
+    if (merging) {
+        int owner;
+        int other;
+        float d = joined(p, owner);
+        if (owner >= 0 && d <= 1.5) {
+            vec2 g = vec2(joined(p + vec2(1.0, 0.0), other) - d, joined(p + vec2(0.0, 1.0), other) - d);
+            g = length(g) > 1e-4 ? normalize(g) : vec2(0.0);
+            // Blend shape and state by closeness, so no seam shows.
+            vec4 Sh = vec4(0.0);
+            vec4 S = vec4(0.0);
+            float total = 0.0;
+            float nearest = sdBody(owner, p);
+            for (int b = 0; b < MAXB; b++) {
+                if (b >= uCount) break;
+                if (uWarp[b].w < 0.5) continue;
+                float weight = exp(-(sdBody(b, p) - nearest) / 6.0);
+                Sh += uShape[b] * weight;
+                S += uState[b] * weight;
+                total += weight;
             }
-            ink /= 17.0;
+            paint(col, p, owner, d, g, Sh / total, S / total);
         }
-        vec3 inkColor = mix(mix(uInk, uInkActive, uLabel[b].z), uInkDark, uLabel[b].w);
-        body = mix(body, inkColor, ink);
-
-        col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));
     }
 
     fragColor = vec4(col, 1.0);
