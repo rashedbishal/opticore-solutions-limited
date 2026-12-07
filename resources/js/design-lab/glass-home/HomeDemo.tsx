@@ -3,7 +3,11 @@ import '../glass-theme/glass-theme.css';
 import type { StartStep } from './StartFlow';
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { GlassStage, useGlassEngine } from '../glass-theme/react/GlassStage';
+import {
+    GlassStage,
+    useEngineStatus,
+    useGlassEngine,
+} from '../glass-theme/react/GlassStage';
 import { ModeToggle } from '../glass-theme/react/ModeToggle';
 import { LOGO_SRC, PROJECTS } from './content';
 import { Galaxy } from './galaxy/Galaxy';
@@ -13,6 +17,7 @@ import { ProjectPanel } from './ProjectPanel';
 import { StartFlow } from './StartFlow';
 import { FLIGHT, GLIDE, ServicesStory } from './story/ServicesStory';
 import { StoryShared } from './story/StoryShared';
+import { useHomeUnderlay } from './useHomeUnderlay';
 
 /** After the container starts growing, the logo waits this long (s) then forms over FORM_TIME (s). */
 const FORM_DELAY = 1.2;
@@ -53,6 +58,12 @@ function HomeScene() {
     const caption = useRef<HTMLDivElement>(null);
     const main = useRef<HTMLElement>(null);
     const mode = useRef({ storyOpen: false, panelOpen: false });
+    // With WebGL the logo and headline are drawn behind the glass, and the
+    // page's own copies are kept invisible.
+    const logoImage = useRef<HTMLImageElement>(null);
+    const headline = useRef<HTMLSpanElement>(null);
+    const inScene = useEngineStatus(engine) === 'webgl';
+    useHomeUnderlay(logoImage, headline);
 
     const panelOpen = panel?.open ?? false;
 
@@ -243,9 +254,10 @@ function HomeScene() {
                     }}
                 >
                     <img
+                        ref={logoImage}
                         src={LOGO_SRC}
                         alt="Opticore Solutions"
-                        className="h-full w-auto"
+                        className={`h-full w-auto ${inScene ? 'opacity-0' : ''}`}
                     />
                 </div>
 
@@ -259,7 +271,9 @@ function HomeScene() {
                     }}
                 >
                     <span className="sr-only">Opticore Solutions. </span>
-                    Clarity, in motion.
+                    <span ref={headline} className={inScene ? 'opacity-0' : ''}>
+                        Clarity, in motion.
+                    </span>
                 </h1>
 
                 <StartFlow

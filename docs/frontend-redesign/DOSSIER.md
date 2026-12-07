@@ -9,9 +9,9 @@ Last updated: 2026-12-07 (iteration 8 built).
 
 | Item          | Status                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------ |
-| Current phase | Motion stage 4 built, awaiting your review                                                       |
+| Current phase | Lens correction built, awaiting your review; stage 5 approved, not started                       |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `glass-specimens`, `liquid-glass` |
-| Next step     | Review stage 4; then plan stage 5 (toggle, sliders, toolbar menu, sidebar)                       |
+| Next step     | Review the lens; then commit and build stage 5                                                   |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved       |
 
 ## How we work
@@ -662,6 +662,129 @@ Built as planned above. Committed and pushed.
 - Checked in headless Chromium: split, join, drag merge and release, dark mode; the homepage's
   opening and closing again. Not checked: the feel in motion, frame rate while merged, real touch
   devices, Safari, Firefox.
+
+### Stage 4 review (2026-12-07): glass light fix, approved
+
+Stage 4 was committed (`5207248`) and pushed to GitHub and GitLab. Feedback: the edge shows white
+where it should reflect nearby pink; light from underneath does not behave like glass.
+
+**Findings** (clip frames against the specimen page, both over colour)
+
+- The clip magnifies what is under the glass at its true colour. We keep its size and add colour on
+  top (pink turns magenta).
+- The clip has a crisp narrow band inside the edge. We show wedges and creased lines.
+- The clip's edge takes the colour under and around it. We look only about 36 px outward.
+- Our white is painted: the key light's colour, two fixed environment colours, a white wash on
+  frosted panels, and white glows.
+
+**Decisions:** with nothing coloured nearby the edge shows a brightened version of the
+surroundings; colour reaches about 150 px; panels magnify too; glows take nearby colour.
+
+**Plan** (`shaders.ts`, `GlassEngine.ts`, `tokens.ts`, `theme/tokens.md`)
+
+1. **Lens:** the whole body magnifies, up to 1.25x; large panels less, shifting the image no more
+   than 30 px.
+2. **Rim band:** a crisp band 4 to 12 px wide that shows the image just outside, compressed.
+3. **True colour:** nothing is added over what is seen through the glass. The wash on frosted
+   panels goes (blur stays); text contrast is checked in both modes.
+4. **Edge:** its colour is sampled from the scene: outward up to 150 px, fading with distance, and
+   from underneath, carried to the far rim. The brightening raises that colour, never adds white.
+   The moving light still decides which arcs are brighter. Fields follow the same rule.
+5. **Glows:** tap, spill and shape-change glows use the colour under and around the object.
+
+Replaces parts of stages 1 to 3 (A3, A7, A9, A10, B3, C6). In light mode a pale surrounding still
+gives a pale, near-white edge, because that is what is there.
+
+### Motion stage 5 plan (2026-12-07): controls on the specimen page, approved, to build after the light fix review
+
+**Decisions:** sidebar without the zoom-out; reusable, keyboard-accessible components; the menu
+opens in 0.5 s as in the clip.
+
+1. **Toggle** (E1 to E5): thumb larger than its track, 0.4 s slide with stretch, track colour
+   changes as it moves.
+2. **Value and colour sliders** (F1 to F5): capsule thumb that stretches with speed (up to 1.25x
+   by 0.75x); round colour thumb that takes the colour under it.
+3. **Toolbar to menu** (G3 to G5): grows straight from the toolbar in 0.5 s with a small overshoot
+   and content blur; closes back.
+4. **Sidebar** (G7, G8): selected row as a soft capsule; nearby placeholder artwork colours the
+   edge.
+5. Tracks and artwork are drawn behind the glass. Own placeholder icons and text, nothing from the
+   clip. Same motion in dark mode; no stretch with reduced motion.
+
+Files: new components in `glass-theme/react/`, `glass-specimens/`, engine changes only if a
+control needs them.
+
+### Glass light fix (2026-12-07): built
+
+Built as planned; committed with the lens correction below. All light on the glass is now sampled from the scene (`edgeLight`,
+`glowLight`, `brighten` in `shaders.ts`).
+
+- Added while checking: unlit parts of the edge are a deeper shade of the same colour, so the
+  outline still reads over one flat colour; a faint step marks where the edge band begins.
+- A focused field is outlined in the ink colour, since there is no white light to catch it.
+- Tuning knobs: `material.rim`, `edge`; the sample distances in `edgeLight`.
+- Known: the tap glow is now barely visible on the pale light-mode background; the project panel's
+  small grey line is hard to read over bright artwork; the edge band can read as a double outline.
+- Checked in headless Chromium (specimen page over the pink disc, panels, name field, light and
+  dark); the live page opened once in your Chrome for comparison before the change. Not checked:
+  motion, frame rate (more samples along edges), real devices, Safari, Firefox.
+
+### Light fix review (2026-12-07): lens and Start now, waiting for your choices
+
+Feedback: the magnification is wrong and there is a double ring; the homepage Start now shows no
+lens or reflection.
+
+- **Double ring:** the step I drew where the edge band begins, next to the edge line.
+- **Lens:** I enlarged everything evenly by up to 1.25x and switched abruptly to a mirrored band.
+  Clip frames measured again: the middle barely enlarges; bending builds smoothly toward the rim.
+  Choices are drawn in [`references/lens-options.png`](references/lens-options.png) (A, B, C).
+  These are still sketches, not the live renderer.
+- **Start now:** the logo and headline are page elements above the glass canvas, so the glass
+  cannot see them; behind the button at rest there is only the soft, pale backdrop.
+
+The light fix is still uncommitted. Stage 5 waits.
+
+### Lens correction plan (2026-12-07): approved
+
+**Choices:** the effect meant is the one at 10 to 20 s of the clip; the homepage logo and headline
+go into the glass layer.
+
+**Read from 10 to 20 s:** at rest (11.0 s) the middle is clear and barely enlarged, and lines bend
+near the rim. Lifted or changing shape (12.5, 16.0, 19.0 s), what is underneath grows by about a
+third, turns soft and bends hard at the rim. Sketch of both:
+[`references/lens-states.png`](references/lens-states.png).
+
+**Plan**
+
+1. **At rest:** middle at true size; the outer 40% of the shape bends smoothly. The mirrored band
+   and its step line are removed, leaving one outline.
+2. **Lifted** (held, dragged or changing shape): middle enlarged to 1.35x and soft, rim bending
+   harder, easing in and out with the lift. Text on panels stays sharp (it sits on the glass).
+3. The outline keeps taking its colour from the surroundings.
+4. **Homepage:** the logo and headline are drawn into the glass layer, so the glass bends them and
+   reflects their colour. They look the same at rest and stay readable to screen readers.
+
+Files: `shaders.ts`, `GlassEngine.ts`, `softBody.ts`, `tokens.ts`, `theme/tokens.md`,
+`HomeDemo.tsx`.
+
+### Lens correction (2026-12-07): built
+
+Approved as sketched, with the enlargement **present at all times** (1.35x at rest too); held,
+dragged or changing adds growth, softness and a harder bend at the rim. Committed and pushed, together with the scene-only light.
+
+- `material.magnify` (1.35) replaces `material.dispersion`. Large bodies enlarge less, so the image
+  shifts at most 42 px (was planned as 30 px for the earlier fix; raised so both directions match
+  on Start now).
+- New `glass-home/useHomeUnderlay.ts` and `GlassEngine.setUnderlay`: the homepage logo and
+  headline are drawn behind the glass; the page copies are invisible but kept for layout and screen
+  readers (shown as before without WebGL).
+- Known: on wide shapes the enlargement eases away toward the ends, so letters there look
+  squeezed; over a grid, lines bunch near the rim into what can look like a faint inner line; Start
+  now at rest has only the pale backdrop under it, so little shows until it is dragged; its label
+  is hard to read while dragged over the headline.
+- Checked in headless Chromium (desktop and phone width, light and dark, drag over the headline,
+  specimens, panels, opening and closing). Not checked: motion, frame rate, real devices, Safari
+  (canvas letter spacing), Firefox.
 
 ## Open items (waiting on you or the team)
 

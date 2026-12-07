@@ -25,12 +25,8 @@ export interface Palette {
     secondary: string;
     /** Accent colours for UI art (the story's drawings). The glass has none. */
     liquid: [string, string, string];
-    envTop: string;
-    envBottom: string;
-    keyLight: string;
     caustic: string;
     shadow: string;
-    tint: string;
 }
 
 export interface Material {
@@ -38,8 +34,8 @@ export interface Material {
     ior: number;
     /** How far the surface bends what's behind it, in px at full tilt. */
     refraction: number;
-    /** Spread between red and blue refraction (0 = none). Makes rainbow fringes. */
-    dispersion: number;
+    /** How much the glass enlarges what is under it. */
+    magnify: number;
     /** Body thickness in px; scales the bevel's optical power. */
     thickness: number;
     /** Width of the rounded bevel in px; most bending happens here. */
@@ -48,18 +44,10 @@ export interface Material {
     frost: number;
     /** Blur of what's behind panels that carry content, 0–1. */
     panelFrost: number;
-    /** How strongly the jelly is tinted by the palette tint. */
-    tint: number;
-    /** Reflectance at normal incidence (Fresnel F0). */
-    fresnel: number;
     /** Strength of the bright edge arcs facing the light and opposite it. */
     rim: number;
-    /** How strongly the rim mirrors what's around the body (edge reflection). */
-    reflect: number;
     /** Darkness of the thin edge line where no light catches, 0–1. */
     edge: number;
-    /** Strength of colour taken from beneath and nearby (0 = colourless). */
-    pickup: number;
 }
 
 export interface Lighting {
@@ -69,13 +57,6 @@ export interface Lighting {
     swing: number;
     /** Key light elevation above the surface, degrees (90 = overhead). */
     keyElevation: number;
-    keyIntensity: number;
-    /** Specular exponent; higher = tighter, glossier highlights. */
-    shininess: number;
-    /** Cursor acts as a small light hovering over the glass. */
-    pointerLight: number;
-    /** Height of the cursor light above the surface, px. */
-    pointerHeight: number;
     /** Caustic light focused onto surfaces below a body. */
     caustics: number;
     /** Contact shadow under a body. */
@@ -178,12 +159,8 @@ export const DEFAULT_THEME: GlassTheme = {
             inkMuted: '#6b7286',
             secondary: '#092149',
             liquid: ['#5fd4ff', '#3d6bff', '#a070ff'],
-            envTop: '#ffffff',
-            envBottom: '#c4c8d6',
-            keyLight: '#ffffff',
             caustic: '#fff8ee',
             shadow: '#5a6075',
-            tint: '#f2f2f4',
         },
         dark: {
             canvasTop: '#181a22',
@@ -193,38 +170,26 @@ export const DEFAULT_THEME: GlassTheme = {
             inkMuted: '#a3a9bb',
             secondary: '#092149',
             liquid: ['#45c8ff', '#4f6dff', '#b07bff'],
-            envTop: '#5a6074',
-            envBottom: '#0b0c10',
-            keyLight: '#dfe6ff',
             caustic: '#cfd9ff',
             shadow: '#000000',
-            tint: '#e6e6ec',
         },
     },
     material: {
         ior: 1.42,
         refraction: 26,
-        dispersion: 0.09,
+        magnify: 1.35,
         thickness: 22,
         bevel: 26,
         frost: 0,
         panelFrost: 0.85,
-        tint: 0.03,
-        fresnel: 0.04,
         rim: 0.75,
-        reflect: 0.35,
         edge: 0.36,
-        pickup: 1,
     },
     lighting: {
         light: {
             keyAngle: -35,
             swing: 35,
             keyElevation: 55,
-            keyIntensity: 0.07,
-            shininess: 120,
-            pointerLight: 0.35,
-            pointerHeight: 90,
             caustics: 0.55,
             shadow: 0.16,
             spill: 0.6,
@@ -233,10 +198,6 @@ export const DEFAULT_THEME: GlassTheme = {
             keyAngle: -35,
             swing: 35,
             keyElevation: 40,
-            keyIntensity: 0.07,
-            shininess: 90,
-            pointerLight: 0.6,
-            pointerHeight: 90,
             caustics: 0.4,
             shadow: 0.5,
             spill: 0.25,
@@ -279,7 +240,7 @@ type Listener = () => void;
 export interface ThemeStore {
     /** The current theme. Replaced (never mutated) on change; read it every frame. */
     get: () => GlassTheme;
-    /** Set a value by dot path, e.g. `material.ior` or `lighting.light.shininess`. */
+    /** Set a value by dot path, e.g. `material.ior` or `lighting.light.swing`. */
     set: (path: string, value: number | string) => void;
     setMode: (mode: GlassMode) => void;
     reset: () => void;

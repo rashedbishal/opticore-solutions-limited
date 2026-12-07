@@ -89,6 +89,8 @@ class Body {
     /** Changing shape: lit softly from inside. */
     changing = false;
     readonly morph = new Ease(0);
+    /** Held, dragged or changing: the lens is thicker. */
+    readonly lifted = new Ease(0);
     /** Asked to join like liquid, and how liquid it is now, 0-1. */
     liquidWanted = false;
     readonly liquid = new Ease(0);
@@ -193,6 +195,7 @@ interface Gpu {
     atlasTexture: WebGLTexture;
     atlasVersion: number;
     layerTexture: WebGLTexture;
+    underlayTexture: WebGLTexture;
     imageTexture: WebGLTexture;
     /** The backdrop picture's size once uploaded, else 0 × 0. */
     imageSize: [number, number];
@@ -205,6 +208,7 @@ export class GlassEngine {
     private readonly bodies: Body[] = [];
     private tiles: TileSource | null = null;
     private layerSource: LayerSource | null = null;
+    private underlaySource: LayerSource | null = null;
 
     private canvas: HTMLCanvasElement | null = null;
     private gpu: Gpu | null = null;
@@ -278,6 +282,15 @@ export class GlassEngine {
         }
     }
 
+    /** A picture behind the tiles and the layer (page content to be bent). */
+    setUnderlay(source: LayerSource | null) {
+        this.underlaySource = source;
+
+        if (source) {
+            source.dirty = true;
+        }
+    }
+
     mount(canvas: HTMLCanvasElement) {
         const gl = canvas.getContext('webgl2', {
             antialias: false,
@@ -328,6 +341,7 @@ export class GlassEngine {
                 atlasTexture: createCanvasTexture(gl),
                 atlasVersion: -1,
                 layerTexture: createCanvasTexture(gl),
+                underlayTexture: createCanvasTexture(gl),
                 imageTexture: createCanvasTexture(gl),
                 imageSize: [0, 0],
             };
@@ -405,6 +419,7 @@ export class GlassEngine {
                 gpu.labelTexture,
                 gpu.atlasTexture,
                 gpu.layerTexture,
+                gpu.underlayTexture,
                 gpu.imageTexture,
             ].forEach((t) => gl.deleteTexture(t));
             [
@@ -825,6 +840,15 @@ export class GlassEngine {
                     160,
                     step,
                 );
+                body.lifted.step(
+                    !this.calm &&
+                        !body.inset &&
+                        (body.pressed || body.dragging || body.changing)
+                        ? 1
+                        : 0,
+                    160,
+                    step,
+                );
                 body.morph.step(body.changing && !this.calm ? 1 : 0, 160, step);
                 body.active.step(
                     body.hovered || body.pressed || body.focused ? 1 : 0,
@@ -1015,7 +1039,9 @@ export class GlassEngine {
                 ],
                 o,
             );
-            this.extras.set([layout.w / 2, layout.h / 2, frost, 0], o);
+            // A quick tap lifts too, for as long as it stays up.
+            const lifted = Math.min(1, Math.max(0, body.lifted.x, sb.soft));
+            this.extras.set([layout.w / 2, layout.h / 2, frost, lifted], o);
         });
 
         /* Textures ------------------------------------------------------- */
@@ -1072,7 +1098,6 @@ export class GlassEngine {
         gl.uniform3fv(b.uniform('uShadowColor'), hex(palette.shadow));
         gl.uniform1f(b.uniform('uCaustics'), light.caustics);
         gl.uniform1f(b.uniform('uShadow'), light.shadow);
-        gl.uniform1f(b.uniform('uSpill'), light.spill);
         const key =
             ((light.keyAngle + light.swing * this.lightTurn()) * Math.PI) / 180;
         gl.uniform1f(b.uniform('uShadowSide'), -Math.sin(key));
@@ -1084,8 +1109,9 @@ export class GlassEngine {
         /* Pass 1b: image tiles and the canvas layer, still in the scene --- */
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        this.drawLayer(gpu, this.underlaySource, gpu.underlayTexture);
         this.drawTiles(gpu);
-        this.drawLayer(gpu);
+        this.drawLayer(gpu, this.layerSource, gpu.layerTexture);
         gl.disable(gl.BLEND);
         gl.bindVertexArray(gpu.vao);
 
@@ -1161,25 +1187,13 @@ export class GlassEngine {
         const floats: [string, number][] = [
             ['uIor', m.ior],
             ['uRefraction', m.refraction],
-            ['uDispersion', m.dispersion],
-            ['uTintAmount', m.tint],
-            ['uFresnel', m.fresnel],
+            ['uMagnify', m.magnify],
             ['uRim', m.rim],
-            ['uReflect', m.reflect],
             ['uEdge', m.edge],
-            ['uPickup', m.pickup],
-            ['uKeyIntensity', light.keyIntensity],
-            ['uShininess', light.shininess],
-            ['uPointerLight', light.pointerLight],
-            ['uPointerHeight', light.pointerHeight],
         ];
         floats.forEach(([name, value]) => gl.uniform1f(g.uniform(name), value));
 
         const colors: [string, string][] = [
-            ['uTint', palette.tint],
-            ['uEnvTop', palette.envTop],
-            ['uEnvBottom', palette.envBottom],
-            ['uKeyColor', palette.keyLight],
             ['uInk', palette.ink],
             ['uInkActive', palette.inkActive],
             ['uInkDark', theme.palette.light.inkActive],
@@ -1240,16 +1254,18 @@ export class GlassEngine {
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, tiles.count);
     }
 
-    private drawLayer(gpu: Gpu) {
-        const layer = this.layerSource;
-
+    private drawLayer(
+        gpu: Gpu,
+        layer: LayerSource | null,
+        texture: WebGLTexture,
+    ) {
         if (!layer || layer.canvas.width === 0) {
             return;
         }
 
         const { gl } = gpu;
         gl.activeTexture(gl.TEXTURE6);
-        gl.bindTexture(gl.TEXTURE_2D, gpu.layerTexture);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
 
         if (layer.dirty) {
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);

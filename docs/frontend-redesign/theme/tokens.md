@@ -1,5 +1,7 @@
 # Tokens
 
+> **Light fix (2026-12-07):** all light on the glass now comes from the scene, so the painted-light tokens (`material.tint/fresnel/reflect/pickup`, `lighting.*.keyIntensity/shininess/pointer*`, `palette.*.envTop/envBottom/keyLight/tint`) are removed.
+>
 > **Motion stage 2 (2026-12-07):** the wave tokens (`press.*`, `physics.rim*`, `drag.jiggle/maxWave`, the old `interaction.*`) and `material.spectral` are removed; `drag.stretch*` and the lift tokens in `interaction.*` replace them.
 >
 > **Iteration 3 (2026-12-06):** the `tune`, `liquid` and `drag.stretch`/`drag.tail` tokens are removed, and there is no tuning panel. Added: `material.reflect`, `drag.jiggle/maxWave`, `interaction.hoverWave/clickWave/randomness`. Iteration 4 also removed the `ripple` token and `press.depth/radius`. Defaults now come from `JELLY` in `tokens.ts`. To retune, edit `tokens.ts` (the JSDoc comments define each token). Values in the tables below are from iteration 2.
@@ -46,12 +48,8 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `palette.light.inkMuted`       | `#6b7286`                                                                                                            |
 | `palette.light.secondary`      | `#092149`                                                                                                            |
 | `palette.light.liquid`         | `#5fd4ff`, `#3d6bff`, `#a070ff`                                                                                      |
-| `palette.light.envTop`         | `#ffffff`                                                                                                            |
-| `palette.light.envBottom`      | `#c4c8d6`                                                                                                            |
-| `palette.light.keyLight`       | `#ffffff`                                                                                                            |
 | `palette.light.caustic`        | `#fff8ee`                                                                                                            |
 | `palette.light.shadow`         | `#5a6075`                                                                                                            |
-| `palette.light.tint`           | `#eef0ff`                                                                                                            |
 | `palette.dark.canvasTop`       | `#181a22`                                                                                                            |
 | `palette.dark.canvasBottom`    | `#07080b`                                                                                                            |
 | `palette.dark.ink`             | `#eef1f8`                                                                                                            |
@@ -59,41 +57,26 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `palette.dark.inkMuted`        | `#a3a9bb`                                                                                                            |
 | `palette.dark.secondary`       | `#092149`                                                                                                            |
 | `palette.dark.liquid`          | `#45c8ff`, `#4f6dff`, `#b07bff`                                                                                      |
-| `palette.dark.envTop`          | `#5a6074`                                                                                                            |
-| `palette.dark.envBottom`       | `#0b0c10`                                                                                                            |
-| `palette.dark.keyLight`        | `#dfe6ff`                                                                                                            |
 | `palette.dark.caustic`         | `#cfd9ff`                                                                                                            |
 | `palette.dark.shadow`          | `#000000`                                                                                                            |
-| `palette.dark.tint`            | `#dde3ff`                                                                                                            |
 | `material.ior`                 | `1.42`                                                                                                               |
 | `material.refraction`          | `26`                                                                                                                 |
-| `material.dispersion`          | `0.09`                                                                                                               |
+| `material.magnify`             | `1.35`                                                                                                               |
 | `material.thickness`           | `22`                                                                                                                 |
 | `material.bevel`               | `26`                                                                                                                 |
 | `material.frost`               | `0`                                                                                                                  |
 | `material.panelFrost`          | `0.85`                                                                                                               |
-| `material.tint`                | `0.03`                                                                                                               |
-| `material.fresnel`             | `0.04`                                                                                                               |
 | `material.rim`                 | `0.75`                                                                                                               |
 | `material.edge`                | `0.36`                                                                                                               |
-| `material.pickup`              | `1`                                                                                                                  |
 | `lighting.light.keyAngle`      | `-35`                                                                                                                |
 | `lighting.light.swing`         | `35`                                                                                                                 |
 | `lighting.light.keyElevation`  | `55`                                                                                                                 |
-| `lighting.light.keyIntensity`  | `0.07`                                                                                                               |
-| `lighting.light.shininess`     | `120`                                                                                                                |
-| `lighting.light.pointerLight`  | `0.35`                                                                                                               |
-| `lighting.light.pointerHeight` | `90`                                                                                                                 |
 | `lighting.light.caustics`      | `0.55`                                                                                                               |
 | `lighting.light.shadow`        | `0.16`                                                                                                               |
 | `lighting.light.spill`         | `0.6`                                                                                                                |
 | `lighting.dark.keyAngle`       | `-35`                                                                                                                |
 | `lighting.dark.swing`          | `35`                                                                                                                 |
 | `lighting.dark.keyElevation`   | `40`                                                                                                                 |
-| `lighting.dark.keyIntensity`   | `0.07`                                                                                                               |
-| `lighting.dark.shininess`      | `90`                                                                                                                 |
-| `lighting.dark.pointerLight`   | `0.6`                                                                                                                |
-| `lighting.dark.pointerHeight`  | `90`                                                                                                                 |
 | `lighting.dark.caustics`       | `0.4`                                                                                                                |
 | `lighting.dark.shadow`         | `0.5`                                                                                                                |
 | `lighting.dark.spill`          | `0.25`                                                                                                               |
