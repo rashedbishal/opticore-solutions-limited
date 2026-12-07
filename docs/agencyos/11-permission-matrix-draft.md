@@ -1,5 +1,7 @@
 # 11. Permission matrix draft (who may do what)
 
+> **Outdated (2026-12-07):** the workbook answers were reset so they can be answered again with management. This draft, including the answers recorded in it, is based on the old proposals. Do not treat it as current.
+
 - **Status: DRAFT for review. Nothing here is decided.** Built on the Tier 0 answers in [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx), which are **proposals by Rashed, pending management confirmation** (2026-12-01).
 - **Approval:** tech leads and management (GOV-06 proposal).
 - **Coverage:** foundations and existing access in full detail (11.3–11.6); other modules outlined (11.7).

@@ -1,5 +1,7 @@
 # 10. ERD draft (data model)
 
+> **Outdated (2026-12-07):** the workbook answers were reset so they can be answered again with management. This draft, including the answers recorded in it, is based on the old proposals. Do not treat it as current.
+
 - **Status: DRAFT for review. Nothing here is decided.** It is built on the Tier 0 answers in [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx), which are themselves **proposals by Rashed, pending management confirmation** (2026-12-01). If management changes an answer, the affected part of this diagram changes too.
 - **Approval:** tech leads and management (GOV-06 proposal).
 - **Detail level:** every table, its relationships and the key fields Tier 0 settles. Shared foundations (Phase 1) are drawn in full; other modules are outlined. Anything that depends on a later question is marked **TBD (question ID)**.
