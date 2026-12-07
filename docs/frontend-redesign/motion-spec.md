@@ -1,7 +1,9 @@
 # Motion and material requirements (from the reference clip)
 
-**Status: draft for your check. Nothing here is built or approved yet.**
-Written 2026-12-07.
+**Status: open points settled 2026-12-07. Stages 1 and 2 of the build plan (end of file) are built;
+stage 2 awaits review. Stages 3 to 5 are not started.** Section J describes the state before stage 1.
+The rainbow fringe (A8) was removed on review: it showed colour with no source.
+Written 2026-12-07. Where sections A to G differ from the decisions in H and I, H and I win.
 
 ## Source
 
@@ -118,26 +120,29 @@ These need your or the designer's decision. Proposals are in section H.
 | G7  | The selected row is a soft grey capsule with a coloured icon and label                                  |
 | G8  | Edge highlight on the panel and window; colour glow from the artwork (A10)                              |
 
-## H. Not in the clip: proposals to confirm
+## H. Not in the clip: decided 2026-12-07
 
-| ID  | Question                       | Proposal                                                                                    |
-| --- | ------------------------------ | ------------------------------------------------------------------------------------------- |
-| H1  | Hover                          | A small version of B1 (about 1.04x lift) and a brighter edge highlight; no outline movement |
-| H2  | Press and hold                 | Stay in the B1 to B4 state while held; B5 on release                                        |
-| H3  | Drag                           | Follow the pointer; stretch with speed as in E3 and F2                                      |
-| H4  | Release after a drag           | Spring back home, or stay where dropped? (We spring back now)                               |
-| H5  | Two draggable objects touching | Merge as in D3, or pass over each other?                                                    |
-| H6  | Dark mode                      | Same motion; lighting values adjusted                                                       |
+| ID  | Topic                          | Decision                                                                               |
+| --- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| H1  | Hover                          | Small lift: about 1.04x and a brighter edge highlight; the outline does not move       |
+| H2  | Press and hold                 | Stays lifted and glowing (B1 to B4) while held; drops and settles on release (B5, B6)  |
+| H3  | Drag                           | Follows the pointer and stretches with speed (as F2)                                   |
+| H4  | Release after a drag           | Springs back home with a soft settle                                                   |
+| H5  | Two draggable objects touching | Merge like liquid (neck joins when close, snaps when pulled away); separate on release |
+| H6  | Dark mode                      | Same motion; only highlight, shadow and glow strengths differ                          |
+| H7  | Toggle, sliders, menu, sidebar | Built on a separate Design Lab specimen page, after the buttons and panels             |
 
-## I. Conflicts with earlier decisions (please settle)
+## I. Conflicts with earlier decisions: settled 2026-12-07
 
-| ID  | Earlier decision                                                                    | What the clip shows                                                   |
-| --- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| I1  | 2026-12-07: outline W/U waves plus ripple rings on click                            | No W/U waves and no rings. Only the brief uneven wobble of C3         |
-| I2  | Your three Start Now images: liquid inside on hover, large lobes and rings on click | Not in the clip                                                       |
-| I3  | Iterations 3 and 4: nothing emits light (no glow, bulb or caustic)                  | B3, A6 and C6 are glows                                               |
-| I4  | Iteration 4: droplet step removed from Start Now                                    | C3 and G1 use a droplet                                               |
-| I5  | Flat, front-on page                                                                 | The controls are shown in 3D perspective with an orbiting camera (A4) |
+| ID     | Topic                           | Decision                                                                                                  |
+| ------ | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| I1, I2 | Outline waves, rings, liquid    | **Clip only.** Outline waves, ripple rings and the Start Now image effects are dropped                    |
+| I3     | Glows                           | **Only on interaction:** tap (B3) and shape change (C6). No resting light below the glass (A6 is dropped) |
+| I4     | Droplet                         | **No droplet.** Shapes morph directly: C3, G1 and G2 are dropped; C4 and G3 start from the old shape      |
+| I5     | 3D perspective, orbiting camera | **Flat, moving light:** the page stays front-on; highlights shift with the cursor and scroll (A4)         |
+
+A10 (colour from nearby artwork on the glass edge) is reflected colour, not an interaction glow, so
+it stays.
 
 ## J. Where we stand today
 
@@ -153,16 +158,38 @@ These need your or the designer's decision. Proposals are in section H.
 | Toggle and sliders (E, F)                                            | Not built; the site does not use them yet        |
 | Drag stretch (F2, H3)                                                | Partly: ours waves the outline instead           |
 
-## Where these would appear on our pages
+## Where these appear on our pages
 
 The homepage has buttons (Start now, Close, Let's discuss), panels (name box, service cards,
-project panel) and one field. It has **no toggle, slider, toolbar menu or sidebar**. Please say
-whether to build those as specimens on a separate Design Lab page, or only when a page needs them.
+project panel) and one field. Toggle, sliders, toolbar menu and sidebar go on the specimen page
+(H7).
 
-## Suggested build order
+## Build plan (stage 1 approved 2026-12-07)
 
-1. Material and lighting (A).
-2. Tap, hover, hold and drag on existing buttons and panels (B, H, F2).
-3. Shape change with droplet and content blur (C, G1 to G4): Start now and the project panel.
-4. Merge and split (D).
-5. Toggle, sliders, sidebar (E, F, G6 to G8).
+One stage at a time; you review each before the next starts.
+
+| Stage | Contents                                                                                | Requirements               |
+| ----- | --------------------------------------------------------------------------------------- | -------------------------- |
+| 1     | Material and lighting                                                                   | A1 to A5, A7 to A10        |
+| 2     | Hover, tap, hold, drag, release on existing buttons and panels; waves and rings removed | B, H1 to H4, H6, I1        |
+| 3     | Direct shape change with content blur: Start now and the project panel                  | C1, C2, C4 to C8, G3 to G5 |
+| 4     | Liquid merge and split, including drag-to-merge                                         | D, H5                      |
+| 5     | Specimen page: toggle, sliders, toolbar menu, sidebar                                   | E, F, G3 to G8, H7         |
+
+### Stage 1 detail: material and lighting
+
+- **Clear middle, bent edge (A1, A2):** buttons lose their slight frost (`material.frost` 0.25 to
+  0); bending stays in the rounded edge.
+- **Edge (A3):** a bright thin highlight on the side facing the light and a thin darker line on
+  other parts, replacing the more even rim.
+- **Moving light (A4, I5):** the light's direction turns with the cursor (up to about 35 degrees
+  either way) and with scroll. Touch screens: scroll only. Reduced motion: fixed.
+- **Shadow (A5):** softer and offset away from the light.
+- **Colour (A7, A10):** the rim takes the colour beneath it; nearby bright artwork tints the near
+  edge softly.
+- **Rainbow fringe (A8):** kept, tuned to the clip.
+- **Frosted panels (A9):** tinted by what is behind them; text stays dark and readable.
+- **Files:** `renderer/shaders.ts`, `renderer/GlassEngine.ts`, `tokens.ts`, `theme/tokens.md`.
+  Nothing about movement or page flow changes.
+- **Check:** compared with frames from the clip, light and dark, plus the usual type, lint and
+  build checks. The backdrop is pale, so colour pick-up will show mostly over images and video.

@@ -250,6 +250,22 @@ export class Galaxy implements TileSource {
         return -1;
     }
 
+    /** Where an image is on screen now, or null if it can't be seen. */
+    boxOf(instance: number): ScreenRect | null {
+        if (instance < 0 || !(this.alpha[instance] > 0.05)) {
+            return null;
+        }
+
+        const side = this.size[instance] * 2;
+
+        return {
+            cx: this.sx[instance],
+            cy: this.sy[instance],
+            w: side,
+            h: side,
+        };
+    }
+
     projectOf(instance: number) {
         return instance >= 0 ? this.project[instance] : -1;
     }

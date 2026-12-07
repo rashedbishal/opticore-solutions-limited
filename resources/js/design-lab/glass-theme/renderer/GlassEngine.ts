@@ -1,13 +1,8 @@
 import type { BodyTarget, StepParams } from '../physics/softBody';
-import type { GlassTheme, Physics, Press, ThemeStore } from '../tokens';
+import type { GlassTheme, Physics, ThemeStore } from '../tokens';
 import type { Program } from './gl';
-import { PHYSICS_HZ, RIM_NODES, SoftBody } from '../physics/softBody';
-import {
-    createCanvasTexture,
-    createFloatTexture,
-    createProgram,
-    RenderTarget,
-} from './gl';
+import { PHYSICS_HZ, SoftBody } from '../physics/softBody';
+import { createCanvasTexture, createProgram, RenderTarget } from './gl';
 import { LabelAtlas } from './labelAtlas';
 import {
     BACKDROP_FRAGMENT,
@@ -109,6 +104,10 @@ class Body {
     ty = 0;
     sx = 1;
     sy = 1;
+    /** Stretch part of that transform: matrix(a, b, b, d). */
+    ma = 1;
+    mb = 0;
+    md = 1;
 
     constructor(
         readonly el: HTMLElement,
@@ -175,7 +174,6 @@ interface Gpu {
     scene: RenderTarget | null;
     half: [RenderTarget, RenderTarget] | null;
     quarter: [RenderTarget, RenderTarget] | null;
-    bodyTexture: WebGLTexture;
     labelTexture: WebGLTexture;
     atlasTexture: WebGLTexture;
     atlasVersion: number;
@@ -183,11 +181,6 @@ interface Gpu {
     imageTexture: WebGLTexture;
     /** The backdrop picture's size once uploaded, else 0 × 0. */
     imageSize: [number, number];
-}
-
-interface BodyParams {
-    params: StepParams;
-    press: Press;
 }
 
 export class GlassEngine {
@@ -207,9 +200,8 @@ export class GlassEngine {
     private readonly shapes = new Float32Array(MAX_BODIES * 4);
     private readonly states = new Float32Array(MAX_BODIES * 4);
     private readonly labelData = new Float32Array(MAX_BODIES * 4);
-    private readonly ptrs = new Float32Array(MAX_BODIES * 4);
+    private readonly warps = new Float32Array(MAX_BODIES * 4);
     private readonly extras = new Float32Array(MAX_BODIES * 4);
-    private readonly bodyData = new Float32Array(RIM_NODES * MAX_BODIES * 4);
 
     private raf = 0;
     private last = 0;
@@ -222,6 +214,10 @@ export class GlassEngine {
     /** Where the backdrop is being pushed, easing after a mouse or pen. */
     private readonly breeze = { x: 0, y: 0, strength: 0 };
     private breezing = false;
+    /** Distance scrolled by wheel or finger, px, and its eased copy. */
+    private scrolled = 0;
+    private scrollEased = 0;
+    private touchY: number | null = null;
     private calm = false;
     private motionQuery: MediaQueryList | null = null;
 
@@ -313,7 +309,6 @@ export class GlassEngine {
                 scene: null,
                 half: null,
                 quarter: null,
-                bodyTexture: createFloatTexture(gl, RIM_NODES, MAX_BODIES),
                 labelTexture: createCanvasTexture(gl),
                 atlasTexture: createCanvasTexture(gl),
                 atlasVersion: -1,
@@ -337,6 +332,11 @@ export class GlassEngine {
         window.addEventListener('pointermove', this.onPointerMove, {
             passive: true,
         });
+        window.addEventListener('wheel', this.onWheel, { passive: true });
+        window.addEventListener('touchmove', this.onTouchMove, {
+            passive: true,
+        });
+        window.addEventListener('touchend', this.onTouchEnd);
         document.documentElement.addEventListener(
             'pointerleave',
             this.onPointerLeave,
@@ -366,6 +366,9 @@ export class GlassEngine {
     unmount() {
         cancelAnimationFrame(this.raf);
         window.removeEventListener('pointermove', this.onPointerMove);
+        window.removeEventListener('wheel', this.onWheel);
+        window.removeEventListener('touchmove', this.onTouchMove);
+        window.removeEventListener('touchend', this.onTouchEnd);
         document.documentElement.removeEventListener(
             'pointerleave',
             this.onPointerLeave,
@@ -384,7 +387,6 @@ export class GlassEngine {
             gpu.half?.forEach((t) => t.dispose());
             gpu.quarter?.forEach((t) => t.dispose());
             [
-                gpu.bodyTexture,
                 gpu.labelTexture,
                 gpu.atlasTexture,
                 gpu.layerTexture,
@@ -417,10 +419,6 @@ export class GlassEngine {
 
         return {
             setHovered: (hovered) => {
-                if (hovered && !body.hovered) {
-                    this.touch(body, 'hover');
-                }
-
                 body.hovered = hovered;
             },
             press: (clientX, clientY) => this.press(body, clientX, clientY),
@@ -522,39 +520,7 @@ export class GlassEngine {
 
         body.grabX = sb.cx.x - clientX;
         body.grabY = sb.cy.x - clientY;
-        sb.press(clientX - sb.cx.x, clientY - sb.cy.x);
-        this.touch(body, 'click', clientX, clientY);
-    }
-
-    /**
-     * A touch on the jelly: a soft wave from a hover, a hard one from a
-     * click. A sine wave starts in the skin at the touch point and runs round
-     * the outline. Each one is a little different.
-     */
-    private touch(
-        body: Body,
-        kind: 'hover' | 'click',
-        clientX = this.pointer.x,
-        clientY = this.pointer.y,
-    ) {
-        const sb = body.sb;
-
-        if (!sb || body.inset || this.calm) {
-            return;
-        }
-
-        const { interaction, physics } = this.store.get();
-        const hard = kind === 'click';
-        // Panels that carry content are firmer: their waves are smaller.
-        const firmness = body.options.content
-            ? Math.max(1, physics.contentFirmness)
-            : 1;
-        sb.poke(
-            clientX - sb.cx.x,
-            clientY - sb.cy.x,
-            (hard ? interaction.clickWave : interaction.hoverWave) / firmness,
-            interaction.randomness,
-        );
+        sb.press();
     }
 
     private move(body: Body, clientX: number, clientY: number) {
@@ -571,10 +537,8 @@ export class GlassEngine {
             Math.hypot(clientX - body.downX, clientY - body.downY) >
                 this.store.get().drag.threshold
         ) {
-            // The press becomes a drag: the jelly lets go of the dent and
-            // follows the finger instead.
+            // The press becomes a drag: it follows the finger.
             body.dragging = true;
-            body.sb?.release();
         }
     }
 
@@ -582,10 +546,6 @@ export class GlassEngine {
         const dragged = body.dragging;
         body.pressed = false;
         body.dragging = false;
-
-        if (!dragged) {
-            body.sb?.release();
-        }
 
         return dragged;
     }
@@ -601,8 +561,45 @@ export class GlassEngine {
         this.breezing = false;
     };
 
+    private onWheel = (event: WheelEvent) => {
+        this.scrolled += event.deltaY;
+    };
+
+    private onTouchMove = (event: TouchEvent) => {
+        const y = event.touches[0]?.clientY;
+
+        if (y !== undefined && this.touchY !== null) {
+            this.scrolled += this.touchY - y;
+        }
+
+        this.touchY = y ?? null;
+    };
+
+    private onTouchEnd = () => {
+        this.touchY = null;
+    };
+
+    /**
+     * How far the key light has turned from its rest angle, -1 to 1: with
+     * the cursor across the screen, and back and forth as the page scrolls.
+     */
+    private lightTurn() {
+        if (this.calm) {
+            return 0;
+        }
+
+        const across = (this.breeze.x / Math.max(1, this.width)) * 2 - 1;
+        const turn =
+            across * this.breeze.strength +
+            0.6 * Math.sin(this.scrollEased / 700);
+
+        return Math.max(-1, Math.min(1, turn));
+    }
+
     private stepBreeze(dt: number) {
         const breeze = this.breeze;
+        this.scrollEased +=
+            (this.scrolled - this.scrollEased) * (1 - Math.exp(-4 * dt));
 
         // Coming back from nothing: start at the cursor, don't sweep to it.
         if (breeze.strength < 0.01) {
@@ -703,11 +700,14 @@ export class GlassEngine {
             const r = body.el.getBoundingClientRect();
 
             if (r.width > 0 && r.height > 0) {
+                // The box around a stretched, scaled rectangle, undone.
+                const b = Math.abs(body.mb);
+                const det = body.ma * body.md - b * b;
                 body.layout = {
                     cx: r.left + r.width / 2 - body.tx,
                     cy: r.top + r.height / 2 - body.ty,
-                    w: r.width / body.sx,
-                    h: r.height / body.sy,
+                    w: (body.md * r.width - b * r.height) / det / body.sx,
+                    h: (body.ma * r.height - b * r.width) / det / body.sy,
                 };
             }
         }
@@ -728,8 +728,8 @@ export class GlassEngine {
         return layout;
     }
 
-    /** Physics for one body: content panels are firmer jelly. */
-    private paramsFor(body: Body, theme: GlassTheme): BodyParams {
+    /** Physics for one body: content panels are firmer. */
+    private paramsFor(body: Body, theme: GlassTheme): StepParams {
         const f =
             body.options.content || body.inset
                 ? Math.max(1, theme.physics.contentFirmness)
@@ -741,28 +741,13 @@ export class GlassEngine {
                       ...theme.physics,
                       stiffness: theme.physics.stiffness * f,
                       damping: theme.physics.damping * f * 1.6,
-                      rimStiffness: theme.physics.rimStiffness * f,
-                      rimDamping: theme.physics.rimDamping * f * 1.6,
-                  };
-        const press: Press =
-            f === 1
-                ? theme.press
-                : {
-                      ...theme.press,
-                      squash: theme.press.squash / (f * 2),
-                      bulge: theme.press.bulge / f,
-                      wave: theme.press.wave / f,
                   };
 
         return {
-            press,
-            params: {
-                physics,
-                press,
-                drag: theme.drag,
-                interaction: theme.interaction,
-                calm: this.calm,
-            },
+            physics,
+            drag: theme.drag,
+            interaction: theme.interaction,
+            calm: this.calm,
         };
     }
 
@@ -789,22 +774,15 @@ export class GlassEngine {
                     body.sb = new SoftBody(target);
                 }
 
-                const { interaction } = theme;
-                const excitation =
-                    body.pressed || body.dragging
-                        ? interaction.pressExcitation
-                        : body.hovered || body.focused
-                          ? interaction.hoverExcitation
-                          : 0;
-
                 body.sb.step(
                     target,
                     {
                         pressed: body.pressed && !body.dragging,
                         dragging: body.dragging,
-                        excitation,
+                        hovered: body.hovered && !body.inset,
+                        tappable: !body.inset && !body.options.content,
                     },
-                    params[i].params,
+                    params[i],
                     step,
                 );
 
@@ -825,7 +803,9 @@ export class GlassEngine {
             });
         }
 
-        this.bodies.forEach((body, i) => this.applyTransform(body, layouts[i]));
+        this.bodies.forEach((body, i) =>
+            this.applyTransform(body, layouts[i], theme.drag.stretch),
+        );
 
         // Remove bodies that have finished dematerialising.
         for (let i = this.bodies.length - 1; i >= 0; i--) {
@@ -839,27 +819,33 @@ export class GlassEngine {
     }
 
     /**
-     * The DOM follows the jelly: the element is moved and scaled to where
-     * the body actually is, so its content and hit area wobble, squash and
-     * get dragged along with the glass.
+     * The DOM follows the glass, so its content and hit area lift, stretch
+     * and get dragged with it. A body that can't be dragged only lifts.
      */
-    private applyTransform(body: Body, layout: BodyTarget | null) {
+    private applyTransform(
+        body: Body,
+        layout: BodyTarget | null,
+        maxStretch: number,
+    ) {
         const sb = body.sb;
 
-        if (!sb || !layout || !body.draggable || body.leaving) {
+        if (!sb || !layout || body.inset || body.leaving) {
             return;
         }
 
-        const { w, h } = sb.size();
-        const tx = sb.cx.x - layout.cx;
-        const ty = sb.cy.x - layout.cy;
-        const sx = w / Math.max(1, layout.w);
-        const sy = h / Math.max(1, layout.h);
+        const drag = body.draggable;
+        const { w, h } = drag ? sb.size() : layout;
+        const stretch = sb.stretch(maxStretch);
+        const tx = drag ? sb.cx.x - layout.cx : 0;
+        const ty = drag ? sb.cy.x - layout.cy : 0;
+        const sx = (w / Math.max(1, layout.w)) * sb.scale;
+        const sy = (h / Math.max(1, layout.h)) * sb.scale;
         const still =
             Math.abs(tx) < 0.25 &&
             Math.abs(ty) < 0.25 &&
             Math.abs(sx - 1) < 0.002 &&
-            Math.abs(sy - 1) < 0.002;
+            Math.abs(sy - 1) < 0.002 &&
+            Math.hypot(stretch.x, stretch.y) < 0.002;
 
         if (still) {
             this.clearTransform(body);
@@ -871,11 +857,14 @@ export class GlassEngine {
         body.ty = ty;
         body.sx = sx;
         body.sy = sy;
-        body.el.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        body.ma = 1 + stretch.x;
+        body.mb = stretch.y;
+        body.md = 1 - stretch.x;
+        body.el.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) matrix(${body.ma.toFixed(4)}, ${body.mb.toFixed(4)}, ${body.mb.toFixed(4)}, ${body.md.toFixed(4)}, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     }
 
     private clearTransform(body: Body) {
-        if (body.tx === 0 && body.ty === 0 && body.sx === 1 && body.sy === 1) {
+        if (!body.el.style.transform && body.tx === 0 && body.sx === 1) {
             return;
         }
 
@@ -883,6 +872,9 @@ export class GlassEngine {
         body.ty = 0;
         body.sx = 1;
         body.sy = 1;
+        body.ma = 1;
+        body.mb = 0;
+        body.md = 1;
         body.el.style.transform = '';
     }
 
@@ -942,16 +934,20 @@ export class GlassEngine {
                 (body.options.content ? m.panelFrost : m.frost);
             const o = i * 4;
 
-            this.rects.set([sb.cx.x, sb.cy.x, w / 2, h / 2], o);
+            const stretch = sb.stretch(theme.drag.stretch);
+            this.rects.set(
+                [sb.cx.x, sb.cy.x, (w * sb.scale) / 2, (h * sb.scale) / 2],
+                o,
+            );
             this.shapes.set(
                 [radius, bevel, inset ? 4 : m.thickness, inset ? 1 : 0],
                 o,
             );
             this.states.set(
                 [
-                    Math.max(0, sb.excitation.x),
+                    sb.soft,
                     body.active.x,
-                    0,
+                    Math.max(0, sb.glow.x),
                     Math.min(1.2, Math.max(0, body.appear.x)),
                 ],
                 o,
@@ -965,31 +961,12 @@ export class GlassEngine {
                 ],
                 o,
             );
-            this.ptrs.set([this.pointer.x, this.pointer.y, 0, 0], o);
+            this.warps.set([stretch.x, stretch.y, 0, 0], o);
             this.extras.set([layout.w / 2, layout.h / 2, frost, 0], o);
-
-            for (let n = 0; n < RIM_NODES; n++) {
-                const d = (i * RIM_NODES + n) * 4;
-                this.bodyData[d] = inset ? 0 : sb.rim[n];
-            }
         });
 
         /* Textures ------------------------------------------------------- */
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.activeTexture(gl.TEXTURE2);
-        gl.bindTexture(gl.TEXTURE_2D, gpu.bodyTexture);
-        gl.texSubImage2D(
-            gl.TEXTURE_2D,
-            0,
-            0,
-            0,
-            RIM_NODES,
-            MAX_BODIES,
-            gl.RGBA,
-            gl.FLOAT,
-            this.bodyData,
-        );
-
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, gpu.labelTexture);
 
@@ -1043,6 +1020,9 @@ export class GlassEngine {
         gl.uniform1f(b.uniform('uCaustics'), light.caustics);
         gl.uniform1f(b.uniform('uShadow'), light.shadow);
         gl.uniform1f(b.uniform('uSpill'), light.spill);
+        const key =
+            ((light.keyAngle + light.swing * this.lightTurn()) * Math.PI) / 180;
+        gl.uniform1f(b.uniform('uShadowSide'), -Math.sin(key));
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, scene.framebuffer);
         gl.viewport(0, 0, scene.width, scene.height);
@@ -1103,7 +1083,6 @@ export class GlassEngine {
         shared(g);
         gl.uniform1i(g.uniform('uScene'), 0);
         gl.uniform1i(g.uniform('uLabels'), 1);
-        gl.uniform1i(g.uniform('uBodyData'), 2);
         gl.uniform1i(g.uniform('uBlur1'), 3);
         gl.uniform1i(g.uniform('uBlur2'), 4);
         gl.uniform2f(
@@ -1113,10 +1092,10 @@ export class GlassEngine {
         );
         gl.uniform1f(g.uniform('uLabelRow'), labels.rowHeight);
         gl.uniform4fv(g.uniform('uLabel'), this.labelData);
-        gl.uniform4fv(g.uniform('uPtr'), this.ptrs);
+        gl.uniform4fv(g.uniform('uWarp'), this.warps);
+        gl.uniform1f(g.uniform('uGlow'), light.spill);
         gl.uniform4fv(g.uniform('uExtra'), this.extras);
 
-        const key = (light.keyAngle * Math.PI) / 180;
         const elevation = (light.keyElevation * Math.PI) / 180;
         // Direction TO the light, y down like the DOM.
         const kx = Math.sin(key) * Math.cos(elevation);
@@ -1133,7 +1112,8 @@ export class GlassEngine {
             ['uFresnel', m.fresnel],
             ['uRim', m.rim],
             ['uReflect', m.reflect],
-            ['uSpectral', m.spectral],
+            ['uEdge', m.edge],
+            ['uPickup', m.pickup],
             ['uKeyIntensity', light.keyIntensity],
             ['uShininess', light.shininess],
             ['uPointerLight', light.pointerLight],

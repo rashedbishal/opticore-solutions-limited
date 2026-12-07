@@ -31,8 +31,8 @@ const OWN_POINTER = 'input, textarea, select, a, button, [data-no-drag]';
 
 /**
  * Pointer + keyboard wiring shared by every interactive jelly element.
- * Hover lights the jelly; press and hold sinks it; moving while held drags
- * it (it springs home on release). Handlers only touch the body handle;
+ * Hover lifts it a little; a press lifts it further and holds; moving while
+ * held drags it (it springs home on release). Handlers only touch the body handle;
  * React state is never involved, so feedback runs at frame rate.
  */
 export function glassInteractions(handle: RefObject<GlassBodyHandle | null>) {
@@ -99,6 +99,20 @@ export function glassInteractions(handle: RefObject<GlassBodyHandle | null>) {
             }
         },
         onBlur: () => handle.current?.setFocused(false),
+    };
+}
+
+/** Hover only, for panels that can't be pressed or dragged. */
+function hoverInteractions(handle: RefObject<GlassBodyHandle | null>) {
+    return {
+        onPointerEnter: (e: PointerEvent<HTMLElement>) => {
+            if (e.pointerType === 'mouse') {
+                handle.current?.setHovered(true);
+            }
+        },
+        onPointerLeave: () => {
+            handle.current?.setHovered(false);
+        },
     };
 }
 
@@ -179,7 +193,9 @@ export function GlassPanel({
             ref={ref}
             className={`gl-body ${draggable ? 'gl-drag' : ''} ${className}`}
             style={{ '--gl-radius': `${radius}px`, ...style } as CSSProperties}
-            {...(draggable ? glassInteractions(handle) : {})}
+            {...(draggable
+                ? glassInteractions(handle)
+                : hoverInteractions(handle))}
         >
             {children}
         </div>

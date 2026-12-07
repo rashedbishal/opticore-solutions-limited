@@ -19,7 +19,7 @@ const RADIUS = 40;
 export const EXPAND_MS = 1500;
 const COLLAPSE_MS = 1150;
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const EASE_GROW = 'cubic-bezier(0.65, 0, 0.35, 1)';
+export const EASE_GROW = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
 interface Box {
     left: number;
@@ -212,11 +212,11 @@ export function StartFlow({
     }, [storyOpen]);
 
     const expand = () => {
-        // A short beat so the press reads before the container grows.
+        // The tap plays first; the container grows as it drops.
         window.setTimeout(() => {
             handle.current?.setHovered(false);
             go('story');
-        }, 160);
+        }, 350);
     };
 
     return (

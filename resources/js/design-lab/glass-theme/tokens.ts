@@ -52,17 +52,21 @@ export interface Material {
     tint: number;
     /** Reflectance at normal incidence (Fresnel F0). */
     fresnel: number;
-    /** Strength of the thin bright edge line. */
+    /** Strength of the bright edge arcs facing the light and opposite it. */
     rim: number;
     /** How strongly the rim mirrors what's around the body (edge reflection). */
     reflect: number;
-    /** Strength of the rainbow edge (light dispersed by the rim). */
-    spectral: number;
+    /** Darkness of the thin edge line where no light catches, 0–1. */
+    edge: number;
+    /** Strength of colour taken from beneath and nearby (0 = colourless). */
+    pickup: number;
 }
 
 export interface Lighting {
     /** Direction the key light comes FROM, degrees clockwise from up. */
     keyAngle: number;
+    /** How far that direction turns with the cursor and scroll, degrees. */
+    swing: number;
     /** Key light elevation above the surface, degrees (90 = overhead). */
     keyElevation: number;
     keyIntensity: number;
@@ -76,11 +80,11 @@ export interface Lighting {
     caustics: number;
     /** Contact shadow under a body. */
     shadow: number;
-    /** Coloured light a lit body spills onto its surroundings. */
+    /** Strength of the white glow of a tap, on the body and below it. */
     spill: number;
 }
 
-/** The jelly body: how it follows the layout and how its outline wobbles. */
+/** The body: how it follows the layout. */
 export interface Physics {
     /** Nominal mass of the body. Heavier = slower, more momentum. */
     mass: number;
@@ -90,58 +94,32 @@ export interface Physics {
     damping: number;
     /** Resistance to changing volume (area). 1 = incompressible. */
     incompressibility: number;
-    /** Skin: spring pulling each rim point back to the rest outline. */
-    rimStiffness: number;
-    /** Skin tension: couples neighbouring rim points so bulges travel. */
-    rimTension: number;
-    rimDamping: number;
     /** Panels carrying content are this many times stiffer (and better damped). */
     contentFirmness: number;
-}
-
-/** Press and hold: the finger sinking into the jelly, then letting go. */
-export interface Press {
-    /** How fast the jelly gives way under the finger (spring stiffness). */
-    sink: number;
-    /** Sticky moment after release before the jelly lets go, s. */
-    stick: number;
-    /** Stiffness of the rebound after release. */
-    rebound: number;
-    /** Damping ratio of the rebound: lower = it springs up taller, more wobbles. */
-    reboundDamping: number;
-    /** Squash at full dent: the body gets this much wider (log of width/height). */
-    squash: number;
-    /** Sides bulge outward at full dent, px (the displaced jelly). */
-    bulge: number;
-    /** Waves sent around the outline on release (the air-bubble wobble). */
-    wave: number;
 }
 
 /** Holding and dragging a body. */
 export interface Drag {
     /** Distance the pointer must move before a press becomes a drag, px. */
     threshold: number;
-    /**
-     * How strongly the skin reacts when the body speeds up or slows down:
-     * wave height (px) per px/s of speed change. Changes of speed start
-     * sine waves on the side the inertia pushes against.
-     */
-    jiggle: number;
-    /** Tallest wave a change of speed can start, px. */
-    maxWave: number;
+    /** Most it lengthens along its motion (0.25 = 1.25x, 0.75x across). */
+    stretch: number;
+    /** Speed at which it is stretched that much, px/s. */
+    stretchSpeed: number;
 }
 
+/** Hover and tap: the object rising toward the viewer. */
 export interface Interaction {
-    /** Light-up while hovered, 0–1. */
-    hoverExcitation: number;
-    /** Light-up while pressed, 0–1. */
-    pressExcitation: number;
-    /** Hover: height of the mild wave a touching cursor starts, px. */
-    hoverWave: number;
-    /** Click: height of the wave a hard press starts, px (much stronger). */
-    clickWave: number;
-    /** How much each event differs from the last (0 = identical, 1 = very). */
-    randomness: number;
+    /** Size while hovered. */
+    hoverScale: number;
+    /** Most a hover grows each side, px (keeps large panels in place). */
+    hoverMax: number;
+    /** Size at the top of a tap. */
+    tapScale: number;
+    /** Most a tap grows each side, px (keeps wide buttons in place). */
+    tapMax: number;
+    /** Shortest time a tap stays up, s (rise included). */
+    tapHold: number;
 }
 
 export interface Backdrop {
@@ -169,7 +147,6 @@ export interface GlassTheme {
     material: Material;
     lighting: Record<GlassMode, Lighting>;
     physics: Physics;
-    press: Press;
     drag: Drag;
     interaction: Interaction;
     backdrop: Backdrop;
@@ -177,36 +154,15 @@ export interface GlassTheme {
 }
 
 /* ------------------------------------------------------------------ */
-/* The jelly: one material, tuned from the reference clips             */
+/* The body's springs                                                  */
 /* ------------------------------------------------------------------ */
 
-type JellyValues = Pick<GlassTheme, 'physics' | 'press'>;
-
-/**
- * The only feel the theme has (the former "Bouncy" tune, retuned): a quick
- * squash, a tall springy rebound and lots of wobble. Not water: jelly keeps
- * its shape and shivers.
- */
-export const JELLY: JellyValues = {
-    physics: {
-        mass: 1,
-        stiffness: 380,
-        damping: 40,
-        incompressibility: 1,
-        rimStiffness: 30,
-        rimTension: 60000,
-        rimDamping: 5,
-        contentFirmness: 2.6,
-    },
-    press: {
-        sink: 150,
-        stick: 0.04,
-        rebound: 250,
-        reboundDamping: 0.9,
-        squash: 0.06,
-        bulge: 3,
-        wave: 7,
-    },
+const PHYSICS: Physics = {
+    mass: 1,
+    stiffness: 380,
+    damping: 40,
+    incompressibility: 1,
+    contentFirmness: 2.6,
 };
 
 export const DEFAULT_THEME: GlassTheme = {
@@ -249,50 +205,53 @@ export const DEFAULT_THEME: GlassTheme = {
         dispersion: 0.09,
         thickness: 22,
         bevel: 26,
-        frost: 0.25,
+        frost: 0,
         panelFrost: 0.85,
         tint: 0.03,
         fresnel: 0.04,
-        rim: 0.55,
-        reflect: 0.6,
-        spectral: 0.16,
+        rim: 0.75,
+        reflect: 0.35,
+        edge: 0.36,
+        pickup: 1,
     },
     lighting: {
         light: {
             keyAngle: -35,
+            swing: 35,
             keyElevation: 55,
-            keyIntensity: 0.4,
-            shininess: 140,
+            keyIntensity: 0.07,
+            shininess: 120,
             pointerLight: 0.35,
             pointerHeight: 90,
             caustics: 0.55,
-            shadow: 0.18,
-            spill: 0.35,
+            shadow: 0.16,
+            spill: 0.6,
         },
         dark: {
             keyAngle: -35,
+            swing: 35,
             keyElevation: 40,
-            keyIntensity: 0.4,
+            keyIntensity: 0.07,
             shininess: 90,
             pointerLight: 0.6,
             pointerHeight: 90,
             caustics: 0.4,
             shadow: 0.5,
-            spill: 0.6,
+            spill: 0.25,
         },
     },
-    ...JELLY,
+    physics: PHYSICS,
     drag: {
         threshold: 6,
-        jiggle: 0.03,
-        maxWave: 14,
+        stretch: 0.25,
+        stretchSpeed: 2400,
     },
     interaction: {
-        hoverExcitation: 0.6,
-        pressExcitation: 1,
-        hoverWave: 4.5,
-        clickWave: 14,
-        randomness: 0.35,
+        hoverScale: 1.04,
+        hoverMax: 8,
+        tapScale: 1.2,
+        tapMax: 16,
+        tapHold: 0.35,
     },
     backdrop: {
         image: '/design-lab/backdrop.jpg',

@@ -9,9 +9,9 @@ Last updated: 2026-12-07 (iteration 8 built).
 
 | Item          | Status                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------- |
-| Current phase | Iteration 8 and the cursor bend built; motion requirements await your check                         |
+| Current phase | Motion stage 2 and three fixes built, awaiting your review                                          |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `liquid-glass` (kept as a reference) |
-| Next step     | Settle `motion-spec.md` (sections H and I), then plan the motion build                              |
+| Next step     | Review stage 2; then plan stage 3 (shape change with content blur)                                  |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved          |
 
 ## How we work
@@ -492,6 +492,87 @@ GitHub and GitLab: `laravel/framework` 13.45.0, `web-token/jwt-library` 4.2.10. 
 Pint and Larastan clean; Pest 960 passed, 1 skipped, 1 failed only because this machine lacks PHP's
 `imap` extension (`EmailLeadsTest`; CI installs it). The CI run itself was not watched.
 
+A second set appeared later the same day (12 advisories, `spomky-labs/pki-framework`). Approved,
+committed (`1e949c7`) and pushed: 1.6.4. Same local results as above. The Design Lab work is
+`b439fc3`.
+
+### Motion decisions (2026-12-07)
+
+All open points in [`motion-spec.md`](motion-spec.md) are settled (its sections H and I). In short:
+follow the clip only (no outline waves or rings), glows only on interaction, no droplet, flat page
+with moving light, small hover lift, stay lifted while held, drag stretches and springs home, drag
+can merge like liquid, same motion in dark mode, extra components on a specimen page. These replace
+the earlier wave, glow and droplet decisions. The five-stage build plan is at the end of that file
+and is **not yet approved**.
+
+### Motion stage 1: material and lighting (2026-12-07): approved, built, awaiting your review
+
+Built as detailed in `motion-spec.md`. Not committed.
+
+- Clear buttons; bright edge arcs facing the light and opposite, with a thin darker line elsewhere.
+- Light turns up to 35 degrees with the cursor and scroll; shadows fall away from it.
+- Colour pick-up reacts only to clearly coloured surroundings: taking all colour tinted the glass
+  lavender over the pale backdrop. Frosted panels tint from what is behind.
+- The broad highlight was reduced (`keyIntensity` 0.4 to 0.07), as it drew a white bar along the
+  top of panels.
+- Tuning knobs (`tokens.ts`): `material.rim`, `edge`, `pickup`, `lighting.*.swing`, `shadow`.
+- Checked in headless Chromium screenshots (light, dark, project panel). Not checked: the feel of
+  the moving light, real phones, Safari, Firefox, frame rate (the shader now samples a little more).
+
+### Stage 1 review and stage 2 plan (2026-12-07): approved
+
+Feedback on stage 1: go on to stage 2; fix the three points below.
+
+**Causes found**
+
+- **Name field jump:** `submitName` sends the story to a fixed 1,100 px, 1.1 s after Enter. That
+  runs past the start of the image flight (620 px) and overrides scrolling already begun.
+- **Green edge:** the decorative rainbow fringe (`material.spectral`). Its hue depends on edge
+  direction and screen position, and it goes to full strength on hover and drag. Reproduced in dark
+  mode; with it off, the green is gone.
+
+**Decisions:** gentle auto-advance after Enter; the project container grows from the clicked image
+into the side panel; the rainbow fringe is removed; Start now begins growing as the tap drops.
+
+**Plan**
+
+1. **After Enter:** wait 1.1 s, then glide slowly (about 2 s) to 600 px, just before the images
+   start. Only ever forward. Your first scroll stops it for good; if you scroll during the wait it
+   never starts. (`ServicesStory.tsx`)
+2. **Project container:** grows from the clicked image to today's side panel with Start now's
+   timing and easing (1.5 s); contents fade in as it arrives. Closing shrinks it back into the
+   image. Opened by keyboard (no image), it grows from the screen's centre. (`ProjectPanel.tsx`,
+   `HomeDemo.tsx`, `Galaxy.ts` to report the card's box)
+3. **Rainbow fringe:** removed, with its token. Colour then comes only from what is behind or
+   beside the glass. (`shaders.ts`, `GlassEngine.ts`, `tokens.ts`)
+4. **Stage 2 motion** (`softBody.ts`, `GlassEngine.ts`, `shaders.ts`, `tokens.ts`,
+   `StartFlow.tsx`, the soft-body test):
+    - Hover (buttons and panels): lift to 1.04x with a brighter edge; at most 8 px per side.
+    - Tap (buttons): lift to 1.2x in 0.1 s, at most 16 px per side so wide buttons stay in their
+      place; label softens; white glow in the lower half, spilling below; hold 0.25 s; drop slightly
+      below rest; settle in 0.25 s; glow fades last.
+    - Hold: stays lifted and glowing until release.
+    - Drag (what is draggable today): follows the pointer, stretches along the motion up to 1.25x
+      long and 0.75x across, springs home.
+    - Removed: outline waves, the finger dent and squash, and their tokens.
+    - Start now grows 0.35 s after the click.
+    - Reduced motion: no lift or stretch. The name field is unchanged.
+
+### Motion stage 2 and fixes (2026-12-07): built, awaiting your review
+
+Built as planned above. Not committed.
+
+- Tuning knobs (`tokens.ts`): `interaction.*` (lift sizes, tap hold), `drag.stretch` and
+  `stretchSpeed`, `lighting.*.spill` (tap glow). After-Enter timing: `ADVANCE_*`
+  (`ServicesStory.tsx`).
+- Because of the 16 px cap, Start now lifts to 1.1x on a tap; small buttons reach 1.2x.
+- Removed: the rim wave simulation and its texture, the dent, the wave tokens, the rainbow fringe.
+- The wheel is ignored while the cursor is over the name field (as before); it does stop the glide.
+- Checked in headless Chromium: hover, hold and drag values; the glide; the container opening,
+  closing and an interrupted close; Start now back to 320 x 80 after repeated closes (desktop and
+  phone width); no green edge in dark mode. Not checked: the feel in motion, real touch devices,
+  Safari, Firefox, frame rate.
+
 ## Open items (waiting on you or the team)
 
 - [ ] New brand guide: colours, logo (purplish), fonts. Then replace the placeholder palette in
@@ -529,7 +610,8 @@ Pint and Larastan clean; Pest 960 passed, 1 skipped, 1 failed only because this 
   change.
 - **React StrictMode mounts twice in dev.** The engine and bodies must survive
   mount → unmount → mount. For example, label-atlas slots are reclaimed on every mount.
-- **The engine writes `style.transform` on draggable bodies** so the DOM follows the jelly.
+- **The engine writes `style.transform` on raised bodies** (lift on all, drag and stretch on
+  draggable ones) so the DOM follows the glass.
   Never put your own `transform` on a body element; move a wrapper instead (see the service
   cards and the project panel).
 - **An ancestor with `transform` or `filter` traps `position: fixed` children.** The story's

@@ -32,6 +32,12 @@ const SERVICES_TO = SERVICES_FROM + SERVICE_PX * SERVICES.length;
 /** Scrolling (px) for the whole story. */
 const STORY_LENGTH = SERVICES_TO + 4780;
 
+/** After a name is entered: the wait, then a slow glide to just before the
+ * logo's images start flying (so none are skipped). */
+const ADVANCE_WAIT = 1.1;
+const ADVANCE_TIME = 2;
+const ADVANCE_TO = 600;
+
 /** Seconds into the video at which the plant is fully grown (after that it
  * barely changes). Re-measure if the video changes. */
 const TREE_GROWN = 8;
@@ -119,6 +125,8 @@ export function ServicesStory({
     const openingRef = useRef<HTMLDivElement>(null);
     const nameInput = useRef<HTMLInputElement>(null);
     const scrollRef = useRef<VirtualScroll | null>(null);
+    // The glide after Enter: seconds since, and where it started from.
+    const advance = useRef<{ age: number; from: number | null } | null>(null);
     const [name, setName] = useState('');
     const [draft, setDraft] = useState('');
     const [openingShown, setOpeningShown] = useState(true);
@@ -149,7 +157,14 @@ export function ServicesStory({
     useEffect(() => {
         const scroll = new VirtualScroll(STORY_LENGTH, { min: 0, max: 1 });
         scrollRef.current = scroll;
+        // Any scrolling of your own ends the glide for good.
+        const stopAdvance = () => {
+            advance.current = null;
+        };
+        window.addEventListener('wheel', stopAdvance, { passive: true });
+        window.addEventListener('touchmove', stopAdvance, { passive: true });
         shared.onRestart(() => {
+            stopAdvance();
             scroll.goTo(0);
             nameInput.current?.focus();
         });
@@ -193,6 +208,7 @@ export function ServicesStory({
 
         const unbind = bindScrollInput((px) => {
             if (!shared.paused) {
+                stopAdvance();
                 scroll.push(px);
             }
         });
@@ -205,6 +221,30 @@ export function ServicesStory({
         const unframe = engine.onFrame((dt) => {
             const calm = engine.isCalm();
             time += dt;
+            const gliding = advance.current;
+
+            if (gliding) {
+                gliding.age += dt;
+
+                if (gliding.age >= ADVANCE_WAIT) {
+                    gliding.from ??= scroll.destination;
+                    const to = ADVANCE_TO / STORY_LENGTH;
+                    const u = (gliding.age - ADVANCE_WAIT) / ADVANCE_TIME;
+
+                    // Only ever forward.
+                    if (u >= 1 || gliding.from >= to) {
+                        advance.current = null;
+                    }
+
+                    if (gliding.from < to) {
+                        scroll.goTo(
+                            gliding.from +
+                                (to - gliding.from) * ramp(u, [0, 1]),
+                        );
+                    }
+                }
+            }
+
             scroll.step(dt, calm);
             const p = scroll.value;
             shared.setProgress(p);
@@ -451,6 +491,8 @@ export function ServicesStory({
             unframe();
             unbind();
             window.removeEventListener('keydown', onKey);
+            window.removeEventListener('wheel', stopAdvance);
+            window.removeEventListener('touchmove', stopAdvance);
             engine.setLayer(null);
             disposed = true;
             video.removeAttribute('src');
@@ -473,11 +515,8 @@ export function ServicesStory({
         }
 
         setName(trimmed);
-        // Let the personal greeting land, then carry on into the story.
-        window.setTimeout(
-            () => scrollRef.current?.goTo(1100 / STORY_LENGTH),
-            1100,
-        );
+        // Let the personal greeting land, then glide toward the story.
+        advance.current = { age: 0, from: null };
     };
 
     return (

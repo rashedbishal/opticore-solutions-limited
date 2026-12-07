@@ -1,5 +1,7 @@
 # Tokens
 
+> **Motion stage 2 (2026-12-07):** the wave tokens (`press.*`, `physics.rim*`, `drag.jiggle/maxWave`, the old `interaction.*`) and `material.spectral` are removed; `drag.stretch*` and the lift tokens in `interaction.*` replace them.
+>
 > **Iteration 3 (2026-12-06):** the `tune`, `liquid` and `drag.stretch`/`drag.tail` tokens are removed, and there is no tuning panel. Added: `material.reflect`, `drag.jiggle/maxWave`, `interaction.hoverWave/clickWave/randomness`. Iteration 4 also removed the `ripple` token and `press.depth/radius`. Defaults now come from `JELLY` in `tokens.ts`. To retune, edit `tokens.ts` (the JSDoc comments define each token). Values in the tables below are from iteration 2.
 
 All values live in `resources/js/design-lab/glass-theme/tokens.ts` (`DEFAULT_THEME`, and the
@@ -27,7 +29,6 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `press`                 | Dent, squash, bulge, stick, rebound, release waves            | [physics](physics.md), [interaction](interaction.md)               |
 | `drag`                  | When a press becomes a drag; stretch and tail                 | [physics](physics.md), [interaction](interaction.md)               |
 | `liquid`                | Fill, slosh, attraction, absorption, glow                     | [physics](physics.md), [material-and-light](material-and-light.md) |
-| `ripple`                | Ripples from press and release                                | [physics](physics.md)                                              |
 | `interaction`           | Light-up on hover and press                                   | [interaction](interaction.md)                                      |
 | `backdrop`              | Backdrop picture, its sway and cursor bend                    | [foundations](foundations.md)                                      |
 | `typography`            | Label font and sizes                                          | [foundations](foundations.md)                                      |
@@ -66,70 +67,49 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `palette.dark.tint`            | `#dde3ff`                                                                                                            |
 | `material.ior`                 | `1.42`                                                                                                               |
 | `material.refraction`          | `26`                                                                                                                 |
-| `material.dispersion`          | `0.16`                                                                                                               |
+| `material.dispersion`          | `0.09`                                                                                                               |
 | `material.thickness`           | `22`                                                                                                                 |
 | `material.bevel`               | `26`                                                                                                                 |
-| `material.frost`               | `0.25`                                                                                                               |
+| `material.frost`               | `0`                                                                                                                  |
 | `material.panelFrost`          | `0.85`                                                                                                               |
 | `material.tint`                | `0.03`                                                                                                               |
 | `material.fresnel`             | `0.04`                                                                                                               |
-| `material.rim`                 | `0.55`                                                                                                               |
-| `material.spectral`            | `0.4`                                                                                                                |
+| `material.rim`                 | `0.75`                                                                                                               |
+| `material.edge`                | `0.36`                                                                                                               |
+| `material.pickup`              | `1`                                                                                                                  |
 | `lighting.light.keyAngle`      | `-35`                                                                                                                |
+| `lighting.light.swing`         | `35`                                                                                                                 |
 | `lighting.light.keyElevation`  | `55`                                                                                                                 |
-| `lighting.light.keyIntensity`  | `0.4`                                                                                                                |
-| `lighting.light.shininess`     | `140`                                                                                                                |
+| `lighting.light.keyIntensity`  | `0.07`                                                                                                               |
+| `lighting.light.shininess`     | `120`                                                                                                                |
 | `lighting.light.pointerLight`  | `0.35`                                                                                                               |
 | `lighting.light.pointerHeight` | `90`                                                                                                                 |
 | `lighting.light.caustics`      | `0.55`                                                                                                               |
-| `lighting.light.shadow`        | `0.18`                                                                                                               |
-| `lighting.light.spill`         | `0.35`                                                                                                               |
+| `lighting.light.shadow`        | `0.16`                                                                                                               |
+| `lighting.light.spill`         | `0.6`                                                                                                                |
 | `lighting.dark.keyAngle`       | `-35`                                                                                                                |
+| `lighting.dark.swing`          | `35`                                                                                                                 |
 | `lighting.dark.keyElevation`   | `40`                                                                                                                 |
-| `lighting.dark.keyIntensity`   | `0.4`                                                                                                                |
+| `lighting.dark.keyIntensity`   | `0.07`                                                                                                               |
 | `lighting.dark.shininess`      | `90`                                                                                                                 |
 | `lighting.dark.pointerLight`   | `0.6`                                                                                                                |
 | `lighting.dark.pointerHeight`  | `90`                                                                                                                 |
 | `lighting.dark.caustics`       | `0.4`                                                                                                                |
 | `lighting.dark.shadow`         | `0.5`                                                                                                                |
-| `lighting.dark.spill`          | `0.6`                                                                                                                |
+| `lighting.dark.spill`          | `0.25`                                                                                                               |
 | `physics.mass`                 | `1`                                                                                                                  |
 | `physics.stiffness`            | `300`                                                                                                                |
 | `physics.damping`              | `7`                                                                                                                  |
 | `physics.incompressibility`    | `1`                                                                                                                  |
-| `physics.rimStiffness`         | `300`                                                                                                                |
-| `physics.rimTension`           | `1100`                                                                                                               |
-| `physics.rimDamping`           | `4`                                                                                                                  |
 | `physics.contentFirmness`      | `2.4`                                                                                                                |
-| `press.depth`                  | `9`                                                                                                                  |
-| `press.radius`                 | `0.9`                                                                                                                |
-| `press.sink`                   | `70`                                                                                                                 |
-| `press.stick`                  | `0.09`                                                                                                               |
-| `press.rebound`                | `150`                                                                                                                |
-| `press.reboundDamping`         | `0.26`                                                                                                               |
-| `press.squash`                 | `0.22`                                                                                                               |
-| `press.bulge`                  | `5`                                                                                                                  |
-| `press.wave`                   | `220`                                                                                                                |
-| `ripple.speed`                 | `150`                                                                                                                |
-| `ripple.wavelength`            | `16`                                                                                                                 |
-| `ripple.decay`                 | `2`                                                                                                                  |
-| `ripple.width`                 | `28`                                                                                                                 |
-| `ripple.amplitude`             | `1`                                                                                                                  |
 | `drag.threshold`               | `6`                                                                                                                  |
-| `drag.stretch`                 | `0.00018`                                                                                                            |
-| `drag.tail`                    | `7`                                                                                                                  |
-| `liquid.fill`                  | `0.4`                                                                                                                |
-| `liquid.gravity`               | `9`                                                                                                                  |
-| `liquid.viscosity`             | `1.6`                                                                                                                |
-| `liquid.attraction`            | `14`                                                                                                                 |
-| `liquid.inertia`               | `0.0025`                                                                                                             |
-| `liquid.absorption`            | `1.6`                                                                                                                |
-| `liquid.glow`                  | `0.55`                                                                                                               |
-| `liquid.pressTint`             | `0.45`                                                                                                               |
-| `interaction.hoverExcitation`  | `0.6`                                                                                                                |
-| `interaction.pressExcitation`  | `1`                                                                                                                  |
-| `interaction.pressDrop`        | `0.14`                                                                                                               |
-| `interaction.glowDecay`        | `2.4`                                                                                                                |
+| `drag.stretch`                 | `0.25`                                                                                                               |
+| `drag.stretchSpeed`            | `2400`                                                                                                               |
+| `interaction.hoverScale`       | `1.04`                                                                                                               |
+| `interaction.hoverMax`         | `8`                                                                                                                  |
+| `interaction.tapScale`         | `1.2`                                                                                                                |
+| `interaction.tapMax`           | `16`                                                                                                                 |
+| `interaction.tapHold`          | `0.35`                                                                                                               |
 | `backdrop.image`               | `/design-lab/backdrop.jpg`                                                                                           |
 | `backdrop.sway`                | `4`                                                                                                                  |
 | `backdrop.bend`                | `12`                                                                                                                 |

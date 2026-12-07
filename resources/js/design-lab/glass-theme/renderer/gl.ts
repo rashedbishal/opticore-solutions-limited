@@ -129,21 +129,6 @@ export class RenderTarget {
     }
 }
 
-/** A float RGBA texture read with texelFetch (no filtering needed). */
-export function createFloatTexture(
-    gl: WebGL2RenderingContext,
-    width: number,
-    height: number,
-) {
-    const texture = gl.createTexture() as WebGLTexture;
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, width, height);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-
-    return texture;
-}
-
 /** A texture filled from a 2D canvas (the label atlas). */
 export function createCanvasTexture(gl: WebGL2RenderingContext) {
     const texture = gl.createTexture() as WebGLTexture;

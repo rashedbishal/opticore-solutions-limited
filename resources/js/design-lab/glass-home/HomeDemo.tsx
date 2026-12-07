@@ -43,9 +43,12 @@ function HomeScene() {
     const [storyOpen, setStoryOpen] = useState(false);
     // The story faded out by itself: the button returns without squeezing.
     const [faded, setFaded] = useState(false);
-    const [panel, setPanel] = useState<{ index: number; open: boolean } | null>(
-        null,
-    );
+    // `tile` is the image it grew from (-1 when opened by keyboard).
+    const [panel, setPanel] = useState<{
+        index: number;
+        tile: number;
+        open: boolean;
+    } | null>(null);
 
     const caption = useRef<HTMLDivElement>(null);
     const main = useRef<HTMLElement>(null);
@@ -194,10 +197,11 @@ function HomeScene() {
             return;
         }
 
-        const index = galaxy.projectOf(galaxy.hitTest(e.clientX, e.clientY));
+        const tile = galaxy.hitTest(e.clientX, e.clientY);
+        const index = galaxy.projectOf(tile);
 
         if (index >= 0) {
-            setPanel({ index, open: true });
+            setPanel({ index, tile, open: true });
         }
     };
 
@@ -293,7 +297,11 @@ function HomeScene() {
                                 type="button"
                                 className="px-2 py-1 text-left text-sm"
                                 onClick={() =>
-                                    setPanel({ index: i, open: true })
+                                    setPanel({
+                                        index: i,
+                                        tile: -1,
+                                        open: true,
+                                    })
                                 }
                             >
                                 {p.title} · {p.category}
@@ -317,6 +325,7 @@ function HomeScene() {
                 project={project}
                 open={panelOpen}
                 atlas={galaxy.atlas}
+                origin={() => galaxy.boxOf(panel?.tile ?? -1)}
                 onClose={closePanel}
                 onDiscuss={discuss}
             />
