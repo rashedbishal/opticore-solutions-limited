@@ -89,6 +89,9 @@ class Body {
     visible = true;
     labelSlot = -1;
     labelVisible = true;
+    /** The label sits over something pale: draw it in the dark ink. */
+    labelDark = false;
+    readonly darkness = new Ease(0);
     readonly appear = new Ease(0);
     readonly labelAlpha = new Ease(1);
     readonly active = new Ease(0);
@@ -132,9 +135,13 @@ export interface GlassBodyHandle {
     release: () => boolean;
     setFocused: (focused: boolean) => void;
     setLabelVisible: (visible: boolean) => void;
+    /** Draw the label in the light mode's ink, whatever the mode. */
+    setLabelDark: (dark: boolean) => void;
     setLabel: (text: string) => void;
     /** Materialise (true) or dematerialise (false) without unregistering. */
     setVisible: (visible: boolean) => void;
+    /** Take the element's current place and size at once, without moving. */
+    snap: () => void;
     dispose: () => void;
 }
 
@@ -173,6 +180,9 @@ interface Gpu {
     atlasTexture: WebGLTexture;
     atlasVersion: number;
     layerTexture: WebGLTexture;
+    imageTexture: WebGLTexture;
+    /** The backdrop picture's size once uploaded, else 0 × 0. */
+    imageSize: [number, number];
 }
 
 interface BodyParams {
@@ -209,7 +219,9 @@ export class GlassEngine {
     private height = 0;
     private dpr = 1;
     private readonly pointer = { x: -9999, y: -9999 };
-    private readonly smoothPointer = { x: 0.5, y: 0.5 };
+    /** Where the backdrop is being pushed, easing after a mouse or pen. */
+    private readonly breeze = { x: 0, y: 0, strength: 0 };
+    private breezing = false;
     private calm = false;
     private motionQuery: MediaQueryList | null = null;
 
@@ -306,6 +318,8 @@ export class GlassEngine {
                 atlasTexture: createCanvasTexture(gl),
                 atlasVersion: -1,
                 layerTexture: createCanvasTexture(gl),
+                imageTexture: createCanvasTexture(gl),
+                imageSize: [0, 0],
             };
         } catch (error) {
             // A shader that fails to compile (old driver, GPU quirk) must
@@ -318,10 +332,15 @@ export class GlassEngine {
 
         this.canvas = canvas;
         this.labels = new LabelAtlas();
+        this.loadBackdrop(this.gpu);
         canvas.addEventListener('webglcontextlost', this.onContextLost);
         window.addEventListener('pointermove', this.onPointerMove, {
             passive: true,
         });
+        document.documentElement.addEventListener(
+            'pointerleave',
+            this.onPointerLeave,
+        );
         this.motionQuery = window.matchMedia(
             '(prefers-reduced-motion: reduce)',
         );
@@ -347,6 +366,10 @@ export class GlassEngine {
     unmount() {
         cancelAnimationFrame(this.raf);
         window.removeEventListener('pointermove', this.onPointerMove);
+        document.documentElement.removeEventListener(
+            'pointerleave',
+            this.onPointerLeave,
+        );
         this.motionQuery?.removeEventListener('change', this.onMotionChange);
         this.canvas?.removeEventListener(
             'webglcontextlost',
@@ -365,6 +388,7 @@ export class GlassEngine {
                 gpu.labelTexture,
                 gpu.atlasTexture,
                 gpu.layerTexture,
+                gpu.imageTexture,
             ].forEach((t) => gl.deleteTexture(t));
             [
                 gpu.backdrop,
@@ -408,6 +432,9 @@ export class GlassEngine {
             setLabelVisible: (visible) => {
                 body.labelVisible = visible;
             },
+            setLabelDark: (dark) => {
+                body.labelDark = dark;
+            },
             setLabel: (text) => {
                 body.options.label = text;
 
@@ -419,6 +446,11 @@ export class GlassEngine {
             },
             setVisible: (visible) => {
                 body.visible = visible;
+            },
+            snap: () => {
+                // The next frame builds a fresh body where the element is.
+                this.clearTransform(body);
+                body.sb = null;
             },
             dispose: () => {
                 // Dematerialise (lensing fades out) before removal.
@@ -438,6 +470,37 @@ export class GlassEngine {
     private setStatus(status: EngineStatus) {
         this.status = status;
         this.listeners.forEach((listener) => listener());
+    }
+
+    private loadBackdrop(gpu: Gpu) {
+        const image = new Image();
+        image.onload = () => {
+            // Ignore a load that finishes after this context was dropped.
+            if (this.gpu !== gpu) {
+                return;
+            }
+
+            const { gl } = gpu;
+            gl.activeTexture(gl.TEXTURE8);
+            gl.bindTexture(gl.TEXTURE_2D, gpu.imageTexture);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+            gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                image,
+            );
+            gl.generateMipmap(gl.TEXTURE_2D);
+            gl.texParameteri(
+                gl.TEXTURE_2D,
+                gl.TEXTURE_MIN_FILTER,
+                gl.LINEAR_MIPMAP_LINEAR,
+            );
+            gpu.imageSize = [image.naturalWidth, image.naturalHeight];
+        };
+        image.src = this.store.get().backdrop.image;
     }
 
     private claimLabel(body: Body) {
@@ -530,7 +593,30 @@ export class GlassEngine {
     private onPointerMove = (event: PointerEvent) => {
         this.pointer.x = event.clientX;
         this.pointer.y = event.clientY;
+        // A finger is not a cursor: touch screens keep only the sway.
+        this.breezing = event.pointerType !== 'touch';
     };
+
+    private onPointerLeave = () => {
+        this.breezing = false;
+    };
+
+    private stepBreeze(dt: number) {
+        const breeze = this.breeze;
+
+        // Coming back from nothing: start at the cursor, don't sweep to it.
+        if (breeze.strength < 0.01) {
+            breeze.x = this.pointer.x;
+            breeze.y = this.pointer.y;
+        }
+
+        const follow = 1 - Math.exp(-4 * dt);
+        const fade = 1 - Math.exp(-2.5 * dt);
+        breeze.x += (this.pointer.x - breeze.x) * follow;
+        breeze.y += (this.pointer.y - breeze.y) * follow;
+        breeze.strength +=
+            ((this.breezing && !this.calm ? 1 : 0) - breeze.strength) * fade;
+    }
 
     private onMotionChange = (event: MediaQueryListEvent) => {
         this.calm = event.matches;
@@ -607,6 +693,7 @@ export class GlassEngine {
         this.frameListeners.forEach((fn) => fn(dt));
 
         this.stepPhysics(theme, dt);
+        this.stepBreeze(dt);
         this.render(theme);
     };
 
@@ -729,6 +816,7 @@ export class GlassEngine {
                     this.calm ? 1 : 0.75,
                 );
                 body.labelAlpha.step(body.labelVisible ? 1 : 0, 220, step);
+                body.darkness.step(body.labelDark ? 1 : 0, 220, step);
                 body.active.step(
                     body.hovered || body.pressed || body.focused ? 1 : 0,
                     160,
@@ -748,18 +836,6 @@ export class GlassEngine {
                 this.bodies.splice(i, 1);
             }
         }
-
-        const ease = 1 - Math.exp(-dt * 2.5);
-        const tx =
-            this.pointer.x < -9000
-                ? 0.5
-                : this.pointer.x / Math.max(1, this.width);
-        const ty =
-            this.pointer.y < -9000
-                ? 0.5
-                : this.pointer.y / Math.max(1, this.height);
-        this.smoothPointer.x += (tx - this.smoothPointer.x) * ease;
-        this.smoothPointer.y += (ty - this.smoothPointer.y) * ease;
     }
 
     /**
@@ -885,7 +961,7 @@ export class GlassEngine {
                     body.labelSlot,
                     Math.max(0, body.labelAlpha.x),
                     Math.min(1, Math.max(0, body.active.x)),
-                    0,
+                    Math.min(1, Math.max(0, body.darkness.x)),
                 ],
                 o,
             );
@@ -949,23 +1025,21 @@ export class GlassEngine {
         const b = gpu.backdrop;
         gl.useProgram(b.program);
         shared(b);
-        gl.uniform2f(
-            b.uniform('uPointer'),
-            this.smoothPointer.x,
-            this.smoothPointer.y,
+        gl.activeTexture(gl.TEXTURE8);
+        gl.bindTexture(gl.TEXTURE_2D, gpu.imageTexture);
+        gl.uniform1i(b.uniform('uImage'), 8);
+        gl.uniform2f(b.uniform('uImageSize'), ...gpu.imageSize);
+        gl.uniform1f(b.uniform('uSway'), this.calm ? 0 : theme.backdrop.sway);
+        gl.uniform3f(
+            b.uniform('uBreeze'),
+            this.breeze.x,
+            this.breeze.y,
+            this.calm ? 0 : theme.backdrop.bend * this.breeze.strength,
         );
         gl.uniform3fv(b.uniform('uCanvasTop'), hex(palette.canvasTop));
         gl.uniform3fv(b.uniform('uCanvasBottom'), hex(palette.canvasBottom));
-        gl.uniform3fv(b.uniform('uSilk'), hex(palette.silk));
-        gl.uniform3fv(b.uniform('uSilkShade'), hex(palette.silkShade));
         gl.uniform3fv(b.uniform('uCaustic'), hex(palette.caustic));
         gl.uniform3fv(b.uniform('uShadowColor'), hex(palette.shadow));
-        gl.uniform1f(b.uniform('uDrift'), this.calm ? 0 : theme.backdrop.drift);
-        gl.uniform1f(
-            b.uniform('uPointerReact'),
-            this.calm ? 0 : theme.backdrop.pointerReact,
-        );
-        gl.uniform1f(b.uniform('uSilkContrast'), theme.backdrop.silkContrast);
         gl.uniform1f(b.uniform('uCaustics'), light.caustics);
         gl.uniform1f(b.uniform('uShadow'), light.shadow);
         gl.uniform1f(b.uniform('uSpill'), light.spill);
@@ -1074,6 +1148,7 @@ export class GlassEngine {
             ['uKeyColor', palette.keyLight],
             ['uInk', palette.ink],
             ['uInkActive', palette.inkActive],
+            ['uInkDark', theme.palette.light.inkActive],
         ];
         colors.forEach(([name, value]) =>
             gl.uniform3fv(g.uniform(name), hex(value)),

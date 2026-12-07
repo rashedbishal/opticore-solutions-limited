@@ -40,6 +40,8 @@ interface StartFlowProps {
     hidden: boolean;
     /** The services story is showing (this body has grown full-screen). */
     storyOpen: boolean;
+    /** The story faded out: be a button again at once, without squeezing. */
+    faded: boolean;
     onStep: (step: StartStep) => void;
 }
 
@@ -49,7 +51,12 @@ interface StartFlowProps {
  * While it travels it is fixed to the viewport; the button's slot keeps its
  * place on the page so nothing around it moves. Nothing is stored or sent.
  */
-export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
+export function StartFlow({
+    hidden,
+    storyOpen,
+    faded,
+    onStep,
+}: StartFlowProps) {
     const [step, setStep] = useState<StartStep>('button');
     // Fixed to the viewport while it is big (and while it travels).
     const [floating, setFloating] = useState(false);
@@ -59,6 +66,8 @@ export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
     const handle = useGlassBody(host, { label: 'START NOW', radius: RADIUS });
     const returnFocus = useRef(false);
     const pending = useRef<'expand' | 'collapse' | null>(null);
+    // The finished grow animation, which holds the full-page size.
+    const grown = useRef<Animation | null>(null);
 
     const go = (next: StartStep) => {
         pending.current = next === 'story' ? 'expand' : 'collapse';
@@ -129,12 +138,22 @@ export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
             fill: 'forwards',
         });
 
-        if (direction === 'collapse') {
-            animation.onfinish = () => {
-                setFloating(false);
-                animation.cancel();
-            };
+        if (direction === 'expand') {
+            grown.current = animation;
+
+            return;
         }
+
+        const previous = grown.current;
+        grown.current = null;
+
+        animation.onfinish = () => {
+            // Both must go, or the grow animation's hold can come back
+            // and leave the button full-page sized.
+            previous?.cancel();
+            setFloating(false);
+            animation.cancel();
+        };
     }, [step, floating]);
 
     useEffect(() => {
@@ -162,11 +181,31 @@ export function StartFlow({ hidden, storyOpen, onStep }: StartFlowProps) {
         handle.current?.setVisible(!hidden);
     }, [hidden, step, handle]);
 
+    // After a fade the glass must not travel back from full screen.
+    useEffect(() => {
+        if (step === 'button' && !floating && faded) {
+            handle.current?.snap();
+        }
+        // Only the return itself matters, not later changes to `faded`.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [step, floating]);
+
     // The story ended: shrink back into the button.
     useEffect(() => {
         if (!storyOpen && step === 'story') {
             returnFocus.current = true;
-            go('button');
+
+            if (!faded) {
+                go('button');
+
+                return;
+            }
+
+            grown.current?.cancel();
+            grown.current = null;
+            setFloating(false);
+            setStep('button');
+            onStep('button');
         }
         // go() is a fresh closure each render; only the story flag matters.
         // eslint-disable-next-line react-hooks/exhaustive-deps

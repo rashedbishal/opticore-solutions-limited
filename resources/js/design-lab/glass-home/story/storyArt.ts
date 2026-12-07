@@ -191,19 +191,92 @@ export interface SalesFrame {
     ctx: CanvasRenderingContext2D;
     width: number;
     height: number;
-    /** Radius of the centre circle, CSS px. */
+    /** Radius of the circular window, CSS px. */
     radius: number;
+    /** Sets the video's size: its height is twice this, CSS px. */
+    videoRadius: number;
     /** The tree-growing video, scrubbed by the caller. Null until loaded. */
     video: HTMLVideoElement | null;
 }
 
 /**
- * The tree-growing video inside a circle that grows with scroll until it
- * fills the screen. The caller sets the video's time; this only draws the
- * current frame, cover-fitted to the circle's square.
+ * The video's own background down its left and right edges, as [height
+ * (0–1), colour], measured from the file. Re-measure if the video changes.
+ */
+const TREE_BACKGROUND: [number, string][] = [
+    [0, '#d7d7d7'],
+    [0.15, '#d4d4d4'],
+    [0.2, '#c7c7c7'],
+    [0.3, '#c2c2c2'],
+    [0.4, '#c7c7c7'],
+    [0.5, '#bebebe'],
+    [0.6, '#cbcaca'],
+    [0.74, '#c3c3c3'],
+    [1, '#c3c3c3'],
+];
+/** How far in from each side (share of the width) and from the top and
+ * bottom (share of the height) the frame fades out. Clear of the plant. */
+const FEATHER_X = 0.2;
+const FEATHER_Y = 0.14;
+
+/** The current frame with its edges faded out, reused between draws. */
+let feathered: HTMLCanvasElement | null = null;
+
+function featherFrame(video: HTMLVideoElement, width: number, height: number) {
+    feathered ??= document.createElement('canvas');
+    const w = Math.max(1, Math.round(width));
+    const h = Math.max(1, Math.round(height));
+
+    if (feathered.width !== w || feathered.height !== h) {
+        feathered.width = w;
+        feathered.height = h;
+    }
+
+    const ctx = feathered.getContext('2d');
+
+    if (!ctx) {
+        return video;
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(video, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'destination-in';
+
+    for (const [x, y, feather] of [
+        [w, 0, FEATHER_X],
+        [0, h, FEATHER_Y],
+    ]) {
+        const fade = ctx.createLinearGradient(0, 0, x, y);
+
+        // Eased (not linear), so the start of the fade can't be seen.
+        for (const [at, a] of [
+            [0, 0],
+            [0.25, 0.16],
+            [0.5, 0.5],
+            [0.75, 0.84],
+            [1, 1],
+        ]) {
+            fade.addColorStop(at * feather, `rgb(0 0 0 / ${a})`);
+            fade.addColorStop(1 - at * feather, `rgb(0 0 0 / ${a})`);
+        }
+
+        ctx.fillStyle = fade;
+        ctx.fillRect(0, 0, w, h);
+    }
+
+    return feathered;
+}
+
+/**
+ * The tree-growing video seen through a circular window. The video is sized
+ * by `videoRadius`. The window is filled with the video's own pale
+ * background and the frame's edges fade into it, so when the window opens
+ * wider than the frame the scene carries on to the edges of the screen. The
+ * caller sets the video's time; this only draws the current frame.
  */
 export function drawSales(f: SalesFrame) {
-    const { ctx, width: w, height: h, radius, video } = f;
+    const { ctx, width: w, height: h, radius, videoRadius, video } = f;
 
     if (radius <= 0.5) {
         return;
@@ -219,18 +292,34 @@ export function drawSales(f: SalesFrame) {
     // A seeking video drops its readyState but still holds its last frame,
     // so only the first load is waited for.
     if (video && video.dataset.ready === '1' && video.videoWidth > 0) {
-        // Cover the circle's bounding square (which covers the screen once
-        // the circle has grown to fill it).
-        const side = radius * 2;
+        // Cover the video circle's bounding square.
+        const side = videoRadius * 2;
         const scale = Math.max(
             side / video.videoWidth,
             side / video.videoHeight,
         );
         const dw = video.videoWidth * scale;
         const dh = video.videoHeight * scale;
-        ctx.drawImage(video, cx - dw / 2, cy - dh / 2, dw, dh);
+        const top = cy - dh / 2;
+
+        // Above and below the frame the gradient's end colours carry on.
+        const background = ctx.createLinearGradient(0, top, 0, top + dh);
+        TREE_BACKGROUND.forEach(([at, colour]) =>
+            background.addColorStop(at, colour),
+        );
+        ctx.fillStyle = background;
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+        const density = ctx.getTransform().a;
+        ctx.drawImage(
+            featherFrame(video, dw * density, dh * density),
+            cx - dw / 2,
+            top,
+            dw,
+            dh,
+        );
     } else {
-        ctx.fillStyle = '#e4e2df';
+        ctx.fillStyle = '#d7d7d7';
         ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
     }
 

@@ -11,7 +11,7 @@ import { sampleLogo } from './galaxy/logoShape';
 import { buildAtlas } from './galaxy/tileArt';
 import { ProjectPanel } from './ProjectPanel';
 import { StartFlow } from './StartFlow';
-import { FLIGHT, LOGO_OUT, ServicesStory } from './story/ServicesStory';
+import { FLIGHT, GLIDE, ServicesStory } from './story/ServicesStory';
 import { StoryShared } from './story/StoryShared';
 
 /** After the container starts growing, the logo waits this long (s) then forms over FORM_TIME (s). */
@@ -41,6 +41,8 @@ function HomeScene() {
     const [logoAspect, setLogoAspect] = useState(DEFAULT_LOGO_ASPECT);
     const [step, setStep] = useState<StartStep>('button');
     const [storyOpen, setStoryOpen] = useState(false);
+    // The story faded out by itself: the button returns without squeezing.
+    const [faded, setFaded] = useState(false);
     const [panel, setPanel] = useState<{ index: number; open: boolean } | null>(
         null,
     );
@@ -117,12 +119,13 @@ function HomeScene() {
                 Math.max(0, (p - FLIGHT[0]) / (FLIGHT[1] - FLIGHT[0])),
             );
             const slot = shared.logoSlot?.getBoundingClientRect();
-            // The tiles exist only in the story's opening scenes.
-            const target =
-                m.storyOpen && slot
-                    ? 1 -
-                      smooth((p - LOGO_OUT[0]) / (LOGO_OUT[1] - LOGO_OUT[0]))
-                    : 0;
+            // The logo leaves its place beside the greeting for the middle
+            // of the screen, where the camera flies into it.
+            const glide = smooth((p - GLIDE[0]) / (GLIDE[1] - GLIDE[0]));
+            const toCentre = (from: number, to: number) =>
+                from + (to - from) * glide;
+            // The tiles exist only while the story is open.
+            const target = m.storyOpen && slot ? 1 : 0;
             galaxy.visibility +=
                 (target - galaxy.visibility) * (1 - Math.exp(-dt * 4));
 
@@ -133,8 +136,14 @@ function HomeScene() {
                 time,
                 logo: slot
                     ? {
-                          cx: slot.left + slot.width / 2,
-                          cy: slot.top + slot.height / 2,
+                          cx: toCentre(
+                              slot.left + slot.width / 2,
+                              window.innerWidth / 2,
+                          ),
+                          cy: toCentre(
+                              slot.top + slot.height / 2,
+                              window.innerHeight / 2,
+                          ),
                           w: slot.width,
                           h: slot.height,
                       }
@@ -146,14 +155,12 @@ function HomeScene() {
                       },
                 width: window.innerWidth,
                 height: window.innerHeight,
-                pointerX: pointer.x,
-                pointerY: pointer.y,
                 calm,
             });
 
             // Hover a card in flight: highlight it and show its caption.
             const flying =
-                flight > 0.05 && flight < 0.95 && !m.panelOpen && m.storyOpen;
+                flight > 0 && flight < 1 && !m.panelOpen && m.storyOpen;
             galaxy.hovered = flying ? galaxy.hitTest(pointer.x, pointer.y) : -1;
             const project = galaxy.projectOf(galaxy.hovered);
 
@@ -204,7 +211,8 @@ function HomeScene() {
         shared.restart();
     };
 
-    const endStory = () => {
+    const endStory = (byFading: boolean) => {
+        setFaded(byFading);
         setStoryOpen(false);
     };
 
@@ -223,7 +231,8 @@ function HomeScene() {
                 <div
                     className="flex shrink-0 justify-center"
                     style={{
-                        height: 'clamp(240px, 48vh, 560px)',
+                        // Never wider than the screen (less its padding).
+                        height: `min(clamp(240px, 48vh, 560px), calc((100vw - 2rem) / ${logoAspect}))`,
                         aspectRatio: String(logoAspect),
                         opacity: collapsed ? 0 : 1,
                         transition: 'opacity 0.7s ease',
@@ -252,6 +261,7 @@ function HomeScene() {
                 <StartFlow
                     hidden={panelOpen}
                     storyOpen={storyOpen}
+                    faded={faded}
                     onStep={(next) => {
                         setStep(next);
 

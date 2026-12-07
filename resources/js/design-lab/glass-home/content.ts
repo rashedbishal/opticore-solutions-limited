@@ -81,7 +81,7 @@ const MOTIFS: Motif[] = [
     'grid',
 ];
 
-export const PROJECTS: Project[] = Array.from({ length: 36 }, (_, i) => {
+export const PROJECTS: Project[] = Array.from({ length: 108 }, (_, i) => {
     const number = i + 1;
     const hue = (i * 47 + 200) % 360;
 

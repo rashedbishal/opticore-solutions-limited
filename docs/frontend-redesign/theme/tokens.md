@@ -29,7 +29,7 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `liquid`                | Fill, slosh, attraction, absorption, glow                     | [physics](physics.md), [material-and-light](material-and-light.md) |
 | `ripple`                | Ripples from press and release                                | [physics](physics.md)                                              |
 | `interaction`           | Light-up on hover and press                                   | [interaction](interaction.md)                                      |
-| `backdrop`              | Silk drift and cursor reaction                                | [foundations](foundations.md)                                      |
+| `backdrop`              | Backdrop picture, its sway and cursor bend                    | [foundations](foundations.md)                                      |
 | `typography`            | Label font and sizes                                          | [foundations](foundations.md)                                      |
 
 ## Defaults (iteration 2)
@@ -40,11 +40,10 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `tune`                         | `soft`                                                                                                               |
 | `palette.light.canvasTop`      | `#f2f3f8`                                                                                                            |
 | `palette.light.canvasBottom`   | `#d8dbe6`                                                                                                            |
-| `palette.light.silk`           | `#ffffff`                                                                                                            |
-| `palette.light.silkShade`      | `#c9cddb`                                                                                                            |
 | `palette.light.ink`            | `#3a4256`                                                                                                            |
 | `palette.light.inkActive`      | `#16265e`                                                                                                            |
 | `palette.light.inkMuted`       | `#6b7286`                                                                                                            |
+| `palette.light.secondary`      | `#092149`                                                                                                            |
 | `palette.light.liquid`         | `#5fd4ff`, `#3d6bff`, `#a070ff`                                                                                      |
 | `palette.light.envTop`         | `#ffffff`                                                                                                            |
 | `palette.light.envBottom`      | `#c4c8d6`                                                                                                            |
@@ -54,11 +53,10 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `palette.light.tint`           | `#eef0ff`                                                                                                            |
 | `palette.dark.canvasTop`       | `#181a22`                                                                                                            |
 | `palette.dark.canvasBottom`    | `#07080b`                                                                                                            |
-| `palette.dark.silk`            | `#9aa8d8`                                                                                                            |
-| `palette.dark.silkShade`       | `#020305`                                                                                                            |
 | `palette.dark.ink`             | `#eef1f8`                                                                                                            |
 | `palette.dark.inkActive`       | `#ffffff`                                                                                                            |
 | `palette.dark.inkMuted`        | `#a3a9bb`                                                                                                            |
+| `palette.dark.secondary`       | `#092149`                                                                                                            |
 | `palette.dark.liquid`          | `#45c8ff`, `#4f6dff`, `#b07bff`                                                                                      |
 | `palette.dark.envTop`          | `#5a6074`                                                                                                            |
 | `palette.dark.envBottom`       | `#0b0c10`                                                                                                            |
@@ -132,9 +130,9 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `interaction.pressExcitation`  | `1`                                                                                                                  |
 | `interaction.pressDrop`        | `0.14`                                                                                                               |
 | `interaction.glowDecay`        | `2.4`                                                                                                                |
-| `backdrop.drift`               | `0.05`                                                                                                               |
-| `backdrop.pointerReact`        | `0.5`                                                                                                                |
-| `backdrop.silkContrast`        | `1`                                                                                                                  |
+| `backdrop.image`               | `/design-lab/backdrop.jpg`                                                                                           |
+| `backdrop.sway`                | `4`                                                                                                                  |
+| `backdrop.bend`                | `12`                                                                                                                 |
 | `typography.family`            | `"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, system-ui, sans-serif` |
 | `typography.labelSize`         | `21`                                                                                                                 |
 | `typography.labelWeight`       | `500`                                                                                                                |

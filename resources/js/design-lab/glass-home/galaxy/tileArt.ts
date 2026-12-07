@@ -1,7 +1,7 @@
 import type { Project } from '../content';
 
 /** The atlas is `ATLAS_GRID × ATLAS_GRID` tiles of `TILE_PX` square. */
-export const ATLAS_GRID = 8;
+export const ATLAS_GRID = 11;
 const TILE_PX = 128;
 
 /**

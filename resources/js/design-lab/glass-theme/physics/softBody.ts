@@ -235,10 +235,9 @@ export class SoftBody {
         // Area is held by a much stiffer spring than aspect: volume barely
         // changes while the shape wobbles.
         const areaK = physics.stiffness * (1 + 3 * physics.incompressibility);
-        const areaC = Math.max(
-            2 * Math.sqrt(areaK * m),
-            c * (1 + physics.incompressibility),
-        );
+        // Exactly critical. Anything much higher is numerically unstable at
+        // PHYSICS_HZ for firm (content) bodies: their size runs away.
+        const areaC = 2 * Math.sqrt(areaK * m);
         this.logArea.step(
             Math.log(Math.max(1, target.w * target.h)),
             areaK,

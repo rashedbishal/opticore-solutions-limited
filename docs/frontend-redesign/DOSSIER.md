@@ -3,15 +3,15 @@
 **Read this first in every session.** It records where the redesign stands, what has been
 decided, what's open and what to remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-06 (iteration 4).
+Last updated: 2026-12-07 (iteration 8 built).
 
 ## Where we are
 
 | Item          | Status                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------- |
-| Current phase | Iteration 3 (curtain, jelly morph, new home and services flow), built and awaiting your review      |
+| Current phase | Iteration 8 and the cursor bend built; motion requirements await your check                         |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `liquid-glass` (kept as a reference) |
-| Next step     | Review `/design-lab/home` on a real laptop and phone (see the iteration 3 list); send feedback      |
+| Next step     | Settle `motion-spec.md` (sections H and I), then plan the motion build                              |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved          |
 
 ## How we work
@@ -233,6 +233,265 @@ the last service and "Make your sales grow"; it did not reproduce.
 Gotchas found: `npm run build` deletes `public/hot`, so run it only when the dev server is stopped
 (or recreate the file), otherwise the page silently loads the old build.
 
+### Iteration 5 (2026-12-07): plan, approved
+
+Feedback: jelly still wrong; logo cards don't come out of the logo and are too dense; service
+cards vanish; the tree circle should fill the screen and not reverse.
+
+Decisions made with you:
+
+| Topic           | Decision                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| Jelly look      | Outline waves (W/U) plus ripple rings on the face. No liquid or glow. Supersedes "edge only" |
+| Jelly timing    | Parked until you have made an AI reference clip                                              |
+| Logo flow       | The real logo cut into about 40 fragments; 3-4 come forward at a time until none are left    |
+| Services        | Fix the bug; each card holds longer; scrolling stays free (no snapping)                      |
+| Tree circle     | Video grows as now, then holds its size while the window opens to full screen. No reverse    |
+| Text over video | Secondary colour: Prussian Blue `#092149`                                                    |
+| Close button    | Move it so the "Design Lab" link no longer covers it                                         |
+
+Build order: A, B, C, then D.
+
+**A. Service cards (bug).** Cause: iteration 4 raised body damping, which made the area spring of
+content panels (`contentFirmness`) numerically unstable at 120 Hz. The panel's size runs away
+(`scale(3.4e38)`), so it disappears. This affects every `GlassPanel`, including the name box.
+
+- `physics/softBody.ts`: area damping becomes critical damping (`2 * sqrt(areaK * mass)`).
+  Buttons are practically unchanged (80 to 78).
+- `story/ServicesStory.tsx`: each service gets about 2000 px of scroll (now about 950), of which
+  about 1500 px is at rest. Other scenes keep their current scroll distances.
+- Add one Vitest test: a content panel's size stays finite and settles.
+
+**B. Close button.** `story/ServicesStory.tsx`: move it below the "Design Lab" link.
+
+**C. Tree circle** (`story/ServicesStory.tsx`, `story/storyArt.ts`, `tokens.ts`).
+
+- Phase 1 as now: circle and video grow together to the current cap.
+- Phase 2: the video holds that size; the window opens until it covers the screen. Outside the
+  video frame, its pale grey background is extended with soft edges. Risk: the extended area is
+  smooth, without the snow texture. To be judged from a screenshot.
+- Remove the reverse phase and the automatic exit. Further scrolling stays on the full scene;
+  scrolling up goes back. Close returns home.
+- Escape also returns home (an earlier note says it does, but the code has no such handler).
+- "Make your / sales grow" turn `#092149` as the window reaches them (new `secondary` palette
+  token). Note: in light mode the current text is `#16265e`, so the change will be hard to see.
+
+**D. Logo fragments** (`galaxy/logoShape.ts`, `galaxy/Galaxy.ts`, tile shaders and `drawTiles` in
+`renderer/`, `HomeDemo.tsx`, `story/ServicesStory.tsx`).
+
+- The logo is cut into about 40 irregular fragments (same cut on every visit). Assembled, it
+  looks like the logo file. The fragments fly in to form it, as the tiles do now.
+- On scroll, 3-4 fragments leave from their own places, come forward and turn into project cards,
+  then pass the camera. The next group follows, so no more than about 4 are on screen.
+- Cards are capped in size and stay nearer the middle.
+- The logo does not re-form. When it is used up, "Services" follows. Scrolling up reassembles it.
+- About 500 px of scroll per group (about 5500 px in total, now about 2000).
+- Clicking a card still opens the project panel.
+- Replaces the 2200 tinted tiles and the "loosen into a cloud" behaviour of iteration 3.
+
+**Jelly (parked): findings for when the clip arrives.**
+
+- The 64 skin points are spaced by angle from the centre. On a 320 x 80 pill, 16 of the roughly
+  27 points on each long side sit in the middle quarter of the width, so motion bunches there.
+  Space them by distance along the outline instead.
+- Each touch drives one narrow bump. W/U shapes need wider, multi-lobe wave shapes.
+- Face ripples need to return (removed in iteration 4). Whether hover also ripples is open.
+- A tuning page with sliders for the button was offered; decide when the clip arrives.
+- Save clips in `references/`.
+
+**Checks before handing over:** lint, types, Prettier, Vitest, build and bundle check; screenshots
+of each scene. Also check for a lost WebGL context after Start now: seen while investigating in
+two headless setups (OpenGL, SwiftShader), not with Vulkan; unknown in a normal browser.
+
+### Iteration 5 (2026-12-07): built, awaiting your review
+
+Built (A to D of the plan above):
+
+- **A. Service cards:** area damping is exactly critical (`softBody.ts`), with a test
+  (`resources/js/__tests__/DesignLab/softBody.test.ts`; it fails without the fix). Each service has
+  2000 px of scroll (`SERVICE_PX`). The timeline in `ServicesStory.tsx` is now written in scroll px.
+- **B. Close** sits below the "Design Lab" link. On narrow screens it hides while a project panel
+  is open, so it doesn't cover the panel.
+- **C. Tree circle:** opens to the whole screen and stays; no reverse, no automatic exit; Escape
+  added; words turn `palette.*.secondary`. The surround is the video's own background colours
+  (`TREE_BACKGROUND` in `storyArt.ts`; re-measure if the video changes) with the frame's edges
+  faded into it. This replaces a first attempt (stretched edge pixels) that left visible smears.
+- **D. Logo:** `logoShape.ts` cuts the logo file into 40 fragments; `Galaxy.ts` sends them out in
+  11 groups of 3-4 (`GROUPS`, `GROUP_PX`, `CARD_HALF`, `LANES` are the values to tune).
+
+Verified in headless Chromium on the machine's GPU (Vulkan), 1536 x 700 and 390 x 780: assembled
+logo, fragments turning into cards, card click and panel, service cards staying, circle opening,
+holding and scrolling back, text colour, Escape. Types, lint, Prettier, build and bundle check pass.
+Vitest: the same 5 tests fail as in iteration 3 (Career, Profile, PortfolioSubCategory).
+
+Not verified: how it feels in motion, a normal (headed) browser, real phones, Safari, Firefox,
+dark mode. With headless OpenGL and SwiftShader the WebGL context was lost after Start now
+(seen before this iteration's changes).
+
+**Start button collapse (found, then approved and fixed):** after Close or Escape the button
+sometimes stayed full-screen sized (3 of about 9 headless runs), because the grow animation
+(`fill: 'forwards'`) was never cancelled. `StartFlow.tsx` now cancels it when the collapse
+finishes: 12 correct runs of 12.
+
+### Iteration 6 (2026-12-07): review feedback and plan, approved
+
+- **Logo:** go back to the logo made of many small images (iteration 4 look), not cut fragments.
+  Keep real pieces of the logo coming forward, as a continuous flow (not batches), with fewer at
+  once. Each flies fully past the viewport, as if the camera moves through them, strictly along
+  the line from the logo's centre through the place it left.
+- **Tree text:** in light mode the words should visibly change, to the colour they have in dark
+  mode (white).
+- **Jelly:** you will make a clip from the designer's reference. The wave looks good on the small
+  Close button. From the code: the same 14 px click wave is about 32% of its height (18% on Start);
+  content panels divide it by `contentFirmness` (2.6); the name box takes no hover or click at all.
+
+Decisions: the logo of about 2200 small images is used up as images leave; 3-4 on screen; the
+logo glides to the screen's centre to fly; light-mode words turn white with a soft shadow.
+
+Build:
+
+- **Logo:** restore the iteration 4 mosaic (`logoShape.ts` and the tile tint in the shader, as
+  committed); drop the cut fragments.
+- **Glide:** as the greeting fades, the logo moves to the screen's centre, before images leave.
+- **Flow:** 36 images (one per project) leave one after another, evenly (about every 150 px of
+  scroll), 3-4 on screen. Each starts as its own small tile and takes about 60 neighbouring tiles,
+  which fade away, so the logo is gone with the last one.
+- **3D flight:** true perspective from the logo's centre. Position and size grow together along
+  the line from the centre through the starting spot, until the card is completely off screen. No
+  early fade. Images are not picked from the very centre, where they would only fill the screen.
+- **Length:** about 6000 px of scroll (now 5540). Scrolling back reassembles the logo. Clicking a
+  card still opens its panel.
+- **Text:** in light mode, each word turns white with a soft shadow as the circle covers it. Dark
+  mode stays as it is (white turning Prussian Blue).
+- **Files:** `galaxy/Galaxy.ts`, `galaxy/logoShape.ts`, `HomeDemo.tsx`, `renderer/shaders.ts`,
+  `renderer/GlassEngine.ts`, `story/ServicesStory.tsx`.
+
+### Iteration 6 (2026-12-07): built, awaiting your review
+
+Built as planned above. The cut-fragment logo of iteration 5 (D) is gone; `logoShape.ts` and the
+renderer are back to their iteration 4 versions. Values to tune are at the top of `Galaxy.ts`:
+`FLYERS`, `SPACING_PX` and `LIFE_PX` (their ratio is the number on screen), `CARD_HALF`,
+`MIN_RADIUS`. Flight speed is exponential in scroll; position and size always share one scale.
+
+Verified: measured on 1536 x 700, 1920 x 1080 and 390 x 780: no drift from the starting direction,
+3-4 cards on screen mid-flight, none removed while still on screen, no tiles left at the end.
+Screenshots in headless Chromium (Vulkan): flight, tree text in light and dark, phone, card panel
+and Escape. Types, lint, Prettier, build and bundle check pass; the same 5 Vitest tests fail as
+before.
+
+Not verified: how the flight feels in motion, a headed browser, real phones, Safari, Firefox.
+
+Seen, not changed:
+
+- A card grows large just before it leaves (up to about 640 px square on a 700 px tall screen).
+- Dark mode: over the full-screen pale video the white **Close** label was nearly invisible.
+  Approved and fixed: the label turns to the light mode's ink once the video is behind it
+  (`GlassButton` `darkLabel`).
+
+### Iteration 7 (2026-12-07): review feedback and plan, approved
+
+- **Logo flight:** the images are a bit too spread apart; bring them slightly closer to the screen.
+- **Tree:** grows a bit slower, finishing when the screen is full. The words keep sliding until
+  close to the centre. Their colour changes only where the circle has passed, continuously.
+- **Ending:** after the tree has grown, loop back to the home screen.
+- **Jelly:** clip to follow in `references/jelly/`.
+
+Decisions: less gap between cards; words stop just beside the plant; the tree scene takes about
+1.5x the scrolling; keep scrolling to fade back home.
+
+Build:
+
+- **Cards:** one leaves every 120 px of scroll instead of 150 (`SPACING_PX`), so 4-5 are on
+  screen. Size, direction and speed are unchanged. The flight shortens from 5810 to 4760 px.
+- **Tree pace:** words arrive over 500 px, circle and video grow over 1480 px, the circle opens
+  over 1500 px. The tree grows through both stages and finishes as the screen fills.
+- **Words:** slide in, then keep moving inward all the while, stopping just clear of the plant
+  (above and below it on narrow screens) when the screen is full.
+- **Words' colour:** a second copy in the new colour is clipped to the circle, so only the parts
+  the circle has passed over change (light: white with soft shadow; dark: Prussian Blue).
+- **Loop:** the full scene holds for 600 px, then fades over the next 700 px of scroll and returns
+  home. Scrolling back during the fade restores it. Home fades in with the button already in
+  place, without the squeeze animation. Close and Escape stay as they are.
+- **Files:** `galaxy/Galaxy.ts`, `story/ServicesStory.tsx`, `story/storyArt.ts`, `StartFlow.tsx`,
+  `HomeDemo.tsx`.
+
+### Iteration 7 (2026-12-07): built, awaiting your review
+
+Built as planned above. Notes:
+
+- The video is scrubbed from 0 to `TREE_GROWN` (8 s) of its 11.2 s: the plant is full size by
+  then, so growth ends as the screen fills. `PLANT_X`/`PLANT_Y` say where the words stop.
+- `GlassBodyHandle.snap()` was added so the button doesn't travel back from full screen after
+  the fade.
+
+Verified in headless Chromium (Vulkan), light, dark and 390 x 780: tree sequence, words stopping
+clear of the plant, colour changing only inside the circle, fade, scrolling back during the fade,
+two loops in a row with the button in place, Close and Escape, 4-5 cards on screen with exact
+direction. Types, lint, Prettier, build and bundle check pass; the same 5 Vitest tests fail as
+before. Not verified: the feel in motion, a headed browser, real phones, Safari, Firefox.
+
+Seen, not changed: on a 390 px wide screen the **home** logo is wider than the screen, so
+"OPTICORE" is cut off at both sides (the home logo is sized by height only, `HomeDemo.tsx`).
+Approved and fixed 2026-12-07: the logo is also limited by the screen's width.
+
+### Iteration 8 (2026-12-07): review feedback and plan, approved
+
+- **Jelly:** the clip in `references/jelly/` is the right one; the designer wants everything in it.
+  Requirements are written out in [`motion-spec.md`](motion-spec.md) for your check.
+- **Logo flight:** more projects, so each image takes a smaller chunk of the logo.
+- **Logo flight:** the images are still a bit too far apart; bring them closer to the screen.
+- **Background:** use the shared reference image (`WhatsApp Image 2026-12-06 at 1.20.55 PM.jpeg`,
+  in the design research folder), soft, with only very small movement.
+
+Decisions: 108 projects; cards stay nearer the middle; the background is the reference image
+itself; dark mode gets a dark version of it.
+
+Build:
+
+- **108 projects** (placeholders, `content.ts`); the card atlas grows from 8 x 8 to 11 x 11. Each
+  image takes about 20 logo tiles. Spacing is unchanged, so the logo section grows from about
+  4,800 to 13,400 px of scroll and the whole story from about 21,000 to 29,600 px.
+- **Nearer the middle:** cards grow as now but move outward more slowly at first, catching up so
+  each still leaves the screen completely. Direction stays on the same line. This bends strict
+  perspective a little (size grows ahead of distance from the centre).
+- **Background:** the reference image (1600 x 900) is added as `public/design-lab/backdrop.jpg`,
+  fitted to cover the screen, swaying by a few pixels over about 12 s. It replaces the curtain, and
+  the cursor breeze goes. Still when reduced motion is on.
+- **Dark mode:** the same image recoloured in the shader to deep navy and charcoal, curves lighter.
+- **Files:** `content.ts`, `galaxy/tileArt.ts`, `galaxy/Galaxy.ts`, `story/ServicesStory.tsx`,
+  `renderer/shaders.ts`, `renderer/GlassEngine.ts`, `tokens.ts`, the new image.
+
+### Iteration 8 (2026-12-07): built, awaiting your review
+
+Built as planned above. Values to tune: `FLYERS`, `OUTWARD_LAG` (`Galaxy.ts`) and `backdrop.sway`
+(`tokens.ts`). The curtain, its silk palette tokens and the cursor breeze are removed. The dark
+recolour reads slightly blurred copies of the picture, because darkening magnified its JPEG blocks;
+its curves are faint and a little rough. A higher-quality original would help both modes.
+
+Verified: 4-5 cards on screen, exact direction, none vanishing while visible, no tiles left (three
+screen sizes); the page renders without the fallback in light and dark and loops home. Types, lint,
+Prettier, SSR build and bundle check pass; the same 5 Vitest tests fail. Not shown to you as
+screenshots (you will check by hand). Not verified: the feel in motion, real phones, Safari,
+Firefox.
+
+### Background: cursor bend (2026-12-07): approved and built
+
+Requested: the background should also move a little with the cursor. Chosen: it **bends near the
+cursor** (not a whole-picture shift), **about 12 px**. Folds around the cursor are pushed away from
+it, mostly sideways, easing after the cursor and fading out when it leaves the window. The sway
+stays. Touch screens keep only the sway; reduced motion keeps the picture still. Value to tune:
+`backdrop.bend` (`tokens.ts`); the reach is in `picture()` (`shaders.ts`).
+
+Also approved: commit and push the Design Lab work, leaving the reference clip out
+(`references/jelly/` is now in `.gitignore`).
+
+### CI: security advisories (2026-12-07)
+
+`composer audit` failed in CI. Approved, committed (`455bab5`, `composer.lock` only) and pushed to
+GitHub and GitLab: `laravel/framework` 13.45.0, `web-token/jwt-library` 4.2.10. Local run: audit,
+Pint and Larastan clean; Pest 960 passed, 1 skipped, 1 failed only because this machine lacks PHP's
+`imap` extension (`EmailLeadsTest`; CI installs it). The CI run itself was not watched.
+
 ## Open items (waiting on you or the team)
 
 - [ ] New brand guide: colours, logo (purplish), fonts. Then replace the placeholder palette in
@@ -262,6 +521,9 @@ Gotchas found: `npm run build` deletes `public/hot`, so run it only when the dev
 
 ## Points to remember
 
+- **Running Vitest also deletes `public/hot`** (it loads the Vite config). With the dev server
+  still running, the page then silently serves the old build: recreate the file with the dev
+  server's URL, or restart `npm run dev`.
 - **The React Compiler memoises on object identity.** The theme store therefore replaces the
   theme object on every change (`tokens.ts`). Never mutate it in place, or React will miss the
   change.

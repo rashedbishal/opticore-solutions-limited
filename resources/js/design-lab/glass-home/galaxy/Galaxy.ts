@@ -10,33 +10,43 @@ export interface ScreenRect {
 }
 
 export interface GalaxyFrame {
-    /** Flight position, 0–1: 0 and 1 are the held logo, between is flight. */
+    /** Flight position, 0–1: 0 is the whole logo, 1 has no logo left. */
     t: number;
     dt: number;
     time: number;
     /** The logo forming, 0–1: tiles fly in to their cells one by one. */
     form: number;
-    /** Where the logo sits on screen. */
+    /** Where the logo sits on screen. The flight moves out from its centre. */
     logo: ScreenRect;
     width: number;
     height: number;
-    pointerX: number;
-    pointerY: number;
     calm: boolean;
 }
 
-/** Start depth of a card (the logo's plane), and how near it gets to the camera. */
-const FAR = 8;
-const NEAR = 0.34;
-/** A card's half size at the logo, px (cards are bigger than the logo's tiles). */
-const CARD_HALF = 15;
-/** How many cards the logo throws out. */
-const CARDS = 150;
-/** The share of the flight in which cards are launched, and each one's life. */
-const LAUNCH_SPAN = 0.62;
-const LIFE = 0.34;
-/** How far the logo's tiles loosen, as a share of the logo's longer side. */
-const LOOSEN = 0.03;
+/** How many images fly forward: one per project. */
+const FLYERS = 108;
+/** Scroll px between one image leaving and the next, and for one flight.
+ * LIFE / SPACING is about how many are on screen at once. */
+const SPACING_PX = 120;
+const LIFE_PX = 560;
+/** Scroll px from the first image leaving to the last one gone. */
+export const FLIGHT_PX = (FLYERS - 1) * SPACING_PX + LIFE_PX;
+
+/** A card's half size on the logo's plane, as a share of the logo's longer
+ * side. Perspective scales it up from there. */
+const CARD_HALF = 0.07;
+/** Images start at least this far from the logo's centre (same units):
+ * nearer ones would only fill the screen instead of passing by. */
+const MIN_RADIUS = 0.25;
+/** How long a card holds back near the middle before moving out: 1 moves
+ * with its size (strict perspective), higher stays central for longer. */
+const OUTWARD_LAG = 1.6;
+/** The longest scale a flight may reach (a guard for odd screen shapes). */
+const MAX_SCALE = 40;
+/** Small tiles leaving with an image: how long the fade takes, and how much
+ * their starts are staggered, in scroll px. */
+const SHED_PX = 150;
+const SHED_SPREAD_PX = 120;
 /** How strongly the logo tiles are tinted toward the logo's colours. */
 const LOGO_TINT = 0.72;
 
@@ -46,7 +56,7 @@ function smooth(x: number) {
     return t * t * (3 - 2 * t);
 }
 
-/** Small seeded PRNG, so the galaxy looks the same on every visit. */
+/** Small seeded PRNG, so the flight looks the same on every visit. */
 function random(seed: number) {
     let a = seed;
 
@@ -61,16 +71,15 @@ function random(seed: number) {
 }
 
 /**
- * Image tiles. Two kinds share one buffer:
- *
- * - **Logo tiles** hold the logo's shape the whole time. Each sits in its
- *   own cell, tinted by the logo's colour there. During a flight they only
- *   loosen into a cloud that keeps the logo's outline (a little scatter and
- *   depth), then tighten back.
- * - **Cards** (project images) are thrown out by the logo, one after
- *   another, each from a tile of the logo. They fly at the camera and past
- *   it, growing as they come. Far away they look solid; the nearer they get
- *   the more holographic they become, so the camera passes through them.
+ * The logo made of small image tiles, and the camera flying into it. At rest
+ * every tile sits in its cell, tinted by the logo's colour there. As the
+ * flight advances, one tile after another becomes a project card and comes
+ * at the camera: it grows, and travels straight out along the line from the
+ * logo's centre through the cell it left, until it is past the edge of the
+ * screen. It moves out more slowly than it grows at first (OUTWARD_LAG), so
+ * cards stay near the middle for longer. The small tiles
+ * around it fade away as it goes, so the logo is used up. Scrolling back
+ * brings everything home.
  *
  * Tiles are drawn by the glass engine, behind the glass.
  */
@@ -81,18 +90,16 @@ export class Galaxy implements TileSource {
     data = new Float32Array(0);
     count = 0;
 
-    /** Fades the whole field (e.g. when the story moves past the logo). */
+    /** Fades the whole field (e.g. when the story is closed). */
     visibility = 1;
 
     private shape: LogoShape | null = null;
-    /** Logo tiles: indices 0…n−1. Cards: n…n+CARDS−1. */
-    private n = 0;
     private total = 0;
     private project = new Int16Array(0);
-    /** Per card: the logo tile it comes from, and when it launches (0–1). */
-    private emitter = new Int32Array(0);
+    /** Per tile: whether it flies, and when its image leaves (scroll px). */
+    private flies = new Uint8Array(0);
     private launch = new Float32Array(0);
-    /** Per logo tile: a random direction (x, y) and depth (z), −1…1. */
+    /** Per tile: a random direction it forms from, −1…1. */
     private jitter = new Float32Array(0);
     private phase = new Float32Array(0);
     private sx = new Float32Array(0);
@@ -100,6 +107,7 @@ export class Galaxy implements TileSource {
     private size = new Float32Array(0);
     private alpha = new Float32Array(0);
     private holo = new Float32Array(0);
+    private card = new Float32Array(0);
     private highlight = new Float32Array(0);
     private order: number[] = [];
     hovered = -1;
@@ -112,22 +120,21 @@ export class Galaxy implements TileSource {
     }
 
     setShape(shape: LogoShape) {
-        const n = shape.count;
-        const total = n + CARDS;
+        const total = shape.count;
         const rand = random(7);
         this.shape = shape;
-        this.n = n;
         this.total = total;
         this.project = new Int16Array(total);
-        this.emitter = new Int32Array(total);
+        this.flies = new Uint8Array(total);
         this.launch = new Float32Array(total);
-        this.jitter = new Float32Array(total * 3);
+        this.jitter = new Float32Array(total * 2);
         this.phase = new Float32Array(total);
         this.sx = new Float32Array(total);
         this.sy = new Float32Array(total);
         this.size = new Float32Array(total);
         this.alpha = new Float32Array(total);
         this.holo = new Float32Array(total);
+        this.card = new Float32Array(total);
         this.highlight = new Float32Array(total);
         this.data = new Float32Array(total * 12);
         this.order = Array.from({ length: total }, (_, i) => i);
@@ -135,31 +142,88 @@ export class Galaxy implements TileSource {
         for (let i = 0; i < total; i++) {
             this.project[i] = Math.floor(rand() * this.projectCount);
             this.phase[i] = rand();
-            // Random point in a disc, plus a depth.
             const a = rand() * Math.PI * 2;
             const r = Math.sqrt(rand());
-            this.jitter[i * 3] = Math.cos(a) * r;
-            this.jitter[i * 3 + 1] = Math.sin(a) * r;
-            this.jitter[i * 3 + 2] = rand() * 2 - 1;
+            this.jitter[i * 2] = Math.cos(a) * r;
+            this.jitter[i * 2 + 1] = Math.sin(a) * r;
         }
 
-        // Cards: each from its own part of the logo, launched in a random
-        // order one after another.
-        const order = Array.from({ length: CARDS }, (_, k) => k);
+        const flyers = this.pickFlyers(shape, rand);
 
-        for (let k = CARDS - 1; k > 0; k--) {
-            const j = Math.floor(rand() * (k + 1));
-            [order[k], order[j]] = [order[j], order[k]];
+        // Successive images head in well separated directions: the order of
+        // leaving steps round the circle (13 shares no factor with 108).
+        flyers.forEach((leader, turn) => {
+            const k = (turn * 13) % FLYERS;
+            this.flies[leader] = 1;
+            this.launch[leader] = k * SPACING_PX;
+            this.project[leader] = k % this.projectCount;
+        });
+
+        // Every other tile leaves with the image nearest to it.
+        for (let i = 0; i < total; i++) {
+            if (this.flies[i]) {
+                continue;
+            }
+
+            let best = Infinity;
+
+            for (const f of flyers) {
+                const dx = shape.points[i * 2] - shape.points[f * 2];
+                const dy = shape.points[i * 2 + 1] - shape.points[f * 2 + 1];
+                const d = dx * dx + dy * dy;
+
+                if (d < best) {
+                    best = d;
+                    this.launch[i] = this.launch[f];
+                }
+            }
+        }
+    }
+
+    /** One tile for each of FLYERS directions, listed round the circle. */
+    private pickFlyers(shape: LogoShape, rand: () => number) {
+        const outer: number[] = [];
+
+        for (let i = 0; i < shape.count; i++) {
+            if (
+                Math.hypot(shape.points[i * 2], shape.points[i * 2 + 1]) >=
+                MIN_RADIUS
+            ) {
+                outer.push(i);
+            }
         }
 
-        for (let k = 0; k < CARDS; k++) {
-            const i = n + k;
-            this.emitter[i] = Math.min(
-                n - 1,
-                Math.floor(((k + rand()) / CARDS) * n),
-            );
-            this.launch[i] = (order[k] / CARDS) * LAUNCH_SPAN;
-        }
+        const taken = new Set<number>();
+
+        return Array.from(
+            { length: Math.min(FLYERS, outer.length) },
+            (_, k) => {
+                const angle = (k / FLYERS) * Math.PI * 2 - Math.PI;
+                let best = outer[0];
+                let bestScore = Infinity;
+
+                for (const i of outer) {
+                    const a = Math.atan2(
+                        shape.points[i * 2 + 1],
+                        shape.points[i * 2],
+                    );
+                    const off = Math.abs(
+                        Math.atan2(Math.sin(a - angle), Math.cos(a - angle)),
+                    );
+                    // Nearest direction; the random part varies the radius.
+                    const score = off + rand() * 0.06;
+
+                    if (!taken.has(i) && score < bestScore) {
+                        best = i;
+                        bestScore = score;
+                    }
+                }
+
+                taken.add(best);
+
+                return best;
+            },
+        );
     }
 
     get ready() {
@@ -173,7 +237,7 @@ export class Galaxy implements TileSource {
             const hs = this.size[i];
 
             if (
-                i >= this.n &&
+                this.card[i] > 0.6 &&
                 this.alpha[i] > 0.4 &&
                 hs > 12 &&
                 Math.abs(x - this.sx[i]) < hs &&
@@ -199,82 +263,75 @@ export class Galaxy implements TileSource {
             return;
         }
 
-        const t = Math.min(1, Math.max(0, f.t));
+        const scrolled = Math.min(1, Math.max(0, f.t)) * FLIGHT_PX;
         const longer = Math.max(f.logo.w, f.logo.h);
-
-        // How loose the logo is: 0 held, 1 a cloud (mid-flight).
-        const loose = smooth(t / 0.2) * (1 - smooth((t - 0.8) / 0.2));
+        const cardHalf = longer * CARD_HALF;
         const hlEase = 1 - Math.exp(-f.dt * 12);
 
         for (let i = 0; i < this.total; i++) {
-            if (i < this.n) {
-                // Logo tile: its cell, plus a bounded loosening.
-                const jx = this.jitter[i * 3];
-                const jy = this.jitter[i * 3 + 1];
-                const jz = this.jitter[i * 3 + 2];
-                const ph = this.phase[i] * 6.283;
-                const drift = f.calm ? 0 : 1;
-                const wobX = Math.sin(f.time * 0.9 + ph) * 0.35 * drift;
-                const wobY = Math.cos(f.time * 0.8 + ph * 1.3) * 0.35 * drift;
-                const spread = longer * LOOSEN * loose;
-                // Forming: each tile glides in from a wide scatter, one
-                // after another.
-                const formed = smooth((f.form - this.phase[i] * 0.55) / 0.45);
-                const away = (1 - formed) * longer * 0.9;
-                this.sx[i] =
-                    f.logo.cx +
-                    shape.points[i * 2] * longer +
-                    (jx + wobX) * spread +
-                    jx * away;
-                this.sy[i] =
-                    f.logo.cy +
-                    shape.points[i * 2 + 1] * longer +
-                    (jy + wobY) * spread +
-                    jy * away;
-                // Near tiles are bigger, far ones smaller and dimmer.
-                const depth = 1 + jz * 0.4 * loose;
-                this.size[i] =
-                    shape.spacing * longer * 0.5 * depth * (0.4 + 0.6 * formed);
-                this.alpha[i] =
-                    (1 - 0.3 * loose * (0.5 - 0.5 * jz)) *
-                    this.visibility *
-                    formed;
-                this.holo[i] = 0;
-            } else {
-                // Card: leaves its tile of the logo and flies at the camera.
-                // u is its own progress, 0 at the logo to 1 passing the camera.
-                const u = (t - this.launch[i]) / LIFE;
+            const dx = shape.points[i * 2] * longer;
+            const dy = shape.points[i * 2 + 1] * longer;
+            // Forming: each tile glides in from a wide scatter, one after
+            // another.
+            const formed = smooth((f.form - this.phase[i] * 0.55) / 0.45);
+            const away = (1 - formed) * longer * 0.9;
+            const tileHalf =
+                shape.spacing * longer * 0.5 * (0.4 + 0.6 * formed);
+            let x = f.logo.cx + dx + this.jitter[i * 2] * away;
+            let y = f.logo.cy + dy + this.jitter[i * 2 + 1] * away;
+            let size = tileHalf;
+            let alpha = formed;
+            let holo = 0;
+            let card = 0;
 
-                if (u <= 0 || u >= 1) {
-                    this.alpha[i] = 0;
-                    this.size[i] = 0;
-                    this.sx[i] = -9999;
-                    this.sy[i] = -9999;
-                    this.holo[i] = 0;
-                } else {
-                    const e = this.emitter[i];
-                    const tx = f.logo.cx + shape.points[e * 2] * longer;
-                    const ty = f.logo.cy + shape.points[e * 2 + 1] * longer;
-                    // Perspective: depth shrinks from FAR to NEAR; the card
-                    // grows and drifts outward from the logo as it nears.
-                    const depth = FAR * (1 - u) + NEAR * u;
-                    const scale = FAR / depth;
-                    // A little sideways, so cards don't all stack in the middle.
-                    const sideX = this.jitter[i * 3] * longer * 0.12;
-                    const sideY = this.jitter[i * 3 + 1] * longer * 0.12;
-                    this.sx[i] = f.logo.cx + (tx + sideX - f.logo.cx) * scale;
-                    this.sy[i] = f.logo.cy + (ty + sideY - f.logo.cy) * scale;
-                    this.size[i] = CARD_HALF * scale;
-                    // In from nothing at the logo; solid far away, hologram
-                    // as it nears, gone as it passes through the camera.
-                    this.alpha[i] =
-                        smooth(u / 0.08) *
-                        (1 - smooth((scale - 14) / 8)) *
-                        this.visibility;
-                    this.holo[i] = smooth((scale - 3) / 9);
+            if (this.flies[i]) {
+                // u is this image's flight: 0 in the logo, 1 past the screen.
+                const u = (scrolled - this.launch[i]) / LIFE_PX;
+
+                if (u >= 1) {
+                    alpha = 0;
+                } else if (u > 0) {
+                    // The scale at which the whole card is off the screen.
+                    const out = Math.min(
+                        MAX_SCALE,
+                        Math.abs(dx) > cardHalf
+                            ? f.width / 2 / (Math.abs(dx) - cardHalf)
+                            : MAX_SCALE,
+                        Math.abs(dy) > cardHalf
+                            ? f.height / 2 / (Math.abs(dy) - cardHalf)
+                            : MAX_SCALE,
+                    );
+                    const scale = Math.pow(Math.max(1, out * 1.04), u);
+                    // Out along the same line, but later than it grows.
+                    const reach = Math.pow(
+                        Math.max(1, out * 1.04),
+                        Math.pow(u, OUTWARD_LAG),
+                    );
+                    card = smooth(u / 0.2);
+                    x = f.logo.cx + dx * reach;
+                    y = f.logo.cy + dy * reach;
+                    size = tileHalf + (cardHalf * scale - tileHalf) * card;
+                    // Solid on the way, a little see-through as it passes.
+                    holo = smooth((u - 0.6) / 0.4) * 0.6;
                 }
+            } else {
+                // A small tile: fades away as its neighbour image leaves.
+                alpha *=
+                    1 -
+                    smooth(
+                        (scrolled -
+                            this.launch[i] -
+                            this.phase[i] * SHED_SPREAD_PX) /
+                            SHED_PX,
+                    );
             }
 
+            this.sx[i] = x;
+            this.sy[i] = y;
+            this.size[i] = size;
+            this.alpha[i] = alpha * this.visibility;
+            this.holo[i] = holo;
+            this.card[i] = card;
             this.highlight[i] +=
                 ((i === this.hovered ? 1 : 0) - this.highlight[i]) * hlEase;
         }
@@ -301,7 +358,6 @@ export class Galaxy implements TileSource {
 
             const hl = this.highlight[i];
             const o = k * 12;
-            const logoTile = i < this.n;
             this.data[o] = this.sx[i];
             this.data[o + 1] = this.sy[i];
             this.data[o + 2] = this.size[i] * (1 + hl * 0.06);
@@ -309,10 +365,11 @@ export class Galaxy implements TileSource {
             this.data[o + 4] = this.project[i] % (ATLAS_GRID * ATLAS_GRID);
             this.data[o + 5] = hl;
             this.data[o + 6] = this.holo[i];
-            this.data[o + 7] = logoTile ? LOGO_TINT : 0;
-            this.data[o + 8] = logoTile ? colors[i * 3] : 0;
-            this.data[o + 9] = logoTile ? colors[i * 3 + 1] : 0;
-            this.data[o + 10] = logoTile ? colors[i * 3 + 2] : 0;
+            // The logo tint leaves a tile as it turns into a card.
+            this.data[o + 7] = LOGO_TINT * (1 - this.card[i]);
+            this.data[o + 8] = colors[i * 3];
+            this.data[o + 9] = colors[i * 3 + 1];
+            this.data[o + 10] = colors[i * 3 + 2];
             this.data[o + 11] = this.phase[i];
             k++;
         }

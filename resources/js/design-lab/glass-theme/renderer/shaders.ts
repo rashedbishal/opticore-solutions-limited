@@ -59,16 +59,14 @@ vec3 spectrum(float t) {
 
 export const BACKDROP_FRAGMENT = /* glsl */ `
 ${COMMON}
-uniform vec2 uPointer;        // smoothed pointer, 0..1
+uniform sampler2D uImage;     // the backdrop picture, mipmapped
+uniform vec2 uImageSize;      // its size, px; (0, 0) until it has loaded
+uniform float uSway;          // how far it sways, px
+uniform vec3 uBreeze;         // cursor x, y (CSS px), push at its strongest (px)
 uniform vec3 uCanvasTop;
 uniform vec3 uCanvasBottom;
-uniform vec3 uSilk;
-uniform vec3 uSilkShade;
 uniform vec3 uCaustic;
 uniform vec3 uShadowColor;
-uniform float uDrift;
-uniform float uPointerReact;
-uniform float uSilkContrast;
 uniform float uCaustics;
 uniform float uShadow;
 uniform float uSpill;
@@ -77,72 +75,45 @@ uniform float uDark;
 in vec2 vUv;
 out vec4 fragColor;
 
-// Slow, random-feeling gusts: 0 (still air) to 1 (a strong gust). Incommensurate
-// sines never repeat in any time a visitor will notice.
-float gust(float t) {
-    float g = 0.5 * sin(t * 0.37) + 0.3 * sin(t * 0.91 + 1.3) + 0.2 * sin(t * 1.73 + 4.1);
-    return smoothstep(-0.25, 0.85, g);
-}
+// The backdrop picture, covering the screen and swaying very slightly
+// (about once every 12 s), and bending a little around the cursor. Dark mode recolours it: deep navy to charcoal,
+// with its curves of light kept as the lighter lines.
+vec3 picture(vec2 p) {
+    float scale = max(uRes.x / uImageSize.x, uRes.y / uImageSize.y) * 1.02;
+    vec2 sway = uSway * vec2(
+        sin(uTime * 0.52 + p.y / uRes.y * 3.0),
+        0.7 * sin(uTime * 0.41 + p.x / uRes.x * 4.0)
+    );
+    // Folds near the cursor are pushed away from it, mostly sideways. The
+    // push is nothing under the cursor, strongest a short way out, then fades.
+    vec2 from = (p - uBreeze.xy) / (uRes.y * 0.22);
+    vec2 push = uBreeze.z * from * exp(0.5 - 0.5 * dot(from, from)) * vec2(1.0, 0.4);
+    vec2 at = (p + sway - push - uRes * 0.5) / (uImageSize * scale) + 0.5;
+    vec3 c = texture(uImage, at).rgb;
+    if (uDark < 0.5) return c;
 
-// A hanging curtain with wind passing through it. Returns the lit cloth.
-//   q: aspect-correct position (height = 1, y down), t: wind time,
-//   breeze: pointer position in the same space, strength: how much it pushes.
-vec3 curtain(vec3 base, vec2 q, float t, vec2 breeze, float strength) {
-    // The hem swings more than the rail the curtain hangs from.
-    float hang = smoothstep(0.0, 1.0, q.y);
-    float g1 = gust(t);
-    float g2 = gust(t * 1.6 + 3.0);
-
-    // Billows: waves of cloth travelling through it, stronger in a gust.
-    float billow = 0.5 * sin(q.x * 0.9 - t * 0.9 + q.y * 1.4)
-        + 0.5 * sin(q.x * 0.45 - t * 0.5 - q.y * 0.7 + 2.0);
-    float flutter = sin(q.y * 2.2 - t * 1.4 + q.x * 1.1);
-    float sway = hang * ((0.05 + 0.2 * g1) * billow + 0.05 * g2 * flutter);
-
-    // The cursor is a gentle breeze: it pushes the cloth sideways, away
-    // from where it passes.
-    vec2 pd = q - breeze;
-    sway += strength * 0.5 * pd.x * exp(-dot(pd, pd) * 5.0);
-
-    // Pleats run down the cloth. They are gathered at the rail and open
-    // out toward the hem, and the wind shifts them sideways.
-    float x = q.x + sway;
-    float spacing = 1.15 + 0.45 * hang + 0.15 * sin(q.x * 0.5 + 1.0);
-    float ph = x / spacing * 6.2831853;
-    float cloth = cos(ph) + 0.18 * cos(2.0 * ph + 1.0 + billow * 0.9);
-    float slope = -(sin(ph) + 0.36 * sin(2.0 * ph + 1.0 + billow * 0.9));
-
-    // Light comes from the upper left: slopes facing it brighten.
-    float lit = clamp(0.5 - 0.5 * slope * 0.55, 0.0, 1.0);
-    float crest = pow(clamp(0.5 + 0.5 * cloth * 0.75, 0.0, 1.0), 3.0);
-    float valley = pow(clamp(0.5 - 0.5 * cloth * 0.75, 0.0, 1.0), 2.5);
-
-    // A thin sheen along each ridge, like light running on silk.
-    float ridge = abs(fract(ph / 6.2831853 + 0.5) - 0.5) * 2.0;
-    float sheen = exp(-pow(ridge / 0.07, 2.0)) * smoothstep(0.2, 0.9, cloth) * (0.4 + 0.6 * g1);
-
-    vec3 col = base;
-    col = mix(col, uSilkShade, valley * 0.16 * uSilkContrast);
-    col = mix(col, uSilk, (crest * 0.3 + (lit - 0.5) * 0.18) * uSilkContrast);
-    col = mix(col, uSilk, sheen * 0.35 * uSilkContrast);
-    // Gusts brighten the cloth a touch as it billows toward the light.
-    col += uSilk * g1 * hang * 0.025 * (1.0 - uDark * 0.6);
-    return col;
+    // Read slightly blurred copies: darkening magnifies the picture's JPEG
+    // blocks. The little noise at the end hides banding in the dark tones.
+    vec3 luma = vec3(0.299, 0.587, 0.114);
+    float lum = dot(textureLod(uImage, at, 3.0).rgb, luma);
+    // What stands out from its blurred surroundings is a curve of light.
+    float curve = max(
+        dot(textureLod(uImage, at, 1.0).rgb - textureLod(uImage, at, 5.0).rgb, luma) - 0.008,
+        0.0
+    );
+    vec3 night = mix(vec3(0.028, 0.034, 0.055), vec3(0.105, 0.135, 0.22),
+        smoothstep(0.80, 0.98, lum));
+    float grain = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    return night + vec3(0.60, 0.66, 0.85) * min(curve * 8.0, 0.5) + grain / 255.0;
 }
 
 void main() {
     vec2 p = pixel();
-    vec2 uv = vec2(p.x / uRes.y, p.y / uRes.y); // aspect-correct, height = 1
-    float t = uTime * uDrift * 8.0;
 
-    vec3 col = mix(uCanvasTop, uCanvasBottom, smoothstep(0.0, 1.0, p.y / uRes.y));
-
-    // The curtain: wind gusts move it, and the cursor is a gentle breeze.
-    vec2 breeze = vec2(uPointer.x * uRes.x / uRes.y, uPointer.y);
-    col = curtain(col, uv, t, breeze, uPointerReact);
-
-    // Floor: the lower part of the studio darkens slightly toward the viewer.
-    col *= 1.0 - smoothstep(0.75, 1.0, p.y / uRes.y) * 0.04;
+    // A plain gradient stands in until the picture has loaded.
+    vec3 col = uImageSize.x > 0.0
+        ? picture(p)
+        : mix(uCanvasTop, uCanvasBottom, smoothstep(0.0, 1.0, p.y / uRes.y));
 
     for (int i = 0; i < MAXB; i++) {
         if (i >= uCount) break;
@@ -326,7 +297,7 @@ uniform sampler2D uLabels;
 uniform sampler2D uBodyData;  // r: skin offset per rim node
 uniform vec2 uLabelSize;      // atlas size, px
 uniform float uLabelRow;      // atlas row height, px
-uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, 0
+uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, dark ink mix
 uniform vec4 uPtr[MAXB];      // pointer x, y (CSS px), 0, 0
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), 0
 
@@ -349,6 +320,7 @@ uniform float uPointerLight;
 uniform float uPointerHeight;
 uniform vec3 uInk;
 uniform vec3 uInkActive;
+uniform vec3 uInkDark;
 uniform float uDark;
 
 in vec2 vUv;
@@ -515,7 +487,8 @@ void main() {
         vec2 rest = X.xy / max(R.zw, vec2(1.0));
         vec2 warp = bend * 0.5 * clamp(waveAct * 2.0, 0.0, 1.0);
         float ink = labelAt(b, (q + warp) * rest);
-        body = mix(body, mix(uInk, uInkActive, uLabel[b].z), ink);
+        vec3 inkColor = mix(mix(uInk, uInkActive, uLabel[b].z), uInkDark, uLabel[b].w);
+        body = mix(body, inkColor, ink);
 
         col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));
     }

@@ -18,11 +18,11 @@ export type GlassMode = 'light' | 'dark';
 export interface Palette {
     canvasTop: string;
     canvasBottom: string;
-    silk: string;
-    silkShade: string;
     ink: string;
     inkActive: string;
     inkMuted: string;
+    /** Brand secondary: in dark mode, text lying over the tree video. */
+    secondary: string;
     /** Accent colours for UI art (the story's drawings). The glass has none. */
     liquid: [string, string, string];
     envTop: string;
@@ -145,12 +145,12 @@ export interface Interaction {
 }
 
 export interface Backdrop {
-    /** Speed of the curtain's wind (0 = still air). */
-    drift: number;
-    /** How much the cursor pushes the curtain (a gentle breeze). */
-    pointerReact: number;
-    /** Contrast of the curtain's folds. */
-    silkContrast: number;
+    /** The picture behind everything; dark mode recolours it. */
+    image: string;
+    /** How far the picture sways, px (0 = still). */
+    sway: number;
+    /** How far the cursor pushes the picture near it, px (0 = not at all). */
+    bend: number;
 }
 
 export interface Typography {
@@ -215,11 +215,10 @@ export const DEFAULT_THEME: GlassTheme = {
         light: {
             canvasTop: '#f2f3f8',
             canvasBottom: '#d8dbe6',
-            silk: '#ffffff',
-            silkShade: '#c9cddb',
             ink: '#3a4256',
             inkActive: '#16265e',
             inkMuted: '#6b7286',
+            secondary: '#092149',
             liquid: ['#5fd4ff', '#3d6bff', '#a070ff'],
             envTop: '#ffffff',
             envBottom: '#c4c8d6',
@@ -231,11 +230,10 @@ export const DEFAULT_THEME: GlassTheme = {
         dark: {
             canvasTop: '#181a22',
             canvasBottom: '#07080b',
-            silk: '#9aa8d8',
-            silkShade: '#020305',
             ink: '#eef1f8',
             inkActive: '#ffffff',
             inkMuted: '#a3a9bb',
+            secondary: '#092149',
             liquid: ['#45c8ff', '#4f6dff', '#b07bff'],
             envTop: '#5a6074',
             envBottom: '#0b0c10',
@@ -297,9 +295,9 @@ export const DEFAULT_THEME: GlassTheme = {
         randomness: 0.35,
     },
     backdrop: {
-        drift: 0.05,
-        pointerReact: 0.5,
-        silkContrast: 1,
+        image: '/design-lab/backdrop.jpg',
+        sway: 4,
+        bend: 12,
     },
     typography: {
         family: '"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter Variable", Inter, system-ui, sans-serif',
