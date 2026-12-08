@@ -966,6 +966,61 @@ looked rough while blurred on press. Fixed as defects, no behaviour change:
   it; joined glass now draws every label whole. Corners where unlike outlines cross are rounded
   (`flow` in `physics/liquid.ts`: none for matching pills, more the more they differ).
 
+### Rim bending (2026-12-08): previews made, waiting for your choices
+
+The droplet work was committed (`9cea076`) and pushed. Feedback: light and background colour
+should bend round the edge like liquid glass (clip at 19 s: the slider's blue wraps round the
+top of the thumb although the track runs through the middle).
+
+**Cause:** our rim samples what lies **outside** the glass. The clip's rim shows what lies under
+the **middle**: a thin band wraps round the edge, with a clear window between it and the track.
+**Fix:** near the edge, sample inward toward the centre, strongest at the very edge
+(`renderer/shaders.ts` only). Previews: [rim-options.png](references/rim-options.png) (today,
+A, B, C). Limits: the clip is filmed at an angle, so its colour curls further round than ours;
+our toggle thumb sits almost wholly on its track, so it reads nearly solid blue.
+
+**Plan (approved, toggle track 16 px).** Chosen: strength **B**; a **slimmer toggle track**
+([toggle-options.png](references/toggle-options.png)); **all glass**, frosted panels included;
+**specimen page first**.
+
+1. Near the edge the glass shows what lies toward its middle (B: band 0.18 of the half height,
+   reach 0.8), replacing today's pull from outside. The thin edge line and the colour caught
+   from nearby objects stay.
+2. Applies to buttons, controls, droplets, merged shapes, the menu and the sidebar, behind the
+   switch only the specimen page turns on.
+3. The toggle's track gets thinner under the same thumb.
+
+Files: `renderer/shaders.ts`, `renderer/GlassEngine.ts`, `tokens.ts` and `theme/tokens.md`
+(the two values), `react/GlassToggle.tsx`.
+
+**Built 2026-12-08, awaiting your review.** Tokens `material.wrapWidth` and `wrapReach`
+(uniform `uWrap`, reach 0 unless the droplet switch is on). Checked in headless Chromium:
+sliders, toggle, circle, merged and split shapes, menu, sidebar; homepage looks as before; no
+errors. Grid lines also wrap, showing as short arcs just inside the rim of clear shapes.
+
+### Rim bending review (2026-12-08): physics-based refraction, approved and built
+
+Feedback on the built rim bending (not committed): it needs to be smoother and more realistic,
+following light physics. **Cause:** the bend was a hand-tuned curve squeezed into a few pixels,
+read once per pixel, so edges looked hard and the grid broke into segments.
+
+**Plan:** treat the glass as a rounded slab and bend light by **Snell's law**:
+
+1. A smooth (squircle) edge profile of a chosen width, flat on top.
+2. The surface slope gives the angle of incidence; `ior` gives the refracted angle; the sideways
+   shift is that deviation times the distance to the surface below.
+3. Four readings across each pixel, so strong bends stay smooth (no jagged edges).
+4. Replaces the hand-tuned band (`wrapWidth`/`wrapReach` become edge width and float height).
+   Specimen page only; shader, tokens and token notes.
+
+Previews: [refraction-options.png](references/refraction-options.png) (today, A, B, C: edge
+width and float 0.5/0.5, 0.75/0.65, 1.0/0.75 of the half height). Four readings cost more per
+pixel; frame rate is still unmeasured.
+
+**Chosen: B, no dispersion. Built:** tokens `material.edgeRound` 0.75 and `floatHeight` 0.65
+(uniform `uRound`, off unless the droplet switch is on). It replaces `wrapWidth`/`wrapReach`.
+Awaiting your review.
+
 ## Reminders to raise with you
 
 Raise these when branding or going live comes up.

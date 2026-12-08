@@ -2,8 +2,9 @@ import { useRef } from 'react';
 import { useGlassBody } from './useGlassBody';
 import { pill, usePainter } from './usePainter';
 
-/** Track and thumb sizes, px. The thumb is larger than its track. */
-const TRACK = { width: 84, height: 32 };
+/** Track and thumb sizes, px. The thumb is far larger than its track, so
+ * clear glass shows around the colour. */
+const TRACK = { width: 84, height: 16 };
 const THUMB = { width: 62, height: 46 };
 /** How far the thumb reaches past the ends of the track. */
 const OVERHANG = 5;

@@ -299,7 +299,10 @@ export class GlassEngine {
 
     constructor(
         private readonly store: ThemeStore,
-        /** Water-droplet motion: bounce, necks, tips and a white tap. */
+        /**
+         * Water-droplet glass: bounce, necks, tips, a white tap, and a
+         * rounded edge that refracts like real glass.
+         */
         readonly droplet = false,
     ) {}
 
@@ -1460,6 +1463,11 @@ export class GlassEngine {
             ['uEdge', m.edge],
         ];
         floats.forEach(([name, value]) => gl.uniform1f(g.uniform(name), value));
+        gl.uniform2f(
+            g.uniform('uRound'),
+            this.droplet ? m.edgeRound : 0,
+            m.floatHeight,
+        );
 
         const colors: [string, string][] = [
             ['uInk', palette.ink],

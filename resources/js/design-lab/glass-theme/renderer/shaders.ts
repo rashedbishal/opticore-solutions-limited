@@ -299,6 +299,7 @@ uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1),
 uniform float uIor;
 uniform float uRefraction;
 uniform float uMagnify;       // how much the glass enlarges what is under it
+uniform vec2 uRound;          // rounded glass: edge width, float height (shares of the half height; 0 = off)
 uniform float uRim;
 uniform float uEdge;          // darkness of the thin line where no light catches
 uniform vec3 uKeyDir;
@@ -508,7 +509,36 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
     float t = clamp(1.0 - e / zone, 0.0, 1.0);
     float bend = pow(t, 2.2) * zone * (0.9 + 0.5 * lift) * strength * appear;
     vec2 at = p - held * shrink + g * bend;
-    vec3 body = sceneAt(at, frost);
+    vec3 body;
+    if (uRound.x > 0.0) {
+        // Rounded glass floating over the page, bent by Snell's law. The
+        // edge has a smooth (squircle) profile, flat on top: its slope is the
+        // angle light meets it at, and the ray, turned by the difference
+        // between that and the refracted angle, lands further toward the
+        // middle. So colour under the middle is seen wrapping round the rim.
+        float deepest = min(across, 48.0);
+        float width = max(uRound.x * deepest, 4.0);
+        vec3 sum = vec3(0.0);
+        vec2 mid = vec2(0.0);
+        // Four readings across the pixel: strong bends stay smooth.
+        for (int k = 0; k < 4; k++) {
+            float ee = max(e + (float(k) - 1.5) * 0.25 / uDpr, 0.0);
+            float u = 1.0 - clamp(ee / width, 0.0, 1.0);
+            float inside = max(1.0 - u * u * u * u, 1e-4);
+            float tilt = atan(u * u * u / pow(inside, 0.75));
+            float turned = tilt - asin(sin(tilt) / uIor);
+            float height = width * pow(inside, 0.25);
+            float shift = (height * 0.35 + uRound.y * deepest) * tan(turned)
+                * appear * (1.0 + 0.15 * lift);
+            vec2 seen = p - g * (ee - e) - held * shrink - g * shift;
+            sum += sceneAt(seen, frost);
+            mid += seen;
+        }
+        body = sum * 0.25;
+        at = mid * 0.25;
+    } else {
+        body = sceneAt(at, frost);
+    }
     if (lift > 0.01) {
         // Evenly soft, the same way as a label (mixing in a blurred copy
         // would read as a double image).

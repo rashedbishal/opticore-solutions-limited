@@ -53,6 +53,8 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `material.ior`                 | `1.42`                                                                                                               |
 | `material.refraction`          | `26`                                                                                                                 |
 | `material.magnify`             | `1.35`                                                                                                               |
+| `material.edgeRound`           | `0.75`                                                                                                               |
+| `material.floatHeight`         | `0.65`                                                                                                               |
 | `material.thickness`           | `22`                                                                                                                 |
 | `material.bevel`               | `26`                                                                                                                 |
 | `material.frost`               | `0`                                                                                                                  |

@@ -34,6 +34,12 @@ export interface Material {
     refraction: number;
     /** How much the glass enlarges what is under it. */
     magnify: number;
+    /** Droplet glass: width of the rounded edge, as a share of the half
+     * height. */
+    edgeRound: number;
+    /** Droplet glass: how high it floats over what it refracts, as a share
+     * of the half height. Higher bends further. */
+    floatHeight: number;
     /** Body thickness in px; scales the bevel's optical power. */
     thickness: number;
     /** Width of the rounded bevel in px; most bending happens here. */
@@ -160,6 +166,8 @@ export const DEFAULT_THEME: GlassTheme = {
         ior: 1.42,
         refraction: 26,
         magnify: 1.35,
+        edgeRound: 0.75,
+        floatHeight: 0.65,
         thickness: 22,
         bevel: 26,
         frost: 0,
