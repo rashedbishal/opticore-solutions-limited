@@ -295,6 +295,7 @@ uniform vec4 uNeckBox[MAXN];  // the joined pair's centre and half size
 uniform vec4 uNeckPair[MAXN];  // the pair's body numbers, how much they are one (0-1), corner flow px
 uniform int uNecks;
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), lifted (0-1)
+uniform vec4 uFloat[MAXB];    // content: offset from the centre x, y (px), softness, enlargement
 
 uniform float uIor;
 uniform float uRefraction;
@@ -443,10 +444,11 @@ float inkOf(int b, vec2 p) {
     if (uLabel[b].x < 0.0 && uTailR[b].w <= 0.0) return 0.0;
     vec4 R = uRect[b];
     vec2 w = uWarp[b].xy;
-    vec2 q = p - R.xy;
+    vec2 q = p - R.xy - uFloat[b].xy;
     vec2 rest = uExtra[b].xy / max(R.zw, vec2(1.0));
-    vec2 spot = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x) / (1.0 - dot(w, w)) * rest;
-    float soft = uState[b].x;
+    vec2 spot = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x) / (1.0 - dot(w, w)) * rest
+        / (1.0 + uFloat[b].w);
+    float soft = max(uState[b].x, uFloat[b].z);
     if (soft <= 0.01) return labelAt(b, spot, 0.0);
     float reach = (2.6 + 2.0 * uTailR[b].z) * soft;
     if (uTailR[b].w > 0.0) return labelAt(b, spot, reach);
@@ -510,6 +512,7 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
     float bend = pow(t, 2.2) * zone * (0.9 + 0.5 * lift) * strength * appear;
     vec2 at = p - held * shrink + g * bend;
     vec3 body;
+    vec2 inside = p; // where the glass's own content is seen from
     if (uRound.x > 0.0) {
         // Rounded glass floating over the page, bent by Snell's law. The
         // edge has a smooth (squircle) profile, flat on top: its slope is the
@@ -520,6 +523,7 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
         float width = max(uRound.x * deepest, 4.0);
         vec3 sum = vec3(0.0);
         vec2 mid = vec2(0.0);
+        float bent = 0.0;
         // Four readings across the pixel: strong bends stay smooth.
         for (int k = 0; k < 4; k++) {
             float ee = max(e + (float(k) - 1.5) * 0.25 / uDpr, 0.0);
@@ -533,9 +537,13 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
             vec2 seen = p - g * (ee - e) - held * shrink - g * shift;
             sum += sceneAt(seen, frost);
             mid += seen;
+            bent += shift * 0.25;
         }
         body = sum * 0.25;
         at = mid * 0.25;
+        // The content lies in the liquid, above the page: the rim bends it
+        // too, only gently, so a word is never seen twice.
+        inside = p - g * bent * 0.2;
     } else {
         body = sceneAt(at, frost);
     }
@@ -584,11 +592,11 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
 
     // ---- Label: inside the glass ---------------------------------------
     // Joined glass shows every label in it whole, whichever body is nearest.
-    float ink = inkOf(b, p);
+    float ink = inkOf(b, inside);
     if (merged) {
         for (int c = 0; c < MAXB; c++) {
             if (c >= uCount) break;
-            if (c != b && uWarp[c].w > 0.5) ink = max(ink, inkOf(c, p));
+            if (c != b && uWarp[c].w > 0.5) ink = max(ink, inkOf(c, inside));
         }
     }
     vec3 inkColor = mix(uInk, uInkActive, uLabel[b].z);

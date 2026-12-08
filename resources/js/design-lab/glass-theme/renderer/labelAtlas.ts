@@ -16,6 +16,8 @@ export class LabelAtlas {
     private readonly labels: (string | null)[] = new Array(LABEL_SLOTS).fill(
         null,
     );
+    /** Half the width of each slot's text, CSS px. */
+    private readonly halves: number[] = new Array(LABEL_SLOTS).fill(0);
     private dpr = 1;
     private typography: Typography | null = null;
 
@@ -60,6 +62,10 @@ export class LabelAtlas {
 
         this.labels[slot] = null;
         this.redraw();
+    }
+
+    halfWidth(slot: number) {
+        return this.halves[slot] ?? 0;
     }
 
     configure(dpr: number, typography: Typography) {
@@ -137,6 +143,7 @@ export class LabelAtlas {
 
                 const y = (slot * 2 + row + 0.5) * this.rowHeight;
                 ctx.fillText(text, this.canvas.width / 2, y);
+                this.halves[slot] = ctx.measureText(text).width / this.dpr / 2;
             });
         });
 

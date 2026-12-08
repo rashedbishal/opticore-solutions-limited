@@ -1021,6 +1021,49 @@ pixel; frame rate is still unmeasured.
 (uniform `uRound`, off unless the droplet switch is on). It replaces `wrapWidth`/`wrapReach`.
 Awaiting your review.
 
+### Liquid text plan (2026-12-08): approved, in two stages
+
+The refraction was committed (`223eaef`) and pushed. Feedback: text feels placed on the glass;
+it should be a property of the component and react when it moves, is dragged, pressed or merged.
+
+**Decisions:** follow the clip at 3 to 10 s and 21 to 23 s; **lively**; merging labels **make
+room**; apply to **button labels, icons and the menu** (sidebar and reading panels stay steady).
+
+**What the clip does** (read frame by frame; kept as principles only):
+
+1. Content is **inside** the glass: it shrinks, squeezes and grows with the shape and never
+   spills past the outline.
+2. When a change starts it blurs at once, smears, and fades out as the glass reaches its
+   smallest drop.
+3. New content appears small and soft inside the drop, spreads out as the glass grows, and is
+   the last thing to sharpen (about 0.2 s after the shape arrives).
+4. The rim **refracts the content too**: letters bend and stretch along the edge mid-change.
+5. In the menu, rows are squeezed into the teardrop and follow its outline.
+
+**Plan**
+
+1. Draw each component's content (label, +, toolbar icons, menu rows and highlight) into the
+   glass renderer, so it is shaped and refracted by the same lens as the background. The real
+   text stays in the page, invisible, for keyboard and screen readers.
+2. Content is mapped to the glass's current shape; it blurs and fades by how fast the shape is
+   changing.
+3. Moving and dragging (not in the clip, from your request): content floats in the liquid, lags
+   behind, overshoots on the bounce and wobbles with the shape; readable within about 0.5 s.
+4. Merging: labels are carried toward each other inside the one droplet, never overlapping, and
+   return when pulled apart.
+5. Specimen page only (the homepage keeps today's text). Reduced motion: steady text.
+
+Files: `renderer/` (a content texture replaces the label atlas for the specimen page),
+`physics/` (content spring, make-room rule), `react/GlassMenu.tsx`, `components.tsx`, tests.
+
+**Stage 1 (buttons and +) built, awaiting your review.** `physics/content.ts` (floating spring,
+`makeRoom`), uniform `uFloat`. Labels lag when dragged, overshoot on the bounce, smear when
+sloshing hard, are enlarged by the lens (more when held) and bent gently at the rim. Joined
+labels sit side by side, or stacked when the shapes cover each other. Specimen page only; the
+existing label atlas was kept (a new content texture is only needed for the menu, stage 2).
+Learned: bending content with the background's own lens gave uneven letter spacing and a
+second copy of a word at the rim.
+
 ## Reminders to raise with you
 
 Raise these when branding or going live comes up.

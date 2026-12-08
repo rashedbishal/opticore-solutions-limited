@@ -1,6 +1,7 @@
 import type { BodyTarget, StepParams } from '../physics/softBody';
 import type { GlassTheme, Physics, ThemeStore } from '../tokens';
 import type { Program } from './gl';
+import { Floating, makeRoom } from '../physics/content';
 import { fillet, flow, holds, neck, waist } from '../physics/liquid';
 import { PHYSICS_HZ, SoftBody } from '../physics/softBody';
 import { createCanvasTexture, createProgram, RenderTarget } from './gl';
@@ -121,6 +122,10 @@ class Body {
     sb: SoftBody | null = null;
     tail: Tail | null = null;
     tip: Tip | null = null;
+    /** Its label or sign, floating inside, and where the page had it. */
+    floating: Floating | null = null;
+    anchorX = 0;
+    anchorY = 0;
     hovered = false;
     pressed = false;
     dragging = false;
@@ -273,6 +278,7 @@ export class GlassEngine {
     private readonly neckRadii = new Float32Array(MAX_NECKS * 4);
     private readonly neckBoxes = new Float32Array(MAX_NECKS * 4);
     private readonly neckPairs = new Float32Array(MAX_NECKS * 4);
+    private readonly floats4 = new Float32Array(MAX_BODIES * 4);
     /** Necks now holding, by the pair they join, with their waist. */
     private necks = new Map<string, Ease>();
     /** Seconds since the last frame, for the droplet's short animations. */
@@ -772,6 +778,121 @@ export class GlassEngine {
         this.necks = holding;
 
         return count;
+    }
+
+    /**
+     * Droplet content floats: it lags and overshoots with the glass, and two
+     * joined labels move aside for each other.
+     */
+    private stepContent(live: Body[]) {
+        this.floats4.fill(0);
+
+        if (!this.droplet || this.calm) {
+            live.forEach((body) => (body.floating = null));
+
+            return;
+        }
+
+        // Half the size of what each body carries (0 = nothing).
+        const half = (body: Body) => {
+            const sb = body.sb as SoftBody;
+            const { w, h } = sb.size();
+
+            if (body.options.mark) {
+                const arm = Math.min(w, h) * sb.scale * 0.2;
+
+                return { hw: arm, hh: arm };
+            }
+
+            return body.labelSlot >= 0 && this.labels
+                ? // A little over the drawn size: the lens enlarges it.
+                  { hw: this.labels.halfWidth(body.labelSlot) * 1.12, hh: 7 }
+                : null;
+        };
+        const target = new Map<Body, { x: number; y: number }>();
+        const joined = new Set<Body>();
+        const carrying = live.filter((body) => half(body) !== null);
+        carrying.forEach((body) => {
+            const sb = body.sb as SoftBody;
+            target.set(body, { x: sb.cx.x, y: sb.cy.x });
+        });
+
+        carrying.forEach((a, i) => {
+            carrying.slice(i + 1).forEach((b) => {
+                const key = a.id < b.id ? `${a.id} ${b.id}` : `${b.id} ${a.id}`;
+
+                if (!this.necks.has(key)) {
+                    return;
+                }
+
+                // The one in hand goes above when they sit on each other.
+                const [first, second] = b.dragging ? [b, a] : [a, b];
+                const one = target.get(first)!;
+                const two = target.get(second)!;
+                const places = makeRoom(
+                    { ...one, ...half(first)! },
+                    { ...two, ...half(second)! },
+                );
+                target.set(first, places.a);
+                target.set(second, places.b);
+                joined.add(first);
+                joined.add(second);
+            });
+        });
+
+        live.forEach((body, i) => {
+            const to = target.get(body);
+            const layout = body.layout;
+
+            if (!to || !layout || body.options.elastic) {
+                return;
+            }
+
+            const sb = body.sb as SoftBody;
+            const size = half(body)!;
+
+            if (!body.floating) {
+                body.floating = new Floating(to.x, to.y);
+            } else {
+                // The page moving (scroll, layout) carries it without slosh.
+                body.floating.carry(
+                    layout.cx - body.anchorX,
+                    layout.cy - body.anchorY,
+                );
+            }
+
+            body.anchorX = layout.cx;
+            body.anchorY = layout.cy;
+            const inJoin = joined.has(body);
+            body.floating.step(to.x, to.y, inJoin, this.frameDt);
+            const { w, h } = sb.size();
+
+            if (!inJoin) {
+                body.floating.keepWithin(
+                    sb.cx.x,
+                    sb.cy.x,
+                    // Clear of the rounded rim, where it would be bent.
+                    Math.max(0, (w * sb.scale) / 2 - size.hw - 14),
+                    Math.max(0, (h * sb.scale) / 2 - size.hh - 6),
+                );
+            }
+
+            const speed = Math.hypot(
+                body.floating.vx - sb.cx.v,
+                body.floating.vy - sb.cy.v,
+            );
+            this.floats4.set(
+                [
+                    body.floating.x - sb.cx.x,
+                    body.floating.y - sb.cy.x,
+                    // Sloshing hard, it smears a little.
+                    Math.min(0.55, Math.max(0, speed - 120) / 900),
+                    // The lens enlarges it, more while held up.
+                    0.05 + 0.08 * Math.min(1, Math.max(0, body.lifted.x)),
+                ],
+                i * 4,
+            );
+        });
     }
 
     /** One side of a snapped neck: a tip toward (tx, ty), and a wobble. */
@@ -1300,6 +1421,8 @@ export class GlassEngine {
             this.setTailData(body, sb, w, h, o);
         });
 
+        this.stepContent(live);
+
         /* Textures ------------------------------------------------------- */
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.activeTexture(gl.TEXTURE1);
@@ -1439,6 +1562,7 @@ export class GlassEngine {
         gl.uniform1f(g.uniform('uMergeK'), mergeK);
         gl.uniform1f(g.uniform('uGlow'), light.spill);
         gl.uniform4fv(g.uniform('uExtra'), this.extras);
+        gl.uniform4fv(g.uniform('uFloat'), this.floats4);
         gl.uniform4fv(g.uniform('uTail'), this.tails);
         gl.uniform4fv(g.uniform('uTailR'), this.tailRadii);
         gl.uniform4fv(g.uniform('uNeck'), this.neckLines);
