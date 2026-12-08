@@ -125,4 +125,27 @@ describe('SoftBody', () => {
         expect(most(12)).toBeLessThan(0.005);
         expect(most(300)).toBeGreaterThan(0.08);
     });
+
+    it('keeps a following thumb about half as far behind', () => {
+        const trail = (follow?: number) => {
+            const body = new SoftBody(box);
+            const target = { ...box };
+
+            // A steady drag of the element at 300 px/s.
+            for (let i = 0; i < PHYSICS_HZ; i++) {
+                target.cx += 300 / PHYSICS_HZ;
+                body.step(
+                    target,
+                    { ...idle, follow },
+                    { physics: base, drag, interaction, calm: false },
+                    1 / PHYSICS_HZ,
+                );
+            }
+
+            return (target.cx - body.cx.x) / 300;
+        };
+
+        expect(trail()).toBeGreaterThan(0.08);
+        expect(trail(4)).toBeLessThan(0.055);
+    });
 });

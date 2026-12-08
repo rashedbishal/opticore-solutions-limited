@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useGlassBody } from './useGlassBody';
 import { pill, usePainter } from './usePainter';
 
@@ -38,11 +38,16 @@ export function GlassSlider({
     const trackHeight = color ? 28 : 12;
     const root = useRef<HTMLDivElement>(null);
     const thumb = useRef<HTMLSpanElement>(null);
-    // The capsule stretches readily; the round thumb only when flung.
+    // The capsule stretches readily; the round thumb only when flung, and
+    // it keeps closer to the finger.
     const handle = useGlassBody(thumb, {
         draggable: false,
         elastic: color ? 1700 : 1000,
+        follow: color ? 4 : undefined,
     });
+    // The round thumb eases to a tap or key press, but not behind a drag.
+    const pressedAt = useRef(0);
+    const [dragging, setDragging] = useState(false);
 
     usePainter({
         key: () => {
@@ -88,12 +93,15 @@ export function GlassSlider({
         },
     });
 
-    const release = () => handle.current?.release();
+    const release = () => {
+        setDragging(false);
+        handle.current?.release();
+    };
 
     return (
         <div ref={root} className="relative h-16 w-72 max-w-full shrink-0">
             <span
-                className={`pointer-events-none absolute ${color ? 'transition-[left] duration-200 ease-out motion-reduce:transition-none' : ''}`}
+                className={`pointer-events-none absolute ${color && !dragging ? 'transition-[left] duration-200 ease-out motion-reduce:transition-none' : ''}`}
                 style={{
                     ...size,
                     top: `calc(50% - ${size.height / 2}px)`,
@@ -111,9 +119,19 @@ export function GlassSlider({
                 className="gl-range"
                 style={{ '--gl-thumb': `${size.width}px` } as object}
                 onChange={(e) => onChange(Number(e.target.value))}
-                onPointerDown={(e) =>
-                    handle.current?.press(e.clientX, e.clientY)
-                }
+                onPointerDown={(e) => {
+                    pressedAt.current = e.clientX;
+                    handle.current?.press(e.clientX, e.clientY);
+                }}
+                onPointerMove={(e) => {
+                    // A few px of jitter is still a tap.
+                    if (
+                        e.buttons & 1 &&
+                        Math.abs(e.clientX - pressedAt.current) > 6
+                    ) {
+                        setDragging(true);
+                    }
+                }}
                 onPointerUp={release}
                 onPointerCancel={release}
                 onFocus={(e) =>

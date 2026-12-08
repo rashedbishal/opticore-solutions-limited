@@ -832,6 +832,14 @@ Built as planned. Not committed.
   for keyboard and states. Not checked: the feel in motion, frame rate, touch devices, screen
   readers, Safari, Firefox.
 
+### Stage 5 review (2026-12-08): colour slider more responsive, approved
+
+Stage 5 was committed (`95ee915`) and pushed. Feedback: the colour slider feels unresponsive.
+Cause: a 200 ms ease on the thumb that restarted on every drag movement, on top of the glass's
+own trailing (about 0.1 s). **Chosen: tight follow.** No ease while dragging (a tap on the track
+and the keys still ease), and a 4x stiffer position spring for this thumb (body option `follow`),
+so it trails about 0.05 s. It still stretches when flung. The value slider is unchanged.
+
 ## Open items (waiting on you or the team)
 
 - [ ] New brand guide: colours, logo (purplish), fonts. Then replace the placeholder palette in

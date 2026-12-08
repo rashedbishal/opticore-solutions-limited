@@ -42,6 +42,11 @@ export interface BodyInput {
      * so nothing inside can show outside the glass.
      */
     exact?: boolean;
+    /**
+     * A thumb held under a finger: its position spring is this many times
+     * stiffer, so it trails less (4 halves the trail).
+     */
+    follow?: number;
 }
 
 export interface StepParams {
@@ -155,10 +160,9 @@ export class SoftBody {
         const c = Math.max(physics.damping, critical);
 
         // A dragged body follows the finger closely.
-        const followK = input.dragging
-            ? physics.stiffness * 2.2
-            : physics.stiffness;
-        const followC = input.dragging ? 2 * Math.sqrt(followK * m) : c;
+        const tight = input.dragging ? 2.2 : input.follow;
+        const followK = physics.stiffness * (tight ?? 1);
+        const followC = tight ? 2 * Math.sqrt(followK * m) : c;
         this.cx.step(target.cx, followK, followC, m, dt);
         this.cy.step(target.cy, followK, followC, m, dt);
 

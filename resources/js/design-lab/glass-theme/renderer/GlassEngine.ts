@@ -33,6 +33,8 @@ export interface BodyOptions {
     elastic?: number;
     /** The element animates its own shape (see BodyInput). */
     exact?: boolean;
+    /** A thumb that keeps closer to its element (see BodyInput). */
+    follow?: number;
     /** Short label drawn inside the jelly (keep the real text in the DOM too). */
     label?: string;
 }
@@ -850,6 +852,7 @@ export class GlassEngine {
                         tappable: !body.inset && !body.options.content,
                         elastic: body.options.elastic,
                         exact: body.options.exact,
+                        follow: body.options.follow,
                     },
                     params[i],
                     step,
