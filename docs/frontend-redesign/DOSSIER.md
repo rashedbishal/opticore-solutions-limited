@@ -9,9 +9,9 @@ Last updated: 2026-12-07 (iteration 8 built).
 
 | Item          | Status                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------ |
-| Current phase | Lens correction built, awaiting your review; stage 5 approved, not started                       |
+| Current phase | Motion stage 5 built, awaiting your review                                                       |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `glass-specimens`, `liquid-glass` |
-| Next step     | Review the lens; then commit and build stage 5                                                   |
+| Next step     | Review stage 5 on `/design-lab/glass-specimens`                                                  |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved       |
 
 ## How we work
@@ -695,7 +695,7 @@ surroundings; colour reaches about 150 px; panels magnify too; glows take nearby
 Replaces parts of stages 1 to 3 (A3, A7, A9, A10, B3, C6). In light mode a pale surrounding still
 gives a pale, near-white edge, because that is what is there.
 
-### Motion stage 5 plan (2026-12-07): controls on the specimen page, approved, to build after the light fix review
+### Motion stage 5 plan (2026-12-07): controls on the specimen page, outline approved (detailed plan below replaces it)
 
 **Decisions:** sidebar without the zoom-out; reusable, keyboard-accessible components; the menu
 opens in 0.5 s as in the clip.
@@ -785,6 +785,52 @@ dragged or changing adds growth, softness and a harder bend at the rim. Committe
 - Checked in headless Chromium (desktop and phone width, light and dark, drag over the headline,
   specimens, panels, opening and closing). Not checked: motion, frame rate, real devices, Safari
   (canvas letter spacing), Firefox.
+
+### Motion stage 5, detailed plan (2026-12-08): approved
+
+The lens and light work was committed (`cfd48e1`) and pushed to GitHub and GitLab.
+
+**Decisions:** the controls go on the specimen page, which becomes scrollable; clip colours (green
+toggle, blue value slider, rainbow colour slider); Opticore service names, our own icons and the
+placeholder project tiles. Earlier ones stand: reusable and keyboard accessible, sidebar without
+the zoom-out, menu opens in 0.5 s.
+
+All controls use the current glass (always enlarging; grows and softens when held).
+
+1. **Toggle** (E1 to E5): glass thumb larger than its track; slides in 0.4 s, stretching on the
+   way; the track turns from green to grey as it moves. Click, Space or Enter.
+2. **Value slider** (F1 to F3): capsule thumb over a blue track; stretches with speed up to 1.25x
+   by 0.75x; shadow follows. Pointer and arrow, Home and End keys.
+3. **Colour slider** (F4, F5): round clear thumb on a rainbow track; eases to its place and does
+   not stretch when moving slowly; edge takes the colour under it.
+4. **Toolbar to menu** (G3 to G5): a pill with three icon buttons; choosing one grows a menu from
+   it in 0.5 s with a small overshoot, contents blurring in; other buttons stay still. Escape, a
+   click outside or a choice closes it.
+5. **Sidebar** (G7, G8): frosted panel listing the five services; the chosen row is a soft grey
+   capsule with a coloured icon and label; project tiles beside it colour its edge.
+6. **Page:** one section per control under the existing split and merge, on the same grid.
+7. Tracks and artwork are drawn behind the glass, so it can bend them. Dark mode moves the same;
+   reduced motion has no stretch, blur or overshoot.
+
+Files: new `GlassToggle`, `GlassSlider`, `GlassMenu`, `GlassSidebar` in `glass-theme/react/`; a
+small addition to `GlassEngine.ts` so components can draw behind the glass; `softBody.ts` (thumb
+stretch); `glass-theme.css`; `glass-specimens/`; Vitest tests for the controls' keyboard and
+states.
+
+### Motion stage 5 (2026-12-08): built, awaiting your review
+
+Built as planned. Not committed.
+
+- New: `react/GlassToggle`, `GlassSlider`, `GlassMenu`, `GlassSidebar`, `usePainter`;
+  `GlassEngine.addPainter`; body options `elastic` (thumbs stretch with their speed) and `exact`
+  (the menu's glass follows its box, so rows never show outside it);
+  `glass-specimens/Controls.tsx`.
+- Choices made while building: the three toolbar icons open the same list of five services, with
+  the pressed one highlighted; the chosen sidebar row uses the theme's blue accent.
+- Checked in headless Chromium (desktop and phone width, light and dark): toggle states, slider
+  drag and Home key, menu open and close, sidebar choice, no sideways overflow; new Vitest tests
+  for keyboard and states. Not checked: the feel in motion, frame rate, touch devices, screen
+  readers, Safari, Firefox.
 
 ## Open items (waiting on you or the team)
 

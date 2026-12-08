@@ -32,6 +32,16 @@ export interface BodyInput {
     hovered: boolean;
     /** Buttons play the tap; panels and fields don't. */
     tappable: boolean;
+    /**
+     * A control's thumb: it stretches with its own speed, fully at this many
+     * px/s and not at all below a fifth of it.
+     */
+    elastic?: number;
+    /**
+     * The element animates its own shape: the glass takes its box exactly,
+     * so nothing inside can show outside the glass.
+     */
+    exact?: boolean;
 }
 
 export interface StepParams {
@@ -172,6 +182,13 @@ export class SoftBody {
             dt,
         );
 
+        if (input.exact) {
+            this.cx.snap(target.cx);
+            this.cy.snap(target.cy);
+            this.logArea.snap(Math.log(Math.max(1, target.w * target.h)));
+            this.logAspect.snap(Math.log(target.w / Math.max(1, target.h)));
+        }
+
         this.stepLift(target, input, p, dt);
         this.stepStretch(target, input, p, dt);
     }
@@ -251,9 +268,14 @@ export class SoftBody {
         let x = 0;
         let y = 0;
 
-        // Only a drag and its way home: layout moves must not stretch.
-        if (!calm && this.returning && speed > 1) {
-            const s = drag.stretch * Math.min(1, speed / drag.stretchSpeed);
+        // Only a drag and its way home (layout moves must not stretch), or a
+        // control's thumb, which stretches with its own motion.
+        const from = input.elastic ? input.elastic * 0.2 : 0;
+        const full = input.elastic ?? drag.stretchSpeed;
+        const moving = input.elastic ? speed > from : this.returning;
+
+        if (!calm && moving && speed > 1) {
+            const s = drag.stretch * clamp01((speed - from) / (full - from));
             x = (s * (vx * vx - vy * vy)) / (speed * speed);
             y = (s * 2 * vx * vy) / (speed * speed);
         }

@@ -29,6 +29,10 @@ export interface BodyOptions {
     frost?: number;
     /** Can be held and dragged (raised bodies only). Default true. */
     draggable?: boolean;
+    /** A control's thumb: stretches with its own speed (see BodyInput). */
+    elastic?: number;
+    /** The element animates its own shape (see BodyInput). */
+    exact?: boolean;
     /** Short label drawn inside the jelly (keep the real text in the DOM too). */
     label?: string;
 }
@@ -56,6 +60,15 @@ export interface LayerSource {
     canvas: HTMLCanvasElement;
     /** Set by the owner after drawing; the engine uploads and clears it. */
     dirty: boolean;
+}
+
+/**
+ * Something a component draws behind the glass (a track, artwork), in CSS px.
+ * It is redrawn when any painter's key changes.
+ */
+export interface Painter {
+    key: () => string;
+    draw: (ctx: CanvasRenderingContext2D) => void;
 }
 
 /** Simple critically damped follower for UI-state values (0–1). */
@@ -196,6 +209,7 @@ interface Gpu {
     atlasVersion: number;
     layerTexture: WebGLTexture;
     underlayTexture: WebGLTexture;
+    paintTexture: WebGLTexture;
     imageTexture: WebGLTexture;
     /** The backdrop picture's size once uploaded, else 0 × 0. */
     imageSize: [number, number];
@@ -209,6 +223,9 @@ export class GlassEngine {
     private tiles: TileSource | null = null;
     private layerSource: LayerSource | null = null;
     private underlaySource: LayerSource | null = null;
+    private readonly painters = new Set<Painter>();
+    private paintSource: LayerSource | null = null;
+    private paintKey = '';
 
     private canvas: HTMLCanvasElement | null = null;
     private gpu: Gpu | null = null;
@@ -282,6 +299,17 @@ export class GlassEngine {
         }
     }
 
+    /** Draw behind the glass, above the page's layer. Returns a remover. */
+    addPainter(painter: Painter) {
+        this.painters.add(painter);
+        this.paintKey = '';
+
+        return () => {
+            this.painters.delete(painter);
+            this.paintKey = '';
+        };
+    }
+
     /** A picture behind the tiles and the layer (page content to be bent). */
     setUnderlay(source: LayerSource | null) {
         this.underlaySource = source;
@@ -342,6 +370,7 @@ export class GlassEngine {
                 atlasVersion: -1,
                 layerTexture: createCanvasTexture(gl),
                 underlayTexture: createCanvasTexture(gl),
+                paintTexture: createCanvasTexture(gl),
                 imageTexture: createCanvasTexture(gl),
                 imageSize: [0, 0],
             };
@@ -387,6 +416,7 @@ export class GlassEngine {
         });
 
         this.width = 0; // force a resize on the first frame
+        this.paintKey = '';
         this.setStatus('webgl');
         this.last = performance.now();
         this.raf = requestAnimationFrame(this.frame);
@@ -420,6 +450,7 @@ export class GlassEngine {
                 gpu.atlasTexture,
                 gpu.layerTexture,
                 gpu.underlayTexture,
+                gpu.paintTexture,
                 gpu.imageTexture,
             ].forEach((t) => gl.deleteTexture(t));
             [
@@ -817,6 +848,8 @@ export class GlassEngine {
                         dragging: body.dragging,
                         hovered: body.hovered && !body.inset,
                         tappable: !body.inset && !body.options.content,
+                        elastic: body.options.elastic,
+                        exact: body.options.exact,
                     },
                     params[i],
                     step,
@@ -1112,6 +1145,8 @@ export class GlassEngine {
         this.drawLayer(gpu, this.underlaySource, gpu.underlayTexture);
         this.drawTiles(gpu);
         this.drawLayer(gpu, this.layerSource, gpu.layerTexture);
+        this.repaint();
+        this.drawLayer(gpu, this.paintSource, gpu.paintTexture);
         gl.disable(gl.BLEND);
         gl.bindVertexArray(gpu.vao);
 
@@ -1252,6 +1287,46 @@ export class GlassEngine {
         gl.uniform1f(t.uniform('uTime'), this.time);
         gl.uniform1i(t.uniform('uAtlas'), 5);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, tiles.count);
+    }
+
+    private repaint() {
+        if (!this.painters.size && !this.paintSource) {
+            return;
+        }
+
+        const painters = [...this.painters];
+        const scale = Math.min(window.devicePixelRatio || 1, 2);
+        const key = [
+            this.width,
+            this.height,
+            scale,
+            ...painters.map((painter) => painter.key()),
+        ].join('|');
+
+        if (key === this.paintKey) {
+            return;
+        }
+
+        this.paintKey = key;
+        const source = (this.paintSource ??= {
+            canvas: document.createElement('canvas'),
+            dirty: true,
+        });
+        source.canvas.width = Math.round(this.width * scale);
+        source.canvas.height = Math.round(this.height * scale);
+        const ctx = source.canvas.getContext('2d');
+
+        painters.forEach((painter) => {
+            if (!ctx) {
+                return;
+            }
+
+            ctx.save();
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+            painter.draw(ctx);
+            ctx.restore();
+        });
+        source.dirty = true;
     }
 
     private drawLayer(

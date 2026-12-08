@@ -1,6 +1,7 @@
 import '../glass-theme/glass-theme.css';
 
 import type { LayerSource } from '../glass-theme/renderer/GlassEngine';
+import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import {
     GlassButton,
@@ -10,6 +11,7 @@ import { GlassStage, useGlassEngine } from '../glass-theme/react/GlassStage';
 import { ModeToggle } from '../glass-theme/react/ModeToggle';
 import { useGlassBody } from '../glass-theme/react/useGlassBody';
 import { glassTheme } from '../glass-theme/tokens';
+import { Controls } from './Controls';
 
 /** How long a split or a join takes, ms. */
 const SPLIT_MS = 600;
@@ -24,7 +26,7 @@ const DISCS = [
  * A faint grid and two coloured discs, drawn behind the glass so that
  * bending and colour pick-up can be judged.
  */
-function useSpecimenBackdrop() {
+function useSpecimenBackdrop(scroller: RefObject<HTMLElement | null>) {
     const engine = useGlassEngine();
 
     useEffect(() => {
@@ -38,7 +40,9 @@ function useSpecimenBackdrop() {
             const w = window.innerWidth;
             const h = window.innerHeight;
             const { mode } = glassTheme.get();
-            const key = `${w} ${h} ${mode}`;
+            // The grid and discs scroll with the page.
+            const scrolled = scroller.current?.scrollTop ?? 0;
+            const key = `${w} ${h} ${mode} ${scrolled}`;
 
             if (!ctx || key === drawn) {
                 return;
@@ -61,7 +65,11 @@ function useSpecimenBackdrop() {
                 ctx.lineTo(x, h);
             }
 
-            for (let y = (h / 2) % GRID; y < h; y += GRID) {
+            for (
+                let y = (((h / 2 - scrolled) % GRID) + GRID) % GRID;
+                y < h;
+                y += GRID
+            ) {
                 ctx.moveTo(0, y);
                 ctx.lineTo(w, y);
             }
@@ -71,7 +79,13 @@ function useSpecimenBackdrop() {
             for (const disc of DISCS) {
                 ctx.fillStyle = disc.color;
                 ctx.beginPath();
-                ctx.arc(w * disc.x, h * disc.y, disc.r, 0, Math.PI * 2);
+                ctx.arc(
+                    w * disc.x,
+                    h * disc.y - scrolled,
+                    disc.r,
+                    0,
+                    Math.PI * 2,
+                );
                 ctx.fill();
             }
 
@@ -82,7 +96,7 @@ function useSpecimenBackdrop() {
             unframe();
             engine.setLayer(null);
         };
-    }, [engine]);
+    }, [engine, scroller]);
 }
 
 /**
@@ -176,31 +190,39 @@ function Circle() {
 }
 
 function Specimens() {
-    useSpecimenBackdrop();
+    const scroller = useRef<HTMLElement>(null);
+    useSpecimenBackdrop(scroller);
 
     return (
-        <main className="relative flex h-dvh touch-none flex-col items-center justify-center gap-16 overflow-hidden px-4 text-center select-none">
-            <section className="flex flex-col items-center gap-5">
-                <h1 className="text-2xl font-semibold text-(--gl-ink-active)">
-                    Split and join
-                </h1>
-                <SplitCapsule />
-                <p className="text-sm text-(--gl-ink)">Tap the capsule.</p>
-            </section>
+        <main
+            ref={scroller}
+            className="relative h-dvh overflow-x-hidden overflow-y-auto px-4 text-center select-none"
+        >
+            {/* The first screen: splitting and merging. */}
+            <div className="flex min-h-dvh flex-col items-center justify-center gap-16 py-16">
+                <section className="flex flex-col items-center gap-5">
+                    <h1 className="text-2xl font-semibold text-(--gl-ink-active)">
+                        Split and join
+                    </h1>
+                    <SplitCapsule />
+                    <p className="text-sm text-(--gl-ink)">Tap the capsule.</p>
+                </section>
 
-            <section className="flex flex-col items-center gap-5">
-                <h2 className="text-2xl font-semibold text-(--gl-ink-active)">
-                    Merge by dragging
-                </h2>
-                <div className="flex flex-wrap items-center justify-center gap-10">
-                    <Circle />
-                    <GlassButton label="First" className="h-14 w-36" />
-                    <GlassButton label="Second" className="h-14 w-36" />
-                </div>
-                <p className="text-sm text-(--gl-ink)">
-                    Drag one onto another.
-                </p>
-            </section>
+                <section className="flex flex-col items-center gap-5">
+                    <h2 className="text-2xl font-semibold text-(--gl-ink-active)">
+                        Merge by dragging
+                    </h2>
+                    <div className="flex flex-wrap items-center justify-center gap-10">
+                        <Circle />
+                        <GlassButton label="First" className="h-14 w-36" />
+                        <GlassButton label="Second" className="h-14 w-36" />
+                    </div>
+                    <p className="text-sm text-(--gl-ink)">
+                        Drag one onto another.
+                    </p>
+                </section>
+            </div>
+            <Controls />
         </main>
     );
 }

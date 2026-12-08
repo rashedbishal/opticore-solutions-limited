@@ -16,7 +16,16 @@ export function useGlassBody(
 ) {
     const engine = useGlassEngine();
     const handle = useRef<GlassBodyHandle | null>(null);
-    const { variant, radius, content, frost, draggable, label } = options;
+    const {
+        variant,
+        radius,
+        content,
+        frost,
+        draggable,
+        label,
+        elastic,
+        exact,
+    } = options;
 
     useEffect(() => {
         const el = ref.current;
@@ -32,6 +41,8 @@ export function useGlassBody(
             frost,
             draggable,
             label,
+            elastic,
+            exact,
         });
         handle.current = body;
 
@@ -41,7 +52,17 @@ export function useGlassBody(
         };
         // Label changes are applied below without re-creating the body.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [engine, ref, variant, radius, content, frost, draggable]);
+    }, [
+        engine,
+        ref,
+        variant,
+        radius,
+        content,
+        frost,
+        draggable,
+        elastic,
+        exact,
+    ]);
 
     useEffect(() => {
         if (label !== undefined) {

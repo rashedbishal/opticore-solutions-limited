@@ -1,3 +1,4 @@
+import type { BodyInput } from '../../design-lab/glass-theme/physics/softBody';
 import { describe, expect, it } from 'vitest';
 import {
     PHYSICS_HZ,
@@ -6,7 +7,7 @@ import {
 import { DEFAULT_THEME } from '../../design-lab/glass-theme/tokens';
 
 const { physics: base, drag, interaction } = DEFAULT_THEME;
-const idle = {
+const idle: BodyInput = {
     pressed: false,
     dragging: false,
     hovered: false,
@@ -101,5 +102,27 @@ describe('SoftBody', () => {
         run(body, 3);
         expect(body.stretch(drag.stretch).x).toBeCloseTo(0, 3);
         expect(body.cx.x).toBeCloseTo(0, 0);
+    });
+
+    it('stretches a thumb with its own speed, but not when it drifts', () => {
+        const most = (distance: number) => {
+            const body = new SoftBody(box);
+            let peak = 0;
+            run(
+                body,
+                0.4,
+                { ...idle, elastic: 1000 },
+                { ...box, cx: distance },
+                base,
+                () => {
+                    peak = Math.max(peak, body.stretch(drag.stretch).x);
+                },
+            );
+
+            return peak;
+        };
+
+        expect(most(12)).toBeLessThan(0.005);
+        expect(most(300)).toBeGreaterThan(0.08);
     });
 });
