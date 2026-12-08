@@ -243,6 +243,19 @@
     outline-offset: -2px;
 }
 
+/* Drawn by the glass itself: the page's copy stays for input, focus and
+   screen readers, but unseen. */
+.gl-stage .gl-drawn button.gl-row,
+.gl-stage .gl-drawn button.gl-row:hover,
+.gl-stage .gl-drawn button.gl-icon {
+    background: transparent;
+    color: transparent;
+}
+
+.gl-stage .gl-moving button:focus-visible {
+    outline-color: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .gl-stage .gl-change-in,
     .gl-stage .gl-change-out {

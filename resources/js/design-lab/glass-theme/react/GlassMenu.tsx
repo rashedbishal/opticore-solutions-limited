@@ -1,13 +1,16 @@
+import type { Sheet } from '../renderer/GlassEngine';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
     CLOSE_MS,
+    contentAt,
     menuKeyframes,
     OPEN_MS,
     rowKeyframes,
     tailReach,
 } from './dropletMorph';
-import { useGlassEngine } from './GlassStage';
+import { useEngineStatus, useGlassEngine } from './GlassStage';
+import { drawSheet } from './menuSheet';
 import { useGlassBody } from './useGlassBody';
 
 /** Toolbar and menu sizes, px. */
@@ -58,6 +61,53 @@ export function GlassMenu({
 
     const full = items.length * ROW + PAD * 2;
 
+    // In droplet glass the content is drawn by the glass itself, and the
+    // page's copy is kept invisible. Otherwise the page shows it.
+    const status = useEngineStatus(engine);
+    const sheets = useRef<{ menu: Sheet; toolbar: Sheet } | null>(null);
+
+    useLayoutEffect(() => {
+        const el = body.current;
+        const content = el?.firstElementChild as HTMLElement | null;
+        const drawn = engine.droplet && status === 'webgl' && !engine.isCalm();
+        el?.classList.toggle('gl-drawn', drawn);
+
+        if (!el || !content || !drawn) {
+            handle.current?.setSheet(null);
+
+            return;
+        }
+
+        const blank = (): Sheet => ({
+            canvas: document.createElement('canvas'),
+            width: 1,
+            height: 1,
+            alpha: 1,
+            soft: 0,
+            version: 0,
+        });
+        sheets.current ??= { menu: blank(), toolbar: blank() };
+        const sheet = sheets.current[open ? 'menu' : 'toolbar'];
+        const draw = () => drawSheet(sheet, content);
+        draw();
+        document.fonts?.ready.then(draw);
+
+        if (!touched.current) {
+            sheet.alpha = 1;
+            sheet.soft = 0;
+            handle.current?.setSheet(sheet);
+        }
+
+        // Hover is part of the drawing too.
+        el.addEventListener('pointerover', draw);
+        el.addEventListener('pointerout', draw);
+
+        return () => {
+            el.removeEventListener('pointerover', draw);
+            el.removeEventListener('pointerout', draw);
+        };
+    }, [open, status, engine, handle]);
+
     // The droplet: the box is animated, and the glass follows it.
     useLayoutEffect(() => {
         const el = body.current;
@@ -86,10 +136,33 @@ export function GlassMenu({
             }),
             timing,
         );
-        const rows = open
-            ? el.firstElementChild?.animate(rowKeyframes(), timing)
-            : undefined;
-        const stop = engine.onFrame(() => {
+        const drawn = el.classList.contains('gl-drawn');
+        const rows =
+            open && !drawn
+                ? el.firstElementChild?.animate(rowKeyframes(), timing)
+                : undefined;
+        let ms = 0;
+        const stop = engine.onFrame((dt) => {
+            // The content keeps the shape's own time, then runs on a little.
+            ms =
+                box.playState === 'finished'
+                    ? Math.max(ms, Number(timing.duration)) + dt * 1000
+                    : Number(box.currentTime ?? 0);
+
+            if (drawn && sheets.current) {
+                const c = contentAt(ms, open);
+                const { menu, toolbar } = sheets.current;
+                const [coming, going] = open
+                    ? [menu, toolbar]
+                    : [toolbar, menu];
+                const sheet = c.arriving || c.done ? coming : going;
+                sheet.alpha = c.done ? 1 : c.alpha;
+                sheet.soft = c.done ? 0 : c.soft;
+                glass?.setSheet(sheet);
+                // A focus ring waits until the shape has arrived.
+                el.classList.toggle('gl-moving', ms < Number(timing.duration));
+            }
+
             const at = Number(box.currentTime ?? 0) / Number(timing.duration);
             const p = open ? at : 1 - at;
             const reach = box.playState === 'running' ? tailReach(p) : 0;
@@ -116,6 +189,7 @@ export function GlassMenu({
             stop();
             box.cancel();
             rows?.cancel();
+            el.classList.remove('gl-moving');
             glass?.setTail(null);
         };
     }, [open, engine, handle, full, shortcuts]);

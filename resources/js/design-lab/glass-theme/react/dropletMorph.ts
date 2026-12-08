@@ -119,3 +119,44 @@ export function tailReach(p: number) {
 
     return p < 0.4 ? Math.min(1, (p - 0.12) / 0.12) : (0.62 - p) / 0.22;
 }
+
+/** How long the content takes to sharpen after the shape arrives, ms. */
+export const SHARPEN_MS = 200;
+
+function ramp(x: number, from: number, to: number) {
+    const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+
+    return t * t * (3 - 2 * t);
+}
+
+/**
+ * The content `ms` into a change (the clip at 21-23 s): what was there blurs
+ * and fades as the glass gathers into a drop; what is coming appears soft
+ * inside the drop, spreads with the glass and sharpens last.
+ */
+export function contentAt(ms: number, open: boolean) {
+    const shape = open ? OPEN_MS : CLOSE_MS;
+    const p = ms / shape;
+    // The old content leaves and the new arrives around the smallest drop.
+    const swap = open ? 0.18 : 0.6;
+    const done = ms >= shape + SHARPEN_MS;
+
+    if (p < swap) {
+        return {
+            arriving: false,
+            alpha: 1 - ramp(p, swap * 0.4, swap),
+            soft: ramp(p, 0, swap * 0.7),
+            done,
+        };
+    }
+
+    // Soft while the shape still moves; the last of it clears afterwards.
+    const settled = ramp(ms, shape, shape + SHARPEN_MS);
+
+    return {
+        arriving: true,
+        alpha: ramp(p, swap, swap + (open ? 0.25 : 0.3)),
+        soft: (1 - 0.7 * ramp(p, swap, 1)) * (1 - settled),
+        done,
+    };
+}

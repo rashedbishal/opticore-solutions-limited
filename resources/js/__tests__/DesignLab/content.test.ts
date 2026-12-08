@@ -3,6 +3,12 @@ import {
     Floating,
     makeRoom,
 } from '../../design-lab/glass-theme/physics/content';
+import {
+    CLOSE_MS,
+    contentAt,
+    OPEN_MS,
+    SHARPEN_MS,
+} from '../../design-lab/glass-theme/react/dropletMorph';
 
 const words = (x: number, y = 0, hw = 30) => ({ x, y, hw, hh: 7 });
 
@@ -49,4 +55,25 @@ describe('making room', () => {
             expect(covers(a, b)).toBe(false);
         },
     );
+});
+
+describe('content through a shape change', () => {
+    it.each([
+        ['opening', true, OPEN_MS],
+        ['closing', false, CLOSE_MS],
+    ])('blurs out, comes back and sharpens last when %s', (_n, open, ms) => {
+        expect(contentAt(0, open)).toMatchObject({
+            arriving: false,
+            alpha: 1,
+            soft: 0,
+        });
+        expect(contentAt(ms * 0.7, open).arriving).toBe(true);
+        // The shape has arrived, the words are not quite sharp yet.
+        expect(contentAt(ms, open).soft).toBeGreaterThan(0.2);
+        expect(contentAt(ms + SHARPEN_MS, open)).toMatchObject({
+            alpha: 1,
+            soft: 0,
+            done: true,
+        });
+    });
 });

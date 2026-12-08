@@ -1064,6 +1064,14 @@ existing label atlas was kept (a new content texture is only needed for the menu
 Learned: bending content with the background's own lens gave uneven letter spacing and a
 second copy of a word at the rim.
 
+**Stage 2 (toolbar icons and menu) built, awaiting your review.** Stage 1 was committed
+(`a2efa06`). The component draws its content into a `Sheet` (`react/menuSheet.ts`); the glass
+stretches it to its current shape, rounds it to the outline, bends it at the rim and blurs it
+while changing (`contentAt` in `react/dropletMorph.ts`: out by the smallest drop, back inside
+it, sharp 0.2 s after the shape arrives). The page's buttons stay, invisible, for input, focus
+and screen readers; with reduced motion or no WebGL the page text shows instead. One sheet can
+be drawn per page for now. The focus ring is hidden while the shape moves.
+
 ## Reminders to raise with you
 
 Raise these when branding or going live comes up.

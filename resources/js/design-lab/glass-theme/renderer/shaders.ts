@@ -295,6 +295,11 @@ uniform vec4 uNeckBox[MAXN];  // the joined pair's centre and half size
 uniform vec4 uNeckPair[MAXN];  // the pair's body numbers, how much they are one (0-1), corner flow px
 uniform int uNecks;
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), lifted (0-1)
+uniform sampler2D uSheet;     // a component's own content, premultiplied
+uniform int uSheetBody;       // the body it belongs to (-1 = none)
+uniform vec2 uSheetSize;      // its size at rest, px
+uniform vec2 uSheetScale;     // x: texels per px
+uniform vec2 uSheetState;     // alpha, softness (0-1)
 uniform vec4 uFloat[MAXB];    // content: offset from the centre x, y (px), softness, enlargement
 
 uniform float uIor;
@@ -513,6 +518,7 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
     vec2 at = p - held * shrink + g * bend;
     vec3 body;
     vec2 inside = p; // where the glass's own content is seen from
+    float rimBend = 0.0;
     if (uRound.x > 0.0) {
         // Rounded glass floating over the page, bent by Snell's law. The
         // edge has a smooth (squircle) profile, flat on top: its slope is the
@@ -544,6 +550,7 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
         // The content lies in the liquid, above the page: the rim bends it
         // too, only gently, so a word is never seen twice.
         inside = p - g * bent * 0.2;
+        rimBend = bent;
     } else {
         body = sceneAt(at, frost);
     }
@@ -601,6 +608,39 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
     }
     vec3 inkColor = mix(uInk, uInkActive, uLabel[b].z);
     body = mix(body, inkColor, ink);
+
+    // ---- Sheet: a component's own content, part of its glass -------------
+    // Stretched to whatever shape the glass has now, so it squeezes into a
+    // drop and spreads out again; changing, it follows the rounded outline,
+    // bends at the rim and turns soft.
+    if (b == uSheetBody && uSheetState.x > 0.001) {
+        vec4 R = uRect[b];
+        float changing = uSheetState.y;
+        vec2 q = p - g * rimBend * 0.8 * changing - R.xy;
+        float r = min(Sh.x, min(R.z, R.w));
+        float over = max(abs(q.y) - (R.w - r), 0.0);
+        float rowHalf = R.z - r + sqrt(max(r * r - over * over, 0.0));
+        vec2 half2 = vec2(mix(R.z, max(rowHalf, R.z * 0.35), changing), R.w);
+        vec2 uv = q / half2 * 0.5 + 0.5;
+        vec4 content = vec4(0.0);
+        if (changing <= 0.01) {
+            content = textureLod(uSheet, uv, 0.0);
+        } else {
+            float reach = 11.0 * changing;
+            float level = max(0.0, log2(max(reach * uSheetScale.x * 0.35, 1.0)));
+            float total = 0.0;
+            for (int k = 0; k < 32; k++) {
+                float f = sqrt((float(k) + 0.5) / 32.0);
+                float a = float(k) * 2.39996323;
+                float weight = exp(-2.5 * f * f);
+                vec2 off = vec2(cos(a), sin(a)) * reach * f / uSheetSize;
+                content += textureLod(uSheet, uv + off, level) * weight;
+                total += weight;
+            }
+            content /= total;
+        }
+        body = body * (1.0 - content.a * uSheetState.x) + content.rgb * uSheetState.x;
+    }
 
     col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));
 }

@@ -94,6 +94,22 @@ class Ease {
     }
 }
 
+/**
+ * Content drawn by a component and shown as part of its glass: stretched to
+ * the glass's current shape, bent at its rim and softened while it changes.
+ */
+export interface Sheet {
+    canvas: HTMLCanvasElement;
+    /** Its size at rest, CSS px. */
+    width: number;
+    height: number;
+    /** 0-1, set by the component each frame. */
+    alpha: number;
+    soft: number;
+    /** Raised whenever the canvas is redrawn. */
+    version: number;
+}
+
 /** A tail from a body's centre: its tip, and its radius at each end, px. */
 export interface Tail {
     x: number;
@@ -122,6 +138,7 @@ class Body {
     sb: SoftBody | null = null;
     tail: Tail | null = null;
     tip: Tip | null = null;
+    sheet: Sheet | null = null;
     /** Its label or sign, floating inside, and where the page had it. */
     floating: Floating | null = null;
     anchorX = 0;
@@ -199,6 +216,8 @@ export interface GlassBodyHandle {
     setVisible: (visible: boolean) => void;
     /** The shape is changing (a soft glow inside while it does). */
     setChanging: (changing: boolean) => void;
+    /** Content shown inside the glass (one body at a time). */
+    setSheet: (sheet: Sheet | null) => void;
     /** A droplet's tail, to a point this far from the centre. */
     setTail: (tail: Tail | null) => void;
     /** Join like liquid with other buttons and shapes, without a drag. */
@@ -239,6 +258,7 @@ interface Gpu {
     half: [RenderTarget, RenderTarget] | null;
     quarter: [RenderTarget, RenderTarget] | null;
     labelTexture: WebGLTexture;
+    sheetTexture: WebGLTexture;
     atlasTexture: WebGLTexture;
     atlasVersion: number;
     layerTexture: WebGLTexture;
@@ -284,6 +304,9 @@ export class GlassEngine {
     /** Seconds since the last frame, for the droplet's short animations. */
     private frameDt = 1 / 60;
     private bodyCount = 0;
+    /** The sheet canvas on the GPU, to upload only what changed. */
+    private sheetShown: { canvas: HTMLCanvasElement; version: number } | null =
+        null;
 
     private raf = 0;
     private last = 0;
@@ -419,6 +442,7 @@ export class GlassEngine {
                 half: null,
                 quarter: null,
                 labelTexture: createCanvasTexture(gl),
+                sheetTexture: createCanvasTexture(gl),
                 atlasTexture: createCanvasTexture(gl),
                 atlasVersion: -1,
                 layerTexture: createCanvasTexture(gl),
@@ -500,6 +524,7 @@ export class GlassEngine {
             gpu.quarter?.forEach((t) => t.dispose());
             [
                 gpu.labelTexture,
+                gpu.sheetTexture,
                 gpu.atlasTexture,
                 gpu.layerTexture,
                 gpu.underlayTexture,
@@ -520,6 +545,7 @@ export class GlassEngine {
         }
 
         this.bodies.forEach((body) => this.clearTransform(body));
+        this.sheetShown = null;
         this.gpu = null;
         this.canvas = null;
         this.labels = null;
@@ -559,6 +585,9 @@ export class GlassEngine {
             },
             setChanging: (changing) => {
                 body.changing = changing;
+            },
+            setSheet: (sheet) => {
+                body.sheet = sheet;
             },
             setTail: (tail) => {
                 body.tail = tail;
@@ -893,6 +922,58 @@ export class GlassEngine {
                 i * 4,
             );
         });
+    }
+
+    /** The first body carrying a sheet, uploaded when it has changed. */
+    private bindSheet(gpu: Gpu, g: Program, live: Body[]) {
+        const { gl } = gpu;
+        const index = live.findIndex((body) => body.sheet);
+        const sheet = index >= 0 ? live[index].sheet : null;
+        gl.uniform1i(g.uniform('uSheet'), 9);
+        gl.uniform1i(
+            g.uniform('uSheetBody'),
+            sheet && sheet.canvas.width > 0 ? index : -1,
+        );
+
+        if (!sheet || sheet.canvas.width === 0) {
+            return;
+        }
+
+        gl.activeTexture(gl.TEXTURE9);
+        gl.bindTexture(gl.TEXTURE_2D, gpu.sheetTexture);
+
+        if (
+            this.sheetShown?.canvas !== sheet.canvas ||
+            this.sheetShown.version !== sheet.version
+        ) {
+            // Premultiplied, so its smaller copies get no dark fringes.
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+            gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                sheet.canvas,
+            );
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            gl.texParameteri(
+                gl.TEXTURE_2D,
+                gl.TEXTURE_MIN_FILTER,
+                gl.LINEAR_MIPMAP_LINEAR,
+            );
+            this.sheetShown = { canvas: sheet.canvas, version: sheet.version };
+        }
+
+        gl.uniform2f(
+            g.uniform('uSheetScale'),
+            sheet.canvas.width / sheet.width,
+            0,
+        );
+        gl.uniform2f(g.uniform('uSheetSize'), sheet.width, sheet.height);
+        gl.uniform2f(g.uniform('uSheetState'), sheet.alpha, sheet.soft);
+        gl.activeTexture(gl.TEXTURE0);
     }
 
     /** One side of a snapped neck: a tip toward (tx, ty), and a wobble. */
@@ -1549,6 +1630,7 @@ export class GlassEngine {
         shared(g);
         gl.uniform1i(g.uniform('uScene'), 0);
         gl.uniform1i(g.uniform('uLabels'), 1);
+        this.bindSheet(gpu, g, live);
         gl.uniform1i(g.uniform('uBlur1'), 3);
         gl.uniform1i(g.uniform('uBlur2'), 4);
         gl.uniform2f(
