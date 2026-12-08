@@ -11,6 +11,7 @@ import type {
 } from 'react';
 import { useEffect, useRef } from 'react';
 import { useGlassBody } from './useGlassBody';
+import { usePanelInk } from './usePanelInk';
 
 /** Per-body pointer state that must survive re-renders between events. */
 const dragState = new WeakMap<object, { suppressClick: boolean }>();
@@ -165,6 +166,8 @@ interface GlassPanelProps {
     draggable?: boolean;
     /** The panel is changing shape. */
     changing?: boolean;
+    /** In droplet glass, show its text and pictures as part of the glass. */
+    ink?: boolean;
     className?: string;
     style?: CSSProperties;
     children?: ReactNode;
@@ -179,6 +182,7 @@ export function GlassPanel({
     frost,
     draggable = true,
     changing = false,
+    ink = false,
     className = '',
     style,
     children,
@@ -195,10 +199,12 @@ export function GlassPanel({
         handle.current?.setChanging(changing);
     }, [changing, handle]);
 
+    const inked = usePanelInk(ref, handle, ink);
+
     return (
         <div
             ref={ref}
-            className={`gl-body ${draggable ? 'gl-drag' : ''} ${className}`}
+            className={`gl-body ${draggable ? 'gl-drag' : ''} ${inked ? 'gl-inked' : ''} ${className}`}
             style={{ '--gl-radius': `${radius}px`, ...style } as CSSProperties}
             {...(draggable
                 ? glassInteractions(handle)

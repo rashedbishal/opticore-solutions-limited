@@ -1,7 +1,7 @@
 import type { BodyTarget, StepParams } from '../physics/softBody';
 import type { GlassTheme, Physics, ThemeStore } from '../tokens';
 import type { Program } from './gl';
-import { Floating, makeRoom } from '../physics/content';
+import { Floating, makeRoom, GENTLE } from '../physics/content';
 import { fillet, flow, holds, neck, waist } from '../physics/liquid';
 import { PHYSICS_HZ, SoftBody } from '../physics/softBody';
 import { createCanvasTexture, createProgram, RenderTarget } from './gl';
@@ -14,6 +14,7 @@ import {
     LAYER_FRAGMENT,
     MAX_BODIES,
     MAX_NECKS,
+    MAX_SHEETS,
     TILE_FRAGMENT,
     TILE_VERTEX,
     VERTEX,
@@ -95,8 +96,9 @@ class Ease {
 }
 
 /**
- * Content drawn by a component and shown as part of its glass: stretched to
- * the glass's current shape, bent at its rim and softened while it changes.
+ * Content drawn by a component and shown as part of its glass, bent at its
+ * rim and softened while it changes. It is stretched to the glass's current
+ * shape, or pinned to its top left at its own size and left to float a little.
  */
 export interface Sheet {
     canvas: HTMLCanvasElement;
@@ -108,6 +110,7 @@ export interface Sheet {
     soft: number;
     /** Raised whenever the canvas is redrawn. */
     version: number;
+    pinned?: boolean;
 }
 
 /** A tail from a body's centre: its tip, and its radius at each end, px. */
@@ -131,6 +134,8 @@ interface Tip {
 
 /** How far inside its shape a snapped neck's tip is rooted, px. */
 const NECK_INSET = 8;
+/** The furthest a panel's content drifts from its place, px. */
+const INK_DRIFT = 10;
 
 class Body {
     /** Tells bodies apart when pairing them. */
@@ -139,6 +144,8 @@ class Body {
     tail: Tail | null = null;
     tip: Tip | null = null;
     sheet: Sheet | null = null;
+    /** A pinned sheet, floating inside. */
+    inkFloat: Floating | null = null;
     /** Its label or sign, floating inside, and where the page had it. */
     floating: Floating | null = null;
     anchorX = 0;
@@ -216,7 +223,7 @@ export interface GlassBodyHandle {
     setVisible: (visible: boolean) => void;
     /** The shape is changing (a soft glow inside while it does). */
     setChanging: (changing: boolean) => void;
-    /** Content shown inside the glass (one body at a time). */
+    /** Content shown inside the glass (a few bodies at a time). */
     setSheet: (sheet: Sheet | null) => void;
     /** A droplet's tail, to a point this far from the centre. */
     setTail: (tail: Tail | null) => void;
@@ -258,7 +265,6 @@ interface Gpu {
     half: [RenderTarget, RenderTarget] | null;
     quarter: [RenderTarget, RenderTarget] | null;
     labelTexture: WebGLTexture;
-    sheetTexture: WebGLTexture;
     atlasTexture: WebGLTexture;
     atlasVersion: number;
     layerTexture: WebGLTexture;
@@ -304,9 +310,14 @@ export class GlassEngine {
     /** Seconds since the last frame, for the droplet's short animations. */
     private frameDt = 1 / 60;
     private bodyCount = 0;
-    /** The sheet canvas on the GPU, to upload only what changed. */
-    private sheetShown: { canvas: HTMLCanvasElement; version: number } | null =
-        null;
+    /** Sheets on the GPU, to upload only what changed. */
+    private readonly sheetTextures = new Map<
+        Sheet,
+        { texture: WebGLTexture; version: number }
+    >();
+    private readonly sheetInfo = new Float32Array(MAX_SHEETS * 4);
+    private readonly sheetSizes = new Float32Array(MAX_SHEETS * 2);
+    private readonly sheetStates = new Float32Array(MAX_SHEETS * 4);
 
     private raf = 0;
     private last = 0;
@@ -442,7 +453,6 @@ export class GlassEngine {
                 half: null,
                 quarter: null,
                 labelTexture: createCanvasTexture(gl),
-                sheetTexture: createCanvasTexture(gl),
                 atlasTexture: createCanvasTexture(gl),
                 atlasVersion: -1,
                 layerTexture: createCanvasTexture(gl),
@@ -524,7 +534,7 @@ export class GlassEngine {
             gpu.quarter?.forEach((t) => t.dispose());
             [
                 gpu.labelTexture,
-                gpu.sheetTexture,
+                ...[...this.sheetTextures.values()].map((s) => s.texture),
                 gpu.atlasTexture,
                 gpu.layerTexture,
                 gpu.underlayTexture,
@@ -545,7 +555,7 @@ export class GlassEngine {
         }
 
         this.bodies.forEach((body) => this.clearTransform(body));
-        this.sheetShown = null;
+        this.sheetTextures.clear();
         this.gpu = null;
         this.canvas = null;
         this.labels = null;
@@ -603,6 +613,8 @@ export class GlassEngine {
             dispose: () => {
                 // Dematerialise (lensing fades out) before removal.
                 body.leaving = true;
+                // Its content leaves with the page's copy, at once.
+                body.sheet = null;
                 body.hovered = false;
                 body.pressed = false;
                 body.dragging = false;
@@ -924,56 +936,97 @@ export class GlassEngine {
         });
     }
 
-    /** The first body carrying a sheet, uploaded when it has changed. */
-    private bindSheet(gpu: Gpu, g: Program, live: Body[]) {
+    /** The bodies' sheets, each uploaded when it has changed. */
+    private bindSheets(gpu: Gpu, g: Program, live: Body[]) {
         const { gl } = gpu;
-        const index = live.findIndex((body) => body.sheet);
-        const sheet = index >= 0 ? live[index].sheet : null;
-        gl.uniform1i(g.uniform('uSheet'), 9);
-        gl.uniform1i(
-            g.uniform('uSheetBody'),
-            sheet && sheet.canvas.width > 0 ? index : -1,
-        );
+        const held = new Set(this.bodies.map((body) => body.sheet));
+        this.sheetTextures.forEach((stored, sheet) => {
+            if (!held.has(sheet)) {
+                gl.deleteTexture(stored.texture);
+                this.sheetTextures.delete(sheet);
+            }
+        });
+        let count = 0;
 
-        if (!sheet || sheet.canvas.width === 0) {
-            return;
-        }
+        live.forEach((body, i) => {
+            const sheet = body.sheet;
 
-        gl.activeTexture(gl.TEXTURE9);
-        gl.bindTexture(gl.TEXTURE_2D, gpu.sheetTexture);
+            if (!sheet || sheet.canvas.width === 0 || count >= MAX_SHEETS) {
+                return;
+            }
 
-        if (
-            this.sheetShown?.canvas !== sheet.canvas ||
-            this.sheetShown.version !== sheet.version
-        ) {
-            // Premultiplied, so its smaller copies get no dark fringes.
-            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-            gl.texImage2D(
-                gl.TEXTURE_2D,
-                0,
-                gl.RGBA,
-                gl.RGBA,
-                gl.UNSIGNED_BYTE,
-                sheet.canvas,
+            gl.activeTexture(gl.TEXTURE9 + count);
+            let stored = this.sheetTextures.get(sheet);
+
+            if (!stored) {
+                stored = { texture: createCanvasTexture(gl), version: -1 };
+                this.sheetTextures.set(sheet, stored);
+            }
+
+            gl.bindTexture(gl.TEXTURE_2D, stored.texture);
+
+            if (stored.version !== sheet.version) {
+                // Premultiplied, so its smaller copies get no dark fringes.
+                gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+                gl.texImage2D(
+                    gl.TEXTURE_2D,
+                    0,
+                    gl.RGBA,
+                    gl.RGBA,
+                    gl.UNSIGNED_BYTE,
+                    sheet.canvas,
+                );
+                gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+                gl.generateMipmap(gl.TEXTURE_2D);
+                gl.texParameteri(
+                    gl.TEXTURE_2D,
+                    gl.TEXTURE_MIN_FILTER,
+                    gl.LINEAR_MIPMAP_LINEAR,
+                );
+                stored.version = sheet.version;
+            }
+
+            const shift = this.floatSheet(body);
+            this.sheetInfo.set(
+                [i, sheet.canvas.width / sheet.width, sheet.pinned ? 1 : 0, 0],
+                count * 4,
             );
-            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-            gl.generateMipmap(gl.TEXTURE_2D);
-            gl.texParameteri(
-                gl.TEXTURE_2D,
-                gl.TEXTURE_MIN_FILTER,
-                gl.LINEAR_MIPMAP_LINEAR,
+            this.sheetSizes.set([sheet.width, sheet.height], count * 2);
+            this.sheetStates.set(
+                [sheet.alpha, sheet.soft, shift.x, shift.y],
+                count * 4,
             );
-            this.sheetShown = { canvas: sheet.canvas, version: sheet.version };
-        }
+            count++;
+        });
 
-        gl.uniform2f(
-            g.uniform('uSheetScale'),
-            sheet.canvas.width / sheet.width,
-            0,
-        );
-        gl.uniform2f(g.uniform('uSheetSize'), sheet.width, sheet.height);
-        gl.uniform2f(g.uniform('uSheetState'), sheet.alpha, sheet.soft);
+        ['uSheet0', 'uSheet1', 'uSheet2'].forEach((name, unit) => {
+            gl.uniform1i(g.uniform(name), 9 + unit);
+        });
+        gl.uniform1i(g.uniform('uSheets'), count);
+        gl.uniform4fv(g.uniform('uSheetInfo'), this.sheetInfo);
+        gl.uniform2fv(g.uniform('uSheetSize'), this.sheetSizes);
+        gl.uniform4fv(g.uniform('uSheetState'), this.sheetStates);
         gl.activeTexture(gl.TEXTURE0);
+    }
+
+    /** How far a pinned sheet lags behind its glass right now, px. */
+    private floatSheet(body: Body) {
+        const sb = body.sb as SoftBody;
+
+        if (!body.sheet?.pinned || !this.droplet || this.calm) {
+            body.inkFloat = null;
+
+            return { x: 0, y: 0 };
+        }
+
+        body.inkFloat ??= new Floating(sb.cx.x, sb.cy.x);
+        body.inkFloat.step(sb.cx.x, sb.cy.x, false, this.frameDt, GENTLE);
+        body.inkFloat.keepWithin(sb.cx.x, sb.cy.x, INK_DRIFT, INK_DRIFT);
+
+        return {
+            x: body.inkFloat.x - sb.cx.x,
+            y: body.inkFloat.y - sb.cy.x,
+        };
     }
 
     /** One side of a snapped neck: a tip toward (tx, ty), and a wobble. */
@@ -1630,7 +1683,7 @@ export class GlassEngine {
         shared(g);
         gl.uniform1i(g.uniform('uScene'), 0);
         gl.uniform1i(g.uniform('uLabels'), 1);
-        this.bindSheet(gpu, g, live);
+        this.bindSheets(gpu, g, live);
         gl.uniform1i(g.uniform('uBlur1'), 3);
         gl.uniform1i(g.uniform('uBlur2'), 4);
         gl.uniform2f(

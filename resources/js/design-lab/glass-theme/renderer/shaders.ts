@@ -18,6 +18,8 @@
 export const MAX_BODIES = 12;
 /** Droplet necks drawn at once. */
 export const MAX_NECKS = 4;
+/** Most components showing their own content inside their glass at once. */
+export const MAX_SHEETS = 3;
 
 export const VERTEX = /* glsl */ `
 out vec2 vUv;
@@ -36,6 +38,7 @@ precision highp int;
 
 #define MAXB ${MAX_BODIES}
 #define MAXN ${MAX_NECKS}
+#define MAXS ${MAX_SHEETS}
 
 uniform vec2 uRes;      // viewport, CSS px
 uniform float uDpr;     // drawing-buffer px per CSS px
@@ -295,11 +298,13 @@ uniform vec4 uNeckBox[MAXN];  // the joined pair's centre and half size
 uniform vec4 uNeckPair[MAXN];  // the pair's body numbers, how much they are one (0-1), corner flow px
 uniform int uNecks;
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), lifted (0-1)
-uniform sampler2D uSheet;     // a component's own content, premultiplied
-uniform int uSheetBody;       // the body it belongs to (-1 = none)
-uniform vec2 uSheetSize;      // its size at rest, px
-uniform vec2 uSheetScale;     // x: texels per px
-uniform vec2 uSheetState;     // alpha, softness (0-1)
+uniform sampler2D uSheet0;    // components' own content, premultiplied
+uniform sampler2D uSheet1;
+uniform sampler2D uSheet2;
+uniform int uSheets;
+uniform vec4 uSheetInfo[MAXS];  // body number, texels per px, pinned (1) or stretched (0), unused
+uniform vec2 uSheetSize[MAXS];  // size at rest, px
+uniform vec4 uSheetState[MAXS]; // alpha, softness (0-1), float offset x, y (px)
 uniform vec4 uFloat[MAXB];    // content: offset from the centre x, y (px), softness, enlargement
 
 uniform float uIor;
@@ -441,6 +446,14 @@ float labelAt(int b, vec2 q, float soft) {
     float a0 = textureLod(uLabels, regular / uLabelSize, level).a;
     float a1 = textureLod(uLabels, bold / uLabelSize, level).a;
     return mix(a0, a1, L.z) * L.y;
+}
+
+// A texel of sheet s; nothing outside it.
+vec4 sheetTexel(int s, vec2 uv, float level) {
+    if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return vec4(0.0);
+    if (s == 0) return textureLod(uSheet0, uv, level);
+    if (s == 1) return textureLod(uSheet1, uv, level);
+    return textureLod(uSheet2, uv, level);
 }
 
 // How much of body b's label covers p. It scales and stretches with the
@@ -610,36 +623,51 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
     body = mix(body, inkColor, ink);
 
     // ---- Sheet: a component's own content, part of its glass -------------
-    // Stretched to whatever shape the glass has now, so it squeezes into a
-    // drop and spreads out again; changing, it follows the rounded outline,
-    // bends at the rim and turns soft.
-    if (b == uSheetBody && uSheetState.x > 0.001) {
+    // A menu's is stretched to whatever shape the glass has now, so it
+    // squeezes into a drop and spreads out again. A panel's is pinned to its
+    // top left at its own size. Changing, both bend at the rim and turn soft.
+    for (int s = 0; s < MAXS; s++) {
+        if (s >= uSheets) break;
+        if (int(uSheetInfo[s].x) != b || uSheetState[s].x <= 0.001) continue;
         vec4 R = uRect[b];
-        float changing = uSheetState.y;
+        float changing = uSheetState[s].y;
+        vec2 size = uSheetSize[s];
         vec2 q = p - g * rimBend * 0.8 * changing - R.xy;
-        float r = min(Sh.x, min(R.z, R.w));
-        float over = max(abs(q.y) - (R.w - r), 0.0);
-        float rowHalf = R.z - r + sqrt(max(r * r - over * over, 0.0));
-        vec2 half2 = vec2(mix(R.z, max(rowHalf, R.z * 0.35), changing), R.w);
-        vec2 uv = q / half2 * 0.5 + 0.5;
+        vec2 uv;
+        if (uSheetInfo[s].z > 0.5) {
+            vec2 rest = uExtra[b].xy;
+            q -= uSheetState[s].zw;
+            vec2 w = uWarp[b].xy;
+            vec2 spot = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x)
+                / (1.0 - dot(w, w)) * rest / max(R.zw, vec2(1.0));
+            // On whole pixels at rest, so small text stays sharp.
+            vec2 origin = (R.xy + uSheetState[s].zw - rest) * uDpr;
+            uv = (spot + rest + (origin - floor(origin + 0.5)) / uDpr) / size;
+        } else {
+            float r = min(Sh.x, min(R.z, R.w));
+            float over = max(abs(q.y) - (R.w - r), 0.0);
+            float rowHalf = R.z - r + sqrt(max(r * r - over * over, 0.0));
+            vec2 half2 = vec2(mix(R.z, max(rowHalf, R.z * 0.35), changing), R.w);
+            uv = q / half2 * 0.5 + 0.5;
+        }
         vec4 content = vec4(0.0);
         if (changing <= 0.01) {
-            content = textureLod(uSheet, uv, 0.0);
+            content = sheetTexel(s, uv, 0.0);
         } else {
             float reach = 11.0 * changing;
-            float level = max(0.0, log2(max(reach * uSheetScale.x * 0.35, 1.0)));
+            float level = max(0.0, log2(max(reach * uSheetInfo[s].y * 0.35, 1.0)));
             float total = 0.0;
             for (int k = 0; k < 32; k++) {
                 float f = sqrt((float(k) + 0.5) / 32.0);
                 float a = float(k) * 2.39996323;
                 float weight = exp(-2.5 * f * f);
-                vec2 off = vec2(cos(a), sin(a)) * reach * f / uSheetSize;
-                content += textureLod(uSheet, uv + off, level) * weight;
+                vec2 off = vec2(cos(a), sin(a)) * reach * f / size;
+                content += sheetTexel(s, uv + off, level) * weight;
                 total += weight;
             }
             content /= total;
         }
-        body = body * (1.0 - content.a * uSheetState.x) + content.rgb * uSheetState.x;
+        body = body * (1.0 - content.a * uSheetState[s].x) + content.rgb * uSheetState[s].x;
     }
 
     col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));

@@ -348,7 +348,7 @@ function HomeScene() {
 
 export default function HomeDemo() {
     return (
-        <GlassStage>
+        <GlassStage droplet>
             <HomeScene />
         </GlassStage>
     );

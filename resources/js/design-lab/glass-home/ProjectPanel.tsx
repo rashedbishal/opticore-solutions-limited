@@ -242,6 +242,7 @@ export function ProjectPanel({
                 <GlassPanel
                     radius={36}
                     draggable={false}
+                    ink
                     changing={settled !== open}
                     className="relative h-full w-full overflow-hidden"
                 >

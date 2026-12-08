@@ -8,6 +8,8 @@
 const FREE = { stiffness: 260, zeta: 0.4 };
 /** Making room it is better damped, so words don't swing through each other. */
 const JOINED = { stiffness: 320, zeta: 0.7 };
+/** A panel's text and picture: a small lag and one soft settle. */
+export const GENTLE = { stiffness: 300, zeta: 0.62 };
 /** Space left between two labels, px. */
 const GAP = 8;
 
@@ -34,8 +36,14 @@ export class Floating {
         this.y += dy;
     }
 
-    step(tx: number, ty: number, joined: boolean, dt: number) {
-        const { stiffness, zeta } = joined ? JOINED : FREE;
+    step(
+        tx: number,
+        ty: number,
+        joined: boolean,
+        dt: number,
+        spring = joined ? JOINED : FREE,
+    ) {
+        const { stiffness, zeta } = spring;
         const c = 2 * zeta * Math.sqrt(stiffness);
         // Small fixed steps, so a slow frame can't make it unstable.
         const steps = Math.max(1, Math.ceil(dt * 120));

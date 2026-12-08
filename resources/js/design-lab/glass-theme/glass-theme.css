@@ -252,6 +252,21 @@
     color: transparent;
 }
 
+/* A panel whose text and pictures the glass draws: the page's copy stays for
+   layout and screen readers, unseen. Glass bodies inside it keep their own. */
+.gl-stage .gl-inked {
+    -webkit-text-fill-color: transparent;
+}
+
+.gl-stage .gl-inked .gl-body {
+    -webkit-text-fill-color: currentcolor;
+}
+
+.gl-stage .gl-inked > canvas,
+.gl-stage .gl-inked > div > canvas {
+    opacity: 0;
+}
+
 .gl-stage .gl-moving button:focus-visible {
     outline-color: transparent;
 }

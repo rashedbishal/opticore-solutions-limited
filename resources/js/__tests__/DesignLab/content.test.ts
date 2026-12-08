@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     Floating,
+    GENTLE,
     makeRoom,
 } from '../../design-lab/glass-theme/physics/content';
 import {
@@ -27,6 +28,20 @@ describe('floating content', () => {
 
         expect(furthest).toBeGreaterThan(110);
         expect(label.x).toBeCloseTo(100, 0);
+    });
+
+    it('settles more softly in a panel than in a button', () => {
+        const text = new Floating(0, 0);
+        let furthest = 0;
+
+        for (let i = 0; i < 90; i++) {
+            text.step(100, 0, false, 1 / 60, GENTLE);
+            furthest = Math.max(furthest, text.x);
+        }
+
+        expect(furthest).toBeGreaterThan(102);
+        expect(furthest).toBeLessThan(110);
+        expect(text.x).toBeCloseTo(100, 0);
     });
 
     it('stays inside its glass', () => {

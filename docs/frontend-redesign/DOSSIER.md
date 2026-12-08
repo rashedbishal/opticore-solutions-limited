@@ -3,15 +3,15 @@
 **Read this first in every session.** It records where the redesign stands, what has been
 decided, what's open and what to remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-08 (new brand built).
+Last updated: 2026-12-08 (droplet glass on the homepage).
 
 ## Where we are
 
 | Item          | Status                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------ |
-| Current phase | Droplet motion on the specimen page, awaiting your review                                        |
+| Current phase | Droplet glass on the homepage, awaiting your review                                              |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `glass-specimens`, `liquid-glass` |
-| Next step     | Try it on `/design-lab/glass-specimens`, then decide about the homepage                          |
+| Next step     | Try `/design-lab/home`; decide how much the service cards should stretch when dragged            |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved       |
 
 ## How we work
@@ -1071,6 +1071,52 @@ while changing (`contentAt` in `react/dropletMorph.ts`: out by the smallest drop
 it, sharp 0.2 s after the shape arrives). The page's buttons stay, invisible, for input, focus
 and screen readers; with reduced motion or no WebGL the page text shows instead. One sheet can
 be drawn per page for now. The focus ring is hidden while the shape moves.
+
+### Homepage droplet plan (2026-12-08): approved, both stages
+
+Request: bring the specimen page's glass behaviour into `/design-lab/home`.
+
+Your answers: keep START NOW's growth and the project panel's opening as they are; make the
+panel text part of the glass; add no new controls (effects only).
+
+Checked first: with the switch temporarily on, the homepage showed no errors and held 61
+frames per second on this desktop. No phone tested.
+
+**Stage 1: switch on droplet glass** (`<GlassStage droplet>` in `glass-home/HomeDemo.tsx`).
+Gives droplet bounce, necks, white press light, edge refraction, one shared shadow and
+floating button labels.
+
+**Stage 2: panel text inside the glass** (name box, service cards, project details).
+
+- The glass draws each panel's text as laid out in the page, including wrapped lines and
+  letter spacing. The page's copy stays, invisible, for layout and screen readers.
+- Up to three panels' text at once (today the glass holds one, for the specimen menu).
+- At rest it should look as it does now. It differs in motion: it lags and settles with the
+  glass, and blurs and sharpens while the glass changes shape (same timing as today).
+- The typed name and its placeholder stay page text (caret and phone keyboards need it).
+- Reduced motion and no-WebGL keep ordinary page text.
+- This replaces the 2026-12-02 decision "long text stays real DOM" for these three panels.
+- Chosen: gentle float (lag up to 10 px, one soft settle); the project picture goes in too.
+
+Checks: format, lint, types, Design Lab tests, SSR build, bundle size, before and after
+captures. The specimen page and the storefront should not change.
+
+### Homepage droplet glass (2026-12-08): built, awaiting your review
+
+- `HomeDemo.tsx` uses `<GlassStage droplet>`.
+- `<GlassPanel ink>` (name box, service cards, project panel) has the glass draw its text and
+  pictures: `react/panelInk.ts` paints them from the page layout, `react/usePanelInk.ts`
+  redraws on content or size changes and copies the page's fade and blur each frame. Glass
+  bodies inside a panel are left out; they draw themselves.
+- Up to three sheets at once (`MAX_SHEETS`). A panel's sheet is pinned top left; the menu's is
+  still stretched to its shape.
+- Checked in headless Chromium: at rest it matches the page text closely; blur on opening;
+  line-clamp ellipsis; phone-sized screen; reduced motion keeps page text; specimen menu
+  unchanged; 61 fps on the development desktop.
+- **To decide:** the droplet switch also doubles the drag stretch of the service cards (it
+  was tuned for small drops), so a fast drag skews their text noticeably. Option: keep
+  panels at the earlier, firmer stretch.
+- Not checked: a real phone, Safari, Firefox, screen readers.
 
 ## Reminders to raise with you
 

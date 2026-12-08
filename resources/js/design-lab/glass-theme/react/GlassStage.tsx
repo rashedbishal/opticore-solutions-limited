@@ -53,7 +53,7 @@ export function GlassStage({
     droplet = false,
 }: {
     children: ReactNode;
-    /** Water-droplet motion (bounce, necks, white tap). Set once. */
+    /** Water-droplet glass (bounce, necks, white tap). Set once. */
     droplet?: boolean;
 }) {
     const [engine] = useState(() => new GlassEngine(glassTheme, droplet));

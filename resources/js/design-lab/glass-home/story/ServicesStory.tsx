@@ -558,6 +558,7 @@ export function ServicesStory({
                             <GlassPanel
                                 radius={32}
                                 draggable={false}
+                                ink
                                 className="flex flex-col gap-2 px-6 py-4 text-left"
                             >
                                 <label
@@ -598,7 +599,7 @@ export function ServicesStory({
                     className="invisible absolute inset-x-4 bottom-[6vh] md:inset-x-auto md:top-1/2 md:right-[6vw] md:bottom-auto md:w-[min(520px,44vw)]"
                 >
                     {(cardMask >> i) & 1 ? (
-                        <GlassPanel radius={36} className="p-7 md:p-9">
+                        <GlassPanel radius={36} ink className="p-7 md:p-9">
                             <p className="text-sm font-medium tracking-[0.2em] text-(--gl-ink-muted)">
                                 {String(i + 1).padStart(2, '0')} /{' '}
                                 {String(SERVICES.length).padStart(2, '0')}
