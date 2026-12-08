@@ -48,8 +48,15 @@ export function useGlassTheme() {
  * it stay transparent and handle layout, input, focus and accessibility.
  * Without WebGL2 it falls back to a CSS rendition (`.gl-fallback`).
  */
-export function GlassStage({ children }: { children: ReactNode }) {
-    const [engine] = useState(() => new GlassEngine(glassTheme));
+export function GlassStage({
+    children,
+    droplet = false,
+}: {
+    children: ReactNode;
+    /** Water-droplet motion (bounce, necks, white tap). Set once. */
+    droplet?: boolean;
+}) {
+    const [engine] = useState(() => new GlassEngine(glassTheme, droplet));
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const status = useEngineStatus(engine);
     const theme = useGlassTheme();

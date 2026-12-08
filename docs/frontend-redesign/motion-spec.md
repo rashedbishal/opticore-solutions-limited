@@ -2,6 +2,9 @@
 
 > **2026-12-08:** dark mode is dropped (designer's decision). Anything below about dark mode no
 > longer applies.
+>
+> **2026-12-08, droplet motion:** I4 is reversed for the specimen page (droplet and teardrop,
+> C3, G1, G2). See the droplet motion plan in the dossier.
 
 **Status: open points settled 2026-12-07. All five stages of the build plan (end of file) are built;
 stage 5 awaits review.** Section J describes the state before stage 1. Later review changes (light

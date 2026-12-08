@@ -2,7 +2,7 @@ import '../glass-theme/glass-theme.css';
 
 import type { LayerSource } from '../glass-theme/renderer/GlassEngine';
 import type { RefObject } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
     GlassButton,
     glassInteractions,
@@ -12,7 +12,7 @@ import { useGlassBody } from '../glass-theme/react/useGlassBody';
 import { Controls } from './Controls';
 
 /** How long a split or a join takes, ms. */
-const SPLIT_MS = 600;
+const SPLIT_MS = 700;
 /** Grid spacing and the two coloured discs behind the glass. */
 const GRID = 48;
 const DISCS = [
@@ -96,17 +96,20 @@ function useSpecimenBackdrop(scroller: RefObject<HTMLElement | null>) {
 /**
  * A capsule that splits into a circle and a capsule on a tap, and joins on
  * the next. Joined, the circle rests inside the capsule's end, unseen. Only
- * their wrappers move; the glass follows.
+ * their wrappers move; the glass follows and makes the neck.
  */
 function SplitCapsule() {
+    const engine = useGlassEngine();
     const circle = useRef<HTMLButtonElement>(null);
     const capsule = useRef<HTMLButtonElement>(null);
+    const circleSlot = useRef<HTMLDivElement>(null);
+    const capsuleSlot = useRef<HTMLDivElement>(null);
     const circleBody = useGlassBody(circle, { draggable: false });
     const capsuleBody = useGlassBody(capsule, { draggable: false });
     const [split, setSplit] = useState(false);
     const first = useRef(true);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const bodies = [circleBody.current, capsuleBody.current];
 
         if (first.current) {
@@ -119,22 +122,67 @@ function SplitCapsule() {
         // Liquid only while they move; any bump smooths out afterwards.
         circleBody.current?.setVisible(true);
         bodies.forEach((body) => body?.setLiquid(true));
+        const timing = { duration: SPLIT_MS, easing: 'ease-in-out' };
+        const calm = engine.isCalm();
+        // Splitting, it lengthens first and then lets go; joining, the one
+        // capsule runs a little long before it draws itself in.
+        const moves = calm
+            ? []
+            : [
+                  circleSlot.current?.animate?.(
+                      split
+                          ? [
+                                { left: '0px' },
+                                { left: '-34px', offset: 0.35 },
+                                { left: '-46px', offset: 0.72 },
+                                { left: '-40px' },
+                            ]
+                          : [{ left: '-40px' }, { left: '0px' }],
+                      timing,
+                  ),
+                  capsuleSlot.current?.animate?.(
+                      split
+                          ? [
+                                { left: '0px', width: '240px' },
+                                {
+                                    left: '-12px',
+                                    width: '264px',
+                                    offset: 0.35,
+                                },
+                                {
+                                    left: '84px',
+                                    width: '164px',
+                                    offset: 0.72,
+                                },
+                                { left: '80px', width: '160px' },
+                            ]
+                          : [
+                                { left: '80px', width: '160px' },
+                                { left: '-8px', width: '262px', offset: 0.7 },
+                                { left: '0px', width: '240px' },
+                            ],
+                      timing,
+                  ),
+              ];
         const id = window.setTimeout(() => {
             bodies.forEach((body) => body?.setLiquid(false));
             circleBody.current?.setVisible(split);
         }, SPLIT_MS + 150);
 
-        return () => window.clearTimeout(id);
-    }, [split, circleBody, capsuleBody]);
+        return () => {
+            window.clearTimeout(id);
+            moves.forEach((move) => move?.cancel());
+        };
+    }, [split, engine, circleBody, capsuleBody]);
 
     const toggle = () => setSplit((value) => !value);
-    const move = `left ${SPLIT_MS}ms cubic-bezier(0.65, 0, 0.35, 1), width ${SPLIT_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`;
 
     return (
         <div className="relative h-20 w-60 shrink-0">
             <div
+                ref={circleSlot}
                 className="absolute top-0 h-20 w-20"
-                style={{ left: split ? -40 : 0, transition: move }}
+                style={{ left: split ? -40 : 0 }}
             >
                 <button
                     ref={circle}
@@ -147,11 +195,11 @@ function SplitCapsule() {
                 />
             </div>
             <div
+                ref={capsuleSlot}
                 className="absolute top-0 h-20"
                 style={{
                     left: split ? 80 : 0,
                     width: split ? 160 : 240,
-                    transition: move,
                 }}
             >
                 <button
@@ -223,7 +271,7 @@ function Specimens() {
 
 export default function SpecimensDemo() {
     return (
-        <GlassStage>
+        <GlassStage droplet>
             <Specimens />
         </GlassStage>
     );

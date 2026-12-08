@@ -16,6 +16,8 @@
  */
 
 export const MAX_BODIES = 12;
+/** Droplet necks drawn at once. */
+export const MAX_NECKS = 4;
 
 export const VERTEX = /* glsl */ `
 out vec2 vUv;
@@ -33,6 +35,7 @@ precision highp float;
 precision highp int;
 
 #define MAXB ${MAX_BODIES}
+#define MAXN ${MAX_NECKS}
 
 uniform vec2 uRes;      // viewport, CSS px
 uniform float uDpr;     // drawing-buffer px per CSS px
@@ -59,6 +62,7 @@ uniform sampler2D uImage;     // the backdrop picture, mipmapped
 uniform vec2 uImageSize;      // its size, px; (0, 0) until it has loaded
 uniform float uSway;          // how far it sways, px
 uniform vec3 uBreeze;         // cursor x, y (CSS px), push at its strongest (px)
+uniform float uOneShadow;     // 1: overlapping shadows don't add up
 uniform vec3 uCanvasTop;
 uniform vec3 uCanvasBottom;
 uniform vec3 uCaustic;
@@ -94,6 +98,7 @@ void main() {
         ? picture(p)
         : mix(uCanvasTop, uCanvasBottom, smoothstep(0.0, 1.0, p.y / uRes.y));
 
+    float shade = 0.0;
     for (int i = 0; i < MAXB; i++) {
         if (i >= uCount) break;
         if (uShape[i].w > 0.5) continue; // inset bodies sit in a surface; no shadow
@@ -107,9 +112,10 @@ void main() {
         vec2 fall = vec2(uShadowSide * reach * 0.7, reach * 0.65);
         float sd = sdRoundBox(p - R.xy - fall, R.zw * vec2(0.92, 0.7), min(uShape[i].x, R.w * 0.7));
         float shadow = 1.0 - smoothstep(-reach * 0.8, reach * 1.2, sd);
-        col = mix(col, uShadowColor, shadow * uShadow * appear);
-
+        float fallen = shadow * uShadow * appear;
+        shade = uOneShadow > 0.5 ? max(shade, fallen) : 1.0 - (1.0 - shade) * (1.0 - fallen);
     }
+    col = mix(col, uShadowColor, shade);
 
     fragColor = vec4(col, 1.0);
 }
@@ -281,6 +287,13 @@ uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, unu
 uniform vec4 uWarp[MAXB];     // stretch x, y (see sdBody), shape-change glow, merging (0 solid, 1 may join, 2 liquid)
 uniform float uMergeK;        // how far liquid glass reaches to join, px (0 = off)
 uniform float uGlow;          // strength of a tap's light inside the body
+uniform vec4 uTail[MAXB];     // a tail or tip: from x, y, to x, y
+uniform vec4 uTailR[MAXB];    // its radius at each end (0 = none), white tap light, plus mark half length
+uniform vec4 uNeck[MAXN];     // droplet necks: from x, y, to x, y
+uniform vec4 uNeckR[MAXN];    // its side's circle: x along, y out from the axis, radius
+uniform vec4 uNeckBox[MAXN];  // the joined pair's centre and half size
+uniform vec4 uNeckPair[MAXN];  // the pair's body numbers, how much they are one (0-1), corner flow px
+uniform int uNecks;
 uniform vec4 uExtra[MAXB];    // rest half width, rest half height, frost (0-1), lifted (0-1)
 
 uniform float uIor;
@@ -295,6 +308,12 @@ uniform vec3 uInkActive;
 in vec2 vUv;
 out vec4 fragColor;
 
+// Polynomial smooth union: surfaces closer than k / 2 grow a neck.
+float join(float a, float b, float k) {
+    float h = max(k - abs(a - b), 0.0) / k;
+    return min(a, b) - h * h * k * 0.25;
+}
+
 // A dragged body is stretched by [[1 + x, y], [y, 1 - x]]; measure in the
 // unstretched shape.
 float sdBody(int b, vec2 p) {
@@ -303,7 +322,35 @@ float sdBody(int b, vec2 p) {
     vec2 q = p - R.xy;
     q = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x) / (1.0 - dot(w, w));
     float r = min(uShape[b].x, min(R.z, R.w));
-    return sdRoundBox(q, R.zw, r) * (1.0 - length(w));
+    float d = sdRoundBox(q, R.zw, r) * (1.0 - length(w));
+    // A droplet's tail, or the tip left where a neck snapped.
+    vec2 radii = uTailR[b].xy;
+    if (radii.x > 0.0) {
+        vec2 a = uTail[b].xy;
+        vec2 ab = uTail[b].zw - a;
+        float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+        d = join(d, length(p - a - ab * t) - mix(radii.x, radii.y, t), 18.0);
+    }
+    return d;
+}
+
+// A neck: the space between two shapes, bounded by a circle on each side that
+// touches both. Exact, and only between the lines from that circle's centre
+// to the neck's ends; elsewhere the shapes themselves are the surface.
+float sdNeck(int n, vec2 p) {
+    vec2 a = uNeck[n].xy;
+    vec2 ab = uNeck[n].zw - a;
+    float span = length(ab);
+    // No curve, or no length: draw nothing. Without this a neck of zero
+    // length lies at distance 0 from every pixel and covers the screen.
+    if (uNeckR[n].z <= 0.0 || span < 0.5) return 1e5;
+    vec2 axis = ab / span;
+    vec2 o = p - a;
+    vec2 q = vec2(dot(o, axis), abs(dot(o, vec2(-axis.y, axis.x))));
+    vec3 side = uNeckR[n].xyz;
+    float up = q.y / max(side.y, 1e-4);
+    if (up >= 1.0 || q.x < side.x * up || q.x > span + (side.x - span) * up) return 1e5;
+    return side.z - length(q - side.xy);
 }
 
 // What's behind the glass: sharp, or blurred by the body's frost (0-1).
@@ -364,7 +411,18 @@ vec3 glowLight(vec4 R) {
 
 // The label lives inside the jelly, so it is laid out in the body's REST
 // shape: q is an offset from the centre in rest-shape CSS px.
-float labelAt(int b, vec2 q) {
+float labelAt(int b, vec2 q, float soft) {
+    float arm = uTailR[b].w;
+    if (arm > 0.0) {
+        // A plus sign, drawn rather than typed so it can be large.
+        vec2 a = abs(q);
+        float across = length(a - vec2(clamp(a.x, 0.0, arm), 0.0)) - 1.7;
+        float up = length(a - vec2(0.0, clamp(a.y, 0.0, arm))) - 1.7;
+        float edge = max(soft, 0.5 / uDpr);
+        float x = 1.0 - smoothstep(-edge, edge, across);
+        float y = 1.0 - smoothstep(-edge, edge, up);
+        return x + y - x * y;
+    }
     vec4 L = uLabel[b];
     if (L.x < 0.0 || L.y <= 0.001) return 0.0;
     vec2 local = q * uDpr;
@@ -372,19 +430,45 @@ float labelAt(int b, vec2 q) {
     if (abs(local.y) > uLabelRow * 0.5 - 1.0 || abs(local.x) > uLabelSize.x * 0.5 - 1.0) return 0.0;
     vec2 regular = vec2(uLabelSize.x * 0.5 + local.x, (L.x * 2.0 + 0.5) * uLabelRow + local.y);
     vec2 bold = regular + vec2(0.0, uLabelRow);
-    float a0 = texture(uLabels, regular / uLabelSize).a;
-    float a1 = texture(uLabels, bold / uLabelSize).a;
+    float level = max(0.0, log2(max(soft * uDpr * 0.45, 1.0)));
+    float a0 = textureLod(uLabels, regular / uLabelSize, level).a;
+    float a1 = textureLod(uLabels, bold / uLabelSize, level).a;
     return mix(a0, a1, L.z) * L.y;
+}
+
+// How much of body b's label covers p. It scales and stretches with the
+// body, and turns soft while a tap holds the thicker lens up.
+float inkOf(int b, vec2 p) {
+    if (uLabel[b].x < 0.0 && uTailR[b].w <= 0.0) return 0.0;
+    vec4 R = uRect[b];
+    vec2 w = uWarp[b].xy;
+    vec2 q = p - R.xy;
+    vec2 rest = uExtra[b].xy / max(R.zw, vec2(1.0));
+    vec2 spot = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x) / (1.0 - dot(w, w)) * rest;
+    float soft = uState[b].x;
+    if (soft <= 0.01) return labelAt(b, spot, 0.0);
+    float reach = (2.6 + 2.0 * uTailR[b].z) * soft;
+    if (uTailR[b].w > 0.0) return labelAt(b, spot, reach);
+    // A bell-shaped blur from samples spread evenly over a disc, close
+    // enough together that no copy of a letter can be seen.
+    float sum = 0.0;
+    float total = 0.0;
+    for (int k = 0; k < 64; k++) {
+        float f = sqrt((float(k) + 0.5) / 64.0);
+        float a = float(k) * 2.39996323;
+        float weight = exp(-2.5 * f * f);
+        sum += labelAt(b, spot + vec2(cos(a), sin(a)) * reach * f, reach) * weight;
+        total += weight;
+    }
+    return sum / total;
 }
 
 // One body's glass over col, at distance d with outward direction g. Sh and
 // S are its shape and state, lens its centre and half size (all blended when
 // bodies are joined).
-void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4 lens) {
-    vec4 R = uRect[b];
+void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4 lens, vec2 soft, bool merged) {
     vec4 X = uExtra[b];
-    vec2 q = p - R.xy;
-    vec2 w = uWarp[b].xy;
+    X.zw = soft; // frost and lift
     float coverage = clamp(0.5 - d, 0.0, 1.0);
     float appear = S.w;
     float e = max(-d, 0.0);
@@ -426,14 +510,18 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
     vec2 at = p - held * shrink + g * bend;
     vec3 body = sceneAt(at, frost);
     if (lift > 0.01) {
-        // Evenly soft: two rings of samples (mixing in a blurred copy would
-        // read as a double image).
-        float soft = 2.4 * lift;
-        for (int k = 0; k < 12; k++) {
-            float a = float(k) * 1.0471975512 + (k < 6 ? 0.0 : 0.5235987756);
-            body += sceneAt(at + vec2(cos(a), sin(a)) * soft * (k < 6 ? 1.0 : 0.5), frost);
+        // Evenly soft, the same way as a label (mixing in a blurred copy
+        // would read as a double image).
+        float soft = 3.0 * lift;
+        float total = 1.0;
+        for (int k = 0; k < 32; k++) {
+            float f = sqrt((float(k) + 0.5) / 32.0);
+            float a = float(k) * 2.39996323;
+            float weight = exp(-2.5 * f * f);
+            body += sceneAt(at + vec2(cos(a), sin(a)) * soft * f, frost) * weight;
+            total += weight;
         }
-        body /= 13.0;
+        body /= total;
     }
 
     // ---- Edge ------------------------------------------------------------
@@ -452,41 +540,31 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
     }
 
     // The tap's light in the lower half, and a fainter one filling the shape
-    // while it changes: both in the colour around the body.
+    // while it changes: in the colour around the body, except a droplet's
+    // tap, which is white.
     float change = uWarp[b].z;
+    float white = uTailR[b].z;
     if (S.z > 0.001 || change > 0.001) {
-        float low = smoothstep(-0.3, 0.9, q.y / max(R.w, 1.0));
-        vec3 glow = brighten(glowLight(R), 0.6);
-        float amount = S.z * uGlow * low + change * uGlow * (0.2 + 0.3 * low);
-        body = mix(body, glow, clamp(amount, 0.0, 1.0));
+        float low = smoothstep(-0.3 - 0.3 * white, 0.9 - 0.2 * white, (p.y - lens.y) / max(lens.w, 1.0));
+        vec3 around = brighten(glowLight(lens), 0.6);
+        float tap = S.z * mix(uGlow, 1.0, white) * low;
+        body = mix(body, mix(around, vec3(1.0), white), clamp(tap, 0.0, 1.0));
+        body = mix(body, around, clamp(change * uGlow * (0.2 + 0.3 * low), 0.0, 1.0));
     }
 
     // ---- Label: inside the glass ---------------------------------------
-    // It scales and stretches with the body, and turns soft while a tap
-    // holds the thicker lens up.
-    vec2 rest = X.xy / max(R.zw, vec2(1.0));
-    vec2 unstretched = vec2((1.0 - w.x) * q.x - w.y * q.y, (1.0 + w.x) * q.y - w.y * q.x) / (1.0 - dot(w, w));
-    vec2 spot = unstretched * rest;
-    float ink = labelAt(b, spot);
-    if (S.x > 0.01) {
-        float reach = 2.2 * S.x;
-        // Two rings of samples, so the letters soften instead of doubling.
-        for (int k = 0; k < 16; k++) {
-            float a = float(k) * 0.7853981634 + (k < 8 ? 0.0 : 0.3926990817);
-            ink += labelAt(b, spot + vec2(cos(a), sin(a)) * reach * (k < 8 ? 1.0 : 0.5));
+    // Joined glass shows every label in it whole, whichever body is nearest.
+    float ink = inkOf(b, p);
+    if (merged) {
+        for (int c = 0; c < MAXB; c++) {
+            if (c >= uCount) break;
+            if (c != b && uWarp[c].w > 0.5) ink = max(ink, inkOf(c, p));
         }
-        ink /= 17.0;
     }
     vec3 inkColor = mix(uInk, uInkActive, uLabel[b].z);
     body = mix(body, inkColor, ink);
 
     col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));
-}
-
-// Polynomial smooth union: surfaces closer than k / 2 grow a neck.
-float join(float a, float b, float k) {
-    float h = max(k - abs(a - b), 0.0) / k;
-    return min(a, b) - h * h * k * 0.25;
 }
 
 // The one surface of the joined glass. Liquid bodies (being dragged, or
@@ -512,6 +590,15 @@ float joined(vec2 p, out int owner) {
         if (uWarp[b].w < 0.5 || uWarp[b].w > 1.5) continue;
         field = min(field, join(liquid, sdBody(b, p), uMergeK));
     }
+    for (int n = 0; n < MAXN; n++) {
+        if (n >= uNecks) break;
+        field = min(field, sdNeck(n, p));
+        // Where the pair's outlines cross, round the corner off.
+        float flow = uNeckPair[n].w;
+        if (flow > 0.5) {
+            field = min(field, join(sdBody(int(uNeckPair[n].x), p), sdBody(int(uNeckPair[n].y), p), flow));
+        }
+    }
     return field;
 }
 
@@ -526,9 +613,11 @@ void main() {
         float tap = uState[b].z;
         if (tap <= 0.001 || uShape[b].w > 0.5) continue;
         vec4 R = uRect[b];
-        vec2 o = (p - R.xy - vec2(0.0, R.w * 1.1)) / vec2(R.z * 0.75, R.w * 0.65);
-        float amount = tap * uGlow * exp(-dot(o, o)) * uState[b].w;
-        if (amount > 0.003) col = mix(col, brighten(glowLight(R), 0.6), clamp(amount, 0.0, 1.0));
+        float white = uTailR[b].z;
+        vec2 reach = vec2(R.z, R.w) * mix(vec2(0.75, 0.65), vec2(1.1, 1.05), white);
+        vec2 o = (p - R.xy - vec2(0.0, R.w * 1.1)) / reach;
+        float amount = tap * mix(uGlow, 1.0, white) * exp(-dot(o, o)) * uState[b].w;
+        if (amount > 0.003) col = mix(col, mix(brighten(glowLight(R), 0.6), vec3(1.0), white), clamp(amount, 0.0, 1.0));
     }
 
     for (int b = 0; b < MAXB; b++) {
@@ -539,7 +628,8 @@ void main() {
         // Cheap reject outside the body's bounds (+ room for stretch).
         vec2 q = p - R.xy;
         float room = 4.0 + length(uWarp[b].xy) * max(R.z, R.w);
-        if (abs(q.x) > R.z + room || abs(q.y) > R.w + room) continue;
+        bool tailed = uTailR[b].x > 0.0;
+        if (!tailed && (abs(q.x) > R.z + room || abs(q.y) > R.w + room)) continue;
 
         float d = sdBody(b, p);
         if (d > 1.5) continue;
@@ -547,7 +637,7 @@ void main() {
         // Outward direction of the surface (gradient of the distance field).
         vec2 g = vec2(sdBody(b, p + vec2(1.0, 0.0)) - d, sdBody(b, p + vec2(0.0, 1.0)) - d);
         g = length(g) > 1e-4 ? normalize(g) : vec2(0.0);
-        paint(col, p, b, d, g, uShape[b], uState[b], R);
+        paint(col, p, b, d, g, uShape[b], uState[b], R, uExtra[b].zw, false);
     }
 
     if (merging) {
@@ -563,20 +653,37 @@ void main() {
             vec4 lens = vec4(0.0);
             float total = 0.0;
             float lensTotal = 0.0;
+            vec2 soft = vec2(0.0);
             float nearest = sdBody(owner, p);
             for (int b = 0; b < MAXB; b++) {
                 if (b >= uCount) break;
                 if (uWarp[b].w < 0.5) continue;
                 float weight = exp(-(sdBody(b, p) - nearest) / 6.0);
                 Sh += uShape[b] * weight;
-                S += uState[b] * weight;
                 total += weight;
-                // The lens blends over a wider stretch, so it can't crease.
+                // Everything else blends over a wider stretch, so no line
+                // shows between the two.
                 float wide = exp(-(sdBody(b, p) - nearest) / 24.0);
                 lens += uRect[b] * wide;
+                S += uState[b] * wide;
+                soft += uExtra[b].zw * wide;
                 lensTotal += wide;
             }
-            paint(col, p, owner, d, g, Sh / total, S / total, lens / lensTotal);
+            S /= lensTotal;
+            soft /= lensTotal;
+            lens /= lensTotal;
+            // A pair held by a neck becomes one piece: one lens, one state.
+            for (int n = 0; n < MAXN; n++) {
+                if (n >= uNecks) break;
+                int i = int(uNeckPair[n].x);
+                int j = int(uNeckPair[n].y);
+                if (owner != i && owner != j) continue;
+                float one = uNeckPair[n].z;
+                lens = mix(lens, uNeckBox[n], one);
+                S = mix(S, (uState[i] + uState[j]) * 0.5, one);
+                soft = mix(soft, (uExtra[i].zw + uExtra[j].zw) * 0.5, one);
+            }
+            paint(col, p, owner, d, g, Sh / total, S, lens, soft, true);
         }
     }
 

@@ -9,9 +9,9 @@ Last updated: 2026-12-08 (new brand built).
 
 | Item          | Status                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------ |
-| Current phase | New brand applied in the Design Lab, awaiting your review                                        |
+| Current phase | Droplet motion on the specimen page, awaiting your review                                        |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `glass-specimens`, `liquid-glass` |
-| Next step     | Review the new logo and colours on `/design-lab/home`                                            |
+| Next step     | Try it on `/design-lab/glass-specimens`, then decide about the homepage                          |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved       |
 
 ## How we work
@@ -896,6 +896,75 @@ sidebar readability point above.
 Removed: the lab's mode button, dark palette and lighting, the dark backdrop recolour, the dark
 logo files, and the Close button's colour switch (it existed for dark mode only). The theme now
 has one `palette` and one `lighting` set. Earlier dark-mode notes in this folder no longer apply.
+
+### Droplet motion plan (2026-12-08): approved
+
+The brand work was committed (`c19b63d`) and pushed. Feedback: merging, splitting and dragging
+should behave like water droplets; a press should light up like the clip's + button; the shape
+change at 22 s should be on the specimen page; letting go after a drag needs a real bounce in
+the drag's direction.
+
+Compared frame by frame (clip against a recording of ours): our split has hardly any neck, merge
+is shapes sliding together, the press light is faint and takes nearby colour, the menu is a box
+that grows, and release glides home without overshoot.
+
+**Decisions:** lively droplet bounce (about a sixth overshoot, 2 to 3 wobbles, 0.8 s); white
+light **only while pressed**; droplet shape change on the specimen menu only; **specimen page
+first** (the homepage keeps today's behaviour until approved). This reverses I4 ("no droplet")
+and, for the press light only, the "no fake white" rule.
+
+1. **Release:** the object overshoots its home along the way it came, squashing and stretching,
+   then settles. A longer drag bounces more.
+2. **Press:** swells, label blurs, white light in the lower half spilling below; drops, label
+   sharp at once, light fades last. On our pale background it will read softer than the clip.
+3. **Split:** lengthens, forms a waist, the neck thins to a point and snaps; the tips pull back
+   and both halves wobble. About 0.7 s.
+4. **Merge** (tap and drag): a thin neck jumps the gap, widens, bumps smooth out last. Pulling a
+   dragged object away thins the neck until it snaps.
+5. **Menu (22 s):** the toolbar squeezes into a droplet at the pressed icon, rises as a teardrop
+   with a tail, swells into a blob and settles; contents stay blurred until it settles. 0.5 s.
+6. Reduced motion: none of the above movement.
+
+Files: `physics/softBody.ts`, `renderer/GlassEngine.ts`, `renderer/shaders.ts`,
+`react/GlassStage.tsx` (a switch that only the specimen page turns on), `react/GlassMenu.tsx`,
+`glass-specimens/`, `tokens.ts`, tests.
+
+### Droplet motion (2026-12-08): built, awaiting your review
+
+Extra choices: the menu closes as the droplet in reverse; a round **+** button was added to the
+specimen page.
+
+- Turned on by `<GlassStage droplet>`, which only the specimen page uses. To bring it to the
+  homepage later, add that prop there.
+- New: `physics/liquid.ts` (when a neck joins, thins and snaps: 18 px and 30 px),
+  `react/dropletMorph.ts` (the menu's shapes); body option `mark`, handle `setTail`.
+- The menu now rises upward from its toolbar (it grew downward before), as in the clip.
+- Control thumbs (toggle, sliders) keep their earlier motion and coloured light.
+- Checked in headless Chromium: frames compared with the clip for press, split, join and menu;
+  a 150 px drag bounces about 29 px past home; reduced motion and phone width; no errors. Not
+  checked: the feel by hand, frame rate, real touch devices, Safari, Firefox.
+
+### Droplet review (2026-12-08): smoother neck and blur, built
+
+Feedback: the thin point at the split looked unnatural; the join showed a line; text and objects
+looked rough while blurred on press. Fixed as defects, no behaviour change:
+
+- **Neck:** now exact geometry, a circle on each side touching both shapes (`fillet` in
+  `physics/liquid.ts`), so there is no corner. Don't blend it with a smooth union: that gave
+  lumps where outlines overlap, and varying the blend per pixel rippled the edge.
+- **Join:** the two shapes share one lens, softness and shadow, so no line shows between them.
+- **Snap:** a rounded swelling that sinks back, instead of a pointed tip.
+- **Blur:** many closely spread samples (text also from a smaller copy of the label atlas, the
+    - drawn soft directly). This one applies to the homepage too.
+
+### Droplet review 2 (2026-12-08): screen flash and merged contents, fixed
+
+- **White flash:** a neck of zero length (one shape's centre inside the other, as at the start
+  and end of every split) was painted over the whole screen. The shader now draws nothing for
+  it. A regression from the previous round.
+- **Merged contents:** each label showed only where its own shape was nearest, so a circle cut
+  it; joined glass now draws every label whole. Corners where unlike outlines cross are rounded
+  (`flow` in `physics/liquid.ts`: none for matching pills, more the more they differ).
 
 ## Reminders to raise with you
 

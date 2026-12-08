@@ -47,6 +47,11 @@ export interface BodyInput {
      * stiffer, so it trails less (4 halves the trail).
      */
     follow?: number;
+    /**
+     * Water-droplet motion: let go after a drag, it bounces past home along
+     * the way it came and wobbles as it settles.
+     */
+    droplet?: boolean;
 }
 
 export interface StepParams {
@@ -56,6 +61,11 @@ export interface StepParams {
     /** Reduced motion: no lift, no stretch, nothing overshoots. */
     calm: boolean;
 }
+
+/** The droplet's way home: soft and underdamped (about 20% overshoot). */
+const BOUNCE = { stiffness: 150, zeta: 0.45 };
+/** The droplet's shape: wobbles two or three times before it rests. */
+const WOBBLE = { stiffness: 420, zeta: 0.22 };
 
 class Spring {
     x: number;
@@ -112,6 +122,7 @@ export class SoftBody {
     private dropping = false;
     /** Springing home after a drag (still stretches). */
     private returning = false;
+    private dragged = false;
 
     constructor(target: BodyTarget) {
         this.cx = new Spring(target.cx);
@@ -151,6 +162,12 @@ export class SoftBody {
         this.sincePress = 0;
     }
 
+    /** Set the shape wobbling: longer by `amount` along the unit axis. */
+    wobble(ax: number, ay: number, amount: number) {
+        this.stretchX.x += amount * (ax * ax - ay * ay);
+        this.stretchY.x += amount * 2 * ax * ay;
+    }
+
     step(target: BodyTarget, input: BodyInput, p: StepParams, dt: number) {
         const { physics } = p;
         const m = physics.mass;
@@ -163,8 +180,27 @@ export class SoftBody {
         const tight = input.dragging ? 2.2 : input.follow;
         const followK = physics.stiffness * (tight ?? 1);
         const followC = tight ? 2 * Math.sqrt(followK * m) : c;
-        this.cx.step(target.cx, followK, followC, m, dt);
-        this.cy.step(target.cy, followK, followC, m, dt);
+        const bouncing =
+            input.droplet && !p.calm && this.returning && !input.dragging;
+        const k = bouncing ? BOUNCE.stiffness : followK;
+        const damp = bouncing
+            ? 2 * BOUNCE.zeta * Math.sqrt(BOUNCE.stiffness * m)
+            : followC;
+        this.cx.step(target.cx, k, damp, m, dt);
+        this.cy.step(target.cy, k, damp, m, dt);
+
+        // Let go: the pull toward home sets the shape wobbling that way.
+        if (this.dragged && !input.dragging && input.droplet && !p.calm) {
+            const dx = this.cx.x - target.cx;
+            const dy = this.cy.x - target.cy;
+            const far = Math.hypot(dx, dy);
+
+            if (far > 8) {
+                this.wobble(dx / far, dy / far, Math.min(0.18, far / 900));
+            }
+        }
+
+        this.dragged = input.dragging;
 
         // Area is held by a much stiffer spring than aspect.
         const areaK = physics.stiffness * (1 + 3 * physics.incompressibility);
@@ -275,7 +311,10 @@ export class SoftBody {
         // Only a drag and its way home (layout moves must not stretch), or a
         // control's thumb, which stretches with its own motion.
         const from = input.elastic ? input.elastic * 0.2 : 0;
-        const full = input.elastic ?? drag.stretchSpeed;
+        // A control's thumb keeps its own, steadier shape.
+        const wobbly = input.droplet && !input.elastic && !calm;
+        const full =
+            input.elastic ?? drag.stretchSpeed / (input.droplet ? 2 : 1);
         const moving = input.elastic ? speed > from : this.returning;
 
         if (!calm && moving && speed > 1) {
@@ -284,8 +323,9 @@ export class SoftBody {
             y = (s * 2 * vx * vy) / (speed * speed);
         }
 
-        const k = 300;
-        const c = 2 * (calm ? 1 : 0.75) * Math.sqrt(k);
+        const k = wobbly ? WOBBLE.stiffness : 300;
+        const zeta = calm ? 1 : wobbly ? WOBBLE.zeta : 0.75;
+        const c = 2 * zeta * Math.sqrt(k);
         this.stretchX.step(x, k, c, 1, dt);
         this.stretchY.step(y, k, c, 1, dt);
     }

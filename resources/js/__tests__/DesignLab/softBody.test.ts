@@ -148,4 +148,25 @@ describe('SoftBody', () => {
         expect(trail()).toBeGreaterThan(0.08);
         expect(trail(4)).toBeLessThan(0.055);
     });
+
+    it('bounces past home along the way it came, only as a droplet', () => {
+        const furthest = (droplet: boolean) => {
+            const body = new SoftBody(box);
+            const away = { ...box, cx: 200 };
+            run(body, 1, { ...idle, dragging: true, droplet }, away);
+            let past = 0;
+            run(body, 1.5, { ...idle, droplet }, box, base, () => {
+                past = Math.max(past, -body.cx.x);
+            });
+
+            expect(body.cx.x).toBeCloseTo(0, 0);
+            expect(body.stretch(drag.stretch).x).toBeCloseTo(0, 2);
+
+            return past;
+        };
+
+        expect(furthest(false)).toBeLessThan(1);
+        expect(furthest(true)).toBeGreaterThan(25);
+        expect(furthest(true)).toBeLessThan(60);
+    });
 });

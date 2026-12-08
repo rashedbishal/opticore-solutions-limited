@@ -1,6 +1,7 @@
 import type { BodyTarget, StepParams } from '../physics/softBody';
 import type { GlassTheme, Physics, ThemeStore } from '../tokens';
 import type { Program } from './gl';
+import { fillet, flow, holds, neck, waist } from '../physics/liquid';
 import { PHYSICS_HZ, SoftBody } from '../physics/softBody';
 import { createCanvasTexture, createProgram, RenderTarget } from './gl';
 import { LabelAtlas } from './labelAtlas';
@@ -11,6 +12,7 @@ import {
     GLASS_FRAGMENT,
     LAYER_FRAGMENT,
     MAX_BODIES,
+    MAX_NECKS,
     TILE_FRAGMENT,
     TILE_VERTEX,
     VERTEX,
@@ -35,6 +37,8 @@ export interface BodyOptions {
     exact?: boolean;
     /** A thumb that keeps closer to its element (see BodyInput). */
     follow?: number;
+    /** A large sign drawn inside the glass. */
+    mark?: 'plus';
     /** Short label drawn inside the jelly (keep the real text in the DOM too). */
     label?: string;
 }
@@ -89,8 +93,34 @@ class Ease {
     }
 }
 
+/** A tail from a body's centre: its tip, and its radius at each end, px. */
+export interface Tail {
+    x: number;
+    y: number;
+    root: number;
+    end: number;
+}
+
+/** The tip left on a body where a neck snapped; it pulls back quickly. */
+interface Tip {
+    /** Offset from the centre of where it grows, and its direction. */
+    x: number;
+    y: number;
+    ux: number;
+    uy: number;
+    radius: number;
+    age: number;
+}
+
+/** How far inside its shape a snapped neck's tip is rooted, px. */
+const NECK_INSET = 8;
+
 class Body {
+    /** Tells bodies apart when pairing them. */
+    id = 0;
     sb: SoftBody | null = null;
+    tail: Tail | null = null;
+    tip: Tip | null = null;
     hovered = false;
     pressed = false;
     dragging = false;
@@ -164,6 +194,8 @@ export interface GlassBodyHandle {
     setVisible: (visible: boolean) => void;
     /** The shape is changing (a soft glow inside while it does). */
     setChanging: (changing: boolean) => void;
+    /** A droplet's tail, to a point this far from the centre. */
+    setTail: (tail: Tail | null) => void;
     /** Join like liquid with other buttons and shapes, without a drag. */
     setLiquid: (liquid: boolean) => void;
     /** Take the element's current place and size at once, without moving. */
@@ -235,6 +267,17 @@ export class GlassEngine {
     private readonly labelData = new Float32Array(MAX_BODIES * 4);
     private readonly warps = new Float32Array(MAX_BODIES * 4);
     private readonly extras = new Float32Array(MAX_BODIES * 4);
+    private readonly tails = new Float32Array(MAX_BODIES * 4);
+    private readonly tailRadii = new Float32Array(MAX_BODIES * 4);
+    private readonly neckLines = new Float32Array(MAX_NECKS * 4);
+    private readonly neckRadii = new Float32Array(MAX_NECKS * 4);
+    private readonly neckBoxes = new Float32Array(MAX_NECKS * 4);
+    private readonly neckPairs = new Float32Array(MAX_NECKS * 4);
+    /** Necks now holding, by the pair they join, with their waist. */
+    private necks = new Map<string, Ease>();
+    /** Seconds since the last frame, for the droplet's short animations. */
+    private frameDt = 1 / 60;
+    private bodyCount = 0;
 
     private raf = 0;
     private last = 0;
@@ -254,7 +297,11 @@ export class GlassEngine {
     private calm = false;
     private motionQuery: MediaQueryList | null = null;
 
-    constructor(private readonly store: ThemeStore) {}
+    constructor(
+        private readonly store: ThemeStore,
+        /** Water-droplet motion: bounce, necks, tips and a white tap. */
+        readonly droplet = false,
+    ) {}
 
     /* ---------------------------------------------------------------- */
     /* React-facing API                                                  */
@@ -472,6 +519,7 @@ export class GlassEngine {
 
     register(el: HTMLElement, options: BodyOptions): GlassBodyHandle {
         const body = new Body(el, options);
+        body.id = ++this.bodyCount;
         this.bodies.push(body);
         this.claimLabel(body);
 
@@ -502,6 +550,9 @@ export class GlassEngine {
             },
             setChanging: (changing) => {
                 body.changing = changing;
+            },
+            setTail: (tail) => {
+                body.tail = tail;
             },
             setLiquid: (liquid) => {
                 body.liquidWanted = liquid;
@@ -609,6 +660,173 @@ export class GlassEngine {
         body.dragging = false;
 
         return dragged;
+    }
+
+    /**
+     * Droplet necks: join pairs that come close while one is liquid, thin
+     * them as the pair parts, and snap them, leaving a tip on each side.
+     * Returns how many to draw.
+     */
+    private stepNecks(live: Body[]) {
+        if (!this.droplet || this.calm) {
+            this.necks.clear();
+
+            return 0;
+        }
+
+        const drop = (body: Body) => {
+            const sb = body.sb as SoftBody;
+            const { w, h } = sb.size();
+
+            return {
+                x: sb.cx.x,
+                y: sb.cy.x,
+                hw: (w * sb.scale) / 2,
+                hh: (h * sb.scale) / 2,
+            };
+        };
+        const shapes = live.filter(
+            (body) => body.mergeable && body.appear.x > 0.5,
+        );
+        // Rebuilt each frame, so necks of bodies that left are forgotten.
+        const holding = new Map<string, Ease>();
+        let count = 0;
+
+        shapes.forEach((a, i) => {
+            shapes.slice(i + 1).forEach((b) => {
+                if (a.liquid.x <= 0.01 && b.liquid.x <= 0.01) {
+                    return;
+                }
+
+                const key = a.id < b.id ? `${a.id} ${b.id}` : `${b.id} ${a.id}`;
+                const held = this.necks.get(key);
+                const first = drop(a);
+                const second = drop(b);
+                const n = neck(first, second);
+
+                if (!holds(n.gap, held !== undefined)) {
+                    if (held) {
+                        this.snapTips(a, first, n.ax, n.ay, n.bx, n.by, n.ra);
+                        this.snapTips(b, second, n.bx, n.by, n.ax, n.ay, n.rb);
+                    }
+
+                    return;
+                }
+
+                // It starts thin and widens in about a tenth of a second.
+                const thick = held ?? new Ease(0.1);
+                thick.step(waist(n.gap), 500, this.frameDt);
+                // Already overlapping, there is no gap left to reach across.
+                thick.x = Math.max(thick.x, Math.min(1, -n.gap / 14));
+                holding.set(key, thick);
+
+                if (count >= MAX_NECKS) {
+                    return;
+                }
+
+                // Deeply overlapped there is nothing to draw, but the pair
+                // is still one piece of glass.
+                const side = fillet(n, Math.min(n.ra, n.rb) * thick.x) ?? {
+                    x: 0,
+                    y: 0,
+                    radius: 0,
+                };
+
+                this.neckLines.set([n.ax, n.ay, n.bx, n.by], count * 4);
+                this.neckRadii.set([side.x, side.y, side.radius, 0], count * 4);
+                const left = Math.min(first.x - first.hw, second.x - second.hw);
+                const right = Math.max(
+                    first.x + first.hw,
+                    second.x + second.hw,
+                );
+                const top = Math.min(first.y - first.hh, second.y - second.hh);
+                const bottom = Math.max(
+                    first.y + first.hh,
+                    second.y + second.hh,
+                );
+                this.neckBoxes.set(
+                    [
+                        (left + right) / 2,
+                        (top + bottom) / 2,
+                        (right - left) / 2,
+                        (bottom - top) / 2,
+                    ],
+                    count * 4,
+                );
+                this.neckPairs.set(
+                    [
+                        live.indexOf(a),
+                        live.indexOf(b),
+                        Math.min(1, Math.max(0, (thick.x - 0.22) * 1.6)),
+                        flow(n) * Math.min(1, Math.max(0, thick.x)),
+                    ],
+                    count * 4,
+                );
+                count++;
+            });
+        });
+
+        this.necks = holding;
+
+        return count;
+    }
+
+    /** One side of a snapped neck: a tip toward (tx, ty), and a wobble. */
+    private snapTips(
+        body: Body,
+        at: { x: number; y: number },
+        fx: number,
+        fy: number,
+        tx: number,
+        ty: number,
+        radius: number,
+    ) {
+        const far = Math.hypot(tx - fx, ty - fy) || 1;
+        const ux = (tx - fx) / far;
+        const uy = (ty - fy) / far;
+        body.tip = { x: fx - at.x, y: fy - at.y, ux, uy, radius, age: 0 };
+        body.sb?.wobble(ux, uy, 0.12);
+    }
+
+    private setTailData(
+        body: Body,
+        sb: SoftBody,
+        w: number,
+        h: number,
+        o: number,
+    ) {
+        let line = [0, 0, 0, 0];
+        let radii = [0, 0];
+        const { tail, tip } = body;
+
+        if (tail) {
+            const x = sb.cx.x;
+            const y = sb.cy.x;
+            line = [x, y, x + tail.x, y + tail.y];
+            radii = [tail.root, tail.end];
+        } else if (tip) {
+            tip.age += this.frameDt;
+            const out = Math.exp(-tip.age / 0.09);
+            const x = sb.cx.x + tip.x;
+            const y = sb.cy.x + tip.y;
+            // A round end that starts a little proud and sinks back in.
+            const end = tip.radius * 0.42;
+            const reach =
+                tip.radius * (1 + 0.24 * out) - end - NECK_INSET * (1 - out);
+            line = [x, y, x + tip.ux * reach, y + tip.uy * reach];
+            radii = [tip.radius - NECK_INSET, end];
+
+            if (out < 0.03) {
+                body.tip = null;
+            }
+        }
+
+        this.tails.set(line, o);
+        // A control's thumb keeps its coloured light.
+        const white = this.droplet && !body.options.elastic ? 1 : 0;
+        const mark =
+            body.options.mark === 'plus' ? Math.min(w, h) * sb.scale * 0.2 : 0;
+        this.tailRadii.set([radii[0], radii[1], white, mark], o);
     }
 
     private onPointerMove = (event: PointerEvent) => {
@@ -813,6 +1031,7 @@ export class GlassEngine {
     }
 
     private stepPhysics(theme: GlassTheme, dt: number) {
+        this.frameDt = Math.min(dt, 1 / 30);
         const step = 1 / PHYSICS_HZ;
         this.accumulator += dt;
 
@@ -845,6 +1064,7 @@ export class GlassEngine {
                         elastic: body.options.elastic,
                         exact: body.options.exact,
                         follow: body.options.follow,
+                        droplet: this.droplet,
                     },
                     params[i],
                     step,
@@ -1004,15 +1224,22 @@ export class GlassEngine {
             0,
             ...live.map((body) => Math.min(1, body.liquid.x)),
         );
-        const mergeK =
-            liquid > 0.01 ? 2 * theme.interaction.mergeReach * liquid : 0;
+        // Droplets make their necks themselves. Blending their surfaces too
+        // would swell the outline into lumps where two shapes overlap.
+        const reach = this.droplet ? 1 : theme.interaction.mergeReach;
+        const mergeK = liquid > 0.01 ? 2 * reach * liquid : 0;
+        const necks = this.stepNecks(live);
 
         live.forEach((body, i) => {
             const sb = body.sb as SoftBody;
             const { w, h } = sb.size();
             const inset = body.inset;
+            // A body that animates its own shape also rounds itself.
+            const own = body.options.exact
+                ? parseFloat(getComputedStyle(body.el).borderTopLeftRadius)
+                : NaN;
             const radius = Math.min(
-                body.options.radius ?? Math.min(w, h) / 2,
+                own || (body.options.radius ?? Math.min(w, h) / 2),
                 Math.min(w, h) / 2,
             );
             const bevel = inset ? 6 : Math.min(m.bevel, h * 0.45);
@@ -1067,6 +1294,7 @@ export class GlassEngine {
             // A quick tap lifts too, for as long as it stays up.
             const lifted = Math.min(1, Math.max(0, body.lifted.x, sb.soft));
             this.extras.set([layout.w / 2, layout.h / 2, frost, lifted], o);
+            this.setTailData(body, sb, w, h, o);
         });
 
         /* Textures ------------------------------------------------------- */
@@ -1082,6 +1310,12 @@ export class GlassEngine {
                 gl.RGBA,
                 gl.UNSIGNED_BYTE,
                 labels.canvas,
+            );
+            gl.generateMipmap(gl.TEXTURE_2D);
+            gl.texParameteri(
+                gl.TEXTURE_2D,
+                gl.TEXTURE_MIN_FILTER,
+                gl.LINEAR_MIPMAP_LINEAR,
             );
             labels.dirty = false;
         }
@@ -1116,6 +1350,7 @@ export class GlassEngine {
             this.breeze.y,
             this.calm ? 0 : theme.backdrop.bend * this.breeze.strength,
         );
+        gl.uniform1f(b.uniform('uOneShadow'), this.droplet ? 1 : 0);
         gl.uniform3fv(b.uniform('uCanvasTop'), hex(palette.canvasTop));
         gl.uniform3fv(b.uniform('uCanvasBottom'), hex(palette.canvasBottom));
         gl.uniform3fv(b.uniform('uCaustic'), hex(palette.caustic));
@@ -1201,6 +1436,13 @@ export class GlassEngine {
         gl.uniform1f(g.uniform('uMergeK'), mergeK);
         gl.uniform1f(g.uniform('uGlow'), light.spill);
         gl.uniform4fv(g.uniform('uExtra'), this.extras);
+        gl.uniform4fv(g.uniform('uTail'), this.tails);
+        gl.uniform4fv(g.uniform('uTailR'), this.tailRadii);
+        gl.uniform4fv(g.uniform('uNeck'), this.neckLines);
+        gl.uniform4fv(g.uniform('uNeckR'), this.neckRadii);
+        gl.uniform4fv(g.uniform('uNeckBox'), this.neckBoxes);
+        gl.uniform4fv(g.uniform('uNeckPair'), this.neckPairs);
+        gl.uniform1i(g.uniform('uNecks'), necks);
 
         const elevation = (light.keyElevation * Math.PI) / 180;
         // Direction TO the light, y down like the DOM.

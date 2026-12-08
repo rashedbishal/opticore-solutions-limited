@@ -1,15 +1,20 @@
 import type { KeyboardEvent, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+    CLOSE_MS,
+    menuKeyframes,
+    OPEN_MS,
+    rowKeyframes,
+    tailReach,
+} from './dropletMorph';
+import { useGlassEngine } from './GlassStage';
 import { useGlassBody } from './useGlassBody';
 
-/** Toolbar and menu sizes, px, and how long one becomes the other, ms. */
+/** Toolbar and menu sizes, px. */
 const PILL = { width: 188, height: 56 };
 const MENU_WIDTH = 252;
 const ROW = 44;
 const PAD = 10;
-const OPEN_MS = 500;
-/** The rows appear once the glass is big enough to hold them, ms. */
-const ROWS_AT = 120;
 const RADIUS = 28;
 
 export interface GlassMenuItem {
@@ -27,7 +32,8 @@ interface GlassMenuProps {
 
 /**
  * A toolbar that becomes a menu: one glass body changes shape from a pill of
- * icons to a list, swelling a little past its size, and back.
+ * icons to a list that rises out of the pressed icon like a droplet, and
+ * falls back into it.
  */
 export function GlassMenu({
     items,
@@ -35,7 +41,9 @@ export function GlassMenu({
     label,
     onSelect,
 }: GlassMenuProps) {
+    const engine = useGlassEngine();
     const body = useRef<HTMLDivElement>(null);
+    const room = useRef<HTMLDivElement>(null);
     const handle = useGlassBody(body, {
         radius: RADIUS,
         content: true,
@@ -48,6 +56,70 @@ export function GlassMenu({
     const opener = useRef(0);
     const touched = useRef(false);
 
+    const full = items.length * ROW + PAD * 2;
+
+    // The droplet: the box is animated, and the glass follows it.
+    useLayoutEffect(() => {
+        const el = body.current;
+        const around = room.current;
+
+        if (!touched.current || !el?.animate || !around || engine.isCalm()) {
+            return;
+        }
+
+        const glass = handle.current;
+        // The pressed icon's centre, from the room's left edge.
+        const icon =
+            (MENU_WIDTH - PILL.width) / 2 +
+            (PILL.width * (opener.current + 0.5)) / shortcuts;
+        const timing: KeyframeAnimationOptions = {
+            duration: open ? OPEN_MS : CLOSE_MS,
+            direction: open ? 'normal' : 'reverse',
+            easing: 'linear',
+        };
+        const box = el.animate(
+            menuKeyframes({
+                pill: PILL,
+                menu: { width: MENU_WIDTH, height: full },
+                radius: RADIUS,
+                icon,
+            }),
+            timing,
+        );
+        const rows = open
+            ? el.firstElementChild?.animate(rowKeyframes(), timing)
+            : undefined;
+        const stop = engine.onFrame(() => {
+            const at = Number(box.currentTime ?? 0) / Number(timing.duration);
+            const p = open ? at : 1 - at;
+            const reach = box.playState === 'running' ? tailReach(p) : 0;
+
+            if (reach <= 0) {
+                glass?.setTail(null);
+
+                return;
+            }
+
+            const shape = el.getBoundingClientRect();
+            const base = around.getBoundingClientRect();
+            const x = base.left + icon - (shape.left + shape.width / 2);
+            const y = base.bottom - 8 - (shape.top + shape.height / 2);
+            glass?.setTail({
+                x: x * reach,
+                y: y * reach,
+                root: Math.min(shape.width, shape.height) * 0.34,
+                end: 7,
+            });
+        });
+
+        return () => {
+            stop();
+            box.cancel();
+            rows?.cancel();
+            glass?.setTail(null);
+        };
+    }, [open, engine, handle, full, shortcuts]);
+
     useEffect(() => {
         if (!touched.current) {
             return;
@@ -56,7 +128,7 @@ export function GlassMenu({
         handle.current?.setChanging(true);
         const id = window.setTimeout(
             () => handle.current?.setChanging(false),
-            OPEN_MS,
+            open ? OPEN_MS : CLOSE_MS,
         );
         const focus = body.current?.querySelector<HTMLElement>(
             open
@@ -123,20 +195,18 @@ export function GlassMenu({
         }
     };
 
-    const height = open ? items.length * ROW + PAD * 2 : PILL.height;
+    const height = open ? full : PILL.height;
 
     return (
-        // The room the menu grows into, so nothing around it moves.
+        // The room the menu rises into, so nothing around it moves.
         <div
+            ref={room}
             className="relative shrink-0"
-            style={{
-                width: MENU_WIDTH,
-                height: items.length * ROW + PAD * 2,
-            }}
+            style={{ width: MENU_WIDTH, height: full }}
         >
             <div
                 ref={body}
-                className="gl-body gl-morph absolute top-0 overflow-hidden"
+                className="gl-body absolute bottom-0 overflow-hidden"
                 style={{
                     width: open ? MENU_WIDTH : PILL.width,
                     height,
@@ -150,11 +220,11 @@ export function GlassMenu({
                         key="menu"
                         role="menu"
                         aria-label={label}
-                        className="gl-change-in flex flex-col"
+                        className="absolute bottom-0 left-1/2 flex origin-bottom flex-col"
                         style={{
                             width: MENU_WIDTH,
                             padding: PAD,
-                            animationDelay: `${ROWS_AT}ms`,
+                            transform: 'translateX(-50%)',
                         }}
                     >
                         {items.map((item, i) => (
@@ -177,7 +247,7 @@ export function GlassMenu({
                         key="toolbar"
                         role="toolbar"
                         aria-label={label}
-                        className="gl-change-in flex items-center justify-around"
+                        className="gl-change-in absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center justify-around"
                         style={PILL}
                     >
                         {items.slice(0, shortcuts).map((item, i) => (

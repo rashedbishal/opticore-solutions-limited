@@ -196,14 +196,6 @@
     border: 0;
 }
 
-/* A shape that changes between two layouts, swelling a little past. */
-.gl-stage .gl-morph {
-    transition:
-        width 500ms cubic-bezier(0.34, 1.24, 0.5, 1),
-        height 500ms cubic-bezier(0.34, 1.24, 0.5, 1),
-        left 500ms cubic-bezier(0.34, 1.24, 0.5, 1);
-}
-
 /* Rows and icon buttons inside glass. */
 .gl-stage .gl-row,
 .gl-stage .gl-icon {
@@ -252,10 +244,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .gl-stage .gl-morph {
-        transition: none;
-    }
-
     .gl-stage .gl-change-in,
     .gl-stage .gl-change-out {
         animation-duration: 1ms;

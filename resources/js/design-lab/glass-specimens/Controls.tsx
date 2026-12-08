@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { PROJECTS, SERVICES } from '../glass-home/content';
 import { ATLAS_GRID, buildAtlas } from '../glass-home/galaxy/tileArt';
+import { GlassButton } from '../glass-theme/react/components';
 import { GlassMenu } from '../glass-theme/react/GlassMenu';
 import { GlassSidebar } from '../glass-theme/react/GlassSidebar';
 import { GlassSlider } from '../glass-theme/react/GlassSlider';
@@ -110,6 +111,14 @@ export function Controls() {
 
     return (
         <div className="pb-24">
+            <Section title="Press">
+                <GlassButton
+                    label="Add"
+                    ariaLabel="Add"
+                    mark="plus"
+                    className="h-16 w-16 shrink-0"
+                />
+            </Section>
             <Section title="Toggle">
                 <GlassToggle checked={on} onChange={setOn} label="Example" />
             </Section>

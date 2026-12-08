@@ -26,6 +26,7 @@ export function useGlassBody(
         elastic,
         exact,
         follow,
+        mark,
     } = options;
 
     useEffect(() => {
@@ -45,6 +46,7 @@ export function useGlassBody(
             elastic,
             exact,
             follow,
+            mark,
         });
         handle.current = body;
 
@@ -65,6 +67,7 @@ export function useGlassBody(
         elastic,
         exact,
         follow,
+        mark,
     ]);
 
     useEffect(() => {

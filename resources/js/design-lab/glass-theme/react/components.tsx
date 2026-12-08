@@ -123,6 +123,8 @@ interface GlassButtonProps {
     style?: CSSProperties;
     /** Accessible name when it differs from the visible label. */
     ariaLabel?: string;
+    /** Show a sign instead of the written label. */
+    mark?: 'plus';
 }
 
 /** A jelly pill button. Its label is drawn inside the jelly. */
@@ -132,9 +134,14 @@ export function GlassButton({
     className = '',
     style,
     ariaLabel,
+    mark,
 }: GlassButtonProps) {
     const ref = useRef<HTMLButtonElement>(null);
-    const handle = useGlassBody(ref, { label: label.toUpperCase() });
+    // With a mark, the sign replaces the written label.
+    const handle = useGlassBody(ref, {
+        label: mark ? undefined : label.toUpperCase(),
+        mark,
+    });
 
     return (
         <button
