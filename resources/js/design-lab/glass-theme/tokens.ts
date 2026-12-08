@@ -9,11 +9,11 @@
  *   displacement per unit mass and damping is force per (px/s). The tuning
  *   panel shows the derived natural frequency (Hz) and damping ratio (ζ).
  *
- * Colours are PLACEHOLDERS until the new (purplish) brand guide arrives.
+ * Colours follow the brand guide (Dec 2026): Midnight Navy #080b3a,
+ * Electric Blue #2452d9, Sky Cyan #35d0f5, Vivid Violet #a52bfa, Cloud Gray
+ * #f2f4f8 and Slate Gray #68718a.
  * See docs/frontend-redesign/theme/tokens.md for every token's meaning.
  */
-
-export type GlassMode = 'light' | 'dark';
 
 export interface Palette {
     canvasTop: string;
@@ -21,8 +21,6 @@ export interface Palette {
     ink: string;
     inkActive: string;
     inkMuted: string;
-    /** Brand secondary: in dark mode, text lying over the tree video. */
-    secondary: string;
     /** Accent colours for UI art (the story's drawings). The glass has none. */
     liquid: [string, string, string];
     caustic: string;
@@ -106,7 +104,7 @@ export interface Interaction {
 }
 
 export interface Backdrop {
-    /** The picture behind everything; dark mode recolours it. */
+    /** The picture behind everything. */
     image: string;
     /** How far the picture sways, px (0 = still). */
     sway: number;
@@ -125,10 +123,9 @@ export interface Typography {
 }
 
 export interface GlassTheme {
-    mode: GlassMode;
-    palette: Record<GlassMode, Palette>;
+    palette: Palette;
     material: Material;
-    lighting: Record<GlassMode, Lighting>;
+    lighting: Lighting;
     physics: Physics;
     drag: Drag;
     interaction: Interaction;
@@ -149,30 +146,15 @@ const PHYSICS: Physics = {
 };
 
 export const DEFAULT_THEME: GlassTheme = {
-    mode: 'light',
     palette: {
-        light: {
-            canvasTop: '#f2f3f8',
-            canvasBottom: '#d8dbe6',
-            ink: '#3a4256',
-            inkActive: '#16265e',
-            inkMuted: '#6b7286',
-            secondary: '#092149',
-            liquid: ['#5fd4ff', '#3d6bff', '#a070ff'],
-            caustic: '#fff8ee',
-            shadow: '#5a6075',
-        },
-        dark: {
-            canvasTop: '#181a22',
-            canvasBottom: '#07080b',
-            ink: '#eef1f8',
-            inkActive: '#ffffff',
-            inkMuted: '#a3a9bb',
-            secondary: '#092149',
-            liquid: ['#45c8ff', '#4f6dff', '#b07bff'],
-            caustic: '#cfd9ff',
-            shadow: '#000000',
-        },
+        canvasTop: '#ffffff',
+        canvasBottom: '#f2f4f8',
+        ink: '#080b3a',
+        inkActive: '#080b3a',
+        inkMuted: '#68718a',
+        liquid: ['#35d0f5', '#2452d9', '#a52bfa'],
+        caustic: '#fff8ee',
+        shadow: '#5a6075',
     },
     material: {
         ior: 1.42,
@@ -186,22 +168,12 @@ export const DEFAULT_THEME: GlassTheme = {
         edge: 0.36,
     },
     lighting: {
-        light: {
-            keyAngle: -35,
-            swing: 35,
-            keyElevation: 55,
-            caustics: 0.55,
-            shadow: 0.16,
-            spill: 0.6,
-        },
-        dark: {
-            keyAngle: -35,
-            swing: 35,
-            keyElevation: 40,
-            caustics: 0.4,
-            shadow: 0.5,
-            spill: 0.25,
-        },
+        keyAngle: -35,
+        swing: 35,
+        keyElevation: 55,
+        caustics: 0.55,
+        shadow: 0.16,
+        spill: 0.6,
     },
     physics: PHYSICS,
     drag: {
@@ -240,9 +212,8 @@ type Listener = () => void;
 export interface ThemeStore {
     /** The current theme. Replaced (never mutated) on change; read it every frame. */
     get: () => GlassTheme;
-    /** Set a value by dot path, e.g. `material.ior` or `lighting.light.swing`. */
+    /** Set a value by dot path, e.g. `material.ior` or `lighting.swing`. */
     set: (path: string, value: number | string) => void;
-    setMode: (mode: GlassMode) => void;
     reset: () => void;
     subscribe: (listener: Listener) => () => void;
 }
@@ -276,14 +247,8 @@ export function createThemeStore(initial: GlassTheme): ThemeStore {
 
             emit();
         },
-        setMode: (mode) => {
-            theme = { ...theme, mode };
-            emit();
-        },
         reset: () => {
-            const mode = theme.mode;
             theme = clone(initial);
-            theme.mode = mode;
             emit();
         },
         subscribe: (listener) => {

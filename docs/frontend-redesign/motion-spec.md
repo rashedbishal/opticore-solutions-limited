@@ -1,5 +1,8 @@
 # Motion and material requirements (from the reference clip)
 
+> **2026-12-08:** dark mode is dropped (designer's decision). Anything below about dark mode no
+> longer applies.
+
 **Status: open points settled 2026-12-07. All five stages of the build plan (end of file) are built;
 stage 5 awaits review.** Section J describes the state before stage 1. Later review changes (light
 from the scene only, always-magnifying lens) are in the dossier.

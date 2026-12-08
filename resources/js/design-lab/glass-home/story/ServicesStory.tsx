@@ -140,8 +140,6 @@ export function ServicesStory({
     // On a narrow screen the project panel reaches under the Close button,
     // so the button steps aside while a panel is open.
     const [closeCovered, setCloseCovered] = useState(false);
-    // Once the pale video is behind the Close button, its label turns dark.
-    const [closeOnVideo, setCloseOnVideo] = useState(false);
     const exitRef = useRef(onExit);
 
     useEffect(() => {
@@ -215,7 +213,6 @@ export function ServicesStory({
         let opening = true;
         let maskNow = 0;
         let coveredNow = false;
-        let onVideoNow = false;
         let ended = false;
 
         const unframe = engine.onFrame((dt) => {
@@ -271,7 +268,7 @@ export function ServicesStory({
             }
 
             const theme = glassTheme.get();
-            const palette = theme.palette[theme.mode];
+            const { palette } = theme;
 
             /* DOM -------------------------------------------------------- */
             const greet = greetRef.current;
@@ -350,14 +347,6 @@ export function ServicesStory({
             const cover = Math.hypot(w, h) / 2 + 4;
             const radius = videoRadius + (cover - maxRadius) * ramp(p, T.open);
             const sales = salesRef.current;
-            // The Close button's centre is 72px in and 90px down.
-            const onVideo = radius >= Math.hypot(w / 2 - 72, h / 2 - 90);
-
-            if (onVideo !== onVideoNow) {
-                onVideoNow = onVideo;
-                setCloseOnVideo(onVideo);
-            }
-
             // The words slide in, then keep closing in until they are just
             // clear of the plant as the screen fills.
             const closing = ramp(p, T.tree);
@@ -366,7 +355,6 @@ export function ServicesStory({
                 ? videoHeight * (16 / 9) * PLANT_X + PLANT_GAP
                 : videoHeight * PLANT_Y + PLANT_GAP;
             const away = (1 - salesIn) * (wide ? w : h) * 0.6;
-            const light = theme.mode === 'light';
 
             [sales, salesOverRef.current].forEach((layer, copy) => {
                 if (!layer) {
@@ -396,16 +384,12 @@ export function ServicesStory({
 
                 if (copy === 1) {
                     // Only what the circle has passed over shows the other
-                    // colour. Light mode: the dark mode's white, with a soft
-                    // shadow so it reads on the pale video. Dark mode: the
-                    // secondary colour.
+                    // colour: white, with a soft shadow so it reads on the
+                    // pale video.
                     layer.style.clipPath = `circle(${radius.toFixed(1)}px at 50% 50%)`;
-                    layer.style.color = light
-                        ? theme.palette.dark.inkActive
-                        : palette.secondary;
-                    layer.style.textShadow = light
-                        ? '0 1px 3px rgb(0 0 0 / 0.35), 0 2px 24px rgb(0 0 0 / 0.45)'
-                        : 'none';
+                    layer.style.color = '#ffffff';
+                    layer.style.textShadow =
+                        '0 1px 3px rgb(0 0 0 / 0.35), 0 2px 24px rgb(0 0 0 / 0.45)';
                 }
             });
 
@@ -531,7 +515,6 @@ export function ServicesStory({
                 >
                     <GlassButton
                         label="Close"
-                        darkLabel={closeOnVideo}
                         onClick={() => onExit(false)}
                         className="h-11 w-28"
                     />

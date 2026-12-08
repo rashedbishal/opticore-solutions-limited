@@ -8,9 +8,7 @@ import {
     glassInteractions,
 } from '../glass-theme/react/components';
 import { GlassStage, useGlassEngine } from '../glass-theme/react/GlassStage';
-import { ModeToggle } from '../glass-theme/react/ModeToggle';
 import { useGlassBody } from '../glass-theme/react/useGlassBody';
-import { glassTheme } from '../glass-theme/tokens';
 import { Controls } from './Controls';
 
 /** How long a split or a join takes, ms. */
@@ -39,10 +37,9 @@ function useSpecimenBackdrop(scroller: RefObject<HTMLElement | null>) {
         const unframe = engine.onFrame(() => {
             const w = window.innerWidth;
             const h = window.innerHeight;
-            const { mode } = glassTheme.get();
             // The grid and discs scroll with the page.
             const scrolled = scroller.current?.scrollTop ?? 0;
-            const key = `${w} ${h} ${mode} ${scrolled}`;
+            const key = `${w} ${h} ${scrolled}`;
 
             if (!ctx || key === drawn) {
                 return;
@@ -53,10 +50,7 @@ function useSpecimenBackdrop(scroller: RefObject<HTMLElement | null>) {
             canvas.width = Math.round(w * scale);
             canvas.height = Math.round(h * scale);
             ctx.setTransform(scale, 0, 0, scale, 0, 0);
-            ctx.strokeStyle =
-                mode === 'light'
-                    ? 'rgb(30 40 80 / 0.14)'
-                    : 'rgb(220 230 255 / 0.12)';
+            ctx.strokeStyle = 'rgb(30 40 80 / 0.14)';
             ctx.lineWidth = 1;
             ctx.beginPath();
 
@@ -231,7 +225,6 @@ export default function SpecimensDemo() {
     return (
         <GlassStage>
             <Specimens />
-            <ModeToggle />
         </GlassStage>
     );
 }

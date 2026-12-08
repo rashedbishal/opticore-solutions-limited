@@ -1,5 +1,8 @@
 # Material and light
 
+> **2026-12-08:** dark mode is dropped (designer's decision). Anything below about dark mode no
+> longer applies.
+
 > **Iteration 3 (2026-12-06) supersedes parts of this page.** There is no liquid inside the glass any more (no fill, absorption, glow, meniscus or press tint; the `liquid` tokens are gone). The glass has **no colour of its own**: it shows the colours of what is around it (curtain, logo and image tiles) through refraction, and **mirrors** them at the rim (`material.reflect`): light that has crossed the refraction point is turned back at the far wall, so the rim shows the scene just outside the body, reversed. Iteration 4: the cursor and the glass emit **no light** (the glints, caustic and spill are removed); waves in the skin bend and mirror the scene more strongly along the edge, which is what shows them. `palette.*.liquid` survives only as accent colours for the story's drawings. The studio is now a **wind-blown curtain**, not silk folds. Nearby DOM text does not yet cast light on the glass (open item in the dossier).
 
 How the glass looks, and why. Each rule names its token(s); see [tokens.md](tokens.md).

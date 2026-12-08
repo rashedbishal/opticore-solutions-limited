@@ -1,5 +1,4 @@
 import type { EngineStatus } from '../renderer/GlassEngine';
-import type { GlassMode } from '../tokens';
 import type { CSSProperties, ReactNode } from 'react';
 import {
     createContext,
@@ -54,7 +53,7 @@ export function GlassStage({ children }: { children: ReactNode }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const status = useEngineStatus(engine);
     const theme = useGlassTheme();
-    const palette = theme.palette[theme.mode];
+    const { palette } = theme;
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -83,7 +82,6 @@ export function GlassStage({ children }: { children: ReactNode }) {
         <GlassEngineContext value={engine}>
             <div
                 className={`gl-stage ${status === 'fallback' ? 'gl-fallback' : ''}`}
-                data-glass-mode={theme.mode satisfies GlassMode}
                 style={vars}
             >
                 <canvas

@@ -3,15 +3,15 @@
 **Read this first in every session.** It records where the redesign stands, what has been
 decided, what's open and what to remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-07 (iteration 8 built).
+Last updated: 2026-12-08 (new brand built).
 
 ## Where we are
 
 | Item          | Status                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------ |
-| Current phase | Motion stage 5 built, awaiting your review                                                       |
+| Current phase | New brand applied in the Design Lab, awaiting your review                                        |
 | Live sandbox  | `/design-lab` (public but unlisted, `noindex`). Demos: `home`, `glass-specimens`, `liquid-glass` |
-| Next step     | Review stage 5 on `/design-lab/glass-specimens`                                                  |
+| Next step     | Review the new logo and colours on `/design-lab/home`                                            |
 | Storefront    | Untouched. The redesign replaces it only after the theme and the new homepage are approved       |
 
 ## How we work
@@ -840,10 +840,80 @@ own trailing (about 0.1 s). **Chosen: tight follow.** No ease while dragging (a 
 and the keys still ease), and a 4x stiffer position spring for this thumb (body option `follow`),
 so it trails about 0.05 s. It still stretches when flung. The value slider is unchanged.
 
+### New brand plan (2026-12-08): logo, colours and font, approved
+
+Source: `Logo.webp` and "opticore solutions ltd New ( Brand Style Guide ) Final.pdf" (Dec 2026),
+both in the design research folder. **Only logo and branding change.**
+
+**Decided:** Design Lab only (live site, CMS, favicon, invoice and emails unchanged for now); use
+the logo as supplied although it misspells "solutions"; font is SF Pro on Apple devices, Inter
+elsewhere (already the theme's font stack); the other logo versions are taken from the guide PDF
+until the designer sends them (see Reminders).
+
+**Brand colours:** Optic Blue `#13A9E9`, Electric Blue `#2452D9`, Core Purple `#7925E8`,
+Midnight Navy `#080B3A`, Vivid Violet `#A52BFA`, Sky Cyan `#35D0F5`, Pure White `#FFFFFF`,
+Cloud Gray `#F2F4F8`, Slate Gray `#68718A`. Gradient: Sky, Optic, Electric, Core, Vivid.
+
+1. **Logo files** in `public/design-lab/brand/`: stacked and side-by-side, each for light and
+   dark, and the icon alone ([preview](references/logo-versions.png)). The old
+   `public/images/logo/` files stay, because the live site uses them.
+2. **Homepage logo:** the new stacked logo, light or dark version to match the mode, never
+   stretched, recoloured or shadowed.
+3. **Theme colours** (`tokens.ts`):
+
+| Token             | Light                | Dark                          |
+| ----------------- | -------------------- | ----------------------------- |
+| canvas top/bottom | White / Cloud Gray   | Midnight Navy / near black    |
+| ink, inkActive    | Midnight Navy        | Cloud Gray, White             |
+| inkMuted          | Slate Gray           | a lighter Slate (readability) |
+| secondary         | Midnight Navy        | Midnight Navy                 |
+| liquid (accents)  | Sky, Electric, Vivid | Sky, Electric, Vivid          |
+
+4. **Dark backdrop:** the shader's recolour of the picture moves to Midnight Navy. The light
+   picture stays as it is.
+5. **Font:** no change to the stack; headlines keep the guide's -3% spacing.
+6. **Not changed:** glass material and motion, layout, content, tree video, placeholder project
+   art, the old `liquid-glass` demo, the browser tab icon.
+
+Files: `public/design-lab/brand/`, `glass-home/content.ts`, `HomeDemo.tsx`,
+`useHomeUnderlay.ts` (if needed), `tokens.ts`, `renderer/shaders.ts`, `theme/tokens.md`.
+
+### New brand (2026-12-08): built, awaiting your review
+
+Extra choices: the image tiles form the **lens icon only**; the toggle and value slider turn
+**Electric Blue**, the colour slider stays rainbow; text sizes unchanged (no golden-ratio scale).
+
+Checked in headless Chromium (1280 and 390 wide, light and dark): homepage, story, controls and
+sidebar; no errors or sideways overflow. **Open:** in dark mode the selected sidebar and menu
+text in Electric Blue is hard to read (about 2.4:1).
+
+### Dark mode dropped (2026-12-08): approved and built
+
+The designer asked to drop dark mode. **Chosen: remove it from the Design Lab now**; the live
+site keeps its light/dark switch until the redesign replaces it. This also settles the dark
+sidebar readability point above.
+
+Removed: the lab's mode button, dark palette and lighting, the dark backdrop recolour, the dark
+logo files, and the Close button's colour switch (it existed for dark mode only). The theme now
+has one `palette` and one `lighting` set. Earlier dark-mode notes in this folder no longer apply.
+
+## Reminders to raise with you
+
+Raise these when branding or going live comes up.
+
+- [ ] **Corrected logo:** the supplied artwork reads "soloutions ltd."; replace every file when
+      the designer sends the fix.
+- [ ] **Original SVG files:** stacked and side-by-side, light and dark, and the icon alone, to
+      replace the versions taken from the PDF.
+- [ ] The guide's side-by-side wordmark is a slightly different dark colour from the stacked
+      one; ask the designer which is right.
+- [ ] Live site, CMS, favicon, invoice and emails still carry the old brand.
+- [ ] The live site still has its light/dark switch and follows the device's dark setting;
+      remove it when the redesign replaces the site.
+
 ## Open items (waiting on you or the team)
 
-- [ ] New brand guide: colours, logo (purplish), fonts. Then replace the placeholder palette in
-      `tokens.ts` and the logo on the homepage.
+- [x] New brand guide and logo received (2026-12-08). See the new brand plan above.
 - [ ] Headline copy for the homepage.
 - [x] The tree video is in (iteration 3).
 - [ ] Light cast by nearby text onto the glass (not built).

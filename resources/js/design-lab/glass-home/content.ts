@@ -1,15 +1,24 @@
 /**
  * Content for the demo homepage. EVERYTHING HERE IS A PLACEHOLDER.
  *
- * - LOGO_SRC: the logo whose shape the image tiles form. Swap the file (or
- *   this path) for the new logo; the shape is sampled from it at load time,
- *   so nothing else needs to change. Any SVG/PNG with a transparent
+ * - LOGO: the stacked logo shown on the page.
+ * - LOGO_SHAPE_SRC: the artwork whose shape the image tiles form (the lens
+ *   icon). It is sampled at load time; any image with a transparent
  *   background works.
+ *
+ * The logo files are the exception to "placeholder": see
+ * public/design-lab/brand/ and the reminders in the redesign dossier.
  * - PROJECTS / SERVICES: made-up entries until the real ones come from the
  *   CMS (Portfolio items and service Categories).
  */
 
-export const LOGO_SRC = '/images/logo/logo.svg';
+export const LOGO = {
+    src: '/design-lab/brand/stacked-light.webp',
+    /** Width / height of the file. */
+    aspect: 1.428,
+};
+
+export const LOGO_SHAPE_SRC = '/design-lab/brand/icon.webp';
 
 export type Motif =
     | 'circle'

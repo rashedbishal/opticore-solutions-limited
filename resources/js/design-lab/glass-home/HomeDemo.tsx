@@ -8,8 +8,7 @@ import {
     useEngineStatus,
     useGlassEngine,
 } from '../glass-theme/react/GlassStage';
-import { ModeToggle } from '../glass-theme/react/ModeToggle';
-import { LOGO_SRC, PROJECTS } from './content';
+import { LOGO, LOGO_SHAPE_SRC, PROJECTS } from './content';
 import { Galaxy } from './galaxy/Galaxy';
 import { sampleLogo } from './galaxy/logoShape';
 import { buildAtlas } from './galaxy/tileArt';
@@ -24,8 +23,8 @@ const FORM_DELAY = 1.2;
 const FORM_TIME = 2.6;
 /** That many logo tiles (about) form the logo in the services flow. */
 const LOGO_TILES = 2200;
-/** Width / height of the placeholder logo, until the real one is sampled. */
-const DEFAULT_LOGO_ASPECT = 1.28;
+/** Width / height of the tiles' figure, until its artwork is sampled. */
+const DEFAULT_SHAPE_ASPECT = 1;
 
 function smooth(x: number) {
     const t = Math.min(1, Math.max(0, x));
@@ -43,7 +42,7 @@ function HomeScene() {
         return g;
     });
     const [shared] = useState(() => new StoryShared());
-    const [logoAspect, setLogoAspect] = useState(DEFAULT_LOGO_ASPECT);
+    const [shapeAspect, setShapeAspect] = useState(DEFAULT_SHAPE_ASPECT);
     const [step, setStep] = useState<StartStep>('button');
     const [storyOpen, setStoryOpen] = useState(false);
     // The story faded out by itself: the button returns without squeezing.
@@ -77,11 +76,11 @@ function HomeScene() {
         engine.setTiles(galaxy);
         let cancelled = false;
 
-        sampleLogo(LOGO_SRC, LOGO_TILES)
+        sampleLogo(LOGO_SHAPE_SRC, LOGO_TILES)
             .then((shape) => {
                 if (!cancelled) {
                     galaxy.setShape(shape);
-                    setLogoAspect(shape.aspect);
+                    setShapeAspect(shape.aspect);
                 }
             })
             .catch((error: unknown) => {
@@ -247,15 +246,15 @@ function HomeScene() {
                     className="flex shrink-0 justify-center"
                     style={{
                         // Never wider than the screen (less its padding).
-                        height: `min(clamp(240px, 48vh, 560px), calc((100vw - 2rem) / ${logoAspect}))`,
-                        aspectRatio: String(logoAspect),
+                        height: `min(clamp(240px, 48vh, 560px), calc((100vw - 2rem) / ${LOGO.aspect}))`,
+                        aspectRatio: String(LOGO.aspect),
                         opacity: collapsed ? 0 : 1,
                         transition: 'opacity 0.7s ease',
                     }}
                 >
                     <img
                         ref={logoImage}
-                        src={LOGO_SRC}
+                        src={LOGO.src}
                         alt="Opticore Solutions"
                         className={`h-full w-auto ${inScene ? 'opacity-0' : ''}`}
                     />
@@ -329,7 +328,7 @@ function HomeScene() {
                 <div className="fixed inset-0 z-20">
                     <ServicesStory
                         shared={shared}
-                        logoAspect={logoAspect}
+                        logoAspect={shapeAspect}
                         onExit={endStory}
                     />
                 </div>
@@ -351,7 +350,6 @@ export default function HomeDemo() {
     return (
         <GlassStage>
             <HomeScene />
-            <ModeToggle />
         </GlassStage>
     );
 }

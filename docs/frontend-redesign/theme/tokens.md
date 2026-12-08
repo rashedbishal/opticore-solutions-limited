@@ -1,5 +1,8 @@
 # Tokens
 
+> **2026-12-08:** dark mode is dropped (designer's decision). There is one palette and one
+> lighting set, and no `mode` or `palette.secondary` token.
+
 > **Light fix (2026-12-07):** all light on the glass now comes from the scene, so the painted-light tokens (`material.tint/fresnel/reflect/pickup`, `lighting.*.keyIntensity/shininess/pointer*`, `palette.*.envTop/envBottom/keyLight/tint`) are removed.
 >
 > **Motion stage 2 (2026-12-07):** the wave tokens (`press.*`, `physics.rim*`, `drag.jiggle/maxWave`, the old `interaction.*`) and `material.spectral` are removed; `drag.stretch*` and the lift tokens in `interaction.*` replace them.
@@ -20,45 +23,33 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 
 ## Groups
 
-| Group                   | What it controls                                              | Chapter                                                            |
-| ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `mode`                  | `light` or `dark`                                             | [foundations](foundations.md)                                      |
-| `tune`                  | Which ready-made tune was last applied (`custom` after edits) | [physics](physics.md)                                              |
-| `palette.{light,dark}`  | Colour roles (placeholders)                                   | [foundations](foundations.md)                                      |
-| `material`              | Refraction, dispersion, blur behind (frost), rim, …           | [material-and-light](material-and-light.md)                        |
-| `lighting.{light,dark}` | Key light, cursor light, caustics, shadow, spill              | [material-and-light](material-and-light.md)                        |
-| `physics`               | The jelly body and skin springs; panel firmness               | [physics](physics.md)                                              |
-| `press`                 | Dent, squash, bulge, stick, rebound, release waves            | [physics](physics.md), [interaction](interaction.md)               |
-| `drag`                  | When a press becomes a drag; stretch and tail                 | [physics](physics.md), [interaction](interaction.md)               |
-| `liquid`                | Fill, slosh, attraction, absorption, glow                     | [physics](physics.md), [material-and-light](material-and-light.md) |
-| `interaction`           | Light-up on hover and press                                   | [interaction](interaction.md)                                      |
-| `backdrop`              | Backdrop picture, its sway and cursor bend                    | [foundations](foundations.md)                                      |
-| `typography`            | Label font and sizes                                          | [foundations](foundations.md)                                      |
+| Group         | What it controls                                              | Chapter                                                            |
+| ------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `tune`        | Which ready-made tune was last applied (`custom` after edits) | [physics](physics.md)                                              |
+| `palette`     | Colour roles (brand guide, Dec 2026)                          | [foundations](foundations.md)                                      |
+| `material`    | Refraction, dispersion, blur behind (frost), rim, …           | [material-and-light](material-and-light.md)                        |
+| `lighting`    | Key light, cursor light, caustics, shadow, spill              | [material-and-light](material-and-light.md)                        |
+| `physics`     | The jelly body and skin springs; panel firmness               | [physics](physics.md)                                              |
+| `press`       | Dent, squash, bulge, stick, rebound, release waves            | [physics](physics.md), [interaction](interaction.md)               |
+| `drag`        | When a press becomes a drag; stretch and tail                 | [physics](physics.md), [interaction](interaction.md)               |
+| `liquid`      | Fill, slosh, attraction, absorption, glow                     | [physics](physics.md), [material-and-light](material-and-light.md) |
+| `interaction` | Light-up on hover and press                                   | [interaction](interaction.md)                                      |
+| `backdrop`    | Backdrop picture, its sway and cursor bend                    | [foundations](foundations.md)                                      |
+| `typography`  | Label font and sizes                                          | [foundations](foundations.md)                                      |
 
 ## Defaults (iteration 2)
 
 | Token                          | Default                                                                                                              |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `mode`                         | `light`                                                                                                              |
 | `tune`                         | `soft`                                                                                                               |
-| `palette.light.canvasTop`      | `#f2f3f8`                                                                                                            |
-| `palette.light.canvasBottom`   | `#d8dbe6`                                                                                                            |
-| `palette.light.ink`            | `#3a4256`                                                                                                            |
-| `palette.light.inkActive`      | `#16265e`                                                                                                            |
-| `palette.light.inkMuted`       | `#6b7286`                                                                                                            |
-| `palette.light.secondary`      | `#092149`                                                                                                            |
-| `palette.light.liquid`         | `#5fd4ff`, `#3d6bff`, `#a070ff`                                                                                      |
-| `palette.light.caustic`        | `#fff8ee`                                                                                                            |
-| `palette.light.shadow`         | `#5a6075`                                                                                                            |
-| `palette.dark.canvasTop`       | `#181a22`                                                                                                            |
-| `palette.dark.canvasBottom`    | `#07080b`                                                                                                            |
-| `palette.dark.ink`             | `#eef1f8`                                                                                                            |
-| `palette.dark.inkActive`       | `#ffffff`                                                                                                            |
-| `palette.dark.inkMuted`        | `#a3a9bb`                                                                                                            |
-| `palette.dark.secondary`       | `#092149`                                                                                                            |
-| `palette.dark.liquid`          | `#45c8ff`, `#4f6dff`, `#b07bff`                                                                                      |
-| `palette.dark.caustic`         | `#cfd9ff`                                                                                                            |
-| `palette.dark.shadow`          | `#000000`                                                                                                            |
+| `palette.canvasTop`            | `#ffffff`                                                                                                            |
+| `palette.canvasBottom`         | `#f2f4f8`                                                                                                            |
+| `palette.ink`                  | `#080b3a`                                                                                                            |
+| `palette.inkActive`            | `#080b3a`                                                                                                            |
+| `palette.inkMuted`             | `#68718a`                                                                                                            |
+| `palette.liquid`               | `#35d0f5`, `#2452d9`, `#a52bfa`                                                                                      |
+| `palette.caustic`              | `#fff8ee`                                                                                                            |
+| `palette.shadow`               | `#5a6075`                                                                                                            |
 | `material.ior`                 | `1.42`                                                                                                               |
 | `material.refraction`          | `26`                                                                                                                 |
 | `material.magnify`             | `1.35`                                                                                                               |
@@ -68,18 +59,12 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `material.panelFrost`          | `0.85`                                                                                                               |
 | `material.rim`                 | `0.75`                                                                                                               |
 | `material.edge`                | `0.36`                                                                                                               |
-| `lighting.light.keyAngle`      | `-35`                                                                                                                |
-| `lighting.light.swing`         | `35`                                                                                                                 |
-| `lighting.light.keyElevation`  | `55`                                                                                                                 |
-| `lighting.light.caustics`      | `0.55`                                                                                                               |
-| `lighting.light.shadow`        | `0.16`                                                                                                               |
-| `lighting.light.spill`         | `0.6`                                                                                                                |
-| `lighting.dark.keyAngle`       | `-35`                                                                                                                |
-| `lighting.dark.swing`          | `35`                                                                                                                 |
-| `lighting.dark.keyElevation`   | `40`                                                                                                                 |
-| `lighting.dark.caustics`       | `0.4`                                                                                                                |
-| `lighting.dark.shadow`         | `0.5`                                                                                                                |
-| `lighting.dark.spill`          | `0.25`                                                                                                               |
+| `lighting.keyAngle`            | `-35`                                                                                                                |
+| `lighting.swing`               | `35`                                                                                                                 |
+| `lighting.keyElevation`        | `55`                                                                                                                 |
+| `lighting.caustics`            | `0.55`                                                                                                               |
+| `lighting.shadow`              | `0.16`                                                                                                               |
+| `lighting.spill`               | `0.6`                                                                                                                |
 | `physics.mass`                 | `1`                                                                                                                  |
 | `physics.stiffness`            | `300`                                                                                                                |
 | `physics.damping`              | `7`                                                                                                                  |

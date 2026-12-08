@@ -7,8 +7,8 @@ const TRACK = { width: 84, height: 32 };
 const THUMB = { width: 62, height: 46 };
 /** How far the thumb reaches past the ends of the track. */
 const OVERHANG = 5;
-/** Green when on, grey when off (as the reference). */
-const ON = [76, 187, 82];
+/** Electric Blue (brand) when on, grey when off. */
+const ON = [36, 82, 217];
 const OFF = [150, 157, 156];
 /** Travel speed at which the thumb is fully stretched, px/s. */
 const STRETCH_AT = 340;

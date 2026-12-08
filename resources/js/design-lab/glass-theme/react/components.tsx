@@ -123,8 +123,6 @@ interface GlassButtonProps {
     style?: CSSProperties;
     /** Accessible name when it differs from the visible label. */
     ariaLabel?: string;
-    /** The button sits over something pale: use the dark label colour. */
-    darkLabel?: boolean;
 }
 
 /** A jelly pill button. Its label is drawn inside the jelly. */
@@ -134,14 +132,9 @@ export function GlassButton({
     className = '',
     style,
     ariaLabel,
-    darkLabel = false,
 }: GlassButtonProps) {
     const ref = useRef<HTMLButtonElement>(null);
     const handle = useGlassBody(ref, { label: label.toUpperCase() });
-
-    useEffect(() => {
-        handle.current?.setLabelDark(darkLabel);
-    }, [darkLabel, handle]);
 
     return (
         <button

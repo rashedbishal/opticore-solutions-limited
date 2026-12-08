@@ -99,8 +99,6 @@ class Body {
     visible = true;
     labelSlot = -1;
     labelVisible = true;
-    /** The label sits over something pale: draw it in the dark ink. */
-    labelDark = false;
     /** Changing shape: lit softly from inside. */
     changing = false;
     readonly morph = new Ease(0);
@@ -109,7 +107,6 @@ class Body {
     /** Asked to join like liquid, and how liquid it is now, 0-1. */
     liquidWanted = false;
     readonly liquid = new Ease(0);
-    readonly darkness = new Ease(0);
     readonly appear = new Ease(0);
     readonly labelAlpha = new Ease(1);
     readonly active = new Ease(0);
@@ -162,8 +159,6 @@ export interface GlassBodyHandle {
     release: () => boolean;
     setFocused: (focused: boolean) => void;
     setLabelVisible: (visible: boolean) => void;
-    /** Draw the label in the light mode's ink, whatever the mode. */
-    setLabelDark: (dark: boolean) => void;
     setLabel: (text: string) => void;
     /** Materialise (true) or dematerialise (false) without unregistering. */
     setVisible: (visible: boolean) => void;
@@ -492,9 +487,6 @@ export class GlassEngine {
             },
             setLabelVisible: (visible) => {
                 body.labelVisible = visible;
-            },
-            setLabelDark: (dark) => {
-                body.labelDark = dark;
             },
             setLabel: (text) => {
                 body.options.label = text;
@@ -866,7 +858,6 @@ export class GlassEngine {
                     this.calm ? 1 : 0.75,
                 );
                 body.labelAlpha.step(body.labelVisible ? 1 : 0, 220, step);
-                body.darkness.step(body.labelDark ? 1 : 0, 220, step);
                 body.liquid.step(
                     !this.calm &&
                         body.mergeable &&
@@ -978,11 +969,9 @@ export class GlassEngine {
         }
 
         const { gl, scene, half, quarter } = gpu;
-        const mode = theme.mode;
-        const palette = theme.palette[mode];
-        const light = theme.lighting[mode];
+        const { palette } = theme;
+        const light = theme.lighting;
         const m = theme.material;
-        const dark = mode === 'dark' ? 1 : 0;
 
         /* Per-body data ------------------------------------------------- */
         // Draw order: raised bodies first, then insets on top of them (a
@@ -1062,7 +1051,7 @@ export class GlassEngine {
                     body.labelSlot,
                     Math.max(0, body.labelAlpha.x),
                     Math.min(1, Math.max(0, body.active.x)),
-                    Math.min(1, Math.max(0, body.darkness.x)),
+                    0,
                 ],
                 o,
             );
@@ -1106,7 +1095,6 @@ export class GlassEngine {
             gl.uniform4fv(p.uniform('uRect'), this.rects);
             gl.uniform4fv(p.uniform('uShape'), this.shapes);
             gl.uniform4fv(p.uniform('uState'), this.states);
-            gl.uniform1f(p.uniform('uDark'), dark);
         };
 
         gl.bindVertexArray(gpu.vao);
@@ -1234,7 +1222,6 @@ export class GlassEngine {
         const colors: [string, string][] = [
             ['uInk', palette.ink],
             ['uInkActive', palette.inkActive],
-            ['uInkDark', theme.palette.light.inkActive],
         ];
         colors.forEach(([name, value]) =>
             gl.uniform3fv(g.uniform(name), hex(value)),

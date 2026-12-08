@@ -66,14 +66,12 @@ uniform vec3 uShadowColor;
 uniform float uCaustics;
 uniform float uShadow;
 uniform float uShadowSide;    // sideways fall of shadows, -1..1 (away from light)
-uniform float uDark;
 
 in vec2 vUv;
 out vec4 fragColor;
 
 // The backdrop picture, covering the screen and swaying very slightly
-// (about once every 12 s), and bending a little around the cursor. Dark mode recolours it: deep navy to charcoal,
-// with its curves of light kept as the lighter lines.
+// (about once every 12 s), and bending a little around the cursor.
 vec3 picture(vec2 p) {
     float scale = max(uRes.x / uImageSize.x, uRes.y / uImageSize.y) * 1.02;
     vec2 sway = uSway * vec2(
@@ -85,22 +83,7 @@ vec3 picture(vec2 p) {
     vec2 from = (p - uBreeze.xy) / (uRes.y * 0.22);
     vec2 push = uBreeze.z * from * exp(0.5 - 0.5 * dot(from, from)) * vec2(1.0, 0.4);
     vec2 at = (p + sway - push - uRes * 0.5) / (uImageSize * scale) + 0.5;
-    vec3 c = texture(uImage, at).rgb;
-    if (uDark < 0.5) return c;
-
-    // Read slightly blurred copies: darkening magnifies the picture's JPEG
-    // blocks. The little noise at the end hides banding in the dark tones.
-    vec3 luma = vec3(0.299, 0.587, 0.114);
-    float lum = dot(textureLod(uImage, at, 3.0).rgb, luma);
-    // What stands out from its blurred surroundings is a curve of light.
-    float curve = max(
-        dot(textureLod(uImage, at, 1.0).rgb - textureLod(uImage, at, 5.0).rgb, luma) - 0.008,
-        0.0
-    );
-    vec3 night = mix(vec3(0.028, 0.034, 0.055), vec3(0.105, 0.135, 0.22),
-        smoothstep(0.80, 0.98, lum));
-    float grain = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-    return night + vec3(0.60, 0.66, 0.85) * min(curve * 8.0, 0.5) + grain / 255.0;
+    return texture(uImage, at).rgb;
 }
 
 void main() {
@@ -294,7 +277,7 @@ uniform sampler2D uBlur2;     // quarter resolution, blurred more
 uniform sampler2D uLabels;
 uniform vec2 uLabelSize;      // atlas size, px
 uniform float uLabelRow;      // atlas row height, px
-uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, dark ink mix
+uniform vec4 uLabel[MAXB];    // slot (-1 = none), alpha, active (bold) mix, unused
 uniform vec4 uWarp[MAXB];     // stretch x, y (see sdBody), shape-change glow, merging (0 solid, 1 may join, 2 liquid)
 uniform float uMergeK;        // how far liquid glass reaches to join, px (0 = off)
 uniform float uGlow;          // strength of a tap's light inside the body
@@ -308,8 +291,6 @@ uniform float uEdge;          // darkness of the thin line where no light catche
 uniform vec3 uKeyDir;
 uniform vec3 uInk;
 uniform vec3 uInkActive;
-uniform vec3 uInkDark;
-uniform float uDark;
 
 in vec2 vUv;
 out vec4 fragColor;
@@ -496,7 +477,7 @@ void paint(inout vec3 col, vec2 p, int b, float d, vec2 g, vec4 Sh, vec4 S, vec4
         }
         ink /= 17.0;
     }
-    vec3 inkColor = mix(mix(uInk, uInkActive, uLabel[b].z), uInkDark, uLabel[b].w);
+    vec3 inkColor = mix(uInk, uInkActive, uLabel[b].z);
     body = mix(body, inkColor, ink);
 
     col = mix(col, body, coverage * smoothstep(0.0, 0.35, appear));

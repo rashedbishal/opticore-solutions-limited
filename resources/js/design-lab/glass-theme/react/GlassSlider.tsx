@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { useGlassBody } from './useGlassBody';
 import { pill, usePainter } from './usePainter';
 
-const BLUE = '#3567c4';
+/** Electric Blue, from the brand guide. */
+const BLUE = '#2452d9';
 const EMPTY = 'rgb(120 128 140 / 0.35)';
 const RAINBOW = [
     '#2aa7d8',

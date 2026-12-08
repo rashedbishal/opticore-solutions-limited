@@ -1,5 +1,8 @@
 # Foundations
 
+> **2026-12-08:** dark mode is dropped (designer's decision). Anything below about dark mode no
+> longer applies.
+
 > **Iteration 3 (2026-12-06):** the studio backdrop is a pale monochrome **curtain** hanging in wind (random gusts; the cursor is a gentle breeze that pushes it), not silk folds that drift left to right. `backdrop.drift` is the wind's speed and `backdrop.pointerReact` the breeze strength. The tuning panel no longer exists; only a light/dark toggle remains.
 
 ## Studio backdrop
