@@ -26,7 +26,7 @@ return new class extends Migration
 
             Schema::connection($connection)->create('audit_logs', function (Blueprint $table) {
                 $table->ulid('id')->primary();
-                $table->timestampTz('occurred_at')->index();
+                $table->timestamp('occurred_at')->index();
                 $table->string('actor_type', 16)->nullable();
                 $table->unsignedBigInteger('actor_id')->nullable();
                 $table->string('actor_name')->nullable();

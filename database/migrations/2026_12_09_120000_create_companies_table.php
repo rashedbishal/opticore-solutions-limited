@@ -24,7 +24,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('established_year')->nullable();
             $table->text('description')->nullable();
             $table->string('trade_licence_path')->nullable();
-            $table->timestampTz('suspended_at')->nullable();
+            $table->timestamp('suspended_at')->nullable();
             $table->text('suspension_reason')->nullable();
             $table->timestamps();
             $table->softDeletes();

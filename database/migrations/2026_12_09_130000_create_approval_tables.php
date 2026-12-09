@@ -34,7 +34,7 @@ return new class extends Migration
                 $table->string('requester_name')->nullable();
                 $table->text('reason')->nullable();
                 $table->jsonb('payload')->nullable();
-                $table->timestampTz('decided_at')->nullable();
+                $table->timestamp('decided_at')->nullable();
                 $table->timestamps();
 
                 $table->index(['subject_type', 'subject_id']);
@@ -51,7 +51,7 @@ return new class extends Migration
                 $table->string('decided_by_name')->nullable();
                 $table->boolean('is_override')->default(false);
                 $table->text('comment')->nullable();
-                $table->timestampTz('decided_at')->nullable();
+                $table->timestamp('decided_at')->nullable();
                 $table->timestamps();
 
                 $table->unique(['approval_request_id', 'position']);

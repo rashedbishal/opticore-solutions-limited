@@ -118,3 +118,13 @@ it('refuses to change or delete an audit record', function () {
     expect(fn () => $log->update(['action' => 'x']))->toThrow(LogicException::class)
         ->and(fn () => $log->delete())->toThrow(LogicException::class);
 });
+
+it('stores times as the app clock, even when the database session uses another timezone', function () {
+    $brand = auditedBrand();
+
+    $log = AuditLog::on('pgsql')->where('auditable_id', (string) $brand->getKey())->firstOrFail();
+
+    // The test database runs in Asia/Dhaka while the app runs in UTC: a
+    // timestamptz column would come back six hours off.
+    expect(abs($log->occurred_at->diffInSeconds(now())))->toBeLessThan(5);
+});
