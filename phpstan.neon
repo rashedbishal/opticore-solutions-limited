@@ -21,3 +21,10 @@ parameters:
         - bootstrap/ssr/*
 
     tmpDir: storage/phpstan
+
+    ignoreErrors:
+        # The audit trait is only used by test classes until the first AgencyOS
+        # model adopts it. Remove this entry as soon as a model in app/ uses it.
+        -
+            identifier: trait.unused
+            path: app/Models/Concerns/Auditable.php
