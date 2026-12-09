@@ -42,7 +42,7 @@ trait Auditable
         });
 
         if (in_array(SoftDeletes::class, class_uses_recursive(static::class), true)) {
-            static::restored(function ($model) {
+            static::registerModelEvent('restored', function ($model) {
                 $model->writeAudit('restored');
             });
         }
