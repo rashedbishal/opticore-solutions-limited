@@ -79,6 +79,7 @@ use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
@@ -199,6 +200,16 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::put('/{draft}', [OrderDraftController::class, 'update'])->middleware('throttle:120,1')->name('update');
             Route::post('/{draft}/submit', [OrderDraftController::class, 'submit'])->middleware('throttle:10,1')->name('submit');
             Route::delete('/{draft}', [OrderDraftController::class, 'destroy'])->name('destroy');
+        });
+
+        // Quotations sent to the client (verified clients only)
+        Route::middleware('verified')->prefix('quotations')->name('quotations.')->group(function () {
+            Route::get('/', [QuotationController::class, 'index'])->name('index');
+            Route::get('/{quotation}', [QuotationController::class, 'show'])->name('show');
+            Route::get('/{quotation}/pdf', [QuotationController::class, 'pdf'])->name('pdf');
+            Route::post('/{quotation}/approve', [QuotationController::class, 'approve'])->middleware('throttle:10,1')->name('approve');
+            Route::post('/{quotation}/reject', [QuotationController::class, 'reject'])->middleware('throttle:10,1')->name('reject');
+            Route::post('/{quotation}/renew', [QuotationController::class, 'renew'])->middleware('throttle:10,1')->name('renew');
         });
 
         // Sent order requests (verified clients only)
