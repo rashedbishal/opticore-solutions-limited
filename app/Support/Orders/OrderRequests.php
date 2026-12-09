@@ -6,7 +6,7 @@ use App\Models\Admin;
 use App\Models\OrderDraft;
 use App\Models\OrderRequest;
 use App\Models\User;
-use Illuminate\Database\QueryException;
+use App\Support\DocumentNumbers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +40,8 @@ class OrderRequests
         }
 
         return DB::transaction(function () use ($draft, $user, $quickResponse, $result): OrderRequest {
-            $request = $this->createWithReference([
+            /** @var OrderRequest $request */
+            $request = DocumentNumbers::create(OrderRequest::class, 'REQ', [
                 'company_id' => $draft->company_id,
                 'service_id' => $draft->service_id,
                 'service_form_version_id' => $draft->service_form_version_id,
@@ -87,30 +88,5 @@ class OrderRequests
         ]);
 
         return $request;
-    }
-
-    /**
-     * @param  array<string, mixed>  $attributes
-     */
-    private function createWithReference(array $attributes): OrderRequest
-    {
-        $year = now()->year;
-
-        for ($attempt = 0; $attempt < 5; $attempt++) {
-            $next = OrderRequest::withoutGlobalScopes()->withTrashed()->where('reference', 'like', "REQ-{$year}-%")->count() + 1 + $attempt;
-
-            try {
-                return DB::transaction(fn () => OrderRequest::withoutGlobalScopes()->create($attributes + [
-                    'reference' => sprintf('REQ-%d-%05d', $year, $next),
-                ]));
-            } catch (QueryException $e) {
-                // Another request took this number a moment ago: try the next one.
-                if ($attempt === 4 || ! str_contains($e->getMessage(), 'order_requests_reference_unique')) {
-                    throw $e;
-                }
-            }
-        }
-
-        throw new LogicException('Could not create a request number.');
     }
 }

@@ -3,6 +3,7 @@
 use App\Console\Commands\AutoDeclineMealSelections;
 use App\Console\Commands\CleanStorage;
 use App\Console\Commands\ExpireOrderDrafts;
+use App\Console\Commands\ExpireQuotations;
 use App\Console\Commands\PruneOrphanedCheckoutUploads;
 use App\Console\Commands\WarmCache;
 use App\Http\Middleware\AuthenticateCallingAppDevice;
@@ -163,6 +164,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Reminders on days 23 and 29 and expiry of unfinished order drafts.
         $schedule->command(ExpireOrderDrafts::class)->dailyAt('03:00')->withoutOverlapping();
+
+        // Sent quotations past their validity become expired.
+        $schedule->command(ExpireQuotations::class)->dailyAt('03:10')->withoutOverlapping();
 
         // Actually runs the checks and stores results for the /health
         // dashboard to display — the heartbeat above only feeds the
