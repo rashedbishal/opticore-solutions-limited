@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Mail\SecurityAlertMail;
 use App\Models\User;
+use App\Support\Clients\ClientCompanies;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -122,6 +123,9 @@ class SocialController extends Controller
             ]);
 
             $user->markEmailAsVerified();
+
+            // The company profile is filled in later (Tier 1 CLI-09).
+            ClientCompanies::createIndividualFor($user);
         }
 
         Auth::login($user);

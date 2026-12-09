@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Company;
 use App\Models\User;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -207,4 +208,35 @@ it('redirects authenticated users away from social login routes', function () {
     $this->actingAs($user)
         ->get(route('social.redirect', ['provider' => 'google']))
         ->assertRedirect(route('home'));
+});
+
+it('gives a new social user an individual company to complete later', function () {
+    Socialite::fake('google', (new SocialiteUser)->map([
+        'id' => 'google-777',
+        'name' => 'Sam Social',
+        'email' => 'sam.social@example.com',
+        'avatar' => null,
+    ]));
+
+    $this->get(route('social.callback', ['provider' => 'google']));
+
+    $company = User::where('email', 'sam.social@example.com')->firstOrFail()->company;
+
+    expect($company)->not->toBeNull()
+        ->and($company->type)->toBe('individual')
+        ->and($company->name)->toBe('Sam Social');
+});
+
+it('does not create a second company when an existing user signs in with google', function () {
+    $user = User::factory()->create(['email' => 'back@example.com', 'google_id' => 'google-888']);
+    Socialite::fake('google', (new SocialiteUser)->map([
+        'id' => 'google-888',
+        'name' => $user->name,
+        'email' => 'back@example.com',
+        'avatar' => null,
+    ]));
+
+    $this->get(route('social.callback', ['provider' => 'google']));
+
+    expect(Company::count())->toBe(0);
 });

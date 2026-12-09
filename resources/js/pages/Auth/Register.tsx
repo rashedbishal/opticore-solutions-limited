@@ -22,6 +22,12 @@ export default function Register() {
         name: '',
         email: '',
         phone_number: '',
+        account_type: 'individual' as 'individual' | 'company',
+        company_name: '',
+        industry: '',
+        established_year: '',
+        company_address: '',
+        company_description: '',
         password: '',
         password_confirmation: '',
     });
@@ -208,6 +214,94 @@ export default function Register() {
                             </p>
                         )}
                     </div>
+
+                    <div className="sm:col-span-2 [@media(max-height:500px)]:col-span-2">
+                        <div
+                            role="radiogroup"
+                            aria-label="Account type"
+                            className="grid grid-cols-2 gap-2"
+                        >
+                            {(
+                                [
+                                    ['individual', 'Individual'],
+                                    ['company', 'Business'],
+                                ] as const
+                            ).map(([value, label]) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={data.account_type === value}
+                                    onClick={() =>
+                                        setData('account_type', value)
+                                    }
+                                    className={`rounded-xl border py-2 text-xs font-bold transition-colors sm:text-sm ${
+                                        data.account_type === value
+                                            ? 'border-cyan-500/60 bg-cyan-500/10 text-foreground'
+                                            : 'border-theme bg-theme-surface text-theme-muted hover:bg-theme-surface-hover'
+                                    }`}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {data.account_type === 'company' && (
+                        <>
+                            {(
+                                [
+                                    ['company_name', 'Company name', true],
+                                    ['industry', 'Industry', false],
+                                    ['company_address', 'Address', false],
+                                ] as const
+                            ).map(([field, label, required]) => (
+                                <div
+                                    key={field}
+                                    className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2"
+                                >
+                                    <input
+                                        type="text"
+                                        name={field}
+                                        value={data[field]}
+                                        onChange={(e) =>
+                                            setData(field, e.target.value)
+                                        }
+                                        placeholder={label}
+                                        required={required}
+                                        className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
+                                    />
+                                    {errors[field] && (
+                                        <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                            {errors[field]}
+                                        </p>
+                                    )}
+                                </div>
+                            ))}
+                            <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
+                                <input
+                                    type="number"
+                                    name="established_year"
+                                    value={data.established_year}
+                                    onChange={(e) =>
+                                        setData(
+                                            'established_year',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="Year established"
+                                    min={1800}
+                                    max={new Date().getFullYear()}
+                                    className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
+                                />
+                                {errors.established_year && (
+                                    <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                        {errors.established_year}
+                                    </p>
+                                )}
+                            </div>
+                        </>
+                    )}
 
                     <div className="group">
                         <div className="relative">
