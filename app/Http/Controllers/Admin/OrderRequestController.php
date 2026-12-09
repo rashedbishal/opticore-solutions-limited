@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\OrderRequest;
+use App\Models\Quotation;
 use App\Support\Orders\OrderRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,6 +68,12 @@ class OrderRequestController extends Controller
                 'submitted_by' => $orderRequest->submittedBy?->only(['name', 'email']),
             ],
             'summary' => $orderRequest->answerSummary(),
+            'quotations' => $orderRequest->quotations()->get()->map(fn (Quotation $quotation): array => [
+                'id' => $quotation->id,
+                'reference' => $quotation->reference,
+                'status' => $quotation->status,
+                'version' => $quotation->current_version,
+            ])->all(),
             'counselors' => $this->requests->counselors()->map(fn (Admin $admin): array => ['id' => $admin->id, 'name' => $admin->name])->all(),
         ]);
     }

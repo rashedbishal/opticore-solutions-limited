@@ -46,6 +46,7 @@ use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestContro
 use App\Http\Controllers\Admin\PendingPaymentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
+use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
 use App\Http\Controllers\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\StorageCleanupController as AdminStorageCleanupController;
@@ -300,6 +301,11 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::resource('order-requests', AdminOrderRequestController::class)->only(['index', 'show']);
     Route::post('order-requests/{order_request}/assign', [AdminOrderRequestController::class, 'assign'])->name('order-requests.assign');
+    Route::resource('order-requests.quotations', AdminQuotationController::class)->only(['create', 'store', 'show', 'update']);
+    Route::post('order-requests/{order_request}/quotations/{quotation}/send', [AdminQuotationController::class, 'send'])->name('order-requests.quotations.send');
+    Route::post('order-requests/{order_request}/quotations/{quotation}/revise', [AdminQuotationController::class, 'revise'])->name('order-requests.quotations.revise');
+    Route::put('order-requests/{order_request}/quotations/{quotation}/wording', [AdminQuotationController::class, 'wording'])->name('order-requests.quotations.wording');
+    Route::post('order-requests/{order_request}/quotations/{quotation}/decide', [AdminQuotationController::class, 'decide'])->name('order-requests.quotations.decide');
     Route::post('services/{service}/publish', [AdminServiceController::class, 'publish'])->name('services.publish');
     Route::resource('sub-categories', PortfolioSubCategoryController::class)->except(['show']);
     Route::post('sub-categories/{sub_category}/gallery', [PortfolioSubCategoryController::class, 'galleryStore'])->name('sub-categories.gallery.store');

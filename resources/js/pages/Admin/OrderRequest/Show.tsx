@@ -23,6 +23,12 @@ interface Props {
     };
     summary: { label: string; answer: string }[];
     counselors: { id: number; name: string }[];
+    quotations: {
+        id: string;
+        reference: string;
+        status: string;
+        version: number;
+    }[];
 }
 
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
@@ -31,6 +37,7 @@ export default function OrderRequestShow({
     request,
     summary,
     counselors,
+    quotations,
 }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         admin_id: request.counselor_admin_id ?? counselors[0]?.id ?? 0,
@@ -93,6 +100,45 @@ export default function OrderRequestShow({
                     <p className="text-xs text-red-400">{errors.admin_id}</p>
                 )}
             </form>
+
+            <div className={`${CARD} space-y-3`}>
+                <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-white">Quotations</h2>
+                    <Link
+                        href={adminRoutes.orderRequests.quotations.create.url(
+                            request.id,
+                        )}
+                        className="rounded-lg border border-violet-400/30 bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white"
+                    >
+                        Write a quotation
+                    </Link>
+                </div>
+                {quotations.length === 0 ? (
+                    <p className="text-sm text-zinc-500">No quotation yet.</p>
+                ) : (
+                    <ul className="space-y-1 text-sm">
+                        {quotations.map((quotation) => (
+                            <li key={quotation.id}>
+                                <Link
+                                    href={adminRoutes.orderRequests.quotations.show.url(
+                                        {
+                                            order_request: request.id,
+                                            quotation: quotation.id,
+                                        },
+                                    )}
+                                    className="text-cyan-300 hover:text-cyan-200"
+                                >
+                                    {quotation.reference}
+                                </Link>{' '}
+                                <span className="text-zinc-400">
+                                    · version {quotation.version} ·{' '}
+                                    {quotation.status.replace('_', ' ')}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
 
             <div className={CARD}>
                 <h2 className="mb-3 text-lg font-bold text-white">Client</h2>
