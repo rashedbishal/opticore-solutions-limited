@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  * @property string $name
  * @property string $slug
  * @property bool $is_active
+ * @property-read int|null $fields_count Set by withCount('fields').
+ * @property-read int|null $published_version Set by withMax('formVersions as published_version', 'version').
  */
 class Service extends Model
 {

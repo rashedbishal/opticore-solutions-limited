@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreServiceRequest;
+use App\Http\Requests\UpdateServiceRequest;
+use App\Models\Admin;
+use App\Models\Category;
+use App\Models\Service;
+use App\Models\ServiceField;
+use App\Models\ServiceFormVersion;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+use InvalidArgumentException;
+
+/**
+ * Staff screens for the orderable service catalogue (Tier 0 CAT-01, CAT-05:
+ * staff with the `services` permission edit directly). Access is by the
+ * `services` permission key from the route name.
+ */
+class ServiceController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('Admin/Service/Index', [
+            'services' => Service::query()
+                ->with('category:id,label')
+                ->withCount('fields')
+                ->withMax('formVersions as published_version', 'version')
+                ->orderBy('category_id')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get()
+                ->map(fn (Service $service): array => [
+                    'id' => $service->id,
+                    'name' => $service->name,
+                    'category' => $service->category?->label,
+                    'is_active' => $service->is_active,
+                    'questions' => $service->fields_count,
+                    'published_version' => $service->published_version,
+                ]),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Admin/Service/Create', ['categories' => $this->categories()]);
+    }
+
+    public function store(StoreServiceRequest $request): RedirectResponse
+    {
+        $service = Service::create($request->validated());
+
+        return redirect()->route('admin.services.edit', $service)->with('success', 'Service created. Add its questions, then publish the form.');
+    }
+
+    public function edit(Service $service): Response
+    {
+        return Inertia::render('Admin/Service/Edit', [
+            'categories' => $this->categories(),
+            'service' => [
+                'id' => $service->id,
+                'category_id' => $service->category_id,
+                'name' => $service->name,
+                'slug' => $service->slug,
+                'description' => $service->description,
+                'sort_order' => $service->sort_order,
+                'is_active' => $service->is_active,
+            ],
+            'fields' => $service->fields()->get()->map(fn (ServiceField $field): array => [
+                'key' => $field->key,
+                'label' => $field->label,
+                'type' => $field->type,
+                'required' => $field->required,
+                'help_text' => $field->help_text,
+                'options' => $field->options ?? [],
+                'config' => $field->config ?? [],
+                'show_if_field' => $field->show_if_field,
+                'show_if_equals' => $field->show_if_equals,
+            ])->all(),
+            'versions' => $service->formVersions()->get()->map(fn (ServiceFormVersion $version): array => [
+                'version' => $version->version,
+                'published_at' => $version->published_at->toIso8601String(),
+                'published_by' => $version->published_by_name,
+                'questions' => count($version->schema['fields'] ?? []),
+            ])->all(),
+            'fieldTypes' => ServiceField::TYPES,
+        ]);
+    }
+
+    public function update(UpdateServiceRequest $request, Service $service): RedirectResponse
+    {
+        $validated = $request->validated();
+        $fields = $validated['fields'];
+        unset($validated['fields']);
+
+        DB::transaction(function () use ($service, $validated, $fields) {
+            $service->update($validated);
+
+            $service->fields()->whereNotIn('key', array_column($fields, 'key'))->delete();
+
+            foreach (array_values($fields) as $position => $field) {
+                $service->fields()->updateOrCreate(['key' => $field['key']], [
+                    'label' => $field['label'],
+                    'type' => $field['type'],
+                    'required' => (bool) ($field['required'] ?? false),
+                    'help_text' => $field['help_text'] ?? null,
+                    'options' => $field['type'] === 'choice' ? array_values($field['options'] ?? []) : null,
+                    'config' => $this->cleanConfig($field['config'] ?? []),
+                    'show_if_field' => $field['show_if_field'] ?? null,
+                    'show_if_equals' => ($field['show_if_field'] ?? null) === null ? null : (string) ($field['show_if_equals'] ?? ''),
+                    'position' => $position,
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Service saved. Publish the form for clients to see the changes.');
+    }
+
+    public function destroy(Service $service): RedirectResponse
+    {
+        $service->delete();
+
+        return redirect()->route('admin.services.index')->with('success', 'Service deleted.');
+    }
+
+    public function publish(Service $service): RedirectResponse
+    {
+        /** @var Admin|null $admin */
+        $admin = auth('admin')->user();
+
+        try {
+            $version = $service->publishForm($admin);
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['publish' => $e->getMessage()]);
+        }
+
+        return back()->with('success', "Form published as version {$version->version}.");
+    }
+
+    /**
+     * @return array<int, array{id: int, label: string}>
+     */
+    private function categories(): array
+    {
+        return Category::query()->orderBy('sort_order')->orderBy('label')->get(['id', 'label'])
+            ->map(fn (Category $category): array => ['id' => $category->id, 'label' => $category->label])
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>|null
+     */
+    private function cleanConfig(array $config): ?array
+    {
+        $config = array_filter($config, fn ($value) => $value !== null && $value !== '');
+
+        if (isset($config['multiple'])) {
+            $config['multiple'] = (bool) $config['multiple'];
+        }
+
+        return $config === [] ? null : $config;
+    }
+}

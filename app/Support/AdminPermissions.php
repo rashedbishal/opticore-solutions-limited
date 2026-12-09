@@ -27,6 +27,7 @@ class AdminPermissions
             ['key' => 'customer-conversations', 'label' => 'Customer Support'],
             ['key' => 'portfolios', 'label' => 'Portfolios'],
             ['key' => 'categories', 'label' => 'Categories'],
+            ['key' => 'services', 'label' => 'Services'],
             ['key' => 'sub-categories', 'label' => 'Sub Categories'],
             ['key' => 'blogs', 'label' => 'Blogs'],
             ['key' => 'faqs', 'label' => 'FAQs'],

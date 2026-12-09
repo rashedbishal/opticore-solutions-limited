@@ -1,0 +1,725 @@
+import type { FormEventHandler, ReactNode } from 'react';
+import { Link, router, useForm } from '@inertiajs/react';
+import {
+    ArrowDown,
+    ArrowUp,
+    Loader2,
+    Plus,
+    Rocket,
+    Save,
+    Trash2,
+    X,
+} from 'lucide-react';
+import AdminLayout from '@/components/Layout/AdminLayout';
+import adminRoutes from '@/routes/admin';
+
+const INPUT =
+    'block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5';
+const LABEL =
+    'mb-1 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase';
+const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
+
+interface Option {
+    value: string;
+    label: string;
+    preview_url: string;
+}
+
+interface Question {
+    key: string;
+    label: string;
+    type: string;
+    required: boolean;
+    help_text: string;
+    options: Option[];
+    config: { min: string; max: string; max_length: string; multiple: boolean };
+    show_if_field: string;
+    show_if_equals: string;
+}
+
+interface ServerQuestion {
+    key: string;
+    label: string;
+    type: string;
+    required: boolean;
+    help_text: string | null;
+    options: { value: string; label: string; preview_url?: string | null }[];
+    config: Record<string, string | number | boolean | null>;
+    show_if_field: string | null;
+    show_if_equals: string | null;
+}
+
+interface Props {
+    categories: { id: number; label: string }[];
+    service: {
+        id: string;
+        category_id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        sort_order: number;
+        is_active: boolean;
+    };
+    fields: ServerQuestion[];
+    versions: {
+        version: number;
+        published_at: string;
+        published_by: string | null;
+        questions: number;
+    }[];
+    fieldTypes: string[];
+}
+
+const TYPE_LABELS: Record<string, string> = {
+    text: 'Typing (text)',
+    number: 'Number',
+    choice: 'Choosing',
+    file: 'File upload',
+    date: 'Date',
+};
+
+function toQuestion(field: ServerQuestion): Question {
+    return {
+        key: field.key,
+        label: field.label,
+        type: field.type,
+        required: field.required,
+        help_text: field.help_text ?? '',
+        options: field.options.map((option) => ({
+            value: option.value,
+            label: option.label,
+            preview_url: option.preview_url ?? '',
+        })),
+        config: {
+            min: String(field.config.min ?? ''),
+            max: String(field.config.max ?? ''),
+            max_length: String(field.config.max_length ?? ''),
+            multiple: Boolean(field.config.multiple),
+        },
+        show_if_field: field.show_if_field ?? '',
+        show_if_equals: field.show_if_equals ?? '',
+    };
+}
+
+function slugKey(label: string): string {
+    const key = label
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+    return /^[a-z]/.test(key) ? key : `q_${key}`;
+}
+
+export default function ServiceEdit({
+    categories,
+    service,
+    fields,
+    versions,
+    fieldTypes,
+}: Props) {
+    const { data, setData, put, processing, errors, isDirty } = useForm({
+        category_id: service.category_id,
+        name: service.name,
+        slug: service.slug,
+        description: service.description ?? '',
+        sort_order: service.sort_order,
+        is_active: service.is_active,
+        fields: fields.map(toQuestion),
+    });
+
+    const errorMap = errors as Record<string, string | undefined>;
+    const messages = Object.values(errorMap).filter(Boolean) as string[];
+
+    const update = (index: number, patch: Partial<Question>) =>
+        setData(
+            'fields',
+            data.fields.map((q, i) => (i === index ? { ...q, ...patch } : q)),
+        );
+
+    const addQuestion = () =>
+        setData('fields', [
+            ...data.fields,
+            {
+                key: `question_${data.fields.length + 1}`,
+                label: '',
+                type: 'text',
+                required: false,
+                help_text: '',
+                options: [],
+                config: { min: '', max: '', max_length: '', multiple: false },
+                show_if_field: '',
+                show_if_equals: '',
+            },
+        ]);
+
+    const move = (index: number, by: number) => {
+        const next = [...data.fields];
+        const target = index + by;
+
+        if (target < 0 || target >= next.length) {
+            return;
+        }
+
+        [next[index], next[target]] = [next[target], next[index]];
+        setData('fields', next);
+    };
+
+    const remove = (index: number) =>
+        setData(
+            'fields',
+            data.fields.filter((_, i) => i !== index),
+        );
+
+    const save: FormEventHandler = (e) => {
+        e.preventDefault();
+        put(adminRoutes.services.update.url(service.id), {
+            preserveScroll: true,
+        });
+    };
+
+    const publish = () =>
+        router.post(
+            adminRoutes.services.publish.url(service.id),
+            {},
+            { preserveScroll: true },
+        );
+
+    return (
+        <form onSubmit={save} className="mx-auto max-w-4xl space-y-6">
+            {messages.length > 0 && (
+                <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+                    {messages.map((message) => (
+                        <p key={message}>{message}</p>
+                    ))}
+                </div>
+            )}
+
+            <div className={`${CARD} grid gap-5 sm:grid-cols-2`}>
+                <div>
+                    <label className={LABEL}>Category</label>
+                    <select
+                        value={data.category_id}
+                        onChange={(e) =>
+                            setData('category_id', Number(e.target.value))
+                        }
+                        className={INPUT}
+                    >
+                        {categories.map((category) => (
+                            <option key={category.id} value={category.id}>
+                                {category.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label className={LABEL}>Service name</label>
+                    <input
+                        type="text"
+                        value={data.name}
+                        onChange={(e) => setData('name', e.target.value)}
+                        className={INPUT}
+                    />
+                </div>
+                <div>
+                    <label className={LABEL}>Web address name</label>
+                    <input
+                        type="text"
+                        value={data.slug}
+                        onChange={(e) => setData('slug', e.target.value)}
+                        className={INPUT}
+                    />
+                </div>
+                <div>
+                    <label className={LABEL}>Sort order</label>
+                    <input
+                        type="number"
+                        min={0}
+                        value={data.sort_order}
+                        onChange={(e) =>
+                            setData('sort_order', Number(e.target.value))
+                        }
+                        className={INPUT}
+                    />
+                </div>
+                <div className="sm:col-span-2">
+                    <label className={LABEL}>Description</label>
+                    <textarea
+                        value={data.description}
+                        onChange={(e) => setData('description', e.target.value)}
+                        rows={3}
+                        className={INPUT}
+                    />
+                </div>
+                <label className="flex items-center gap-3 text-sm text-zinc-300">
+                    <input
+                        type="checkbox"
+                        checked={data.is_active}
+                        onChange={(e) => setData('is_active', e.target.checked)}
+                        className="h-4 w-4 accent-violet-500"
+                    />
+                    Active (clients can order it)
+                </label>
+            </div>
+
+            <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-white">
+                        Order form questions
+                    </h2>
+                    <button
+                        type="button"
+                        onClick={addQuestion}
+                        className="flex items-center gap-2 rounded-lg border border-violet-400/30 px-3 py-2 text-sm text-violet-200 hover:bg-violet-500/10"
+                    >
+                        <Plus className="h-4 w-4" /> Add question
+                    </button>
+                </div>
+
+                {data.fields.length === 0 && (
+                    <p className="text-sm text-zinc-500">
+                        No questions yet. Clients will not be asked anything
+                        until you add and publish some.
+                    </p>
+                )}
+
+                {data.fields.map((question, index) => {
+                    const earlier = data.fields.slice(0, index);
+                    const parent = earlier.find(
+                        (q) => q.key === question.show_if_field,
+                    );
+
+                    return (
+                        <div key={index} className={`${CARD} space-y-4`}>
+                            <div className="flex items-center justify-between gap-3">
+                                <span className="font-mono text-xs text-violet-300">
+                                    Question {index + 1}
+                                </span>
+                                <span className="flex gap-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => move(index, -1)}
+                                        aria-label="Move up"
+                                        className="rounded p-1.5 text-zinc-400 hover:bg-white/5"
+                                    >
+                                        <ArrowUp className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => move(index, 1)}
+                                        aria-label="Move down"
+                                        className="rounded p-1.5 text-zinc-400 hover:bg-white/5"
+                                    >
+                                        <ArrowDown className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => remove(index)}
+                                        aria-label="Remove question"
+                                        className="rounded p-1.5 text-red-400 hover:bg-red-500/10"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                </span>
+                            </div>
+
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label className={LABEL}>Question</label>
+                                    <input
+                                        type="text"
+                                        value={question.label}
+                                        onChange={(e) =>
+                                            update(index, {
+                                                label: e.target.value,
+                                                key: /^question_\d+$/.test(
+                                                    question.key,
+                                                )
+                                                    ? slugKey(e.target.value) ||
+                                                      question.key
+                                                    : question.key,
+                                            })
+                                        }
+                                        placeholder="e.g. Which platform is it for?"
+                                        className={INPUT}
+                                    />
+                                </div>
+                                <div>
+                                    <label className={LABEL}>Answer type</label>
+                                    <select
+                                        value={question.type}
+                                        onChange={(e) =>
+                                            update(index, {
+                                                type: e.target.value,
+                                            })
+                                        }
+                                        className={INPUT}
+                                    >
+                                        {fieldTypes.map((type) => (
+                                            <option key={type} value={type}>
+                                                {TYPE_LABELS[type] ?? type}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <label className={LABEL}>Help text</label>
+                                    <input
+                                        type="text"
+                                        value={question.help_text}
+                                        onChange={(e) =>
+                                            update(index, {
+                                                help_text: e.target.value,
+                                            })
+                                        }
+                                        className={INPUT}
+                                    />
+                                </div>
+                            </div>
+
+                            <label className="flex items-center gap-3 text-sm text-zinc-300">
+                                <input
+                                    type="checkbox"
+                                    checked={question.required}
+                                    onChange={(e) =>
+                                        update(index, {
+                                            required: e.target.checked,
+                                        })
+                                    }
+                                    className="h-4 w-4 accent-violet-500"
+                                />
+                                Required
+                            </label>
+
+                            {question.type === 'number' && (
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    {(['min', 'max'] as const).map((bound) => (
+                                        <div key={bound}>
+                                            <label className={LABEL}>
+                                                {bound === 'min'
+                                                    ? 'Smallest allowed'
+                                                    : 'Largest allowed'}
+                                            </label>
+                                            <input
+                                                type="number"
+                                                value={question.config[bound]}
+                                                onChange={(e) =>
+                                                    update(index, {
+                                                        config: {
+                                                            ...question.config,
+                                                            [bound]:
+                                                                e.target.value,
+                                                        },
+                                                    })
+                                                }
+                                                className={INPUT}
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {question.type === 'text' && (
+                                <div>
+                                    <label className={LABEL}>
+                                        Longest answer (characters)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        value={question.config.max_length}
+                                        onChange={(e) =>
+                                            update(index, {
+                                                config: {
+                                                    ...question.config,
+                                                    max_length: e.target.value,
+                                                },
+                                            })
+                                        }
+                                        className={INPUT}
+                                    />
+                                </div>
+                            )}
+
+                            {question.type === 'choice' && (
+                                <div className="space-y-3">
+                                    <label className="flex items-center gap-3 text-sm text-zinc-300">
+                                        <input
+                                            type="checkbox"
+                                            checked={question.config.multiple}
+                                            onChange={(e) =>
+                                                update(index, {
+                                                    config: {
+                                                        ...question.config,
+                                                        multiple:
+                                                            e.target.checked,
+                                                    },
+                                                })
+                                            }
+                                            className="h-4 w-4 accent-violet-500"
+                                        />
+                                        Client can pick more than one
+                                    </label>
+                                    {question.options.map((option, o) => (
+                                        <div
+                                            key={o}
+                                            className="grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto]"
+                                        >
+                                            <input
+                                                type="text"
+                                                value={option.value}
+                                                onChange={(e) =>
+                                                    update(index, {
+                                                        options:
+                                                            question.options.map(
+                                                                (x, i) =>
+                                                                    i === o
+                                                                        ? {
+                                                                              ...x,
+                                                                              value: e
+                                                                                  .target
+                                                                                  .value,
+                                                                          }
+                                                                        : x,
+                                                            ),
+                                                    })
+                                                }
+                                                placeholder="Value (e.g. instagram)"
+                                                className={INPUT}
+                                            />
+                                            <input
+                                                type="text"
+                                                value={option.label}
+                                                onChange={(e) =>
+                                                    update(index, {
+                                                        options:
+                                                            question.options.map(
+                                                                (x, i) =>
+                                                                    i === o
+                                                                        ? {
+                                                                              ...x,
+                                                                              label: e
+                                                                                  .target
+                                                                                  .value,
+                                                                          }
+                                                                        : x,
+                                                            ),
+                                                    })
+                                                }
+                                                placeholder="Shown to the client"
+                                                className={INPUT}
+                                            />
+                                            <input
+                                                type="url"
+                                                value={option.preview_url}
+                                                onChange={(e) =>
+                                                    update(index, {
+                                                        options:
+                                                            question.options.map(
+                                                                (x, i) =>
+                                                                    i === o
+                                                                        ? {
+                                                                              ...x,
+                                                                              preview_url:
+                                                                                  e
+                                                                                      .target
+                                                                                      .value,
+                                                                          }
+                                                                        : x,
+                                                            ),
+                                                    })
+                                                }
+                                                placeholder="Preview link (optional)"
+                                                className={INPUT}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    update(index, {
+                                                        options:
+                                                            question.options.filter(
+                                                                (_, i) =>
+                                                                    i !== o,
+                                                            ),
+                                                    })
+                                                }
+                                                aria-label="Remove option"
+                                                className="rounded p-2 text-red-400 hover:bg-red-500/10"
+                                            >
+                                                <X className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            update(index, {
+                                                options: [
+                                                    ...question.options,
+                                                    {
+                                                        value: '',
+                                                        label: '',
+                                                        preview_url: '',
+                                                    },
+                                                ],
+                                            })
+                                        }
+                                        className="text-sm text-cyan-300 hover:text-cyan-200"
+                                    >
+                                        + Add option
+                                    </button>
+                                </div>
+                            )}
+
+                            {index > 0 && (
+                                <div className="grid gap-4 border-t border-white/5 pt-4 sm:grid-cols-2">
+                                    <div>
+                                        <label className={LABEL}>
+                                            Show this question only if…
+                                        </label>
+                                        <select
+                                            value={question.show_if_field}
+                                            onChange={(e) =>
+                                                update(index, {
+                                                    show_if_field:
+                                                        e.target.value,
+                                                    show_if_equals: '',
+                                                })
+                                            }
+                                            className={INPUT}
+                                        >
+                                            <option value="">
+                                                Always show it
+                                            </option>
+                                            {earlier.map((q) => (
+                                                <option
+                                                    key={q.key}
+                                                    value={q.key}
+                                                >
+                                                    {q.label || q.key}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    {question.show_if_field && (
+                                        <div>
+                                            <label className={LABEL}>
+                                                …is answered
+                                            </label>
+                                            {parent?.type === 'choice' ? (
+                                                <select
+                                                    value={
+                                                        question.show_if_equals
+                                                    }
+                                                    onChange={(e) =>
+                                                        update(index, {
+                                                            show_if_equals:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    className={INPUT}
+                                                >
+                                                    <option value="">
+                                                        Pick an answer
+                                                    </option>
+                                                    {parent.options.map((o) => (
+                                                        <option
+                                                            key={o.value}
+                                                            value={o.value}
+                                                        >
+                                                            {o.label || o.value}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        question.show_if_equals
+                                                    }
+                                                    onChange={(e) =>
+                                                        update(index, {
+                                                            show_if_equals:
+                                                                e.target.value,
+                                                        })
+                                                    }
+                                                    className={INPUT}
+                                                />
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+                <button
+                    type="submit"
+                    disabled={processing}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                    {processing ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                        <Save className="h-4 w-4" />
+                    )}
+                    Save draft
+                </button>
+                <button
+                    type="button"
+                    onClick={publish}
+                    disabled={processing || isDirty}
+                    title={
+                        isDirty
+                            ? 'Save the draft first'
+                            : 'Make the current questions the live form'
+                    }
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-emerald-400/30 bg-emerald-500/10 py-2.5 text-sm font-semibold text-emerald-300 disabled:opacity-40"
+                >
+                    <Rocket className="h-4 w-4" /> Publish form
+                </button>
+                <Link
+                    href={adminRoutes.services.index.url()}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-sm text-zinc-300"
+                >
+                    <X className="h-4 w-4" /> Back
+                </Link>
+            </div>
+
+            <div className={CARD}>
+                <h2 className="mb-3 text-lg font-bold text-white">
+                    Published versions
+                </h2>
+                {versions.length === 0 ? (
+                    <p className="text-sm text-zinc-500">
+                        Nothing published yet.
+                    </p>
+                ) : (
+                    <ul className="space-y-1 text-sm text-zinc-300">
+                        {versions.map((version) => (
+                            <li key={version.version}>
+                                Version {version.version} · {version.questions}{' '}
+                                questions ·{' '}
+                                {new Date(
+                                    version.published_at,
+                                ).toLocaleString()}
+                                {version.published_by
+                                    ? ` · ${version.published_by}`
+                                    : ''}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <p className="mt-3 text-xs text-zinc-500">
+                    Orders already sent keep the version they were sent with.
+                </p>
+            </div>
+        </form>
+    );
+}
+
+ServiceEdit.layout = (page: ReactNode) => (
+    <AdminLayout title="Edit Service">{page}</AdminLayout>
+);
