@@ -82,7 +82,7 @@ class ResetMotherAdminCredentials extends Command
             'password' => Hash::make($password),
             'is_super_admin' => true,
             'full_access' => true,
-            'permissions' => [],
+            'module_permissions' => [],
         ])->save();
 
         $this->demoteOtherMotherAdmins($admin);
@@ -112,7 +112,7 @@ class ResetMotherAdminCredentials extends Command
             $other->forceFill([
                 'is_super_admin' => false,
                 'full_access' => false,
-                'permissions' => [],
+                'module_permissions' => [],
             ])->save();
 
             $this->components->info("Demoted '{$other->name}' ({$other->email}) to a regular admin.");

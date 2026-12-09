@@ -20,7 +20,7 @@ it('lets the mother admin create an admin with a lead role', function () {
     $admin = Admin::where('email', 'agent@example.com')->firstOrFail();
 
     expect($admin->lead_role)->toBe(LeadRole::Agent)
-        ->and($admin->permissions)->toBe(['blogs']);
+        ->and($admin->module_permissions)->toBe(['blogs']);
 });
 
 it('keeps the lead role when the admin is given full access', function () {

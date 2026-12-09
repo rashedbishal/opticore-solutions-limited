@@ -44,7 +44,7 @@ it('logs out a regular admin immediately when their permissions change mid-sessi
     $admin = Admin::factory()->withPermissions(['blogs'])->create();
     $staleStamp = $admin->securityStamp();
 
-    $admin->forceFill(['permissions' => ['blogs', 'faqs']])->save();
+    $admin->forceFill(['module_permissions' => ['blogs', 'faqs']])->save();
 
     $response = $this->actingAs($admin->fresh(), 'admin')
         ->withSession(['admin_security_stamp' => $staleStamp])
@@ -58,7 +58,7 @@ it('logs out a regular admin immediately when full access is granted mid-session
     $admin = Admin::factory()->withPermissions(['blogs'])->create();
     $staleStamp = $admin->securityStamp();
 
-    $admin->forceFill(['full_access' => true, 'permissions' => []])->save();
+    $admin->forceFill(['full_access' => true, 'module_permissions' => []])->save();
 
     $response = $this->actingAs($admin->fresh(), 'admin')
         ->withSession(['admin_security_stamp' => $staleStamp])

@@ -95,7 +95,7 @@ class UserController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'full_access' => $fullAccess,
-            'permissions' => $permissions,
+            'module_permissions' => $permissions,
             'section_roles' => $sectionRoles,
             // Independent of full_access: the mother admin always picks the
             // lead role explicitly.
@@ -185,7 +185,7 @@ class UserController extends Controller
             $fullAccess = (bool) ($validated['full_access'] ?? false);
             [$sectionRoles, $permissions] = $this->normalizeAccess($fullAccess, $validated);
             $payload['full_access'] = $fullAccess;
-            $payload['permissions'] = $permissions;
+            $payload['module_permissions'] = $permissions;
             $payload['section_roles'] = $sectionRoles;
             $payload['lead_role'] = $validated['lead_role'] ?? null;
         }

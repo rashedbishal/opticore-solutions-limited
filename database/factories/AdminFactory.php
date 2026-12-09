@@ -42,7 +42,7 @@ class AdminFactory extends Factory
             // opt into a restricted admin via regular()/withPermissions().
             'is_super_admin' => true,
             'full_access' => true,
-            'permissions' => [],
+            'module_permissions' => [],
         ];
     }
 
@@ -54,7 +54,7 @@ class AdminFactory extends Factory
         return $this->state(fn () => [
             'is_super_admin' => false,
             'full_access' => false,
-            'permissions' => [],
+            'module_permissions' => [],
         ]);
     }
 
@@ -66,7 +66,7 @@ class AdminFactory extends Factory
         return $this->state(fn () => [
             'is_super_admin' => false,
             'full_access' => true,
-            'permissions' => [],
+            'module_permissions' => [],
         ]);
     }
 
@@ -80,7 +80,7 @@ class AdminFactory extends Factory
         return $this->state(fn () => [
             'is_super_admin' => false,
             'full_access' => false,
-            'permissions' => $keys,
+            'module_permissions' => $keys,
         ]);
     }
 

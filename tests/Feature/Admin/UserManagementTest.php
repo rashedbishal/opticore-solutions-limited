@@ -111,7 +111,7 @@ it('lets the mother admin create a new admin without permissions', function () {
     expect($created)->not->toBeNull();
     expect($created->is_super_admin)->toBeFalse();
     expect($created->full_access)->toBeFalse();
-    expect($created->permissions)->toBe([]);
+    expect($created->module_permissions)->toBe([]);
 });
 
 it('hashes the password when creating an admin', function () {
@@ -139,7 +139,7 @@ it('persists selected permissions when full access is not granted', function () 
 
     $created = Admin::where('email', 'limited@example.com')->first();
     expect($created->full_access)->toBeFalse();
-    expect($created->permissions)->toBe(['blogs', 'faqs']);
+    expect($created->module_permissions)->toBe(['blogs', 'faqs']);
 });
 
 it('grants full access and clears individual permissions when full access is checked', function () {
@@ -155,7 +155,7 @@ it('grants full access and clears individual permissions when full access is che
 
     $created = Admin::where('email', 'full-access@example.com')->first();
     expect($created->full_access)->toBeTrue();
-    expect($created->permissions)->toBe([]);
+    expect($created->module_permissions)->toBe([]);
 });
 
 it('validates required fields when creating an admin', function () {
@@ -264,7 +264,7 @@ it('lets the mother admin update another admin name, email, password, and permis
     expect($this->regular->name)->toBe('Renamed Admin');
     expect($this->regular->email)->toBe('renamed@example.com');
     expect($this->regular->full_access)->toBeFalse();
-    expect($this->regular->permissions)->toBe(['blogs', 'brands']);
+    expect($this->regular->module_permissions)->toBe(['blogs', 'brands']);
 });
 
 it('lets the mother admin grant full access to another admin via update', function () {
@@ -279,7 +279,7 @@ it('lets the mother admin grant full access to another admin via update', functi
 
     $this->regular->refresh();
     expect($this->regular->full_access)->toBeTrue();
-    expect($this->regular->permissions)->toBe([]);
+    expect($this->regular->module_permissions)->toBe([]);
 });
 
 it('lets the mother admin update their own name, email, and password', function () {
@@ -300,7 +300,7 @@ it('lets the mother admin update their own name, email, and password', function 
 });
 
 it('ignores a crafted permissions payload when the mother admin edits themselves', function () {
-    $originalPermissions = $this->mother->permissions;
+    $originalPermissions = $this->mother->module_permissions;
     $originalFullAccess = $this->mother->full_access;
 
     $this->actingAs($this->mother, 'admin')
@@ -314,7 +314,7 @@ it('ignores a crafted permissions payload when the mother admin edits themselves
 
     $this->mother->refresh();
     expect($this->mother->full_access)->toBe($originalFullAccess);
-    expect($this->mother->permissions)->toBe($originalPermissions);
+    expect($this->mother->module_permissions)->toBe($originalPermissions);
     expect($this->mother->is_super_admin)->toBeTrue();
 });
 
@@ -336,7 +336,7 @@ it('lets a regular admin update their own name, email, and password', function (
 });
 
 it('ignores a crafted permissions payload when a regular admin edits themselves', function () {
-    $originalPermissions = $this->regular->permissions;
+    $originalPermissions = $this->regular->module_permissions;
     $originalFullAccess = $this->regular->full_access;
 
     $this->actingAs($this->regular, 'admin')
@@ -350,7 +350,7 @@ it('ignores a crafted permissions payload when a regular admin edits themselves'
 
     $this->regular->refresh();
     expect($this->regular->full_access)->toBe($originalFullAccess);
-    expect($this->regular->permissions)->toBe($originalPermissions);
+    expect($this->regular->module_permissions)->toBe($originalPermissions);
 });
 
 it('blocks a regular admin from changing anything on another regular admin, including their password', function () {
@@ -374,7 +374,7 @@ it('blocks a regular admin from changing anything on another regular admin, incl
     expect($other->name)->toBe('Original Name');
     expect($other->email)->toBe('original@example.com');
     expect($other->full_access)->toBeFalse();
-    expect($other->permissions)->toBe([]);
+    expect($other->module_permissions)->toBe([]);
     expect($other->password)->toBe($oldHash);
 });
 

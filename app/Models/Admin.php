@@ -14,7 +14,7 @@ use Laravel\Sanctum\HasApiTokens;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
 /**
- * @property array<int, string>|null $permissions Module permission keys (see AdminPermissions).
+ * @property array<int, string>|null $module_permissions Module permission keys (see AdminPermissions).
  * @property array<int, string>|null $section_roles Section roles (see AdminSections) granted by the mother admin.
  * @property LeadRole|null $lead_role Lead Management role chosen by the mother admin.
  * @property bool $is_whatsapp_backup_receiver Rings for calls the lead's own person can't take.
@@ -41,7 +41,7 @@ class Admin extends Authenticatable
         'email',
         'password',
         'full_access',
-        'permissions',
+        'module_permissions',
         'section_roles',
         'lead_role',
         'is_whatsapp_backup_receiver',
@@ -57,6 +57,37 @@ class Admin extends Authenticatable
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        // Keeps the legacy `permissions` column in step with `module_permissions`
+        // until the contract migration drops it (see
+        // 2026_12_09_110000_add_module_permissions_to_admins_table), so the
+        // previous release still reads correct access after a deploy rollback.
+        static::saving(function (self $admin): void {
+            if (array_key_exists('module_permissions', $admin->attributes)) {
+                $admin->attributes['permissions'] = $admin->attributes['module_permissions'];
+            }
+        });
+    }
+
+    /**
+     * The frontend reads `permissions`; the column is `module_permissions`
+     * (renamed so the roles package can own the `permissions` relation name).
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        $array = parent::toArray();
+
+        if (array_key_exists('module_permissions', $array)) {
+            $array['permissions'] = $array['module_permissions'];
+            unset($array['module_permissions']);
+        }
+
+        return $array;
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -69,7 +100,7 @@ class Admin extends Authenticatable
             'password' => 'hashed',
             'is_super_admin' => 'boolean',
             'full_access' => 'boolean',
-            'permissions' => 'array',
+            'module_permissions' => 'array',
             'section_roles' => 'array',
             'lead_role' => LeadRole::class,
             'is_whatsapp_backup_receiver' => 'boolean',
@@ -116,7 +147,7 @@ class Admin extends Authenticatable
             return true;
         }
 
-        return in_array($key, $this->permissions ?? [], true);
+        return in_array($key, $this->module_permissions ?? [], true);
     }
 
     /**
@@ -132,7 +163,7 @@ class Admin extends Authenticatable
             return false;
         }
 
-        $permissions = $this->permissions ?? [];
+        $permissions = $this->module_permissions ?? [];
 
         return count($permissions) === 1 && $permissions[0] === 'meal-management';
     }
@@ -149,7 +180,7 @@ class Admin extends Authenticatable
             $this->password,
             $this->is_super_admin ? '1' : '0',
             $this->full_access ? '1' : '0',
-            json_encode($this->permissions ?? []),
+            json_encode($this->module_permissions ?? []),
         ];
 
         // Appended only when set, so admins without a lead role keep the

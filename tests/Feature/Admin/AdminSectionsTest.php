@@ -58,7 +58,7 @@ it('shows a regular admin only the sections they hold a role for', function () {
 it('lists only the modules the admin may use, plus greyed planned ones', function () {
     $admin = Admin::factory()->regular()->create([
         'section_roles' => ['client-facing'],
-        'permissions' => ['clients', 'blogs'],
+        'module_permissions' => ['clients', 'blogs'],
     ]);
 
     $this->actingAs($admin, 'admin')
@@ -104,7 +104,7 @@ it('stores section roles and implies the role of every granted module when the m
     $created = Admin::where('email', 'new-super@example.com')->firstOrFail();
 
     expect($created->section_roles)->toBe(['client-facing', 'agency-operations'])
-        ->and($created->permissions)->toBe(['clients', 'tasks']);
+        ->and($created->module_permissions)->toBe(['clients', 'tasks']);
 });
 
 it('rejects an unknown section role', function () {

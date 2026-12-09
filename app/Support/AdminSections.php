@@ -214,7 +214,7 @@ class AdminSections
         // Unknown values are dropped by the final filter against keys().
         $roles = $admin->section_roles ?? [];
 
-        foreach ($admin->permissions ?? [] as $permission) {
+        foreach ($admin->module_permissions ?? [] as $permission) {
             $section = self::sectionOf((string) $permission);
 
             if ($section !== null) {

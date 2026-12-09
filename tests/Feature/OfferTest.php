@@ -332,7 +332,7 @@ it('logs out a regular admin instead of updating an offer when their permissions
     $admin = Admin::factory()->withPermissions(['customer-conversations'])->create();
     $staleStamp = $admin->securityStamp();
 
-    $admin->forceFill(['permissions' => []])->save();
+    $admin->forceFill(['module_permissions' => []])->save();
 
     $user = User::factory()->create();
     $offer = createOfferForUser($user);
