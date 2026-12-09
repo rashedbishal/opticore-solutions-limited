@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Events\PromotionalEmailPreferenceUpdated;
+use App\Support\Clients\EmailVerificationCodes;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,6 +24,15 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
+
+    /**
+     * Email a 6-digit code instead of a link (Tier 1 CLI-07). The first code
+     * after registration always goes out; later ones obey the resend wait.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        app(EmailVerificationCodes::class)->send($this);
+    }
 
     /**
      * The client company this login belongs to. Not mass assignable: only

@@ -91,7 +91,7 @@ it('resends the verification email for an unverified user', function () {
     $this->actingAs($user)
         ->post(route('verification.send'))
         ->assertRedirect()
-        ->assertSessionHas('status', 'verification-link-sent');
+        ->assertSessionHas('status', 'verification-code-sent');
 });
 
 it('does not resend the verification email for an already-verified user', function () {

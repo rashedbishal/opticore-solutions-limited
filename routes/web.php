@@ -172,6 +172,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         Route::get('/verify-email', [VerifyEmailController::class, 'notice'])->name('verification.notice');
         Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, '__invoke'])->middleware('signed')->name('verification.verify');
         Route::post('/email/verification-notification', [VerifyEmailController::class, 'resend'])->middleware('throttle:6,1')->name('verification.send');
+        Route::post('/email/verify-code', [VerifyEmailController::class, 'verifyCode'])->middleware('throttle:20,1')->name('verification.code');
 
         // User Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

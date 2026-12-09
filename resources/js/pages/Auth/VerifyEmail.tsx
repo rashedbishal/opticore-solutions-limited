@@ -4,11 +4,17 @@ import { ArrowRight, LogOut, Loader2 } from 'lucide-react';
 import GuestLayout from '@/components/Layout/GuestLayout';
 
 export default function VerifyEmail({ status }: { status?: string }) {
-    const { post, processing } = useForm({});
+    const resendForm = useForm({});
+    const codeForm = useForm({ code: '' });
 
-    const submit = (e: React.FormEvent) => {
+    const resend = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/email/verification-notification');
+        resendForm.post('/email/verification-notification');
+    };
+
+    const verify = (e: React.FormEvent) => {
+        e.preventDefault();
+        codeForm.post('/email/verify-code');
     };
 
     return (
@@ -23,37 +29,70 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     Verify Email
                 </h1>
                 <p className="text-sm font-medium text-theme-muted sm:text-base [@media(max-height:500px)]:hidden">
-                    Please check your inbox for a verification link to activate
-                    your account.
+                    Enter the 6-digit code we emailed you to activate your
+                    account. It expires in 10 minutes.
                 </p>
             </div>
 
-            {status === 'verification-link-sent' && (
+            {status === 'verification-code-sent' && (
                 <div className="mb-[min(2vh,1rem)] rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-bold text-emerald-400 sm:rounded-2xl sm:p-4 sm:text-sm [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[10px]">
-                    A new verification link has been sent to your email address.
+                    A new code has been sent to your email address.
                 </div>
             )}
 
-            <form
-                onSubmit={submit}
-                className="space-y-4 sm:space-y-6 [@media(max-height:500px)]:space-y-3"
-            >
+            <form onSubmit={verify} className="space-y-3 sm:space-y-4">
+                <input
+                    type="text"
+                    name="code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    pattern="\d{6}"
+                    value={codeForm.data.code}
+                    onChange={(e) =>
+                        codeForm.setData(
+                            'code',
+                            e.target.value.replace(/\D/g, ''),
+                        )
+                    }
+                    placeholder="000000"
+                    aria-label="6-digit verification code"
+                    className="w-full rounded-xl border border-theme bg-theme-surface py-3 text-center text-2xl font-black tracking-[0.5em] text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none"
+                    required
+                />
+                {codeForm.errors.code && (
+                    <p className="text-center text-xs text-red-500">
+                        {codeForm.errors.code}
+                    </p>
+                )}
                 <button
                     type="submit"
-                    disabled={processing}
-                    className="group flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase shadow-lg transition-all hover:bg-cyan-400 hover:text-white sm:rounded-2xl sm:py-4 sm:text-sm sm:shadow-2xl [@media(max-height:500px)]:py-2"
+                    disabled={
+                        codeForm.processing || codeForm.data.code.length !== 6
+                    }
+                    className="group flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase shadow-lg transition-all hover:bg-cyan-400 hover:text-white disabled:opacity-50 sm:rounded-2xl sm:py-4 sm:text-sm sm:shadow-2xl [@media(max-height:500px)]:py-2"
                 >
-                    {processing ? (
+                    {codeForm.processing ? (
                         <>
                             <Loader2 className="h-4 w-4 animate-spin sm:h-5 sm:w-5" />
-                            Sending Link...
+                            Checking...
                         </>
                     ) : (
                         <>
-                            Resend Verification Email
+                            Verify
                             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 sm:h-5 sm:w-5" />
                         </>
                     )}
+                </button>
+            </form>
+
+            <form onSubmit={resend} className="mt-3 text-center">
+                <button
+                    type="submit"
+                    disabled={resendForm.processing}
+                    className="text-[10px] font-bold tracking-widest text-theme-muted uppercase transition-colors hover:text-foreground disabled:opacity-50 sm:text-xs"
+                >
+                    {resendForm.processing ? 'Sending...' : 'Send a new code'}
                 </button>
             </form>
 
