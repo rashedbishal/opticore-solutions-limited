@@ -25,7 +25,7 @@ describe('Login', () => {
             screen.getByRole('heading', { name: /welcome/i }),
         ).toBeInTheDocument();
         expect(
-            screen.getByPlaceholderText('Email Address'),
+            screen.getByPlaceholderText('Email or Username'),
         ).toBeInTheDocument();
         expect(screen.getByPlaceholderText('Password')).toBeInTheDocument();
         expect(
@@ -37,7 +37,7 @@ describe('Login', () => {
         const user = userEvent.setup();
         render(<Login />);
 
-        const emailInput = screen.getByPlaceholderText('Email Address');
+        const emailInput = screen.getByPlaceholderText('Email or Username');
         const passwordInput = screen.getByPlaceholderText('Password');
 
         await user.type(emailInput, 'jane@example.com');

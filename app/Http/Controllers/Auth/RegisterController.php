@@ -33,7 +33,10 @@ class RegisterController extends Controller
         // lowercase row and creating a duplicate account for the same
         // address. See SocialController for the matching normalization on
         // the social-login side.
-        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+        $request->merge([
+            'email' => Str::lower((string) $request->input('email')),
+            'username' => filled($request->input('username')) ? Str::lower(trim((string) $request->input('username'))) : null,
+        ]);
 
         $request->validate([
             // Letters (any language) plus combining marks — Bengali/Devanagari
@@ -45,6 +48,8 @@ class RegisterController extends Controller
                 'required', 'string', 'email', 'max:255',
                 Rule::unique('users')->whereNull('deleted_at'),
             ],
+            // Optional sign-in name: lowercase letters, digits, dot, dash, underscore.
+            'username' => ['nullable', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')],
             'phone_number' => ['nullable', 'string', 'max:20', 'regex:/^\+[1-9]\d{1,14}$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             // Every client belongs to a company; an individual is a company
@@ -66,6 +71,7 @@ class RegisterController extends Controller
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
+                'username' => $request->username,
                 'phone_number' => $request->phone_number,
                 'password' => $request->password,
             ]);

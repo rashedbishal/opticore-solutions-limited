@@ -142,6 +142,8 @@ class ProfileController extends Controller
         $user->forceFill([
             'original_email' => $user->original_email ?? $user->email,
             'email' => "deleted-user-{$user->id}@deleted.invalid",
+            // Frees the username for a future registration too.
+            'username' => null,
         ])->save();
 
         $user->delete();

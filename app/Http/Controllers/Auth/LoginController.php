@@ -32,20 +32,36 @@ class LoginController extends Controller
             return redirect()->route('admin.home');
         }
 
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        // The field is still called `email` (the page and the rate limiter use
+        // it) but a client may type an email or a username (Tier 1 CLI-06).
+        $input = $request->validate([
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required'],
         ]);
 
-        // Registration/social-login store emails lowercased; normalize the
-        // login attempt the same way so a differently-cased but otherwise
-        // correct email doesn't fail to match the stored row.
-        $credentials['email'] = Str::lower($credentials['email']);
+        // Registration/social-login store emails and usernames lowercased;
+        // normalize the login attempt the same way so a differently-cased but
+        // otherwise correct value doesn't fail to match the stored row.
+        $login = Str::lower(trim($input['email']));
+        $credentials = [
+            str_contains($login, '@') ? 'email' : 'username' => $login,
+            'password' => $input['password'],
+        ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (Auth::user()->company?->isSuspended()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'This account has been suspended. Please contact support.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
-            $email = $credentials['email'];
+            $email = $login;
             RateLimiter::clear(md5('login'.$email.'|'.$request->ip()));
             RateLimiter::clear(md5('login'.'account:'.$email));
 

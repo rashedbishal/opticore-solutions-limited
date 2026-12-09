@@ -82,7 +82,7 @@ export default function Login({ status }: { status?: string }) {
                 <div className="flex items-center gap-3 py-1 sm:gap-4 sm:py-2 [@media(max-height:500px)]:py-0.5">
                     <div className="flex-1 border-t border-theme"></div>
                     <span className="text-[10px] font-bold tracking-widest text-theme-subtle uppercase sm:text-xs">
-                        Or sign in with email
+                        Or sign in with email or username
                     </span>
                     <div className="flex-1 border-t border-theme"></div>
                 </div>
@@ -93,11 +93,13 @@ export default function Login({ status }: { status?: string }) {
                             <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <input
-                            type="email"
+                            type="text"
                             name="email"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
-                            placeholder="Email Address"
+                            placeholder="Email or Username"
+                            autoComplete="username"
+                            autoCapitalize="none"
                             className="w-full rounded-xl border border-theme bg-theme-surface py-3 pr-5 pl-12 text-sm text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:rounded-2xl sm:py-4 sm:pr-6 sm:pl-14 sm:text-base [@media(max-height:500px)]:py-2"
                             required
                             autoFocus

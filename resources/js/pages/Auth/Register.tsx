@@ -22,6 +22,7 @@ export default function Register() {
         name: '',
         email: '',
         phone_number: '',
+        username: '',
         account_type: 'individual' as 'individual' | 'company',
         company_name: '',
         industry: '',
@@ -211,6 +212,28 @@ export default function Register() {
                         {errors.phone_number && (
                             <p className="mt-1 ml-3 text-[10px] text-red-500">
                                 {errors.phone_number}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
+                        <input
+                            type="text"
+                            name="username"
+                            value={data.username}
+                            onChange={(e) =>
+                                setData(
+                                    'username',
+                                    e.target.value.toLowerCase(),
+                                )
+                            }
+                            placeholder="Username (optional, for signing in)"
+                            autoCapitalize="none"
+                            className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
+                        />
+                        {errors.username && (
+                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                {errors.username}
                             </p>
                         )}
                     </div>
