@@ -6,6 +6,7 @@ use App\Models\OrderDraft;
 use App\Models\Service;
 use App\Models\User;
 use App\Support\Orders\OrderDrafts;
+use App\Support\Orders\OrderRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -107,6 +108,15 @@ class OrderDraftController extends Controller
             'last_saved_at' => $draft->last_saved_at->toIso8601String(),
             'expires_at' => $draft->expires_at->toIso8601String(),
         ]);
+    }
+
+    public function submit(Request $request, OrderDraft $draft, OrderRequests $requests): RedirectResponse
+    {
+        $validated = $request->validate(['quick_response' => ['sometimes', 'boolean']]);
+
+        $orderRequest = $requests->submit($draft, $request->user(), (bool) ($validated['quick_response'] ?? false));
+
+        return redirect()->route('order-requests.show', $orderRequest)->with('success', 'Your request was sent. A counselor will be in touch.');
     }
 
     public function destroy(OrderDraft $draft): RedirectResponse

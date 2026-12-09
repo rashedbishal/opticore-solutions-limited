@@ -42,6 +42,7 @@ use App\Http\Controllers\Admin\MealManagementController;
 use App\Http\Controllers\Admin\MealReportController;
 use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestController;
 use App\Http\Controllers\Admin\PendingPaymentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
@@ -73,6 +74,7 @@ use App\Http\Controllers\HireUsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderDraftController;
+use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
@@ -194,7 +196,14 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::post('/', [OrderDraftController::class, 'store'])->name('store');
             Route::get('/{draft}', [OrderDraftController::class, 'show'])->name('show');
             Route::put('/{draft}', [OrderDraftController::class, 'update'])->middleware('throttle:120,1')->name('update');
+            Route::post('/{draft}/submit', [OrderDraftController::class, 'submit'])->middleware('throttle:10,1')->name('submit');
             Route::delete('/{draft}', [OrderDraftController::class, 'destroy'])->name('destroy');
+        });
+
+        // Sent order requests (verified clients only)
+        Route::middleware('verified')->prefix('order-requests')->name('order-requests.')->group(function () {
+            Route::get('/', [OrderRequestController::class, 'index'])->name('index');
+            Route::get('/{orderRequest}', [OrderRequestController::class, 'show'])->name('show');
         });
 
         // Checkout
@@ -289,6 +298,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::resource('order-requests', AdminOrderRequestController::class)->only(['index', 'show']);
+    Route::post('order-requests/{order_request}/assign', [AdminOrderRequestController::class, 'assign'])->name('order-requests.assign');
     Route::post('services/{service}/publish', [AdminServiceController::class, 'publish'])->name('services.publish');
     Route::resource('sub-categories', PortfolioSubCategoryController::class)->except(['show']);
     Route::post('sub-categories/{sub_category}/gallery', [PortfolioSubCategoryController::class, 'galleryStore'])->name('sub-categories.gallery.store');

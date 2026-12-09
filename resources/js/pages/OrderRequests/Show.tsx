@@ -1,0 +1,54 @@
+import { Head, Link } from '@inertiajs/react';
+import orderRequests from '@/routes/order-requests';
+
+interface Props {
+    request: {
+        reference: string;
+        service: string;
+        status: string;
+        is_quick_response: boolean;
+        submitted_at: string;
+        counselor: string | null;
+    };
+    summary: { label: string; answer: string }[];
+}
+
+export default function OrderRequestShow({ request, summary }: Props) {
+    return (
+        <div className="mx-auto max-w-2xl px-4 py-24">
+            <Head title={`Request ${request.reference}`} />
+            <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
+                {request.reference}
+            </p>
+            <h1 className="mb-2 text-3xl font-black text-foreground">
+                {request.service}
+            </h1>
+            <p className="mb-8 text-sm text-theme-muted">
+                {request.counselor
+                    ? `Your counselor is ${request.counselor}.`
+                    : 'A counselor will pick this up soon and prepare your quotation.'}
+                {request.is_quick_response && ' Marked as a quick response.'}
+            </p>
+
+            <dl className="neo-panel space-y-4 rounded-2xl p-6">
+                {summary.map((row) => (
+                    <div key={row.label}>
+                        <dt className="text-xs font-bold text-theme-muted">
+                            {row.label}
+                        </dt>
+                        <dd className="text-sm whitespace-pre-line text-theme">
+                            {row.answer}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+
+            <Link
+                href={orderRequests.index.url()}
+                className="mt-6 inline-block text-sm font-bold text-cyan-500 hover:text-cyan-400"
+            >
+                ← All my requests
+            </Link>
+        </div>
+    );
+}

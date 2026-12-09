@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\OrderRequest;
+use App\Support\Orders\OrderRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use LogicException;
+
+/**
+ * Staff view of submitted order requests, and counselor assignment (Tier 1
+ * COM-10 A: staff with permission assign by hand). Access is by the
+ * `order-requests` permission key from the route name.
+ */
+class OrderRequestController extends Controller
+{
+    public function __construct(private readonly OrderRequests $requests) {}
+
+    public function index(): Response
+    {
+        return Inertia::render('Admin/OrderRequest/Index', [
+            'requests' => OrderRequest::query()
+                ->with(['service:id,name', 'company:id,name'])
+                ->orderByRaw("case status when 'new' then 0 when 'assigned' then 1 else 2 end")
+                ->orderByDesc('is_quick_response')
+                ->orderBy('submitted_at')
+                ->get()
+                ->map(fn (OrderRequest $request): array => [
+                    'id' => $request->id,
+                    'reference' => $request->reference,
+                    'company' => $request->company->name,
+                    'service' => $request->service->name,
+                    'status' => $request->status,
+                    'is_quick_response' => $request->is_quick_response,
+                    'counselor' => $request->counselor_name,
+                    'submitted_at' => $request->submitted_at->toIso8601String(),
+                ]),
+        ]);
+    }
+
+    public function show(OrderRequest $orderRequest): Response
+    {
+        $orderRequest->load(['service:id,name', 'company', 'submittedBy:id,name,email']);
+
+        return Inertia::render('Admin/OrderRequest/Show', [
+            'request' => [
+                'id' => $orderRequest->id,
+                'reference' => $orderRequest->reference,
+                'service' => $orderRequest->service->name,
+                'status' => $orderRequest->status,
+                'is_quick_response' => $orderRequest->is_quick_response,
+                'submitted_at' => $orderRequest->submitted_at->toIso8601String(),
+                'counselor_admin_id' => $orderRequest->counselor_admin_id,
+                'counselor' => $orderRequest->counselor_name,
+                'company' => [
+                    'name' => $orderRequest->company->name,
+                    'type' => $orderRequest->company->type,
+                    'industry' => $orderRequest->company->industry,
+                    'phone' => $orderRequest->company->phone,
+                ],
+                'submitted_by' => $orderRequest->submittedBy?->only(['name', 'email']),
+            ],
+            'summary' => $orderRequest->answerSummary(),
+            'counselors' => $this->requests->counselors()->map(fn (Admin $admin): array => ['id' => $admin->id, 'name' => $admin->name])->all(),
+        ]);
+    }
+
+    public function assign(Request $request, OrderRequest $orderRequest): RedirectResponse
+    {
+        $validated = $request->validate([
+            'admin_id' => ['required', 'integer', Rule::exists('admin.admins', 'id')],
+        ]);
+
+        try {
+            $this->requests->assign($orderRequest, Admin::findOrFail($validated['admin_id']));
+        } catch (LogicException $e) {
+            return back()->withErrors(['admin_id' => $e->getMessage()]);
+        }
+
+        return back()->with('success', 'Counselor assigned.');
+    }
+}

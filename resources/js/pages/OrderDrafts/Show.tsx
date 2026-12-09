@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/apiFetch';
 import orderDrafts from '@/routes/order-drafts';
@@ -68,6 +68,20 @@ export default function OrderDraftShow({ draft, form, droppedAnswers }: Props) {
     const [status, setStatus] = useState<'saved' | 'saving' | 'error'>('saved');
     const [errors, setErrors] = useState<Record<string, string>>({});
     const first = useRef(true);
+    const [quick, setQuick] = useState(false);
+    const [sending, setSending] = useState(false);
+    const [submitErrors, setSubmitErrors] = useState<string[]>([]);
+
+    const sendRequest = () =>
+        router.post(
+            orderDrafts.submit.url(draft.id),
+            { quick_response: quick },
+            {
+                onStart: () => setSending(true),
+                onFinish: () => setSending(false),
+                onError: (errs) => setSubmitErrors(Object.values(errs)),
+            },
+        );
 
     // Save a moment after the last change, without a button (autosave).
     useEffect(() => {
@@ -273,6 +287,32 @@ export default function OrderDraftShow({ draft, form, droppedAnswers }: Props) {
                         </div>
                     );
                 })}
+            </div>
+
+            <div className="mt-10 space-y-3 border-t border-theme pt-6">
+                <label className="flex items-center gap-3 text-sm text-theme">
+                    <input
+                        type="checkbox"
+                        checked={quick}
+                        onChange={(e) => setQuick(e.target.checked)}
+                    />
+                    I need this urgently (quick response)
+                </label>
+                <button
+                    type="button"
+                    disabled={status === 'saving' || sending}
+                    onClick={sendRequest}
+                    className="rounded-xl bg-foreground px-6 py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                >
+                    {sending ? 'Sending…' : 'Send my request'}
+                </button>
+                {submitErrors.length > 0 && (
+                    <ul className="text-sm text-red-500">
+                        {submitErrors.map((message) => (
+                            <li key={message}>{message}</li>
+                        ))}
+                    </ul>
+                )}
             </div>
 
             <p className="mt-10 text-xs text-theme-muted">

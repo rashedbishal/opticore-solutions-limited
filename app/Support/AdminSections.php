@@ -53,6 +53,7 @@ class AdminSections
                     ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
                     ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],
                     ['key' => 'services', 'label' => 'Services', 'href' => '/admin/services'],
+                    ['key' => 'order-requests', 'label' => 'Order Requests', 'href' => '/admin/order-requests'],
                     ['key' => 'sub-categories', 'label' => 'Sub Categories', 'href' => '/admin/sub-categories'],
                     ['key' => 'blogs', 'label' => 'Blogs', 'href' => '/admin/blogs'],
                     ['key' => 'faqs', 'label' => 'FAQs', 'href' => '/admin/faqs'],

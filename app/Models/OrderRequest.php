@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditable;
+use App\Models\Concerns\BelongsToCompany;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * A submitted order form waiting for, or being handled by, a counselor.
+ *
+ * @property string $id
+ * @property string $reference
+ * @property string $company_id
+ * @property string $service_form_version_id
+ * @property array<string, mixed> $answers
+ * @property string $status new|assigned|closed
+ * @property bool $is_quick_response
+ * @property int|null $counselor_admin_id
+ * @property string|null $counselor_name
+ * @property Carbon $submitted_at
+ */
+class OrderRequest extends Model
+{
+    use Auditable, BelongsToCompany, HasUlids, SoftDeletes;
+
+    public const NEW = 'new';
+
+    public const ASSIGNED = 'assigned';
+
+    public const CLOSED = 'closed';
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'answers' => 'array',
+            'is_quick_response' => 'boolean',
+            'submitted_at' => 'datetime',
+            'assigned_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * The answers with their questions, in form order, as the client gave them.
+     *
+     * @return array<int, array{label: string, answer: string}>
+     */
+    public function answerSummary(): array
+    {
+        $rows = [];
+
+        foreach ($this->formVersion->form()->fields() as $field) {
+            if (! array_key_exists($field['key'], $this->answers)) {
+                continue;
+            }
+
+            $value = $this->answers[$field['key']];
+            $values = is_array($value) ? $value : [$value];
+
+            if ($field['type'] === 'choice') {
+                $labels = array_column($field['options'], 'label', 'value');
+                $values = array_map(fn ($item): string => (string) ($labels[$item] ?? $item), $values);
+            }
+
+            $rows[] = ['label' => $field['label'], 'answer' => implode(', ', array_map('strval', $values))];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return BelongsTo<Service, $this>
+     */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<ServiceFormVersion, $this>
+     */
+    public function formVersion(): BelongsTo
+    {
+        return $this->belongsTo(ServiceFormVersion::class, 'service_form_version_id');
+    }
+
+    /**
+     * @return BelongsTo<Company, $this>
+     */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function submittedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by_user_id')->withTrashed();
+    }
+}

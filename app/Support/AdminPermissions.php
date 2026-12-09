@@ -28,6 +28,7 @@ class AdminPermissions
             ['key' => 'portfolios', 'label' => 'Portfolios'],
             ['key' => 'categories', 'label' => 'Categories'],
             ['key' => 'services', 'label' => 'Services'],
+            ['key' => 'order-requests', 'label' => 'Order Requests'],
             ['key' => 'sub-categories', 'label' => 'Sub Categories'],
             ['key' => 'blogs', 'label' => 'Blogs'],
             ['key' => 'faqs', 'label' => 'FAQs'],
