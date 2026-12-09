@@ -85,10 +85,13 @@ class FormSchema
     }
 
     /**
+     * Check answers against the form. With `$partial` (a saved draft) missing
+     * required answers are not errors; answers that are given must still fit.
+     *
      * @param  array<string, mixed>  $answers
      * @return array{answers: array<string, mixed>, errors: array<string, string>}
      */
-    public function validate(array $answers): array
+    public function validate(array $answers, bool $partial = false): array
     {
         $clean = [];
         $errors = [];
@@ -110,7 +113,7 @@ class FormSchema
             $value = $answers[$key] ?? null;
 
             if ($value === null || $value === '' || $value === []) {
-                if ($field['required']) {
+                if ($field['required'] && ! $partial) {
                     $errors[$key] = "{$field['label']} is required.";
                 }
 

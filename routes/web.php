@@ -72,6 +72,7 @@ use App\Http\Controllers\GooglePayCheckoutController;
 use App\Http\Controllers\HireUsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfferController;
+use App\Http\Controllers\OrderDraftController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
@@ -186,6 +187,15 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         Route::delete('/profile', [ProfileController::class, 'deleteAccount'])->name('profile.delete');
         Route::get('/orders/{transaction}/invoice', [ProfileController::class, 'downloadInvoice'])->name('orders.invoice');
         Route::get('/orders/invoice/verify/{token}', [ProfileController::class, 'verifyInvoice'])->name('orders.invoice.verify');
+
+        // Order drafts: unfinished order forms (verified clients only)
+        Route::middleware('verified')->prefix('order-drafts')->name('order-drafts.')->group(function () {
+            Route::get('/', [OrderDraftController::class, 'index'])->name('index');
+            Route::post('/', [OrderDraftController::class, 'store'])->name('store');
+            Route::get('/{draft}', [OrderDraftController::class, 'show'])->name('show');
+            Route::put('/{draft}', [OrderDraftController::class, 'update'])->middleware('throttle:120,1')->name('update');
+            Route::delete('/{draft}', [OrderDraftController::class, 'destroy'])->name('destroy');
+        });
 
         // Checkout
         Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');

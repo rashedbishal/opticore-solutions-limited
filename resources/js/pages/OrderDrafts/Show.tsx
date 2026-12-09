@@ -1,0 +1,291 @@
+import { Head, Link } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
+import { api } from '@/lib/apiFetch';
+import orderDrafts from '@/routes/order-drafts';
+
+interface Option {
+    value: string;
+    label: string;
+    preview_url?: string | null;
+}
+
+interface Field {
+    key: string;
+    label: string;
+    type: 'text' | 'number' | 'choice' | 'file' | 'date';
+    required: boolean;
+    help_text: string | null;
+    options: Option[];
+    config: {
+        min?: number;
+        max?: number;
+        max_length?: number;
+        multiple?: boolean;
+    };
+    show_if: { field: string; equals: string } | null;
+}
+
+type Answers = Record<string, string | string[]>;
+
+interface Props {
+    draft: {
+        id: string;
+        service: string;
+        answers: Answers;
+        last_saved_at: string;
+        expires_at: string;
+    };
+    form: { fields: Field[] };
+    droppedAnswers: string[];
+}
+
+const INPUT =
+    'w-full rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm text-theme';
+
+function asString(value: string | string[] | undefined): string | null {
+    return typeof value === 'string' ? value : null;
+}
+
+/** The same "show only if" rule the server applies. */
+function visibleFields(fields: Field[], answers: Answers): Field[] {
+    const shown: Field[] = [];
+
+    for (const field of fields) {
+        if (
+            field.show_if === null ||
+            (shown.some((f) => f.key === field.show_if?.field) &&
+                asString(answers[field.show_if.field]) === field.show_if.equals)
+        ) {
+            shown.push(field);
+        }
+    }
+
+    return shown;
+}
+
+export default function OrderDraftShow({ draft, form, droppedAnswers }: Props) {
+    const [answers, setAnswers] = useState<Answers>({ ...draft.answers });
+    const [status, setStatus] = useState<'saved' | 'saving' | 'error'>('saved');
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const first = useRef(true);
+
+    // Save a moment after the last change, without a button (autosave).
+    useEffect(() => {
+        if (first.current) {
+            first.current = false;
+
+            return;
+        }
+
+        const timer = setTimeout(async () => {
+            try {
+                await api.put(orderDrafts.update.url(draft.id), { answers });
+                setErrors({});
+                setStatus('saved');
+            } catch (e) {
+                const data = (
+                    e as { responseData?: { errors?: Record<string, string> } }
+                ).responseData;
+
+                setErrors(data?.errors ?? {});
+                setStatus('error');
+            }
+        }, 800);
+
+        return () => clearTimeout(timer);
+    }, [answers, draft.id]);
+
+    const set = (key: string, value: string | string[]) => {
+        setStatus('saving');
+        setAnswers((current) => ({ ...current, [key]: value }));
+    };
+
+    const fields = visibleFields(form.fields, answers);
+
+    return (
+        <div className="mx-auto max-w-2xl px-4 py-24">
+            <Head title={`Order: ${draft.service}`} />
+            <div className="mb-6 flex items-center justify-between gap-4">
+                <h1 className="text-3xl font-black text-foreground">
+                    {draft.service}
+                </h1>
+                <span
+                    role="status"
+                    className={`text-xs font-bold ${status === 'error' ? 'text-red-500' : 'text-theme-muted'}`}
+                >
+                    {status === 'saving' && 'Saving…'}
+                    {status === 'saved' && 'All changes saved'}
+                    {status === 'error' &&
+                        'Not saved — fix the highlighted answer'}
+                </span>
+            </div>
+
+            {droppedAnswers.length > 0 && (
+                <p className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-500">
+                    This form was updated. Please fill in these questions again:{' '}
+                    {droppedAnswers
+                        .map(
+                            (key) =>
+                                form.fields.find((f) => f.key === key)?.label ??
+                                key,
+                        )
+                        .join(', ')}
+                    .
+                </p>
+            )}
+
+            <div className="space-y-6">
+                {fields.map((field) => {
+                    const value = answers[field.key];
+                    const id = `q_${field.key}`;
+
+                    return (
+                        <div key={field.key}>
+                            <label
+                                htmlFor={id}
+                                className="mb-1 block text-sm font-bold text-theme"
+                            >
+                                {field.label}
+                                {field.required && (
+                                    <span className="text-red-500"> *</span>
+                                )}
+                            </label>
+                            {field.help_text && (
+                                <p className="mb-2 text-xs text-theme-muted">
+                                    {field.help_text}
+                                </p>
+                            )}
+
+                            {field.type === 'text' && (
+                                <textarea
+                                    id={id}
+                                    rows={3}
+                                    maxLength={field.config.max_length}
+                                    value={asString(value) ?? ''}
+                                    onChange={(e) =>
+                                        set(field.key, e.target.value)
+                                    }
+                                    className={INPUT}
+                                />
+                            )}
+
+                            {field.type === 'number' && (
+                                <input
+                                    id={id}
+                                    type="number"
+                                    min={field.config.min}
+                                    max={field.config.max}
+                                    value={asString(value) ?? ''}
+                                    onChange={(e) =>
+                                        set(field.key, e.target.value)
+                                    }
+                                    className={INPUT}
+                                />
+                            )}
+
+                            {field.type === 'date' && (
+                                <input
+                                    id={id}
+                                    type="date"
+                                    value={asString(value) ?? ''}
+                                    onChange={(e) =>
+                                        set(field.key, e.target.value)
+                                    }
+                                    className={INPUT}
+                                />
+                            )}
+
+                            {field.type === 'choice' &&
+                                !field.config.multiple && (
+                                    <select
+                                        id={id}
+                                        value={asString(value) ?? ''}
+                                        onChange={(e) =>
+                                            set(field.key, e.target.value)
+                                        }
+                                        className={INPUT}
+                                    >
+                                        <option value="">Choose…</option>
+                                        {field.options.map((option) => (
+                                            <option
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+
+                            {field.type === 'choice' &&
+                                field.config.multiple && (
+                                    <div className="space-y-2" id={id}>
+                                        {field.options.map((option) => {
+                                            const picked = Array.isArray(value)
+                                                ? value
+                                                : [];
+
+                                            return (
+                                                <label
+                                                    key={option.value}
+                                                    className="flex items-center gap-3 text-sm text-theme"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={picked.includes(
+                                                            option.value,
+                                                        )}
+                                                        onChange={(e) =>
+                                                            set(
+                                                                field.key,
+                                                                e.target.checked
+                                                                    ? [
+                                                                          ...picked,
+                                                                          option.value,
+                                                                      ]
+                                                                    : picked.filter(
+                                                                          (v) =>
+                                                                              v !==
+                                                                              option.value,
+                                                                      ),
+                                                            )
+                                                        }
+                                                    />
+                                                    {option.label}
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                            {field.type === 'file' && (
+                                <p className="text-sm text-theme-muted">
+                                    File uploads will be available here soon.
+                                    For now, describe the files in your brief.
+                                </p>
+                            )}
+
+                            {errors[field.key] && (
+                                <p className="mt-1 text-xs text-red-500">
+                                    {errors[field.key]}
+                                </p>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+
+            <p className="mt-10 text-xs text-theme-muted">
+                This draft is kept until{' '}
+                {new Date(draft.expires_at).toLocaleDateString()}. Any change
+                you make keeps it longer.
+            </p>
+            <Link
+                href={orderDrafts.index.url()}
+                className="mt-4 inline-block text-sm font-bold text-cyan-500 hover:text-cyan-400"
+            >
+                ← Back to my orders
+            </Link>
+        </div>
+    );
+}

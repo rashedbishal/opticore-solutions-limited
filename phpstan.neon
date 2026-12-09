@@ -21,10 +21,3 @@ parameters:
         - bootstrap/ssr/*
 
     tmpDir: storage/phpstan
-
-    ignoreErrors:
-        # The tenancy trait is only used by a test class until the first
-        # client-owned table adopts it. Remove this entry when one does.
-        -
-            identifier: trait.unused
-            path: app/Models/Concerns/BelongsToCompany.php
