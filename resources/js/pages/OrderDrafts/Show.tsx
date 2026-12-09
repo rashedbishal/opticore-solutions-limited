@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import OrderTabs from '@/components/Orders/OrderTabs';
 import { api } from '@/lib/apiFetch';
 import orderDrafts from '@/routes/order-drafts';
 
@@ -119,6 +120,7 @@ export default function OrderDraftShow({ draft, form, droppedAnswers }: Props) {
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={`Order: ${draft.service}`} />
+            <OrderTabs />
             <div className="mb-6 flex items-center justify-between gap-4">
                 <h1 className="text-3xl font-black text-foreground">
                     {draft.service}

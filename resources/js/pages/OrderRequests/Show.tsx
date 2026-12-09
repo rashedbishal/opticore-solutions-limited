@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import OrderTabs from '@/components/Orders/OrderTabs';
 import orderRequests from '@/routes/order-requests';
 
 interface Props {
@@ -17,6 +18,7 @@ export default function OrderRequestShow({ request, summary }: Props) {
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={`Request ${request.reference}`} />
+            <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
                 {request.reference}
             </p>

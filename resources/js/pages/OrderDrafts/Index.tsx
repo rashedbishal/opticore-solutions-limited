@@ -1,6 +1,7 @@
 import type { FormEventHandler } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
+import OrderTabs from '@/components/Orders/OrderTabs';
 import orderDrafts from '@/routes/order-drafts';
 
 interface Draft {
@@ -38,6 +39,7 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
     return (
         <div className="mx-auto max-w-3xl px-4 py-24">
             <Head title="Start an order" />
+            <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
                 Start an order
             </h1>

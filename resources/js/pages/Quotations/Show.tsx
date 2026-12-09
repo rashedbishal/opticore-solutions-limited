@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import OrderTabs from '@/components/Orders/OrderTabs';
 import quotationRoutes from '@/routes/quotations';
 
 interface Props {
@@ -44,6 +45,7 @@ export default function QuotationShow({ quotation, version }: Props) {
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={`Quotation ${quotation.reference}`} />
+            <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
                 {quotation.reference} · version {version.version}
             </p>

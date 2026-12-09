@@ -13,6 +13,7 @@ import {
     Home,
     Images,
     Briefcase,
+    ListChecks,
     Loader2,
     Menu,
     X,
@@ -20,7 +21,11 @@ import {
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import HoverScramble from '@/components/text-animations/hover-scramble';
 import ThemeSwitcher from '@/components/UI/ThemeSwitcher';
-import { navigationItems } from '@/lib/site';
+import {
+    clientNavigationItem,
+    isOrderAreaUrl,
+    navigationItems,
+} from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const MobileMenu = lazy(() => import('@/components/Layout/MobileMenu'));
@@ -36,6 +41,7 @@ const IconMap: Record<string, any> = {
     Home,
     Images,
     Briefcase,
+    ListChecks,
 };
 
 function NavLink({
@@ -46,7 +52,9 @@ function NavLink({
     url: string;
 }) {
     const [hovered, setHovered] = useState(false);
-    const active = url === item.href;
+    const active =
+        url === item.href ||
+        (item.href === clientNavigationItem.href && isOrderAreaUrl(url));
     const Icon = item.icon ? IconMap[item.icon] : null;
 
     return (
@@ -136,7 +144,9 @@ export default function Navbar() {
         };
     }, []);
 
-    const navItems = [...navigationItems];
+    const navItems = user
+        ? [...navigationItems, clientNavigationItem]
+        : [...navigationItems];
 
     // Renders the nav row. `ghost` produces a second, non-visual copy of the
     // row used only to position the mobile close button (see below) — its

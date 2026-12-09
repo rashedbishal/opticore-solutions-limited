@@ -8,6 +8,25 @@ import type {
     Testimonial,
 } from '@/types';
 
+/** Pages that belong to the client's ordering area. */
+export const orderAreaPrefixes = [
+    '/order-drafts',
+    '/order-requests',
+    '/quotations',
+];
+
+export const isOrderAreaUrl = (url: string): boolean =>
+    orderAreaPrefixes.some(
+        (prefix) => url === prefix || url.startsWith(`${prefix}/`),
+    );
+
+/** Added to the menu only for signed-in clients. */
+export const clientNavigationItem: NavItem = {
+    label: 'My Orders',
+    href: '/order-drafts',
+    icon: 'ListChecks',
+};
+
 export const navigationItems: NavItem[] = [
     { label: 'Home', href: '/', icon: 'Home' },
     { label: 'Portfolio', href: '/portfolio', icon: 'Images' },

@@ -14,12 +14,17 @@ import {
     Home,
     Images,
     Briefcase,
+    ListChecks,
     ArrowRight,
     Loader2,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import ThemeSwitcher from '@/components/UI/ThemeSwitcher';
-import { navigationItems } from '@/lib/site';
+import {
+    clientNavigationItem,
+    isOrderAreaUrl,
+    navigationItems,
+} from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 const IconMap: Record<string, any> = {
@@ -35,6 +40,7 @@ const IconMap: Record<string, any> = {
     Briefcase,
     LogOut,
     LogIn,
+    ListChecks,
 };
 
 interface MobileMenuProps {
@@ -128,7 +134,9 @@ export default function MobileMenu({ url, open, onClose }: MobileMenuProps) {
 
     const tiles = Array.from({ length: TILE_COLS * tileRows }, (_, i) => i);
 
-    const navItems = [...navigationItems];
+    const navItems = user
+        ? [...navigationItems, clientNavigationItem]
+        : [...navigationItems];
 
     const authItems = user
         ? [
@@ -252,7 +260,11 @@ export default function MobileMenu({ url, open, onClose }: MobileMenuProps) {
                                         ? IconMap[item.icon]
                                         : null;
                                     const active =
-                                        !item.isLogout && url === item.href;
+                                        !item.isLogout &&
+                                        (url === item.href ||
+                                            (item.href ===
+                                                clientNavigationItem.href &&
+                                                isOrderAreaUrl(url)));
 
                                     const rowBase =
                                         'group flex w-full items-center gap-3.5 border-b py-4 transition-all duration-200 border-slate-200/70 dark:border-white/[0.05]';

@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import OrderTabs from '@/components/Orders/OrderTabs';
 import quotationRoutes from '@/routes/quotations';
 
 interface Row {
@@ -22,6 +23,7 @@ export default function QuotationsIndex({ quotations }: { quotations: Row[] }) {
     return (
         <div className="mx-auto max-w-3xl px-4 py-24">
             <Head title="My quotations" />
+            <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
                 My quotations
             </h1>
