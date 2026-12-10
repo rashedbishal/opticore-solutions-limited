@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * Lives in the admin database with the staff it describes.
+ *
+ * @property int $id
+ * @property string $name
+ */
+class Designation extends Model
+{
+    use Auditable, SoftDeletes;
+
+    protected $connection = 'admin';
+
+    protected $guarded = [];
+}

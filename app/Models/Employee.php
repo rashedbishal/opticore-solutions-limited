@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * An employee's HR record. Lives in the admin database beside the staff
+ * account (`admin_id`). The mother admin and Super Admins have none.
+ *
+ * @property int $id
+ * @property int $admin_id
+ * @property string $employee_code
+ * @property string $full_name
+ * @property string|null $date_of_birth Encrypted at rest.
+ * @property string|null $nid Encrypted at rest.
+ * @property int $department_id
+ * @property int $designation_id
+ * @property int $employment_type_id
+ * @property int|null $reports_to_employee_id
+ * @property Carbon $joined_on
+ * @property string $status active|offboarding|former
+ */
+class Employee extends Model
+{
+    use Auditable, SoftDeletes;
+
+    protected $connection = 'admin';
+
+    protected $guarded = [];
+
+    /** Never shown in the change history; the encrypted columns are also redacted. */
+    protected array $auditExclude = ['date_of_birth', 'nid', 'phone', 'personal_email', 'present_address', 'permanent_address'];
+
+    protected $hidden = ['date_of_birth', 'nid'];
+
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth' => 'encrypted',
+            'nid' => 'encrypted',
+            'joined_on' => 'date',
+            'probation_ends_on' => 'date',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Admin, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'admin_id');
+    }
+
+    /**
+     * @return BelongsTo<Department, $this>
+     */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Designation, $this>
+     */
+    public function designation(): BelongsTo
+    {
+        return $this->belongsTo(Designation::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<EmploymentType, $this>
+     */
+    public function employmentType(): BelongsTo
+    {
+        return $this->belongsTo(EmploymentType::class)->withTrashed();
+    }
+
+    /**
+     * The direct manager (the one who approves leave, Tier 0 ORG-15).
+     *
+     * @return BelongsTo<Employee, $this>
+     */
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reports_to_employee_id');
+    }
+
+    /**
+     * @return HasMany<Employee, $this>
+     */
+    public function directReports(): HasMany
+    {
+        return $this->hasMany(self::class, 'reports_to_employee_id');
+    }
+
+    /**
+     * Extra managers besides the direct one.
+     *
+     * @return BelongsToMany<Employee, $this>
+     */
+    public function secondaryManagers(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'employee_secondary_managers', 'employee_id', 'manager_employee_id');
+    }
+
+    /**
+     * Departments this employee is the Team Leader of.
+     *
+     * @return HasMany<Department, $this>
+     */
+    public function ledDepartments(): HasMany
+    {
+        return $this->hasMany(Department::class, 'team_leader_employee_id');
+    }
+
+    public function isTeamLeader(): bool
+    {
+        return $this->ledDepartments()->exists();
+    }
+}
