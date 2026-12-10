@@ -161,6 +161,7 @@ class ProjectController extends Controller
                 ])->all(),
             ])->all(),
             'hold' => $this->holdProps($project, $admin),
+            'review' => DB::table('project_reviews')->where('project_id', $project->id)->first(['rating', 'comment']),
             'deadlineRule' => $project->getAttribute('deadline_rule'),
             'clientWait' => ['since' => $project->getAttribute('waiting_on_client_since') ? substr((string) $project->getAttribute('waiting_on_client_since'), 0, 10) : null, 'for' => $project->getAttribute('waiting_for'), 'total_days' => (int) $project->getAttribute('client_wait_days')],
             'closure' => $admin === null ? null : $this->closureProps($project, $admin),

@@ -384,6 +384,7 @@ interface Props {
     closure?: ClosureInfo | null;
     presales?: string | null;
     canTranslate?: boolean;
+    review?: { rating: number; comment: string | null } | null;
     deadlineRule?: string;
     clientWait?: {
         since: string | null;
@@ -698,6 +699,7 @@ export default function ProjectShow({
     closure,
     presales,
     canTranslate,
+    review,
     deadlineRule,
     clientWait,
 }: Props) {
@@ -796,6 +798,12 @@ export default function ProjectShow({
                     <option value="super_admin">Super Admin only</option>
                 </select>
             </label>
+            {review && (
+                <p className="text-sm text-emerald-400">
+                    Client review: {review.rating} of 5
+                    {review.comment && ` · ${review.comment}`}
+                </p>
+            )}
             {clientWait && (
                 <ClientWaitCard projectId={project.id} wait={clientWait} />
             )}

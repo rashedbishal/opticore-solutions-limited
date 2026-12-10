@@ -325,6 +325,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         Route::middleware('verified')->prefix('projects')->name('projects.')->group(function () {
             Route::get('/', [ClientProjectController::class, 'index'])->name('index');
             Route::get('/{project}', [ClientProjectController::class, 'show'])->name('show');
+            Route::post('/{project}/review', [ClientProjectController::class, 'review'])->name('review');
             Route::post('/versions/{version}/decision', [ClientProjectController::class, 'decide'])->name('versions.decide');
             Route::get('/versions/{version}/download', [ClientProjectController::class, 'download'])->name('versions.download');
             Route::post('/{project}/messages', [ProjectRoomController::class, 'clientPost'])->middleware('throttle:60,1')->name('messages.store');

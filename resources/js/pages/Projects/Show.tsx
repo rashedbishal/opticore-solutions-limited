@@ -23,6 +23,7 @@ interface Props {
         progress: number;
         due_on: string | null;
         delivered_on?: string | null;
+        review?: { rating: number; comment: string | null } | null;
     };
     room?: RoomMessage[] | null;
     deliverables: {
@@ -104,11 +105,60 @@ function VersionRow({ version }: { version: Version }) {
     );
 }
 
-export default function ProjectShow({
-    project,
-    deliverables,
-    room,
-}: Props) {
+function ReviewBox({ project }: { project: Props['project'] }) {
+    const [rating, setRating] = useState(5);
+    const [comment, setComment] = useState('');
+
+    if (project.review) {
+        return (
+            <p className="mb-6 text-sm text-theme-muted">
+                Your review: {project.review.rating} of 5
+                {project.review.comment && ` · ${project.review.comment}`}
+            </p>
+        );
+    }
+
+    return (
+        <div className="neo-panel mb-6 space-y-2 rounded-2xl p-5 text-sm">
+            <p className="font-bold">How did we do?</p>
+            <select
+                aria-label="Rating"
+                value={rating}
+                onChange={(e) => setRating(Number(e.target.value))}
+                className="rounded-xl border border-theme bg-theme-surface px-3 py-2"
+            >
+                {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                        {n} of 5
+                    </option>
+                ))}
+            </select>
+            <textarea
+                aria-label="Your comments"
+                rows={3}
+                placeholder="A few words (optional)"
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                className="w-full rounded-xl border border-theme bg-theme-surface px-3 py-2"
+            />
+            <button
+                type="button"
+                onClick={() =>
+                    router.post(
+                        `/projects/${project.id}/review`,
+                        { rating, comment: comment || null },
+                        { preserveScroll: true },
+                    )
+                }
+                className="rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase"
+            >
+                Send my review
+            </button>
+        </div>
+    );
+}
+
+export default function ProjectShow({ project, deliverables, room }: Props) {
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={project.name} />
@@ -129,6 +179,7 @@ export default function ProjectShow({
                     Delivered on {project.delivered_on}. Thank you.
                 </p>
             )}
+            {project.delivered_on && <ReviewBox project={project} />}
 
             <h2 className="mb-2 text-lg font-bold text-foreground">
                 Your files

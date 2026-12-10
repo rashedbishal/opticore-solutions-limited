@@ -10,6 +10,7 @@ use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -58,6 +59,7 @@ class ClientProjectController extends Controller
                 'progress' => $this->projects->progress($project),
                 'due_on' => $project->due_on?->toDateString(),
                 'delivered_on' => $project->delivered_at?->toDateString(),
+                'review' => DB::table('project_reviews')->where('project_id', $project->id)->first(['rating', 'comment']),
             ],
             'room' => $inRoom ? $room->messages($project->id, true) : null,
             'deliverables' => $deliverables->map(fn (Deliverable $d): array => [
@@ -75,6 +77,17 @@ class ClientProjectController extends Controller
                 ])->values()->all(),
             ])->filter(fn (array $d): bool => $d['versions'] !== [])->values()->all(),
         ]);
+    }
+
+    public function review(Request $request, Project $project): RedirectResponse
+    {
+        abort_unless($project->delivered_at !== null && app(ProjectRoom::class)->isClientMember($project->id, $request->user()->id), 403);
+        $validated = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:2000']]);
+
+        // Once: a second answer is ignored.
+        DB::table('project_reviews')->insertOrIgnore(['project_id' => $project->id, 'user_id' => $request->user()->id, 'rating' => $validated['rating'], 'comment' => $validated['comment'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
+
+        return back()->with('success', 'Thank you for your review.');
     }
 
     public function decide(Request $request, DeliverableVersion $version): RedirectResponse
