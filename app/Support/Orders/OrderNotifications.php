@@ -13,6 +13,7 @@ use App\Models\InvoicePayment;
 use App\Models\OrderRequest;
 use App\Models\Quotation;
 use App\Models\ServiceOrder;
+use App\Models\StaffNotice;
 use App\Support\Approvals\ApprovalEngine;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -326,9 +327,39 @@ class OrderNotifications
     private function send(string $to, string $name, string $subject, string $headline, array $lines, string $label, string $url): void
     {
         try {
+            // Staff also see it in the portal; those on a daily summary get no instant email.
+            if (rescue(fn (): bool => $this->recordForStaff($to, $subject, $lines, $url), false)) {
+                return;
+            }
+
             Mail::to($to)->queue(new OrderFlowMail($subject, $name, $headline, array_values($lines), $label, $url));
         } catch (Throwable $e) {
             Log::error('Order flow email could not be queued.', ['subject' => $subject, 'message' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     * @return bool true when the email should wait for the daily summary
+     */
+    private function recordForStaff(string $email, string $subject, array $lines, string $url): bool
+    {
+        $admin = Admin::query()->where('email', $email)->first();
+
+        if ($admin === null) {
+            return false;
+        }
+
+        $held = (bool) $admin->email_digest;
+
+        StaffNotice::create([
+            'admin_id' => $admin->getKey(),
+            'title' => mb_substr($subject, 0, 255),
+            'body' => implode(' ', $lines),
+            'url' => mb_substr($url, 0, 500),
+            'held_for_digest' => $held,
+        ]);
+
+        return $held;
     }
 }

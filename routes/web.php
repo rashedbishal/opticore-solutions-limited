@@ -109,6 +109,7 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
+use App\Http\Controllers\Staff\AlertController as StaffAlertController;
 use App\Http\Controllers\Staff\AnnouncementController as StaffAnnouncementController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\ChatController as StaffChatController;
@@ -395,6 +396,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/meetings/{meeting}/actions', [StaffMeetingController::class, 'addAction'])->name('meetings.actions.store');
         Route::post('/meetings/{meeting}/actions/{action}/toggle', [StaffMeetingController::class, 'toggleAction'])->name('meetings.actions.toggle');
         Route::post('/meetings/{meeting}/actions/{action}/task', [StaffMeetingController::class, 'actionToTask'])->name('meetings.actions.task');
+        Route::get('/alerts', [StaffAlertController::class, 'index'])->name('alerts');
+        Route::put('/alerts/preference', [StaffAlertController::class, 'preference'])->name('alerts.preference');
         Route::get('/documents', [StaffDocumentController::class, 'index'])->name('documents');
         Route::get('/documents/{document}/download', [StaffDocumentController::class, 'download'])->name('documents.download');
         Route::post('/policies/{policy}/acknowledge', [StaffDocumentController::class, 'acknowledge'])->name('policies.acknowledge');

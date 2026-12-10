@@ -8,6 +8,7 @@ const TABS = [
     { label: 'Leave', href: '/staff/leave' },
     { label: 'Evaluations', href: '/staff/evaluations' },
     { label: 'News', href: '/staff/announcements' },
+    { label: 'Alerts', href: '/staff/alerts' },
     { label: 'Chat', href: '/staff/chat' },
     { label: 'Meetings', href: '/staff/meetings' },
     { label: 'Documents', href: '/staff/documents' },
@@ -18,7 +19,8 @@ const TABS = [
 
 /** Plain shell for the employee portal: name, two pages and sign out. */
 export default function StaffLayout({ children }: { children: ReactNode }) {
-    const { url } = usePage();
+    const { url, props } = usePage();
+    const unread = Number(props.staffUnread ?? 0);
 
     return (
         <div className="min-h-screen bg-background text-foreground">
@@ -45,6 +47,11 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                     }`}
                                 >
                                     {tab.label}
+                                    {tab.href === '/staff/alerts' && unread > 0 && (
+                                        <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
+                                            {unread}
+                                        </span>
+                                    )}
                                 </Link>
                             );
                         })}

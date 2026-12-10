@@ -10,6 +10,7 @@ use App\Console\Commands\PostBooks;
 use App\Console\Commands\SendHrReminders;
 use App\Console\Commands\SendInvoiceReminders;
 use App\Console\Commands\SendMeetingReminders;
+use App\Console\Commands\SendStaffDigests;
 use App\Console\Commands\SendProjectAlerts;
 use App\Console\Commands\WarmCache;
 use App\Http\Middleware\AuthenticateCallingAppDevice;
@@ -188,6 +189,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command(SendHrReminders::class)->dailyAt('08:45')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(SendMeetingReminders::class)->hourly()->withoutOverlapping();
         $schedule->command(PostBooks::class)->dailyAt('23:30')->timezone('Asia/Dhaka')->withoutOverlapping();
+        $schedule->command(SendStaffDigests::class)->dailyAt('17:00')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(SendProjectAlerts::class)->dailyAt('08:30')->timezone('Asia/Dhaka')->withoutOverlapping();
 
         // Sent quotations past their validity become expired.

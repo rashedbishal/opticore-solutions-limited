@@ -18,6 +18,7 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property array<int, string>|null $module_permissions Module permission keys (see AdminPermissions).
  * @property array<int, string>|null $section_roles Section roles (see AdminSections) granted by the mother admin.
  * @property LeadRole|null $lead_role Lead Management role chosen by the mother admin.
+ * @property bool $email_digest
  * @property string|null $suspended_reason
  * @property Carbon|null $disabled_at Set when the account is switched off (for example, the employee left).
  * @property bool $is_whatsapp_backup_receiver Rings for calls the lead's own person can't take.
