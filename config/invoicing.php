@@ -20,6 +20,11 @@ return [
     // A credit note above this needs approval (BIL-12).
     'credit_approval_over' => (int) env('INVOICE_CREDIT_APPROVAL_OVER', 5000),
 
+    // QUO-04: the government layout is chosen on the agency settings screen.
+    'use_mushak' => (int) env('INVOICE_USE_MUSHAK', 0),
+    // The agency's tax registration number, printed on Mushak invoices.
+    'seller_bin' => env('INVOICE_SELLER_BIN'),
+
     // No late fees (Tier 1 BIL-14 A).
     'late_fee_percent' => 0,
 ];

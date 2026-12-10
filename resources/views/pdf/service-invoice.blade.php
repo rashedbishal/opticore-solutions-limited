@@ -14,6 +14,24 @@
 </style>
 </head>
 <body>
+@if($mushak)
+    @php
+        $net = (float) $invoice->amount - (float) $invoice->vat_amount;
+        $rate = $net > 0 ? round((float) $invoice->vat_amount / $net * 100, 2) : 0;
+    @endphp
+    <h1 style="text-align:center">Tax Invoice</h1>
+    <p style="text-align:center" class="muted">Mushak-6.3 &middot; Government of the People's Republic of Bangladesh &middot; National Board of Revenue</p>
+    <table>
+        <tr><td><strong>Seller</strong><br>Opticore Solutions Limited<br>{!! nl2br(e($seller->address_bangladesh)) !!}<br>BIN: {{ config('invoicing.seller_bin') ?: '—' }}</td>
+            <td><strong>Buyer</strong><br>{{ $company->name }}<br>{{ $company->address }}<br>BIN: —</td>
+            <td><strong>Challan no.</strong> {{ $invoice->reference }}<br><strong>Issued</strong> {{ $invoice->issued_at?->timezone('Asia/Dhaka')->format('d M Y, H:i') }}<br><strong>Order</strong> {{ $order->reference }}</td></tr>
+    </table>
+    <table>
+        <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Price ({{ $invoice->currency }}, excl. VAT)</th><th class="num">VAT rate</th><th class="num">VAT</th><th class="num">Total</th></tr></thead>
+        <tbody><tr><td>{{ $invoice->label }}</td><td class="num">1</td><td class="num">{{ number_format($net, 2, '.', '') }}</td><td class="num">{{ $rate }}%</td><td class="num">{{ $invoice->vat_amount }}</td><td class="num">{{ $invoice->amount }}</td></tr></tbody>
+    </table>
+    <p class="muted">Received {{ $invoice->paid_amount }} &middot; balance due {{ $invoice->outstanding() }} {{ $invoice->currency }}</p>
+@else
     <h1>Invoice {{ $invoice->reference }}</h1>
     <p class="muted">Opticore Solutions Limited &middot; Order {{ $order->reference }}
         @if($invoice->issued_at) &middot; issued {{ $invoice->issued_at->format('d M Y') }} @endif
@@ -39,5 +57,6 @@
         @endif
         <tr class="grand"><td>Balance due</td><td class="num">{{ $invoice->outstanding() }}</td></tr>
     </table>
+@endif
 </body>
 </html>

@@ -17,7 +17,7 @@ class InvoiceDocuments
     {
         $invoice->load(['company', 'serviceOrder']);
 
-        return Pdf::view('pdf.service-invoice', ['invoice' => $invoice, 'company' => $invoice->company, 'order' => $invoice->serviceOrder])
+        return Pdf::view('pdf.service-invoice', ['invoice' => $invoice, 'company' => $invoice->company, 'order' => $invoice->serviceOrder, 'mushak' => \App\Support\AgencySettings::int('invoicing.use_mushak') === 1, 'seller' => \App\Models\SiteSetting::current()])
             ->format('a4')
             ->name(($invoice->reference ?? 'invoice').'.pdf');
     }
