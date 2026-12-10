@@ -191,6 +191,12 @@ export default function ConfigurationIndex({ settings }: Props) {
                 >
                     Agency settings (alert timings, limits) →
                 </Link>
+                <Link
+                    href="/admin/configuration/messages"
+                    className="ml-4 text-cyan-300"
+                >
+                    Email wording →
+                </Link>
             </p>
             <CmsErrorDialog
                 messages={errorMessages}

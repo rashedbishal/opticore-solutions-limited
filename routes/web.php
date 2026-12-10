@@ -61,6 +61,7 @@ use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\LoginController as AdminLoginController;
 use App\Http\Controllers\Admin\MealManagementController;
 use App\Http\Controllers\Admin\MealReportController;
+use App\Http\Controllers\Admin\MessageTemplateController as AdminMessageTemplateController;
 use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestController;
@@ -794,6 +795,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::put('/configuration', [AdminConfigurationController::class, 'update'])->name('configuration.update');
     Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');
     Route::put('/configuration/agency', [AdminAgencySettingsController::class, 'update'])->name('configuration.agency.update');
+    Route::get('/configuration/messages', [AdminMessageTemplateController::class, 'index'])->name('configuration.messages.index');
+    Route::put('/configuration/messages/{key}', [AdminMessageTemplateController::class, 'update'])->name('configuration.messages.update');
+    Route::delete('/configuration/messages/{key}', [AdminMessageTemplateController::class, 'destroy'])->name('configuration.messages.destroy');
     Route::get('/configuration/backup', [AdminConfigurationController::class, 'downloadBackup'])->name('configuration.backup');
 
     // Storage clean-up (mother admin only — also enforced by

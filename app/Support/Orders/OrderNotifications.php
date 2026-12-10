@@ -16,6 +16,7 @@ use App\Models\ServiceOrder;
 use App\Models\StaffNotice;
 use App\Notifications\StaffAlertPush;
 use App\Support\Approvals\ApprovalEngine;
+use App\Support\Messages\Wording;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -50,9 +51,7 @@ class OrderNotifications
             );
         }
 
-        $this->toClient($request->company, "We received your request {$request->reference}", 'We received your request', [
-            "Your request for {$request->service->name} is with our team. A counselor will pick it up and prepare your quotation.",
-        ], 'See my requests', route('order-requests.show', $request));
+        $this->worded($request->company, 'request_received', ['reference' => $request->reference, 'service' => $request->service->name], 'See my requests', route('order-requests.show', $request));
     }
 
     /** A counselor was given a request. */
@@ -83,9 +82,10 @@ class OrderNotifications
         $quotation->loadMissing('company.owner', 'orderRequest');
         $version = $quotation->currentVersion();
 
-        $this->toClient($quotation->company, "Your quotation {$quotation->reference} is ready", 'Your quotation is ready', [
-            "Total: {$version->total} {$version->currency}.",
-            $version->valid_until ? "It is valid until {$version->valid_until->format('d M Y')}." : 'Please review it and let us know.',
+        $this->worded($quotation->company, 'quotation_ready', [
+            'reference' => $quotation->reference,
+            'total' => "{$version->total} {$version->currency}",
+            'validity' => $version->valid_until ? "It is valid until {$version->valid_until->format('d M Y')}." : 'Please review it and let us know.',
         ], 'View my quotation', route('quotations.show', $quotation));
     }
 
@@ -147,9 +147,7 @@ class OrderNotifications
             "{$quotation->company->name} approved quotation {$quotation->reference}. Order {$order->reference} is confirmed ({$order->total} {$order->currency}).",
         ]);
 
-        $this->toClient($quotation->company, "Order {$order->reference} is confirmed", 'Your order is confirmed', [
-            "Thank you for approving quotation {$quotation->reference}. Your order number is {$order->reference}.",
-        ], 'View my quotation', route('quotations.show', $quotation));
+        $this->worded($quotation->company, 'order_confirmed', ['order' => $order->reference, 'quotation' => $quotation->reference], 'View my quotation', route('quotations.show', $quotation));
     }
 
     public function quotationRejected(Quotation $quotation): void
@@ -176,9 +174,11 @@ class OrderNotifications
     {
         $invoice->loadMissing('company.owner');
 
-        $this->toClient($invoice->company, "Invoice {$invoice->reference} is ready", 'You have a new invoice', [
-            "{$invoice->label}: {$invoice->amount} {$invoice->currency}.",
-            $invoice->due_on ? "Please pay by {$invoice->due_on->format('d M Y')}." : 'Please pay it as soon as you can.',
+        $this->worded($invoice->company, 'invoice_issued', [
+            'reference' => $invoice->reference,
+            'label' => $invoice->label,
+            'amount' => "{$invoice->amount} {$invoice->currency}",
+            'due' => $invoice->due_on ? "Please pay by {$invoice->due_on->format('d M Y')}." : 'Please pay it as soon as you can.',
         ], 'View my invoice', route('invoices.show', $invoice));
     }
 
@@ -191,15 +191,17 @@ class OrderNotifications
         $invoice->loadMissing('company.owner');
         $owed = "{$invoice->outstanding()} {$invoice->currency}";
         $days = abs($offset);
-        $plural = $days === 1 ? 'day' : 'days';
-
-        [$subject, $headline, $line] = match (true) {
-            $offset < 0 => ["Invoice {$invoice->reference} is due in {$days} {$plural}", 'A payment is coming up', "Invoice {$invoice->reference} ({$invoice->label}) is due in {$days} {$plural}, on {$invoice->due_on->format('d M Y')}. Amount to pay: {$owed}."],
-            $offset === 0 => ["Invoice {$invoice->reference} is due today", 'A payment is due today', "Invoice {$invoice->reference} ({$invoice->label}) is due today. Amount to pay: {$owed}."],
-            default => ["Invoice {$invoice->reference} is {$days} {$plural} overdue", 'A payment is overdue', "Invoice {$invoice->reference} ({$invoice->label}) was due on {$invoice->due_on->format('d M Y')}, {$days} {$plural} ago. Amount to pay: {$owed}. If you have already paid, please tell your counselor."],
-        };
-
-        $this->toClient($invoice->company, $subject, $headline, [$line], 'View my invoice', route('invoices.show', $invoice));
+        $this->worded($invoice->company, match (true) {
+            $offset < 0 => 'invoice_due_soon',
+            $offset === 0 => 'invoice_due_today',
+            default => 'invoice_overdue',
+        }, [
+            'reference' => $invoice->reference,
+            'label' => $invoice->label,
+            'days' => $days.($days === 1 ? ' day' : ' days'),
+            'date' => $invoice->due_on->format('d M Y'),
+            'owed' => $owed,
+        ], 'View my invoice', route('invoices.show', $invoice));
 
         if ($kind === 'after_7') {
             foreach (Admin::query()->get()->filter(fn (Admin $admin): bool => $admin->canAccess('invoices')) as $accountant) {
@@ -228,9 +230,12 @@ class OrderNotifications
         $invoice->loadMissing('company.owner');
         $settled = $invoice->status === Invoice::PAID;
 
-        $this->toClient($invoice->company, "Receipt {$payment->receipt_reference} for invoice {$invoice->reference}", 'We received your payment', [
-            "Thank you. We received {$payment->amount} {$invoice->currency} for {$invoice->label}.",
-            $settled ? 'This invoice is now fully paid.' : "Still to pay on this invoice: {$invoice->outstanding()} {$invoice->currency}.",
+        $this->worded($invoice->company, 'payment_received', [
+            'receipt' => $payment->receipt_reference,
+            'reference' => $invoice->reference,
+            'amount' => "{$payment->amount} {$invoice->currency}",
+            'label' => $invoice->label,
+            'balance' => $settled ? 'This invoice is now fully paid.' : "Still to pay on this invoice: {$invoice->outstanding()} {$invoice->currency}.",
         ], 'View my invoice', route('invoices.show', $invoice));
     }
 
@@ -263,9 +268,10 @@ class OrderNotifications
 
         $project->loadMissing('company.owner');
 
-        $this->toClient($project->company, "A file is ready: {$version->deliverable->name}", 'A file is ready for you', [
-            "{$version->deliverable->name} (version {$version->version}) is ready in project {$project->reference}.",
-            'Please look at it and approve it, or tell us what to change.',
+        $this->worded($project->company, 'file_ready', [
+            'file' => $version->deliverable->name,
+            'version' => $version->version,
+            'project' => $project->reference,
         ], 'Open my project', route('projects.show', $project->id));
     }
 
@@ -312,6 +318,18 @@ class OrderNotifications
             'Open the quotation',
             route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]),
         );
+    }
+
+    /**
+     * A client email whose wording an admin can change.
+     *
+     * @param  array<string, string|int>  $values
+     */
+    private function worded(Company $company, string $key, array $values, string $label, string $url): void
+    {
+        [$subject, $headline, $lines] = Wording::render($key, $values);
+
+        $this->toClient($company, $subject, $headline, $lines, $label, $url);
     }
 
     /**
