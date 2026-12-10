@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
+import IdleLock from '@/components/Security/IdleLock';
 
 const TABS = [
     { label: 'Home', href: '/staff' },
@@ -26,6 +27,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="min-h-screen bg-background text-foreground">
+            <IdleLock />
             <header className="border-b border-theme">
                 <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
                     <nav aria-label="Staff portal" className="flex flex-wrap gap-2">

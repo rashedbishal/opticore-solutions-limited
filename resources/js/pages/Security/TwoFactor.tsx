@@ -24,6 +24,8 @@ export default function TwoFactor({
 }: Props) {
     const confirm = useForm({ code: '' });
     const off = useForm({ password: '' });
+    const lock = useForm({ minutes: '0', pin: '', password: '' });
+    const lockErrors = lock.errors as Record<string, string | undefined>;
 
     return (
         <div className="mx-auto max-w-md space-y-5 px-4 py-16 text-sm text-foreground">
@@ -144,6 +146,59 @@ export default function TwoFactor({
                     )}
                 </>
             )}
+
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    lock.put('/screen/settings', {
+                        onSuccess: () => lock.reset('pin', 'password'),
+                    });
+                }}
+                className="space-y-2 border-t border-theme pt-5"
+            >
+                <h2 className="text-lg font-bold">Screen lock</h2>
+                <p>Lock the screen when you leave it, and open it with a PIN.</p>
+                <select
+                    aria-label="Lock after"
+                    value={lock.data.minutes}
+                    onChange={(e) => lock.setData('minutes', e.target.value)}
+                    className={FIELD}
+                >
+                    <option value="0">Off</option>
+                    {[1, 5, 15, 30, 60].map((m) => (
+                        <option key={m} value={m}>
+                            After {m} minute{m > 1 ? 's' : ''}
+                        </option>
+                    ))}
+                </select>
+                {(['pin', 'password'] as const).map((field) => (
+                    <input
+                        key={field}
+                        type="password"
+                        aria-label={field === 'pin' ? 'PIN' : 'Your password'}
+                        placeholder={
+                            field === 'pin'
+                                ? 'New PIN (4 to 8 digits)'
+                                : 'Your password'
+                        }
+                        value={lock.data[field]}
+                        onChange={(e) => lock.setData(field, e.target.value)}
+                        className={FIELD}
+                    />
+                ))}
+                {(lockErrors.pin || lockErrors.password) && (
+                    <p className="text-xs text-red-500">
+                        {lockErrors.pin ?? lockErrors.password}
+                    </p>
+                )}
+                <button
+                    type="submit"
+                    className={BUTTON}
+                    disabled={lock.processing || !lock.data.password}
+                >
+                    Save screen lock
+                </button>
+            </form>
 
             <a href="/staff" className="block font-bold text-cyan-500">
                 ← Back

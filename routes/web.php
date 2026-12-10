@@ -123,6 +123,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
 use App\Http\Controllers\Staff\AccountSecurityController;
+use App\Http\Controllers\Staff\ScreenController;
 use App\Http\Controllers\Staff\ActivityController as StaffActivityController;
 use App\Http\Controllers\Staff\AlertController as StaffAlertController;
 use App\Http\Controllers\Staff\AnnouncementController as StaffAnnouncementController;
@@ -172,6 +173,17 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('password-expired', [AccountSecurityController::class, 'expired'])->name('password.expired');
         Route::post('password-expired', [AccountSecurityController::class, 'renew'])->middleware('throttle:two-factor')->name('password.renew');
     });
+});
+
+// Password re-confirmation, screen lock and problem reports for any signed-in staff account.
+Route::middleware(['auth:admin', 'admin.session'])->prefix('screen')->name('screen.')->group(function () {
+    Route::get('confirm-password', [ScreenController::class, 'confirm'])->name('confirm');
+    Route::post('confirm-password', [ScreenController::class, 'confirmed'])->middleware('throttle:two-factor')->name('confirmed');
+    Route::put('settings', [ScreenController::class, 'settings'])->middleware('throttle:two-factor')->name('settings');
+    Route::post('lock', [ScreenController::class, 'lock'])->name('lock');
+    Route::get('locked', [ScreenController::class, 'locked'])->name('locked');
+    Route::post('unlock', [ScreenController::class, 'unlock'])->name('unlock');
+    Route::post('report', [ScreenController::class, 'report'])->middleware('throttle:two-factor')->name('report');
 });
 
 // Two-step sign-in for staff. Outside `admin.session`, which sends people here.

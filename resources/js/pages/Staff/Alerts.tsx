@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
@@ -15,10 +15,40 @@ interface Props {
 }
 
 export default function Alerts({ alerts, digest }: Props) {
+    const report = useForm({ message: '' });
+
     return (
         <>
             <Head title="Alerts" />
             <h1 className="text-3xl font-black">Alerts</h1>
+
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    report.post('/screen/report', {
+                        preserveScroll: true,
+                        onSuccess: () => report.reset(),
+                    });
+                }}
+                className="mt-4 flex flex-wrap gap-2 text-sm"
+            >
+                <input
+                    aria-label="Report a problem"
+                    placeholder="Something broken? Report it"
+                    value={report.data.message}
+                    onChange={(e) =>
+                        report.setData('message', e.target.value)
+                    }
+                    className="flex-1 rounded-xl border border-theme bg-theme-surface px-3 py-2"
+                />
+                <button
+                    type="submit"
+                    disabled={report.processing || !report.data.message}
+                    className="rounded-xl border border-theme px-4 text-xs font-bold disabled:opacity-50"
+                >
+                    Send
+                </button>
+            </form>
 
             <label className="mt-4 flex items-center gap-2 text-sm">
                 <input

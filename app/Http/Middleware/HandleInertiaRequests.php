@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
      */
     protected $withoutSsr = [
         'two-factor/*',
+        'screen/*',
         'admin/*',
         'staff',
         'staff/*',
@@ -66,6 +67,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'screenLockMinutes' => fn (): int => (int) ($request->user('admin')?->getAttribute('screen_lock_minutes') ?? 0),
             'staffUnread' => fn (): int => $request->is('staff', 'staff/*') && $request->user('admin')
                 ? StaffNotice::query()->where('admin_id', $request->user('admin')->getKey())->whereNull('read_at')->count()
                 : 0,

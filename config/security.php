@@ -9,4 +9,14 @@ return [
 
     // SEC-14: path of the ClamAV scanner, e.g. /usr/bin/clamdscan. Empty = uploads are not scanned.
     'clamav' => env('CLAMAV_PATH'),
+
+    // SEC-03: ask for the password again before the actions listed below.
+    'confirm_sensitive' => (bool) env('SECURITY_CONFIRM_SENSITIVE', true),
+    'confirm_minutes' => 15,
+    'sensitive_routes' => [
+        'admin.payroll.salary', 'admin.payroll.bank', 'admin.payroll.decide', 'admin.payroll.paid', 'admin.payroll.reopen.decide',
+        'admin.emergency.toggle', 'admin.emergency.suspend',
+        'admin.users.store', 'admin.users.update', 'admin.users.destroy',
+        'admin.storage-cleanup.*',
+    ],
 ];

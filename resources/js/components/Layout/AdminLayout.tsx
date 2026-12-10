@@ -56,6 +56,7 @@ import {
 } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import AdminNotificationBell from '@/components/Admin/AdminNotificationBell';
+import IdleLock from '@/components/Security/IdleLock';
 import CallAlertsButton from '@/components/Admin/Calling/CallAlertsButton';
 import Softphone from '@/components/Admin/Calling/Softphone';
 import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
@@ -1126,6 +1127,7 @@ export default function AdminLayout({
                     </header>
 
                     {/* Page content */}
+                    <IdleLock />
                     <main className="flex-1 py-6 md:py-8">
                         <div
                             className={`mx-auto px-4 sm:px-6 lg:px-8 ${fullWidth ? 'max-w-full' : 'max-w-7xl'}`}
