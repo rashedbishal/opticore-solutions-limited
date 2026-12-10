@@ -43,7 +43,7 @@ class EnsureAdminHasPermission
             return $next($request);
         }
 
-        if (in_array($key, ['lead-settings', 'storage-cleanup', 'application-log'], true)) {
+        if (in_array($key, ['lead-settings', 'storage-cleanup', 'application-log', 'emergency'], true)) {
             abort_unless($admin->isMotherAdmin(), 403);
 
             return $next($request);

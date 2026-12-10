@@ -11,6 +11,7 @@ use App\Console\Commands\SendInvoiceReminders;
 use App\Console\Commands\SendProjectAlerts;
 use App\Console\Commands\WarmCache;
 use App\Http\Middleware\AuthenticateCallingAppDevice;
+use App\Http\Middleware\EnforceEmergencyControls;
 use App\Http\Middleware\EnsureAdminHasPermission;
 use App\Http\Middleware\EnsureAdminSessionIsCurrent;
 use App\Http\Middleware\EnsureClientCompanyIsActive;
@@ -86,6 +87,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
+            EnforceEmergencyControls::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             SecurityHeaders::class,

@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Employee;
+use App\Support\EmergencyControls;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Emergency controls. Mother admin only, enforced here and by the middleware.
+ */
+class EmergencyController extends Controller
+{
+    private const SWITCHES = ['client_portal' => EmergencyControls::CLIENT_PORTAL_OFF, 'client_chat' => EmergencyControls::CLIENT_CHAT_OFF];
+
+    public function index(Request $request): Response
+    {
+        $this->onlyMotherAdmin($request);
+
+        return Inertia::render('Admin/Emergency/Index', [
+            'switches' => array_map(fn (string $key): bool => EmergencyControls::on($key), self::SWITCHES),
+            'employees' => Employee::query()->whereIn('status', ['active', 'offboarding'])->with('account')->orderBy('full_name')->get()->map(fn (Employee $e): array => [
+                'id' => $e->id,
+                'name' => $e->full_name,
+                'suspended' => $e->account?->disabled_at !== null,
+                'reason' => $e->account?->suspended_reason,
+            ])->all(),
+        ]);
+    }
+
+    public function toggle(Request $request): RedirectResponse
+    {
+        $this->onlyMotherAdmin($request);
+        $validated = $request->validate(['switch' => ['required', 'in:client_portal,client_chat'], 'on' => ['required', 'boolean']]);
+
+        EmergencyControls::set(self::SWITCHES[$validated['switch']], (bool) $validated['on']);
+
+        return back()->with('success', $validated['on'] ? 'Switched off for clients. It stays off until you turn it back on.' : 'Back on.');
+    }
+
+    public function suspend(Request $request): RedirectResponse
+    {
+        $this->onlyMotherAdmin($request);
+        $validated = $request->validate(['employee_ids' => ['required', 'array', 'min:1'], 'employee_ids.*' => ['integer'], 'reason' => ['required', 'string', 'max:255']]);
+
+        $count = 0;
+
+        foreach (Employee::query()->whereIn('id', $validated['employee_ids'])->with('account')->get() as $employee) {
+            $account = $employee->account;
+
+            if ($account === null || $account->disabled_at !== null || $account->isMotherAdmin()) {
+                continue;
+            }
+
+            $account->forceFill(['disabled_at' => now(), 'suspended_reason' => $validated['reason'], 'remember_token' => null])->save();
+            $account->tokens()->delete();
+            $count++;
+        }
+
+        return back()->with('success', "Suspended {$count} account(s).");
+    }
+
+    public function restore(Request $request, Employee $employee): RedirectResponse
+    {
+        $this->onlyMotherAdmin($request);
+        $account = $employee->account;
+
+        // Only a suspension can be lifted; someone who has left stays blocked.
+        abort_if($account === null || $account->suspended_reason === null || $employee->status === 'former', 422);
+
+        $account->forceFill(['disabled_at' => null, 'suspended_reason' => null])->save();
+
+        return back()->with('success', 'Login restored.');
+    }
+
+    private function onlyMotherAdmin(Request $request): void
+    {
+        abort_unless($request->user('admin')?->isMotherAdmin(), 403);
+    }
+}

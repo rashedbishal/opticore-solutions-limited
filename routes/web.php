@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\CustomerConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeliverableController as AdminDeliverableController;
+use App\Http\Controllers\Admin\EmergencyController as AdminEmergencyController;
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\EmployeeDocumentController as AdminEmployeeDocumentController;
 use App\Http\Controllers\Admin\EmployeeOffboardingController as AdminEmployeeOffboardingController;
@@ -395,6 +396,10 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('emergency', [AdminEmergencyController::class, 'index'])->name('emergency.index');
+    Route::post('emergency/toggle', [AdminEmergencyController::class, 'toggle'])->name('emergency.toggle');
+    Route::post('emergency/suspend', [AdminEmergencyController::class, 'suspend'])->name('emergency.suspend');
+    Route::post('emergency/restore/{employee}', [AdminEmergencyController::class, 'restore'])->name('emergency.restore');
     Route::post('announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
     Route::prefix('expenses')->name('expenses.')->group(function () {
         Route::get('/', [AdminExpenseController::class, 'index'])->name('index');

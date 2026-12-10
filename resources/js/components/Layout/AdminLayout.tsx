@@ -27,6 +27,7 @@ import {
     Receipt,
     Clock,
     Megaphone,
+    Siren,
     Trophy,
     Wallet,
     FolderKanban,
@@ -254,6 +255,12 @@ const NAV_ITEMS = [
         key: 'meal-management',
     },
     {
+        name: 'Emergency controls',
+        href: '/admin/emergency',
+        icon: Siren,
+        key: 'emergency',
+    },
+    {
         name: 'Storage clean-up',
         href: '/admin/storage-cleanup',
         icon: HardDrive,
@@ -348,7 +355,11 @@ const MOTHER_ADMIN_ONLY_EXTERNAL_KEYS = ['pulse', 'health', 'horizon'];
  * unlike MOTHER_ADMIN_ONLY_EXTERNAL_KEYS above). Visibility is gated the
  * same way as the list above; only how the link opens differs.
  */
-const MOTHER_ADMIN_ONLY_KEYS = ['application-log', 'storage-cleanup'];
+const MOTHER_ADMIN_ONLY_KEYS = [
+    'application-log',
+    'storage-cleanup',
+    'emergency',
+];
 
 /**
  * The module key the server's AdminSections registry uses for a nav item:

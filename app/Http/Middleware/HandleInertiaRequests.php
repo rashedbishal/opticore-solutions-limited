@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Category;
 use App\Models\SiteSetting;
 use App\Support\AdminSections;
+use App\Support\EmergencyControls;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -62,6 +63,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'clientChatOff' => fn (): bool => EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF),
             'name' => config('app.name'),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

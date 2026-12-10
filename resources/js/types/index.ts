@@ -72,6 +72,7 @@ export interface AdminSection {
 export interface SharedPageProps {
     name: string;
     auth: Auth;
+    clientChatOff?: boolean;
     flash: FlashProps;
     meta?: SiteMeta;
     categories: Record<string, CategoryConfig>;

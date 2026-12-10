@@ -314,7 +314,7 @@ export default function SupportWidget({
     isOpen,
     onOpenChange,
 }: SupportWidgetProps) {
-    const { auth } = usePage<SharedPageProps>().props;
+    const { auth, clientChatOff } = usePage<SharedPageProps>().props;
     const echoReady = useEchoReady();
     const [conversation, setConversation] = useState<Conversation | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
@@ -793,6 +793,16 @@ export default function SupportWidget({
                             )}
                             <div ref={messagesEndRef} />
                         </div>
+
+                        {clientChatOff && (
+                            <p
+                                role="status"
+                                className="border-t border-theme bg-amber-500/10 px-4 py-2 text-xs text-amber-500"
+                            >
+                                Messaging is paused for the moment. You can
+                                still read your earlier messages.
+                            </p>
+                        )}
 
                         {/* Input */}
                         <div className="border-t border-theme bg-theme-surface-hover p-4">
