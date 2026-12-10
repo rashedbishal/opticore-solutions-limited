@@ -15,8 +15,10 @@ use App\Models\Quotation;
 use App\Models\ServiceOrder;
 use App\Models\StaffNotice;
 use App\Notifications\StaffAlertPush;
+use App\Models\User;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Messages\Wording;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -337,6 +339,15 @@ class OrderNotifications
         try {
             // Staff also see it in the portal; those on a daily summary get no instant email.
             if (rescue(fn (): bool => $this->recordForStaff($to, $subject, $lines, $url), false)) {
+                return;
+            }
+
+            // A client on the daily summary gets a line in it instead (NOT-05).
+            $client = User::query()->where('email', $to)->first();
+
+            if ($client !== null && $client->getAttribute('email_digest')) {
+                DB::table('client_notices')->insert(['user_id' => $client->id, 'title' => mb_substr($subject, 0, 255), 'url' => mb_substr($url, 0, 500), 'created_at' => now(), 'updated_at' => now()]);
+
                 return;
             }
 

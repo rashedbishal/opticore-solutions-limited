@@ -18,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 // 'role' is deliberately excluded — it must only ever be set directly, never
 // through mass assignment, so no future request-driven update path can let a
 // user grant themselves admin.
-#[Fillable(['name', 'email', 'username', 'phone_number', 'address', 'country', 'password', 'google_id', 'facebook_id', 'avatar', 'notify_order_updates', 'notify_security_alerts', 'notify_promotional_emails'])]
+#[Fillable(['name', 'email', 'username', 'phone_number', 'address', 'country', 'password', 'google_id', 'facebook_id', 'avatar', 'notify_order_updates', 'notify_security_alerts', 'notify_promotional_emails', 'email_digest'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -56,6 +56,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'notify_order_updates' => 'boolean',
+            'email_digest' => 'boolean',
             'notify_security_alerts' => 'boolean',
             'notify_promotional_emails' => 'boolean',
         ];

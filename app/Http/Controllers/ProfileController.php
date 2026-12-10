@@ -61,6 +61,7 @@ class ProfileController extends Controller
                 ]),
             'pendingOrders' => PendingOrderResolver::forUser($user),
             'notifyOrderUpdates' => (bool) $user->notify_order_updates,
+            'emailDigest' => (bool) $user->email_digest,
             'notifySecurityAlerts' => (bool) $user->notify_security_alerts,
             'notifyPromotionalEmails' => (bool) $user->notify_promotional_emails,
             'isSocialAccount' => (bool) ($user->google_id || $user->facebook_id),
@@ -109,6 +110,7 @@ class ProfileController extends Controller
     {
         $validated = $request->validate([
             'notify_order_updates' => ['sometimes', 'boolean'],
+            'email_digest' => ['sometimes', 'boolean'],
             'notify_security_alerts' => ['sometimes', 'boolean'],
             'notify_promotional_emails' => ['sometimes', 'boolean'],
         ]);

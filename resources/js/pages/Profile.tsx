@@ -95,6 +95,7 @@ interface Props {
     orders: Paginated<Order>;
     pendingOrders: PendingOrder[];
     notifyOrderUpdates: boolean;
+    emailDigest?: boolean;
     notifySecurityAlerts: boolean;
     notifyPromotionalEmails: boolean;
     isSocialAccount: boolean;
@@ -447,6 +448,7 @@ export default function Profile() {
         orders,
         pendingOrders = [],
         notifyOrderUpdates = true,
+        emailDigest = false,
         notifySecurityAlerts = true,
         notifyPromotionalEmails = false,
         isSocialAccount = false,
@@ -462,6 +464,7 @@ export default function Profile() {
 
     const [promoEmails, setPromoEmails] = useState(notifyPromotionalEmails);
     const [orderUpdates, setOrderUpdates] = useState(notifyOrderUpdates);
+    const [digest, setDigest] = useState(emailDigest);
     const [securityAlerts, setSecurityAlerts] = useState(notifySecurityAlerts);
     const [paymentModalOpen, setPaymentModalOpen] = useState(
         () =>
@@ -1497,6 +1500,44 @@ export default function Profile() {
                                             <div className="neo-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                                                 <div>
                                                     <div className="text-sm font-bold text-theme">
+                                                        One daily summary
+                                                    </div>
+                                                    <div className="mt-0.5 text-xs text-theme-muted">
+                                                        Get one email a day with
+                                                        all updates, not one for
+                                                        each.
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    aria-label="One daily summary"
+                                                    onClick={() => {
+                                                        const next = !digest;
+                                                        setDigest(next);
+                                                        router.patch(
+                                                            updatePreferences.url(),
+                                                            {
+                                                                email_digest:
+                                                                    next,
+                                                            },
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        );
+                                                    }}
+                                                    className={`transition-colors ${digest ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
+                                                >
+                                                    {digest ? (
+                                                        <ToggleRight className="h-8 w-8" />
+                                                    ) : (
+                                                        <ToggleLeft className="h-8 w-8" />
+                                                    )}
+                                                </button>
+                                            </div>
+
+                                            <div className="neo-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                                <div>
+                                                    <div className="text-sm font-bold text-theme">
                                                         Promotional Emails
                                                     </div>
                                                     <div className="mt-0.5 text-xs text-theme-muted">
@@ -1573,37 +1614,38 @@ export default function Profile() {
 
                                     {/* Danger Zone */}
                                     {canSelfDelete && (
-                                    <motion.div
-                                        variants={fadeUp}
-                                        className="relative overflow-hidden rounded-[2rem] border border-red-500/20 bg-gradient-to-b from-red-500/5 to-red-500/10 p-6 shadow-[0_8px_32px_rgba(239,68,68,0.06),inset_0_0_0_1px_rgba(239,68,68,0.1),inset_0_1px_0_rgba(255,255,255,0.6)] sm:p-8 dark:shadow-[0_8px_32px_rgba(239,68,68,0.04),inset_0_0_0_1px_rgba(239,68,68,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]"
-                                    >
-                                        <div className="absolute top-0 right-0 p-8 opacity-10">
-                                            <Trash2 className="h-32 w-32 text-red-500" />
-                                        </div>
-                                        <div className="relative z-10">
-                                            <h2 className="text-xl font-bold text-red-500">
-                                                Danger Zone
-                                            </h2>
-                                            <p className="mt-2 mb-6 max-w-xl text-sm text-red-500/70">
-                                                Deactivate your account and
-                                                disable login access. Your
-                                                orders and data remain intact.
-                                                You can sign up again with the
-                                                same email to restore access.
-                                            </p>
-                                            <Button
-                                                type="button"
-                                                variant="destructive"
-                                                onClick={() =>
-                                                    setDeleteModalOpen(true)
-                                                }
-                                                className="rounded-xl border border-red-500/30 bg-gradient-to-b from-red-500/8 to-red-500/15 text-red-500 shadow-[0_2px_8px_rgba(239,68,68,0.1),inset_0_0_0_1px_rgba(239,68,68,0.2),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all hover:scale-[1.02] hover:border-red-500 hover:from-red-500 hover:to-red-600 hover:text-white hover:shadow-[0_6px_16px_rgba(239,68,68,0.4),inset_0_0_0_1px_rgba(239,68,68,0.5),inset_0_1px_2px_rgba(255,255,255,0.25)]"
-                                            >
-                                                <Trash2 className="mr-2 h-4 w-4" />{' '}
-                                                Delete Account
-                                            </Button>
-                                        </div>
-                                    </motion.div>
+                                        <motion.div
+                                            variants={fadeUp}
+                                            className="relative overflow-hidden rounded-[2rem] border border-red-500/20 bg-gradient-to-b from-red-500/5 to-red-500/10 p-6 shadow-[0_8px_32px_rgba(239,68,68,0.06),inset_0_0_0_1px_rgba(239,68,68,0.1),inset_0_1px_0_rgba(255,255,255,0.6)] sm:p-8 dark:shadow-[0_8px_32px_rgba(239,68,68,0.04),inset_0_0_0_1px_rgba(239,68,68,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]"
+                                        >
+                                            <div className="absolute top-0 right-0 p-8 opacity-10">
+                                                <Trash2 className="h-32 w-32 text-red-500" />
+                                            </div>
+                                            <div className="relative z-10">
+                                                <h2 className="text-xl font-bold text-red-500">
+                                                    Danger Zone
+                                                </h2>
+                                                <p className="mt-2 mb-6 max-w-xl text-sm text-red-500/70">
+                                                    Deactivate your account and
+                                                    disable login access. Your
+                                                    orders and data remain
+                                                    intact. You can sign up
+                                                    again with the same email to
+                                                    restore access.
+                                                </p>
+                                                <Button
+                                                    type="button"
+                                                    variant="destructive"
+                                                    onClick={() =>
+                                                        setDeleteModalOpen(true)
+                                                    }
+                                                    className="rounded-xl border border-red-500/30 bg-gradient-to-b from-red-500/8 to-red-500/15 text-red-500 shadow-[0_2px_8px_rgba(239,68,68,0.1),inset_0_0_0_1px_rgba(239,68,68,0.2),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all hover:scale-[1.02] hover:border-red-500 hover:from-red-500 hover:to-red-600 hover:text-white hover:shadow-[0_6px_16px_rgba(239,68,68,0.4),inset_0_0_0_1px_rgba(239,68,68,0.5),inset_0_1px_2px_rgba(255,255,255,0.25)]"
+                                                >
+                                                    <Trash2 className="mr-2 h-4 w-4" />{' '}
+                                                    Delete Account
+                                                </Button>
+                                            </div>
+                                        </motion.div>
                                     )}
 
                                     {/* Delete account confirmation modal */}
