@@ -7,6 +7,7 @@ interface Props {
         kind: string;
         name: string;
         deleted: string;
+        erasable?: boolean;
     }[];
 }
 
@@ -44,6 +45,29 @@ export default function RecycleBin({ records }: Props) {
                         >
                             Restore
                         </button>
+                        {r.erasable && (
+                            <button
+                                type="button"
+                                className="rounded-lg border border-red-500/40 px-3 py-1 text-xs font-bold text-red-500"
+                                onClick={() => {
+                                    const reason = window.prompt(
+                                        'Why erase this for good? It cannot be undone.',
+                                    );
+
+                                    if (reason && reason.trim().length >= 5) {
+                                        router.delete(
+                                            `/screen/recycle-bin/${r.type}/${r.id}`,
+                                            {
+                                                data: { reason },
+                                                preserveScroll: true,
+                                            },
+                                        );
+                                    }
+                                }}
+                            >
+                                Erase
+                            </button>
+                        )}
                     </li>
                 ))}
             </ul>

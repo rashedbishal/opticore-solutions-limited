@@ -21,8 +21,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Deleted records that can be brought back (AUD-07). Super Admins only. There
- * is no permanent delete here: records are kept (AUD-10).
+ * Deleted records that can be brought back (AUD-07). Super Admins only.
+ * Records are kept (AUD-10); only a few kinds with no money or legal weight can
+ * be removed for good, with a written reason (AUD-09).
  */
 class RecycleBinController extends Controller
 {
@@ -39,6 +40,9 @@ class RecycleBinController extends Controller
         'employment_type' => [EmploymentType::class, 'Employment type', 'name'],
     ];
 
+    /** Kinds that may be erased for good. Money and legal records (invoices, orders, quotations, companies) never can. */
+    private const ERASABLE = ['service', 'order_request', 'department', 'designation', 'employment_type'];
+
     public function index(Request $request): Response
     {
         $this->onlySuper($request);
@@ -46,7 +50,7 @@ class RecycleBinController extends Controller
 
         foreach (self::TYPES as $type => [$model, $label, $column]) {
             foreach ($this->trashed($model)->latest('deleted_at')->limit(50)->get() as $record) {
-                $rows[] = ['type' => $type, 'id' => (string) $record->getKey(), 'kind' => $label, 'name' => (string) ($record->getAttribute($column) ?? $record->getKey()), 'deleted' => (string) $record->getAttribute('deleted_at')];
+                $rows[] = ['type' => $type, 'id' => (string) $record->getKey(), 'kind' => $label, 'name' => (string) ($record->getAttribute($column) ?? $record->getKey()), 'deleted' => (string) $record->getAttribute('deleted_at'), 'erasable' => in_array($type, self::ERASABLE, true)];
             }
         }
 
@@ -69,6 +73,27 @@ class RecycleBinController extends Controller
         }
 
         return back()->with('success', 'Restored.');
+    }
+
+    /**
+     * Remove a record for good. It needs a written reason, which stays in the change history.
+     */
+    public function erase(Request $request, string $type, string $id): RedirectResponse
+    {
+        $this->onlySuper($request);
+        abort_unless(in_array($type, self::ERASABLE, true), 403);
+        $reason = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']])['reason'];
+
+        $record = $this->trashed(self::TYPES[$type][0])->findOrFail($id);
+
+        try {
+            $record->writeAudit('force_deleted', $record->getAttributes(), [], $reason);
+            $record->forceDelete();
+        } catch (QueryException) {
+            return back()->with('error', 'Other records still depend on it, so it cannot be erased.');
+        }
+
+        return back()->with('success', 'Erased for good.');
     }
 
     /**

@@ -37,5 +37,6 @@ return [
         'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.companies.merge',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',
         'admin.storage-cleanup.*',
+        'screen.recycle-bin.erase',
     ],
 ];
