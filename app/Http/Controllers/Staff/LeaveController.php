@@ -8,6 +8,9 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Support\Leave\Leaves;
+use App\Models\CompanyHoliday;
+use App\Support\AgencySettings;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -20,6 +23,38 @@ use Inertia\Response;
 class LeaveController extends Controller
 {
     public function __construct(private readonly Leaves $leaves) {}
+
+    /**
+     * Take or give back an optional holiday (ATT-29).
+     */
+    public function optionalHoliday(Request $request, CompanyHoliday $holiday): RedirectResponse
+    {
+        $employee = $this->employee($request);
+        abort_if($employee === null || ! $holiday->is_optional, 404);
+        $claims = DB::connection('admin')->table('optional_holiday_claims');
+        $mine = $claims->clone()->where('employee_id', $employee->id);
+
+        if ($mine->clone()->where('company_holiday_id', $holiday->id)->exists()) {
+            $mine->clone()->where('company_holiday_id', $holiday->id)->delete();
+
+            return back()->with('success', 'Given back. It is a normal working day for you.');
+        }
+
+        if ($holiday->holiday_on->isPast()) {
+            return back()->withErrors(['optional' => 'That day has passed.']);
+        }
+
+        $taken = $claims->clone()->join('company_holidays', 'company_holidays.id', '=', 'optional_holiday_claims.company_holiday_id')
+            ->where('optional_holiday_claims.employee_id', $employee->id)->whereYear('company_holidays.holiday_on', $holiday->holiday_on->year)->count();
+
+        if ($taken >= AgencySettings::int('leave.optional_holidays')) {
+            return back()->withErrors(['optional' => 'You have taken all the optional holidays you can this year.']);
+        }
+
+        $claims->clone()->insert(['employee_id' => $employee->id, 'company_holiday_id' => $holiday->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        return back()->with('success', 'Optional holiday taken.');
+    }
 
     public function index(Request $request): Response|RedirectResponse
     {
@@ -44,6 +79,15 @@ class LeaveController extends Controller
 
         return Inertia::render('Staff/Leave', [
             'year' => $year,
+            'optional' => [
+                'allowed' => AgencySettings::int('leave.optional_holidays'),
+                'holidays' => CompanyHoliday::query()->where('is_optional', true)->whereYear('holiday_on', $year)->orderBy('holiday_on')->get()->map(fn (CompanyHoliday $h): array => [
+                    'id' => $h->id,
+                    'name' => $h->name,
+                    'date' => $h->holiday_on->toDateString(),
+                    'taken' => DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->where('company_holiday_id', $h->id)->exists(),
+                ])->all(),
+            ],
             'allow_half_day' => (float) AttendanceSetting::current()->leave_min_unit <= 0.5,
             'balances' => LeaveType::query()->where('is_active', true)->orderBy('id')->get()->map(fn (LeaveType $t): array => [
                 'id' => $t->id,

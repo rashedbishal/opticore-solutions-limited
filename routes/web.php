@@ -522,6 +522,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/announcements', [StaffAnnouncementController::class, 'index'])->name('announcements');
         Route::post('/announcements', [StaffAnnouncementController::class, 'store'])->name('announcements.store');
         Route::get('/leave', [StaffLeaveController::class, 'index'])->name('leave');
+        Route::post('/leave/optional-holidays/{holiday}', [StaffLeaveController::class, 'optionalHoliday'])->name('leave.optional');
         Route::post('/leave', [StaffLeaveController::class, 'store'])->name('leave.store');
         Route::post('/leave/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->name('leave.cancel');
         Route::post('/leave/{leave}/decision', [StaffLeaveController::class, 'decide'])->name('leave.decide');

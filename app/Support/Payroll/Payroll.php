@@ -197,7 +197,9 @@ class Payroll
         $offDays = $settings->weekly_off_days;
         $records = AttendanceRecord::query()->where('employee_id', $employee->id)->whereBetween('work_date', [$start, $end])->get()->keyBy(fn (AttendanceRecord $r): string => $r->work_date->toDateString());
         $lates = 0;
-        $holidays = CompanyHoliday::query()->where('is_optional', false)->whereBetween('holiday_on', [$start, $end])->pluck('holiday_on')->map(fn ($d) => $d->toDateString())->all();
+        $holidays = CompanyHoliday::query()->whereBetween('holiday_on', [$start, $end])
+            ->where(fn ($q) => $q->where('is_optional', false)->orWhereIn('id', DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->select('company_holiday_id')))
+            ->pluck('holiday_on')->map(fn ($d) => $d->toDateString())->all();
         $leaves = LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', ['approved', 'cancel_requested'])
             ->whereDate('from_date', '<=', $end)->whereDate('to_date', '>=', $start)->get();
         $absent = 0.0;

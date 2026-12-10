@@ -17,6 +17,10 @@ interface Props {
     year: number;
     allow_half_day: boolean;
     balances: { id: number; name: string; entitled: string; left: string }[];
+    optional?: {
+        allowed: number;
+        holidays: { id: number; name: string; date: string; taken: boolean }[];
+    };
     mine: Row[];
     to_decide: Row[];
 }
@@ -36,6 +40,7 @@ export default function StaffLeave({
     year,
     allow_half_day,
     balances,
+    optional,
     mine,
     to_decide,
 }: Props) {
@@ -56,6 +61,34 @@ export default function StaffLeave({
         <>
             <Head title="My leave" />
             <h1 className="text-3xl font-black">Leave {year}</h1>
+            {optional && optional.holidays.length > 0 && (
+                <section className="mt-6 text-sm">
+                    <h2 className="mb-2 text-lg font-bold">
+                        Optional holidays (you may take {optional.allowed} a
+                        year)
+                    </h2>
+                    <ul className="space-y-1">
+                        {optional.holidays.map((h) => (
+                            <li key={h.id}>
+                                {h.date} · {h.name}{' '}
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        router.post(
+                                            `/staff/leave/optional-holidays/${h.id}`,
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                    className="font-bold text-cyan-500"
+                                >
+                                    {h.taken ? 'Give back' : 'Take it'}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             <ul className="mt-4 grid gap-3 sm:grid-cols-3">
                 {balances.map((b) => (

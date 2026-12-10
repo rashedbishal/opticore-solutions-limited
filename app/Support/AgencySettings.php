@@ -23,6 +23,7 @@ class AgencySettings
         'projects.alerts.approval_escalate_days' => ['projects.alerts.approval_escalate_days', 'Tell the Super Admins after a sub-project waits (days)', 0, 90, 'Project alerts'],
         'staff.weekly_capacity_hours' => ['projects.weekly_capacity_hours', 'Usual hours of work a person can take on in a week', 1, 80, 'Project managers'],
         'projects.client_reminder_days' => ['projects.client_reminder_days', 'Remind a client who has not replied every (days)', 1, 30, 'Project alerts'],
+        'leave.optional_holidays' => ['leave.optional_holidays', 'Optional holidays each person may take in a year', 0, 30, 'Leave'],
         'projects.pm_capacity' => ['projects.pm_capacity', 'Warn when a project manager has this many unfinished projects', 1, 100, 'Project managers'],
         'finance.receipt_required_over' => ['finance.receipt_required_over', 'An expense needs a receipt above this amount (BDT)', 0, 10000000, 'Expenses'],
         'ai.monthly_reply_cap' => ['ai.monthly_reply_cap', 'Most AI replies in one month', 0, 100000, 'AI assistant'],
