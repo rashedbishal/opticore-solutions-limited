@@ -1,5 +1,5 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import {
     DatabaseBackup,
     Download,
@@ -109,6 +109,10 @@ const SOCIAL_FIELDS = [
 ];
 
 export default function ConfigurationIndex({ settings }: Props) {
+    const isMother = Boolean(
+        (usePage().props.auth as { user?: { is_super_admin?: boolean } }).user
+            ?.is_super_admin,
+    );
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, put, processing } = useForm({
         contact_email: settings.contact_email ?? '',
@@ -197,6 +201,14 @@ export default function ConfigurationIndex({ settings }: Props) {
                 >
                     Email wording →
                 </Link>
+                {isMother && (
+                    <Link
+                        href="/admin/configuration/restore"
+                        className="ml-4 text-cyan-300"
+                    >
+                        Restore a backup →
+                    </Link>
+                )}
             </p>
             <CmsErrorDialog
                 messages={errorMessages}

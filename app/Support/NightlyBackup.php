@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Support\Backup\BackupSeal;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use RecursiveDirectoryIterator;
@@ -76,6 +77,11 @@ class NightlyBackup
 
         if (! $zip->close()) {
             throw new RuntimeException('The file backup could not be saved. Check free disk space.');
+        }
+
+        // With nothing uploaded there is no zip to sign.
+        if (is_file($target)) {
+            app(BackupSeal::class)->seal($target);
         }
     }
 

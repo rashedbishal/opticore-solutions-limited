@@ -62,6 +62,7 @@ use App\Http\Controllers\Admin\LoginController as AdminLoginController;
 use App\Http\Controllers\Admin\MealManagementController;
 use App\Http\Controllers\Admin\MealReportController;
 use App\Http\Controllers\Admin\MessageTemplateController as AdminMessageTemplateController;
+use App\Http\Controllers\Admin\RestoreBackupController as AdminRestoreBackupController;
 use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestController;
@@ -807,6 +808,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     // Site Configuration
     Route::get('/configuration', [AdminConfigurationController::class, 'index'])->name('configuration.index');
     Route::put('/configuration', [AdminConfigurationController::class, 'update'])->name('configuration.update');
+    Route::get('/configuration/restore', [AdminRestoreBackupController::class, 'index'])->name('configuration.restore.index');
+    Route::post('/configuration/restore', [AdminRestoreBackupController::class, 'store'])->name('configuration.restore.store');
     Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');
     Route::put('/configuration/agency', [AdminAgencySettingsController::class, 'update'])->name('configuration.agency.update');
     Route::get('/configuration/messages', [AdminMessageTemplateController::class, 'index'])->name('configuration.messages.index');

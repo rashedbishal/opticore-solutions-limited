@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Support\Backup\BackupSeal;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -110,6 +111,7 @@ class DatabaseBackupService
         }
 
         $zip->close();
+        app(BackupSeal::class)->seal($zipPath);
 
         return $zipPath;
     }

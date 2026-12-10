@@ -23,6 +23,7 @@ return [
     'confirm_sensitive' => (bool) env('SECURITY_CONFIRM_SENSITIVE', true),
     'confirm_minutes' => 15,
     'sensitive_routes' => [
+        'admin.configuration.restore.store',
         'admin.payroll.salary', 'admin.payroll.bank', 'admin.payroll.decide', 'admin.payroll.paid', 'admin.payroll.reopen.decide',
         'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.companies.merge',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',
