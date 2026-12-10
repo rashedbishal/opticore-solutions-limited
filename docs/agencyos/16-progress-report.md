@@ -252,7 +252,7 @@ Total weight: 191. Points done: 175.7. Overall: 175.7 / 191 = **92%**.
 - The client portal tabs now include the portfolio and the "Who are we" page.
 - Optional holidays: HR marks them, each employee may take a set number a year (default 2, changeable in settings), and they are not counted as absence in pay.
 - A delivery time on a quotation has to be confirmed by a Team Leader, a project manager or a Super Admin before the quotation can be sent.
-- Foreign-currency invoices: finance enters the exchange rate when issuing; it is frozen and the payments are posted to the books in BDT at that rate. Invoices issued before this have no rate and are still entered by hand.
+- Foreign-currency invoices and refunds: finance enters the exchange rate when issuing; it is frozen and the payments are posted to the books in BDT at that rate. Invoices issued before this have no rate and are still entered by hand.
 - General terms kept as numbered versions; each quotation carries the version it was sent with, plus any special terms.
 - Monthly retainers: each month a draft invoice is made for review, and a work template can be added to the project.
 - Super Admins can suspend and reinstate staff accounts, one or many, with a reason.
