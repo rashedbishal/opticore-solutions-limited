@@ -15,6 +15,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use App\Support\Audit\SensitiveView;
+use App\Support\AgencySettings;
 use App\Support\Staff\ProfileFields;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -147,13 +148,31 @@ class EmployeeController extends Controller
         return back()->with('success', 'Field added for every employee.');
     }
 
-    public function edit(Employee $employee): Response
+    /**
+     * Details this person may not see, because a Super Admin kept them back (PRM-13).
+     *
+     * @return array<int, string>
+     */
+    private function hiddenFrom(Request $request): array
+    {
+        $admin = $request->user('admin');
+
+        if ($admin->is_super_admin || $admin->full_access) {
+            return [];
+        }
+
+        return collect(config('security.privacy'))->filter(fn (array $fields, string $key): bool => AgencySettings::int("privacy.{$key}") === 1)->flatten()->all();
+    }
+
+    public function edit(Request $request, Employee $employee): Response
     {
         $employee->load(['account:id,email', 'secondaryManagers:id']);
         SensitiveView::record($employee);
+        $hidden = $this->hiddenFrom($request);
 
         return Inertia::render('Admin/Employee/Form', [
-            'employee' => [
+            'hidden_fields' => $hidden,
+            'employee' => array_replace([
                 'id' => $employee->id,
                 'email' => $employee->account->email,
                 'employee_code' => $employee->employee_code,
@@ -182,7 +201,7 @@ class EmployeeController extends Controller
                 'timeline' => $employee->events()->get()->map(fn ($e): array => ['id' => $e->id, 'on' => $e->happened_on->toDateString(), 'detail' => $e->detail])->all(),
                 'status' => $employee->status,
                 'is_team_leader' => $employee->isTeamLeader(),
-            ],
+            ], array_fill_keys($hidden, null)),
         ] + $this->choices($employee));
     }
 
@@ -190,6 +209,9 @@ class EmployeeController extends Controller
     {
         $validated = $request->validate($this->rules($employee));
         $profile = $this->profile($validated);
+
+        // What they cannot see they cannot change either.
+        $profile = array_diff_key($profile, array_flip($this->hiddenFrom($request)));
 
         // A Team Leader must work in the department they lead.
         if ($profile['department_id'] !== $employee->department_id && $employee->isTeamLeader()) {

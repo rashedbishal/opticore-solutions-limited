@@ -44,6 +44,7 @@ interface Props {
         status: string;
         is_team_leader: boolean;
     } | null;
+    hidden_fields?: string[];
     departments: Named[];
     designations: Named[];
     employmentTypes: Named[];
@@ -179,6 +180,7 @@ export default function EmployeeForm({
     employmentTypes,
     bloodGroups,
     colleagues,
+    hidden_fields = [],
 }: Props) {
     const editing = employee !== null;
     const { data, setData, post, put, processing, errors } = useForm({
@@ -277,6 +279,13 @@ export default function EmployeeForm({
     return (
         <>
             <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
+                {hidden_fields.length > 0 && (
+                    <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">
+                        A Super Admin has kept some personal details back from
+                        you. They show empty here and are left as they are when
+                        you save.
+                    </p>
+                )}
                 <div>
                     <h1 className="text-2xl font-bold text-white">
                         {editing ? employee.full_name : 'Add employee'}

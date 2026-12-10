@@ -13,6 +13,13 @@ return [
     // PAY-11: path of qpdf, e.g. /usr/bin/qpdf. Empty = payslips are not emailed as files.
     'qpdf' => env('QPDF_PATH'),
 
+    // PRM-13: details HR can be kept from seeing (switched on in the agency settings).
+    'privacy' => [
+        'hide_birth' => ['date_of_birth'],
+        'hide_home' => ['phone', 'present_address', 'permanent_address'],
+        'hide_personal' => ['personal_email', 'emergency_contact_name', 'emergency_contact_phone'],
+    ],
+
     // SEC-16: downloads that take data out of the system, logged each time.
     'export_routes' => [
         'admin.payroll.bank-list', 'admin.accounting.journal.export', 'admin.configuration.backup', 'admin.employees.documents.download', 'admin.meal-management.export*',
