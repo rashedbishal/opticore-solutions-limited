@@ -234,50 +234,47 @@ Total weight: 191. Points done: 153.1. Overall: 153.1 / 191 = **80%**.
 
 ## What is not built yet
 
-- **Rest of the staff side (about 50% of the remaining work):** staff documents, template simulation and
-  experience levels, half days, breaks, seasonal hours, overtime records, department ranking,
-  festival bonus rule, payslip PDFs by email, final settlement, full accounting, staff chat and calling,
-  calling.
-- **Roles and permissions install:** waiting for the first deploy.
-- **Online invoice payment checks:** needs one SSLCommerz sandbox run each for success, fail and cancel.
-- **Client chat for projects, and the AI assistant changes.**
-- **Admin settings screens** for values that are currently in configuration files (VAT, limits, reminder days).
-- **Real-time alerts (bell) for staff** for the new order flow. Only emails exist.
-- **The Excel decision workbook** is still blank. The answers are in the four answer sheets.
+- **Navigation redesign** into the blueprint's menu groups.
+- **Group calls** (up to four people) and meeting features beyond the basics.
+- **Year-end closing** and parts of full accounting that need the accountant's answers.
+- **Roles and permissions package:** waiting for the first deploy.
+- **Smaller items:** password-protected payslips by email, preview media for form choices, the quick
+  response charge, editable email wording, browser push alerts, written reasons and previous-editor
+  approval for sensitive edits, restoring a backup from the screen.
 
 ## Quality checks
 
-- About 1,256 automated server tests and about 115 screen tests. New work since (leaving the company, online
-  invoice payment, projects and files) has no automated tests yet, by choice: tests come after the module is done. Five older screen tests fail and
-  failed before this work started (Careers, Profile, Portfolio sub-category).
-- Formatting, static analysis, type checks and lint pass on all new code.
+- About 1,256 server tests pass (one is skipped). They mostly cover work from before this fast stretch.
+- **Most features built since meetings have no automated tests**, by choice: tests come after a module is
+  done. Several were checked once with a temporary test that was then removed.
+- The screens type-check. Formatting, static analysis, lint and the screen tests have **not** been run on
+  the newer work.
+- Voice and video calls, voice messages, online invoice payment, the AI assistant, the nightly backup and
+  two-step sign-in have never been tried against the real service or device.
 - No change has been made to the SSLCommerz library or its payment controller.
 
 ## Risks and decisions waiting
 
-1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 51 merged
-   commits is the next milestone. It runs 31 new database migrations.
-2. **Workload.** One backend and one frontend developer. The choices below add a lot of work. Ask which
-   can wait until after launch: full accounting, staff calling with video and screen sharing, full
-   work templates with trial runs, an API behind every screen, full meeting management, discipline records.
+1. **Nothing is deployed.** The first deploy now carries well over 100 commits and about 78 new database
+   migrations. It should be preceded by a full check and a click-through of the main screens.
+2. **Check first:** project room internal notes (clients must never see them), staff alert emails,
+   payroll, accounting, refunds and credit notes, and the sign-in changes.
 3. **Lawyer:** overtime pay (none), unused leave expiring, and the data deletion rules.
 4. **Accountant:** counting income only when cash arrives, opening balances, VAT and Mushak format,
-   the accounting year, and the financial reports.
-5. **Management:** whether file uploads are backed up nightly (the answers say yes, with a restore
-   feature for the mother admin only), and where the nightly copy is stored.
-6. **Server:** 6 CPUs, 11 GB memory, no swap, 82 GB of free disk. Keep an eye on disk space: files are
-   kept forever and the backup zip needs room.
+   the chart of accounts and the financial reports.
+5. **Before use:** an off-server place for backups, an AI key and an updated privacy page before the
+   assistant is switched on, and an SSLCommerz sandbox run for success, fail and cancel.
+6. **Server:** 6 CPUs, 11 GB memory, no swap, 82 GB of free disk. Files are kept forever and nightly
+   backups copy them all, so watch the disk. Calls have no relay server, so some networks will not
+   connect.
 7. **External security test:** management chose not to have one. With open sign-up, online payments
    and salary data, it is worth reconsidering before real clients arrive.
-8. **Earlier decisions that conflict** with later answers (team size, 60/40 marking split, data retention,
-   calls through WhatsApp, instant checkout, Department Manager) still need a keep-or-change review.
 
 ## What comes next
 
-1. Deploy what exists, then check the Admins screens, because the permission column was renamed.
-2. Install roles and permissions (needs the deploy first).
-3. Sandbox-test online invoice payment.
-4. Continue: the rest of payroll (PDF payslips, bonus rule, settlement), staff documents, then accounting.
+1. Run all the checks and fix what they find.
+2. Click through the main flows, then do a first deploy.
+3. Install the roles package, then the navigation redesign.
 
 ## How this report is kept up to date
 
