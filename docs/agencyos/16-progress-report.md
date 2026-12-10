@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (thirty-first update)
+**Last updated:** 2026-12-10 (thirty-second update)
 **Overall progress: about 72%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,11 +28,11 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 137.1. Overall: 137.1 / 191 = **72%**.
+Total weight: 191. Points done: 138.3. Overall: 138.3 / 191 = **72%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
-| M1 | Client accounts and companies | 8 | 80% | 6.4 |
+| M1 | Client accounts and companies | 8 | 90% | 7.2 |
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
 | M3 | Client chat and AI support | 8 | 80% | 6.4 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
@@ -46,7 +46,7 @@ Total weight: 191. Points done: 137.1. Overall: 137.1 / 191 = **72%**.
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
 | M13 | Notifications and meetings | 8 | 85% | 6.8 |
 | M14 | AI and automation | 12 | 75% | 9.0 |
-| M15 | Security, change history, recovery | 8 | 90% | 7.2 |
+| M15 | Security, change history, recovery | 8 | 95% | 7.6 |
 | M16 | Screens and navigation | 8 | 20% | 1.6 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 60% | 4.8 |
@@ -225,7 +225,8 @@ Total weight: 191. Points done: 137.1. Overall: 137.1 / 191 = **72%**.
   and virus scanning of uploads once a scanner is installed.
 - Password asked again before salary, bank, payroll, emergency and account changes; optional screen lock
   with a PIN; a report-a-problem box.
-- Still not built from the security answers: the list of signed-in sessions and the recycle bin.
+- A list of signed-in devices that can be ended, a recycle bin to restore deleted records, a log of data
+  exports, and portal features switched off per client company.
 
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
@@ -320,3 +321,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 71% | Two-step sign-in and new-device alerts. The security module percentage is unchanged: several security answers are still unbuilt. |
 | 2026-12-10 | 71% | Account lock, password reset, password expiry, upload scanning. Merged locally, not deployed. |
 | 2026-12-10 | 72% | Password re-confirmation, screen lock, problem reports. Merged locally, not deployed. |
+| 2026-12-10 | 72% | Signed-in devices, recycle bin, export log, company feature switches. All 1,256 existing server tests pass. |
