@@ -25,7 +25,7 @@ existing pieces.)
 
 ## Cross-check against all 456 decisions
 
-Every decision was marked against the code in `17-decision-check.md`: 325 built, 27 partly built, 8 not built, 9 waiting on others and 87 needing no code. Of the 369 that ask for something to be built, 88% are built and the score with partly built counted as half is 91.7%, which agrees with the module estimate below.
+Every decision was marked against the code in `17-decision-check.md`: 326 built, 27 partly built, 8 not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 88% are built and the score with partly built counted as half is 91.7%, which agrees with the module estimate below.
 
 ## How the percentage is worked out
 
