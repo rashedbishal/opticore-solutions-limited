@@ -9,6 +9,7 @@ use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
 use App\Models\ProjectTaskFlag;
 use App\Models\SubProject;
+use App\Models\TaskExtensionRequest;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Projects\Projects;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,6 +46,7 @@ class TaskController extends Controller
             'due_on' => $t->due_on?->toDateString(),
             'assignee_ids' => $t->assigneeIds(),
             'assignees' => collect($t->assigneeIds())->map(fn (int $id): string => $names[$id] ?? '?')->all(),
+            'extension' => TaskExtensionRequest::query()->where('project_task_id', $t->id)->where('status', 'pending')->get()->map(fn (TaskExtensionRequest $x): array => ['id' => $x->id, 'by' => $x->employee_name, 'date' => $x->requested_due_on->toDateString(), 'reason' => $x->reason])->first(),
             'flags' => ProjectTaskFlag::query()->where('project_task_id', $t->id)->whereNull('resolved_at')->get()->map(fn (ProjectTaskFlag $f): array => ['id' => $f->id, 'by' => $f->employee_name, 'reason' => $f->reason])->all(),
         ];
         $open = fn (Builder $q): Builder => $q->with(['subProject.project'])->whereHas('status', fn ($s) => $s->where('is_finished', false))->orderByRaw('due_on asc nulls last');
@@ -96,6 +98,47 @@ class TaskController extends Controller
         }
 
         return back()->with('success', 'Your Team Leader has been told. Keep working until they decide.');
+    }
+
+    public function askForTime(Request $request, ProjectTask $task, OrderNotifications $notifications): RedirectResponse
+    {
+        $validated = $request->validate(['due_on' => ['required', 'date', 'after:today'], 'reason' => ['required', 'string', 'max:500']]);
+        $employee = $this->employee($request);
+
+        abort_unless($employee !== null && in_array($employee->id, $task->assigneeIds(), true), 404);
+
+        if (TaskExtensionRequest::query()->where('project_task_id', $task->id)->where('status', 'pending')->exists()) {
+            return back()->withErrors(['due_on' => 'A request for this task is already waiting.']);
+        }
+
+        TaskExtensionRequest::create(['project_task_id' => $task->id, 'employee_id' => $employee->id, 'employee_name' => $employee->full_name, 'requested_due_on' => $validated['due_on'], 'reason' => $validated['reason']]);
+
+        $leader = Department::query()->with('teamLeader.account')->find($task->subProject->department_id)?->teamLeader?->account;
+
+        if ($leader !== null) {
+            $notifications->toStaff($leader, "More time asked: {$task->title}", 'A request for more time', ["{$employee->full_name} asks for {$validated['due_on']}: {$validated['reason']}"], 'Open my tasks', route('staff.tasks'));
+        }
+
+        return back()->with('success', 'Sent to your Team Leader.');
+    }
+
+    public function decideTime(Request $request, TaskExtensionRequest $extension): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'answer' => ['nullable', 'string', 'max:500']]);
+        $employee = $this->employee($request);
+        $task = ProjectTask::query()->findOrFail($extension->project_task_id);
+
+        abort_unless($employee !== null && $this->leadsTask($employee, $task) && $extension->status === 'pending', 404);
+        // A Team Leader's own request goes to a Super Admin, not to themselves.
+        abort_if($extension->employee_id === $employee->id, 403);
+
+        $extension->update(['status' => $validated['approve'] ? 'approved' : 'rejected', 'answer' => $validated['answer'] ?? null, 'decided_by_name' => $employee->full_name, 'decided_at' => now()]);
+
+        if ($validated['approve']) {
+            $task->update(['due_on' => $extension->requested_due_on]);
+        }
+
+        return back();
     }
 
     public function resolve(Request $request, ProjectTaskFlag $flag): RedirectResponse

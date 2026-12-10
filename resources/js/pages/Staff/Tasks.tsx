@@ -12,6 +12,12 @@ interface Task {
     assignee_ids: number[];
     assignees: string[];
     flags: { id: number; by: string; reason: string }[];
+    extension?: {
+        id: number;
+        by: string;
+        date: string;
+        reason: string;
+    } | null;
 }
 
 interface Props {
@@ -45,6 +51,8 @@ function TaskCard({
     leader: boolean;
 }) {
     const [text, setText] = useState('');
+    const [date, setDate] = useState('');
+    const [why, setWhy] = useState('');
     const assign = (assignees: number[]) =>
         router.put(
             `/staff/tasks/${task.id}/assignees`,
@@ -114,6 +122,66 @@ function TaskCard({
                         ))}
                     </select>
                 </div>
+            )}
+
+            {task.extension ? (
+                <p className="text-amber-500">
+                    {task.extension.by} asks for {task.extension.date}:{' '}
+                    {task.extension.reason}
+                    {leader &&
+                        [true, false].map((approve) => (
+                            <button
+                                key={String(approve)}
+                                type="button"
+                                className={`${BUTTON} ml-2`}
+                                onClick={() =>
+                                    post(
+                                        `/staff/tasks/more-time/${task.extension!.id}`,
+                                        { approve },
+                                    )
+                                }
+                            >
+                                {approve ? 'Give the time' : 'No'}
+                            </button>
+                        ))}
+                </p>
+            ) : (
+                !leader && (
+                    <details>
+                        <summary className="cursor-pointer text-xs">
+                            Need more time?
+                        </summary>
+                        <div className="mt-1 flex flex-wrap gap-2">
+                            <input
+                                type="date"
+                                aria-label="New due date"
+                                value={date}
+                                onChange={(e) => setDate(e.target.value)}
+                                className={INPUT}
+                            />
+                            <input
+                                aria-label="Why more time"
+                                placeholder="Why"
+                                value={why}
+                                onChange={(e) => setWhy(e.target.value)}
+                                className={`${INPUT} flex-1`}
+                            />
+                            <button
+                                type="button"
+                                className={BUTTON}
+                                disabled={!date || !why}
+                                onClick={() =>
+                                    post(`/staff/tasks/${task.id}/more-time`, {
+                                        due_on: date,
+                                        reason: why,
+                                    })
+                                }
+                            >
+                                Ask
+                            </button>
+                        </div>
+                    </details>
+                )
             )}
 
             {task.flags.map((f) => (
@@ -211,7 +279,11 @@ export default function Tasks({
     members,
 }: Props) {
     const errors = usePage().props.errors as Record<string, string | undefined>;
-    const message = errors.status_id ?? errors.assignees ?? errors.decision;
+    const message =
+        errors.status_id ??
+        errors.assignees ??
+        errors.decision ??
+        errors.due_on;
 
     return (
         <>
