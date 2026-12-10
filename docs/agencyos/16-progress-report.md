@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-fourth update)
-**Overall progress: about 88%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (fifty-fifth update)
+**Overall progress: about 89%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 167.7. Overall: 167.7 / 191 = **88%**.
+Total weight: 191. Points done: 169.1. Overall: 169.1 / 191 = **89%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -39,8 +39,8 @@ Total weight: 191. Points done: 167.7. Overall: 167.7 / 191 = **88%**.
 | M5 | Quotations and orders | 12 | 95% | 11.4 |
 | M6 | Projects and tasks | 12 | 92% | 11.0 |
 | M7 | Templates and task assignment | 12 | 80% | 9.6 |
-| M8 | Employees and HR | 12 | 90% | 10.8 |
-| M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
+| M8 | Employees and HR | 12 | 95% | 11.4 |
+| M9 | Attendance, leave, overtime | 8 | 95% | 7.6 |
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
 | M11 | Super Admin control centre | 12 | 90% | 10.8 |
 | M12 | Finance and accounting | 12 | 75% | 9.0 |
@@ -340,3 +340,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 87% | Staff read receipts in project rooms, link to the chat from before the order. |
 | 2026-12-10 | 88% | Group staff calls (up to four). |
 | 2026-12-10 | 88% | Restore from the screen; backups signed. Tried only on a scratch database. |
+| 2026-12-10 | 89% | Warnings and discipline, several departments per person, workload page. |
