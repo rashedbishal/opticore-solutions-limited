@@ -125,6 +125,7 @@ it('suspends and reinstates a company while keeping its data, and audits both', 
         ->where('auditable_type', $this->acme->getMorphClass())
         ->where('auditable_id', $this->acme->id)
         ->oldest('occurred_at')
+        ->oldest('id')
         ->pluck('action')
         ->all();
 
