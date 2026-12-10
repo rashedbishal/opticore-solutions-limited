@@ -156,7 +156,9 @@ export default function ProjectIndex({
                                         {p.progress}%
                                         {p.risk && p.risk.level !== 'low' && (
                                             <span
-                                                title={p.risk.reasons.join(', ')}
+                                                title={p.risk.reasons.join(
+                                                    ', ',
+                                                )}
                                                 className={`block text-xs ${p.risk.level === 'high' ? 'text-red-400' : 'text-amber-300'}`}
                                             >
                                                 {p.risk.level} risk:{' '}

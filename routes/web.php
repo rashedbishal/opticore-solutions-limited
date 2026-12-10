@@ -73,6 +73,7 @@ use App\Http\Controllers\Admin\PettyCashController as AdminPettyCashController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioDetailsController as AdminPortfolioDetailsController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
+use App\Http\Controllers\Admin\ProjectClosureController as AdminProjectClosureController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\ProjectFileController as AdminProjectFileController;
 use App\Http\Controllers\Admin\ProjectTemplateController as AdminProjectTemplateController;
@@ -648,6 +649,10 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::prefix('projects')->name('projects.')->group(function () {
         Route::get('/', [AdminProjectController::class, 'index'])->name('index');
         Route::post('/', [AdminProjectController::class, 'store'])->name('store');
+        Route::get('closure-rules', [AdminProjectClosureController::class, 'rules'])->name('closure-rules');
+        Route::put('closure-rules', [AdminProjectClosureController::class, 'saveRule'])->name('closure-rules.save');
+        Route::post('{project}/close', [AdminProjectClosureController::class, 'close'])->name('close');
+        Route::post('{project}/reopen', [AdminProjectClosureController::class, 'reopen'])->name('reopen');
         Route::post('statuses', [AdminProjectController::class, 'storeStatus'])->name('statuses.store');
         Route::put('statuses/{status}', [AdminProjectController::class, 'updateStatus'])->name('statuses.update');
         Route::delete('statuses/{status}', [AdminProjectController::class, 'destroyStatus'])->name('statuses.destroy');

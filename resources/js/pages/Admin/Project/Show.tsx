@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import ClosureCard, {
+    type ClosureInfo,
+} from '@/components/Projects/ClosureCard';
 import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
 import adminRoutes from '@/routes/admin';
 
@@ -331,6 +334,7 @@ interface Room {
 }
 
 interface Props {
+    closure?: ClosureInfo | null;
     room?: Room;
     money: Money | null;
     templates: { id: number; name: string }[];
@@ -636,6 +640,7 @@ export default function ProjectShow({
     departments,
     employees,
     statuses,
+    closure,
 }: Props) {
     const holdForm = useForm({ reason: '' });
     const sub = useForm({ name: '', department_id: '' });
@@ -714,6 +719,9 @@ export default function ProjectShow({
             </div>
 
             {money && <BudgetCard projectId={project.id} money={money} />}
+            {closure && (
+                <ClosureCard projectId={project.id} closure={closure} />
+            )}
 
             <div className={CARD}>
                 <h2 className="mb-2 font-bold text-white">Hold</h2>
@@ -952,7 +960,9 @@ export default function ProjectShow({
                 </button>
             </form>
 
-            <div className={`${CARD} flex flex-wrap items-center gap-3 text-sm text-zinc-300`}>
+            <div
+                className={`${CARD} flex flex-wrap items-center gap-3 text-sm text-zinc-300`}
+            >
                 {'delivered' in project && project.delivered ? (
                     <span className="text-emerald-400">
                         Delivered on {project.delivered}
@@ -1009,7 +1019,9 @@ export default function ProjectShow({
 
                                 if (id) {
                                     router.post(
-                                        routes.roomMembers.store.url(project.id),
+                                        routes.roomMembers.store.url(
+                                            project.id,
+                                        ),
                                         { [kind]: Number(id) },
                                         { preserveScroll: true },
                                     );
@@ -1019,12 +1031,18 @@ export default function ProjectShow({
                         >
                             <option value="">+ Add a person…</option>
                             {employees.map((e) => (
-                                <option key={e.id} value={`employee_id:${e.id}`}>
+                                <option
+                                    key={e.id}
+                                    value={`employee_id:${e.id}`}
+                                >
                                     {e.name}
                                 </option>
                             ))}
                             {room.clients.map((c) => (
-                                <option key={`c${c.id}`} value={`user_id:${c.id}`}>
+                                <option
+                                    key={`c${c.id}`}
+                                    value={`user_id:${c.id}`}
+                                >
                                     {c.name} (client)
                                 </option>
                             ))}

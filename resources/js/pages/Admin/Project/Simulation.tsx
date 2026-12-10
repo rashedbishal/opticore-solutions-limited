@@ -32,8 +32,7 @@ export default function Simulation({ name, steps }: Props) {
                                 {s.position}.
                             </span>
                             <strong className="text-white">{s.title}</strong> ·{' '}
-                            {s.hours}h
-                            {s.due_on && ` · due ${s.due_on}`}
+                            {s.hours}h{s.due_on && ` · due ${s.due_on}`}
                             {s.after !== null && ` · after #${s.after}`}
                             {' · '}
                             {s.assignee ?? 'Team Leader assigns'}

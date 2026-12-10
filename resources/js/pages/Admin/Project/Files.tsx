@@ -50,9 +50,12 @@ export default function Files({ project, folders, files }: Props) {
                                     className="text-xs text-red-300"
                                     onClick={() =>
                                         window.confirm(`Delete ${f.name}?`) &&
-                                        router.delete(routes.destroy.url(f.id), {
-                                            preserveScroll: true,
-                                        })
+                                        router.delete(
+                                            routes.destroy.url(f.id),
+                                            {
+                                                preserveScroll: true,
+                                            },
+                                        )
                                     }
                                 >
                                     Delete

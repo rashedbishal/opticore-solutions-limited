@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\ClosedProjectsTakeNothingNew;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ProjectTask extends Model
 {
-    use Auditable, HasUlids;
+    use Auditable, ClosedProjectsTakeNothingNew, HasUlids;
 
     protected $guarded = [];
 
@@ -52,5 +53,10 @@ class ProjectTask extends Model
     public function assigneeIds(): array
     {
         return DB::table('project_task_assignees')->where('project_task_id', $this->id)->pluck('employee_id')->map(fn ($id): int => (int) $id)->all();
+    }
+
+    public function closureProjectId(): ?string
+    {
+        return SubProject::query()->whereKey($this->sub_project_id)->value('project_id');
     }
 }

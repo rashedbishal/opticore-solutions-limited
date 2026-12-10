@@ -21,6 +21,7 @@ use App\Models\SubProject;
 use App\Models\User;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Finance\Budgets;
+use App\Support\Projects\Closure;
 use App\Support\Projects\ProjectRisk;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
@@ -76,6 +77,25 @@ class ProjectController extends Controller
         return redirect()->route('admin.projects.show', $project->id)->with('success', trim('Project created. '.$this->projects->capacityWarning($project->pm_employee_id, $project->id)));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function closureProps(Project $project, Admin $admin): array
+    {
+        $closure = app(Closure::class);
+        $rule = $closure->rule($project);
+        $at = $project->getAttribute('closed_at');
+
+        return [
+            'closed' => $at === null ? null : substr((string) $at, 0, 10).' by '.$project->getAttribute('closed_by_name'),
+            'checks' => $closure->automatic($project),
+            'items' => $rule['items'],
+            'authority' => Closure::AUTHORITIES[$rule['authority']],
+            'may_close' => $closure->mayClose($project, $admin),
+            'super' => $admin->is_super_admin || $admin->full_access,
+        ];
+    }
+
     public function show(Project $project): Response
     {
         $project->load(['status', 'serviceOrder:id,reference', 'subProjects.tasks.status']);
@@ -122,6 +142,7 @@ class ProjectController extends Controller
                 ])->all(),
             ])->all(),
             'hold' => $this->holdProps($project, $admin),
+            'closure' => $admin === null ? null : $this->closureProps($project, $admin),
             'money' => $admin !== null && $admin->canAccess('expenses') ? $this->moneyProps($project, $admin) : null,
             'templates' => ProjectTemplate::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'deliverables' => Deliverable::where('project_id', $project->id)->with(['versions', 'subProject'])->orderBy('created_at')->get()->map(fn (Deliverable $d): array => [

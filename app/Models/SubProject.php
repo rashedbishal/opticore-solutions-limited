@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\ClosedProjectsTakeNothingNew;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,7 +22,7 @@ use Illuminate\Support\Carbon;
  */
 class SubProject extends Model
 {
-    use Auditable, HasUlids;
+    use Auditable, ClosedProjectsTakeNothingNew, HasUlids;
 
     protected $guarded = [];
 

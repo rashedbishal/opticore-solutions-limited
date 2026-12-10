@@ -22,7 +22,8 @@ interface Props {
     threads?: { id: string; name: string }[];
 }
 
-const FIELD = 'rounded-lg border border-theme bg-theme-surface px-3 py-2 text-sm';
+const FIELD =
+    'rounded-lg border border-theme bg-theme-surface px-3 py-2 text-sm';
 
 /** The messages on a project, used by clients, employees and admins. */
 export default function RoomPanel({
