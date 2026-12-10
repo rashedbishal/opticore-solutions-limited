@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-fourth update)
-**Overall progress: about 67%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twenty-fifth update)
+**Overall progress: about 68%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,13 +28,13 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 127.3. Overall: 127.3 / 191 = **67%**.
+Total weight: 191. Points done: 128.9. Overall: 128.9 / 191 = **68%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 80% | 6.4 |
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
-| M3 | Client chat and AI support | 8 | 60% | 4.8 |
+| M3 | Client chat and AI support | 8 | 80% | 6.4 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 80% | 9.6 |
 | M6 | Projects and tasks | 12 | 70% | 8.4 |
@@ -304,3 +304,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 62% | Staff online status, portfolio search. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 63% | Half days, lateness rule, extra hours. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 67% | Project risk, automation rules, HR letters and change requests. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 68% | Counselor introduction and support hours in client chat. Merged locally, not deployed, not yet tested. |
