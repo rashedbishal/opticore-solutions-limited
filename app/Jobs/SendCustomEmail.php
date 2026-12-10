@@ -39,7 +39,9 @@ class SendCustomEmail implements ShouldQueue
         public string $emailTitle,
         public string $body,
         public array $attachmentPaths,
-    ) {}
+    ) {
+        $this->onQueue('low');
+    }
 
     public function handle(): void
     {

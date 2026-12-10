@@ -28,7 +28,9 @@ class ProcessLeadImport implements ShouldQueue
 
     public int $timeout = 55;
 
-    public function __construct(public string $importId) {}
+    public function __construct(public string $importId) {
+        $this->onQueue('low');
+    }
 
     public function handle(ImportLeadRow $importRow): void
     {

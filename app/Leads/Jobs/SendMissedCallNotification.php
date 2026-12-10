@@ -19,7 +19,9 @@ class SendMissedCallNotification implements ShouldQueue
 
     public int $tries = 3;
 
-    public function __construct(public string $callId) {}
+    public function __construct(public string $callId) {
+        $this->onQueue('high');
+    }
 
     public function handle(LeadPeople $people): void
     {

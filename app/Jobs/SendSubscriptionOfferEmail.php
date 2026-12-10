@@ -36,7 +36,9 @@ class SendSubscriptionOfferEmail implements ShouldQueue
         public array $subscriberEmails,
         public string $imagePath,
         public string $imageName,
-    ) {}
+    ) {
+        $this->onQueue('low');
+    }
 
     public function handle(): void
     {

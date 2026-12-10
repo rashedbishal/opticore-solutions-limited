@@ -41,7 +41,9 @@ class ReconcileOutboundMessageStatus implements ShouldQueue
         public ?string $threadId = null,
         public ?int $watermarkTimestamp = null,
         public ?string $failureReason = null,
-    ) {}
+    ) {
+        $this->onQueue('low');
+    }
 
     public function handle(): void
     {

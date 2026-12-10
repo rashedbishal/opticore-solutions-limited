@@ -26,7 +26,9 @@ class SendCallingAppCallPush implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public string $callId, public bool $ended) {}
+    public function __construct(public string $callId, public bool $ended) {
+        $this->onQueue('high');
+    }
 
     public function handle(CallingAppFirebase $firebase): void
     {

@@ -65,7 +65,9 @@ class ProcessEmailLeadSource implements ShouldQueue
     /**
      * @param  array<int, int>|null  $retryFailedMessageIds
      */
-    public function __construct(public LeadSource $source, public ?array $retryFailedMessageIds = null) {}
+    public function __construct(public LeadSource $source, public ?array $retryFailedMessageIds = null) {
+        $this->onQueue('low');
+    }
 
     /**
      * @return array<int, object>

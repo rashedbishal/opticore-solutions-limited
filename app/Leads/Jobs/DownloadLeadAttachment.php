@@ -36,7 +36,9 @@ class DownloadLeadAttachment implements ShouldQueue
         public string $platform,
         public ?string $remoteUrl = null,
         public ?string $mediaId = null,
-    ) {}
+    ) {
+        $this->onQueue('low');
+    }
 
     public function handle(MetaGraph $graph): void
     {

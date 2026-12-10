@@ -29,7 +29,9 @@ class SendPaymentInvoiceEmail implements ShouldQueue
 
     public function __construct(
         public Transaction $transaction
-    ) {}
+    ) {
+        $this->onQueue('high');
+    }
 
     public function handle(): void
     {

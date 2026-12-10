@@ -23,7 +23,9 @@ class SendCallPush implements ShouldQueue
 
     public int $tries = 2;
 
-    public function __construct(public string $callId, public bool $ended) {}
+    public function __construct(public string $callId, public bool $ended) {
+        $this->onQueue('high');
+    }
 
     public function handle(CallPush $push): void
     {
