@@ -6,14 +6,14 @@
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| Built | 337 | The decision is in the code. |
-| Partly built | 24 | Built, but something named below is missing. |
+| Built | 340 | The decision is in the code. |
+| Partly built | 21 | Built, but something named below is missing. |
 | Not built | 0 | Nothing in the code yet. |
 | Waiting on others | 9 | Needs your accountant, a first deploy, or a deferred job. |
 | No code needed | 86 | A process answer, an answer to keep things as they are, or "not needed". |
 | **Total** | **456** | |
 
-Of the **370** decisions that ask for something to be built, **337 are built (91%)** and 24 are partly built. Counting a partly built decision as half, that is **94.3%**.
+Of the **370** decisions that ask for something to be built, **340 are built (92%)** and 21 are partly built. Counting a partly built decision as half, that is **94.7%**.
 
 ## How this was checked
 
@@ -25,29 +25,26 @@ Of the **370** decisions that ask for something to be built, **337 are built (91
 
 None.
 
-## Partly built (24)
+## Partly built (21)
 
 - **AI-13** Risk detection approach: AI writes no explanations yet; the risk rules are built
 - **ARC-05** Ready for a future mobile app: Version 1 is read-only and covers the client portal's main lists; staff screens and writes have no API
 - **ARC-06** Actions that change two databases at once: The pattern exists and is used when staff leave; other two-database actions still save both sides directly
 - **ARC-11** File backups: Backup and restore built; off-server copy and rehearsal deferred
 - **ATT-13** Working on an off day: Recorded for information; the pay rule is the admin's
-- **AUD-03** What is audited: Key records are audited, not every record
+- **AUD-03** What is audited: Most business records are audited; not the client login record, website payments, or the meal database
 - **AUD-07** What goes to the recycle bin: Recycle bin covers main records, not all
 - **AUD-11** Version history screens: History screens exist for some records only
 - **CAT-02** Where instant-checkout plans live: Plans are moved into the catalogue only in effect (instant orders now follow the same pipeline)
 - **EXI-04** Existing Orders and Transactions screens: Orders and Transactions screens still exist beside billing
 - **EXI-05** Existing 'Client Workflow' module: Client Workflow still exists and still runs beside projects
 - **INT-04** Internal calls: Calls are built but never tried on real devices
-- **NOT-03** Editable templates: Client emails and staff order emails are editable; other staff emails are fixed
 - **ORG-20** Rules that vary by employment type: Notice period and leave vary by type; salary, joining letter and overtime do not
 - **POR-05** Content of the credentials area: No extra credentials items managed in the CMS
-- **QUO-22** Payment term types: Fixed number of percentage terms; not all of the blueprint's term types
 - **SA-04** What counts as 'modifying someone's work': Previous-editor approval covers sensitive types only, as decided
 - **SEC-01** Who must use two-factor sign-in: Two-step sign-in is built but optional until the mother admin requires it
 - **SEC-13** Downloading files securely: Links expire only for some downloads
 - **SEC-14** Virus scanning of uploads: Built, but needs the scanner installed on the server
-- **SEC-15** Allowed file types: Allow-lists exist on most upload areas, not all
 - **UX-08** Mobile priority: Light-theme and a11y code pass done; not verified on devices
 - **UX-09** Accessibility standard: Code pass and contrast measured; not tested with a screen reader or keyboard
 - **UX-12** 'Who acts next' display: Only on some screens
@@ -139,7 +136,7 @@ None.
 | ATT-32 | Employee targets | Built |  |
 | AUD-01 | Where audit records live | Built |  |
 | AUD-02 | Where approvals, versions and recycle-bin entries live | Built |  |
-| AUD-03 | What is audited | Partly built | Key records are audited, not every record |
+| AUD-03 | What is audited | Partly built | Most business records are audited; not the client login record, website payments, or the meal database |
 | AUD-04 | Auditing views | Built |  |
 | AUD-05 | Tamper protection | Built |  |
 | AUD-06 | Who reads audit logs | Built |  |
@@ -321,7 +318,7 @@ None.
 | NFR-09 | Disaster recovery test | No code needed |  |
 | NOT-01 | Email sending | Built |  |
 | NOT-02 | Mandatory notifications | No code needed | No code: an answer to keep as is, or not needed |
-| NOT-03 | Editable templates | Partly built | Client emails and staff order emails are editable; other staff emails are fixed |
+| NOT-03 | Editable templates | Built |  |
 | NOT-04 | Browser push for clients | Built |  |
 | NOT-05 | Digests | Built |  |
 | NOT-06 | WhatsApp notifications | No code needed | No code: an answer to keep as is, or not needed |
@@ -450,7 +447,7 @@ None.
 | QUO-19 | Terms and conditions | Built |  |
 | QUO-20 | Who confirms delivery dates | Built |  |
 | QUO-21 | Line breakdown shown to clients | Built |  |
-| QUO-22 | Payment term types | Partly built | Fixed number of percentage terms; not all of the blueprint's term types |
+| QUO-22 | Payment term types | Built |  |
 | QUO-23 | Monthly retainer services | Built |  |
 | QUO-24 | Scope changes after an order | Built |  |
 | QUO-25 | Cancellations and refunds | Built |  |
@@ -497,7 +494,7 @@ None.
 | SEC-12 | Encrypting sensitive personal data | Built |  |
 | SEC-13 | Downloading files securely | Partly built | Links expire only for some downloads |
 | SEC-14 | Virus scanning of uploads | Partly built | Built, but needs the scanner installed on the server |
-| SEC-15 | Allowed file types | Partly built | Allow-lists exist on most upload areas, not all |
+| SEC-15 | Allowed file types | Built |  |
 | SEC-16 | Exporting data | Built |  |
 | SEC-17 | Who sees the mother admin's actions | Built |  |
 | SEC-18 | External security test | No code needed | No code: an answer to keep as is, or not needed |
