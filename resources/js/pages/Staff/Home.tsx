@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
@@ -16,9 +16,52 @@ interface Props {
         team: { name: string }[];
     };
     links: { cms: boolean; meals: boolean };
+    today?: { started: string; late_minutes: number; source: string } | null;
 }
 
-export default function StaffHome({ employee, links }: Props) {
+function EndWork({ today }: { today: NonNullable<Props['today']> }) {
+    const form = useForm({ password: '' });
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post('/staff/attendance/end');
+            }}
+            className="neo-panel mt-8 space-y-3 rounded-2xl p-6 text-sm"
+        >
+            <p>
+                Your working day started at <strong>{today.started}</strong>
+                {today.late_minutes > 0 &&
+                    ` (${today.late_minutes} min after opening time)`}
+                .
+            </p>
+            <label htmlFor="end_password" className="block text-xs font-bold">
+                Enter your password to end work and sign out
+            </label>
+            <input
+                id="end_password"
+                type="password"
+                autoComplete="current-password"
+                value={form.data.password}
+                onChange={(e) => form.setData('password', e.target.value)}
+                className="w-full max-w-xs rounded-xl border border-theme bg-theme-surface px-4 py-2"
+            />
+            {form.errors.password && (
+                <p className="text-xs text-red-500">{form.errors.password}</p>
+            )}
+            <button
+                type="submit"
+                disabled={form.processing || !form.data.password}
+                className="block rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+            >
+                End work
+            </button>
+        </form>
+    );
+}
+
+export default function StaffHome({ employee, links, today }: Props) {
     return (
         <>
             <Head title="Staff home" />
@@ -58,6 +101,8 @@ export default function StaffHome({ employee, links }: Props) {
                     </dd>
                 </div>
             </dl>
+
+            {today && <EndWork today={today} />}
 
             {employee.team.length > 0 && (
                 <section className="mt-8">

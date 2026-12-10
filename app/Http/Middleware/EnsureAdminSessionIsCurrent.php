@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Attendance\AttendanceClock;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,6 +35,15 @@ class EnsureAdminSessionIsCurrent
             $request->session()->regenerateToken();
 
             return redirect()->route('admin.login')->with('error', 'This account has been switched off.');
+        }
+
+        // Ending the working day (or the office end time passing) signs the employee out.
+        if (app(AttendanceClock::class)->dayEnded($admin)) {
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('staff.login')->with('success', 'Your working day has ended. See you tomorrow.');
         }
 
         $sessionKey = 'admin_security_stamp';

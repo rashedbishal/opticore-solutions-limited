@@ -25,6 +25,7 @@ import {
     Contact,
     Inbox,
     Receipt,
+    Clock,
     FolderKanban,
     ListChecks,
     Star,
@@ -117,6 +118,12 @@ const NAV_ITEMS = [
         href: '/admin/projects',
         icon: FolderKanban,
         key: 'projects',
+    },
+    {
+        name: 'Attendance',
+        href: '/admin/attendance',
+        icon: Clock,
+        key: 'attendance',
     },
     {
         name: 'Employees',

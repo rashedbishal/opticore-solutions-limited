@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Employee;
 use App\Support\AdminSections;
+use App\Support\Attendance\AttendanceClock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,6 +21,20 @@ use Inertia\Response;
  */
 class PortalController extends Controller
 {
+    /**
+     * @return array{started: string, late_minutes: int, source: string}|null
+     */
+    private function today(Employee $employee): ?array
+    {
+        $record = app(AttendanceClock::class)->open($employee);
+
+        return $record === null ? null : [
+            'started' => $record->started_at->timezone(AttendanceClock::TIMEZONE)->format('H:i'),
+            'late_minutes' => $record->late_minutes,
+            'source' => $record->start_source,
+        ];
+    }
+
     public function home(Request $request): Response|RedirectResponse
     {
         $employee = $this->employee($request);
@@ -44,6 +59,7 @@ class PortalController extends Controller
                 'secondary_managers' => $employee->secondaryManagers->pluck('full_name')->all(),
                 'team' => $employee->directReports->where('status', 'active')->map(fn (Employee $e): array => ['name' => $e->full_name])->values()->all(),
             ],
+            'today' => $this->today($employee),
             'links' => [
                 'cms' => $this->hasCmsAccess($admin),
                 'meals' => $admin->canAccess('meal-management'),

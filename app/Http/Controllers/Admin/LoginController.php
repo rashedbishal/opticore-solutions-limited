@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Attendance\AttendanceClock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,14 @@ class LoginController extends Controller
 
         if (Auth::guard('admin')->attempt($credentials + ['disabled_at' => null])) {
             $request->session()->regenerate();
+
+            if ($message = app(AttendanceClock::class)->onSignIn(Auth::guard('admin')->user(), $request->ip())) {
+                Auth::guard('admin')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors(['email' => $message])->onlyInput('email');
+            }
 
             $email = Str::lower($request->string('email'));
             RateLimiter::clear(md5('admin-login'.$email.'|'.$request->ip()));

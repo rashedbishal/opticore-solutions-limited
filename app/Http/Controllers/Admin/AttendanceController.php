@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AttendanceRecord;
+use App\Models\AttendanceSetting;
+use App\Models\Employee;
+use App\Models\RemoteWorkDay;
+use App\Support\Attendance\AttendanceClock;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * HR: the day's attendance, the attendance rules and approved remote days.
+ * Gated by the `attendance` permission key.
+ */
+class AttendanceController extends Controller
+{
+    public function index(Request $request, AttendanceClock $clock): Response
+    {
+        $date = $request->validate(['date' => ['nullable', 'date']])['date'] ?? $clock->today();
+        $settings = AttendanceSetting::current();
+        $records = AttendanceRecord::query()->whereDate('work_date', $date)->get()->keyBy('employee_id');
+        $remote = RemoteWorkDay::query()->whereDate('work_date', $date)->pluck('employee_id')->all();
+
+        return Inertia::render('Admin/Attendance/Index', [
+            'date' => $date,
+            'rows' => Employee::query()->whereIn('status', ['active', 'offboarding'])->orderBy('full_name')->get()->map(function (Employee $e) use ($records, $remote): array {
+                $r = $records->get($e->id);
+
+                return [
+                    'employee_id' => $e->id,
+                    'name' => $e->full_name,
+                    'started' => $r?->started_at->timezone(AttendanceClock::TIMEZONE)->format('H:i'),
+                    'ended' => $r?->ended_at?->timezone(AttendanceClock::TIMEZONE)->format('H:i'),
+                    'ended_by' => $r?->ended_by,
+                    'late_minutes' => $r?->late_minutes,
+                    'source' => $r?->start_source,
+                    'is_off_day' => $r?->is_off_day,
+                    'remote_day' => in_array($e->id, $remote, true),
+                ];
+            })->all(),
+            'settings' => [
+                'office_start' => $settings->office_start,
+                'office_end' => $settings->office_end,
+                'grace_minutes' => $settings->grace_minutes,
+                'office_ips' => (string) $settings->office_ips,
+                'weekly_off_days' => $settings->weekly_off_days,
+            ],
+        ]);
+    }
+
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'office_start' => ['required', 'date_format:H:i'],
+            'office_end' => ['required', 'date_format:H:i', 'after:office_start'],
+            'grace_minutes' => ['required', 'integer', 'min:0', 'max:180'],
+            'office_ips' => ['nullable', 'string', 'max:2000'],
+            'weekly_off_days' => ['array'],
+            'weekly_off_days.*' => ['integer', 'between:0,6'],
+        ]);
+
+        AttendanceSetting::current()->update($validated + ['weekly_off_days' => $validated['weekly_off_days'] ?? []]);
+
+        return back()->with('success', 'Attendance rules saved.');
+    }
+
+    public function toggleRemote(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['employee_id' => ['required', 'integer', 'exists:admin.employees,id'], 'work_date' => ['required', 'date']]);
+        $query = RemoteWorkDay::query()->where('employee_id', $validated['employee_id'])->whereDate('work_date', $validated['work_date']);
+
+        if ($query->exists()) {
+            $query->delete();
+
+            return back()->with('success', 'Remote day removed.');
+        }
+
+        RemoteWorkDay::create($validated + ['approved_by_name' => $request->user('admin')->name]);
+
+        return back()->with('success', 'Remote day approved. They can sign in from anywhere that day.');
+    }
+}

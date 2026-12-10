@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
+use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
@@ -93,6 +94,7 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
+use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\LoginController as StaffLoginController;
 use App\Http\Controllers\Staff\PortalController as StaffPortalController;
 use App\Http\Controllers\SubscriptionController;
@@ -336,6 +338,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/profile', [StaffPortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [StaffPortalController::class, 'updateProfile'])->name('profile.update');
         Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
+        Route::post('/attendance/end', [StaffAttendanceController::class, 'end'])->name('attendance.end');
     });
 });
 
@@ -354,6 +357,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::get('attendance', [AdminAttendanceController::class, 'index'])->name('attendance.index');
+    Route::put('attendance/settings', [AdminAttendanceController::class, 'updateSettings'])->name('attendance.settings');
+    Route::post('attendance/remote-days', [AdminAttendanceController::class, 'toggleRemote'])->name('attendance.remote');
     Route::prefix('projects')->name('projects.')->group(function () {
         Route::get('/', [AdminProjectController::class, 'index'])->name('index');
         Route::post('/', [AdminProjectController::class, 'store'])->name('store');

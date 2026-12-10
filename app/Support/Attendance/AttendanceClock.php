@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Support\Attendance;
+
+use App\Models\Admin;
+use App\Models\AttendanceRecord;
+use App\Models\AttendanceSetting;
+use App\Models\Employee;
+use App\Models\RemoteWorkDay;
+use Illuminate\Support\Carbon;
+use Symfony\Component\HttpFoundation\IpUtils;
+
+/**
+ * Working hours. Signing in starts the day; the end-work button, or the office
+ * end time if it is forgotten, ends it. Days are counted in Asia/Dhaka.
+ */
+class AttendanceClock
+{
+    public const TIMEZONE = 'Asia/Dhaka';
+
+    public function today(): string
+    {
+        return now(self::TIMEZONE)->toDateString();
+    }
+
+    /**
+     * Called right after a correct password. Returns a message when this
+     * person may not sign in from here today, otherwise records the start.
+     */
+    public function onSignIn(Admin $admin, ?string $ip): ?string
+    {
+        $employee = Employee::query()->where('admin_id', $admin->getKey())->first();
+
+        if ($employee === null || ! in_array($employee->status, ['active', 'offboarding'], true)) {
+            return null;
+        }
+
+        $source = $this->source($employee, $ip);
+
+        if ($source === null) {
+            return 'You can only sign in from the office network, or on a remote day approved by HR.';
+        }
+
+        $this->start($employee, $ip, $source);
+
+        return null;
+    }
+
+    /**
+     * office, remote or open (no office address set up), or null when not allowed.
+     */
+    public function source(Employee $employee, ?string $ip): ?string
+    {
+        $ranges = $this->officeRanges();
+
+        if ($ranges === []) {
+            return 'open';
+        }
+
+        if ($ip !== null && IpUtils::checkIp($ip, $ranges)) {
+            return 'office';
+        }
+
+        return RemoteWorkDay::query()->where('employee_id', $employee->id)->whereDate('work_date', $this->today())->exists() ? 'remote' : null;
+    }
+
+    public function start(Employee $employee, ?string $ip, string $source): AttendanceRecord
+    {
+        $settings = AttendanceSetting::current();
+        $date = $this->today();
+        $existing = AttendanceRecord::query()->where('employee_id', $employee->id)->whereDate('work_date', $date)->first();
+
+        // Signing in again after ending the day simply resumes it.
+        if ($existing !== null) {
+            $existing->update(['ended_at' => null, 'ended_by' => null]);
+
+            return $existing;
+        }
+
+        $now = now();
+        $opens = Carbon::parse("{$date} {$settings->office_start}", self::TIMEZONE)->addMinutes($settings->grace_minutes);
+
+        return AttendanceRecord::create([
+            'employee_id' => $employee->id,
+            'work_date' => $date,
+            'started_at' => $now,
+            'start_ip' => $ip,
+            'start_source' => $source,
+            'late_minutes' => $now->greaterThan($opens) ? (int) $opens->diffInMinutes($now) : 0,
+            'is_off_day' => in_array(now(self::TIMEZONE)->dayOfWeek, $settings->weekly_off_days, true),
+        ]);
+    }
+
+    public function open(Employee $employee): ?AttendanceRecord
+    {
+        return AttendanceRecord::query()->where('employee_id', $employee->id)->whereDate('work_date', $this->today())->whereNull('ended_at')->first();
+    }
+
+    public function end(AttendanceRecord $record, string $by): AttendanceRecord
+    {
+        $record->update(['ended_at' => now(), 'ended_by' => $by]);
+
+        return $record;
+    }
+
+    /**
+     * Forgotten end-work: close every open day at the office end time (ATT-10).
+     * A day still running before office end is left alone.
+     */
+    public function closeForgotten(): int
+    {
+        $settings = AttendanceSetting::current();
+        $closed = 0;
+
+        AttendanceRecord::query()->whereNull('ended_at')->each(function (AttendanceRecord $record) use ($settings, &$closed): void {
+            $end = Carbon::parse($record->work_date->toDateString().' '.$settings->office_end, self::TIMEZONE);
+
+            if (now()->lessThan($end)) {
+                return;
+            }
+
+            $record->update(['ended_at' => $end->greaterThan($record->started_at) ? $end : $record->started_at, 'ended_by' => 'system']);
+            $closed++;
+        });
+
+        return $closed;
+    }
+
+    /**
+     * Has this employee's day been ended (so their session should stop)?
+     */
+    public function dayEnded(Admin $admin): bool
+    {
+        $employee = Employee::query()->where('admin_id', $admin->getKey())->first();
+
+        if ($employee === null) {
+            return false;
+        }
+
+        $record = AttendanceRecord::query()->where('employee_id', $employee->id)->whereDate('work_date', $this->today())->first();
+
+        return $record !== null && $record->ended_at !== null;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function officeRanges(): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) AttendanceSetting::current()->office_ips) ?: [])));
+    }
+}
