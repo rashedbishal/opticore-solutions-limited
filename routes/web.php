@@ -134,6 +134,7 @@ use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController
 use App\Http\Controllers\Staff\CallController as StaffCallController;
 use App\Http\Controllers\Staff\ChatController as StaffChatController;
 use App\Http\Controllers\Staff\DocumentController as StaffDocumentController;
+use App\Http\Controllers\Staff\EditApprovalController;
 use App\Http\Controllers\Staff\EvaluationController as StaffEvaluationController;
 use App\Http\Controllers\Staff\ExpenseController as StaffExpenseController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
@@ -194,6 +195,8 @@ Route::middleware(['auth:admin', 'admin.session'])->prefix('screen')->name('scre
     Route::get('reason', [ScreenController::class, 'reason'])->name('reason');
     Route::post('reason', [ScreenController::class, 'giveReason'])->name('reason.give');
     Route::get('reasons', [ScreenController::class, 'reasonList'])->name('reasons');
+    Route::get('edit-approvals', [EditApprovalController::class, 'index'])->name('edit-approvals');
+    Route::post('edit-approvals/{permission}', [EditApprovalController::class, 'decide'])->name('edit-approvals.decide');
     Route::put('reasons', [ScreenController::class, 'saveReasonList'])->name('reasons.save');
     Route::get('sessions', [SessionsController::class, 'index'])->name('sessions');
     Route::delete('sessions/{session}', [SessionsController::class, 'end'])->whereNumber('session')->name('sessions.end');

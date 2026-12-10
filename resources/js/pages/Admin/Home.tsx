@@ -80,6 +80,12 @@ export default function Home({ sections }: HomeProps) {
                 >
                     Actions that need a reason
                 </a>
+                <a
+                    href="/screen/edit-approvals"
+                    className="text-sm text-zinc-400 hover:text-zinc-200"
+                >
+                    Changes waiting for approval
+                </a>
             </div>
         </div>
     );

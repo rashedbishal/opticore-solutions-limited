@@ -3,11 +3,13 @@
 namespace App\Http\Middleware;
 
 use App\Models\AuditLog;
+use App\Models\EditPermission;
 use App\Support\Security\ActionReasons;
+use App\Support\Security\PreviousEditor;
 use App\Support\Security\Sessions;
 use Closure;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -91,6 +93,19 @@ class GuardStaffSession
             ]);
         }
 
-        return $next($request);
+        $permission = $request->isMethodSafe() ? true : app(PreviousEditor::class)->check($request, $admin);
+
+        if ($permission === false) {
+            return back(303)->with('success', 'Another Super Admin changed this last. They have been asked to approve; try again once they do.');
+        }
+
+        $response = $next($request);
+
+        // An approval is for one change: used only when that change went through.
+        if ($permission instanceof EditPermission && $response->getStatusCode() < 400 && ! $request->session()->has('errors')) {
+            $permission->update(['status' => 'used']);
+        }
+
+        return $response;
     }
 }

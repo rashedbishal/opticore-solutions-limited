@@ -5,8 +5,9 @@ use App\Console\Commands\CleanStorage;
 use App\Console\Commands\CloseAttendanceDays;
 use App\Console\Commands\ExpireOrderDrafts;
 use App\Console\Commands\ExpireQuotations;
-use App\Console\Commands\PruneOrphanedCheckoutUploads;
 use App\Console\Commands\PostBooks;
+use App\Console\Commands\PruneOrphanedCheckoutUploads;
+use App\Console\Commands\RemindEditApprovals;
 use App\Console\Commands\RemindPayroll;
 use App\Console\Commands\RunAutomation;
 use App\Console\Commands\RunNightlyBackup;
@@ -14,15 +15,15 @@ use App\Console\Commands\SendApprovalReminders;
 use App\Console\Commands\SendHrReminders;
 use App\Console\Commands\SendInvoiceReminders;
 use App\Console\Commands\SendMeetingReminders;
-use App\Console\Commands\SendStaffDigests;
 use App\Console\Commands\SendProjectAlerts;
+use App\Console\Commands\SendStaffDigests;
 use App\Console\Commands\WarmCache;
 use App\Http\Middleware\AuthenticateCallingAppDevice;
 use App\Http\Middleware\EnforceEmergencyControls;
-use App\Http\Middleware\GuardStaffSession;
 use App\Http\Middleware\EnsureAdminHasPermission;
 use App\Http\Middleware\EnsureAdminSessionIsCurrent;
 use App\Http\Middleware\EnsureClientCompanyIsActive;
+use App\Http\Middleware\GuardStaffSession;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
@@ -202,6 +203,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command(RunAutomation::class)->hourly()->withoutOverlapping();
         $schedule->command(SendApprovalReminders::class)->dailyAt('10:00')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(RemindPayroll::class)->monthlyOn(9, '09:30')->timezone('Asia/Dhaka');
+        $schedule->command(RemindEditApprovals::class)->dailyAt('10:00')->timezone('Asia/Dhaka');
         $schedule->command(SendProjectAlerts::class)->dailyAt('08:30')->timezone('Asia/Dhaka')->withoutOverlapping();
 
         // Sent quotations past their validity become expired.
