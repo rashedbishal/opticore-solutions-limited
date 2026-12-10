@@ -4,7 +4,9 @@ namespace App\Support;
 
 use App\Mail\TaskStatusMail;
 use App\Models\Category;
+use App\Models\Invoice;
 use App\Models\ServiceOrder;
+use App\Support\Invoicing\Invoices;
 use App\Support\Projects\Projects;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -84,6 +86,26 @@ class TaskGenerator
                 'payment_terms' => [['label' => 'Paid online at checkout', 'percent' => 100]],
                 'status' => 'confirmed',
             ]);
+
+            // Already paid, so the invoice is made, issued and settled at once. That puts it in
+            // the books and the profit reports like any other order (BDT only: foreign
+            // amounts would need a rate that this payment does not carry).
+            if ($order->currency === 'BDT') {
+                $invoices = app(Invoices::class);
+                $invoice = Invoice::withoutGlobalScopes()->create([
+                    'company_id' => $order->company_id,
+                    'service_order_id' => $order->id,
+                    'position' => 1,
+                    'label' => $task->task_name,
+                    'currency' => 'BDT',
+                    'percent' => 100,
+                    'amount' => $order->total,
+                    'vat_amount' => 0,
+                    'status' => Invoice::DRAFT,
+                ]);
+                $invoices->issue($invoice, now());
+                $invoices->recordPayment($invoice->refresh(), ['method' => 'online', 'amount' => $order->total, 'note' => "Website checkout {$transaction->transaction_id}"]);
+            }
 
             app(Projects::class)->createFromOrder($order, $task->task_name, null);
         } catch (Throwable $e) {
