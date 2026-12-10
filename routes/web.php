@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatContr
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ServiceOrderController as AdminServiceOrderController;
 use App\Http\Controllers\Admin\BankReconciliationController as AdminBankController;
@@ -446,6 +447,11 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('companies', [AdminCompanyController::class, 'index'])->name('companies.index');
+    Route::post('companies', [AdminCompanyController::class, 'store'])->name('companies.store');
+    Route::put('companies/{company}/counselor', [AdminCompanyController::class, 'assign'])->name('companies.assign');
+    Route::post('companies/{company}/suspend', [AdminCompanyController::class, 'suspend'])->name('companies.suspend');
+    Route::post('companies/{company}/reinstate', [AdminCompanyController::class, 'reinstate'])->name('companies.reinstate');
     Route::get('change-history', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
     Route::get('agency-overview', [AdminOverviewController::class, 'index'])->name('agency-overview.index');
     Route::get('staff-chat/{room?}', [AdminStaffChatController::class, 'index'])->name('staff-chat.index');

@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\Company;
+use App\Models\User;
+use App\Support\Clients\ClientCompanies;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use Throwable;
+
+/**
+ * Client companies: add and invite, look after, suspend (Tier 2 CLI-21,
+ * CLI-24, CLI-25). Gated by the `companies` permission key. Staff without full
+ * access see the companies assigned to them and ones nobody has taken yet.
+ */
+class CompanyController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $search = (string) ($request->validate(['search' => ['nullable', 'string', 'max:80']])['search'] ?? '');
+        $admins = Admin::query()->whereNull('disabled_at')->orderBy('name')->get(['id', 'name']);
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return Inertia::render('Admin/Companies/Index', [
+            'search' => $search,
+            'staff' => $admins->map(fn (Admin $a): array => ['id' => $a->id, 'name' => $a->name])->all(),
+            'companies' => $this->visible($request->user('admin'))->with('owner')
+                ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('name', 'ilike', $like)->orWhereHas('owner', fn (Builder $o) => $o->where('email', 'ilike', $like))))
+                ->orderBy('name')->limit(100)->get()->map(fn (Company $c): array => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'type' => $c->type,
+                    'status' => $c->status,
+                    'reason' => $c->getAttribute('suspension_reason'),
+                    'contact' => $c->owner === null ? null : "{$c->owner->name} · {$c->owner->email}",
+                    'counselor_id' => $c->getAttribute('counselor_admin_id'),
+                ])->all(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->whereNull('deleted_at')],
+            'company_name' => ['nullable', 'string', 'max:255'],
+            'industry' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $user = DB::transaction(function () use ($validated, $request): User {
+            // Nobody knows this password: the client sets their own from the emailed link.
+            $user = User::create(['name' => $validated['name'], 'email' => $validated['email'], 'password' => Str::password(40)]);
+            $user->forceFill(['email_verified_at' => now()])->save();
+
+            $company = ClientCompanies::createFor($user, filled($validated['company_name'] ?? null) ? Company::TYPE_COMPANY : Company::TYPE_INDIVIDUAL, $validated);
+            $company->forceFill(['counselor_admin_id' => $request->user('admin')->getKey()])->save();
+
+            return $user;
+        });
+
+        try {
+            Password::sendResetLink(['email' => $user->email]);
+        } catch (Throwable $e) {
+            Log::error('Client invitation email failed.', ['user_id' => $user->id, 'message' => $e->getMessage()]);
+
+            return back()->with('error', 'Added, but the invitation email failed. Ask them to use "Forgot password".');
+        }
+
+        return back()->with('success', 'Client added. They have an email to set their password.');
+    }
+
+    public function assign(Request $request, string $company): RedirectResponse
+    {
+        $validated = $request->validate(['counselor_admin_id' => ['nullable', 'integer', Rule::exists('admin.admins', 'id')]]);
+
+        $this->find($request, $company)->forceFill(['counselor_admin_id' => $validated['counselor_admin_id'] ?? null])->save();
+
+        return back();
+    }
+
+    public function suspend(Request $request, string $company): RedirectResponse
+    {
+        $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        $this->find($request, $company)->suspend($validated['reason']);
+
+        return back()->with('success', 'Suspended. Their data is kept.');
+    }
+
+    public function reinstate(Request $request, string $company): RedirectResponse
+    {
+        $this->find($request, $company)->reinstate();
+
+        return back()->with('success', 'Active again.');
+    }
+
+    /**
+     * @return Builder<Company>
+     */
+    private function visible(Admin $admin): Builder
+    {
+        return Company::query()->when(! $admin->isMotherAdmin() && ! $admin->full_access, fn (Builder $q) => $q->where(
+            fn (Builder $w) => $w->whereNull('counselor_admin_id')->orWhere('counselor_admin_id', $admin->getKey()),
+        ));
+    }
+
+    private function find(Request $request, string $company): Company
+    {
+        return $this->visible($request->user('admin'))->findOrFail($company);
+    }
+}

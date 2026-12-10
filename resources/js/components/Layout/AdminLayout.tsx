@@ -28,6 +28,7 @@ import {
     Clock,
     BookOpen,
     Gauge,
+    Building2,
     Megaphone,
     Siren,
     Trophy,
@@ -166,6 +167,12 @@ const NAV_ITEMS = [
         href: '/admin/agency-overview',
         icon: Gauge,
         key: 'agency-overview',
+    },
+    {
+        name: 'Client companies',
+        href: '/admin/companies',
+        icon: Building2,
+        key: 'companies',
     },
     {
         name: 'Employees',

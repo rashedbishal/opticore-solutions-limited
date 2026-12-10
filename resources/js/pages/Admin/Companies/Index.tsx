@@ -1,0 +1,209 @@
+import type { ReactNode } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import AdminLayout from '@/components/Layout/AdminLayout';
+import adminRoutes from '@/routes/admin';
+
+const INPUT =
+    'rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-sm text-white outline-none focus:border-violet-500/50';
+const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-4';
+const BUTTON =
+    'rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-200 disabled:opacity-50';
+
+interface Company {
+    id: string;
+    name: string;
+    type: string;
+    status: string;
+    reason: string | null;
+    contact: string | null;
+    counselor_id: number | null;
+}
+
+interface Props {
+    search: string;
+    staff: { id: number; name: string }[];
+    companies: Company[];
+}
+
+const routes = adminRoutes.companies;
+
+function CompanyRow({
+    company,
+    staff,
+}: {
+    company: Company;
+    staff: Props['staff'];
+}) {
+    const [reason, setReason] = useState('');
+
+    return (
+        <li className={`${CARD} flex flex-wrap items-center gap-3`}>
+            <span className="flex-1">
+                <strong className="text-white">{company.name}</strong>{' '}
+                <span className="text-xs text-zinc-500">{company.type}</span>
+                <span className="block text-xs">{company.contact}</span>
+                {company.status === 'suspended' && (
+                    <span className="block text-xs text-red-400">
+                        Suspended: {company.reason}
+                    </span>
+                )}
+            </span>
+            <select
+                aria-label={`Who looks after ${company.name}`}
+                value={company.counselor_id ?? ''}
+                onChange={(e) =>
+                    router.put(
+                        routes.assign.url(company.id),
+                        { counselor_admin_id: e.target.value || null },
+                        { preserveScroll: true },
+                    )
+                }
+                className={INPUT}
+            >
+                <option value="">Nobody yet</option>
+                {staff.map((s) => (
+                    <option key={s.id} value={s.id}>
+                        {s.name}
+                    </option>
+                ))}
+            </select>
+            {company.status === 'suspended' ? (
+                <button
+                    type="button"
+                    className={BUTTON}
+                    onClick={() =>
+                        router.post(
+                            routes.reinstate.url(company.id),
+                            {},
+                            { preserveScroll: true },
+                        )
+                    }
+                >
+                    Reinstate
+                </button>
+            ) : (
+                <span className="flex gap-2">
+                    <input
+                        aria-label={`Reason to suspend ${company.name}`}
+                        placeholder="Reason"
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        className={`${INPUT} w-40`}
+                    />
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        disabled={!reason}
+                        onClick={() =>
+                            window.confirm(`Suspend ${company.name}?`) &&
+                            router.post(
+                                routes.suspend.url(company.id),
+                                { reason },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        Suspend
+                    </button>
+                </span>
+            )}
+        </li>
+    );
+}
+
+export default function Companies({ search, staff, companies }: Props) {
+    const [term, setTerm] = useState(search);
+    const form = useForm({
+        name: '',
+        email: '',
+        company_name: '',
+        industry: '',
+    });
+    const errors = form.errors as Record<string, string | undefined>;
+
+    return (
+        <div className="mx-auto max-w-5xl space-y-4 text-sm text-zinc-300">
+            <h1 className="text-2xl font-bold text-white">Client companies</h1>
+
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    router.get(
+                        routes.index.url(),
+                        { search: term },
+                        { preserveState: true },
+                    );
+                }}
+                className="flex gap-2"
+            >
+                <input
+                    aria-label="Search"
+                    placeholder="Company or email"
+                    value={term}
+                    onChange={(e) => setTerm(e.target.value)}
+                    className={`${INPUT} flex-1`}
+                />
+                <button type="submit" className={BUTTON}>
+                    Search
+                </button>
+            </form>
+
+            <ul className="space-y-2">
+                {companies.map((c) => (
+                    <CompanyRow key={c.id} company={c} staff={staff} />
+                ))}
+            </ul>
+
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.post(routes.store.url(), {
+                        preserveScroll: true,
+                        onSuccess: () => form.reset(),
+                    });
+                }}
+                className={`${CARD} flex flex-wrap gap-2`}
+            >
+                <h2 className="w-full text-lg font-bold text-white">
+                    Add a client and invite them
+                </h2>
+                {(
+                    [
+                        ['name', 'Contact name'],
+                        ['email', 'Email'],
+                        ['company_name', 'Company (empty for a person)'],
+                        ['industry', 'Industry'],
+                    ] as const
+                ).map(([field, label]) => (
+                    <input
+                        key={field}
+                        aria-label={label}
+                        placeholder={label}
+                        value={form.data[field]}
+                        onChange={(e) => form.setData(field, e.target.value)}
+                        className={INPUT}
+                    />
+                ))}
+                <button
+                    type="submit"
+                    className={BUTTON}
+                    disabled={
+                        form.processing || !form.data.name || !form.data.email
+                    }
+                >
+                    Send invitation
+                </button>
+                {(errors.email || errors.name) && (
+                    <p className="w-full text-red-400">
+                        {errors.email ?? errors.name}
+                    </p>
+                )}
+            </form>
+        </div>
+    );
+}
+
+Companies.layout = (page: ReactNode) => (
+    <AdminLayout title="Client companies">{page}</AdminLayout>
+);

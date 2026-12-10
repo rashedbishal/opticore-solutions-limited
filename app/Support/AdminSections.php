@@ -49,6 +49,7 @@ class AdminSections
                     ['key' => 'customer-conversations', 'label' => 'Customer Support', 'href' => '/admin/customer-conversations'],
                     ['key' => 'leads', 'label' => 'Leads', 'href' => '/admin/leads'],
                     ['key' => 'clients', 'label' => 'Clients', 'href' => '/admin/clients'],
+                    ['key' => 'companies', 'label' => 'Client companies', 'href' => '/admin/companies'],
                     ['key' => 'orders', 'label' => 'Orders', 'href' => '/admin/orders'],
                     ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
                     ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],

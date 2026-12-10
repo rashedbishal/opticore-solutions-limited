@@ -48,6 +48,7 @@ class AdminPermissions
             ['key' => 'agency-overview', 'label' => 'Agency overview'],
             ['key' => 'announcements', 'label' => 'Announcements'],
             ['key' => 'clients', 'label' => 'Clients'],
+            ['key' => 'companies', 'label' => 'Client companies'],
             ['key' => 'tasks', 'label' => 'Client Workflow'],
             ['key' => 'client-reviews', 'label' => 'Review Control'],
             ['key' => 'testimonials', 'label' => 'Testimonials'],
