@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-sixth update)
+**Last updated:** 2026-12-10 (fifty-seventh update)
 **Overall progress: about 89%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -342,3 +342,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 88% | Restore from the screen; backups signed. Tried only on a scratch database. |
 | 2026-12-10 | 89% | Warnings and discipline, several departments per person, workload page. |
 | 2026-12-10 | 89% | Profit breakdowns with a department split. |
+| 2026-12-10 | 89% | Editable staff order emails, AI translation switch, waiting-for-client tracking, per-project due-date rule. |
