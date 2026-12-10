@@ -36,6 +36,7 @@ interface Props {
         secondary_manager_ids: number[];
         joined_on: string;
         probation_ends_on: string | null;
+        contract_ends_on?: string | null;
         status: string;
         is_team_leader: boolean;
     } | null;
@@ -77,6 +78,7 @@ export default function EmployeeForm({
         secondary_manager_ids: employee?.secondary_manager_ids ?? [],
         joined_on: employee?.joined_on ?? '',
         probation_ends_on: employee?.probation_ends_on ?? '',
+        contract_ends_on: employee?.contract_ends_on ?? '',
     });
     const errorMap = errors as Record<string, string | undefined>;
     const messages = Object.values(errorMap).filter(Boolean) as string[];
@@ -207,6 +209,7 @@ export default function EmployeeForm({
                 )}
                 {text('joined_on', 'Joined on', 'date', { required: true })}
                 {text('probation_ends_on', 'Probation ends on', 'date')}
+                {text('contract_ends_on', 'Contract ends on', 'date')}
                 <div>
                     <label htmlFor="reports_to_employee_id" className={LABEL}>
                         Reports to (approves leave)

@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $reports_to_employee_id
  * @property Carbon $joined_on
  * @property Carbon|null $probation_ends_on
+ * @property Carbon|null $contract_ends_on
  * @property string $status active|offboarding|former
  */
 class Employee extends Model
@@ -49,6 +50,7 @@ class Employee extends Model
             'bank_account_number' => 'encrypted',
             'joined_on' => 'date',
             'probation_ends_on' => 'date',
+            'contract_ends_on' => 'date',
         ];
     }
 
