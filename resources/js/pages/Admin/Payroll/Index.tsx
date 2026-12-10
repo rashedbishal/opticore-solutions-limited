@@ -144,6 +144,7 @@ export default function PayrollIndex({
     suggested_period,
 }: Props) {
     const [period, setPeriod] = useState(suggested_period);
+    const [bonus, setBonus] = useState(false);
     const [adv, setAdv] = useState({
         employee_id: '',
         amount: '',
@@ -185,11 +186,22 @@ export default function PayrollIndex({
                         onChange={(e) => setPeriod(e.target.value)}
                         className={INPUT}
                     />
+                    <label className="flex items-center gap-1 text-sm text-zinc-300">
+                        <input
+                            type="checkbox"
+                            checked={bonus}
+                            onChange={(e) => setBonus(e.target.checked)}
+                        />
+                        Festival bonus (half a salary, after 1 year)
+                    </label>
                     <button
                         type="button"
                         className={BUTTON}
                         onClick={() =>
-                            router.post(routes.generate.url(), { period })
+                            router.post(routes.generate.url(), {
+                                period,
+                                festival_bonus: bonus,
+                            })
                         }
                     >
                         Work out payslips

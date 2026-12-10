@@ -133,8 +133,8 @@ class PayrollController extends Controller
 
     public function generate(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['period' => ['required', 'string']]);
-        $result = $this->payroll->generate($validated['period'], $request->user('admin'));
+        $validated = $request->validate(['period' => ['required', 'string'], 'festival_bonus' => ['boolean']]);
+        $result = $this->payroll->generate($validated['period'], $request->user('admin'), (bool) ($validated['festival_bonus'] ?? false));
 
         return redirect()->route('admin.payroll.show', $result['run']->id)->with('success', 'Payslips worked out.'.($result['skipped'] === [] ? '' : ' Skipped: '.implode('; ', $result['skipped']).'.'));
     }

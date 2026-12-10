@@ -50,7 +50,7 @@ class Payroll
      *
      * @return array{run: PayrollRun, skipped: array<int, string>}
      */
-    public function generate(string $period, Admin $by): array
+    public function generate(string $period, Admin $by, bool $festivalBonus = false): array
     {
         if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period) !== 1) {
             throw ValidationException::withMessages(['period' => 'Use a month like 2026-11.']);
@@ -68,8 +68,9 @@ class Payroll
             throw ValidationException::withMessages(['period' => 'This month is already approved or paid.']);
         }
 
-        return DB::connection('admin')->transaction(function () use ($period, $by, $month, $run): array {
+        return DB::connection('admin')->transaction(function () use ($period, $by, $month, $run, $festivalBonus): array {
             $run ??= PayrollRun::create(['period' => $period, 'created_by_name' => $by->name]);
+            $run->update(['festival_bonus' => $festivalBonus]);
             $run->payslips()->delete();
             $skipped = [];
 
@@ -88,7 +89,7 @@ class Payroll
                     continue;
                 }
 
-                $run->payslips()->create($this->payslip($employee, $salary, $month, $end));
+                $run->payslips()->create($this->payslip($employee, $salary, $month, $end, $festivalBonus));
             }
 
             return ['run' => $run, 'skipped' => array_values($skipped)];
@@ -118,7 +119,7 @@ class Payroll
     /**
      * @return array<string, mixed>
      */
-    private function payslip(Employee $employee, Salary $salary, CarbonImmutable $month, CarbonImmutable $end): array
+    private function payslip(Employee $employee, Salary $salary, CarbonImmutable $month, CarbonImmutable $end, bool $festivalBonus): array
     {
         $daysInMonth = $month->daysInMonth;
         $start = $employee->joined_on->gt($month) ? CarbonImmutable::parse($employee->joined_on)->startOfDay() : $month;
@@ -145,6 +146,13 @@ class Payroll
                 $deduct = $deduct->plus($amount);
                 $lines[] = ['label' => $item->name, 'amount' => '-'.$amount->toScale(2)];
             }
+        }
+
+        // Festival bonus (PAY-02): half of the salary, after a full year of service.
+        if ($festivalBonus && $employee->joined_on->addYear()->lte($end)) {
+            $bonus = BigDecimal::of($salary->gross)->dividedBy(2, 2, RoundingMode::HalfUp);
+            $allow = $allow->plus($bonus);
+            $lines[] = ['label' => 'Festival bonus (50% of salary)', 'amount' => (string) $bonus->toScale(2)];
         }
 
         // Advances come back in instalments, never more than what is still owed.
