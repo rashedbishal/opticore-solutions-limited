@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (thirty-third update)
-**Overall progress: about 73%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (thirty-fourth update)
+**Overall progress: about 74%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,18 +28,18 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 139.3. Overall: 139.3 / 191 = **73%**.
+Total weight: 191. Points done: 141.3. Overall: 141.3 / 191 = **74%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
-| M1 | Client accounts and companies | 8 | 90% | 7.2 |
+| M1 | Client accounts and companies | 8 | 100% | 8.0 |
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
 | M3 | Client chat and AI support | 8 | 80% | 6.4 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 90% | 10.8 |
 | M6 | Projects and tasks | 12 | 90% | 10.8 |
 | M7 | Templates and task assignment | 12 | 60% | 7.2 |
-| M8 | Employees and HR | 12 | 80% | 9.6 |
+| M8 | Employees and HR | 12 | 90% | 10.8 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
 | M10 | Performance evaluation | 8 | 50% | 4.0 |
 | M11 | Super Admin control centre | 12 | 55% | 6.6 |
@@ -323,3 +323,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 72% | Password re-confirmation, screen lock, problem reports. Merged locally, not deployed. |
 | 2026-12-10 | 72% | Signed-in devices, recycle bin, export log, company feature switches. All 1,256 existing server tests pass. |
 | 2026-12-10 | 73% | Payslip notices, delivery shown to clients, chat group members, journal export. |
+| 2026-12-10 | 74% | Extra profile fields, industry list, view logging, holiday deadline warnings. |
