@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The books. Gated by the `accounting` permission key.
@@ -52,6 +53,33 @@ class AccountingController extends Controller
                 'lines' => $e->lines->map(fn (JournalLine $l): array => ['id' => $l->id, 'account' => "{$l->account->code} {$l->account->name}", 'memo' => $l->memo, 'debit' => $l->debit, 'credit' => $l->credit])->all(),
             ])->all(),
         ]);
+    }
+
+    /**
+     * Every journal line between two dates, for the accountant.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $validated = $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
+        $from = $validated['from'] ?? now()->startOfYear()->toDateString();
+        $to = $validated['to'] ?? now()->toDateString();
+
+        return response()->streamDownload(function () use ($from, $to): void {
+            $out = fopen('php://output', 'w');
+            // Cells a spreadsheet would read as a formula are made plain text.
+            $safe = fn (string $text): string => preg_match('/^[=+@-]/', $text) === 1 ? "'{$text}" : $text;
+            fputcsv($out, ['Reference', 'Date', 'Description', 'Account code', 'Account', 'Debit', 'Credit'], escape: '');
+
+            JournalEntry::query()->with('lines.account')->whereBetween('entry_on', [$from, $to])->chunkById(200, function ($entries) use ($out, $safe): void {
+                foreach ($entries as $entry) {
+                    foreach ($entry->lines as $line) {
+                        fputcsv($out, [$entry->reference, $entry->entry_on->toDateString(), $safe($entry->description), $line->account->code, $safe($line->account->name), $line->debit, $line->credit], escape: '');
+                    }
+                }
+            });
+
+            fclose($out);
+        }, "journal-{$from}-to-{$to}.csv", ['Content-Type' => 'text/csv']);
     }
 
     public function sync(BookKeeping $books): RedirectResponse

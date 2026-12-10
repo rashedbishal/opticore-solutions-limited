@@ -123,6 +123,12 @@ export default function AccountingIndex({ from, to, report }: Props) {
                 >
                     Post new records
                 </button>
+                <a
+                    href={routes.journal.export.url({ query: { from, to } })}
+                    className="text-cyan-300"
+                >
+                    Export CSV
+                </a>
                 <Link href={routes.bank.index.url()} className="text-cyan-300">
                     Bank →
                 </Link>

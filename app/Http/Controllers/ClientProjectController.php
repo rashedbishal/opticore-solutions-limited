@@ -53,6 +53,7 @@ class ClientProjectController extends Controller
                 'status' => $project->status->name,
                 'progress' => $this->projects->progress($project),
                 'due_on' => $project->due_on?->toDateString(),
+                'delivered_on' => $project->delivered_at?->toDateString(),
             ],
             'room' => $inRoom ? $room->messages($project->id, true) : null,
             'deliverables' => $deliverables->map(fn (Deliverable $d): array => [

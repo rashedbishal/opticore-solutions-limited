@@ -22,6 +22,7 @@ interface Props {
         status: string;
         progress: number;
         due_on: string | null;
+        delivered_on?: string | null;
     };
     room?: RoomMessage[] | null;
     deliverables: {
@@ -122,6 +123,12 @@ export default function ProjectShow({
                 {project.status} · {project.progress}% done
                 {project.due_on && ` · due ${project.due_on}`}
             </p>
+
+            {project.delivered_on && (
+                <p className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-500">
+                    Delivered on {project.delivered_on}. Thank you.
+                </p>
+            )}
 
             <h2 className="mb-2 text-lg font-bold text-foreground">
                 Your files

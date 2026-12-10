@@ -48,6 +48,31 @@ class StaffChat
         return $this->create($by, $name, true, $ids);
     }
 
+    /**
+     * A Team Leader in the group adds colleagues.
+     */
+    public function addMember(StaffChatRoom $room, Employee $by, int $employeeId): void
+    {
+        abort_unless($room->is_group && $this->isMember($room, $by), 404);
+
+        if (! $by->isTeamLeader()) {
+            throw ValidationException::withMessages(['employee_id' => 'Only a Team Leader can add people.']);
+        }
+
+        $person = Employee::query()->where('status', 'active')->find($employeeId)
+            ?? throw ValidationException::withMessages(['employee_id' => 'Choose an active colleague.']);
+
+        // Someone new starts with nothing unread, but can scroll back.
+        $room->members()->syncWithoutDetaching([$person->id => ['last_read_message_id' => (int) $room->messages()->max('id')]]);
+    }
+
+    public function leave(StaffChatRoom $room, Employee $employee): void
+    {
+        abort_unless($room->is_group && $this->isMember($room, $employee), 404);
+
+        $room->members()->detach($employee->id);
+    }
+
     public function isMember(StaffChatRoom $room, Employee $employee): bool
     {
         return $room->members()->where('employees.id', $employee->id)->exists();

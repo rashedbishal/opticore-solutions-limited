@@ -9,7 +9,13 @@ interface Props {
     me: number;
     is_team_leader: boolean;
     rooms: { id: number; title: string; unread: number }[];
-    room: { id: number; title: string; members: string[] } | null;
+    room: {
+        id: number;
+        title: string;
+        members: string[];
+        member_ids?: number[];
+        is_group?: boolean;
+    } | null;
     messages: {
         id: number;
         mine: boolean;
@@ -196,6 +202,44 @@ export default function StaffChat({
                             <p className="mb-3 text-xs text-theme-muted">
                                 {room.members.join(', ')}
                             </p>
+                            {room.is_group && (
+                                <div className="mb-2 flex flex-wrap items-center gap-3 text-xs">
+                                    {is_team_leader && (
+                                        <select
+                                            aria-label="Add a colleague to this group"
+                                            value=""
+                                            onChange={(e) =>
+                                                e.target.value &&
+                                                router.post(
+                                                    `/staff/chat/${room.id}/members`,
+                                                    { employee_id: e.target.value },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                            className={INPUT}
+                                        >
+                                            <option value="">Add someone…</option>
+                                            {colleagues
+                                                .filter((c) => !room.member_ids?.includes(c.id))
+                                                .map((c) => (
+                                                    <option key={c.id} value={c.id}>
+                                                        {c.name}
+                                                    </option>
+                                                ))}
+                                        </select>
+                                    )}
+                                    <button
+                                        type="button"
+                                        className="font-bold text-red-500"
+                                        onClick={() =>
+                                            window.confirm('Leave this group?') &&
+                                            router.post(`/staff/chat/${room.id}/leave`)
+                                        }
+                                    >
+                                        Leave group
+                                    </button>
+                                </div>
+                            )}
                             <ul className="neo-panel flex max-h-[28rem] flex-col-reverse gap-2 overflow-y-auto rounded-2xl p-4 text-sm">
                                 {[...messages].reverse().map((m) => (
                                     <li

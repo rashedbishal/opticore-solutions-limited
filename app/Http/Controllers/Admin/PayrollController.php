@@ -8,6 +8,7 @@ use App\Models\PayItem;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\SalaryAdvance;
+use App\Support\Orders\OrderNotifications;
 use App\Support\Payroll\Payroll;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -210,9 +211,18 @@ class PayrollController extends Controller
         return back()->with('success', $validated['approve'] ? 'Reopened. Work out the payslips again from the Payroll page.' : 'Rejected. The payroll stays paid.');
     }
 
-    public function markPaid(PayrollRun $run): RedirectResponse
+    public function markPaid(PayrollRun $run, OrderNotifications $notifications): RedirectResponse
     {
         $this->payroll->markPaid($run);
+
+        // No figures in the email: only that it is there to read.
+        foreach ($run->payslips()->with('employee.account')->get() as $slip) {
+            $account = $slip->employee->account;
+
+            if ($account !== null) {
+                $notifications->toStaff($account, "Your payslip for {$run->period} is ready", 'Payslip ready', ['Open the staff portal to see it.'], 'See my payslips', route('staff.payslips'));
+            }
+        }
 
         return back()->with('success', 'Marked as paid. Employees can now see their payslips.');
     }

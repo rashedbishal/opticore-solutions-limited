@@ -12,7 +12,7 @@ return [
 
     // SEC-16: downloads that take data out of the system, logged each time.
     'export_routes' => [
-        'admin.payroll.bank-list', 'admin.configuration.backup', 'admin.employees.documents.download', 'admin.meal-management.export*',
+        'admin.payroll.bank-list', 'admin.accounting.journal.export', 'admin.configuration.backup', 'admin.employees.documents.download', 'admin.meal-management.export*',
         'admin.transactions.export*', 'admin.subscriptions.export*', 'admin.leads.export*',
     ],
 

@@ -52,6 +52,8 @@ class ChatController extends Controller
                 'id' => $room->id,
                 'title' => $room->load('members')->titleFor($employee->id),
                 'members' => $room->members->pluck('full_name')->all(),
+                'member_ids' => $room->members->pluck('id')->all(),
+                'is_group' => $room->is_group,
             ],
             'messages' => $messages->map(fn (StaffChatMessage $m): array => [
                 'id' => $m->id,
@@ -106,6 +108,21 @@ class ChatController extends Controller
 
         // Always a download, never shown in the page.
         return Storage::disk('local')->download($message->attachment_path, $message->attachment_name);
+    }
+
+    public function addMember(Request $request, StaffChatRoom $room): RedirectResponse
+    {
+        $validated = $request->validate(['employee_id' => ['required', 'integer']]);
+        $this->chat->addMember($room, $this->employee($request), $validated['employee_id']);
+
+        return back();
+    }
+
+    public function leave(Request $request, StaffChatRoom $room): RedirectResponse
+    {
+        $this->chat->leave($room, $this->employee($request));
+
+        return redirect()->route('staff.chat');
     }
 
     private function employee(Request $request): Employee

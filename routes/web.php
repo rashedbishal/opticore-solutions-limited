@@ -450,6 +450,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
         Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
         Route::post('/chat/direct', [StaffChatController::class, 'direct'])->name('chat.direct');
+        Route::post('/chat/{room}/members', [StaffChatController::class, 'addMember'])->whereNumber('room')->name('chat.members');
+        Route::post('/chat/{room}/leave', [StaffChatController::class, 'leave'])->whereNumber('room')->name('chat.leave');
         Route::put('/chat/presence', [StaffChatController::class, 'presence'])->name('chat.presence');
         Route::post('/chat/groups', [StaffChatController::class, 'group'])->name('chat.group');
         Route::get('/chat/files/{message}', [StaffChatController::class, 'file'])->name('chat.file');
@@ -561,6 +563,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::prefix('accounting')->name('accounting.')->group(function () {
         Route::get('/', [AdminAccountingController::class, 'index'])->name('index');
         Route::get('journal', [AdminAccountingController::class, 'journal'])->name('journal');
+        Route::get('journal/export', [AdminAccountingController::class, 'export'])->name('journal.export');
         Route::post('journal', [AdminAccountingController::class, 'store'])->name('journal.store');
         Route::post('journal/{entry}/reverse', [AdminAccountingController::class, 'reverse'])->name('journal.reverse');
         Route::post('sync', [AdminAccountingController::class, 'sync'])->name('sync');
