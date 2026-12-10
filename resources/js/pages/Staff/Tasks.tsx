@@ -41,7 +41,8 @@ interface Props {
     }[];
 }
 
-const INPUT = 'rounded-lg border border-theme bg-theme-surface px-2 py-1 text-sm';
+const INPUT =
+    'rounded-lg border border-theme bg-theme-surface px-2 py-1 text-sm';
 const BUTTON = 'rounded-lg border border-theme px-3 py-1 text-xs font-bold';
 
 const post = (url: string, data: Record<string, string | boolean>) =>
@@ -61,6 +62,8 @@ function TaskCard({
     leader: boolean;
 }) {
     const [text, setText] = useState('');
+    const [answer, setAnswer] = useState('');
+    const [counter, setCounter] = useState('');
     const [date, setDate] = useState('');
     const [why, setWhy] = useState('');
     const [target, setTarget] = useState('');
@@ -183,22 +186,50 @@ function TaskCard({
                 <p className="text-amber-500">
                     {task.extension.by} asks for {task.extension.date}:{' '}
                     {task.extension.reason}
-                    {leader &&
-                        [true, false].map((approve) => (
-                            <button
-                                key={String(approve)}
-                                type="button"
-                                className={`${BUTTON} ml-2`}
-                                onClick={() =>
-                                    post(
-                                        `/staff/tasks/more-time/${task.extension!.id}`,
-                                        { approve },
-                                    )
-                                }
-                            >
-                                {approve ? 'Give the time' : 'No'}
-                            </button>
-                        ))}
+                    {leader && (
+                        <span className="ml-2 inline-flex flex-wrap items-center gap-2">
+                            <input
+                                aria-label="Your answer"
+                                placeholder="Answer (optional)"
+                                value={answer}
+                                onChange={(e) => setAnswer(e.target.value)}
+                                className={INPUT}
+                            />
+                            <input
+                                type="date"
+                                aria-label="A different date, if you refuse"
+                                title="A different date, if you refuse"
+                                value={counter}
+                                onChange={(e) => setCounter(e.target.value)}
+                                className={INPUT}
+                            />
+                            {[true, false].map((approve) => (
+                                <button
+                                    key={String(approve)}
+                                    type="button"
+                                    className={BUTTON}
+                                    onClick={() =>
+                                        post(
+                                            `/staff/tasks/more-time/${task.extension!.id}`,
+                                            {
+                                                approve,
+                                                answer: answer || null,
+                                                counter_due_on: approve
+                                                    ? null
+                                                    : counter || null,
+                                            },
+                                        )
+                                    }
+                                >
+                                    {approve
+                                        ? 'Give the time'
+                                        : counter
+                                          ? 'No, use this date'
+                                          : 'No'}
+                                </button>
+                            ))}
+                        </span>
+                    )}
                 </p>
             ) : (
                 !leader && (

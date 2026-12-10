@@ -131,7 +131,7 @@ class TaskController extends Controller
 
     public function decideTime(Request $request, TaskExtensionRequest $extension): RedirectResponse
     {
-        $validated = $request->validate(['approve' => ['required', 'boolean'], 'answer' => ['nullable', 'string', 'max:500']]);
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'answer' => ['nullable', 'string', 'max:500'], 'counter_due_on' => ['nullable', 'date', 'after_or_equal:today']]);
         $employee = $this->employee($request);
         $task = ProjectTask::query()->findOrFail($extension->project_task_id);
 
@@ -141,8 +141,20 @@ class TaskController extends Controller
 
         $extension->update(['status' => $validated['approve'] ? 'approved' : 'rejected', 'answer' => $validated['answer'] ?? null, 'decided_by_name' => $employee->full_name, 'decided_at' => now()]);
 
-        if ($validated['approve']) {
-            $task->update(['due_on' => $extension->requested_due_on]);
+        // A refusal can come with a different date instead (PRJ-20: decided case by case).
+        $newDate = $validated['approve'] ? $extension->requested_due_on : ($validated['counter_due_on'] ?? null);
+
+        if ($newDate !== null) {
+            $task->update(['due_on' => $newDate]);
+        }
+
+        $asker = Employee::query()->find($extension->employee_id)?->account;
+
+        if ($asker !== null) {
+            $outcome = $validated['approve'] ? 'Your extra time was approved' : ($newDate !== null ? 'Your extra time was answered with another date' : 'Your extra time was refused');
+            $line = $validated['approve'] ? "New due date: {$extension->requested_due_on->toDateString()}." : ($newDate !== null ? 'Instead, the new due date is '.\Illuminate\Support\Carbon::parse($newDate)->toDateString().'.' : 'The due date stays.');
+
+            app(\App\Support\Orders\OrderNotifications::class)->toStaff($asker, "{$outcome}: {$task->title}", $outcome, array_filter([$line, $validated['answer'] ?? null]), 'Open my tasks', route('staff.tasks'));
         }
 
         return back();
