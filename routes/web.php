@@ -193,6 +193,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
 });
 
 // Password re-confirmation, screen lock and problem reports for any signed-in staff account.
+// A file shared by a 30-minute signed link (SEC-13). The signature is the permission.
+Route::get('/shared/deliverables/{version}', [AdminDeliverableController::class, 'shared'])->middleware(['signed', 'throttle:30,1'])->name('shared.deliverable');
+
 Route::middleware(['auth:admin', 'admin.session'])->prefix('screen')->name('screen.')->group(function () {
     Route::get('confirm-password', [ScreenController::class, 'confirm'])->name('confirm');
     Route::post('confirm-password', [ScreenController::class, 'confirmed'])->middleware('throttle:two-factor')->name('confirmed');
@@ -719,6 +722,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('{project}/deliverables', [AdminDeliverableController::class, 'store'])->name('deliverables.store');
         Route::post('deliverables/{deliverable}/versions', [AdminDeliverableController::class, 'upload'])->name('deliverables.upload');
         Route::post('deliverables/{deliverable}/links', [AdminDeliverableController::class, 'uploadLink'])->name('deliverables.links.store');
+        Route::post('deliverables/versions/{version}/share', [AdminDeliverableController::class, 'share'])->middleware('throttle:20,1')->name('deliverables.share');
         Route::put('deliverables/{deliverable}/revisions', [AdminDeliverableController::class, 'revisions'])->name('deliverables.revisions');
         Route::put('deliverables/versions/{version}/cause', [AdminDeliverableController::class, 'cause'])->name('deliverables.cause');
         Route::post('versions/{version}/review', [AdminDeliverableController::class, 'review'])->name('versions.review');

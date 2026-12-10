@@ -97,7 +97,20 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                             className="font-bold text-cyan-300"
                         >
                             v{v.version} {v.file}
-                        </a>{' '}
+                        </a>
+                        <button
+                            type="button"
+                            className="ml-2 text-xs text-cyan-300"
+                            onClick={() =>
+                                router.post(
+                                    `/admin/projects/deliverables/versions/${v.id}/share`,
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            Share for 30 minutes
+                        </button>{' '}
                         <span className="text-xs text-zinc-500">
                             by {v.uploaded_by} · review: {v.review}
                             {v.review_note && ` (${v.review_note})`}

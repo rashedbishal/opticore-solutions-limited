@@ -10,6 +10,7 @@ use App\Support\Projects\Deliverables;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -75,6 +76,27 @@ class DeliverableController extends Controller
         ]))->save();
 
         return back()->with('success', 'Saved.');
+    }
+
+    /**
+     * A link anyone can open without signing in, which stops working after 30
+     * minutes (SEC-13). For sharing a file with someone outside the system.
+     */
+    public function share(DeliverableVersion $version): RedirectResponse
+    {
+        abort_if($version->getAttribute('external_url') !== null, 422);
+
+        return back()->with('success', 'Link (works for 30 minutes): '.URL::temporarySignedRoute('shared.deliverable', now()->addMinutes(30), ['version' => $version->id]));
+    }
+
+    /**
+     * Opened from a shared link: no sign-in, but the signature must be valid and unexpired.
+     */
+    public function shared(DeliverableVersion $version): StreamedResponse
+    {
+        abort_unless($version->file_path !== null && Storage::disk('local')->exists($version->file_path), 404);
+
+        return Storage::disk('local')->download($version->file_path, $version->original_name);
     }
 
     public function download(DeliverableVersion $version): StreamedResponse|RedirectResponse
