@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-eighth update)
+**Last updated:** 2026-12-10 (sixty-ninth update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -244,6 +244,8 @@ Total weight: 191. Points done: 175.7. Overall: 175.7 / 191 = **92%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Very large deliverables can be shared as a link (Drive, WeTransfer); the client's download opens the link.
+- Service cards, testimonials and the lightbox now read properly in the light theme.
 - Year-end closing: a Super Admin locks the books through a date, only the mother admin can reopen; late automatic entries for a closed period go into the first open day. No closing entries are made, since the balance sheet already adds up earnings.
 - Mushak 6.3 invoice layout, switched on in agency settings (seller BIN in `INVOICE_SELLER_BIN`); the legal fields need the accountant's check.
 - Work templates keep a frozen copy at each publish, and sub-projects record the version used.
@@ -385,3 +387,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 90% | Optional holidays employees can take. |
 | 2026-12-10 | 91% | Portfolio and credentials reachable inside the client portal. |
 | 2026-12-11 | 92% | Year-end lock, Mushak layout, template versions. |
+| 2026-12-11 | 92% | Deliverables as links, light-theme fixes. |
