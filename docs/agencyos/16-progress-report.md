@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 144.5. Overall: 144.5 / 191 = **76%**.
+Total weight: 191. Points done: 144.3. Overall: 144.3 / 191 = **76%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
