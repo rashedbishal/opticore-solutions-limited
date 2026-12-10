@@ -40,7 +40,7 @@ class EmployeeController extends Controller
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
             'employees' => Employee::query()
                 ->with(['department:id,name', 'designation:id,name', 'employmentType:id,name', 'manager:id,full_name'])
-                ->when($department, fn ($q) => $q->where('department_id', $department))
+                ->when($department, fn ($q) => $q->inDepartments([(int) $department]))
                 ->orderBy('full_name')
                 ->get()
                 ->map(fn (Employee $e): array => [
@@ -74,6 +74,23 @@ class EmployeeController extends Controller
         $this->applyManagers($employee, $validated);
 
         return redirect()->route('admin.employees.edit', $employee)->with('success', "{$employee->full_name} was added. Give them CMS access under Admins if they need it.");
+    }
+
+    /**
+     * Departments besides the main one (ORG-08).
+     */
+    public function departments(Request $request, Employee $employee): RedirectResponse
+    {
+        $ids = $request->validate(['department_ids' => ['present', 'array'], 'department_ids.*' => ['integer', 'exists:admin.departments,id']])['department_ids'];
+        $table = DB::connection('admin')->table('employee_departments');
+
+        DB::connection('admin')->transaction(function () use ($table, $employee, $ids): void {
+            $table->clone()->where('employee_id', $employee->id)->delete();
+            $table->clone()->insert(collect($ids)->unique()->reject(fn ($id): bool => (int) $id === $employee->department_id)
+                ->map(fn ($id): array => ['employee_id' => $employee->id, 'department_id' => (int) $id])->values()->all());
+        });
+
+        return back()->with('success', 'Saved.');
     }
 
     public function extraFields(Request $request, Employee $employee): RedirectResponse
@@ -122,6 +139,8 @@ class EmployeeController extends Controller
                 'probation_ends_on' => $employee->probation_ends_on?->toDateString(),
                 'contract_ends_on' => $employee->contract_ends_on?->toDateString(),
                 'extra_fields' => ProfileFields::for($employee),
+                'department_id' => $employee->department_id,
+                'other_department_ids' => array_values(array_diff($employee->departmentIds(), [$employee->department_id])),
                 'timeline' => $employee->events()->get()->map(fn ($e): array => ['id' => $e->id, 'on' => $e->happened_on->toDateString(), 'detail' => $e->detail])->all(),
                 'status' => $employee->status,
                 'is_team_leader' => $employee->isTeamLeader(),

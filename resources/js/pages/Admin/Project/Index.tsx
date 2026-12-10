@@ -115,6 +115,12 @@ export default function ProjectIndex({
                 >
                     Work templates →
                 </Link>
+                <Link
+                    href="/admin/projects/workload"
+                    className="text-sm text-cyan-300"
+                >
+                    Workload →
+                </Link>
             </div>
 
             <div className={CARD}>

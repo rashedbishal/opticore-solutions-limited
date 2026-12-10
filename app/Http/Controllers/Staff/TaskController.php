@@ -73,7 +73,7 @@ class TaskController extends Controller
                 'name' => $s->name,
                 'project' => "{$s->project->reference} {$s->project->name}",
             ])->all(),
-            'members' => Employee::query()->whereIn('department_id', $leads)->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name, 'level' => $e->skill_level, 'skills' => $e->skills])->all(),
+            'members' => Employee::query()->inDepartments($leads)->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name, 'level' => $e->skill_level, 'skills' => $e->skills])->all(),
         ]);
     }
 
@@ -226,7 +226,7 @@ class TaskController extends Controller
 
         // A Team Leader moves work only among their own team; people from other
         // departments already on the task stay on it.
-        $team = Employee::query()->where('department_id', $task->subProject->department_id)->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $team = Employee::query()->inDepartments([$task->subProject->department_id])->pluck('id')->map(fn ($id): int => (int) $id)->all();
         $outsiders = array_values(array_diff($task->assigneeIds(), $team));
         $chosen = array_map('intval', $validated['assignees']);
 
@@ -243,7 +243,7 @@ class TaskController extends Controller
     {
         $leader = $this->employee($request);
 
-        abort_unless($leader !== null && Department::query()->whereKey($member->department_id)->where('team_leader_employee_id', $leader->id)->exists(), 404);
+        abort_unless($leader !== null && Department::query()->whereIn('id', $member->departmentIds())->where('team_leader_employee_id', $leader->id)->exists(), 404);
 
         $member->update($request->validate(['skill_level' => ['nullable', 'integer', 'between:1,5'], 'skills' => ['nullable', 'string', 'max:500']]));
 

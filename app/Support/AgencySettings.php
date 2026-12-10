@@ -21,6 +21,7 @@ class AgencySettings
         'projects.alerts.overdue_escalate_after_days' => ['projects.alerts.overdue_escalate_after_days', 'Tell the project manager and Super Admins when a task is still late after (days)', 0, 60, 'Project alerts'],
         'projects.alerts.approval_reminder_days' => ['projects.alerts.approval_reminder_days', 'Nudge a Team Leader after a sub-project waits (days)', 0, 60, 'Project alerts'],
         'projects.alerts.approval_escalate_days' => ['projects.alerts.approval_escalate_days', 'Tell the Super Admins after a sub-project waits (days)', 0, 90, 'Project alerts'],
+        'staff.weekly_capacity_hours' => ['projects.weekly_capacity_hours', 'Usual hours of work a person can take on in a week', 1, 80, 'Project managers'],
         'projects.pm_capacity' => ['projects.pm_capacity', 'Warn when a project manager has this many unfinished projects', 1, 100, 'Project managers'],
         'finance.receipt_required_over' => ['finance.receipt_required_over', 'An expense needs a receipt above this amount (BDT)', 0, 10000000, 'Expenses'],
         'ai.monthly_reply_cap' => ['ai.monthly_reply_cap', 'Most AI replies in one month', 0, 100000, 'AI assistant'],

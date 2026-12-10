@@ -77,6 +77,7 @@ use App\Http\Controllers\Admin\PortfolioDetailsController as AdminPortfolioDetai
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
 use App\Http\Controllers\Admin\ProjectClosureController as AdminProjectClosureController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\WorkloadController as AdminWorkloadController;
 use App\Http\Controllers\Admin\ProjectFileController as AdminProjectFileController;
 use App\Http\Controllers\Admin\ProjectTemplateController as AdminProjectTemplateController;
 use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
@@ -659,6 +660,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('/', [AdminProjectController::class, 'index'])->name('index');
         Route::post('/', [AdminProjectController::class, 'store'])->name('store');
         Route::get('closure-rules', [AdminProjectClosureController::class, 'rules'])->name('closure-rules');
+        Route::get('workload', [AdminWorkloadController::class, 'index'])->name('workload');
+        Route::put('workload/{employee}', [AdminWorkloadController::class, 'update'])->name('workload.update');
         Route::put('closure-rules', [AdminProjectClosureController::class, 'saveRule'])->name('closure-rules.save');
         Route::post('{project}/close', [AdminProjectClosureController::class, 'close'])->name('close');
         Route::post('{project}/reopen', [AdminProjectClosureController::class, 'reopen'])->name('reopen');
@@ -704,6 +707,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     });
     Route::post('employees/extra-fields', [AdminEmployeeController::class, 'addExtraField'])->name('employees.extra-fields.store');
     Route::put('employees/{employee}/extra-fields', [AdminEmployeeController::class, 'extraFields'])->name('employees.extra-fields.update');
+    Route::put('employees/{employee}/departments', [AdminEmployeeController::class, 'departments'])->name('employees.departments.update');
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('employees/discipline', [AdminDisciplineController::class, 'index'])->name('employees.discipline.index');
     Route::post('employees/discipline', [AdminDisciplineController::class, 'store'])->name('employees.discipline.store');

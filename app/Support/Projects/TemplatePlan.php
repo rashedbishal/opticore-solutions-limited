@@ -19,7 +19,7 @@ class TemplatePlan
      */
     public function for(ProjectTemplate $template): array
     {
-        $team = Employee::query()->where('department_id', $template->department_id)->where('status', 'active')->orderBy('full_name')->get();
+        $team = Employee::query()->inDepartments([$template->department_id])->where('status', 'active')->orderBy('full_name')->get();
         $load = DB::table('project_task_assignees')
             ->join('project_tasks', 'project_tasks.id', '=', 'project_task_assignees.project_task_id')
             ->join('project_statuses', 'project_statuses.id', '=', 'project_tasks.status_id')

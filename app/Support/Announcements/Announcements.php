@@ -50,7 +50,7 @@ class Announcements
             throw ValidationException::withMessages(['audience' => 'You cannot send to that group.']);
         }
 
-        $recipients = Employee::query()->where('status', 'active')->when($audience === 'department', fn ($q) => $q->where('department_id', $departmentId))->with('account')->get();
+        $recipients = Employee::query()->where('status', 'active')->when($audience === 'department', fn ($q) => $q->inDepartments([$departmentId]))->with('account')->get();
 
         $announcement = Announcement::create([
             'title' => $title,
@@ -80,7 +80,7 @@ class Announcements
     public function forEmployee(Employee $employee): Collection
     {
         return Announcement::query()
-            ->where(fn ($q) => $q->where('audience', 'all')->orWhere('department_id', $employee->department_id))
+            ->where(fn ($q) => $q->where('audience', 'all')->orWhereIn('department_id', $employee->departmentIds()))
             ->where('created_at', '>=', $employee->created_at ?? now()->subYears(10))
             ->latest()->limit(50)->get();
     }

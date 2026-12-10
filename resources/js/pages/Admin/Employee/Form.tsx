@@ -40,6 +40,7 @@ interface Props {
         contract_ends_on?: string | null;
         timeline?: { id: number; on: string; detail: string }[];
         extra_fields?: { id: number; label: string; value: string }[];
+        other_department_ids?: number[];
         status: string;
         is_team_leader: boolean;
     } | null;
@@ -48,6 +49,50 @@ interface Props {
     employmentTypes: Named[];
     bloodGroups: string[];
     colleagues: { id: number; name: string; code: string }[];
+}
+
+function OtherDepartments({
+    employeeId,
+    mainId,
+    chosen,
+    departments,
+}: {
+    employeeId: number;
+    mainId: number;
+    chosen: number[];
+    departments: Named[];
+}) {
+    return (
+        <fieldset className="mx-auto mt-6 flex max-w-4xl flex-wrap gap-4 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 text-sm text-zinc-300">
+            <legend className="font-bold text-white">
+                Also works in these departments
+            </legend>
+            {departments
+                .filter((d) => d.id !== mainId)
+                .map((d) => (
+                    <label key={d.id} className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={chosen.includes(Number(d.id))}
+                            onChange={(e) =>
+                                router.put(
+                                    `/admin/employees/${employeeId}/departments`,
+                                    {
+                                        department_ids: e.target.checked
+                                            ? [...chosen, Number(d.id)]
+                                            : chosen.filter(
+                                                  (id) => id !== Number(d.id),
+                                              ),
+                                    },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        />
+                        {d.name}
+                    </label>
+                ))}
+        </fieldset>
+    );
 }
 
 function ExtraFields({
@@ -465,6 +510,15 @@ export default function EmployeeForm({
                     )}
                 </div>
             </form>
+
+            {employee && (
+                <OtherDepartments
+                    employeeId={employee.id}
+                    mainId={Number(data.department_id)}
+                    chosen={employee.other_department_ids ?? []}
+                    departments={departments}
+                />
+            )}
 
             {employee && (
                 <ExtraFields

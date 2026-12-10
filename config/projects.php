@@ -5,6 +5,9 @@
 | Admin sets the timings; alerts then go out automatically).
 */
 return [
+    // ATT-32: used for anyone without their own figure.
+    'weekly_capacity_hours' => (int) env('STAFF_WEEKLY_CAPACITY_HOURS', 40),
+
     // A project manager with this many unfinished projects gets a warning when given another (PRJ-25).
     'pm_capacity' => (int) env('PROJECT_PM_CAPACITY', 8),
 

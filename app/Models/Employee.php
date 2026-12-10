@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -45,6 +47,31 @@ class Employee extends Model
     protected array $auditExclude = ['date_of_birth', 'nid', 'bank_account_number', 'phone', 'personal_email', 'present_address', 'permanent_address'];
 
     protected $hidden = ['date_of_birth', 'nid', 'bank_account_number', 'payslip_password'];
+
+    /**
+     * People in any of these departments, as their main one or an extra one (ORG-08).
+     *
+     * @param  Builder<Employee>  $query
+     * @param  iterable<int, int>  $ids
+     */
+    public function scopeInDepartments(Builder $query, iterable $ids): void
+    {
+        $ids = collect($ids)->all();
+
+        $query->where(fn (Builder $q) => $q->whereIn('employees.department_id', $ids)->orWhereExists(
+            fn ($sub) => $sub->from('employee_departments')->whereColumn('employee_departments.employee_id', 'employees.id')->whereIn('employee_departments.department_id', $ids),
+        ));
+    }
+
+    /**
+     * @return array<int, int> the main department first
+     */
+    public function departmentIds(): array
+    {
+        $extra = DB::connection('admin')->table('employee_departments')->where('employee_id', $this->id)->pluck('department_id');
+
+        return $extra->prepend($this->department_id)->map(fn ($id): int => (int) $id)->unique()->values()->all();
+    }
 
     protected function casts(): array
     {
