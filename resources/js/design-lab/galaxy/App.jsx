@@ -39,7 +39,16 @@ export default function App() {
 
     return (
         <main
-            className={`portfolio galaxy-demo${away ? 'away' : ''}${far ? 'far' : ''}${boxed ? 'boxed' : ''}${side ? 'side' : ''}`}
+            className={[
+                'portfolio',
+                'galaxy-demo',
+                away && 'away',
+                far && 'far',
+                boxed && 'boxed',
+                side && 'side',
+            ]
+                .filter(Boolean)
+                .join(' ')}
         >
             <CosmosCanvas />
             <TopBar />
