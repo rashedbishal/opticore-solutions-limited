@@ -33,6 +33,47 @@ interface Props {
 
 const routes = adminRoutes.payroll;
 
+function Adjust({ runId, payslipId }: { runId: number; payslipId: number }) {
+    const [label, setLabel] = useState('');
+    const [amount, setAmount] = useState('');
+    const field =
+        'rounded-lg border border-white/8 bg-white/4 px-2 py-1 text-xs text-white';
+
+    return (
+        <div className="mt-1 flex flex-wrap gap-1">
+            <input
+                aria-label="What the one-off is for"
+                placeholder="One-off for…"
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                className={field}
+            />
+            <input
+                aria-label="One-off amount, negative to deduct"
+                placeholder="+/- amount"
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className={`${field} w-24`}
+            />
+            <button
+                type="button"
+                className="text-xs text-cyan-300 disabled:opacity-40"
+                disabled={!label || !amount}
+                onClick={() =>
+                    router.post(
+                        routes.adjust.url({ run: runId, payslip: payslipId }),
+                        { label, amount },
+                        { preserveScroll: true },
+                    )
+                }
+            >
+                Add
+            </button>
+        </div>
+    );
+}
+
 export default function Run({ run, payslips, totals }: Props) {
     const errors = usePage().props.errors as Record<string, string | undefined>;
     const [reason, setReason] = useState('');
@@ -180,6 +221,13 @@ export default function Run({ run, payslips, totals }: Props) {
                                             </li>
                                         ))}
                                     </ul>
+                                    {run.status === 'draft' &&
+                                        !run.awaiting && (
+                                            <Adjust
+                                                runId={run.id}
+                                                payslipId={p.id}
+                                            />
+                                        )}
                                 </td>
                                 <td>{p.gross}</td>
                                 <td>{p.absent}</td>

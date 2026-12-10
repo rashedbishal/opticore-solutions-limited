@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\PayItem;
+use App\Models\PayrollAdjustment;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\SalaryAdvance;
@@ -177,6 +178,22 @@ class PayrollController extends Controller
         $payslip->forceFill(['cash_paid_at' => $payslip->getAttribute('cash_paid_at') === null ? now() : null])->save();
 
         return back();
+    }
+
+    /**
+     * Add a one-off to someone's pay for this month, then work the month out again.
+     */
+    public function adjust(Request $request, PayrollRun $run, Payslip $payslip): RedirectResponse
+    {
+        abort_unless($payslip->payroll_run_id === $run->id && $run->status === 'draft', 404);
+
+        $validated = $request->validate(['label' => ['required', 'string', 'max:120'], 'amount' => ['required', 'numeric', 'not_in:0', 'between:-10000000,10000000']]);
+
+        PayrollAdjustment::create($validated + ['payroll_run_id' => $run->id, 'employee_id' => $payslip->employee_id, 'added_by_name' => $request->user('admin')->name]);
+
+        $this->payroll->generate($run->period, $request->user('admin'), (bool) $run->getAttribute('festival_bonus'));
+
+        return back()->with('success', 'Added, and the payslips were worked out again.');
     }
 
     public function requestApproval(Request $request, PayrollRun $run): RedirectResponse

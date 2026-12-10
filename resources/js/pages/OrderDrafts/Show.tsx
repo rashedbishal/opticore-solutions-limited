@@ -29,6 +29,12 @@ interface Field {
 type Answers = Record<string, string | string[]>;
 
 interface Props {
+    estimate?: {
+        price_from: number | null;
+        price_to: number | null;
+        days_from: number | null;
+        days_to: number | null;
+    };
     draft: {
         id: string;
         service: string;
@@ -64,7 +70,12 @@ function visibleFields(fields: Field[], answers: Answers): Field[] {
     return shown;
 }
 
-export default function OrderDraftShow({ draft, form, droppedAnswers }: Props) {
+export default function OrderDraftShow({
+    estimate,
+    draft,
+    form,
+    droppedAnswers,
+}: Props) {
     const [answers, setAnswers] = useState<Answers>({ ...draft.answers });
     const [status, setStatus] = useState<'saved' | 'saving' | 'error'>('saved');
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -125,6 +136,18 @@ export default function OrderDraftShow({ draft, form, droppedAnswers }: Props) {
                 <h1 className="text-3xl font-black text-foreground">
                     {draft.service}
                 </h1>
+                {estimate &&
+                    (estimate.price_from !== null ||
+                        estimate.days_from !== null) && (
+                        <p className="mb-6 rounded-xl border border-theme p-3 text-sm text-theme">
+                            Estimate only:
+                            {estimate.price_from !== null &&
+                                ` BDT ${estimate.price_from}${estimate.price_to ? ` to ${estimate.price_to}` : ''}`}
+                            {estimate.days_from !== null &&
+                                `, ${estimate.days_from}${estimate.days_to ? ` to ${estimate.days_to}` : ''} days`}
+                            . Your quotation gives the real figures.
+                        </p>
+                    )}
                 <span
                     role="status"
                     className={`text-xs font-bold ${status === 'error' ? 'text-red-500' : 'text-theme-muted'}`}

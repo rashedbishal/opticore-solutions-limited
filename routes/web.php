@@ -520,6 +520,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::put('services/{service}/estimates', [AdminServiceController::class, 'estimates'])->name('services.estimates');
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
     Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
         Route::get('/', [AdminAiAssistantController::class, 'index'])->name('index');
@@ -595,6 +596,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('runs/{run}/decision', [AdminPayrollController::class, 'decide'])->name('decide');
         Route::post('runs/{run}/paid', [AdminPayrollController::class, 'markPaid'])->name('paid');
         Route::post('runs/{run}/payslips/{payslip}/cash', [AdminPayrollController::class, 'cashPaid'])->name('cash');
+        Route::post('runs/{run}/payslips/{payslip}/adjust', [AdminPayrollController::class, 'adjust'])->name('adjust');
         Route::post('runs/{run}/reopen', [AdminPayrollController::class, 'requestReopen'])->name('reopen');
         Route::post('runs/{run}/reopen/decision', [AdminPayrollController::class, 'decideReopen'])->name('reopen.decide');
         Route::post('salaries/{employee}', [AdminPayrollController::class, 'setSalary'])->name('salary');

@@ -11,6 +11,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\Offboarding;
 use App\Models\PayItem;
+use App\Models\PayrollAdjustment;
 use App\Models\PayrollRun;
 use App\Models\Salary;
 use App\Models\SalaryAdvance;
@@ -90,7 +91,7 @@ class Payroll
                     continue;
                 }
 
-                $run->payslips()->create($this->payslip($employee, $salary, $month, $end, $festivalBonus));
+                $run->payslips()->create($this->payslip($employee, $salary, $month, $end, $festivalBonus, $run->id));
             }
 
             return ['run' => $run, 'skipped' => array_values($skipped)];
@@ -120,7 +121,7 @@ class Payroll
     /**
      * @return array<string, mixed>
      */
-    private function payslip(Employee $employee, Salary $salary, CarbonImmutable $month, CarbonImmutable $end, bool $festivalBonus): array
+    private function payslip(Employee $employee, Salary $salary, CarbonImmutable $month, CarbonImmutable $end, bool $festivalBonus, int $runId): array
     {
         $daysInMonth = $month->daysInMonth;
         $start = $employee->joined_on->gt($month) ? CarbonImmutable::parse($employee->joined_on)->startOfDay() : $month;
@@ -154,6 +155,13 @@ class Payroll
             $bonus = BigDecimal::of($salary->gross)->dividedBy(2, 2, RoundingMode::HalfUp);
             $allow = $allow->plus($bonus);
             $lines[] = ['label' => 'Festival bonus (50% of salary)', 'amount' => (string) $bonus->toScale(2)];
+        }
+
+        // One-off changes an admin made for this month.
+        foreach (PayrollAdjustment::query()->where('payroll_run_id', $runId)->where('employee_id', $employee->id)->orderBy('id')->get() as $change) {
+            $amount = BigDecimal::of($change->amount);
+            $amount->isNegative() ? $deduct = $deduct->plus($amount->negated()) : $allow = $allow->plus($amount);
+            $lines[] = ['label' => $change->label, 'amount' => (string) $amount->toScale(2)];
         }
 
         // Advances come back in instalments, never more than what is still owed.

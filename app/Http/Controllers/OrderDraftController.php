@@ -87,6 +87,12 @@ class OrderDraftController extends Controller
                 'expires_at' => $draft->expires_at->toIso8601String(),
             ],
             'form' => $draft->formVersion->form()->toArray(),
+            'estimate' => [
+                'price_from' => $draft->service->getAttribute('price_from'),
+                'price_to' => $draft->service->getAttribute('price_to'),
+                'days_from' => $draft->service->getAttribute('days_from'),
+                'days_to' => $draft->service->getAttribute('days_to'),
+            ],
             'droppedAnswers' => $dropped,
         ]);
     }

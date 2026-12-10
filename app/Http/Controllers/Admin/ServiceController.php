@@ -12,6 +12,7 @@ use App\Models\ServiceField;
 use App\Models\ServiceFormVersion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -57,6 +58,18 @@ class ServiceController extends Controller
         return redirect()->route('admin.services.edit', $service)->with('success', 'Service created. Add its questions, then publish the form.');
     }
 
+    public function estimates(Request $request, Service $service): RedirectResponse
+    {
+        $service->forceFill($request->validate([
+            'price_from' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'price_to' => ['nullable', 'integer', 'gte:price_from', 'max:100000000'],
+            'days_from' => ['nullable', 'integer', 'min:0', 'max:3650'],
+            'days_to' => ['nullable', 'integer', 'gte:days_from', 'max:3650'],
+        ]))->save();
+
+        return back()->with('success', 'Estimates saved.');
+    }
+
     public function edit(Service $service): Response
     {
         return Inertia::render('Admin/Service/Edit', [
@@ -69,6 +82,10 @@ class ServiceController extends Controller
                 'description' => $service->description,
                 'sort_order' => $service->sort_order,
                 'is_active' => $service->is_active,
+                'price_from' => $service->getAttribute('price_from'),
+                'price_to' => $service->getAttribute('price_to'),
+                'days_from' => $service->getAttribute('days_from'),
+                'days_to' => $service->getAttribute('days_to'),
             ],
             'fields' => $service->fields()->get()->map(fn (ServiceField $field): array => [
                 'key' => $field->key,
