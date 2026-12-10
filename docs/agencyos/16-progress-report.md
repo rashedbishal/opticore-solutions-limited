@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (forty-third update)
+**Last updated:** 2026-12-10 (forty-fourth update)
 **Overall progress: about 84%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 159.5. Overall: 159.5 / 191 = **84%**.
+Total weight: 191. Points done: 160.3. Overall: 160.3 / 191 = **84%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Total weight: 191. Points done: 159.5. Overall: 159.5 / 191 = **84%**.
 | M7 | Templates and task assignment | 12 | 70% | 8.4 |
 | M8 | Employees and HR | 12 | 90% | 10.8 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
-| M10 | Performance evaluation | 8 | 60% | 4.8 |
+| M10 | Performance evaluation | 8 | 70% | 5.6 |
 | M11 | Super Admin control centre | 12 | 80% | 9.6 |
 | M12 | Finance and accounting | 12 | 75% | 9.0 |
 | M13 | Notifications and meetings | 8 | 90% | 7.2 |
@@ -330,3 +330,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 81% | Written reasons for chosen actions, staff browser notifications, quick-response reminder. |
 | 2026-12-10 | 83% | Seven navigation groups, figures on each group page, arrangeable staff home. Existing tests pass. |
 | 2026-12-10 | 84% | Password-locked payslips by email (needs qpdf on the server; never run with it). |
+| 2026-12-10 | 84% | Revision causes, and a quality measure that counts only our own errors. |
