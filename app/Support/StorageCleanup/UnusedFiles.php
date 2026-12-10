@@ -19,7 +19,7 @@ class UnusedFiles
 
     /** @var array<string, array<int, string>> */
     public const array PROTECTED = [
-        'local' => ['invoices', StorageRecycleBin::FOLDER, 'calling-app', 'livewire-tmp'],
+        'local' => ['invoices', StorageRecycleBin::FOLDER, 'calling-app', 'livewire-tmp', 'nightly-backups', 'db-backups'],
         'public' => [],
     ];
 
