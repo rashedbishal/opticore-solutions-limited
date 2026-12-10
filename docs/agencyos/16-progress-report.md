@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-second update)
+**Last updated:** 2026-12-10 (sixty-third update)
 **Overall progress: about 90%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 172.6. Overall: 172.6 / 191 = **90%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- General terms kept as numbered versions; each quotation carries the version it was sent with, plus any special terms.
 - Monthly retainers: each month a draft invoice is made for review, and a work template can be added to the project.
 - Super Admins can suspend and reinstate staff accounts, one or many, with a reason.
 - The client chat window says whether a counselor is online right now.
@@ -371,3 +372,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 89% | Chat window shows whether a counselor is online. |
 | 2026-12-10 | 90% | Suspend and reinstate staff accounts, singly or in bulk, with a reason. |
 | 2026-12-10 | 90% | Monthly retainers (draft invoice and work cycle each month). |
+| 2026-12-10 | 90% | Versioned general terms on quotations. |
