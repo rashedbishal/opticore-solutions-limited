@@ -35,7 +35,9 @@ interface Props {
         name: string;
         weight: number;
         is_active: boolean;
+        source?: string;
     }[];
+    sources?: Record<string, string>;
     departments: { id: number; name: string }[];
 }
 
@@ -90,7 +92,9 @@ export default function EvaluationsIndex({
     rows,
     criteria,
     departments,
+    sources = {},
 }: Props) {
+    const [source, setSource] = useState('manual');
     const [name, setName] = useState('');
     const [weight, setWeight] = useState('1');
     const [dept, setDept] = useState('');
@@ -254,6 +258,18 @@ export default function EvaluationsIndex({
                             </option>
                         ))}
                     </select>
+                    <select
+                        aria-label="How it is scored"
+                        value={source}
+                        onChange={(e) => setSource(e.target.value)}
+                        className={INPUT}
+                    >
+                        {Object.entries(sources).map(([key, label]) => (
+                            <option key={key} value={key}>
+                                {label}
+                            </option>
+                        ))}
+                    </select>
                     <button
                         type="button"
                         disabled={!name}
@@ -261,7 +277,12 @@ export default function EvaluationsIndex({
                         onClick={() =>
                             router.post(
                                 routes.criteria.store.url(),
-                                { name, weight, department_id: dept || null },
+                                {
+                                    name,
+                                    weight,
+                                    department_id: dept || null,
+                                    source,
+                                },
                                 {
                                     preserveScroll: true,
                                     onSuccess: () => setName(''),

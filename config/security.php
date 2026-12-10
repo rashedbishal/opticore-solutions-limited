@@ -21,7 +21,7 @@ return [
     'confirm_minutes' => 15,
     'sensitive_routes' => [
         'admin.payroll.salary', 'admin.payroll.bank', 'admin.payroll.decide', 'admin.payroll.paid', 'admin.payroll.reopen.decide',
-        'admin.emergency.toggle', 'admin.emergency.suspend',
+        'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.companies.merge',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',
         'admin.storage-cleanup.*',
     ],

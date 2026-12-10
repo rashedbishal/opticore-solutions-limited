@@ -534,6 +534,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::put('companies/{company}/counselor', [AdminCompanyController::class, 'assign'])->name('companies.assign');
     Route::post('companies/industries', [AdminCompanyController::class, 'storeIndustry'])->name('companies.industries.store');
     Route::delete('companies/industries/{industry}', [AdminCompanyController::class, 'destroyIndustry'])->name('companies.industries.destroy');
+    Route::post('companies/{company}/merge', [AdminCompanyController::class, 'merge'])->name('companies.merge');
     Route::put('companies/{company}/features', [AdminCompanyController::class, 'features'])->name('companies.features');
     Route::post('companies/{company}/suspend', [AdminCompanyController::class, 'suspend'])->name('companies.suspend');
     Route::post('companies/{company}/reinstate', [AdminCompanyController::class, 'reinstate'])->name('companies.reinstate');

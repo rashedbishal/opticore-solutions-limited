@@ -10,6 +10,8 @@ use App\Models\EvaluationAppeal;
 use App\Models\EvaluationCriterion;
 use App\Support\Performance\DepartmentRanking;
 use App\Support\Performance\Evaluations;
+use App\Support\Performance\Measured;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -46,7 +48,8 @@ class EvaluationController extends Controller
                 ],
                 'can_score' => $this->evaluations->mayScore($admin, $e),
             ])->all(),
-            'criteria' => EvaluationCriterion::query()->orderBy('department_id')->orderBy('id')->get(['id', 'department_id', 'name', 'weight', 'is_active']),
+            'criteria' => EvaluationCriterion::query()->orderBy('department_id')->orderBy('id')->get(['id', 'department_id', 'name', 'weight', 'is_active', 'source']),
+            'sources' => Measured::SOURCES,
             'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -134,6 +137,7 @@ class EvaluationController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'weight' => ['required', 'integer', 'min:1', 'max:100'],
             'department_id' => ['nullable', 'integer'],
+            'source' => ['sometimes', Rule::in(array_keys(Measured::SOURCES))],
         ]));
 
         return back()->with('success', 'Criterion added.');

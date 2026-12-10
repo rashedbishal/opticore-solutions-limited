@@ -11,6 +11,7 @@ use App\Models\Industry;
 use App\Models\User;
 use App\Support\Clients\ClientCompanies;
 use App\Support\Clients\ClientFeatures;
+use App\Support\Clients\CompanyMerge;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -125,6 +126,26 @@ class CompanyController extends Controller
         $industry->delete();
 
         return back();
+    }
+
+    /**
+     * Cannot be undone, so only a Super Admin, who types the name to confirm.
+     */
+    public function merge(Request $request, string $company, CompanyMerge $merger): RedirectResponse
+    {
+        $admin = $request->user('admin');
+        abort_unless($admin->isMotherAdmin() || $admin->full_access, 403);
+
+        $validated = $request->validate(['into' => ['required', 'string'], 'confirm_name' => ['required', 'string']]);
+        $duplicate = $this->find($request, $company);
+
+        if ($validated['confirm_name'] !== $duplicate->name) {
+            return back()->withErrors(['into' => 'The name you typed does not match.']);
+        }
+
+        $moved = $merger->merge($duplicate, $this->find($request, $validated['into']));
+
+        return back()->with('success', 'Merged. '.array_sum($moved).' record(s) moved.');
     }
 
     public function suspend(Request $request, string $company): RedirectResponse

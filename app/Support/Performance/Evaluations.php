@@ -120,7 +120,8 @@ class Evaluations
                 'id' => $c->id,
                 'name' => $c->name,
                 'weight' => $c->weight,
-                'score' => $given?->get($c->id)?->score,
+                // Measured criteria arrive filled in; the scorer may change them.
+                'score' => $given?->get($c->id)?->score ?? Measured::score((string) ($c->getAttribute('source') ?? 'manual'), $employee, $period),
             ])->values()->all(),
         ];
     }

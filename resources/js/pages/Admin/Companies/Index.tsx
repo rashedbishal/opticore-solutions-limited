@@ -35,11 +35,15 @@ function CompanyRow({
     company,
     staff,
     features,
+    others,
 }: {
     company: Company;
     staff: Props['staff'];
     features: { key: string; label: string }[];
+    others: Company[];
 }) {
+    const [into, setInto] = useState('');
+    const [typed, setTyped] = useState('');
     const off = company.disabled_features ?? [];
     const [reason, setReason] = useState('');
 
@@ -77,6 +81,50 @@ function CompanyRow({
                     </label>
                 ))}
             </span>
+            <details className="w-full text-xs">
+                <summary className="cursor-pointer text-zinc-500">
+                    Duplicate? Merge into another company
+                </summary>
+                <div className="mt-2 flex flex-wrap gap-2">
+                    <select
+                        aria-label={`Keep which company instead of ${company.name}`}
+                        value={into}
+                        onChange={(e) => setInto(e.target.value)}
+                        className={INPUT}
+                    >
+                        <option value="">Keep…</option>
+                        {others.map((o) => (
+                            <option key={o.id} value={o.id}>
+                                {o.name} ({o.contact})
+                            </option>
+                        ))}
+                    </select>
+                    <input
+                        aria-label="Type this company's name to confirm"
+                        placeholder={`Type: ${company.name}`}
+                        value={typed}
+                        onChange={(e) => setTyped(e.target.value)}
+                        className={INPUT}
+                    />
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        disabled={!into || typed !== company.name}
+                        onClick={() =>
+                            window.confirm(
+                                'Move everything and suspend this one? This cannot be undone.',
+                            ) &&
+                            router.post(
+                                routes.merge.url(company.id),
+                                { into, confirm_name: typed },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        Merge
+                    </button>
+                </div>
+            </details>
             <select
                 aria-label={`Who looks after ${company.name}`}
                 value={company.counselor_id ?? ''}
@@ -236,6 +284,7 @@ export default function Companies({
                         company={c}
                         staff={staff}
                         features={features}
+                        others={companies.filter((o) => o.id !== c.id)}
                     />
                 ))}
             </ul>

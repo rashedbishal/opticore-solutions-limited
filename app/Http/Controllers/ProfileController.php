@@ -8,6 +8,7 @@ use App\Models\Task;
 use App\Models\Transaction;
 use App\Support\InvoicePdfBuilder;
 use App\Support\PendingOrderResolver;
+use App\Support\AgencySettings;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -119,6 +120,8 @@ class ProfileController extends Controller
 
     public function deleteAccount(Request $request): RedirectResponse
     {
+        abort_unless(AgencySettings::int('clients.self_delete') === 1, 403, 'To close your account, please contact us.');
+
         $user = $request->user();
         $isSocialAccount = (bool) ($user->google_id || $user->facebook_id);
 
