@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-ninth update)
+**Last updated:** 2026-12-10 (thirtieth update)
 **Overall progress: about 71%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 134.7. Overall: 134.7 / 191 = **71%**.
+Total weight: 191. Points done: 135.5. Overall: 135.5 / 191 = **71%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Total weight: 191. Points done: 134.7. Overall: 134.7 / 191 = **71%**.
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
 | M13 | Notifications and meetings | 8 | 70% | 5.6 |
 | M14 | AI and automation | 12 | 75% | 9.0 |
-| M15 | Security, change history, recovery | 8 | 75% | 6.0 |
+| M15 | Security, change history, recovery | 8 | 85% | 6.8 |
 | M16 | Screens and navigation | 8 | 20% | 1.6 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 60% | 4.8 |
@@ -221,8 +221,10 @@ Total weight: 191. Points done: 134.7. Overall: 134.7 / 191 = **71%**.
 **Sign-in security**
 - Two-step sign-in for staff with an authenticator app, recovery codes and an emailed code. Off until set up;
   the mother admin can require it for everyone. Email alert on sign-in from a new browser.
-- Still not built from the security answers: account lock after five failures, screen lock, 90-day password
-  change, staff password reset by email, virus scanning of uploads, the recycle bin.
+- Account lock after five wrong passwords, staff password reset by email, password change every 90 days,
+  and virus scanning of uploads once a scanner is installed.
+- Still not built from the security answers: the screen lock, re-confirming the password for sensitive
+  actions, session list and the recycle bin.
 
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
@@ -315,3 +317,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 69% | Scope-change quotations, and a map of what is built. |
 | 2026-12-10 | 71% | Requests for more time, project team files, own activity. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 71% | Two-step sign-in and new-device alerts. The security module percentage is unchanged: several security answers are still unbuilt. |
+| 2026-12-10 | 71% | Account lock, password reset, password expiry, upload scanning. Merged locally, not deployed. |
