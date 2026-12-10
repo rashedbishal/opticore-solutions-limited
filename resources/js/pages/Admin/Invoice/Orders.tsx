@@ -157,6 +157,9 @@ export default function Orders({ orders }: { orders: Order[] }) {
     return (
         <div className="mx-auto max-w-4xl space-y-4 text-sm text-zinc-300">
             <h1 className="text-2xl font-bold text-white">Confirmed orders</h1>
+            <a href="/admin/retainers" className="text-sm text-cyan-300">
+                Monthly retainers →
+            </a>
             {message && <p className="text-red-400">{message}</p>}
             <ul className="space-y-2">
                 {orders.map((o) => (
