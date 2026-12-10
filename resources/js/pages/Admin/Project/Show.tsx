@@ -55,6 +55,7 @@ interface Deliverable {
         review_note: string | null;
         client_decision: string | null;
         client_note: string | null;
+        revision_cause?: string | null;
         can_review: boolean;
     }[];
 }
@@ -102,6 +103,30 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                             <p className="text-xs text-amber-300">
                                 Client note: {v.client_note}
                             </p>
+                        )}
+                        {v.client_decision === 'changes_requested' && (
+                            <label className="block text-xs">
+                                Why was it sent back?{' '}
+                                <select
+                                    value={v.revision_cause ?? ''}
+                                    onChange={(e) =>
+                                        router.put(
+                                            routes.deliverables.cause.url(v.id),
+                                            { cause: e.target.value },
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                    className="rounded border border-white/10 bg-transparent px-1"
+                                >
+                                    <option value="" disabled>
+                                        Not decided
+                                    </option>
+                                    <option value="our_error">Our error</option>
+                                    <option value="client_change">
+                                        Client changed their mind
+                                    </option>
+                                </select>
+                            </label>
                         )}
                         {v.can_review && (
                             <span className="ml-2 inline-flex gap-2">

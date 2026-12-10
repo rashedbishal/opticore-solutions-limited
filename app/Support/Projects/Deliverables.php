@@ -59,12 +59,7 @@ class Deliverables
      */
     public function review(DeliverableVersion $version, bool $approve, ?string $note, Admin $by): DeliverableVersion
     {
-        $sub = $version->deliverable->subProject;
-        $allowed = $sub !== null ? $this->projects->mayDecide($sub, $by) : ($by->is_super_admin || $by->full_access);
-
-        if (! $allowed) {
-            throw ValidationException::withMessages(['review' => "Only the Team Leader of this file's department can review it."]);
-        }
+        $this->ensureMayReview($version, $by);
 
         if ($version->review !== 'pending') {
             throw ValidationException::withMessages(['review' => 'This version was already reviewed.']);
@@ -83,6 +78,35 @@ class Deliverables
         }
 
         return $version;
+    }
+
+    /**
+     * Whether a revision was our mistake or the client changing their mind.
+     * Decided by whoever may review the file; the client does not see it.
+     */
+    public function recordCause(DeliverableVersion $version, string $cause, Admin $by): void
+    {
+        $this->ensureMayReview($version, $by);
+
+        if ($version->client_decision !== 'changes_requested') {
+            throw ValidationException::withMessages(['cause' => 'Only a request for changes has a cause.']);
+        }
+
+        $version->forceFill(['revision_cause' => $cause])->save();
+    }
+
+    public function mayReview(DeliverableVersion $version, Admin $by): bool
+    {
+        $sub = $version->deliverable->subProject;
+
+        return $sub !== null ? $this->projects->mayDecide($sub, $by) : ($by->is_super_admin || $by->full_access);
+    }
+
+    private function ensureMayReview(DeliverableVersion $version, Admin $by): void
+    {
+        if (! $this->mayReview($version, $by)) {
+            throw ValidationException::withMessages(['review' => "Only the Team Leader of this file's department can review it."]);
+        }
     }
 
     public function clientDecide(DeliverableVersion $version, bool $approve, ?string $note, User $client): DeliverableVersion

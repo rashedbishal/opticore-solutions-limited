@@ -3,6 +3,7 @@
 namespace App\Support\Performance;
 
 use App\Models\AttendanceRecord;
+use App\Models\DeliverableVersion;
 use App\Models\Employee;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Measured
 {
-    public const SOURCES = ['manual' => 'Scored by a person', 'on_time_tasks' => 'Tasks finished', 'punctuality' => 'Punctuality'];
+    public const SOURCES = ['manual' => 'Scored by a person', 'on_time_tasks' => 'Tasks finished', 'punctuality' => 'Punctuality', 'quality' => 'Work without revisions caused by us'];
 
     public static function score(string $source, Employee $employee, string $period): ?float
     {
@@ -29,6 +30,14 @@ class Measured
                 ->get(['project_statuses.is_finished']);
 
             return $tasks->isEmpty() ? null : round($tasks->where('is_finished', true)->count() / $tasks->count() * 10, 1);
+        }
+
+        if ($source === 'quality') {
+            // Of the files they sent out this month, the share not sent back because of our own error.
+            // A client changing their mind does not count (PERF-06).
+            $versions = DeliverableVersion::query()->where('uploaded_by_admin_id', $employee->admin_id)->whereNotNull('released_at')->whereBetween('created_at', [$start, $end])->get();
+
+            return $versions->isEmpty() ? null : round($versions->filter(fn (DeliverableVersion $v): bool => $v->getAttribute('revision_cause') !== 'our_error')->count() / $versions->count() * 10, 1);
         }
 
         if ($source === 'punctuality') {

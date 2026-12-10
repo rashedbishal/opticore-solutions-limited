@@ -46,6 +46,15 @@ class DeliverableController extends Controller
         return back()->with('success', $validated['approve'] ? 'Approved and released to the client.' : 'Rejected. Upload a new version.');
     }
 
+    public function cause(Request $request, DeliverableVersion $version): RedirectResponse
+    {
+        $validated = $request->validate(['cause' => ['required', 'in:our_error,client_change']]);
+
+        $this->deliverables->recordCause($version, $validated['cause'], $request->user('admin'));
+
+        return back()->with('success', 'Noted.');
+    }
+
     /**
      * Whether revisions beyond the included number are charged (QUO-26).
      */

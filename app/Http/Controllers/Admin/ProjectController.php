@@ -18,8 +18,8 @@ use App\Models\ProjectTask;
 use App\Models\ProjectTemplate;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
-use App\Support\Approvals\ApprovalEngine;
 use App\Models\User;
+use App\Support\Approvals\ApprovalEngine;
 use App\Support\Finance\Budgets;
 use App\Support\Projects\ProjectRisk;
 use App\Support\Projects\ProjectRoom;
@@ -141,6 +141,7 @@ class ProjectController extends Controller
                     'review_note' => $v->review_note,
                     'client_decision' => $v->client_decision,
                     'client_note' => $v->client_note,
+                    'revision_cause' => $v->getAttribute('revision_cause'),
                     'can_review' => $v->review === 'pending' && $admin !== null && ($d->subProject !== null ? $this->projects->mayDecide($d->subProject, $admin) : ($admin->is_super_admin || $admin->full_access)),
                 ])->all(),
             ])->all(),
