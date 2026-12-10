@@ -26,6 +26,7 @@ interface Props {
     staff: { id: number; name: string }[];
     companies: Company[];
     features?: { key: string; label: string }[];
+    industries?: { id: number; name: string }[];
 }
 
 const routes = adminRoutes.companies;
@@ -144,7 +145,9 @@ export default function Companies({
     staff,
     companies,
     features = [],
+    industries = [],
 }: Props) {
+    const [industry, setIndustry] = useState('');
     const [term, setTerm] = useState(search);
     const form = useForm({
         name: '',
@@ -180,6 +183,51 @@ export default function Companies({
                     Search
                 </button>
             </form>
+
+            <details className={CARD}>
+                <summary className="cursor-pointer">Industry list</summary>
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {industries.map((i) => (
+                        <button
+                            key={i.id}
+                            type="button"
+                            title="Remove"
+                            className={BUTTON}
+                            onClick={() =>
+                                router.delete(
+                                    routes.industries.destroy.url(i.id),
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {i.name} ×
+                        </button>
+                    ))}
+                    <input
+                        aria-label="New industry"
+                        value={industry}
+                        onChange={(e) => setIndustry(e.target.value)}
+                        className={INPUT}
+                    />
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        disabled={!industry}
+                        onClick={() =>
+                            router.post(
+                                routes.industries.store.url(),
+                                { name: industry },
+                                {
+                                    preserveScroll: true,
+                                    onSuccess: () => setIndustry(''),
+                                },
+                            )
+                        }
+                    >
+                        Add
+                    </button>
+                </div>
+            </details>
 
             <ul className="space-y-2">
                 {companies.map((c) => (

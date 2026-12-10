@@ -4,7 +4,11 @@ import { Mail, Lock, User, Phone, ArrowRight, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import GuestLayout from '@/components/Layout/GuestLayout';
 
-export default function Register() {
+export default function Register({
+    industries = [],
+}: {
+    industries?: string[];
+}) {
     const [countryCode, setCountryCode] = useState('+880');
     const [localPhone, setLocalPhone] = useState('');
 
@@ -292,6 +296,11 @@ export default function Register() {
                                         }
                                         placeholder={label}
                                         required={required}
+                                        list={
+                                            field === 'industry'
+                                                ? 'industry-list'
+                                                : undefined
+                                        }
                                         className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
                                     />
                                     {errors[field] && (
@@ -301,6 +310,11 @@ export default function Register() {
                                     )}
                                 </div>
                             ))}
+                            <datalist id="industry-list">
+                                {industries.map((name) => (
+                                    <option key={name} value={name} />
+                                ))}
+                            </datalist>
                             <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
                                 <input
                                     type="number"

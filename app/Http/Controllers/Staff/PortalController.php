@@ -11,6 +11,7 @@ use App\Models\ProfileChangeRequest;
 use App\Support\AdminSections;
 use App\Support\Announcements\Announcements;
 use App\Support\Attendance\AttendanceClock;
+use App\Support\Staff\ProfileFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -84,6 +85,7 @@ class PortalController extends Controller
         }
 
         return Inertia::render('Staff/Profile', [
+            'extra_fields' => array_values(array_filter(ProfileFields::for($employee), fn (array $f): bool => $f['value'] !== '')),
             'profile' => [
                 'name' => $employee->full_name,
                 'code' => $employee->employee_code,

@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Events\MessageSent;
 use App\Models\Company;
 use App\Models\Conversation;
+use App\Models\Industry;
 use App\Models\User;
 use App\Support\Clients\ClientCompanies;
 use App\Support\Clients\ClientFeatures;
@@ -37,6 +38,7 @@ class CompanyController extends Controller
 
         return Inertia::render('Admin/Companies/Index', [
             'search' => $search,
+            'industries' => Industry::query()->orderBy('name')->get(['id', 'name']),
             'features' => collect(ClientFeatures::FEATURES)->map(fn (array $f, string $key): array => ['key' => $key, 'label' => $f['label']])->values()->all(),
             'staff' => $admins->map(fn (Admin $a): array => ['id' => $a->id, 'name' => $a->name])->all(),
             'companies' => $this->visible($request->user('admin'))->with('owner')
@@ -109,6 +111,20 @@ class CompanyController extends Controller
         $this->find($request, $company)->forceFill(['disabled_features' => json_encode(array_values($validated['disabled']))])->save();
 
         return back()->with('success', 'Saved.');
+    }
+
+    public function storeIndustry(Request $request): RedirectResponse
+    {
+        Industry::create($request->validate(['name' => ['required', 'string', 'max:100', Rule::unique('industries', 'name')]]));
+
+        return back()->with('success', 'Added.');
+    }
+
+    public function destroyIndustry(Industry $industry): RedirectResponse
+    {
+        $industry->delete();
+
+        return back();
     }
 
     public function suspend(Request $request, string $company): RedirectResponse

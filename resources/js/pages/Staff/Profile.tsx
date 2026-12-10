@@ -3,6 +3,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
+    extra_fields?: { id: number; label: string; value: string }[];
     profile: {
         name: string;
         code: string;
@@ -92,7 +93,7 @@ function ProtectedDetails() {
     );
 }
 
-export default function StaffProfile({ profile }: Props) {
+export default function StaffProfile({ profile, extra_fields = [] }: Props) {
     const { data, setData, put, processing, errors, wasSuccessful } = useForm({
         phone: profile.phone ?? '',
         personal_email: profile.personal_email ?? '',
@@ -188,6 +189,16 @@ export default function StaffProfile({ profile }: Props) {
                     </p>
                 )}
             </form>
+            {extra_fields.length > 0 && (
+                <dl className="mt-6 space-y-1 text-sm">
+                    {extra_fields.map((f) => (
+                        <div key={f.id} className="flex gap-3">
+                            <dt className="w-48 text-theme-muted">{f.label}</dt>
+                            <dd>{f.value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
             <ProtectedDetails />
             <a
                 href="/two-factor/setup"

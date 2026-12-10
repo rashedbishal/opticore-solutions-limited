@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, router } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -38,6 +39,7 @@ interface Props {
         probation_ends_on: string | null;
         contract_ends_on?: string | null;
         timeline?: { id: number; on: string; detail: string }[];
+        extra_fields?: { id: number; label: string; value: string }[];
         status: string;
         is_team_leader: boolean;
     } | null;
@@ -46,6 +48,83 @@ interface Props {
     employmentTypes: Named[];
     bloodGroups: string[];
     colleagues: { id: number; name: string; code: string }[];
+}
+
+function ExtraFields({
+    employeeId,
+    fields,
+}: {
+    employeeId: number;
+    fields: { id: number; label: string; value: string }[];
+}) {
+    const [values, setValues] = useState<Record<number, string>>(
+        Object.fromEntries(fields.map((f) => [f.id, f.value])),
+    );
+    const [label, setLabel] = useState('');
+    const input =
+        'rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-sm text-white';
+    const button = 'rounded-lg border border-white/10 px-3 py-1.5 text-sm';
+
+    return (
+        <div className="mx-auto mt-6 max-w-4xl space-y-2 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 text-sm text-zinc-300">
+            <h2 className="text-lg font-bold text-white">Extra details</h2>
+            {fields.map((f) => (
+                <label key={f.id} className="flex items-center gap-3">
+                    <span className="w-48">{f.label}</span>
+                    <input
+                        value={values[f.id] ?? ''}
+                        onChange={(e) =>
+                            setValues({ ...values, [f.id]: e.target.value })
+                        }
+                        className={`${input} flex-1`}
+                    />
+                </label>
+            ))}
+            {fields.length > 0 && (
+                <button
+                    type="button"
+                    className={button}
+                    onClick={() =>
+                        router.put(
+                            adminRoutes.employees.extraFields.update.url(
+                                employeeId,
+                            ),
+                            { values },
+                            { preserveScroll: true },
+                        )
+                    }
+                >
+                    Save details
+                </button>
+            )}
+            <div className="flex gap-2 pt-2">
+                <input
+                    aria-label="New field name"
+                    placeholder="Add a field for all employees"
+                    value={label}
+                    onChange={(e) => setLabel(e.target.value)}
+                    className={input}
+                />
+                <button
+                    type="button"
+                    className={button}
+                    disabled={!label}
+                    onClick={() =>
+                        router.post(
+                            adminRoutes.employees.extraFields.store.url(),
+                            { label },
+                            {
+                                preserveScroll: true,
+                                onSuccess: () => setLabel(''),
+                            },
+                        )
+                    }
+                >
+                    Add field
+                </button>
+            </div>
+        </div>
+    );
 }
 
 export default function EmployeeForm({
@@ -375,6 +454,14 @@ export default function EmployeeForm({
                     )}
                 </div>
             </form>
+
+            {employee && (
+                <ExtraFields
+                    key={employee.extra_fields?.length ?? 0}
+                    employeeId={employee.id}
+                    fields={employee.extra_fields ?? []}
+                />
+            )}
 
             {employee?.timeline && employee.timeline.length > 0 && (
                 <div className="mx-auto mt-6 max-w-4xl rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 text-sm text-zinc-300">

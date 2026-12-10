@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\Industry;
 use App\Models\User;
 use App\Support\Clients\ClientCompanies;
 use Illuminate\Auth\Events\Registered;
@@ -22,7 +23,10 @@ class RegisterController extends Controller
 {
     public function create(): Response
     {
-        return Inertia::render('Auth/Register');
+        return Inertia::render('Auth/Register', [
+            // Suggestions only: a client may type something else.
+            'industries' => Industry::query()->orderBy('name')->pluck('name')->all(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

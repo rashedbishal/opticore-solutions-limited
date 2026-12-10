@@ -532,6 +532,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('companies', [AdminCompanyController::class, 'index'])->name('companies.index');
     Route::post('companies', [AdminCompanyController::class, 'store'])->name('companies.store');
     Route::put('companies/{company}/counselor', [AdminCompanyController::class, 'assign'])->name('companies.assign');
+    Route::post('companies/industries', [AdminCompanyController::class, 'storeIndustry'])->name('companies.industries.store');
+    Route::delete('companies/industries/{industry}', [AdminCompanyController::class, 'destroyIndustry'])->name('companies.industries.destroy');
     Route::put('companies/{company}/features', [AdminCompanyController::class, 'features'])->name('companies.features');
     Route::post('companies/{company}/suspend', [AdminCompanyController::class, 'suspend'])->name('companies.suspend');
     Route::post('companies/{company}/reinstate', [AdminCompanyController::class, 'reinstate'])->name('companies.reinstate');
@@ -658,6 +660,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('versions/{version}/review', [AdminDeliverableController::class, 'review'])->name('versions.review');
         Route::get('versions/{version}/download', [AdminDeliverableController::class, 'download'])->name('versions.download');
     });
+    Route::post('employees/extra-fields', [AdminEmployeeController::class, 'addExtraField'])->name('employees.extra-fields.store');
+    Route::put('employees/{employee}/extra-fields', [AdminEmployeeController::class, 'extraFields'])->name('employees.extra-fields.update');
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('employees/paperwork', [AdminHrPaperworkController::class, 'index'])->name('employees.paperwork.index');
     Route::post('employees/paperwork/templates', [AdminHrPaperworkController::class, 'storeTemplate'])->name('employees.paperwork.templates.store');

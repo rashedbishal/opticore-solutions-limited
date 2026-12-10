@@ -8,6 +8,7 @@ use App\Models\PayItem;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\SalaryAdvance;
+use App\Support\Audit\SensitiveView;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Payroll\Payroll;
 use Carbon\CarbonImmutable;
@@ -143,6 +144,7 @@ class PayrollController extends Controller
     public function show(Request $request, PayrollRun $run): Response
     {
         $run->load('payslips');
+        SensitiveView::record($run);
 
         return Inertia::render('Admin/Payroll/Run', [
             'run' => [

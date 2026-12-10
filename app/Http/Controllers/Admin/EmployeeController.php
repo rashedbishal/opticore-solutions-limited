@@ -14,6 +14,9 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use App\Support\Audit\SensitiveView;
+use App\Support\Staff\ProfileFields;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -73,9 +76,26 @@ class EmployeeController extends Controller
         return redirect()->route('admin.employees.edit', $employee)->with('success', "{$employee->full_name} was added. Give them CMS access under Admins if they need it.");
     }
 
+    public function extraFields(Request $request, Employee $employee): RedirectResponse
+    {
+        $validated = $request->validate(['values' => ['present', 'array'], 'values.*' => ['nullable', 'string', 'max:1000']]);
+        ProfileFields::save($employee, $validated['values']);
+
+        return back()->with('success', 'Saved.');
+    }
+
+    public function addExtraField(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['label' => ['required', 'string', 'max:120']]);
+        DB::connection('admin')->table('profile_fields')->insert($validated + ['created_at' => now(), 'updated_at' => now()]);
+
+        return back()->with('success', 'Field added for every employee.');
+    }
+
     public function edit(Employee $employee): Response
     {
         $employee->load(['account:id,email', 'secondaryManagers:id']);
+        SensitiveView::record($employee);
 
         return Inertia::render('Admin/Employee/Form', [
             'employee' => [
@@ -101,6 +121,7 @@ class EmployeeController extends Controller
                 'joined_on' => $employee->joined_on->toDateString(),
                 'probation_ends_on' => $employee->probation_ends_on?->toDateString(),
                 'contract_ends_on' => $employee->contract_ends_on?->toDateString(),
+                'extra_fields' => ProfileFields::for($employee),
                 'timeline' => $employee->events()->get()->map(fn ($e): array => ['id' => $e->id, 'on' => $e->happened_on->toDateString(), 'detail' => $e->detail])->all(),
                 'status' => $employee->status,
                 'is_team_leader' => $employee->isTeamLeader(),
