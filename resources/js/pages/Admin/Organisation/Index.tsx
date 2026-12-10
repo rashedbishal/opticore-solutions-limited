@@ -27,6 +27,8 @@ interface Counted {
     name: string;
     employees_count: number;
     notice_period_days?: number;
+    festival_bonus_percent?: number;
+    festival_bonus_after_months?: number;
 }
 
 interface Step {
@@ -51,6 +53,12 @@ function NameRow({
 }) {
     const [name, setName] = useState(item.name);
     const [notice, setNotice] = useState(String(item.notice_period_days ?? ''));
+    const [bonus, setBonus] = useState(
+        String(item.festival_bonus_percent ?? ''),
+    );
+    const [bonusMonths, setBonusMonths] = useState(
+        String(item.festival_bonus_after_months ?? ''),
+    );
 
     return (
         <li className="flex flex-wrap items-center gap-2">
@@ -73,6 +81,32 @@ function NameRow({
                     />
                 </label>
             )}
+            {item.festival_bonus_percent !== undefined && (
+                <>
+                    <label className="flex items-center gap-2 text-sm text-zinc-400">
+                        Festival bonus %
+                        <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={bonus}
+                            onChange={(e) => setBonus(e.target.value)}
+                            className={`${INPUT} !w-20`}
+                        />
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-zinc-400">
+                        after months
+                        <input
+                            type="number"
+                            min={0}
+                            max={120}
+                            value={bonusMonths}
+                            onChange={(e) => setBonusMonths(e.target.value)}
+                            className={`${INPUT} !w-20`}
+                        />
+                    </label>
+                </>
+            )}
             <button
                 type="button"
                 className={BUTTON}
@@ -82,7 +116,18 @@ function NameRow({
                         saveUrl,
                         notice === ''
                             ? { name }
-                            : { name, notice_period_days: Number(notice) },
+                            : {
+                                  name,
+                                  notice_period_days: Number(notice),
+                                  ...(bonus === ''
+                                      ? {}
+                                      : {
+                                            festival_bonus_percent:
+                                                Number(bonus),
+                                            festival_bonus_after_months:
+                                                Number(bonusMonths),
+                                        }),
+                              },
                     )
                 }
             >

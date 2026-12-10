@@ -150,11 +150,15 @@ class Payroll
             }
         }
 
-        // Festival bonus (PAY-02): half of the salary, after a full year of service.
-        if ($festivalBonus && $employee->joined_on->addYear()->lte($end)) {
-            $bonus = BigDecimal::of($salary->gross)->dividedBy(2, 2, RoundingMode::HalfUp);
+        // Festival bonus (PAY-02): a share of the salary after some months of service.
+        // Both numbers come from the person's employment type (ORG-20); 50% after 12 months is the usual.
+        $percent = (int) ($employee->employmentType->getAttribute('festival_bonus_percent') ?? 50);
+        $afterMonths = (int) ($employee->employmentType->getAttribute('festival_bonus_after_months') ?? 12);
+
+        if ($festivalBonus && $percent > 0 && $employee->joined_on->addMonths($afterMonths)->lte($end)) {
+            $bonus = BigDecimal::of($salary->gross)->multipliedBy($percent)->dividedBy(100, 2, RoundingMode::HalfUp);
             $allow = $allow->plus($bonus);
-            $lines[] = ['label' => 'Festival bonus (50% of salary)', 'amount' => (string) $bonus->toScale(2)];
+            $lines[] = ['label' => "Festival bonus ({$percent}% of salary)", 'amount' => (string) $bonus->toScale(2)];
         }
 
         // One-off changes an admin made for this month.

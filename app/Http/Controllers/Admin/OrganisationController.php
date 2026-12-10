@@ -39,7 +39,7 @@ class OrganisationController extends Controller
                         ->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
                 ]),
             'designations' => Designation::query()->withCount('employees')->orderBy('name')->get(['id', 'name']),
-            'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days']),
+            'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days', 'festival_bonus_percent', 'festival_bonus_after_months']),
             'checklist' => OffboardingTemplate::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'title', 'is_active']),
         ]);
     }
@@ -106,6 +106,8 @@ class OrganisationController extends Controller
         $employmentType->update($request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('admin.employment_types', 'name')->ignore($employmentType->id)->whereNull('deleted_at')],
             'notice_period_days' => ['sometimes', 'integer', 'min:0', 'max:365'],
+            'festival_bonus_percent' => ['sometimes', 'integer', 'min:0', 'max:100'],
+            'festival_bonus_after_months' => ['sometimes', 'integer', 'min:0', 'max:120'],
         ]));
 
         return back()->with('success', 'Employment type saved.');
