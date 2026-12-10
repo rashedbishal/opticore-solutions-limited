@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (thirty-seventh update)
-**Overall progress: about 77%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (thirty-eighth update)
+**Overall progress: about 78%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 146.7. Overall: 146.7 / 191 = **77%**.
+Total weight: 191. Points done: 148.7. Overall: 148.7 / 191 = **78%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -51,8 +51,8 @@ Total weight: 191. Points done: 146.7. Overall: 146.7 / 191 = **77%**.
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 65% | 5.2 |
 | M19 | Payroll | 12 | 60% | 7.2 |
-| M20 | Client billing and payments | 8 | 90% | 7.2 |
-| M21 | Approval engine | 8 | 75% | 6.0 |
+| M20 | Client billing and payments | 8 | 95% | 7.6 |
+| M21 | Approval engine | 8 | 95% | 7.6 |
 
 ## What is built
 
@@ -327,3 +327,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 74% | Company merge, self-delete switch (still allowed by default), measured evaluation criteria. |
 | 2026-12-10 | 76% | Task transfer between departments, extra revisions, voice messages. All screens type-check. |
 | 2026-12-10 | 77% | View As (read-only) and choosing overview figures. |
+| 2026-12-10 | 78% | Disputed invoices, credit notes, automatic restore, payroll reminder. Existing tests pass. |
