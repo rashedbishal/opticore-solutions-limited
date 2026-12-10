@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Numbers a Super Admin can change on the settings screen. Each has a default
+ * in config/*.php; a saved value overrides it.
+ */
+class AgencySettings
+{
+    /**
+     * key => [config path, label, min, max, group]
+     *
+     * @var array<string, array{0: string, 1: string, 2: int, 3: int, 4: string}>
+     */
+    public const FIELDS = [
+        'projects.alerts.due_soon_days' => ['projects.alerts.due_soon_days', 'Remind assignees this many days before a task is due', 0, 30, 'Project alerts'],
+        'projects.alerts.overdue_escalate_after_days' => ['projects.alerts.overdue_escalate_after_days', 'Tell the project manager and Super Admins when a task is still late after (days)', 0, 60, 'Project alerts'],
+        'projects.alerts.approval_reminder_days' => ['projects.alerts.approval_reminder_days', 'Nudge a Team Leader after a sub-project waits (days)', 0, 60, 'Project alerts'],
+        'projects.alerts.approval_escalate_days' => ['projects.alerts.approval_escalate_days', 'Tell the Super Admins after a sub-project waits (days)', 0, 90, 'Project alerts'],
+        'projects.pm_capacity' => ['projects.pm_capacity', 'Warn when a project manager has this many unfinished projects', 1, 100, 'Project managers'],
+        'performance.appeal_window_days' => ['performance.appeal_window_days', 'Days an employee has to appeal a published evaluation', 1, 90, 'Evaluations'],
+    ];
+
+    public static function int(string $key): int
+    {
+        $stored = self::all()[$key] ?? null;
+
+        return $stored !== null ? (int) $stored : (int) config(self::FIELDS[$key][0]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function all(): array
+    {
+        return Cache::rememberForever('agency_settings', fn (): array => DB::table('agency_settings')->pluck('value', 'key')->all());
+    }
+
+    public static function set(string $key, int $value): void
+    {
+        DB::table('agency_settings')->updateOrInsert(['key' => $key], ['value' => (string) $value, 'created_at' => now(), 'updated_at' => now()]);
+        Cache::forget('agency_settings');
+    }
+}

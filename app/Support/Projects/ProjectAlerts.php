@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Project;
 use App\Models\SubProject;
+use App\Support\AgencySettings;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -30,7 +31,7 @@ class ProjectAlerts
 
     private function dueSoon(): int
     {
-        $limit = now()->addDays((int) config('projects.alerts.due_soon_days'))->toDateString();
+        $limit = now()->addDays(AgencySettings::int('projects.alerts.due_soon_days'))->toDateString();
 
         return $this->eachTask(fn ($q) => $q->whereBetween('project_tasks.due_on', [now()->toDateString(), $limit]), 'task_due_soon', function ($task): int {
             $to = $this->assignees($task->id);
@@ -47,7 +48,7 @@ class ProjectAlerts
             return $this->notify($to, "Task overdue: {$task->title}", 'A task is overdue', ["\"{$task->title}\" in {$task->project_reference} was due on {$task->due_on}."], $task->project_id);
         });
 
-        $cutoff = now()->subDays((int) config('projects.alerts.overdue_escalate_after_days'))->toDateString();
+        $cutoff = now()->subDays(AgencySettings::int('projects.alerts.overdue_escalate_after_days'))->toDateString();
 
         return $sent + $this->eachTask(fn ($q) => $q->where('project_tasks.due_on', '<=', $cutoff), 'task_overdue_escalated', function ($task): int {
             $to = $this->projectManager($task->pm_employee_id)->merge($this->superAdmins());
@@ -61,7 +62,7 @@ class ProjectAlerts
         $sent = 0;
 
         foreach ([['sub_waiting', 'approval_reminder_days'], ['sub_waiting_escalated', 'approval_escalate_days']] as [$kind, $setting]) {
-            $cutoff = now()->subDays((int) config("projects.alerts.{$setting}"));
+            $cutoff = now()->subDays(AgencySettings::int("projects.alerts.{$setting}"));
 
             SubProject::query()->where('approval', 'pending')->where('created_at', '<=', $cutoff)->with('project')->get()
                 ->each(function (SubProject $sub) use ($kind, &$sent): void {

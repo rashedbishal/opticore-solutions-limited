@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
@@ -508,6 +509,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     // Site Configuration
     Route::get('/configuration', [AdminConfigurationController::class, 'index'])->name('configuration.index');
     Route::put('/configuration', [AdminConfigurationController::class, 'update'])->name('configuration.update');
+    Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');
+    Route::put('/configuration/agency', [AdminAgencySettingsController::class, 'update'])->name('configuration.agency.update');
     Route::get('/configuration/backup', [AdminConfigurationController::class, 'downloadBackup'])->name('configuration.backup');
 
     // Storage clean-up (mother admin only — also enforced by

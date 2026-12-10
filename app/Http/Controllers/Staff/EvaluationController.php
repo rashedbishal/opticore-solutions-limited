@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Evaluation;
+use App\Support\AgencySettings;
 use App\Support\Performance\Evaluations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class EvaluationController extends Controller
         }
 
         $period = now()->format('Y-m');
-        $windowDays = (int) config('performance.appeal_window_days');
+        $windowDays = AgencySettings::int('performance.appeal_window_days');
         $team = $employee->isTeamLeader()
             ? Employee::query()->where('department_id', $employee->department_id)->where('status', 'active')->where('id', '!=', $employee->id)->orderBy('full_name')->get()
             : collect();

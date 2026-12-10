@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Evaluation;
 use App\Models\EvaluationAppeal;
 use App\Models\EvaluationCriterion;
+use App\Support\AgencySettings;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Collection;
@@ -161,7 +162,7 @@ class Evaluations
 
     public function appeal(Evaluation $evaluation, Employee $by, string $reason): EvaluationAppeal
     {
-        $days = (int) config('performance.appeal_window_days');
+        $days = AgencySettings::int('performance.appeal_window_days');
 
         if ($evaluation->employee_id !== $by->id || $evaluation->status !== 'published') {
             throw ValidationException::withMessages(['appeal' => 'You can only appeal your own published result.']);

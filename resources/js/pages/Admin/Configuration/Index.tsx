@@ -1,5 +1,5 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import {
     DatabaseBackup,
     Download,
@@ -184,6 +184,14 @@ export default function ConfigurationIndex({ settings }: Props) {
 
     return (
         <>
+            <p className="mb-4 text-sm">
+                <Link
+                    href={adminRoutes.configuration.agency.edit.url()}
+                    className="text-cyan-300"
+                >
+                    Agency settings (alert timings, limits) →
+                </Link>
+            </p>
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}

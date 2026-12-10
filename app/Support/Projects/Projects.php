@@ -14,6 +14,7 @@ use App\Models\ProjectTask;
 use App\Models\ProjectTemplate;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
+use App\Support\AgencySettings;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\DocumentNumbers;
 use Brick\Math\BigDecimal;
@@ -107,7 +108,7 @@ class Projects
         $load = Project::withoutGlobalScopes()->where('pm_employee_id', $pmEmployeeId)
             ->when($exceptProjectId, fn ($q) => $q->whereKeyNot($exceptProjectId))
             ->whereHas('status', fn ($q) => $q->where('is_finished', false))->count();
-        $limit = (int) config('projects.pm_capacity');
+        $limit = AgencySettings::int('projects.pm_capacity');
 
         if ($load < $limit) {
             return null;
