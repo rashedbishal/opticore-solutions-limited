@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-third update)
+**Last updated:** 2026-12-10 (sixty-fourth update)
 **Overall progress: about 90%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -31,7 +31,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 172.6. Overall: 172.6 / 191 = **90%**.
+Total weight: 191. Points done: 173.2. Overall: 173.2 / 191 = **90%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Total weight: 191. Points done: 172.6. Overall: 172.6 / 191 = **90%**.
 | M9 | Attendance, leave, overtime | 8 | 95% | 7.6 |
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
 | M11 | Super Admin control centre | 12 | 95% | 11.4 |
-| M12 | Finance and accounting | 12 | 85% | 10.2 |
+| M12 | Finance and accounting | 12 | 90% | 10.8 |
 | M13 | Notifications and meetings | 8 | 95% | 7.6 |
 | M14 | AI and automation | 12 | 85% | 10.2 |
 | M15 | Security, change history, recovery | 8 | 100% | 8.0 |
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 172.6. Overall: 172.6 / 191 = **90%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Foreign-currency invoices: finance enters the exchange rate when issuing; it is frozen and the payments are posted to the books in BDT at that rate. Invoices issued before this have no rate and are still entered by hand.
 - General terms kept as numbered versions; each quotation carries the version it was sent with, plus any special terms.
 - Monthly retainers: each month a draft invoice is made for review, and a work template can be added to the project.
 - Super Admins can suspend and reinstate staff accounts, one or many, with a reason.
@@ -373,3 +374,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 90% | Suspend and reinstate staff accounts, singly or in bulk, with a reason. |
 | 2026-12-10 | 90% | Monthly retainers (draft invoice and work cycle each month). |
 | 2026-12-10 | 90% | Versioned general terms on quotations. |
+| 2026-12-10 | 90% | Exchange rate frozen at issue for foreign invoices; payments post in BDT. |
