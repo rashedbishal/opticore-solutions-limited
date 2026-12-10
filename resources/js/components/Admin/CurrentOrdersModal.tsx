@@ -112,6 +112,7 @@ export default function CurrentOrdersModal({
                         </span>
                     </div>
                     <button
+                        aria-label="Close"
                         onClick={onClose}
                         className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-400/60 transition-all hover:border-cyan-400/60 hover:bg-cyan-500/20 hover:text-cyan-300"
                     >

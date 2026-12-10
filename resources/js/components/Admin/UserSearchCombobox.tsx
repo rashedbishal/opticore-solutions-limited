@@ -101,6 +101,7 @@ export default function UserSearchCombobox({
                         </span>
                     </span>
                     <button
+                        aria-label="Close"
                         type="button"
                         onClick={handleClear}
                         className="shrink-0 text-zinc-500 transition-colors hover:text-red-400"

@@ -1107,6 +1107,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                         </span>
                                         {milestones.length > 1 && (
                                             <button
+                                                aria-label="Delete"
                                                 onClick={() =>
                                                     setMilestones((prev) =>
                                                         prev.filter(

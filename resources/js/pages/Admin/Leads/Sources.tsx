@@ -534,6 +534,7 @@ function SourceForm({
                                 {source ? `Edit ${source.name}` : 'Add Channel'}
                             </h2>
                             <button
+                                aria-label="Close"
                                 type="button"
                                 onClick={onClose}
                                 className="text-zinc-400 hover:text-white"

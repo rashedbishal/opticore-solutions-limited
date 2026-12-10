@@ -273,6 +273,7 @@ export default function LeadStatusesIndex({ statuses, colorOptions }: Props) {
                                     {editing ? 'Edit Status' : 'Add Status'}
                                 </h2>
                                 <button
+                                    aria-label="Close"
                                     type="button"
                                     onClick={closeModal}
                                     className="text-zinc-400 transition-colors hover:text-white"

@@ -212,6 +212,7 @@ function Pagination({
     return (
         <div className="flex items-center justify-center gap-3 pt-2">
             <button
+                aria-label="Previous"
                 type="button"
                 onClick={() => onPageChange(Math.max(1, page - 1))}
                 disabled={page === 1}
@@ -223,6 +224,7 @@ function Pagination({
                 Page {page} of {totalPages}
             </span>
             <button
+                aria-label="Next"
                 type="button"
                 onClick={() => onPageChange(Math.min(totalPages, page + 1))}
                 disabled={page === totalPages}

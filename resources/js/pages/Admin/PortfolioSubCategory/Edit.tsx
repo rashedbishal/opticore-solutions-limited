@@ -678,6 +678,7 @@ export default function PortfolioSubCategoryEdit({
                                                     className="block w-full rounded-lg border border-white/8 bg-white/4 px-2.5 py-1.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
                                                 />
                                                 <button
+                                                    aria-label="Remove"
                                                     type="button"
                                                     onClick={() =>
                                                         removeFeature(

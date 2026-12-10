@@ -261,6 +261,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
                                             </span>
                                         </div>
                                         <button
+                                            aria-label="Close"
                                             type="button"
                                             onClick={() => removeAttachment(i)}
                                             className="ml-3 shrink-0 text-zinc-600 transition-colors hover:text-red-400"

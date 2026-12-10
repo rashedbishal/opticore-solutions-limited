@@ -879,6 +879,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                                             </span>
                                                             {!uploadToken && (
                                                                 <button
+                                                                    aria-label="Delete"
                                                                     type="button"
                                                                     onClick={() =>
                                                                         removeFile(
@@ -1318,6 +1319,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                         className="neo-panel-elevated relative w-full max-w-md rounded-3xl p-8"
                     >
                         <button
+                            aria-label="Close"
                             type="button"
                             onClick={() => setMissingFields([])}
                             className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"

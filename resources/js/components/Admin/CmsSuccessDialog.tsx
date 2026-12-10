@@ -68,6 +68,7 @@ export function CmsSuccessDialog({ message, onClose }: Props) {
                                 </span>
                             </div>
                             <button
+                                aria-label="Close"
                                 type="button"
                                 onClick={onClose}
                                 className="flex h-5 w-5 items-center justify-center rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400/60 transition-all hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"

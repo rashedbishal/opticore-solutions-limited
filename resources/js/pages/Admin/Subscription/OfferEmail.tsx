@@ -232,6 +232,7 @@ export default function OfferEmail() {
                                         {data.image?.name}
                                     </span>
                                     <button
+                                        aria-label="Close"
                                         type="button"
                                         onClick={removeImage}
                                         className="ml-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 transition-colors hover:bg-red-500/20"

@@ -200,6 +200,7 @@ export default function LeadCurrenciesIndex({ currencies }: Props) {
                                     {editing ? 'Edit Currency' : 'Add Currency'}
                                 </h2>
                                 <button
+                                    aria-label="Close"
                                     type="button"
                                     onClick={closeModal}
                                     className="text-zinc-400 transition-colors hover:text-white"

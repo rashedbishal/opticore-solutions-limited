@@ -545,6 +545,7 @@ export default function ClientIndex({ clients, filters }: Props) {
                                     </span>
                                 </div>
                                 <button
+                                    aria-label="Close"
                                     onClick={closeModal}
                                     className={`flex h-5 w-5 items-center justify-center rounded border transition-all ${
                                         deleteState.step === 'warning'

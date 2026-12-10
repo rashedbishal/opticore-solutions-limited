@@ -1130,6 +1130,7 @@ export default function Index() {
                                                 {attachmentError}
                                             </span>
                                             <button
+                                                aria-label="Close"
                                                 type="button"
                                                 onClick={() =>
                                                     setAttachmentError(null)
@@ -1167,6 +1168,7 @@ export default function Index() {
                                                 MB
                                             </span>
                                             <button
+                                                aria-label="Close"
                                                 type="button"
                                                 onClick={handleRemoveAttachment}
                                                 className="text-slate-400 hover:text-red-400"
@@ -1185,6 +1187,7 @@ export default function Index() {
                                         onChange={handleFileChange}
                                     />
                                     <button
+                                        aria-label="Attach a file"
                                         type="button"
                                         onClick={() =>
                                             fileInputRef.current?.click()
@@ -1201,6 +1204,7 @@ export default function Index() {
                                         className="flex-1 border-none bg-transparent px-2 py-2 text-sm text-white placeholder:text-slate-500 focus:ring-0"
                                     />
                                     <button
+                                        aria-label="Send"
                                         type="submit"
                                         disabled={
                                             isSending ||
@@ -1307,6 +1311,7 @@ export default function Index() {
                                     </span>
                                 </div>
                                 <button
+                                    aria-label="Close"
                                     onClick={closeDeleteModal}
                                     className="flex h-5 w-5 items-center justify-center rounded border border-red-500/30 bg-red-500/10 text-red-400/60 transition-all hover:border-red-400/60 hover:bg-red-500/20 hover:text-red-300"
                                 >

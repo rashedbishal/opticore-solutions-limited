@@ -642,6 +642,7 @@ export default function AdminLayout({
                                 </p>
                             </div>
                             <button
+                                aria-label="Close"
                                 onClick={() => setShowToast(false)}
                                 className="shrink-0 text-slate-500 hover:text-slate-300"
                             >
@@ -731,6 +732,7 @@ export default function AdminLayout({
                                 </div>
                             </Link>
                             <button
+                                aria-label="Close"
                                 onClick={() => setMsgToast({ show: false })}
                                 className="absolute top-3 right-3 rounded p-0.5 text-slate-600 transition-colors hover:text-slate-300"
                             >
@@ -804,6 +806,7 @@ export default function AdminLayout({
                                 </div>
                             </Link>
                             <button
+                                aria-label="Close"
                                 onClick={() => setPaymentToast({ show: false })}
                                 className="absolute top-3 right-3 rounded p-0.5 text-slate-600 transition-colors hover:text-slate-300"
                             >
@@ -878,6 +881,7 @@ export default function AdminLayout({
                             </div>
                         </div>
                         <button
+                            aria-label="Close"
                             onClick={() => setSidebarOpen(false)}
                             className="text-slate-500 transition-colors hover:text-slate-200 lg:hidden"
                         >

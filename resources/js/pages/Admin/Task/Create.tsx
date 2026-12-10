@@ -427,6 +427,7 @@ export default function CreateTask({
                                             {formatBytes(file.size)}
                                         </span>
                                         <button
+                                            aria-label="Delete"
                                             type="button"
                                             onClick={() =>
                                                 removeAttachment(idx)

@@ -833,6 +833,7 @@ export default function SupportWidget({
                                                 {attachmentError}
                                             </span>
                                             <button
+                                                aria-label="Close"
                                                 type="button"
                                                 onClick={() =>
                                                     setAttachmentError(null)
@@ -870,6 +871,7 @@ export default function SupportWidget({
                                                 MB
                                             </span>
                                             <button
+                                                aria-label="Close"
                                                 type="button"
                                                 onClick={handleRemoveAttachment}
                                                 className="shrink-0 text-theme-muted transition hover:text-red-400"
@@ -889,6 +891,7 @@ export default function SupportWidget({
                                         onChange={handleFileChange}
                                     />
                                     <button
+                                        aria-label="Attach a file"
                                         type="button"
                                         onClick={() =>
                                             fileInputRef.current?.click()
@@ -905,6 +908,7 @@ export default function SupportWidget({
                                         className="placeholder-theme-subtle w-full rounded-xl border border-theme bg-theme-surface py-3 pr-12 pl-10 text-sm text-theme focus:border-cyan-500/50 focus:outline-none"
                                     />
                                     <button
+                                        aria-label="Send"
                                         type="submit"
                                         disabled={
                                             isSending ||

@@ -371,6 +371,7 @@ export default function CreateOfferModal({
                         <p className="text-xs text-slate-400">For {userName}</p>
                     </div>
                     <button
+                        aria-label="Close"
                         onClick={onClose}
                         className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
                     >
@@ -920,6 +921,7 @@ export default function CreateOfferModal({
                                                     </span>
                                                     {milestones.length > 1 && (
                                                         <button
+                                                            aria-label="Delete"
                                                             onClick={() =>
                                                                 removeMilestone(
                                                                     i,

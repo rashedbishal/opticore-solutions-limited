@@ -189,7 +189,7 @@ setSessionId(data.session_id);
                                         <Sparkles size={11} className="text-yellow-300" />
                                         <span className="text-[11px] font-bold tracking-wider text-white uppercase">AI Powered</span>
                                     </div>
-                                    <button
+                                    <button aria-label="Close"
                                         onClick={() => onOpenChange(false)}
                                         className="p-1 text-white/50 hover:text-white transition-colors"
                                     >

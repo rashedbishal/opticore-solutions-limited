@@ -68,6 +68,7 @@ export function CmsErrorDialog({ messages, onClose }: Props) {
                                 </span>
                             </div>
                             <button
+                                aria-label="Close"
                                 type="button"
                                 onClick={onClose}
                                 className="flex h-5 w-5 items-center justify-center rounded border border-red-500/30 bg-red-500/10 text-red-400/60 transition-all hover:border-red-400/60 hover:bg-red-500/20 hover:text-red-300"

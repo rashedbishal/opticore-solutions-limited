@@ -101,6 +101,7 @@ export default function CreateLeadModal({
                                 Add Lead
                             </h2>
                             <button
+                                aria-label="Close"
                                 type="button"
                                 onClick={close}
                                 className="text-zinc-400 transition-colors hover:text-white"

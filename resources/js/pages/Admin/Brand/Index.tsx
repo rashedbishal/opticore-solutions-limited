@@ -296,6 +296,7 @@ export default function BrandIndex({ brands }: Props) {
                                     {editingBrand ? 'Edit Brand' : 'Add Brand'}
                                 </h2>
                                 <button
+                                    aria-label="Close"
                                     onClick={closeModal}
                                     className="text-zinc-400 transition-colors hover:text-white"
                                 >
