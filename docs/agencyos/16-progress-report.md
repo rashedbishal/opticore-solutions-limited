@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-first update)
+**Last updated:** 2026-12-10 (fifty-second update)
 **Overall progress: about 87%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,13 +28,13 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 166.3. Overall: 166.3 / 191 = **87%**.
+Total weight: 191. Points done: 166.9. Overall: 166.9 / 191 = **87%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 100% | 8.0 |
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
-| M3 | Client chat and AI support | 8 | 85% | 6.8 |
+| M3 | Client chat and AI support | 8 | 92% | 7.4 |
 | M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
 | M5 | Quotations and orders | 12 | 95% | 11.4 |
 | M6 | Projects and tasks | 12 | 92% | 11.0 |
@@ -338,3 +338,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 86% | Template budgets and Super Admin publishing. |
 | 2026-12-10 | 87% | HR can add other markers to an evaluation, each with a share. |
 | 2026-12-10 | 87% | Privacy notice for AI replies, editable handover words, two missing alerts. |
+| 2026-12-10 | 87% | Staff read receipts in project rooms, link to the chat from before the order. |
