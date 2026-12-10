@@ -168,7 +168,7 @@ Total weight: 191. Points done: 67.3. Overall: 67.3 / 191 = **35%**.
 
 ## Risks and decisions waiting
 
-1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 56 merged
+1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 51 merged
    commits is the next milestone. It runs 31 new database migrations.
 2. **Workload.** One backend and one frontend developer. The choices below add a lot of work. Ask which
    can wait until after launch: full accounting, staff calling with video and screen sharing, full
