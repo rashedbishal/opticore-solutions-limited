@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twentieth update)
-**Overall progress: about 60%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twenty-first update)
+**Overall progress: about 61%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 113.7. Overall: 113.7 / 191 = **60%**.
+Total weight: 191. Points done: 115.7. Overall: 115.7 / 191 = **61%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Total weight: 191. Points done: 113.7. Overall: 113.7 / 191 = **60%**.
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
 | M13 | Notifications and meetings | 8 | 70% | 5.6 |
 | M14 | AI and automation | 12 | 33% | 4.0 |
-| M15 | Security, change history, recovery | 8 | 50% | 4.0 |
+| M15 | Security, change history, recovery | 8 | 75% | 6.0 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 50% | 4.0 |
@@ -203,6 +203,10 @@ Total weight: 191. Points done: 113.7. Overall: 113.7 / 191 = **60%**.
   no prices, a monthly cap, a review list, and a person taking over. Needs a Gemini key, a live trial and a
   terms update before use.
 
+**Backups**
+- Nightly backup of the three databases and uploaded files, seven sets kept, with an email if it fails. The
+  copy to another place needs a storage account to be set up. Restoring from the screen is not built.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -285,3 +289,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 56% | Skill levels, automatic assignment, template trial run. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 57% | Client company management. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 60% | AI assistant (off by default). Merged locally, not deployed, never run against the AI service. |
+| 2026-12-10 | 61% | Nightly backup. Merged locally, not deployed, not yet run. |
