@@ -64,7 +64,7 @@ class TaskController extends Controller
                 'name' => $s->name,
                 'project' => "{$s->project->reference} {$s->project->name}",
             ])->all(),
-            'members' => Employee::query()->whereIn('department_id', $leads)->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
+            'members' => Employee::query()->whereIn('department_id', $leads)->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name, 'level' => $e->skill_level, 'skills' => $e->skills])->all(),
         ]);
     }
 
@@ -130,6 +130,17 @@ class TaskController extends Controller
         $this->projects->assign($task, array_values(array_unique([...array_intersect($chosen, $team), ...$outsiders])));
 
         return back();
+    }
+
+    public function member(Request $request, Employee $member): RedirectResponse
+    {
+        $leader = $this->employee($request);
+
+        abort_unless($leader !== null && Department::query()->whereKey($member->department_id)->where('team_leader_employee_id', $leader->id)->exists(), 404);
+
+        $member->update($request->validate(['skill_level' => ['nullable', 'integer', 'between:1,5'], 'skills' => ['nullable', 'string', 'max:500']]));
+
+        return back()->with('success', 'Saved.');
     }
 
     public function decide(Request $request, SubProject $subProject): RedirectResponse

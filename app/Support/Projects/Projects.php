@@ -76,18 +76,12 @@ class Projects
             $sub = $this->addSubProject($project, $template->name, $template->department_id);
             $created = [];
 
-            foreach ($template->tasks as $row) {
-                $task = $this->addTask(
-                    $sub,
-                    $row->title,
-                    (string) $row->estimated_hours,
-                    $row->due_offset_days === null ? null : now()->addDays($row->due_offset_days)->toDateString(),
-                );
-                $created[$row->position] = $task;
+            foreach (app(TemplatePlan::class)->for($template) as $step) {
+                $task = $this->addTask($sub, $step['title'], $step['hours'], $step['due_on']);
+                $created[$step['position']] = $task;
 
-                if ($row->default_assignee_employee_id !== null
-                    && Employee::query()->whereKey($row->default_assignee_employee_id)->where('status', 'active')->exists()) {
-                    $this->assign($task, [$row->default_assignee_employee_id]);
+                if ($step['assignee_id'] !== null) {
+                    $this->assign($task, [$step['assignee_id']]);
                 }
             }
 

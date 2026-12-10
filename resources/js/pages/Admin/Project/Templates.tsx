@@ -56,6 +56,8 @@ function TemplateCard({
     const [offset, setOffset] = useState('');
     const [assignee, setAssignee] = useState('');
     const [after, setAfter] = useState('');
+    const [auto, setAuto] = useState(false);
+    const [minLevel, setMinLevel] = useState('');
     const save = (data: Record<string, string | boolean | null>) =>
         router.put(routes.update.url(template.id), data, {
             preserveScroll: true,
@@ -94,6 +96,12 @@ function TemplateCard({
                     />
                     Active
                 </label>
+                <Link
+                    href={routes.simulate.url(template.id)}
+                    className="text-xs text-cyan-300"
+                >
+                    Trial run
+                </Link>
                 <button
                     type="button"
                     className="text-xs text-red-300"
@@ -194,6 +202,29 @@ function TemplateCard({
                         </option>
                     ))}
                 </select>
+                <label className="flex items-center gap-1 text-xs text-zinc-300">
+                    <input
+                        type="checkbox"
+                        checked={auto}
+                        onChange={(e) => setAuto(e.target.checked)}
+                    />
+                    Pick the least busy
+                </label>
+                {auto && (
+                    <select
+                        aria-label="Lowest level"
+                        value={minLevel}
+                        onChange={(e) => setMinLevel(e.target.value)}
+                        className={INPUT}
+                    >
+                        <option value="">Any level</option>
+                        {[1, 2, 3, 4, 5].map((n) => (
+                            <option key={n} value={n}>
+                                Level {n} or higher
+                            </option>
+                        ))}
+                    </select>
+                )}
                 <button
                     type="button"
                     className={BUTTON}
@@ -207,6 +238,8 @@ function TemplateCard({
                                 due_offset_days: offset || null,
                                 default_assignee_employee_id: assignee || null,
                                 depends_on_position: after || null,
+                                auto_assign: auto,
+                                min_level: minLevel || null,
                             },
                             {
                                 preserveScroll: true,

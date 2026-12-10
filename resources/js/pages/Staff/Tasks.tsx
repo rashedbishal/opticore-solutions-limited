@@ -19,7 +19,12 @@ interface Props {
     mine: Task[];
     team_tasks: Task[];
     waiting: { id: string; name: string; project: string }[];
-    members: { id: number; name: string }[];
+    members: {
+        id: number;
+        name: string;
+        level?: number | null;
+        skills?: string | null;
+    }[];
 }
 
 const INPUT = 'rounded-lg border border-theme bg-theme-surface px-2 py-1 text-sm';
@@ -154,6 +159,50 @@ function TaskCard({
     );
 }
 
+function Member({ member }: { member: Props['members'][number] }) {
+    const [level, setLevel] = useState(String(member.level ?? ''));
+    const [skills, setSkills] = useState(member.skills ?? '');
+
+    return (
+        <li className="flex flex-wrap items-center gap-2">
+            <span className="w-40">{member.name}</span>
+            <select
+                aria-label={`Level of ${member.name}`}
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+                className={INPUT}
+            >
+                <option value="">Level…</option>
+                {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                        {n}
+                    </option>
+                ))}
+            </select>
+            <input
+                aria-label={`Skills of ${member.name}`}
+                placeholder="Skills"
+                value={skills}
+                onChange={(e) => setSkills(e.target.value)}
+                className={`${INPUT} flex-1`}
+            />
+            <button
+                type="button"
+                className={BUTTON}
+                onClick={() =>
+                    router.put(
+                        `/staff/team/${member.id}`,
+                        { skill_level: level || null, skills },
+                        { preserveScroll: true },
+                    )
+                }
+            >
+                Save
+            </button>
+        </li>
+    );
+}
+
 export default function Tasks({
     statuses,
     mine,
@@ -236,6 +285,23 @@ export default function Tasks({
                                 members={members}
                                 leader
                             />
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            {members.length > 0 && (
+                <section className="mt-8">
+                    <h2 className="mb-1 text-lg font-bold">
+                        My team&apos;s level and skills
+                    </h2>
+                    <p className="mb-2 text-xs text-theme-muted">
+                        Level 1 is new, 5 is expert. Work templates use this to
+                        pick people.
+                    </p>
+                    <ul className="space-y-2 text-sm">
+                        {members.map((m) => (
+                            <Member key={m.id} member={m} />
                         ))}
                     </ul>
                 </section>

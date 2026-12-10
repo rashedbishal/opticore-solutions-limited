@@ -10,6 +10,7 @@ use App\Models\ProjectTemplate;
 use App\Models\ProjectTemplateTask;
 use App\Models\Service;
 use App\Support\Projects\Projects;
+use App\Support\Projects\TemplatePlan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -86,6 +87,8 @@ class ProjectTemplateController extends Controller
             'due_offset_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
             'default_assignee_employee_id' => ['nullable', 'integer'],
             'depends_on_position' => ['nullable', 'integer', 'min:1'],
+            'auto_assign' => ['boolean'],
+            'min_level' => ['nullable', 'integer', 'between:1,5'],
         ]);
         $position = (int) $template->tasks()->max('position') + 1;
 
@@ -106,6 +109,17 @@ class ProjectTemplateController extends Controller
         $task->delete();
 
         return back();
+    }
+
+    /**
+     * Trial run: shows what would happen, changes nothing.
+     */
+    public function simulate(ProjectTemplate $template, TemplatePlan $plan): Response
+    {
+        return Inertia::render('Admin/Project/Simulation', [
+            'name' => $template->name,
+            'steps' => $plan->for($template->load('tasks')),
+        ]);
     }
 
     public function apply(Request $request, Project $project): RedirectResponse

@@ -411,6 +411,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/tasks', [StaffTaskController::class, 'index'])->name('tasks');
         Route::put('/tasks/{task}/status', [StaffTaskController::class, 'status'])->name('tasks.status');
         Route::put('/tasks/{task}/assignees', [StaffTaskController::class, 'assign'])->name('tasks.assign');
+        Route::put('/team/{member}', [StaffTaskController::class, 'member'])->name('team.update');
         Route::post('/tasks/{task}/flag', [StaffTaskController::class, 'flag'])->name('tasks.flag');
         Route::post('/tasks/flags/{flag}/resolve', [StaffTaskController::class, 'resolve'])->name('tasks.resolve');
         Route::post('/tasks/sub-projects/{subProject}/decision', [StaffTaskController::class, 'decide'])->name('tasks.decide');
@@ -537,6 +538,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('templates', [AdminProjectTemplateController::class, 'store'])->name('templates.store');
         Route::put('templates/{template}', [AdminProjectTemplateController::class, 'update'])->name('templates.update');
         Route::delete('templates/{template}', [AdminProjectTemplateController::class, 'destroy'])->name('templates.destroy');
+        Route::get('templates/{template}/simulate', [AdminProjectTemplateController::class, 'simulate'])->name('templates.simulate');
         Route::post('templates/{template}/tasks', [AdminProjectTemplateController::class, 'storeTask'])->name('templates.tasks.store');
         Route::delete('templates/{template}/tasks/{task}', [AdminProjectTemplateController::class, 'destroyTask'])->name('templates.tasks.destroy');
         Route::post('{project}/apply-template', [AdminProjectTemplateController::class, 'apply'])->name('templates.apply');

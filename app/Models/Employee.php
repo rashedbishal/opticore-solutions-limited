@@ -27,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $joined_on
  * @property Carbon|null $probation_ends_on
  * @property Carbon|null $contract_ends_on
+ * @property int|null $skill_level
+ * @property string|null $skills
  * @property string $status active|offboarding|former
  */
 class Employee extends Model
