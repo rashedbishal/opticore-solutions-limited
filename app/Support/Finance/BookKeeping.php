@@ -86,13 +86,19 @@ class BookKeeping
     private function refunds(): void
     {
         foreach (OrderRefund::query()->get() as $refund) {
-            if (ServiceOrder::withoutGlobalScopes()->whereKey($refund->service_order_id)->value('currency') !== 'BDT') {
+            $currency = ServiceOrder::withoutGlobalScopes()->whereKey($refund->service_order_id)->value('currency');
+            // A foreign refund is taken back at the rate the order's money came in at.
+            $rate = $currency === 'BDT' ? '1' : Invoice::withoutGlobalScopes()->where('service_order_id', $refund->service_order_id)->whereNotNull('exchange_rate')->orderByDesc('issued_at')->value('exchange_rate');
+
+            if ($rate === null) {
                 continue;
             }
 
-            $this->ledger->post($refund->refunded_on, "Refund: {$refund->reason}", [
-                ['account' => 'income', 'debit' => $refund->amount],
-                ['account' => $refund->method === 'cash' ? 'cash' : 'bank', 'credit' => $refund->amount],
+            $amount = (string) BigDecimal::of($refund->amount)->multipliedBy($rate)->toScale(2, RoundingMode::HalfUp);
+
+            $this->ledger->post($refund->refunded_on, "Refund: {$refund->reason}".($currency === 'BDT' ? '' : " ({$refund->amount} {$currency} at {$rate})"), [
+                ['account' => 'income', 'debit' => $amount],
+                ['account' => $refund->method === 'cash' ? 'cash' : 'bank', 'credit' => $amount],
             ], "refund:{$refund->id}");
         }
     }
