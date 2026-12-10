@@ -69,6 +69,8 @@ export default function StaffMeetings({
         location: '',
         link: '',
         project_id: '',
+        repeat: '',
+        times: '4',
         employee_ids: [] as number[],
         user_ids: [] as number[],
     });
@@ -128,6 +130,37 @@ export default function StaffMeetings({
                     {text('duration_minutes', 'Minutes', 'number')}
                     {text('location', 'Place (optional)')}
                     {text('link', 'Video link (optional)', 'url')}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <label htmlFor="repeat" className="text-xs font-bold">
+                        Repeats
+                    </label>
+                    <select
+                        id="repeat"
+                        value={form.data.repeat}
+                        onChange={(e) => form.setData('repeat', e.target.value)}
+                        className="rounded-xl border border-theme bg-theme-surface px-3 py-2"
+                    >
+                        <option value="">No</option>
+                        <option value="weekly">Every week</option>
+                        <option value="fortnightly">Every two weeks</option>
+                        <option value="monthly">Every month</option>
+                    </select>
+                    {form.data.repeat && (
+                        <label>
+                            <input
+                                type="number"
+                                min={2}
+                                max={26}
+                                value={form.data.times}
+                                onChange={(e) =>
+                                    form.setData('times', e.target.value)
+                                }
+                                className="w-20 rounded-xl border border-theme bg-theme-surface px-3 py-2"
+                            />{' '}
+                            times
+                        </label>
+                    )}
                 </div>
                 <div>
                     <label htmlFor="agenda" className="mb-1 block text-xs font-bold">

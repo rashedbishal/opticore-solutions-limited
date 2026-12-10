@@ -6,6 +6,7 @@ use App\Events\StaffChatMessageSent;
 use App\Models\Employee;
 use App\Models\StaffChatMessage;
 use App\Models\StaffChatRoom;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -52,13 +53,16 @@ class StaffChat
         return $room->members()->where('employees.id', $employee->id)->exists();
     }
 
-    public function send(StaffChatRoom $room, Employee $from, string $body): StaffChatMessage
+    public function send(StaffChatRoom $room, Employee $from, string $body, ?UploadedFile $file = null): StaffChatMessage
     {
         abort_unless($this->isMember($room, $from), 404);
 
-        $message = DB::connection('admin')->transaction(function () use ($room, $from, $body): StaffChatMessage {
+        $path = $file?->store("staff-chat/{$room->id}", 'local');
+        $name = $file?->getClientOriginalName();
+
+        $message = DB::connection('admin')->transaction(function () use ($room, $from, $body, $path, $name): StaffChatMessage {
             /** @var StaffChatMessage $message */
-            $message = $room->messages()->create(['employee_id' => $from->id, 'sender_name' => $from->full_name, 'body' => $body]);
+            $message = $room->messages()->create(['employee_id' => $from->id, 'sender_name' => $from->full_name, 'body' => $body, 'attachment_path' => $path, 'attachment_name' => $name]);
             $room->update(['last_message_at' => now()]);
             $this->markRead($room, $from, $message->id);
 

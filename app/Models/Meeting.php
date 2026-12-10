@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $organizer_employee_id
  * @property string $organizer_name
  * @property string|null $project_id
+ * @property string|null $series_id
  * @property string|null $minutes
  * @property string $status scheduled|cancelled
  */

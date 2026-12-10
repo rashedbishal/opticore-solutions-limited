@@ -10,6 +10,8 @@ use App\Support\Chat\StaffChat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,6 +58,7 @@ class ChatController extends Controller
                 'mine' => $m->employee_id === $employee->id,
                 'sender' => $m->sender_name,
                 'body' => $m->body,
+                'file' => $m->attachment_name,
                 'at' => $m->created_at->timezone('Asia/Dhaka')->format('d M H:i'),
             ])->all(),
             'colleagues' => Employee::query()->where('status', 'active')->where('id', '!=', $employee->id)->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
@@ -80,10 +83,19 @@ class ChatController extends Controller
 
     public function send(Request $request, StaffChatRoom $room): RedirectResponse
     {
-        $validated = $request->validate(['body' => ['required', 'string', 'max:5000']]);
-        $this->chat->send($room, $this->employee($request), $validated['body']);
+        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'max:20480']]);
+        $this->chat->send($room, $this->employee($request), (string) ($validated['body'] ?? ''), $request->file('file'));
 
         return back();
+    }
+
+    public function file(Request $request, StaffChatMessage $message): StreamedResponse
+    {
+        $room = StaffChatRoom::query()->findOrFail($message->staff_chat_room_id);
+        abort_unless($this->chat->isMember($room, $this->employee($request)) && $message->attachment_path !== null && Storage::disk('local')->exists($message->attachment_path), 404);
+
+        // Always a download, never shown in the page.
+        return Storage::disk('local')->download($message->attachment_path, $message->attachment_name);
     }
 
     private function employee(Request $request): Employee

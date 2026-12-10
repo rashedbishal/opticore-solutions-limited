@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $employee_id
  * @property string $sender_name
  * @property string $body
+ * @property string|null $attachment_path
+ * @property string|null $attachment_name
  */
 class StaffChatMessage extends Model
 {

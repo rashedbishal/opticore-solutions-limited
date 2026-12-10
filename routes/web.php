@@ -384,6 +384,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
         Route::post('/chat/direct', [StaffChatController::class, 'direct'])->name('chat.direct');
         Route::post('/chat/groups', [StaffChatController::class, 'group'])->name('chat.group');
+        Route::get('/chat/files/{message}', [StaffChatController::class, 'file'])->name('chat.file');
         Route::post('/chat/{room}', [StaffChatController::class, 'send'])->middleware('throttle:120,1')->whereNumber('room')->name('chat.send');
         Route::get('/meetings', [StaffMeetingController::class, 'index'])->name('meetings');
         Route::post('/meetings', [StaffMeetingController::class, 'store'])->name('meetings.store');
@@ -474,6 +475,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     });
     Route::prefix('evaluations')->name('evaluations.')->group(function () {
         Route::get('/', [AdminEvaluationController::class, 'index'])->name('index');
+        Route::get('ranking', [AdminEvaluationController::class, 'ranking'])->name('ranking.index');
+        Route::post('ranking', [AdminEvaluationController::class, 'scoreDepartment'])->name('ranking.score');
+        Route::post('ranking/tie', [AdminEvaluationController::class, 'settleTie'])->name('ranking.tie');
         Route::post('criteria', [AdminEvaluationController::class, 'storeCriterion'])->name('criteria.store');
         Route::put('criteria/{criterion}', [AdminEvaluationController::class, 'updateCriterion'])->name('criteria.update');
         Route::post('appeals/{appeal}', [AdminEvaluationController::class, 'resolveAppeal'])->name('appeals.resolve');

@@ -65,6 +65,8 @@ class MeetingController extends Controller
             'location' => ['nullable', 'string', 'max:160'],
             'link' => ['nullable', 'url:http,https', 'max:500'],
             'project_id' => ['nullable', 'string'],
+            'repeat' => ['nullable', 'in:weekly,fortnightly,monthly'],
+            'times' => ['nullable', 'integer', 'min:2', 'max:26'],
             'employee_ids' => ['array'],
             'employee_ids.*' => ['integer'],
             'user_ids' => ['array'],
@@ -99,6 +101,7 @@ class MeetingController extends Controller
                 'link' => $meeting->link,
                 'organizer' => $meeting->organizer_name,
                 'status' => $meeting->status,
+                'repeats' => $meeting->series_id !== null,
                 'minutes' => $meeting->minutes,
             ],
             'is_organizer' => $meeting->organizer_employee_id === $employee->id,
@@ -140,7 +143,7 @@ class MeetingController extends Controller
 
     public function cancel(Request $request, Meeting $meeting): RedirectResponse
     {
-        $this->meetings->cancel($meeting, $this->invited($request, $meeting));
+        $this->meetings->cancel($meeting, $this->invited($request, $meeting), $request->boolean('and_later'));
 
         return back()->with('success', 'Meeting cancelled.');
     }

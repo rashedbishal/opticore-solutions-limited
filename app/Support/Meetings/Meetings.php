@@ -12,6 +12,7 @@ use App\Support\Orders\OrderNotifications;
 use App\Support\Projects\Projects;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -32,6 +33,8 @@ class Meetings
      */
     public function schedule(Employee $organizer, array $data, array $employeeIds, array $userIds): Meeting
     {
+        $repeat = $data['repeat'] ?? null;
+        $times = $repeat ? max(1, min(26, (int) ($data['times'] ?? 1))) : 1;
         $startsAt = Carbon::parse((string) $data['starts_at'], self::TIMEZONE)->utc();
 
         if ($startsAt->isPast()) {
@@ -49,11 +52,21 @@ class Meetings
 
         $staff = Employee::query()->whereIn('id', [...$employeeIds, $organizer->id])->where('status', 'active')->with('account')->get();
 
-        $meeting = DB::transaction(function () use ($organizer, $data, $startsAt, $project, $clients, $staff): Meeting {
+        $series = $times > 1 ? (string) Str::ulid() : null;
+        $local = $startsAt->copy()->timezone(self::TIMEZONE);
+
+        $meetings = DB::transaction(fn (): array => array_map(function (int $i) use ($organizer, $data, $local, $repeat, $series, $project, $clients, $staff): Meeting {
+            $when = match ($repeat) {
+                'weekly' => $local->copy()->addWeeks($i),
+                'fortnightly' => $local->copy()->addWeeks($i * 2),
+                'monthly' => $local->copy()->addMonthsNoOverflow($i),
+                default => $local->copy(),
+            };
             $meeting = Meeting::create([
+                'series_id' => $series,
                 'title' => $data['title'],
                 'agenda' => $data['agenda'] ?? null,
-                'starts_at' => $startsAt,
+                'starts_at' => $when->utc(),
                 'duration_minutes' => $data['duration_minutes'] ?? 30,
                 'location' => $data['location'] ?? null,
                 'link' => $data['link'] ?? null,
@@ -72,17 +85,24 @@ class Meetings
             }
 
             return $meeting;
-        });
+        }, range(0, $times - 1)));
 
-        $this->tell($meeting, "Invitation: {$meeting->title}", 'You are invited to a meeting', $organizer->id);
+        // One invitation, for the first date, even when it repeats.
+        $headline = $times > 1 ? "You are invited to a meeting that repeats {$repeat}, {$times} times" : 'You are invited to a meeting';
+        $this->tell($meetings[0], "Invitation: {$meetings[0]->title}", $headline, $organizer->id);
 
-        return $meeting;
+        return $meetings[0];
     }
 
-    public function cancel(Meeting $meeting, Employee $by): void
+    public function cancel(Meeting $meeting, Employee $by, bool $andLater = false): void
     {
         $this->ensureOrganizer($meeting, $by);
         $meeting->update(['status' => 'cancelled']);
+
+        if ($andLater && $meeting->series_id !== null) {
+            Meeting::query()->where('series_id', $meeting->series_id)->where('starts_at', '>', $meeting->starts_at)->update(['status' => 'cancelled', 'updated_at' => now()]);
+        }
+
         $this->tell($meeting, "Cancelled: {$meeting->title}", 'A meeting was cancelled', $by->id);
     }
 

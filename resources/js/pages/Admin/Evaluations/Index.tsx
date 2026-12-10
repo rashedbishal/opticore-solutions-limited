@@ -99,6 +99,12 @@ export default function EvaluationsIndex({
         <div className="mx-auto max-w-5xl space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <h1 className="text-2xl font-bold text-white">Evaluations</h1>
+                <Link
+                    href={routes.ranking.index.url()}
+                    className="ml-auto text-sm text-cyan-300"
+                >
+                    Department ranking →
+                </Link>
                 <label className="text-sm text-zinc-300">
                     Month
                     <input

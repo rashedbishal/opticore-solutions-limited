@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\Evaluation;
 use App\Models\EvaluationAppeal;
 use App\Models\EvaluationCriterion;
+use App\Support\Performance\DepartmentRanking;
 use App\Support\Performance\Evaluations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +49,45 @@ class EvaluationController extends Controller
             'criteria' => EvaluationCriterion::query()->orderBy('department_id')->orderBy('id')->get(['id', 'department_id', 'name', 'weight', 'is_active']),
             'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    public function ranking(Request $request, DepartmentRanking $ranking): Response
+    {
+        $period = $request->validate(['period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'] ?? now()->subMonth()->format('Y-m');
+        $admin = $request->user('admin');
+
+        return Inertia::render('Admin/Evaluations/Ranking', [
+            'period' => $period,
+            'rows' => $ranking->for($period),
+            'can_settle' => $admin->isMotherAdmin() || $admin->full_access,
+        ]);
+    }
+
+    public function scoreDepartment(Request $request, DepartmentRanking $ranking): RedirectResponse
+    {
+        $validated = $request->validate([
+            'department_id' => ['required', 'integer', 'exists:admin.departments,id'],
+            'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'score' => ['required', 'numeric', 'between:0,10'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $ranking->score($validated['department_id'], $validated['period'], (string) $validated['score'], $validated['note'] ?? null, $request->user('admin'));
+
+        return back()->with('success', 'Saved.');
+    }
+
+    public function settleTie(Request $request, DepartmentRanking $ranking): RedirectResponse
+    {
+        $validated = $request->validate([
+            'department_id' => ['required', 'integer'],
+            'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'order' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $ranking->settleTie($validated['department_id'], $validated['period'], $validated['order'], $request->user('admin'));
+
+        return back()->with('success', 'Saved.');
     }
 
     public function score(Request $request, Employee $employee): Response

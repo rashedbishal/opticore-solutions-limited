@@ -15,6 +15,7 @@ interface Props {
         mine: boolean;
         sender: string;
         body: string;
+        file?: string | null;
         at: string;
     }[];
     colleagues: { id: number; name: string }[];
@@ -38,7 +39,10 @@ export default function StaffChat({
     colleagues,
 }: Props) {
     const echoReady = useEchoReady();
-    const form = useForm({ body: '' });
+    const form = useForm<{ body: string; file: File | null }>({
+        body: '',
+        file: null,
+    });
     const [name, setName] = useState('');
     const [members, setMembers] = useState<number[]>([]);
 
@@ -46,12 +50,13 @@ export default function StaffChat({
     usePoll(20000, { only: ['messages', 'rooms'] });
 
     const send = () => {
-        if (!room || !form.data.body.trim()) {
+        if (!room || (!form.data.body.trim() && !form.data.file)) {
             return;
         }
 
         form.post(`/staff/chat/${room.id}`, {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => form.reset(),
         });
     };
@@ -180,6 +185,14 @@ export default function StaffChat({
                                         <p className="whitespace-pre-wrap">
                                             {m.body}
                                         </p>
+                                        {m.file && (
+                                            <a
+                                                href={`/staff/chat/files/${m.id}`}
+                                                className="font-bold text-cyan-500"
+                                            >
+                                                {m.file}
+                                            </a>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
@@ -202,12 +215,28 @@ export default function StaffChat({
                                 <button
                                     type="button"
                                     onClick={send}
-                                    disabled={form.processing || !form.data.body}
+                                    disabled={
+                                        form.processing ||
+                                        (!form.data.body && !form.data.file)
+                                    }
                                     className="rounded-xl bg-foreground px-5 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
                                 >
                                     Send
                                 </button>
                             </div>
+                            <input
+                                key={form.data.file ? 'picked' : 'empty'}
+                                type="file"
+                                aria-label="Attach a file"
+                                onChange={(e) =>
+                                    e.target.files?.[0] &&
+                                    form.setData('file', e.target.files[0])
+                                }
+                                className="mt-2 text-xs"
+                            />
+                            {form.data.file && (
+                                <p className="text-xs">{form.data.file.name}</p>
+                            )}
                             <p className="mt-1 text-xs text-theme-muted">
                                 Messages cannot be edited or deleted.
                             </p>

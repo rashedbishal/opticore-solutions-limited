@@ -14,6 +14,7 @@ interface Props {
         link: string | null;
         organizer: string;
         status: string;
+        repeats?: boolean;
         minutes: string | null;
     };
     is_organizer: boolean;
@@ -94,6 +95,22 @@ export default function StaffMeeting({
                             {response === 'yes' ? 'Yes' : 'No'}
                         </button>
                     ))}
+                    {is_organizer && meeting.repeats && (
+                        <button
+                            type="button"
+                            className="ml-auto text-xs font-bold text-red-500"
+                            onClick={() =>
+                                window.confirm(
+                                    'Cancel this and all later meetings?',
+                                ) &&
+                                router.post(`${base}/cancel`, {
+                                    and_later: true,
+                                })
+                            }
+                        >
+                            Cancel this and later
+                        </button>
+                    )}
                     {is_organizer && (
                         <button
                             type="button"

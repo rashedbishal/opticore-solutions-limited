@@ -28,7 +28,7 @@ class StaffChatArchiveController extends Controller
             'messages' => $room === null ? [] : $room->messages()->latest('id')->limit(300)->get()->reverse()->values()->map(fn (StaffChatMessage $m): array => [
                 'id' => $m->id,
                 'sender' => $m->sender_name,
-                'body' => $m->body,
+                'body' => trim($m->body.($m->attachment_name ? " [file: {$m->attachment_name}]" : '')),
                 'at' => $m->created_at->timezone('Asia/Dhaka')->format('d M Y H:i'),
             ])->all(),
             'selected' => $room?->id,
