@@ -89,17 +89,8 @@ class OrderNotifications
         }
 
         foreach ($this->approvals->eligibleApprovers($approval, $step) as $approver) {
-            $this->send(
-                $approver->email,
-                $approver->name,
-                "Approval needed: quotation {$quotation->reference}",
-                'A quotation needs your approval',
-                [
-                    "{$quotation->created_by_name} wants to send quotation {$quotation->reference} for {$version->total} {$version->currency} (discount {$version->discount_percent}%).",
-                ],
-                'Review it',
-                route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]),
-            );
+            [$subject, $headline, $lines] = Wording::render('staff_approval_needed', ['quotation' => $quotation->reference, 'author' => (string) $quotation->created_by_name, 'total' => "{$version->total} {$version->currency}", 'discount' => (string) $version->discount_percent]);
+            $this->send($approver->email, $approver->name, $subject, $headline, $lines, 'Review it', route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]));
         }
     }
 
@@ -112,18 +103,8 @@ class OrderNotifications
             return;
         }
 
-        $this->send(
-            $author->email,
-            $author->name,
-            'Quotation '.$quotation->reference.($approved ? ' was approved' : ' was not approved'),
-            $approved ? 'You can send it now' : 'It needs changes',
-            array_filter([
-                $approved ? 'A Super Admin approved your quotation. You can send it to the client.' : 'A Super Admin did not approve your quotation. It is a draft again.',
-                $comment ? "Comment: {$comment}" : null,
-            ]),
-            'Open the quotation',
-            route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]),
-        );
+        [$subject, $headline, $lines] = Wording::render($approved ? 'staff_approval_yes' : 'staff_approval_no', ['quotation' => $quotation->reference, 'comment' => $comment ? "Comment: {$comment}" : '']);
+        $this->send($author->email, $author->name, $subject, $headline, $lines, 'Open the quotation', route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]));
     }
 
     /** The client approved: tell the counselor, and confirm the order to the client. */
@@ -149,9 +130,8 @@ class OrderNotifications
     {
         $quotation->loadMissing('company');
 
-        $this->toAuthor($quotation, "Renewal requested for {$quotation->reference}", 'A client wants a renewal', [
-            "{$quotation->company->name} asked you to renew the expired quotation {$quotation->reference}. Start a new version and send it.",
-        ]);
+        [$subject, $headline, $lines] = Wording::render('staff_renewal', ['quotation' => $quotation->reference, 'company' => $quotation->company->name]);
+        $this->toAuthor($quotation, $subject, $headline, $lines);
     }
 
     /** The invoice was issued: tell the client what is due and by when. */
@@ -190,15 +170,8 @@ class OrderNotifications
 
         if ($kind === 'after_7') {
             foreach (Admin::query()->get()->filter(fn (Admin $admin): bool => $admin->canAccess('invoices')) as $accountant) {
-                $this->send(
-                    $accountant->email,
-                    $accountant->name,
-                    "Overdue: invoice {$invoice->reference} ({$invoice->company->name})",
-                    'An invoice is a week overdue',
-                    ["{$invoice->company->name} still owes {$owed} on invoice {$invoice->reference}, due {$invoice->due_on->format('d M Y')}."],
-                    'Open the invoice',
-                    route('admin.invoices.show', $invoice),
-                );
+                [$subject, $headline, $lines] = Wording::render('staff_overdue_week', ['reference' => $invoice->reference, 'company' => $invoice->company->name, 'owed' => $owed, 'date' => $invoice->due_on->format('d M Y')]);
+                $this->send($accountant->email, $accountant->name, $subject, $headline, $lines, 'Open the invoice', route('admin.invoices.show', $invoice));
             }
         }
     }
@@ -272,15 +245,8 @@ class OrderNotifications
         $approved = $version->client_decision === 'approved';
         $name = $version->deliverable->name;
 
-        $this->send(
-            $uploader->email,
-            $uploader->name,
-            $approved ? "The client approved {$name}" : "The client asked for changes to {$name}",
-            $approved ? 'The client approved a file' : 'The client asked for changes',
-            [$approved ? "{$name} version {$version->version} was approved." : "{$name} version {$version->version}: ".($version->client_note ?? '')],
-            'Open the project',
-            route('admin.projects.show', $version->deliverable->project_id),
-        );
+        [$subject, $headline, $lines] = Wording::render($approved ? 'staff_file_approved' : 'staff_file_changes', ['file' => $name, 'version' => $version->version, 'note' => (string) ($version->client_note ?? '')]);
+        $this->send($uploader->email, $uploader->name, $subject, $headline, $lines, 'Open the project', route('admin.projects.show', $version->deliverable->project_id));
     }
 
     /**
