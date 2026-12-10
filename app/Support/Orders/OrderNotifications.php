@@ -232,6 +232,12 @@ class OrderNotifications
         ], 'View my invoice', route('invoices.show', $invoice));
     }
 
+    /** A staff alert (project timing, approvals waiting). */
+    public function toStaff(Admin $admin, string $subject, string $headline, array $lines, string $label, string $url): void
+    {
+        $this->send($admin->email, $admin->name, $subject, $headline, $lines, $label, $url);
+    }
+
     /** The Team Leader released a file: tell the client it is ready to look at. */
     public function deliverableReleased(DeliverableVersion $version): void
     {

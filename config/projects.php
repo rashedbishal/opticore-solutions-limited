@@ -1,0 +1,18 @@
+<?php
+
+/*
+| Project alert timings until an admin settings screen exists (PRJ-21: a Super
+| Admin sets the timings; alerts then go out automatically).
+*/
+return [
+    'alerts' => [
+        // Remind assignees this many days before a task is due.
+        'due_soon_days' => (int) env('PROJECT_ALERT_DUE_SOON_DAYS', 1),
+        // Tell the PM and Super Admins when a task is still late after this many days.
+        'overdue_escalate_after_days' => (int) env('PROJECT_ALERT_OVERDUE_ESCALATE_DAYS', 3),
+        // Nudge the Team Leader when a sub-project has waited this many days for approval...
+        'approval_reminder_days' => (int) env('PROJECT_ALERT_APPROVAL_REMINDER_DAYS', 2),
+        // ...and tell the Super Admins after this many.
+        'approval_escalate_days' => (int) env('PROJECT_ALERT_APPROVAL_ESCALATE_DAYS', 5),
+    ],
+];
