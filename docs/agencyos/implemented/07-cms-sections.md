@@ -1,5 +1,7 @@
 # 7. CMS scaffolding: three sections for the mother admin
 
+**Superseded in part (2026-12-10, decision SA-21):** the three sections were replaced by the blueprint's seven groups: Overview, People & structure, Production, Governance, Communication, Operations control and Intelligence. `app/Support/AdminSections.php` is the current list. The way access and the sidebar work is unchanged.
+
 **Status: IMPLEMENTED (structure only).** This step organizes the CMS into three sections and adds section roles. No planned module (Projects, Payroll, etc.) is built. Placement and behaviour below were agreed with the owner.
 
 ## 7.1 What was asked

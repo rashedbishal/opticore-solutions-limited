@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A Laravel 13 + Inertia v3 + React 19 marketing site and client portal for Opticore Solutions, with an admin CMS (grouped into three sections), a Lead Management CRM (Meta/WhatsApp/email intake, WhatsApp calling), a real-time customer support chat (Reverb broadcasting), an offer/checkout flow with SSLCommerz (incl. Google Pay), and a Gemini-powered chat widget.
+A Laravel 13 + Inertia v3 + React 19 marketing site and client portal for Opticore Solutions, with an admin CMS (grouped into the blueprint's seven sections), a Lead Management CRM (Meta/WhatsApp/email intake, WhatsApp calling), a real-time customer support chat (Reverb broadcasting), an offer/checkout flow with SSLCommerz (incl. Google Pay), and a Gemini-powered chat widget.
 
 ## Commands
 
@@ -66,7 +66,7 @@ An internal office lunch program under `/admin/meal-management`, backed by its o
 
 Route-name keys that are **not** `AdminPermissions` entries are special-cased in `EnsureAdminHasPermission`: `leads` (any lead role, via `Admin::canUseLeads()`), and `lead-settings` / `storage-cleanup` (mother admin only).
 
-**CMS sections.** `AdminSections` groups every module into three sections (`client-facing`, `agency-operations`, `management-administration`) per `docs/agencyos/implemented/07-cms-sections.md`. It only *groups*: module access is still decided by permission keys, lead role and mother-admin gates (`AdminSections::canUseModule()`). Admins also get per-section roles (`admins.section_roles` JSON column); `rolesFor()` falls back to deriving roles from existing permissions so pre-sections accounts keep working. `/admin` renders the section cards (`Admin/Home.tsx`), `/admin/sections/{key}` a section page (`Admin/Section.tsx`, `SectionController`), and the dashboard now lives at `/admin/dashboard`. The list is shared to every admin page as the `adminSections` Inertia prop. `planned` entries are greyed-out placeholders for unbuilt plan modules (M1–M21) and grant nothing.
+**CMS sections.** `AdminSections` groups every module into seven sections (`overview`, `people-structure`, `production`, `governance`, `communication`, `operations-control`, `intelligence`; decision SA-21, which replaced the three sections described in `docs/agencyos/implemented/07-cms-sections.md`). `overview` is added to anyone who holds any other section, since it carries the dashboard. It only *groups*: module access is still decided by permission keys, lead role and mother-admin gates (`AdminSections::canUseModule()`). Admins also get per-section roles (`admins.section_roles` JSON column); `rolesFor()` falls back to deriving roles from existing permissions so pre-sections accounts keep working. `/admin` renders the section cards (`Admin/Home.tsx`), `/admin/sections/{key}` a section page (`Admin/Section.tsx`, `SectionController`), and the dashboard now lives at `/admin/dashboard`. The list is shared to every admin page as the `adminSections` Inertia prop. `planned` entries are greyed-out placeholders for unbuilt plan modules (M1–M21) and grant nothing.
 
 `Admin::canAccess($key)` returns true for the mother admin (`is_super_admin`) or `full_access` admins, otherwise checks the `permissions` array column. The mother admin (`Admin::motherAdmin()`) is the immutable master account used to gate destructive actions, and is exempt from session invalidation.
 

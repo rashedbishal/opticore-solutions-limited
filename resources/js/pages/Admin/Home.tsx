@@ -15,7 +15,7 @@ interface HomeProps {
 
 export default function Home({ sections }: HomeProps) {
     return (
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {sections.map((section, index) => (
                 <motion.div
                     key={section.key}
@@ -26,7 +26,7 @@ export default function Home({ sections }: HomeProps) {
                 >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
                     <p className="font-mono text-[10px] tracking-[0.2em] text-violet-400/60 uppercase">
-                        Section {index + 1}
+                        Group {index + 1}
                     </p>
                     <h2 className="mt-2 text-xl font-bold text-white">
                         {section.label}
@@ -49,36 +49,38 @@ export default function Home({ sections }: HomeProps) {
                     </div>
                 </motion.div>
             ))}
-            <a
-                href="/two-factor/setup"
-                className="text-sm text-cyan-300 hover:text-cyan-200"
-            >
-                Protect your account with two-step sign-in →
-            </a>
-            <a
-                href="/admin/locked-accounts"
-                className="text-sm text-zinc-400 hover:text-zinc-200"
-            >
-                Locked accounts
-            </a>
-            <a
-                href="/screen/sessions"
-                className="text-sm text-zinc-400 hover:text-zinc-200"
-            >
-                Signed-in devices
-            </a>
-            <a
-                href="/screen/recycle-bin"
-                className="text-sm text-zinc-400 hover:text-zinc-200"
-            >
-                Recycle bin
-            </a>
-            <a
-                href="/screen/reasons"
-                className="text-sm text-zinc-400 hover:text-zinc-200"
-            >
-                Actions that need a reason
-            </a>
+            <div className="col-span-full mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                <a
+                    href="/two-factor/setup"
+                    className="text-sm text-cyan-300 hover:text-cyan-200"
+                >
+                    Protect your account with two-step sign-in →
+                </a>
+                <a
+                    href="/admin/locked-accounts"
+                    className="text-sm text-zinc-400 hover:text-zinc-200"
+                >
+                    Locked accounts
+                </a>
+                <a
+                    href="/screen/sessions"
+                    className="text-sm text-zinc-400 hover:text-zinc-200"
+                >
+                    Signed-in devices
+                </a>
+                <a
+                    href="/screen/recycle-bin"
+                    className="text-sm text-zinc-400 hover:text-zinc-200"
+                >
+                    Recycle bin
+                </a>
+                <a
+                    href="/screen/reasons"
+                    className="text-sm text-zinc-400 hover:text-zinc-200"
+                >
+                    Actions that need a reason
+                </a>
+            </div>
         </div>
     );
 }

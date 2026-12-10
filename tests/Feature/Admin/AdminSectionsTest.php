@@ -16,7 +16,7 @@ it('places every grantable permission key in exactly one section', function () {
     expect($placed->duplicates()->all())->toBe([]);
 });
 
-it('shows the mother admin exactly three section cards on /admin', function () {
+it('shows the mother admin a card for each of the seven blueprint groups on /admin', function () {
     $mother = Admin::factory()->create();
 
     $this->actingAs($mother, 'admin')
@@ -24,10 +24,7 @@ it('shows the mother admin exactly three section cards on /admin', function () {
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Home')
-            ->has('sections', 3)
-            ->where('sections.0.key', 'client-facing')
-            ->where('sections.1.key', 'agency-operations')
-            ->where('sections.2.key', 'management-administration')
+            ->where('sections', fn ($sections) => collect($sections)->pluck('key')->all() === ['overview', 'people-structure', 'production', 'governance', 'communication', 'operations-control', 'intelligence'])
         );
 });
 
@@ -41,31 +38,32 @@ it('serves the existing dashboard from /admin/dashboard', function () {
 });
 
 it('shows a regular admin only the sections they hold a role for', function () {
-    $admin = Admin::factory()->regular()->create(['section_roles' => ['agency-operations']]);
+    $admin = Admin::factory()->regular()->create(['section_roles' => ['production']]);
 
+    // Overview (the dashboard) comes with any other section.
     $this->actingAs($admin, 'admin')
         ->get('/admin')
         ->assertInertia(fn (Assert $page) => $page
-            ->has('sections', 1)
-            ->where('sections.0.key', 'agency-operations')
+            ->has('sections', 2)
+            ->where('sections.1.key', 'production')
         );
 
-    $this->actingAs($admin, 'admin')->get('/admin/sections/agency-operations')->assertSuccessful();
-    $this->actingAs($admin, 'admin')->get('/admin/sections/client-facing')->assertForbidden();
+    $this->actingAs($admin, 'admin')->get('/admin/sections/production')->assertSuccessful();
+    $this->actingAs($admin, 'admin')->get('/admin/sections/communication')->assertForbidden();
     $this->actingAs($admin, 'admin')->get('/admin/sections/nope')->assertNotFound();
 });
 
 it('lists only the modules the admin may use, with no placeholders left', function () {
     $admin = Admin::factory()->regular()->create([
-        'section_roles' => ['client-facing'],
-        'module_permissions' => ['clients', 'blogs'],
+        'section_roles' => ['production'],
+        'module_permissions' => ['clients', 'orders'],
     ]);
 
     $this->actingAs($admin, 'admin')
-        ->get('/admin/sections/client-facing')
+        ->get('/admin/sections/production')
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Section')
-            ->where('section.modules', fn ($modules) => collect($modules)->pluck('key')->all() === ['clients', 'blogs'])
+            ->where('section.modules', fn ($modules) => collect($modules)->pluck('key')->all() === ['clients', 'orders'])
             ->has('section.planned', 0)
         );
 });
@@ -73,19 +71,20 @@ it('lists only the modules the admin may use, with no placeholders left', functi
 it('keeps legacy admins working: modules they hold imply their section', function () {
     $admin = Admin::factory()->withPermissions(['transactions'])->create();
 
-    expect($admin->canAccessSection('management-administration'))->toBeTrue()
-        ->and($admin->canAccessSection('client-facing'))->toBeFalse();
+    expect($admin->canAccessSection('operations-control'))->toBeTrue()
+        ->and($admin->canAccessSection('production'))->toBeFalse();
 });
 
-it('puts the dashboard in Management & Administration and mother-only tools only for the mother admin', function () {
+it('puts the dashboard in Overview and mother-only tools only for the mother admin', function () {
     $mother = Admin::factory()->create();
-    $regular = Admin::factory()->regular()->create(['section_roles' => ['management-administration']]);
+    $regular = Admin::factory()->regular()->create(['section_roles' => ['governance']]);
 
-    $keys = fn (Admin $admin) => collect(AdminSections::forAdmin($admin))
-        ->firstWhere('key', 'management-administration')['modules'];
+    $keys = fn (Admin $admin, string $section) => collect(collect(AdminSections::forAdmin($admin))->firstWhere('key', $section)['modules'])->pluck('key')->all();
 
-    expect(collect($keys($mother))->pluck('key')->all())->toContain('dashboard', 'pulse', 'storage-cleanup')
-        ->and(collect($keys($regular))->pluck('key')->all())->toBe(['dashboard']);
+    expect($keys($mother, 'overview'))->toContain('dashboard')
+        ->and($keys($mother, 'governance'))->toContain('pulse', 'storage-cleanup')
+        ->and($keys($regular, 'overview'))->toBe(['dashboard'])
+        ->and($keys($regular, 'governance'))->toBe([]);
 });
 
 it('stores section roles and implies the role of every granted module when the mother admin creates an admin', function () {
@@ -96,14 +95,14 @@ it('stores section roles and implies the role of every granted module when the m
             'name' => 'New Super Admin',
             'email' => 'new-super@example.com',
             'password' => 'password123',
-            'section_roles' => ['client-facing'],
+            'section_roles' => ['communication'],
             'permissions' => ['clients', 'tasks'],
         ])
         ->assertRedirect(route('admin.users.index'));
 
     $created = Admin::where('email', 'new-super@example.com')->firstOrFail();
 
-    expect($created->section_roles)->toBe(['client-facing', 'agency-operations'])
+    expect($created->section_roles)->toBe(['production', 'communication'])
         ->and($created->module_permissions)->toBe(['clients', 'tasks']);
 });
 
@@ -122,10 +121,10 @@ it('rejects an unknown section role', function () {
 
 it('logs a regular admin out when the mother admin changes their section roles', function () {
     $mother = Admin::factory()->create();
-    $admin = Admin::factory()->regular()->create(['section_roles' => ['client-facing']]);
+    $admin = Admin::factory()->regular()->create(['section_roles' => ['production']]);
 
     $before = $admin->securityStamp();
-    $admin->update(['section_roles' => ['client-facing', 'agency-operations']]);
+    $admin->update(['section_roles' => ['production', 'communication']]);
 
     expect($admin->securityStamp())->not->toBe($before);
 });
@@ -141,14 +140,14 @@ it('sends a meal-management-only admin from /admin straight to their section', f
 it('maps admin route names to the section whose sidebar is shown', function (?string $route, ?string $param, ?string $expected) {
     expect(AdminSections::sectionForRoute($route, $param))->toBe($expected);
 })->with([
-    'client module' => ['admin.orders.index', null, 'client-facing'],
-    'leads module' => ['admin.leads.index', null, 'client-facing'],
-    'lead set-up pages' => ['admin.lead-settings.index', null, 'client-facing'],
-    'operations module' => ['admin.tasks.index', null, 'agency-operations'],
-    'meal module' => ['admin.meal-management.index', null, 'agency-operations'],
-    'dashboard' => ['admin.dashboard', null, 'management-administration'],
-    'storage clean-up' => ['admin.storage-cleanup.index', null, 'management-administration'],
-    'section page' => ['admin.sections.show', 'agency-operations', 'agency-operations'],
+    'client module' => ['admin.orders.index', null, 'production'],
+    'leads module' => ['admin.leads.index', null, 'communication'],
+    'lead set-up pages' => ['admin.lead-settings.index', null, 'communication'],
+    'operations module' => ['admin.tasks.index', null, 'production'],
+    'meal module' => ['admin.meal-management.index', null, 'people-structure'],
+    'dashboard' => ['admin.dashboard', null, 'overview'],
+    'storage clean-up' => ['admin.storage-cleanup.index', null, 'governance'],
+    'section page' => ['admin.sections.show', 'production', 'production'],
     'bad section param' => ['admin.sections.show', 'nope', null],
     'cards page' => ['admin.home', null, null],
     'non-admin route' => ['home', null, null],
@@ -159,16 +158,16 @@ it('shares the active section so the sidebar shows one section only', function (
     $mother = Admin::factory()->create();
 
     $this->actingAs($mother, 'admin')->get('/admin/orders')
-        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'client-facing'));
+        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'production'));
 
-    $this->actingAs($mother, 'admin')->get('/admin/tasks')
-        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'agency-operations'));
+    $this->actingAs($mother, 'admin')->get('/admin/transactions')
+        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'operations-control'));
 
     $this->actingAs($mother, 'admin')->get('/admin/dashboard')
-        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'management-administration'));
+        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'overview'));
 
-    $this->actingAs($mother, 'admin')->get('/admin/sections/agency-operations')
-        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'agency-operations'));
+    $this->actingAs($mother, 'admin')->get('/admin/sections/communication')
+        ->assertInertia(fn (Assert $page) => $page->where('activeSection', 'communication'));
 
     $this->actingAs($mother, 'admin')->get('/admin')
         ->assertInertia(fn (Assert $page) => $page->where('activeSection', null));

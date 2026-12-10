@@ -5,9 +5,8 @@ namespace App\Support;
 use App\Models\Admin;
 
 /**
- * Registry of the three CMS sections (the grouping from the AgencyOS plan,
- * docs/agencyos/implemented/07-cms-sections.md) and which
- * module belongs to which. It only GROUPS modules: module access is still
+ * Registry of the CMS sections (the blueprint's seven navigation groups,
+ * decision SA-21) and which module belongs to which. It only GROUPS modules: module access is still
  * decided by AdminPermissions keys, the lead role and the mother-admin
  * gates, exactly as before.
  *
@@ -22,11 +21,19 @@ use App\Models\Admin;
  */
 class AdminSections
 {
-    public const CLIENT_FACING = 'client-facing';
+    public const OVERVIEW = 'overview';
 
-    public const AGENCY_OPERATIONS = 'agency-operations';
+    public const PEOPLE = 'people-structure';
 
-    public const MANAGEMENT = 'management-administration';
+    public const PRODUCTION = 'production';
+
+    public const GOVERNANCE = 'governance';
+
+    public const COMMUNICATION = 'communication';
+
+    public const OPERATIONS = 'operations-control';
+
+    public const INTELLIGENCE = 'intelligence';
 
     /** Module keys that only the mother admin may see, whatever their permissions. */
     public const MOTHER_ONLY_KEYS = ['emergency', 'storage-cleanup', 'application-log', 'pulse', 'health', 'horizon'];
@@ -41,44 +48,26 @@ class AdminSections
     {
         return [
             [
-                'key' => self::CLIENT_FACING,
-                'label' => 'Client-facing',
-                'role' => 'Client-facing role',
-                'description' => 'Clients, orders, support and the public website.',
+                'key' => self::OVERVIEW,
+                'label' => 'Overview',
+                'role' => 'Overview role',
+                'description' => 'The dashboard and the whole agency at a glance.',
                 'modules' => [
-                    ['key' => 'customer-conversations', 'label' => 'Customer Support', 'href' => '/admin/customer-conversations'],
-                    ['key' => 'leads', 'label' => 'Leads', 'href' => '/admin/leads'],
-                    ['key' => 'clients', 'label' => 'Clients', 'href' => '/admin/clients'],
-                    ['key' => 'companies', 'label' => 'Client companies', 'href' => '/admin/companies'],
-                    ['key' => 'ai-assistant', 'label' => 'AI assistant', 'href' => '/admin/ai-assistant'],
-                    ['key' => 'automation', 'label' => 'Automation rules', 'href' => '/admin/automation'],
-                    ['key' => 'orders', 'label' => 'Orders', 'href' => '/admin/orders'],
-                    ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
-                    ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],
-                    ['key' => 'services', 'label' => 'Services', 'href' => '/admin/services'],
-                    ['key' => 'order-requests', 'label' => 'Order Requests', 'href' => '/admin/order-requests'],
-                    ['key' => 'sub-categories', 'label' => 'Sub Categories', 'href' => '/admin/sub-categories'],
-                    ['key' => 'blogs', 'label' => 'Blogs', 'href' => '/admin/blogs'],
-                    ['key' => 'faqs', 'label' => 'FAQs', 'href' => '/admin/faqs'],
-                    ['key' => 'brands', 'label' => 'Brands', 'href' => '/admin/brands'],
-                    ['key' => 'testimonials', 'label' => 'Testimonials', 'href' => '/admin/testimonials'],
-                    ['key' => 'client-reviews', 'label' => 'Review Control', 'href' => '/admin/client-reviews'],
-                    ['key' => 'contacts', 'label' => 'Contacts', 'href' => '/admin/contacts'],
-                    ['key' => 'subscriptions', 'label' => 'Subscriptions', 'href' => '/admin/subscriptions'],
-                    ['key' => 'chats', 'label' => 'Chat Archive', 'href' => '/admin/chats'],
+                    ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin/dashboard'],
+                    ['key' => 'agency-overview', 'label' => 'Agency overview', 'href' => '/admin/agency-overview'],
                 ],
                 'planned' => [],
             ],
             [
-                'key' => self::AGENCY_OPERATIONS,
-                'label' => 'Agency Operations',
-                'role' => 'Agency Operations role',
-                'description' => 'Projects, tasks, staff and daily operations.',
+                'key' => self::PEOPLE,
+                'label' => 'People & structure',
+                'role' => 'People & structure role',
+                'description' => 'Staff, attendance, pay, hiring and meals.',
                 'modules' => [
-                    ['key' => 'projects', 'label' => 'Projects', 'href' => '/admin/projects'],
+                    ['key' => 'employees', 'label' => 'Employees', 'href' => '/admin/employees'],
                     ['key' => 'attendance', 'label' => 'Attendance', 'href' => '/admin/attendance'],
                     ['key' => 'evaluations', 'label' => 'Evaluations', 'href' => '/admin/evaluations'],
-                    ['key' => 'tasks', 'label' => 'Client Workflow', 'href' => '/admin/tasks'],
+                    ['key' => 'payroll', 'label' => 'Payroll', 'href' => '/admin/payroll'],
                     ['key' => 'job-listings', 'label' => 'Job Listings', 'href' => '/admin/job-listings'],
                     ['key' => 'job-applications', 'label' => 'Job Applications', 'href' => '/admin/job-applications'],
                     ['key' => 'meal-management', 'label' => 'Meal Management', 'href' => '/admin/meal-management'],
@@ -86,21 +75,31 @@ class AdminSections
                 'planned' => [],
             ],
             [
-                'key' => self::MANAGEMENT,
-                'label' => 'Management & Administration',
-                'role' => 'Management & Administration role',
-                'description' => 'Dashboard, money, admins, settings and system health.',
+                'key' => self::PRODUCTION,
+                'label' => 'Production',
+                'role' => 'Production role',
+                'description' => 'Clients, orders, projects and the services sold.',
                 'modules' => [
-                    ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin/dashboard'],
-                    ['key' => 'agency-overview', 'label' => 'Agency overview', 'href' => '/admin/agency-overview'],
-                    ['key' => 'transactions', 'label' => 'Transactions', 'href' => '/admin/transactions'],
-                    ['key' => 'invoices', 'label' => 'Invoices', 'href' => '/admin/invoices'],
-                    ['key' => 'payroll', 'label' => 'Payroll', 'href' => '/admin/payroll'],
-                    ['key' => 'expenses', 'label' => 'Expenses', 'href' => '/admin/expenses'],
-                    ['key' => 'accounting', 'label' => 'Accounting', 'href' => '/admin/accounting'],
-                    ['key' => 'announcements', 'label' => 'Announcements', 'href' => '/admin/announcements'],
+                    ['key' => 'clients', 'label' => 'Clients', 'href' => '/admin/clients'],
+                    ['key' => 'companies', 'label' => 'Client companies', 'href' => '/admin/companies'],
+                    ['key' => 'order-requests', 'label' => 'Order Requests', 'href' => '/admin/order-requests'],
+                    ['key' => 'orders', 'label' => 'Orders', 'href' => '/admin/orders'],
+                    ['key' => 'projects', 'label' => 'Projects', 'href' => '/admin/projects'],
+                    ['key' => 'tasks', 'label' => 'Client Workflow', 'href' => '/admin/tasks'],
+                    ['key' => 'services', 'label' => 'Services', 'href' => '/admin/services'],
+                    ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],
+                    ['key' => 'sub-categories', 'label' => 'Sub Categories', 'href' => '/admin/sub-categories'],
+                    ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
+                ],
+                'planned' => [],
+            ],
+            [
+                'key' => self::GOVERNANCE,
+                'label' => 'Governance',
+                'role' => 'Governance role',
+                'description' => 'Admin accounts, settings, emergency controls and system health.',
+                'modules' => [
                     ['key' => 'users', 'label' => 'Admins', 'href' => '/admin/users'],
-                    ['key' => 'employees', 'label' => 'Employees', 'href' => '/admin/employees'],
                     ['key' => 'configuration', 'label' => 'Configuration', 'href' => '/admin/configuration'],
                     ['key' => 'emergency', 'label' => 'Emergency controls', 'href' => '/admin/emergency'],
                     ['key' => 'storage-cleanup', 'label' => 'Storage clean-up', 'href' => '/admin/storage-cleanup'],
@@ -108,6 +107,50 @@ class AdminSections
                     ['key' => 'pulse', 'label' => 'Pulse', 'href' => '/pulse'],
                     ['key' => 'health', 'label' => 'Health', 'href' => '/health'],
                     ['key' => 'horizon', 'label' => 'Horizon', 'href' => '/horizon'],
+                ],
+                'planned' => [],
+            ],
+            [
+                'key' => self::COMMUNICATION,
+                'label' => 'Communication',
+                'role' => 'Communication role',
+                'description' => 'Leads, client messages, announcements and the public website.',
+                'modules' => [
+                    ['key' => 'customer-conversations', 'label' => 'Customer Support', 'href' => '/admin/customer-conversations'],
+                    ['key' => 'leads', 'label' => 'Leads', 'href' => '/admin/leads'],
+                    ['key' => 'contacts', 'label' => 'Contacts', 'href' => '/admin/contacts'],
+                    ['key' => 'chats', 'label' => 'Chat Archive', 'href' => '/admin/chats'],
+                    ['key' => 'announcements', 'label' => 'Announcements', 'href' => '/admin/announcements'],
+                    ['key' => 'subscriptions', 'label' => 'Subscriptions', 'href' => '/admin/subscriptions'],
+                    ['key' => 'blogs', 'label' => 'Blogs', 'href' => '/admin/blogs'],
+                    ['key' => 'faqs', 'label' => 'FAQs', 'href' => '/admin/faqs'],
+                    ['key' => 'brands', 'label' => 'Brands', 'href' => '/admin/brands'],
+                    ['key' => 'testimonials', 'label' => 'Testimonials', 'href' => '/admin/testimonials'],
+                    ['key' => 'client-reviews', 'label' => 'Review Control', 'href' => '/admin/client-reviews'],
+                ],
+                'planned' => [],
+            ],
+            [
+                'key' => self::OPERATIONS,
+                'label' => 'Operations control',
+                'role' => 'Operations control role',
+                'description' => 'Invoices, transactions, expenses and the books.',
+                'modules' => [
+                    ['key' => 'invoices', 'label' => 'Invoices', 'href' => '/admin/invoices'],
+                    ['key' => 'transactions', 'label' => 'Transactions', 'href' => '/admin/transactions'],
+                    ['key' => 'expenses', 'label' => 'Expenses', 'href' => '/admin/expenses'],
+                    ['key' => 'accounting', 'label' => 'Accounting', 'href' => '/admin/accounting'],
+                ],
+                'planned' => [],
+            ],
+            [
+                'key' => self::INTELLIGENCE,
+                'label' => 'Intelligence',
+                'role' => 'Intelligence role',
+                'description' => 'The AI assistant and automation rules.',
+                'modules' => [
+                    ['key' => 'ai-assistant', 'label' => 'AI assistant', 'href' => '/admin/ai-assistant'],
+                    ['key' => 'automation', 'label' => 'Automation rules', 'href' => '/admin/automation'],
                 ],
                 'planned' => [],
             ],
@@ -194,7 +237,7 @@ class AdminSections
 
     /**
      * Sections this admin may enter. The mother admin and full-access admins
-     * get all three; anyone else gets the roles stored on their account plus
+     * get every section; anyone else gets the roles stored on their account plus
      * the section of every module they already hold (so accounts created
      * before section roles existed keep working with no data migration).
      *
@@ -221,10 +264,17 @@ class AdminSections
             $roles[] = self::sectionOf('leads');
         }
 
-        return array_values(array_filter(
+        $roles = array_values(array_filter(
             self::keys(),
             fn (string $key): bool => in_array($key, $roles, true),
         ));
+
+        // The dashboard lives in Overview, so anyone with some CMS section sees it too.
+        if ($roles !== [] && ! in_array(self::OVERVIEW, $roles, true)) {
+            array_unshift($roles, self::OVERVIEW);
+        }
+
+        return $roles;
     }
 
     /**
