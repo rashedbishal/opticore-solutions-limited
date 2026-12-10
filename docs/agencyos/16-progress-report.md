@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (seventy-first update)
+**Last updated:** 2026-12-10 (seventy-second update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 175.7. Overall: 175.7 / 191 = **92%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Changing someone's access needs a written reason, which goes into the change history, and the person is told by email and in the portal.
 - Super Admins can keep date of birth, phone and home addresses, or personal email and emergency contacts back from HR (three switches in the agency settings).
 - Very large deliverables can be shared as a link (Drive, WeTransfer); the client's download opens the link.
 - Service cards, testimonials and the lightbox now read properly in the light theme.
@@ -391,3 +392,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Deliverables as links, light-theme fixes. |
 | 2026-12-11 | 92% | Foreign refunds post in BDT; a changed delivery time needs confirming again. |
 | 2026-12-11 | 92% | Personal details can be kept back from HR. |
+| 2026-12-11 | 92% | Access changes need a reason and notify the person. |
