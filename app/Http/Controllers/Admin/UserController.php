@@ -11,6 +11,7 @@ use App\Leads\Services\LeadPeople;
 use App\Models\Admin;
 use App\Support\AdminPermissions;
 use App\Support\AdminSections;
+use App\Support\Orders\OrderNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -160,6 +161,7 @@ class UserController extends Controller
             $rules['section_roles'] = ['sometimes', 'array'];
             $rules['section_roles.*'] = ['string', Rule::in(AdminSections::keys())];
             $rules['lead_role'] = ['nullable', Rule::enum(LeadRole::class)];
+            $rules['reason'] = ['nullable', 'string', 'max:500'];
             $rules['unassigned_lead_source_ids'] = ['sometimes', 'array'];
             $rules['unassigned_lead_source_ids.*'] = ['string', Rule::exists('lead_sources', 'id')];
         }
@@ -188,9 +190,25 @@ class UserController extends Controller
             $payload['module_permissions'] = $permissions;
             $payload['section_roles'] = $sectionRoles;
             $payload['lead_role'] = $validated['lead_role'] ?? null;
+
+            // A change of access needs a reason, and the person is told (PRM-09).
+            $accessChanged = $payload['full_access'] !== (bool) $user->full_access
+                || ($payload['module_permissions'] ?? []) != ($user->module_permissions ?? [])
+                || ($payload['section_roles'] ?? []) != ($user->section_roles ?? [])
+                || $payload['lead_role'] !== ($user->lead_role?->value ?? $user->lead_role);
+
+            if ($accessChanged && blank($validated['reason'] ?? null)) {
+                return back()->withErrors(['reason' => 'Write why you are changing this person\'s access.'])->withInput();
+            }
         }
 
+        $actor = $this->actor();
         $user->update($payload);
+
+        if (($accessChanged ?? false) === true) {
+            $user->writeAudit('updated', [], ['access_changed_by' => $actor->name], $validated['reason']);
+            app(OrderNotifications::class)->toStaff($user, 'Your access was changed', 'Your access changed', ["{$actor->name} changed what you can open. Reason: {$validated['reason']}"], 'Open', url('/admin'));
+        }
 
         if ($canEditPermissions && ! $user->isMotherAdmin()) {
             $this->syncUnassignedLeadSources($user, $validated['unassigned_lead_source_ids'] ?? []);

@@ -43,7 +43,8 @@ export default function UserEdit({
     isEditingSelf,
 }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
-    const { data, setData, put, processing } = useForm({
+    const { data, setData, put, processing, errors } = useForm({
+        reason: '',
         name: user.name,
         email: user.email,
         password: '',
@@ -150,6 +151,22 @@ export default function UserEdit({
 
                     {canEditPermissions ? (
                         <>
+                            <label className="mb-4 block text-sm text-zinc-300">
+                                Why are you changing their access? (needed if
+                                you change it)
+                                <input
+                                    value={data.reason}
+                                    onChange={(e) =>
+                                        setData('reason', e.target.value)
+                                    }
+                                    className="mt-1 block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-white"
+                                />
+                                {errors.reason && (
+                                    <span className="text-xs text-red-400">
+                                        {errors.reason}
+                                    </span>
+                                )}
+                            </label>
                             <PermissionCheckboxGroup
                                 options={permissionOptions}
                                 sections={sectionOptions}
