@@ -8,6 +8,7 @@ use App\Models\Offboarding as OffboardingRecord;
 use App\Models\OffboardingItem;
 use App\Models\OffboardingTemplate;
 use Carbon\CarbonInterface;
+use App\Support\Deferred\DeferredWork;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -127,6 +128,9 @@ class Offboarding
             $account->forceFill(['disabled_at' => now(), 'remember_token' => null])->save();
             $account->tokens()->delete();
         });
+
+        // Their work in the main database is released in the background (ARC-06).
+        DeferredWork::queue('staff_left', ['employee_id' => $employee->id]);
 
         return $record;
     }
