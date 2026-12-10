@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-seventh update)
-**Overall progress: about 69%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twenty-eighth update)
+**Overall progress: about 71%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 132.3. Overall: 132.3 / 191 = **69%**.
+Total weight: 191. Points done: 134.7. Overall: 134.7 / 191 = **71%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Total weight: 191. Points done: 132.3. Overall: 132.3 / 191 = **69%**.
 | M3 | Client chat and AI support | 8 | 80% | 6.4 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 90% | 10.8 |
-| M6 | Projects and tasks | 12 | 70% | 8.4 |
+| M6 | Projects and tasks | 12 | 90% | 10.8 |
 | M7 | Templates and task assignment | 12 | 60% | 7.2 |
 | M8 | Employees and HR | 12 | 80% | 9.6 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
@@ -307,3 +307,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 68% | Counselor introduction and support hours in client chat. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 69% | Approval reminders, cash salary ticks, finished placeholders removed. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 69% | Scope-change quotations, and a map of what is built. |
+| 2026-12-10 | 71% | Requests for more time, project team files, own activity. Merged locally, not deployed, not yet tested. |
