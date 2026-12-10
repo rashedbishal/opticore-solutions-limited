@@ -95,6 +95,29 @@ class Projects
         });
     }
 
+    /**
+     * A warning sentence if giving this manager another project goes over the limit, else null.
+     */
+    public function capacityWarning(?int $pmEmployeeId, ?string $exceptProjectId = null): ?string
+    {
+        if ($pmEmployeeId === null) {
+            return null;
+        }
+
+        $load = Project::withoutGlobalScopes()->where('pm_employee_id', $pmEmployeeId)
+            ->when($exceptProjectId, fn ($q) => $q->whereKeyNot($exceptProjectId))
+            ->whereHas('status', fn ($q) => $q->where('is_finished', false))->count();
+        $limit = (int) config('projects.pm_capacity');
+
+        if ($load < $limit) {
+            return null;
+        }
+
+        $name = Employee::query()->whereKey($pmEmployeeId)->value('full_name');
+
+        return "Warning: {$name} already manages {$load} unfinished projects (limit {$limit}).";
+    }
+
     public function addSubProject(Project $project, string $name, int $departmentId): SubProject
     {
         if (! Department::query()->whereKey($departmentId)->where('is_active', true)->exists()) {

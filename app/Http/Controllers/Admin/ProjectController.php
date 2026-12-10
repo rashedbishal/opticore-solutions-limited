@@ -67,7 +67,7 @@ class ProjectController extends Controller
         $order = ServiceOrder::withoutGlobalScopes()->findOrFail($validated['service_order_id']);
         $project = $this->projects->createFromOrder($order, $validated['name'] ?? null, $validated['pm_employee_id'] ?? null);
 
-        return redirect()->route('admin.projects.show', $project->id)->with('success', 'Project created.');
+        return redirect()->route('admin.projects.show', $project->id)->with('success', trim('Project created. '.$this->projects->capacityWarning($project->pm_employee_id, $project->id)));
     }
 
     public function show(Project $project): Response
@@ -143,7 +143,9 @@ class ProjectController extends Controller
 
         $project->update($validated);
 
-        return back()->with('success', 'Project saved.');
+        $warning = array_key_exists('pm_employee_id', $validated) ? $this->projects->capacityWarning($project->pm_employee_id, $project->id) : null;
+
+        return back()->with('success', trim('Project saved. '.$warning));
     }
 
     public function storeSubProject(Request $request, Project $project): RedirectResponse

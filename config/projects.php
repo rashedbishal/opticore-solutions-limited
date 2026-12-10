@@ -5,6 +5,9 @@
 | Admin sets the timings; alerts then go out automatically).
 */
 return [
+    // A project manager with this many unfinished projects gets a warning when given another (PRJ-25).
+    'pm_capacity' => (int) env('PROJECT_PM_CAPACITY', 8),
+
     'alerts' => [
         // Remind assignees this many days before a task is due.
         'due_soon_days' => (int) env('PROJECT_ALERT_DUE_SOON_DAYS', 1),
