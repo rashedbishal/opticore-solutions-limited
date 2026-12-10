@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-third update)
+**Last updated:** 2026-12-10 (fifty-fourth update)
 **Overall progress: about 88%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 167.3. Overall: 167.3 / 191 = **88%**.
+Total weight: 191. Points done: 167.7. Overall: 167.7 / 191 = **88%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Total weight: 191. Points done: 167.3. Overall: 167.3 / 191 = **88%**.
 | M12 | Finance and accounting | 12 | 75% | 9.0 |
 | M13 | Notifications and meetings | 8 | 95% | 7.6 |
 | M14 | AI and automation | 12 | 80% | 9.6 |
-| M15 | Security, change history, recovery | 8 | 95% | 7.6 |
+| M15 | Security, change history, recovery | 8 | 100% | 8.0 |
 | M16 | Screens and navigation | 8 | 65% | 5.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 95% | 7.6 |
@@ -238,8 +238,7 @@ Total weight: 191. Points done: 167.3. Overall: 167.3 / 191 = **88%**.
 - **Meeting features** beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
-- **Smaller items:** restoring a backup from the screen,
-  editable wording for staff emails (client emails are done).
+- **Smaller items:** editable wording for staff emails (client emails are done).
 
 ## Quality checks
 
@@ -340,3 +339,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 87% | Privacy notice for AI replies, editable handover words, two missing alerts. |
 | 2026-12-10 | 87% | Staff read receipts in project rooms, link to the chat from before the order. |
 | 2026-12-10 | 88% | Group staff calls (up to four). |
+| 2026-12-10 | 88% | Restore from the screen; backups signed. Tried only on a scratch database. |
