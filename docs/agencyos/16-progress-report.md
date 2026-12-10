@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10
-**Overall progress: about 22%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (second update)
+**Overall progress: about 23%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -14,8 +14,9 @@ existing pieces.)
   save an order form, send it as a request, a counselor writes a quotation, a Super Admin approves big
   discounts, the client approves, a confirmed order and invoices follow, accounts record payments and
   send receipts, and clients get payment reminders.
-- The **staff side is almost untouched**: employees and HR, projects and tasks, attendance, performance,
-  payroll and accounting have not been started. They are most of the remaining work.
+- The **staff side has just started**: HR can now add employees, departments and job titles. Projects and
+  tasks, attendance, performance, payroll and accounting have not been started. They are most of the
+  remaining work.
 - **Nothing is live.** The code is merged on the developer's computer only. It needs a first deploy.
 
 ## How the percentage is worked out
@@ -26,7 +27,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 42.1. Overall: 42.1 / 191 = **22%**.
+Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -37,7 +38,7 @@ Total weight: 191. Points done: 42.1. Overall: 42.1 / 191 = **22%**.
 | M5 | Quotations and orders | 12 | 70% | 8.4 |
 | M6 | Projects and tasks | 12 | 3% | 0.4 |
 | M7 | Templates and task assignment | 12 | 0% | 0.0 |
-| M8 | Employees and HR | 12 | 2% | 0.2 |
+| M8 | Employees and HR | 12 | 12% | 1.4 |
 | M9 | Attendance, leave, overtime | 8 | 0% | 0.0 |
 | M10 | Performance evaluation | 8 | 0% | 0.0 |
 | M11 | Super Admin control centre | 12 | 15% | 1.8 |
@@ -86,12 +87,21 @@ Total weight: 191. Points done: 42.1. Overall: 42.1 / 191 = **22%**.
 - Reminders 3 days before the due date, on it, and 3 and 7 days after.
 - Emails for every step of the flow.
 
+**Staff and HR**
+- Departments (each with one Team Leader), job titles and employment types, kept in the staff database.
+- Employee records: HR adds an employee and their sign-in account together, with personal details,
+  manager and extra managers. NID and birth date are encrypted and never copied into the change history.
+- Rules: no reporting loops, a Team Leader must work in their department, leave is routed to the
+  direct manager (a Team Leader's goes to a Super Admin).
+- HR screens with a new Employees permission.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
 ## What is not built yet
 
-- **Staff side (about 60% of the remaining work):** employees and HR, projects and tasks, templates and
+- **Rest of the staff side (about 60% of the remaining work):** the staff portal, leaving and documents,
+  projects and tasks, templates and
   automatic task assignment, attendance and leave, overtime, performance evaluation, payroll,
   full accounting, staff chat and calling, meetings.
 - **Roles and permissions install:** waiting for the first deploy.
@@ -104,15 +114,15 @@ Total weight: 191. Points done: 42.1. Overall: 42.1 / 191 = **22%**.
 
 ## Quality checks
 
-- About 1,200 automated server tests and about 100 screen tests. Five older screen tests fail and
+- About 1,240 automated server tests and about 110 screen tests. Five older screen tests fail and
   failed before this work started (Careers, Profile, Portfolio sub-category).
 - Formatting, static analysis, type checks and lint pass on all new code.
 - No change has been made to the SSLCommerz library or its payment controller.
 
 ## Risks and decisions waiting
 
-1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 22 merged
-   commits is the next milestone. It runs 12 new database migrations.
+1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 24 merged
+   commits is the next milestone. It runs 13 new database migrations.
 2. **Workload.** One backend and one frontend developer. The choices below add a lot of work. Ask which
    can wait until after launch: full accounting, staff calling with video and screen sharing, full
    work templates with trial runs, an API behind every screen, full meeting management, discipline records.
@@ -133,7 +143,7 @@ Total weight: 191. Points done: 42.1. Overall: 42.1 / 191 = **22%**.
 1. Deploy what exists, then check the Admins screens, because the permission column was renamed.
 2. Install roles and permissions (needs the deploy first).
 3. Online payment for invoices, built around the SSLCommerz code without editing it.
-4. Start the staff side: employees and HR, then projects and tasks.
+4. Continue the staff side: the employee portal and login, leaving and documents, then projects and tasks.
 
 ## How this report is kept up to date
 
@@ -148,3 +158,4 @@ and republished to the same link, so the link never changes.
 | --- | --- | --- |
 | 2026-12-07 | 4% | Starting point: existing website, chat, offers, payments, leads. |
 | 2026-12-10 | 22% | Foundations, client accounts, ordering, quotations, invoices, reminders built and merged. Not deployed. |
+| 2026-12-10 | 23% | HR basics: departments, Team Leaders, job titles, employee records and HR screens. |
