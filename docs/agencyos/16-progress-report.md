@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-first update)
+**Last updated:** 2026-12-10 (sixty-second update)
 **Overall progress: about 90%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -31,7 +31,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 172.0. Overall: 172.0 / 191 = **90%**.
+Total weight: 191. Points done: 172.6. Overall: 172.6 / 191 = **90%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Total weight: 191. Points done: 172.0. Overall: 172.0 / 191 = **90%**.
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
 | M3 | Client chat and AI support | 8 | 92% | 7.4 |
 | M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
-| M5 | Quotations and orders | 12 | 95% | 11.4 |
+| M5 | Quotations and orders | 12 | 100% | 12.0 |
 | M6 | Projects and tasks | 12 | 96% | 11.5 |
 | M7 | Templates and task assignment | 12 | 80% | 9.6 |
 | M8 | Employees and HR | 12 | 95% | 11.4 |
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 172.0. Overall: 172.0 / 191 = **90%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Monthly retainers: each month a draft invoice is made for review, and a work template can be added to the project.
 - Super Admins can suspend and reinstate staff accounts, one or many, with a reason.
 - The client chat window says whether a counselor is online right now.
 - A Team Leader can refuse extra time and offer another date; the person asking is told.
@@ -369,3 +370,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 89% | Refused extensions can carry another date, and the requester is told. |
 | 2026-12-10 | 89% | Chat window shows whether a counselor is online. |
 | 2026-12-10 | 90% | Suspend and reinstate staff accounts, singly or in bulk, with a reason. |
+| 2026-12-10 | 90% | Monthly retainers (draft invoice and work cycle each month). |
