@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (eleventh update)
-**Overall progress: about 45%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twelfth update)
+**Overall progress: about 46%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 86.1. Overall: 86.1 / 191 = **45%**.
+Total weight: 191. Points done: 88.5. Overall: 88.5 / 191 = **46%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -41,15 +41,15 @@ Total weight: 191. Points done: 86.1. Overall: 86.1 / 191 = **45%**.
 | M7 | Templates and task assignment | 12 | 25% | 3.0 |
 | M8 | Employees and HR | 12 | 40% | 4.8 |
 | M9 | Attendance, leave, overtime | 8 | 65% | 5.2 |
-| M10 | Performance evaluation | 8 | 35% | 2.8 |
+| M10 | Performance evaluation | 8 | 50% | 4.0 |
 | M11 | Super Admin control centre | 12 | 40% | 4.8 |
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
-| M13 | Notifications and meetings | 8 | 55% | 4.4 |
+| M13 | Notifications and meetings | 8 | 60% | 4.8 |
 | M14 | AI and automation | 12 | 3% | 0.4 |
 | M15 | Security, change history, recovery | 8 | 35% | 2.8 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
-| M18 | Staff chat | 8 | 40% | 3.2 |
+| M18 | Staff chat | 8 | 50% | 4.0 |
 | M19 | Payroll | 12 | 38% | 4.6 |
 | M20 | Client billing and payments | 8 | 75% | 6.0 |
 | M21 | Approval engine | 8 | 55% | 4.4 |
@@ -155,9 +155,9 @@ Total weight: 191. Points done: 86.1. Overall: 86.1 / 191 = **45%**.
 
 **Meetings and staff chat**
 - Meetings with email invitations and reminders, client attendees for their own project, RSVP, notes and
-  action items that can become project tasks. No recurring meetings yet.
-- Staff chat: one-to-one and Team Leader groups, unread counts, Super Admin read-only archive. No
-  attachments, presence or calls yet.
+  action items that can become project tasks. Meetings can repeat weekly, fortnightly or monthly.
+- Staff chat: one-to-one and Team Leader groups, unread counts, Super Admin read-only archive. File
+  attachments. No presence or calls yet.
 - Payslip PDF download in the employee portal.
 
 **Accounting**
@@ -241,3 +241,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 42% | Meetings, staff chat, payslip PDF. Merged locally, not deployed. Formatting, analysis and tests not run on these three. |
 | 2026-12-10 | 44% | Accounting core. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 45% | Bank reconciliation, seasonal hours, breaks. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 46% | Department ranking, repeating meetings, chat attachments. Merged locally, not deployed, not yet tested. |
