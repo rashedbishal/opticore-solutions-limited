@@ -45,6 +45,10 @@ class ClientProjectController extends Controller
         $project->load('status');
         $deliverables = Deliverable::where('project_id', $project->id)->with('versions')->orderBy('created_at')->get();
 
+        if ($inRoom) {
+            $room->markRead($project->id, null, $request->user()->id);
+        }
+
         return Inertia::render('Projects/Show', [
             'project' => [
                 'id' => $project->id,

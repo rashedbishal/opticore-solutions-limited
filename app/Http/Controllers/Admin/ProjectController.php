@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\ApprovalStep;
+use App\Models\Conversation;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Department;
@@ -96,13 +97,29 @@ class ProjectController extends Controller
         ];
     }
 
+    private function presales(Project $project, ?Admin $admin): ?string
+    {
+        if ($admin === null || ! $admin->canAccess('customer-conversations')) {
+            return null;
+        }
+
+        $client = User::query()->where('company_id', $project->company_id)->whereIn('id', Conversation::query()->select('user_id'))->orderBy('id')->first();
+
+        return $client === null ? null : url('/admin/customer-conversations').'?search='.urlencode($client->name);
+    }
+
     public function show(Project $project): Response
     {
         $project->load(['status', 'serviceOrder:id,reference', 'subProjects.tasks.status']);
         $admin = auth('admin')->user();
         $employees = Employee::query()->pluck('full_name', 'id');
 
+        $me = $admin === null ? null : Employee::query()->where('admin_id', $admin->getKey())->value('id');
+        app(ProjectRoom::class)->markRead($project->id, $me === null ? null : (int) $me, null);
+
         return Inertia::render('Admin/Project/Show', [
+            // The chat with this client from before the order (COM-20).
+            'presales' => $this->presales($project, $admin),
             'project' => [
                 'id' => $project->id,
                 'reference' => $project->reference,

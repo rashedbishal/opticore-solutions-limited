@@ -318,7 +318,10 @@ export default function Index() {
     const [filteredConversations, setFilteredConversations] = useState<
         Conversation[]
     >([]);
-    const [searchQuery, setSearchQuery] = useState('');
+    // A link from a project can open the list already searched.
+    const [searchQuery, setSearchQuery] = useState(
+        () => new URLSearchParams(window.location.search).get('search') ?? '',
+    );
     const [activeConv, setActiveConv] = useState<Conversation | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');

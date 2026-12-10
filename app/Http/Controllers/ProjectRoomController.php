@@ -46,6 +46,10 @@ class ProjectRoomController extends Controller
         $mine = DB::table('project_room_members')->where('employee_id', $employee->id)->pluck('project_id');
         abort_if($project !== null && ! $mine->contains($project), 404);
 
+        if ($project !== null) {
+            $this->room->markRead($project, $employee->id, null);
+        }
+
         return Inertia::render('Staff/Rooms', [
             'rooms' => Project::withoutGlobalScopes()->whereIn('id', $mine)->orderByDesc('reference')->get()->map(fn (Project $p): array => ['id' => $p->id, 'name' => "{$p->reference} {$p->name}"])->all(),
             'selected' => $project,

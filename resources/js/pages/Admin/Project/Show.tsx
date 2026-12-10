@@ -335,6 +335,7 @@ interface Room {
 
 interface Props {
     closure?: ClosureInfo | null;
+    presales?: string | null;
     room?: Room;
     money: Money | null;
     templates: { id: number; name: string }[];
@@ -641,6 +642,7 @@ export default function ProjectShow({
     employees,
     statuses,
     closure,
+    presales,
 }: Props) {
     const holdForm = useForm({ reason: '' });
     const sub = useForm({ name: '', department_id: '' });
@@ -1048,6 +1050,11 @@ export default function ProjectShow({
                             ))}
                         </select>
                     </div>
+                    {presales && (
+                        <a href={presales} className="text-sm text-cyan-300">
+                            Chat with this client from before the order →
+                        </a>
+                    )}
                     <RoomPanel
                         staff
                         messages={room.messages}

@@ -11,6 +11,7 @@ export interface RoomMessage {
     body: string;
     file: string | null;
     at: string;
+    seen_by?: string[];
 }
 
 interface Props {
@@ -97,6 +98,11 @@ export default function RoomPanel({
                             >
                                 {m.file}
                             </a>
+                        )}
+                        {staff && (m.seen_by?.length ?? 0) > 0 && (
+                            <p className="text-xs text-theme-muted">
+                                Seen by {m.seen_by?.join(', ')}
+                            </p>
                         )}
                     </li>
                 ))}

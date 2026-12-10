@@ -80,10 +80,46 @@ class ProjectRoom
     }
 
     /**
+     * Remember that a member has seen everything they can see. People who are
+     * not members of the room leave no trace.
+     */
+    public function markRead(string $projectId, ?int $employeeId, ?int $userId): void
+    {
+        $latest = ProjectMessage::query()->where('project_id', $projectId)
+            ->when($userId !== null, fn ($q) => $q->where('internal', false))->max('id');
+
+        if ($latest === null || ($employeeId === null && $userId === null)) {
+            return;
+        }
+
+        DB::table('project_room_members')->where('project_id', $projectId)
+            ->where($userId !== null ? 'user_id' : 'employee_id', $userId ?? $employeeId)
+            ->update(['last_read_message_id' => $latest]);
+    }
+
+    /**
+     * @return array<int, array{name: string, upTo: int}>
+     */
+    private function readers(string $projectId): array
+    {
+        $rows = DB::table('project_room_members')->where('project_id', $projectId)->whereNotNull('last_read_message_id')->get();
+        $employees = Employee::query()->whereIn('id', $rows->pluck('employee_id')->filter())->pluck('full_name', 'id');
+        $users = User::query()->whereIn('id', $rows->pluck('user_id')->filter())->pluck('name', 'id');
+
+        return $rows->map(fn ($r): array => [
+            'name' => $r->employee_id !== null ? (string) ($employees[$r->employee_id] ?? '?') : ($users[$r->user_id] ?? '?').' (client)',
+            'upTo' => (int) $r->last_read_message_id,
+        ])->all();
+    }
+
+    /**
      * @return array<int, array<string, mixed>> oldest first
      */
     public function messages(string $projectId, bool $forClient): array
     {
+        // Who has read what is for staff only.
+        $readers = $forClient ? [] : $this->readers($projectId);
+
         return ProjectMessage::query()->where('project_id', $projectId)
             ->when($forClient, fn ($q) => $q->where('internal', false))
             ->latest('id')->limit(200)->get()->reverse()->values()
@@ -96,7 +132,9 @@ class ProjectRoom
                 'body' => $m->body,
                 'file' => $m->attachment_name,
                 'at' => $m->created_at->timezone('Asia/Dhaka')->format('d M H:i'),
-            ])->all();
+            ] + ($forClient ? [] : [
+                'seen_by' => array_values(array_map(fn (array $r): string => $r['name'], array_filter($readers, fn (array $r): bool => $r['upTo'] >= $m->id && $r['name'] !== $m->sender_name))),
+            ]))->all();
     }
 
     /** At most one "new message" email per project per hour. */
