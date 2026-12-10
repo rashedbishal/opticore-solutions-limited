@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (seventy-third update)
+**Last updated:** 2026-12-10 (seventy-fourth update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -31,14 +31,14 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 175.7. Overall: 175.7 / 191 = **92%**.
+Total weight: 191. Points done: 176.3. Overall: 176.3 / 191 = **92%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 100% | 8.0 |
 | M2 | Portfolio and credentials | 1.5 | 90% | 1.4 |
 | M3 | Client chat and AI support | 8 | 92% | 7.4 |
-| M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
+| M4 | Service list, order forms, drafts | 12 | 95% | 11.4 |
 | M5 | Quotations and orders | 12 | 100% | 12.0 |
 | M6 | Projects and tasks | 12 | 96% | 11.5 |
 | M7 | Templates and task assignment | 12 | 90% | 10.8 |
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 175.7. Overall: 175.7 / 191 = **92%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- An instant website purchase also creates an order and a project (no quotation), so it follows the same delivery steps. The payment code was not touched; this is done afterwards and a failure there is logged, never blocking the payment. Not tried against a real payment.
 - After final delivery the client is emailed and can rate the project once, with a comment; staff see it on the project page.
 - Changing someone's access needs a written reason, which goes into the change history, and the person is told by email and in the portal.
 - Super Admins can keep date of birth, phone and home addresses, or personal email and emergency contacts back from HR (three switches in the agency settings).
@@ -395,3 +396,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Personal details can be kept back from HR. |
 | 2026-12-11 | 92% | Access changes need a reason and notify the person. |
 | 2026-12-11 | 92% | Client review asked after final delivery. |
+| 2026-12-11 | 92% | Instant purchases become an order and a project. |
