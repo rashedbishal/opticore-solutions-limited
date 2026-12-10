@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (forty-fourth update)
-**Overall progress: about 84%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (forty-fifth update)
+**Overall progress: about 85%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,14 +28,14 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 160.3. Overall: 160.3 / 191 = **84%**.
+Total weight: 191. Points done: 161.5. Overall: 161.5 / 191 = **85%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 100% | 8.0 |
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
 | M3 | Client chat and AI support | 8 | 85% | 6.8 |
-| M4 | Service list, order forms, drafts | 12 | 80% | 9.6 |
+| M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
 | M5 | Quotations and orders | 12 | 95% | 11.4 |
 | M6 | Projects and tasks | 12 | 90% | 10.8 |
 | M7 | Templates and task assignment | 12 | 70% | 8.4 |
@@ -238,7 +238,7 @@ Total weight: 191. Points done: 160.3. Overall: 160.3 / 191 = **84%**.
 - **Group calls** (up to four people) and meeting features beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
-- **Smaller items:** preview media for form choices, editable
+- **Smaller items:** editable
   email wording, previous-editor approval for sensitive edits, restoring a backup from the screen.
 
 ## Quality checks
@@ -331,3 +331,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 83% | Seven navigation groups, figures on each group page, arrangeable staff home. Existing tests pass. |
 | 2026-12-10 | 84% | Password-locked payslips by email (needs qpdf on the server; never run with it). |
 | 2026-12-10 | 84% | Revision causes, and a quality measure that counts only our own errors. |
+| 2026-12-10 | 85% | Examples under form choices (uploads, YouTube, Vimeo). |
