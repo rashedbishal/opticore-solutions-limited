@@ -8,12 +8,14 @@ use App\Models\Task;
 use App\Models\Transaction;
 use App\Support\InvoicePdfBuilder;
 use App\Support\PendingOrderResolver;
+use App\Support\Clients\DataDeletion;
 use App\Support\AgencySettings;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
@@ -62,6 +64,7 @@ class ProfileController extends Controller
             'pendingOrders' => PendingOrderResolver::forUser($user),
             'notifyOrderUpdates' => (bool) $user->notify_order_updates,
             'emailDigest' => (bool) $user->email_digest,
+            'deletionStatus' => DB::table('data_deletion_requests')->where('user_id', $user->id)->latest('id')->value('status'),
             'notifySecurityAlerts' => (bool) $user->notify_security_alerts,
             'notifyPromotionalEmails' => (bool) $user->notify_promotional_emails,
             'isSocialAccount' => (bool) ($user->google_id || $user->facebook_id),
@@ -118,6 +121,16 @@ class ProfileController extends Controller
         $request->user()->update($validated);
 
         return back();
+    }
+
+    /**
+     * Ask staff to remove personal data (AUD-12). Works whether or not self-delete is on.
+     */
+    public function requestDataDeletion(Request $request, DataDeletion $deletion): RedirectResponse
+    {
+        $deletion->request($request->user(), $request->validate(['reason' => ['nullable', 'string', 'max:1000']])['reason'] ?? null);
+
+        return back()->with('success', 'We have your request and will answer soon.');
     }
 
     public function deleteAccount(Request $request): RedirectResponse

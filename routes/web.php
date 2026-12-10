@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\ConfigurationController as AdminConfigurationController;
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\CreditNoteController as AdminCreditNoteController;
+use App\Http\Controllers\Admin\DataDeletionController as AdminDataDeletionController;
 use App\Http\Controllers\Admin\DisciplineController as AdminDisciplineController;
 use App\Http\Controllers\Admin\CustomerConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -309,6 +310,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
         Route::patch('/profile/preferences', [ProfileController::class, 'updatePreferences'])->name('profile.preferences');
         Route::delete('/profile', [ProfileController::class, 'deleteAccount'])->name('profile.delete');
+        Route::post('/profile/data-deletion', [ProfileController::class, 'requestDataDeletion'])->middleware('throttle:3,1')->name('profile.data-deletion');
         Route::get('/orders/{transaction}/invoice', [ProfileController::class, 'downloadInvoice'])->name('orders.invoice');
         Route::get('/orders/invoice/verify/{token}', [ProfileController::class, 'verifyInvoice'])->name('orders.invoice.verify');
 
@@ -724,6 +726,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::put('employees/{employee}/extra-fields', [AdminEmployeeController::class, 'extraFields'])->name('employees.extra-fields.update');
     Route::put('employees/{employee}/departments', [AdminEmployeeController::class, 'departments'])->name('employees.departments.update');
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::get('clients/deletion-requests', [AdminDataDeletionController::class, 'index'])->name('clients.deletion-requests.index');
+    Route::post('clients/deletion-requests/{id}/anonymise', [AdminDataDeletionController::class, 'anonymise'])->whereNumber('id')->name('clients.deletion-requests.anonymise');
+    Route::post('clients/deletion-requests/{id}/refuse', [AdminDataDeletionController::class, 'refuse'])->whereNumber('id')->name('clients.deletion-requests.refuse');
     Route::post('employees/suspend', [AdminEmployeeController::class, 'suspend'])->name('employees.suspend');
     Route::post('employees/reinstate', [AdminEmployeeController::class, 'reinstate'])->name('employees.reinstate');
     Route::get('employees/discipline', [AdminDisciplineController::class, 'index'])->name('employees.discipline.index');

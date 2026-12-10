@@ -96,6 +96,7 @@ interface Props {
     pendingOrders: PendingOrder[];
     notifyOrderUpdates: boolean;
     emailDigest?: boolean;
+    deletionStatus?: string | null;
     notifySecurityAlerts: boolean;
     notifyPromotionalEmails: boolean;
     isSocialAccount: boolean;
@@ -451,6 +452,7 @@ export default function Profile() {
         pendingOrders = [],
         notifyOrderUpdates = true,
         emailDigest = false,
+        deletionStatus = null,
         notifySecurityAlerts = true,
         notifyPromotionalEmails = false,
         isSocialAccount = false,
@@ -1649,6 +1651,39 @@ export default function Profile() {
                                             </div>
                                         </motion.div>
                                     )}
+
+                                    <div className="neo-row flex flex-col gap-3 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+                                        <div>
+                                            <div className="font-bold text-theme">
+                                                Remove my personal data
+                                            </div>
+                                            <div className="mt-0.5 text-xs text-theme-muted">
+                                                {deletionStatus === 'pending'
+                                                    ? 'We have your request and will answer soon.'
+                                                    : 'Ask us to remove your personal details. Orders and invoices are kept, as the law needs, without your name.'}
+                                            </div>
+                                        </div>
+                                        {deletionStatus !== 'pending' && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    window.confirm(
+                                                        'Ask us to remove your personal data?',
+                                                    ) &&
+                                                    router.post(
+                                                        '/profile/data-deletion',
+                                                        {},
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
+                                                className="rounded-xl border border-theme px-4 py-2 text-xs font-bold"
+                                            >
+                                                Ask for removal
+                                            </button>
+                                        )}
+                                    </div>
 
                                     {/* Delete account confirmation modal */}
                                     <Modal
