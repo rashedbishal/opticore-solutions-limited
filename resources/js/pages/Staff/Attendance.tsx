@@ -24,6 +24,7 @@ interface Props {
     }[];
     mine: Request[];
     to_decide: Request[];
+    extra?: { id: number; date: string; hours: string; note: string }[];
 }
 
 const INPUT =
@@ -34,7 +35,13 @@ const describe = (r: Request) =>
         ? 'field work'
         : `correction to ${r.new_start}–${r.new_end}`;
 
-export default function StaffAttendance({ days, mine, to_decide }: Props) {
+export default function StaffAttendance({
+    days,
+    mine,
+    to_decide,
+    extra = [],
+}: Props) {
+    const more = useForm({ work_date: '', hours: '', note: '' });
     const form = useForm({
         kind: 'correction',
         work_date: '',
@@ -273,6 +280,69 @@ export default function StaffAttendance({ days, mine, to_decide }: Props) {
                     </ul>
                 </section>
             )}
+
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    more.post('/staff/attendance/extra-hours', {
+                        preserveScroll: true,
+                        onSuccess: () => more.reset(),
+                    });
+                }}
+                className="neo-panel mt-6 space-y-2 rounded-2xl p-6 text-sm"
+            >
+                <h2 className="text-lg font-bold">Extra hours</h2>
+                <p className="text-xs text-theme-muted">
+                    For the record only. Extra hours are not paid.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                    <input
+                        aria-label="Day of the extra hours"
+                        type="date"
+                        value={more.data.work_date}
+                        onChange={(e) =>
+                            more.setData('work_date', e.target.value)
+                        }
+                        className={`${INPUT} !w-44`}
+                    />
+                    <input
+                        aria-label="Hours"
+                        type="number"
+                        min="0.25"
+                        step="0.25"
+                        placeholder="Hours"
+                        value={more.data.hours}
+                        onChange={(e) => more.setData('hours', e.target.value)}
+                        className={`${INPUT} !w-24`}
+                    />
+                    <input
+                        aria-label="What the extra hours were for"
+                        placeholder="What for"
+                        value={more.data.note}
+                        onChange={(e) => more.setData('note', e.target.value)}
+                        className={`${INPUT} flex-1`}
+                    />
+                    <button
+                        type="submit"
+                        disabled={
+                            more.processing ||
+                            !more.data.work_date ||
+                            !more.data.hours ||
+                            !more.data.note
+                        }
+                        className="rounded-xl border border-theme px-4 text-xs font-bold disabled:opacity-50"
+                    >
+                        Record
+                    </button>
+                </div>
+                <ul>
+                    {extra.map((x) => (
+                        <li key={x.id}>
+                            {x.date}: {x.hours} h, {x.note}
+                        </li>
+                    ))}
+                </ul>
+            </form>
         </>
     );
 }

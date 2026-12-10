@@ -8,6 +8,7 @@ use App\Models\AttendanceRequest;
 use App\Models\AttendanceSeason;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
+use App\Models\OvertimeEntry;
 use App\Models\RemoteWorkDay;
 use App\Support\Attendance\AttendanceClock;
 use App\Support\Attendance\AttendanceRequests;
@@ -64,7 +65,11 @@ class AttendanceController extends Controller
                 'office_ips' => (string) $settings->office_ips,
                 'weekly_off_days' => $settings->weekly_off_days,
                 'break_minutes' => $settings->break_minutes,
+                'half_day_after' => (string) $settings->half_day_after,
+                'lates_per_deducted_day' => $settings->lates_per_deducted_day,
             ],
+            'extra_hours' => OvertimeEntry::query()->whereBetween('work_date', [substr($date, 0, 7).'-01', $date])->get()
+                ->groupBy('employee_id')->map(fn ($rows, $id): array => ['name' => Employee::query()->withTrashed()->whereKey($id)->value('full_name') ?? '?', 'hours' => (float) $rows->sum('hours')])->values()->all(),
             'seasons' => AttendanceSeason::query()->orderByDesc('from_date')->limit(20)->get()->map(fn (AttendanceSeason $s): array => [
                 'id' => $s->id,
                 'name' => $s->name,
@@ -84,6 +89,8 @@ class AttendanceController extends Controller
             'grace_minutes' => ['required', 'integer', 'min:0', 'max:180'],
             'office_ips' => ['nullable', 'string', 'max:2000'],
             'break_minutes' => ['required', 'integer', 'min:0', 'max:480'],
+            'half_day_after' => ['nullable', 'date_format:H:i'],
+            'lates_per_deducted_day' => ['required', 'integer', 'min:0', 'max:31'],
             'weekly_off_days' => ['array'],
             'weekly_off_days.*' => ['integer', 'between:0,6'],
         ]);

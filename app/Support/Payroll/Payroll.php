@@ -15,6 +15,7 @@ use App\Models\PayrollRun;
 use App\Models\Salary;
 use App\Models\SalaryAdvance;
 use App\Support\Approvals\ApprovalEngine;
+use App\Support\Attendance\AttendanceClock;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -133,7 +134,7 @@ class Payroll
         $deduct = BigDecimal::zero();
 
         if ($absent > 0) {
-            $lines[] = ['label' => "Unpaid absence ({$absent} days)", 'amount' => '-'.$cut];
+            $lines[] = ['label' => "Unpaid days: absence, half days, lateness ({$absent})", 'amount' => '-'.$cut];
         }
 
         foreach (PayItem::query()->where('employee_id', $employee->id)->where('is_active', true)->get() as $item) {
@@ -184,8 +185,10 @@ class Payroll
      */
     private function unpaidDays(Employee $employee, CarbonImmutable $start, CarbonImmutable $end): float
     {
-        $offDays = AttendanceSetting::current()->weekly_off_days;
-        $present = AttendanceRecord::query()->where('employee_id', $employee->id)->whereBetween('work_date', [$start, $end])->pluck('work_date')->map(fn ($d) => $d->toDateString())->all();
+        $settings = AttendanceSetting::current();
+        $offDays = $settings->weekly_off_days;
+        $records = AttendanceRecord::query()->where('employee_id', $employee->id)->whereBetween('work_date', [$start, $end])->get()->keyBy(fn (AttendanceRecord $r): string => $r->work_date->toDateString());
+        $lates = 0;
         $holidays = CompanyHoliday::query()->where('is_optional', false)->whereBetween('holiday_on', [$start, $end])->pluck('holiday_on')->map(fn ($d) => $d->toDateString())->all();
         $leaves = LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', ['approved', 'cancel_requested'])
             ->whereDate('from_date', '<=', $end)->whereDate('to_date', '>=', $start)->get();
@@ -194,12 +197,32 @@ class Payroll
         for ($day = $start; $day->lte($end); $day = $day->addDay()) {
             $date = $day->toDateString();
 
-            if ($day->isFuture() || in_array($day->dayOfWeek, $offDays, true) || in_array($date, $holidays, true) || in_array($date, $present, true)) {
+            if ($day->isFuture() || in_array($day->dayOfWeek, $offDays, true) || in_array($date, $holidays, true)) {
                 continue;
             }
 
             $cover = $leaves->first(fn (LeaveRequest $l): bool => $day->betweenIncluded($l->from_date, $l->to_date));
+            $record = $records->get($date);
+
+            if ($record !== null) {
+                // Arriving after the half-day time costs half a day, unless half-day leave covers it.
+                $arrived = $record->started_at->timezone(AttendanceClock::TIMEZONE)->format('H:i');
+
+                if ($settings->half_day_after !== null && $arrived > $settings->half_day_after) {
+                    $absent += $cover === null ? 0.5 : 0.0;
+                } elseif ($record->late_minutes > 0 && $cover === null) {
+                    $lates++;
+                }
+
+                continue;
+            }
+
             $absent += $cover === null ? 1.0 : ($cover->half_day ? 0.5 : 0.0);
+        }
+
+        // So many late arrivals cost one day's pay, if the admin set that rule.
+        if ($settings->lates_per_deducted_day > 0) {
+            $absent += intdiv($lates, $settings->lates_per_deducted_day);
         }
 
         return $absent;

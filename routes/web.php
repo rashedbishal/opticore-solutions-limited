@@ -383,6 +383,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
         Route::post('/attendance/end', [StaffAttendanceController::class, 'end'])->name('attendance.end');
         Route::post('/attendance/break', [StaffAttendanceController::class, 'toggleBreak'])->name('attendance.break');
+        Route::post('/attendance/extra-hours', [StaffAttendanceController::class, 'overtime'])->name('attendance.extra-hours');
         Route::get('/attendance', [StaffAttendanceController::class, 'index'])->name('attendance');
         Route::post('/attendance/requests', [StaffAttendanceController::class, 'submit'])->name('attendance.submit');
         Route::post('/attendance/requests/{attendanceRequest}/decision', [StaffAttendanceController::class, 'decide'])->name('attendance.decide');

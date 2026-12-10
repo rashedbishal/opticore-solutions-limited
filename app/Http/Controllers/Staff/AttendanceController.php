@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceRequest;
 use App\Models\Employee;
+use App\Models\OvertimeEntry;
 use App\Support\Attendance\AttendanceClock;
 use App\Support\Attendance\AttendanceRequests;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +53,7 @@ class AttendanceController extends Controller
                 'source' => $r->start_source,
                 'is_off_day' => $r->is_off_day,
             ])->all(),
+            'extra' => OvertimeEntry::query()->where('employee_id', $employee->id)->orderByDesc('work_date')->limit(15)->get()->map(fn (OvertimeEntry $o): array => ['id' => $o->id, 'date' => $o->work_date->toDateString(), 'hours' => $o->hours, 'note' => $o->note])->all(),
             'mine' => AttendanceRequest::query()->with('employee')->where('employee_id', $employee->id)->latest()->limit(15)->get()->map($row)->all(),
             'to_decide' => AttendanceRequest::query()->with('employee')->where('status', 'pending')->where('employee_id', '!=', $employee->id)->get()
                 ->filter(fn (AttendanceRequest $r): bool => $requests->mayDecide($r, $admin))->map($row)->values()->all(),
@@ -81,6 +83,22 @@ class AttendanceController extends Controller
         $requests->decide($attendanceRequest, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'));
 
         return back()->with('success', 'Done.');
+    }
+
+    public function overtime(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'work_date' => ['required', 'date', 'before_or_equal:today'],
+            'hours' => ['required', 'numeric', 'between:0.25,16'],
+            'note' => ['required', 'string', 'max:255'],
+        ]);
+        $employee = Employee::query()->where('admin_id', $request->user('admin')->getKey())->firstOrFail();
+        $entry = OvertimeEntry::query()->where('employee_id', $employee->id)->whereDate('work_date', $validated['work_date'])->first()
+            ?? new OvertimeEntry(['employee_id' => $employee->id, 'work_date' => $validated['work_date']]);
+
+        $entry->fill(['hours' => $validated['hours'], 'note' => $validated['note']])->save();
+
+        return back()->with('success', 'Extra hours recorded. They are for information and are not paid.');
     }
 
     public function toggleBreak(Request $request, AttendanceClock $clock): RedirectResponse

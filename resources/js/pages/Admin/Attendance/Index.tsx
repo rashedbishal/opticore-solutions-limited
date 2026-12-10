@@ -43,7 +43,10 @@ interface Props {
         office_ips: string;
         weekly_off_days: number[];
         break_minutes: number;
+        half_day_after: string;
+        lates_per_deducted_day: number;
     };
+    extra_hours?: { name: string; hours: number }[];
     seasons?: {
         id: number;
         name: string;
@@ -60,6 +63,7 @@ export default function AttendanceIndex({
     settings,
     waiting,
     seasons = [],
+    extra_hours = [],
 }: Props) {
     const season = useForm({
         name: '',
@@ -301,6 +305,41 @@ export default function AttendanceIndex({
                         className={INPUT}
                     />
                 </div>
+                <div className="flex flex-wrap gap-4">
+                    <div>
+                        <label htmlFor="half_day_after" className={LABEL}>
+                            Half day if arriving after (empty = never)
+                        </label>
+                        <input
+                            id="half_day_after"
+                            type="time"
+                            value={form.data.half_day_after ?? ''}
+                            onChange={(e) =>
+                                form.setData('half_day_after', e.target.value)
+                            }
+                            className={INPUT}
+                        />
+                    </div>
+                    <div>
+                        <label htmlFor="lates" className={LABEL}>
+                            Late days that cost one day&apos;s pay (0 = none)
+                        </label>
+                        <input
+                            id="lates"
+                            type="number"
+                            min={0}
+                            max={31}
+                            value={form.data.lates_per_deducted_day ?? 0}
+                            onChange={(e) =>
+                                form.setData(
+                                    'lates_per_deducted_day',
+                                    Number(e.target.value),
+                                )
+                            }
+                            className={INPUT}
+                        />
+                    </div>
+                </div>
                 <fieldset>
                     <legend className={LABEL}>Weekly off days</legend>
                     <div className="flex gap-3 text-sm text-zinc-300">
@@ -345,6 +384,19 @@ export default function AttendanceIndex({
                     Save rules
                 </button>
             </form>
+
+            {extra_hours.length > 0 && (
+                <div className={`${CARD} text-sm text-zinc-300`}>
+                    <h2 className="mb-2 text-lg font-bold text-white">
+                        Extra hours this month (not paid)
+                    </h2>
+                    {extra_hours.map((x) => (
+                        <p key={x.name}>
+                            {x.name}: {x.hours} h
+                        </p>
+                    ))}
+                </div>
+            )}
 
             <div className={`${CARD} space-y-3 text-sm text-zinc-300`}>
                 <h2 className="text-lg font-bold text-white">
