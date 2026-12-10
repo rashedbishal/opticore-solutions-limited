@@ -10,6 +10,7 @@ interface Props {
         status: string;
         progress: number;
         due_on: string | null;
+        next?: string;
     }[];
 }
 
@@ -40,6 +41,13 @@ export default function ProjectsIndex({ projects }: Props) {
                                 {p.status} · {p.progress}% done
                                 {p.due_on && ` · due ${p.due_on}`}
                             </p>
+                            {p.next && (
+                                <p
+                                    className={`mt-1 text-xs font-bold ${p.next.startsWith('Your turn') ? 'text-amber-500' : 'text-theme-muted'}`}
+                                >
+                                    {p.next}
+                                </p>
+                            )}
                         </li>
                     ))}
                 </ul>

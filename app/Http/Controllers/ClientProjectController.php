@@ -35,8 +35,24 @@ class ClientProjectController extends Controller
                 'status' => $p->status->name,
                 'progress' => $this->projects->progress($p),
                 'due_on' => $p->due_on?->toDateString(),
+                'next' => $this->whoActsNext($p),
             ]),
         ]);
+    }
+
+    /**
+     * One plain line on whose turn it is (UX-12).
+     */
+    private function whoActsNext(Project $project): string
+    {
+        $toReview = Deliverable::where('project_id', $project->id)->with('versions')->get()->filter(fn (Deliverable $d): bool => $d->state() === 'awaiting_client')->count();
+
+        return match (true) {
+            $project->delivered_at !== null => 'Delivered',
+            $toReview > 0 => "Your turn: {$toReview} file(s) to look at",
+            $project->getAttribute('waiting_on_client_since') !== null => 'Your turn: '.($project->getAttribute('waiting_for') ?: 'we need something from you'),
+            default => 'Our turn: the team is working on it',
+        };
     }
 
     public function show(Request $request, Project $project): Response
