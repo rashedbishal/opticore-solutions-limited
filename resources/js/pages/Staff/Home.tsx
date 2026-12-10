@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
@@ -17,6 +17,7 @@ interface Props {
     };
     links: { cms: boolean; meals: boolean };
     today?: { started: string; late_minutes: number; source: string } | null;
+    announcement?: { title: string } | null;
 }
 
 function EndWork({ today }: { today: NonNullable<Props['today']> }) {
@@ -61,10 +62,26 @@ function EndWork({ today }: { today: NonNullable<Props['today']> }) {
     );
 }
 
-export default function StaffHome({ employee, links, today }: Props) {
+export default function StaffHome({
+    employee,
+    links,
+    today,
+    announcement,
+}: Props) {
     return (
         <>
             <Head title="Staff home" />
+            {announcement && (
+                <p className="mb-4 rounded-xl border border-theme p-3 text-sm">
+                    New announcement:{' '}
+                    <Link
+                        href="/staff/announcements"
+                        className="font-bold text-cyan-500"
+                    >
+                        {announcement.title}
+                    </Link>
+                </p>
+            )}
             <h1 className="text-3xl font-black">Hello, {employee.name}</h1>
             <p className="mt-1 text-sm text-theme-muted">
                 {employee.designation} · {employee.department}

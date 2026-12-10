@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
@@ -99,6 +100,7 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
+use App\Http\Controllers\Staff\AnnouncementController as StaffAnnouncementController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\EvaluationController as StaffEvaluationController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
@@ -355,6 +357,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/evaluations/team/{member}', [StaffEvaluationController::class, 'save'])->name('evaluations.save');
         Route::post('/evaluations/{evaluation}/appeal', [StaffEvaluationController::class, 'appeal'])->name('evaluations.appeal');
         Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
+        Route::get('/announcements', [StaffAnnouncementController::class, 'index'])->name('announcements');
+        Route::post('/announcements', [StaffAnnouncementController::class, 'store'])->name('announcements.store');
         Route::get('/leave', [StaffLeaveController::class, 'index'])->name('leave');
         Route::post('/leave', [StaffLeaveController::class, 'store'])->name('leave.store');
         Route::post('/leave/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->name('leave.cancel');
@@ -377,6 +381,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::post('announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
     Route::prefix('payroll')->name('payroll.')->group(function () {
         Route::get('/', [AdminPayrollController::class, 'index'])->name('index');
         Route::post('items', [AdminPayrollController::class, 'storeItem'])->name('items.store');

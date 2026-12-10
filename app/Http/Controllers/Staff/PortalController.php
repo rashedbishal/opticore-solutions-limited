@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\Announcement;
 use App\Models\Employee;
 use App\Support\AdminSections;
+use App\Support\Announcements\Announcements;
 use App\Support\Attendance\AttendanceClock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,6 +62,7 @@ class PortalController extends Controller
                 'team' => $employee->directReports->where('status', 'active')->map(fn (Employee $e): array => ['name' => $e->full_name])->values()->all(),
             ],
             'today' => $this->today($employee),
+            'announcement' => app(Announcements::class)->forEmployee($employee)->first(fn (Announcement $a): bool => $a->created_at->gt(now()->subDays(7)))?->only(['title']),
             'links' => [
                 'cms' => $this->hasCmsAccess($admin),
                 'meals' => $admin->canAccess('meal-management'),

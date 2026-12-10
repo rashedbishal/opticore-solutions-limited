@@ -26,6 +26,7 @@ import {
     Inbox,
     Receipt,
     Clock,
+    Megaphone,
     Trophy,
     Wallet,
     FolderKanban,
@@ -138,6 +139,12 @@ const NAV_ITEMS = [
         href: '/admin/payroll',
         icon: Wallet,
         key: 'payroll',
+    },
+    {
+        name: 'Announcements',
+        href: '/admin/announcements',
+        icon: Megaphone,
+        key: 'announcements',
     },
     {
         name: 'Employees',

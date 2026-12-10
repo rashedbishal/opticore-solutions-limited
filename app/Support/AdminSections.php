@@ -103,6 +103,7 @@ class AdminSections
                     ['key' => 'transactions', 'label' => 'Transactions', 'href' => '/admin/transactions'],
                     ['key' => 'invoices', 'label' => 'Invoices', 'href' => '/admin/invoices'],
                     ['key' => 'payroll', 'label' => 'Payroll', 'href' => '/admin/payroll'],
+                    ['key' => 'announcements', 'label' => 'Announcements', 'href' => '/admin/announcements'],
                     ['key' => 'users', 'label' => 'Admins', 'href' => '/admin/users'],
                     ['key' => 'employees', 'label' => 'Employees', 'href' => '/admin/employees'],
                     ['key' => 'configuration', 'label' => 'Configuration', 'href' => '/admin/configuration'],
