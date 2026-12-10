@@ -71,7 +71,18 @@ class Quotations
         }
 
         $version = $quotation->currentVersion();
+        $before = $version->estimated_delivery_days;
         $version->update($this->versionAttributes($this->validateContent($content)));
+
+        // A changed delivery time is a new promise: it has to be confirmed again (QUO-20).
+        if ($version->estimated_delivery_days !== $before) {
+            $version->update(['delivery_confirmed_at' => null, 'delivery_confirmed_by_name' => null]);
+
+            if ($version->estimated_delivery_days !== null) {
+                Admin::query()->whereNull('disabled_at')->where(fn ($q) => $q->where('is_super_admin', true)->orWhere('full_access', true))->get()
+                    ->each(fn (Admin $a) => app(\App\Support\Orders\OrderNotifications::class)->toStaff($a, "Delivery time to confirm: {$quotation->reference}", 'A delivery time is waiting', ["{$quotation->created_by_name} proposed {$version->estimated_delivery_days} days on {$quotation->reference}. A Team Leader, project manager or Super Admin must confirm it before it is sent."], 'Open the quotation', route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation])));
+            }
+        }
 
         return $version->refresh();
     }
