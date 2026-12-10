@@ -32,6 +32,7 @@ export default function ServiceCreate({
                 <div>
                     <label className={LABEL}>Category</label>
                     <select
+                        aria-label="Category"
                         value={data.category_id}
                         onChange={(e) =>
                             setData('category_id', Number(e.target.value))
@@ -53,6 +54,7 @@ export default function ServiceCreate({
                 <div>
                     <label className={LABEL}>Service name</label>
                     <input
+                        aria-label="Service name"
                         type="text"
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
@@ -72,6 +74,7 @@ export default function ServiceCreate({
                 <div>
                     <label className={LABEL}>Description</label>
                     <textarea
+                        aria-label="Description"
                         value={data.description}
                         onChange={(e) => setData('description', e.target.value)}
                         rows={4}

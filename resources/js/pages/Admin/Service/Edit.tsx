@@ -267,6 +267,7 @@ export default function ServiceEdit({
                     <div>
                         <label className={LABEL}>Category</label>
                         <select
+                            aria-label="Category"
                             value={data.category_id}
                             onChange={(e) =>
                                 setData('category_id', Number(e.target.value))
@@ -283,6 +284,7 @@ export default function ServiceEdit({
                     <div>
                         <label className={LABEL}>Service name</label>
                         <input
+                            aria-label="Service name"
                             type="text"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
@@ -292,6 +294,7 @@ export default function ServiceEdit({
                     <div>
                         <label className={LABEL}>Web address name</label>
                         <input
+                            aria-label="Web address name"
                             type="text"
                             value={data.slug}
                             onChange={(e) => setData('slug', e.target.value)}
@@ -301,6 +304,7 @@ export default function ServiceEdit({
                     <div>
                         <label className={LABEL}>Sort order</label>
                         <input
+                            aria-label="Sort order"
                             type="number"
                             min={0}
                             value={data.sort_order}
@@ -313,6 +317,7 @@ export default function ServiceEdit({
                     <div className="sm:col-span-2">
                         <label className={LABEL}>Description</label>
                         <textarea
+                            aria-label="Description"
                             value={data.description}
                             onChange={(e) =>
                                 setData('description', e.target.value)
@@ -401,6 +406,7 @@ export default function ServiceEdit({
                                             Question
                                         </label>
                                         <input
+                                            aria-label="Question"
                                             type="text"
                                             value={question.label}
                                             onChange={(e) =>
@@ -424,6 +430,7 @@ export default function ServiceEdit({
                                             Answer type
                                         </label>
                                         <select
+                                            aria-label="Answer type"
                                             value={question.type}
                                             onChange={(e) =>
                                                 update(index, {
@@ -444,6 +451,7 @@ export default function ServiceEdit({
                                             Help text
                                         </label>
                                         <input
+                                            aria-label="Help text"
                                             type="text"
                                             value={question.help_text}
                                             onChange={(e) =>
@@ -511,6 +519,7 @@ export default function ServiceEdit({
                                             Longest answer (characters)
                                         </label>
                                         <input
+                                            aria-label="Longest answer (characters)"
                                             type="number"
                                             min={1}
                                             value={question.config.max_length}
@@ -685,6 +694,7 @@ export default function ServiceEdit({
                                                 Show this question only if…
                                             </label>
                                             <select
+                                                aria-label="Show this question only if…"
                                                 value={question.show_if_field}
                                                 onChange={(e) =>
                                                     update(index, {

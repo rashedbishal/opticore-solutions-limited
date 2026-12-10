@@ -49,6 +49,7 @@ export default function PrivacyPolicy({
                 <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 px-4 lg:grid-cols-[280px_minmax(0,1fr)]">
                     {mobile ? (
                         <select
+                            aria-label="Jump to a section"
                             value={activeSection}
                             onChange={(event) => {
                                 setActiveSection(event.target.value);

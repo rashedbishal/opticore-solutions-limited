@@ -214,6 +214,7 @@ export default function TaskIndex({ tasks, filters }: Props) {
                             Status
                         </label>
                         <select
+                            aria-label="Status"
                             value={stateFilter}
                             onChange={(e) => setStateFilter(e.target.value)}
                             className="block w-full rounded-lg border border-white/8 bg-[#0a1224] px-2.5 py-1.5 text-xs text-white outline-none focus:border-violet-500/50 focus:bg-violet-500/5"

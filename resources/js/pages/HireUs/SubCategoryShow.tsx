@@ -1100,6 +1100,7 @@ function ReviewForm({
                         Review *
                     </label>
                     <textarea
+                        aria-label="Review"
                         value={data.comment}
                         onChange={(e) => setData('comment', e.target.value)}
                         placeholder="Describe your experience with this service…"
@@ -1120,6 +1121,7 @@ function ReviewForm({
                             Price Range
                         </label>
                         <select
+                            aria-label="Price Range"
                             value={data.price_range}
                             onChange={(e) =>
                                 setData('price_range', e.target.value)
@@ -1139,6 +1141,7 @@ function ReviewForm({
                             Work Duration
                         </label>
                         <select
+                            aria-label="Work Duration"
                             value={data.work_duration}
                             onChange={(e) =>
                                 setData('work_duration', e.target.value)

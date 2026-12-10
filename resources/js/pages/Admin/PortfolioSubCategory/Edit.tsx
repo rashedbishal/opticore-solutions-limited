@@ -297,6 +297,7 @@ export default function PortfolioSubCategoryEdit({
                             Parent Category
                         </label>
                         <select
+                            aria-label="Parent Category"
                             value={data.category_slug}
                             onChange={(e) =>
                                 setData('category_slug', e.target.value)
@@ -317,6 +318,7 @@ export default function PortfolioSubCategoryEdit({
                             Name
                         </label>
                         <input
+                            aria-label="Name"
                             type="text"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
@@ -358,6 +360,7 @@ export default function PortfolioSubCategoryEdit({
                             Description
                         </label>
                         <textarea
+                            aria-label="Description"
                             value={data.description}
                             onChange={(e) =>
                                 setData('description', e.target.value)
@@ -372,6 +375,7 @@ export default function PortfolioSubCategoryEdit({
                             Starting Price
                         </label>
                         <input
+                            aria-label="Starting Price"
                             type="text"
                             value={data.price}
                             onChange={(e) => setData('price', e.target.value)}
@@ -385,6 +389,7 @@ export default function PortfolioSubCategoryEdit({
                                 Rating
                             </label>
                             <input
+                                aria-label="Rating"
                                 type="number"
                                 min="0"
                                 max="5"
@@ -402,6 +407,7 @@ export default function PortfolioSubCategoryEdit({
                                 Reviews Count
                             </label>
                             <input
+                                aria-label="Reviews Count"
                                 type="number"
                                 min="0"
                                 value={data.reviews_count}
@@ -450,6 +456,7 @@ export default function PortfolioSubCategoryEdit({
                             Sort Order
                         </label>
                         <input
+                            aria-label="Sort Order"
                             type="number"
                             value={data.sort_order}
                             onChange={(e) =>
@@ -609,6 +616,7 @@ export default function PortfolioSubCategoryEdit({
                                     Price
                                 </label>
                                 <input
+                                    aria-label="Price"
                                     type="text"
                                     value={data.plans[tier.id].price}
                                     onChange={(e) =>
@@ -629,6 +637,7 @@ export default function PortfolioSubCategoryEdit({
                                     Delivery Time
                                 </label>
                                 <input
+                                    aria-label="Delivery Time"
                                     type="text"
                                     value={data.plans[tier.id].delivery}
                                     onChange={(e) =>
@@ -732,6 +741,7 @@ export default function PortfolioSubCategoryEdit({
                                         Icon
                                     </label>
                                     <select
+                                        aria-label="Icon"
                                         value={point.icon}
                                         onChange={(e) =>
                                             updateDescriptionPoint(
@@ -825,6 +835,7 @@ export default function PortfolioSubCategoryEdit({
                                         Question
                                     </label>
                                     <input
+                                        aria-label="Question"
                                         type="text"
                                         value={faq.question}
                                         onChange={(e) =>
@@ -844,6 +855,7 @@ export default function PortfolioSubCategoryEdit({
                                         Answer
                                     </label>
                                     <textarea
+                                        aria-label="Answer"
                                         value={faq.answer}
                                         onChange={(e) =>
                                             updateFaq(

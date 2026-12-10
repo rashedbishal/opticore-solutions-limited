@@ -266,6 +266,7 @@ export default function Contact() {
                                                         Full Name
                                                     </label>
                                                     <input
+                                                        aria-label="Full Name"
                                                         type="text"
                                                         required
                                                         placeholder="Your name"
@@ -298,6 +299,7 @@ export default function Contact() {
                                                         Email Address
                                                     </label>
                                                     <input
+                                                        aria-label="Email Address"
                                                         type="email"
                                                         required
                                                         placeholder="your@email.com"
@@ -326,6 +328,7 @@ export default function Contact() {
                                                         Phone (Optional)
                                                     </label>
                                                     <input
+                                                        aria-label="Phone (Optional)"
                                                         type="tel"
                                                         placeholder="+10000000000"
                                                         maxLength={16}
@@ -362,6 +365,7 @@ export default function Contact() {
                                                         Subject
                                                     </label>
                                                     <input
+                                                        aria-label="Subject"
                                                         type="text"
                                                         required
                                                         placeholder="How can we help?"
@@ -395,6 +399,7 @@ export default function Contact() {
                                                     Your Message
                                                 </label>
                                                 <textarea
+                                                    aria-label="Your Message"
                                                     required
                                                     rows={5}
                                                     maxLength={1000}

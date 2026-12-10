@@ -571,6 +571,7 @@ export default function MealManagementOverview({
                         <div>
                             <label className={LABEL}>Item Name</label>
                             <input
+                                aria-label="Item Name"
                                 type="text"
                                 value={itemForm.data.item_name}
                                 onChange={(e) =>
@@ -621,6 +622,7 @@ export default function MealManagementOverview({
                             <div>
                                 <label className={LABEL}>Opens At</label>
                                 <input
+                                    aria-label="Opens At"
                                     type="time"
                                     value={settingsForm.data.accept_start_time}
                                     onChange={(e) =>
@@ -635,6 +637,7 @@ export default function MealManagementOverview({
                             <div>
                                 <label className={LABEL}>Locks At</label>
                                 <input
+                                    aria-label="Locks At"
                                     type="time"
                                     value={settingsForm.data.lock_time}
                                     onChange={(e) =>
@@ -650,6 +653,7 @@ export default function MealManagementOverview({
                         <div>
                             <label className={LABEL}>Weekly Holiday</label>
                             <select
+                                aria-label="Weekly Holiday"
                                 value={settingsForm.data.weekly_holiday_day}
                                 onChange={(e) =>
                                     settingsForm.setData(
@@ -770,6 +774,7 @@ export default function MealManagementOverview({
                             <div>
                                 <label className={LABEL}>Start Date</label>
                                 <input
+                                    aria-label="Start Date"
                                     type="date"
                                     value={holidayForm.data.start_date}
                                     onChange={(e) =>
@@ -784,6 +789,7 @@ export default function MealManagementOverview({
                             <div>
                                 <label className={LABEL}>End Date</label>
                                 <input
+                                    aria-label="End Date"
                                     type="date"
                                     value={holidayForm.data.end_date}
                                     onChange={(e) =>
@@ -863,6 +869,7 @@ export default function MealManagementOverview({
                         <div>
                             <label className={LABEL}>Date</label>
                             <input
+                                aria-label="Date"
                                 type="date"
                                 value={cancellationForm.data.date}
                                 onChange={(e) =>
@@ -877,6 +884,7 @@ export default function MealManagementOverview({
                         <div>
                             <label className={LABEL}>Note</label>
                             <textarea
+                                aria-label="Note"
                                 value={cancellationForm.data.note}
                                 onChange={(e) =>
                                     cancellationForm.setData(

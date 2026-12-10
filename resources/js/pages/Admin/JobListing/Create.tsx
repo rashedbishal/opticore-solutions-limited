@@ -67,6 +67,7 @@ export function JobListingForm({ jobListing }: Partial<Props>) {
                         <div>
                             <label className={LABEL}>Title</label>
                             <input
+                                aria-label="Title"
                                 type="text"
                                 value={data.title}
                                 onChange={(e) =>
@@ -80,6 +81,7 @@ export function JobListingForm({ jobListing }: Partial<Props>) {
                             <div>
                                 <label className={LABEL}>Location</label>
                                 <input
+                                    aria-label="Location"
                                     type="text"
                                     value={data.location}
                                     onChange={(e) =>
@@ -92,6 +94,7 @@ export function JobListingForm({ jobListing }: Partial<Props>) {
                             <div>
                                 <label className={LABEL}>Type</label>
                                 <input
+                                    aria-label="Type"
                                     type="text"
                                     value={data.type}
                                     onChange={(e) =>
@@ -105,6 +108,7 @@ export function JobListingForm({ jobListing }: Partial<Props>) {
                         <div>
                             <label className={LABEL}>Description</label>
                             <textarea
+                                aria-label="Description"
                                 value={data.description}
                                 onChange={(e) =>
                                     setData('description', e.target.value)
@@ -118,6 +122,7 @@ export function JobListingForm({ jobListing }: Partial<Props>) {
                             <div>
                                 <label className={LABEL}>Sort Order</label>
                                 <input
+                                    aria-label="Sort Order"
                                     type="number"
                                     min={0}
                                     value={data.sort_order}

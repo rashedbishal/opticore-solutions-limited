@@ -82,6 +82,7 @@ export default function UserCreate({
                             Name
                         </label>
                         <input
+                            aria-label="Name"
                             type="text"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
@@ -94,6 +95,7 @@ export default function UserCreate({
                             Email
                         </label>
                         <input
+                            aria-label="Email"
                             type="email"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
@@ -106,6 +108,7 @@ export default function UserCreate({
                             Password
                         </label>
                         <input
+                            aria-label="Password"
                             type="password"
                             value={data.password}
                             onChange={(e) =>

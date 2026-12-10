@@ -235,6 +235,7 @@ export default function ConfigurationIndex({ settings }: Props) {
                         <div className="sm:col-span-2">
                             <label className={LABEL}>Contact Email</label>
                             <input
+                                aria-label="Contact Email"
                                 type="email"
                                 value={data.contact_email}
                                 onChange={(e) =>
@@ -247,6 +248,7 @@ export default function ConfigurationIndex({ settings }: Props) {
                         <div>
                             <label className={LABEL}>Phone (USA)</label>
                             <input
+                                aria-label="Phone (USA)"
                                 type="text"
                                 value={data.phone_usa}
                                 onChange={(e) =>
@@ -259,6 +261,7 @@ export default function ConfigurationIndex({ settings }: Props) {
                         <div>
                             <label className={LABEL}>Phone (Bangladesh)</label>
                             <input
+                                aria-label="Phone (Bangladesh)"
                                 type="text"
                                 value={data.phone_bangladesh}
                                 onChange={(e) =>
@@ -280,6 +283,7 @@ export default function ConfigurationIndex({ settings }: Props) {
                         <div>
                             <label className={LABEL}>USA Address</label>
                             <textarea
+                                aria-label="USA Address"
                                 value={data.address_usa}
                                 onChange={(e) =>
                                     setData('address_usa', e.target.value)
@@ -296,6 +300,7 @@ export default function ConfigurationIndex({ settings }: Props) {
                                 USA &ndash; View on Map URL
                             </label>
                             <input
+                                aria-label="USA &ndash; View on Map URL"
                                 type="url"
                                 value={data.address_usa_map_url}
                                 onChange={(e) =>
@@ -311,6 +316,7 @@ export default function ConfigurationIndex({ settings }: Props) {
                         <div>
                             <label className={LABEL}>Bangladesh Address</label>
                             <textarea
+                                aria-label="Bangladesh Address"
                                 value={data.address_bangladesh}
                                 onChange={(e) =>
                                     setData(
@@ -330,6 +336,7 @@ export default function ConfigurationIndex({ settings }: Props) {
                                 Bangladesh &ndash; View on Map URL
                             </label>
                             <input
+                                aria-label="Bangladesh &ndash; View on Map URL"
                                 type="url"
                                 value={data.address_bangladesh_map_url}
                                 onChange={(e) =>

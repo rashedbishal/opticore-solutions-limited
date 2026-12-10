@@ -63,6 +63,7 @@ export function FaqForm({ faq }: Partial<Props>) {
                         <div>
                             <label className={LABEL}>Question</label>
                             <input
+                                aria-label="Question"
                                 type="text"
                                 value={data.question}
                                 onChange={(e) =>
@@ -75,6 +76,7 @@ export function FaqForm({ faq }: Partial<Props>) {
                         <div>
                             <label className={LABEL}>Answer</label>
                             <textarea
+                                aria-label="Answer"
                                 value={data.answer}
                                 onChange={(e) =>
                                     setData('answer', e.target.value)
@@ -88,6 +90,7 @@ export function FaqForm({ faq }: Partial<Props>) {
                             <div>
                                 <label className={LABEL}>Sort Order</label>
                                 <input
+                                    aria-label="Sort Order"
                                     type="number"
                                     min={0}
                                     value={data.sort_order}

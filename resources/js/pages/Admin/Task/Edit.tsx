@@ -148,6 +148,7 @@ export default function EditTask({
                                 Client Name
                             </label>
                             <input
+                                aria-label="Client Name"
                                 type="text"
                                 name="client_name"
                                 value={data.client_name}
@@ -176,6 +177,7 @@ export default function EditTask({
                                 Category
                             </label>
                             <select
+                                aria-label="Category"
                                 name="category"
                                 value={data.category}
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
@@ -206,6 +208,7 @@ export default function EditTask({
                                 Sub-Category
                             </label>
                             <select
+                                aria-label="Sub-Category"
                                 name="sub_category_id"
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5 disabled:opacity-50"
                                 disabled={!data.category}
@@ -237,6 +240,7 @@ export default function EditTask({
                                 Task Name
                             </label>
                             <input
+                                aria-label="Task Name"
                                 type="text"
                                 name="task_name"
                                 value={data.task_name}
@@ -253,6 +257,7 @@ export default function EditTask({
                                 Date
                             </label>
                             <input
+                                aria-label="Date"
                                 type="date"
                                 name="date"
                                 value={data.date}
@@ -278,6 +283,7 @@ export default function EditTask({
                                 State
                             </label>
                             <select
+                                aria-label="State"
                                 name="state"
                                 value={data.state}
                                 onChange={(e) =>
@@ -314,6 +320,7 @@ export default function EditTask({
                                     Your Admin Password
                                 </label>
                                 <input
+                                    aria-label="Your Admin Password"
                                     type="password"
                                     name="password"
                                     value={data.password}

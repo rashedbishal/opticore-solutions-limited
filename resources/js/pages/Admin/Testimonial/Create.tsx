@@ -47,6 +47,7 @@ export default function TestimonialCreate() {
                         <div>
                             <label className={LABEL}>Name</label>
                             <input
+                                aria-label="Name"
                                 type="text"
                                 value={data.name}
                                 onChange={(e) =>
@@ -59,6 +60,7 @@ export default function TestimonialCreate() {
                         <div>
                             <label className={LABEL}>Company</label>
                             <input
+                                aria-label="Company"
                                 type="text"
                                 value={data.company}
                                 onChange={(e) =>
@@ -71,6 +73,7 @@ export default function TestimonialCreate() {
                         <div>
                             <label className={LABEL}>Role / Title</label>
                             <input
+                                aria-label="Role / Title"
                                 type="text"
                                 value={data.role}
                                 onChange={(e) =>
@@ -83,6 +86,7 @@ export default function TestimonialCreate() {
                         <div>
                             <label className={LABEL}>Rating (1–5)</label>
                             <select
+                                aria-label="Rating (1–5)"
                                 value={data.rating}
                                 onChange={(e) =>
                                     setData('rating', Number(e.target.value))
@@ -99,6 +103,7 @@ export default function TestimonialCreate() {
                         <div className="sm:col-span-2">
                             <label className={LABEL}>Comment</label>
                             <textarea
+                                aria-label="Comment"
                                 value={data.comment}
                                 onChange={(e) =>
                                     setData('comment', e.target.value)
@@ -111,6 +116,7 @@ export default function TestimonialCreate() {
                         <div>
                             <label className={LABEL}>Sort Order</label>
                             <input
+                                aria-label="Sort Order"
                                 type="number"
                                 min={0}
                                 value={data.sort_order}

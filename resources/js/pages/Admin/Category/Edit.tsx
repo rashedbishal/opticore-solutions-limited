@@ -279,6 +279,7 @@ export default function CategoryEdit({
                         <div>
                             <label className={LABEL}>Slug</label>
                             <input
+                                aria-label="Slug"
                                 type="text"
                                 value={category.slug}
                                 disabled
@@ -293,6 +294,7 @@ export default function CategoryEdit({
                         <div>
                             <label className={LABEL}>Label</label>
                             <input
+                                aria-label="Label"
                                 type="text"
                                 value={data.label}
                                 onChange={(e) =>
@@ -323,6 +325,7 @@ export default function CategoryEdit({
                             <div>
                                 <label className={LABEL}>Sort Order</label>
                                 <input
+                                    aria-label="Sort Order"
                                     type="number"
                                     min={0}
                                     value={data.sort_order}
@@ -555,6 +558,7 @@ export default function CategoryEdit({
                                             Eyebrow
                                         </label>
                                         <input
+                                            aria-label="Eyebrow"
                                             type="text"
                                             value={
                                                 data.headings[section.id]
@@ -575,6 +579,7 @@ export default function CategoryEdit({
                                             Title
                                         </label>
                                         <input
+                                            aria-label="Title"
                                             type="text"
                                             value={
                                                 data.headings[section.id].title
@@ -857,6 +862,7 @@ export default function CategoryEdit({
                         <div>
                             <label className={LABEL}>Card Title</label>
                             <input
+                                aria-label="Card Title"
                                 type="text"
                                 value={data.floating_card_title}
                                 onChange={(e) =>
@@ -894,6 +900,7 @@ export default function CategoryEdit({
                     <div>
                         <label className={LABEL}>Card Description</label>
                         <textarea
+                            aria-label="Card Description"
                             value={data.floating_card_description}
                             onChange={(e) =>
                                 setData(

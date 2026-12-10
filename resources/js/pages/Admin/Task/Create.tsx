@@ -175,6 +175,7 @@ export default function CreateTask({
                                 Client Name
                             </label>
                             <input
+                                aria-label="Client Name"
                                 type="text"
                                 name="client_name"
                                 value={data.client_name}
@@ -202,6 +203,7 @@ export default function CreateTask({
                                 Category
                             </label>
                             <select
+                                aria-label="Category"
                                 name="category"
                                 value={data.category}
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
@@ -232,6 +234,7 @@ export default function CreateTask({
                                 Sub-Category
                             </label>
                             <select
+                                aria-label="Sub-Category"
                                 name="sub_category_id"
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5 disabled:opacity-50"
                                 disabled={!data.category}
@@ -263,6 +266,7 @@ export default function CreateTask({
                                 Task Name
                             </label>
                             <input
+                                aria-label="Task Name"
                                 type="text"
                                 name="task_name"
                                 value={data.task_name}
@@ -279,6 +283,7 @@ export default function CreateTask({
                                 Date
                             </label>
                             <input
+                                aria-label="Date"
                                 type="date"
                                 name="date"
                                 value={data.date}
@@ -304,6 +309,7 @@ export default function CreateTask({
                                 State
                             </label>
                             <select
+                                aria-label="State"
                                 name="state"
                                 value={data.state}
                                 onChange={(e) =>

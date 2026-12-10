@@ -104,6 +104,7 @@ export default function UserEdit({
                                     Name
                                 </label>
                                 <input
+                                    aria-label="Name"
                                     type="text"
                                     value={data.name}
                                     onChange={(e) =>
@@ -118,6 +119,7 @@ export default function UserEdit({
                                     Email
                                 </label>
                                 <input
+                                    aria-label="Email"
                                     type="email"
                                     value={data.email}
                                     onChange={(e) =>
@@ -132,6 +134,7 @@ export default function UserEdit({
                                     Password (Leave blank to keep current)
                                 </label>
                                 <input
+                                    aria-label="Password (Leave blank to keep current)"
                                     type="password"
                                     value={data.password}
                                     onChange={(e) =>

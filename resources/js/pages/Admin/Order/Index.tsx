@@ -347,6 +347,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                         <div className="w-28">
                             <label className={labelClasses}>Status</label>
                             <select
+                                aria-label="Status"
                                 value={filterForm.status}
                                 onChange={(e) =>
                                     setFilterForm((f) => ({
@@ -374,6 +375,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                         <div className="w-32">
                             <label className={labelClasses}>From</label>
                             <input
+                                aria-label="From"
                                 type="date"
                                 value={filterForm.date_from}
                                 onChange={(e) =>
@@ -389,6 +391,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                         <div className="w-32">
                             <label className={labelClasses}>To</label>
                             <input
+                                aria-label="To"
                                 type="date"
                                 value={filterForm.date_to}
                                 onChange={(e) =>
@@ -498,6 +501,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             <div>
                                 <label className={labelClasses}>Customer</label>
                                 <input
+                                    aria-label="Customer"
                                     type="text"
                                     value={filterForm.customer}
                                     onChange={(e) =>
@@ -516,6 +520,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                     Transaction ID
                                 </label>
                                 <input
+                                    aria-label="Transaction ID"
                                     type="text"
                                     value={filterForm.transaction_id}
                                     onChange={(e) =>
@@ -532,6 +537,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             <div>
                                 <label className={labelClasses}>Category</label>
                                 <select
+                                    aria-label="Category"
                                     value={filterForm.category}
                                     onChange={(e) =>
                                         handleCategoryChange(e.target.value)
@@ -560,6 +566,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                     Subcategory
                                 </label>
                                 <select
+                                    aria-label="Subcategory"
                                     value={filterForm.subcategory_id}
                                     onChange={(e) =>
                                         setFilterForm((f) => ({
@@ -621,6 +628,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                     Amount Min
                                 </label>
                                 <input
+                                    aria-label="Amount Min"
                                     type="number"
                                     value={filterForm.amount_min}
                                     onChange={(e) =>
@@ -639,6 +647,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                     Amount Max
                                 </label>
                                 <input
+                                    aria-label="Amount Max"
                                     type="number"
                                     value={filterForm.amount_max}
                                     onChange={(e) =>

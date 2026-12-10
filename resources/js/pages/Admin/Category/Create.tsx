@@ -65,6 +65,7 @@ export default function CategoryCreate() {
                         <div>
                             <label className={LABEL}>Label</label>
                             <input
+                                aria-label="Label"
                                 type="text"
                                 value={data.label}
                                 onChange={(e) => updateLabel(e.target.value)}
@@ -94,6 +95,7 @@ export default function CategoryCreate() {
                         <div>
                             <label className={LABEL}>Description</label>
                             <textarea
+                                aria-label="Description"
                                 value={data.description}
                                 onChange={(e) =>
                                     setData('description', e.target.value)
@@ -106,6 +108,7 @@ export default function CategoryCreate() {
                         <div>
                             <label className={LABEL}>Sort Order</label>
                             <input
+                                aria-label="Sort Order"
                                 type="number"
                                 min={0}
                                 value={data.sort_order}

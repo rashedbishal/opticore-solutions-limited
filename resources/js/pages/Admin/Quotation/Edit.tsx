@@ -437,6 +437,7 @@ export default function QuotationEdit({
                     <div>
                         <label className={LABEL}>VAT %</label>
                         <input
+                            aria-label="VAT %"
                             type="number"
                             step="any"
                             value={data.vat_rate}
@@ -561,6 +562,7 @@ export default function QuotationEdit({
                 <div>
                     <label className={LABEL}>Estimated delivery (days)</label>
                     <input
+                        aria-label="Estimated delivery (days)"
                         type="number"
                         value={data.estimated_delivery_days}
                         disabled={!editable}
@@ -575,6 +577,7 @@ export default function QuotationEdit({
                         Valid for (days after sending)
                     </label>
                     <input
+                        aria-label="Valid for (days after sending)"
                         type="number"
                         value={data.valid_days}
                         disabled={!editable}
@@ -585,6 +588,7 @@ export default function QuotationEdit({
                 <div className="sm:col-span-2">
                     <label className={LABEL}>Terms</label>
                     <textarea
+                        aria-label="Terms"
                         rows={4}
                         value={data.terms}
                         disabled={!editable}
@@ -595,6 +599,7 @@ export default function QuotationEdit({
                 <div className="sm:col-span-2">
                     <label className={LABEL}>Notes to the client</label>
                     <textarea
+                        aria-label="Notes to the client"
                         rows={3}
                         value={data.notes}
                         disabled={!editable}

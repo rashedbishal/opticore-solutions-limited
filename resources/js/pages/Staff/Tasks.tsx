@@ -213,10 +213,10 @@ function TaskCard({
                                             `/staff/tasks/more-time/${task.extension!.id}`,
                                             {
                                                 approve,
-                                                answer: answer || null,
+                                                answer,
                                                 counter_due_on: approve
-                                                    ? null
-                                                    : counter || null,
+                                                    ? ''
+                                                    : counter,
                                             },
                                         )
                                     }

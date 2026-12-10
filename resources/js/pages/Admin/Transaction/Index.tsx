@@ -393,6 +393,7 @@ export default function TransactionIndex({
                         <div className="w-28">
                             <label className={labelClasses}>Status</label>
                             <select
+                                aria-label="Status"
                                 value={filterForm.status}
                                 onChange={(e) =>
                                     setFilterForm((f) => ({
@@ -420,6 +421,7 @@ export default function TransactionIndex({
                         <div className="w-32">
                             <label className={labelClasses}>From</label>
                             <input
+                                aria-label="From"
                                 type="date"
                                 value={filterForm.date_from}
                                 onChange={(e) =>
@@ -435,6 +437,7 @@ export default function TransactionIndex({
                         <div className="w-32">
                             <label className={labelClasses}>To</label>
                             <input
+                                aria-label="To"
                                 type="date"
                                 value={filterForm.date_to}
                                 onChange={(e) =>
@@ -546,6 +549,7 @@ export default function TransactionIndex({
                                     Transaction ID
                                 </label>
                                 <input
+                                    aria-label="Transaction ID"
                                     type="text"
                                     value={filterForm.transaction_id}
                                     onChange={(e) =>
@@ -562,6 +566,7 @@ export default function TransactionIndex({
                             <div>
                                 <label className={labelClasses}>Customer</label>
                                 <input
+                                    aria-label="Customer"
                                     type="text"
                                     value={filterForm.customer}
                                     onChange={(e) =>
@@ -578,6 +583,7 @@ export default function TransactionIndex({
                             <div>
                                 <label className={labelClasses}>Invoice</label>
                                 <input
+                                    aria-label="Invoice"
                                     type="text"
                                     value={filterForm.invoice_number}
                                     onChange={(e) =>
@@ -596,6 +602,7 @@ export default function TransactionIndex({
                                     Bank Tran ID
                                 </label>
                                 <input
+                                    aria-label="Bank Tran ID"
                                     type="text"
                                     value={filterForm.bank_tran_id}
                                     onChange={(e) =>
@@ -612,6 +619,7 @@ export default function TransactionIndex({
                             <div>
                                 <label className={labelClasses}>Card No</label>
                                 <input
+                                    aria-label="Card No"
                                     type="text"
                                     value={filterForm.card_no}
                                     onChange={(e) =>
@@ -630,6 +638,7 @@ export default function TransactionIndex({
                                     Card Type
                                 </label>
                                 <select
+                                    aria-label="Card Type"
                                     value={filterForm.card_type}
                                     onChange={(e) =>
                                         setFilterForm((f) => ({
@@ -657,6 +666,7 @@ export default function TransactionIndex({
                             <div>
                                 <label className={labelClasses}>Issuer</label>
                                 <select
+                                    aria-label="Issuer"
                                     value={filterForm.card_issuer}
                                     onChange={(e) =>
                                         setFilterForm((f) => ({
@@ -684,6 +694,7 @@ export default function TransactionIndex({
                             <div>
                                 <label className={labelClasses}>Country</label>
                                 <select
+                                    aria-label="Country"
                                     value={filterForm.card_issuer_country}
                                     onChange={(e) =>
                                         setFilterForm((f) => ({
@@ -715,6 +726,7 @@ export default function TransactionIndex({
                                     Currency Type
                                 </label>
                                 <select
+                                    aria-label="Currency Type"
                                     value={filterForm.currency_type}
                                     onChange={(e) =>
                                         setFilterForm((f) => ({
@@ -744,6 +756,7 @@ export default function TransactionIndex({
                             <div>
                                 <label className={labelClasses}>Risk</label>
                                 <select
+                                    aria-label="Risk"
                                     value={filterForm.risk_title}
                                     onChange={(e) =>
                                         setFilterForm((f) => ({
@@ -773,6 +786,7 @@ export default function TransactionIndex({
                                     Amount Min
                                 </label>
                                 <input
+                                    aria-label="Amount Min"
                                     type="number"
                                     value={filterForm.amount_min}
                                     onChange={(e) =>
@@ -791,6 +805,7 @@ export default function TransactionIndex({
                                     Amount Max
                                 </label>
                                 <input
+                                    aria-label="Amount Max"
                                     type="number"
                                     value={filterForm.amount_max}
                                     onChange={(e) =>
@@ -809,6 +824,7 @@ export default function TransactionIndex({
                                     Store Amt Min
                                 </label>
                                 <input
+                                    aria-label="Store Amt Min"
                                     type="number"
                                     value={filterForm.store_amount_min}
                                     onChange={(e) =>
@@ -827,6 +843,7 @@ export default function TransactionIndex({
                                     Store Amt Max
                                 </label>
                                 <input
+                                    aria-label="Store Amt Max"
                                     type="number"
                                     value={filterForm.store_amount_max}
                                     onChange={(e) =>

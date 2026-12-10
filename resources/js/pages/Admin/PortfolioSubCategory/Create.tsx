@@ -92,6 +92,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                             Parent Category
                         </label>
                         <select
+                            aria-label="Parent Category"
                             value={data.category_slug}
                             onChange={(e) =>
                                 setData('category_slug', e.target.value)
@@ -112,6 +113,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                             Name
                         </label>
                         <input
+                            aria-label="Name"
                             type="text"
                             value={data.name}
                             onChange={(e) => updateName(e.target.value)}
@@ -146,6 +148,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                             Description
                         </label>
                         <textarea
+                            aria-label="Description"
                             value={data.description}
                             onChange={(e) =>
                                 setData('description', e.target.value)
@@ -160,6 +163,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                             Starting Price
                         </label>
                         <input
+                            aria-label="Starting Price"
                             type="text"
                             value={data.price}
                             onChange={(e) => setData('price', e.target.value)}
@@ -174,6 +178,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                                 Rating
                             </label>
                             <input
+                                aria-label="Rating"
                                 type="number"
                                 min="0"
                                 max="5"
@@ -191,6 +196,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                                 Reviews Count
                             </label>
                             <input
+                                aria-label="Reviews Count"
                                 type="number"
                                 min="0"
                                 value={data.reviews_count}
@@ -210,6 +216,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                             Image
                         </label>
                         <input
+                            aria-label="Image"
                             type="file"
                             accept="image/*"
                             onChange={(e) =>
@@ -225,6 +232,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                             Sort Order
                         </label>
                         <input
+                            aria-label="Sort Order"
                             type="number"
                             value={data.sort_order}
                             onChange={(e) =>

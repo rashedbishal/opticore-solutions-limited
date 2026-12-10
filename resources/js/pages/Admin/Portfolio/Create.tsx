@@ -112,6 +112,7 @@ export default function PortfolioCreate({
                             Title
                         </label>
                         <input
+                            aria-label="Title"
                             type="text"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
@@ -125,6 +126,7 @@ export default function PortfolioCreate({
                             Category
                         </label>
                         <select
+                            aria-label="Category"
                             value={selectedCategory}
                             onChange={(e) =>
                                 setSelectedCategory(e.target.value)
@@ -145,6 +147,7 @@ export default function PortfolioCreate({
                             Sub-Category
                         </label>
                         <select
+                            aria-label="Sub-Category"
                             value={data.sub_category_id}
                             onChange={(e) =>
                                 setData('sub_category_id', e.target.value)
@@ -179,6 +182,7 @@ export default function PortfolioCreate({
                             Alt / Description
                         </label>
                         <input
+                            aria-label="Alt / Description"
                             type="text"
                             value={data.alt}
                             onChange={(e) => setData('alt', e.target.value)}

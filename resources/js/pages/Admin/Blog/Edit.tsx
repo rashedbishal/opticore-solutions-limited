@@ -92,6 +92,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                                 Title
                             </label>
                             <input
+                                aria-label="Title"
                                 type="text"
                                 value={data.title}
                                 onChange={(e) =>
@@ -106,6 +107,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                                 Category
                             </label>
                             <select
+                                aria-label="Category"
                                 value={data.category}
                                 onChange={(e) =>
                                     setData('category', e.target.value)
@@ -125,6 +127,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                                 Author
                             </label>
                             <input
+                                aria-label="Author"
                                 type="text"
                                 value={data.author}
                                 onChange={(e) =>
@@ -154,6 +157,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                             Excerpt
                         </label>
                         <textarea
+                            aria-label="Excerpt"
                             value={data.excerpt}
                             onChange={(e) => setData('excerpt', e.target.value)}
                             rows={3}
@@ -166,6 +170,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                             Meta Description (search results only)
                         </label>
                         <textarea
+                            aria-label="Meta Description (search results only)"
                             value={data.meta_description}
                             onChange={(e) =>
                                 setData('meta_description', e.target.value)
@@ -185,6 +190,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                             Content (HTML allowed)
                         </label>
                         <textarea
+                            aria-label="Content (HTML allowed)"
                             value={data.content}
                             onChange={(e) => setData('content', e.target.value)}
                             rows={15}
@@ -221,6 +227,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                             Image Alt Text
                         </label>
                         <input
+                            aria-label="Image Alt Text"
                             type="text"
                             value={data.image_alt}
                             onChange={(e) =>
