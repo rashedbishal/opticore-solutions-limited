@@ -3,7 +3,7 @@
 **Read this first in every session.** It records where the redesign stands, what has been
 decided, what's open and what to remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-08 (droplet glass on the homepage).
+Last updated: 2026-12-10 (scroll limit on the glass).
 
 ## Where we are
 
@@ -1117,6 +1117,29 @@ captures. The specimen page and the storefront should not change.
   was tuned for small drops), so a fast drag skews their text noticeably. Option: keep
   panels at the earlier, firmer stretch.
 - Not checked: a real phone, Safari, Firefox, screen readers.
+
+### Scroll limit (2026-12-10): approved and built, awaiting your review
+
+Feedback: scrolling shakes the glass too much. It should still shake, but within a small
+boundary. Only the scroll behaviour was to change.
+
+**Cause:** each body follows its place on the page on a spring with no limit, so it trailed by
+hundreds of pixels at a fast scroll.
+
+**Decisions:** home and specimen page; reach 14 px; soft (resistance builds, no visible stop).
+
+**Built:** token `scroll.give` (14) and `carry` in `physics/softBody.ts`. It applies only when a
+body moves vertically at the same size and is not being dragged or just let go, so drag, bounce,
+press, merge, split, the menu and growing containers are untouched. A window resize that only
+moves a body vertically is limited the same way.
+
+**Rule to keep:** measure against the layout place, never the drag target: on release the target
+jumps from the finger to home, which must not count as scrolling (it would cut off the bounce).
+
+Checked in headless Chromium (1536 x 700): furthest trail 260 to 14 px on the specimen page and
+510 to 13 px on the home service cards; a 150 px drag still bounces about 29 px past home. Design
+Lab tests, types, lint and Prettier pass. Not checked: the feel by hand, touch devices, Safari,
+Firefox, production build and bundle size (the dev server was running).
 
 ## Reminders to raise with you
 

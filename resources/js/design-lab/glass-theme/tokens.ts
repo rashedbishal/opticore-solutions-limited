@@ -93,6 +93,12 @@ export interface Drag {
     stretchSpeed: number;
 }
 
+/** When the page or a scene scrolls an object. */
+export interface Scroll {
+    /** Furthest it can trail behind its place, px (eased into, never past). */
+    give: number;
+}
+
 /** Hover and tap: the object rising toward the viewer. */
 export interface Interaction {
     /** Size while hovered. */
@@ -134,6 +140,7 @@ export interface GlassTheme {
     lighting: Lighting;
     physics: Physics;
     drag: Drag;
+    scroll: Scroll;
     interaction: Interaction;
     backdrop: Backdrop;
     typography: Typography;
@@ -188,6 +195,9 @@ export const DEFAULT_THEME: GlassTheme = {
         threshold: 6,
         stretch: 0.25,
         stretchSpeed: 2400,
+    },
+    scroll: {
+        give: 14,
     },
     interaction: {
         hoverScale: 1.04,

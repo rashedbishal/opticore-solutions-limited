@@ -52,6 +52,11 @@ export interface BodyInput {
      * the way it came and wobbles as it settles.
      */
     droplet?: boolean;
+    /**
+     * The most it may trail behind when scrolling moves it up or down, px.
+     * Unlimited if not given.
+     */
+    give?: number;
 }
 
 export interface StepParams {
@@ -96,6 +101,27 @@ function clamp01(x: number) {
     return Math.min(1, Math.max(0, x));
 }
 
+/**
+ * How far behind a body is once its place has moved on by `step` px more,
+ * having been `lag` px behind (negative: ahead). Resistance builds toward
+ * `give`, so it is never passed; a body already further behind (after a drag)
+ * is carried along no further back.
+ */
+function eased(lag: number, step: number, give: number) {
+    // First it catches up from being ahead, freely.
+    if (lag + step <= 0) {
+        return lag + step;
+    }
+
+    const from = Math.max(0, lag);
+
+    if (from >= give) {
+        return from;
+    }
+
+    return give - (give - from) * Math.exp(-(step - (from - lag)) / give);
+}
+
 export class SoftBody {
     readonly cx: Spring;
     readonly cy: Spring;
@@ -123,8 +149,11 @@ export class SoftBody {
     /** Springing home after a drag (still stretches). */
     private returning = false;
     private dragged = false;
+    /** Where its place was on the last step. */
+    private place: BodyTarget;
 
     constructor(target: BodyTarget) {
+        this.place = { ...target };
         this.cx = new Spring(target.cx);
         this.cy = new Spring(target.cy);
         this.logArea = new Spring(Math.log(Math.max(1, target.w * target.h)));
@@ -175,6 +204,7 @@ export class SoftBody {
         // swinging back and forth.
         const critical = 2 * Math.sqrt(physics.stiffness * m);
         const c = Math.max(physics.damping, critical);
+        this.carry(target, input);
 
         // A dragged body follows the finger closely.
         const tight = input.dragging ? 2.2 : input.follow;
@@ -231,6 +261,33 @@ export class SoftBody {
 
         this.stepLift(target, input, p, dt);
         this.stepStretch(target, input, p, dt);
+    }
+
+    /**
+     * Scrolling moves its place up or down without changing its size: keep it
+     * within reach. Drags, growth and sideways layout moves are left alone.
+     */
+    private carry(target: BodyTarget, input: BodyInput) {
+        const moved = target.cy - this.place.cy;
+        const resized =
+            Math.abs(target.w - this.place.w) > 0.5 ||
+            Math.abs(target.h - this.place.h) > 0.5;
+        this.place = { ...target };
+
+        if (
+            input.give === undefined ||
+            input.dragging ||
+            // Just let go: its place jumps from the finger back home.
+            this.dragged ||
+            resized ||
+            moved === 0
+        ) {
+            return;
+        }
+
+        const way = Math.sign(moved);
+        const lag = way * (this.place.cy - moved - this.cy.x);
+        this.cy.x = target.cy - way * eased(lag, Math.abs(moved), input.give);
     }
 
     private stepLift(

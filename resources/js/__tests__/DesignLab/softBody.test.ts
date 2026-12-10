@@ -169,4 +169,57 @@ describe('SoftBody', () => {
         expect(furthest(true)).toBeGreaterThan(25);
         expect(furthest(true)).toBeLessThan(60);
     });
+
+    /** A fast scroll up and down: the furthest it trails its place, px. */
+    const shaken = (input: BodyInput, physics = base) => {
+        const body = new SoftBody(box);
+        const target = { ...box };
+        let most = 0;
+
+        for (let i = 0; i < PHYSICS_HZ * 2; i++) {
+            // 3000 px/s, turning round every quarter second.
+            target.cy += (Math.floor(i / 30) % 2 ? -1 : 1) * 25;
+            body.step(
+                target,
+                input,
+                { physics, drag, interaction, calm: false },
+                1 / PHYSICS_HZ,
+            );
+            most = Math.max(most, Math.abs(target.cy - body.cy.x));
+        }
+
+        run(body, 2, input, target, physics);
+        expect(body.cy.x).toBeCloseTo(target.cy, 0);
+
+        return most;
+    };
+
+    it.each([
+        ['button', base],
+        ['content panel', content],
+    ])('shakes within its reach when scrolled, as a %s', (_name, physics) => {
+        const { give } = DEFAULT_THEME.scroll;
+        const most = shaken({ ...idle, give }, physics);
+
+        expect(most).toBeGreaterThan(give / 2);
+        expect(most).toBeLessThanOrEqual(give);
+        expect(shaken(idle, physics)).toBeGreaterThan(100);
+    });
+
+    it('moves the same with a reach while dragged, let go or resized', () => {
+        const path = (give?: number) => {
+            const body = new SoftBody(box);
+            const input = { ...idle, droplet: true, give };
+            const seen: number[] = [];
+            const note = () => seen.push(body.cx.x, body.cy.x);
+            const away = { ...box, cx: 200, cy: 150 };
+            run(body, 1, { ...input, dragging: true }, away, base, note);
+            run(body, 1.5, input, box, base, note);
+            run(body, 1, input, { ...box, cy: 300, h: 200 }, base, note);
+
+            return seen;
+        };
+
+        expect(path(DEFAULT_THEME.scroll.give)).toEqual(path());
+    });
 });

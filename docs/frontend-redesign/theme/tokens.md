@@ -75,6 +75,7 @@ The table below lists the defaults as of iteration 2 (the `soft` tune applied).
 | `drag.threshold`               | `6`                                                                                                                  |
 | `drag.stretch`                 | `0.25`                                                                                                               |
 | `drag.stretchSpeed`            | `2400`                                                                                                               |
+| `scroll.give`                  | `14`                                                                                                                 |
 | `interaction.hoverScale`       | `1.04`                                                                                                               |
 | `interaction.hoverMax`         | `8`                                                                                                                  |
 | `interaction.tapScale`         | `1.2`                                                                                                                |

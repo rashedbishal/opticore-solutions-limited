@@ -1323,6 +1323,7 @@ export class GlassEngine {
                         exact: body.options.exact,
                         follow: body.options.follow,
                         droplet: this.droplet,
+                        give: theme.scroll.give,
                     },
                     params[i],
                     step,
