@@ -71,6 +71,7 @@ use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -400,6 +401,12 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('{expense}/decision', [AdminExpenseController::class, 'decide'])->name('decide');
         Route::post('{expense}/reimburse', [AdminExpenseController::class, 'reimburse'])->name('reimburse');
         Route::get('{expense}/receipt', [AdminExpenseController::class, 'receipt'])->name('receipt');
+        Route::get('vendors', [AdminVendorController::class, 'index'])->name('vendors.index');
+        Route::post('vendors', [AdminVendorController::class, 'storeVendor'])->name('vendors.store');
+        Route::post('vendors/bills', [AdminVendorController::class, 'storeBill'])->name('vendors.bills.store');
+        Route::post('vendors/bills/{bill}/payments', [AdminVendorController::class, 'pay'])->name('vendors.bills.pay');
+        Route::post('vendors/bills/{bill}/void', [AdminVendorController::class, 'void'])->name('vendors.bills.void');
+        Route::get('vendors/bills/{bill}/file', [AdminVendorController::class, 'file'])->name('vendors.bills.file');
     });
     Route::prefix('payroll')->name('payroll.')->group(function () {
         Route::get('/', [AdminPayrollController::class, 'index'])->name('index');

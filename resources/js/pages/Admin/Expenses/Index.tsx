@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -35,7 +35,15 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
 
     return (
         <div className="mx-auto max-w-5xl space-y-6">
-            <h1 className="text-2xl font-bold text-white">Expenses</h1>
+            <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-bold text-white">Expenses</h1>
+                <Link
+                    href={routes.vendors.index.url()}
+                    className="text-sm text-cyan-300"
+                >
+                    Vendors and bills →
+                </Link>
+            </div>
             {errors.expense && (
                 <p className="text-sm text-red-400">{errors.expense}</p>
             )}
