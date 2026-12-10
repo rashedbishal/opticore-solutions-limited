@@ -8,6 +8,7 @@ use App\Models\JournalLine;
 use App\Models\LedgerAccount;
 use App\Support\Finance\BookKeeping;
 use App\Support\Finance\Ledger;
+use App\Support\Finance\BooksLock;
 use App\Support\Finance\Statements;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +35,24 @@ class AccountingController extends Controller
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'report' => $statements->report($from->toDateString(), $to->toDateString()),
+            'lock' => ['through' => BooksLock::lockedThrough()?->toDateString(), 'history' => app(BooksLock::class)->history(), 'year_end' => $statements->yearStart($to)->subDay()->toDateString(), 'is_mother' => $request->user('admin')->isMotherAdmin()],
         ]);
+    }
+
+    public function closeYear(Request $request, BooksLock $lock): RedirectResponse
+    {
+        $validated = $request->validate(['through' => ['required', 'date']]);
+
+        $lock->close(CarbonImmutable::parse($validated['through']), $request->user('admin'));
+
+        return back()->with('success', 'The books are closed through '.$validated['through'].'.');
+    }
+
+    public function reopenBooks(Request $request, BooksLock $lock): RedirectResponse
+    {
+        $lock->reopen($request->validate(['reason' => ['required', 'string', 'max:500']])['reason'], $request->user('admin'));
+
+        return back()->with('success', 'Reopened.');
     }
 
     public function journal(): Response

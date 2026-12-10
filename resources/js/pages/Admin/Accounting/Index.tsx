@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -16,6 +16,7 @@ interface Row {
 }
 
 interface Props {
+    lock?: Lock;
     from: string;
     to: string;
     report: {
@@ -75,7 +76,77 @@ function Block({
     );
 }
 
-export default function AccountingIndex({ from, to, report }: Props) {
+interface Lock {
+    through: string | null;
+    history: {
+        through: string | null;
+        by: string;
+        reason: string | null;
+        at: string;
+    }[];
+    year_end: string;
+    is_mother: boolean;
+}
+
+function YearClose({ lock }: { lock?: Lock }) {
+    const [reason, setReason] = useState('');
+
+    if (!lock) {
+        return null;
+    }
+
+    return (
+        <span className="text-xs text-zinc-400">
+            {lock.through
+                ? `Closed through ${lock.through}. `
+                : 'No year closed. '}
+            <button
+                type="button"
+                className="text-cyan-300"
+                onClick={() =>
+                    window.confirm(
+                        `Close the books through ${lock.year_end}? Nothing can then be posted on or before that date.`,
+                    ) &&
+                    router.post(
+                        '/admin/accounting/close-year',
+                        { through: lock.year_end },
+                        { preserveScroll: true },
+                    )
+                }
+            >
+                Close through {lock.year_end}
+            </button>
+            {lock.is_mother && lock.through && (
+                <>
+                    {' '}
+                    <input
+                        aria-label="Why reopen"
+                        placeholder="Reason to reopen"
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        className="rounded border border-white/10 bg-transparent px-2"
+                    />
+                    <button
+                        type="button"
+                        disabled={!reason}
+                        className="ml-1 text-cyan-300 disabled:opacity-40"
+                        onClick={() =>
+                            router.post(
+                                '/admin/accounting/reopen-books',
+                                { reason },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        Reopen
+                    </button>
+                </>
+            )}
+        </span>
+    );
+}
+
+export default function AccountingIndex({ from, to, report, lock }: Props) {
     const { profit_and_loss: pl, balance_sheet: bs, trial_balance } = report;
     const reload = (query: { from: string; to: string }) =>
         router.get(routes.index.url({ query }), {}, { preserveScroll: true });
@@ -129,6 +200,7 @@ export default function AccountingIndex({ from, to, report }: Props) {
                 >
                     Export CSV
                 </a>
+                <YearClose lock={lock} />
                 <Link href="/admin/accounting/profit" className="text-cyan-300">
                     Profit by… →
                 </Link>

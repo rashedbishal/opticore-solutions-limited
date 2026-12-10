@@ -24,6 +24,8 @@ return [
     'confirm_minutes' => 15,
     'sensitive_routes' => [
         'admin.configuration.restore.store',
+        'admin.accounting.close-year',
+        'admin.accounting.reopen-books',
         'admin.payroll.salary', 'admin.payroll.bank', 'admin.payroll.decide', 'admin.payroll.paid', 'admin.payroll.reopen.decide',
         'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.companies.merge',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',

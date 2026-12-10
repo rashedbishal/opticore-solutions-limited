@@ -602,6 +602,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('vendors/bills/{bill}/file', [AdminVendorController::class, 'file'])->name('vendors.bills.file');
     });
     Route::prefix('accounting')->name('accounting.')->group(function () {
+        Route::post('close-year', [AdminAccountingController::class, 'closeYear'])->name('close-year');
+        Route::post('reopen-books', [AdminAccountingController::class, 'reopenBooks'])->name('reopen-books');
         Route::get('profit', [AdminProfitController::class, 'index'])->name('profit.index');
         Route::put('profit/{project}', [AdminProfitController::class, 'split'])->name('profit.split');
         Route::get('/', [AdminAccountingController::class, 'index'])->name('index');

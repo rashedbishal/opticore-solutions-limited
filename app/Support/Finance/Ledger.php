@@ -6,6 +6,7 @@ use App\Models\JournalEntry;
 use App\Models\LedgerAccount;
 use App\Support\DocumentNumbers;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -50,6 +51,19 @@ class Ledger
             ];
             $debits = $debits->plus($debit);
             $credits = $credits->plus($credit);
+        }
+
+        // Closed years take nothing new. An automatic entry for an old event goes into the first open day instead.
+        $locked = BooksLock::lockedThrough();
+        $entryDate = CarbonImmutable::parse($date instanceof CarbonInterface ? $date->toDateString() : $date);
+
+        if ($locked !== null && $entryDate->lte($locked)) {
+            if ($sourceKey === null) {
+                throw ValidationException::withMessages(['entry_on' => "The books are closed through {$locked->toDateString()}. Use a later date."]);
+            }
+
+            $description .= " (dated {$entryDate->toDateString()}, books closed)";
+            $date = $locked->addDay();
         }
 
         if (count($rows) < 2 || ! $debits->isEqualTo($credits)) {
