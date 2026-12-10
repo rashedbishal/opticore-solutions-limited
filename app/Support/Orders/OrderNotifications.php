@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\ApprovalStep;
 use App\Models\Company;
+use App\Models\DeliverableVersion;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\OrderRequest;
@@ -229,6 +230,46 @@ class OrderNotifications
             "Thank you. We received {$payment->amount} {$invoice->currency} for {$invoice->label}.",
             $settled ? 'This invoice is now fully paid.' : "Still to pay on this invoice: {$invoice->outstanding()} {$invoice->currency}.",
         ], 'View my invoice', route('invoices.show', $invoice));
+    }
+
+    /** The Team Leader released a file: tell the client it is ready to look at. */
+    public function deliverableReleased(DeliverableVersion $version): void
+    {
+        $project = $version->deliverable->project()->first();
+
+        if ($project === null) {
+            return;
+        }
+
+        $project->loadMissing('company.owner');
+
+        $this->toClient($project->company, "A file is ready: {$version->deliverable->name}", 'A file is ready for you', [
+            "{$version->deliverable->name} (version {$version->version}) is ready in project {$project->reference}.",
+            'Please look at it and approve it, or tell us what to change.',
+        ], 'Open my project', route('projects.show', $project->id));
+    }
+
+    /** The client answered: tell whoever uploaded the version. */
+    public function deliverableDecided(DeliverableVersion $version): void
+    {
+        $uploader = $version->uploaded_by_admin_id === null ? null : Admin::find($version->uploaded_by_admin_id);
+
+        if ($uploader === null) {
+            return;
+        }
+
+        $approved = $version->client_decision === 'approved';
+        $name = $version->deliverable->name;
+
+        $this->send(
+            $uploader->email,
+            $uploader->name,
+            $approved ? "The client approved {$name}" : "The client asked for changes to {$name}",
+            $approved ? 'The client approved a file' : 'The client asked for changes',
+            [$approved ? "{$name} version {$version->version} was approved." : "{$name} version {$version->version}: ".($version->client_note ?? '')],
+            'Open the project',
+            route('admin.projects.show', $version->deliverable->project_id),
+        );
     }
 
     /**

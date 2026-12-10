@@ -3,8 +3,10 @@
 namespace App\Support\Invoicing;
 
 use App\Models\Invoice;
+use App\Models\InvoicePayment;
 use App\Models\InvoicePaymentAttempt;
 use App\Models\User;
+use App\Support\Orders\OrderNotifications;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +21,7 @@ use Throwable;
  */
 class OnlinePayments
 {
-    public function __construct(private readonly InvoiceGateway $gateway, private readonly Invoices $invoices) {}
+    public function __construct(private readonly InvoiceGateway $gateway, private readonly Invoices $invoices, private readonly OrderNotifications $notifications) {}
 
     /**
      * Open a payment for (part of) what is still owed. Returns the gateway page URL.
@@ -132,6 +134,11 @@ class OnlinePayments
             Log::error('Invoice online payment needs review', ['tran_id' => $attempt->tran_id, 'error' => $e->getMessage()]);
 
             return 'rejected';
+        }
+
+        if ($outcome === 'paid') {
+            $payment = InvoicePaymentAttempt::whereKey($attempt->id)->first()?->invoice_payment_id;
+            $payment !== null && $this->notifications->paymentReceived(InvoicePayment::withoutGlobalScopes()->findOrFail($payment));
         }
 
         return $outcome;

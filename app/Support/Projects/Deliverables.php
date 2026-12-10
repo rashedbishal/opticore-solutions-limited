@@ -7,6 +7,7 @@ use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Orders\OrderNotifications;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Deliverables
 {
-    public function __construct(private readonly Projects $projects) {}
+    public function __construct(private readonly Projects $projects, private readonly OrderNotifications $notifications) {}
 
     public function create(Project $project, string $name, ?string $subProjectId): Deliverable
     {
@@ -77,6 +78,10 @@ class Deliverables
             'released_at' => $approve ? now() : null,
         ]);
 
+        if ($approve) {
+            $this->notifications->deliverableReleased($version);
+        }
+
         return $version;
     }
 
@@ -98,6 +103,8 @@ class Deliverables
             'client_decided_at' => now(),
             'client_decided_by_user_id' => $client->id,
         ]);
+
+        $this->notifications->deliverableDecided($version);
 
         return $version;
     }
