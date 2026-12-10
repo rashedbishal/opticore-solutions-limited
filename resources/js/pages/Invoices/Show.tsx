@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import invoiceRoutes from '@/routes/invoices';
 
@@ -28,6 +28,9 @@ interface Props {
 
 export default function InvoiceShow({ invoice, payments }: Props) {
     const paid = invoice.status === 'paid';
+    const pay = useForm({ amount: invoice.outstanding });
+    const payError = (pay.errors as Record<string, string | undefined>).amount;
+    const canPayOnline = !paid && invoice.currency === 'BDT';
 
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
@@ -50,10 +53,47 @@ export default function InvoiceShow({ invoice, payments }: Props) {
                     <strong>
                         {invoice.outstanding} {invoice.currency}
                     </strong>
-                    {invoice.due_on && ` by ${invoice.due_on}`}. To pay, use
-                    bank transfer or cash and tell your counselor; we record it
-                    and send you a receipt.
+                    {invoice.due_on && ` by ${invoice.due_on}`}. You can pay
+                    online below, or by bank transfer or cash (tell your
+                    counselor and we record it and send you a receipt).
                 </p>
+            )}
+
+            {canPayOnline && (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        pay.post(invoiceRoutes.pay.url(invoice.id));
+                    }}
+                    className="neo-panel mb-6 space-y-3 rounded-2xl p-6"
+                >
+                    <label
+                        htmlFor="pay_amount"
+                        className="block text-sm font-bold text-foreground"
+                    >
+                        Amount to pay now ({invoice.currency})
+                    </label>
+                    <input
+                        id="pay_amount"
+                        type="number"
+                        min="1"
+                        step="0.01"
+                        max={invoice.outstanding}
+                        value={pay.data.amount}
+                        onChange={(e) => pay.setData('amount', e.target.value)}
+                        className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm"
+                    />
+                    {payError && (
+                        <p className="text-xs text-red-500">{payError}</p>
+                    )}
+                    <button
+                        type="submit"
+                        disabled={pay.processing}
+                        className="rounded-xl bg-foreground px-6 py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                    >
+                        Pay online
+                    </button>
+                </form>
             )}
 
             <dl className="neo-panel space-y-2 rounded-2xl p-6 text-sm text-theme">

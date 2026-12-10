@@ -78,6 +78,7 @@ use App\Http\Controllers\GooglePayCheckoutController;
 use App\Http\Controllers\HireUsController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\InvoicePaymentController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderDraftController;
 use App\Http\Controllers\OrderRequestController;
@@ -213,6 +214,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         Route::middleware('verified')->prefix('invoices')->name('invoices.')->group(function () {
             Route::get('/', [InvoiceController::class, 'index'])->name('index');
             Route::get('/{invoice}', [InvoiceController::class, 'show'])->name('show');
+            Route::post('/{invoice}/pay', [InvoicePaymentController::class, 'start'])->name('pay');
             Route::get('/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('pdf');
             Route::get('/{invoice}/payments/{payment}/receipt', [InvoiceController::class, 'receipt'])->name('receipt');
         });
@@ -626,6 +628,14 @@ Route::middleware('throttle:payment-callback')->group(function () {
     Route::post('/fail', [SslCommerzPaymentController::class, 'fail']);
     Route::post('/cancel', [SslCommerzPaymentController::class, 'cancel']);
     Route::post('/ipn', [SslCommerzPaymentController::class, 'ipn']);
+
+    // Invoice payments use their own callbacks and controller, never the shop's.
+    Route::prefix('invoice-pay')->name('invoice-pay.')->group(function () {
+        Route::post('/success', [InvoicePaymentController::class, 'success'])->name('success');
+        Route::post('/fail', [InvoicePaymentController::class, 'fail'])->name('fail');
+        Route::post('/cancel', [InvoicePaymentController::class, 'cancel'])->name('cancel');
+        Route::post('/ipn', [InvoicePaymentController::class, 'ipn'])->name('ipn');
+    });
 });
 
 // Browser-sent CSP violation reports — see app/Http/Middleware/SecurityHeaders.php.

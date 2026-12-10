@@ -28,5 +28,6 @@ class PreventRequestsDuringMaintenance extends Middleware
         '/cancel',
         '/ipn',
         '/gpay/charge',
+        '/invoice-pay/*',
     ];
 }

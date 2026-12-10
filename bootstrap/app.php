@@ -77,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'fail',
             'cancel',
             'ipn',
+            'invoice-pay/*',
             'pay-via-ajax',
             'csp-report',
         ]);
