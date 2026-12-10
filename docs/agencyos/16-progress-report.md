@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 170.3. Overall: 170.3 / 191 = **89%**.
+Total weight: 191. Points done: 170.9. Overall: 170.9 / 191 = **89%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Total weight: 191. Points done: 170.3. Overall: 170.3 / 191 = **89%**.
 | M11 | Super Admin control centre | 12 | 90% | 10.8 |
 | M12 | Finance and accounting | 12 | 85% | 10.2 |
 | M13 | Notifications and meetings | 8 | 95% | 7.6 |
-| M14 | AI and automation | 12 | 80% | 9.6 |
+| M14 | AI and automation | 12 | 85% | 10.2 |
 | M15 | Security, change history, recovery | 8 | 100% | 8.0 |
 | M16 | Screens and navigation | 8 | 65% | 5.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
