@@ -1,0 +1,150 @@
+# AgencyOS progress report
+
+**Last updated:** 2026-12-10
+**Overall progress: about 22%** of the full plan is built in code.
+**Live for real users: 0%.** Nothing has been deployed yet.
+
+(When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
+existing pieces.)
+
+## In one minute
+
+- All 456 planning questions are answered (the four answer sheets, 12 to 15, record them).
+- The **client side of the sales flow works end to end in code**: register with a company, fill in and
+  save an order form, send it as a request, a counselor writes a quotation, a Super Admin approves big
+  discounts, the client approves, a confirmed order and invoices follow, accounts record payments and
+  send receipts, and clients get payment reminders.
+- The **staff side is almost untouched**: employees and HR, projects and tasks, attendance, performance,
+  payroll and accounting have not been started. They are most of the remaining work.
+- **Nothing is live.** The code is merged on the developer's computer only. It needs a first deploy.
+
+## How the percentage is worked out
+
+Each of the plan's 21 modules gets a size weight from the gap analysis (03-gap-matrix.md): small 1.5,
+large 8, extra large 12. Each module gets an estimate of how much is built. Weight times percent done,
+added up and divided by the total weight, gives the overall figure. The per-module percentages are
+estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
+points.
+
+Total weight: 191. Points done: 42.1. Overall: 42.1 / 191 = **22%**.
+
+| Code | Module | Weight | Done | Points |
+| --- | --- | --- | --- | --- |
+| M1 | Client accounts and companies | 8 | 60% | 4.8 |
+| M2 | Portfolio and credentials | 1.5 | 40% | 0.6 |
+| M3 | Client chat and AI support | 8 | 15% | 1.2 |
+| M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
+| M5 | Quotations and orders | 12 | 70% | 8.4 |
+| M6 | Projects and tasks | 12 | 3% | 0.4 |
+| M7 | Templates and task assignment | 12 | 0% | 0.0 |
+| M8 | Employees and HR | 12 | 2% | 0.2 |
+| M9 | Attendance, leave, overtime | 8 | 0% | 0.0 |
+| M10 | Performance evaluation | 8 | 0% | 0.0 |
+| M11 | Super Admin control centre | 12 | 15% | 1.8 |
+| M12 | Finance and accounting | 12 | 3% | 0.4 |
+| M13 | Notifications and meetings | 8 | 15% | 1.2 |
+| M14 | AI and automation | 12 | 3% | 0.4 |
+| M15 | Security, change history, recovery | 8 | 35% | 2.8 |
+| M16 | Screens and navigation | 8 | 15% | 1.2 |
+| M17 | Public website | 1.5 | 90% | 1.4 |
+| M18 | Staff chat | 8 | 0% | 0.0 |
+| M19 | Payroll | 12 | 0% | 0.0 |
+| M20 | Client billing and payments | 8 | 65% | 5.2 |
+| M21 | Approval engine | 8 | 55% | 4.4 |
+
+## What is built
+
+**Foundations**
+- A change history that records who changed what, and when, in the same database as the record.
+- Client companies, with a rule that one company can never see another company's data.
+- An approval engine: chains of approvers, no self-approval, fallback to Super Admins and the mother admin.
+- Staff permission column renamed so a roles package can be added later (needs one deploy first).
+- Security updates to Laravel and two other packages. The security audit is clean.
+
+**Client accounts**
+- Registration as a business or an individual, with company details.
+- 6-digit email code instead of a link (10 minutes, 5 tries, 60-second resend).
+- Sign in with email or username. Suspended companies are blocked at sign-in and while signed in.
+
+**Ordering**
+- A service list under categories, with order forms (text, number, choice, file, date) and one "show only if" rule.
+- Staff screens to build services and questions, and to publish numbered form versions.
+- Client order drafts that save automatically, with reminders on days 23 and 29 and removal after 30 days.
+- Sending a draft as a numbered request. Staff assign a counselor.
+
+**Quotations and orders**
+- Counselors write quotations (lines, discount, VAT, payment schedule), in BDT or USD.
+- A Super Admin must approve a discount over 10% or a total over 500,000 BDT.
+- Any price change after sending is a new version. The client approves or declines the whole quotation.
+- Approval records who, when, from where, and which version, and creates a confirmed order.
+- Quotation PDF, expiry after 14 days, and renewal requests.
+
+**Billing**
+- Draft invoices follow the payment schedule. Staff issue them with a gap-free number.
+- Accounts record cash, bank or online payments, with receipts, and the tax certificate when a client withholds tax.
+- Clients see invoices, payments, receipts and PDFs.
+- Reminders 3 days before the due date, on it, and 3 and 7 days after.
+- Emails for every step of the flow.
+
+**Navigation**
+- A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
+
+## What is not built yet
+
+- **Staff side (about 60% of the remaining work):** employees and HR, projects and tasks, templates and
+  automatic task assignment, attendance and leave, overtime, performance evaluation, payroll,
+  full accounting, staff chat and calling, meetings.
+- **Roles and permissions install:** waiting for the first deploy.
+- **Online payment of invoices:** not started. The developer will not edit the SSLCommerz library or its
+  payment controller, so it must be built around them.
+- **Client chat for projects, and the AI assistant changes.**
+- **Admin settings screens** for values that are currently in configuration files (VAT, limits, reminder days).
+- **Real-time alerts (bell) for staff** for the new order flow. Only emails exist.
+- **The Excel decision workbook** is still blank. The answers are in the four answer sheets.
+
+## Quality checks
+
+- About 1,200 automated server tests and about 100 screen tests. Five older screen tests fail and
+  failed before this work started (Careers, Profile, Portfolio sub-category).
+- Formatting, static analysis, type checks and lint pass on all new code.
+- No change has been made to the SSLCommerz library or its payment controller.
+
+## Risks and decisions waiting
+
+1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 22 merged
+   commits is the next milestone. It runs 12 new database migrations.
+2. **Workload.** One backend and one frontend developer. The choices below add a lot of work. Ask which
+   can wait until after launch: full accounting, staff calling with video and screen sharing, full
+   work templates with trial runs, an API behind every screen, full meeting management, discipline records.
+3. **Lawyer:** overtime pay (none), unused leave expiring, and the data deletion rules.
+4. **Accountant:** counting income only when cash arrives, opening balances, VAT and Mushak format,
+   the accounting year, and the financial reports.
+5. **Management:** whether file uploads are backed up nightly (the answers say yes, with a restore
+   feature for the mother admin only), and where the nightly copy is stored.
+6. **Server:** 6 CPUs, 11 GB memory, no swap, 82 GB of free disk. Keep an eye on disk space: files are
+   kept forever and the backup zip needs room.
+7. **External security test:** management chose not to have one. With open sign-up, online payments
+   and salary data, it is worth reconsidering before real clients arrive.
+8. **Earlier decisions that conflict** with later answers (team size, 60/40 marking split, data retention,
+   calls through WhatsApp, instant checkout, Department Manager) still need a keep-or-change review.
+
+## What comes next
+
+1. Deploy what exists, then check the Admins screens, because the permission column was renamed.
+2. Install roles and permissions (needs the deploy first).
+3. Online payment for invoices, built around the SSLCommerz code without editing it.
+4. Start the staff side: employees and HR, then projects and tasks.
+
+## How this report is kept up to date
+
+The developer's assistant updates this file after each finished piece of work: it changes the module
+percentages in the table, recalculates the total, and adds a line to the history below. The web page
+version is rebuilt from this file with `python3 scripts/progress/build_progress_page.py <output.html>`
+and republished to the same link, so the link never changes.
+
+## History
+
+| Date | Overall | What changed |
+| --- | --- | --- |
+| 2026-12-07 | 4% | Starting point: existing website, chat, offers, payments, leads. |
+| 2026-12-10 | 22% | Foundations, client accounts, ordering, quotations, invoices, reminders built and merged. Not deployed. |
