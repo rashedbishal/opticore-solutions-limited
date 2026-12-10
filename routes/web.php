@@ -133,6 +133,7 @@ use App\Http\Controllers\Staff\ActivityController as StaffActivityController;
 use App\Http\Controllers\Staff\AlertController as StaffAlertController;
 use App\Http\Controllers\Staff\AnnouncementController as StaffAnnouncementController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
+use App\Http\Controllers\Staff\CallController as StaffCallController;
 use App\Http\Controllers\Staff\ChatController as StaffChatController;
 use App\Http\Controllers\Staff\DocumentController as StaffDocumentController;
 use App\Http\Controllers\Staff\EvaluationController as StaffEvaluationController;
@@ -455,6 +456,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
         Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
         Route::post('/chat/direct', [StaffChatController::class, 'direct'])->name('chat.direct');
+        Route::post('/calls', [StaffCallController::class, 'store'])->middleware('throttle:20,1')->name('calls.store');
+        Route::post('/calls/{call}/signal', [StaffCallController::class, 'signal'])->name('calls.signal');
         Route::post('/chat/{room}/members', [StaffChatController::class, 'addMember'])->whereNumber('room')->name('chat.members');
         Route::post('/chat/{room}/leave', [StaffChatController::class, 'leave'])->whereNumber('room')->name('chat.leave');
         Route::put('/chat/presence', [StaffChatController::class, 'presence'])->name('chat.presence');

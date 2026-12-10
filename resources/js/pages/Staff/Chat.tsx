@@ -3,6 +3,7 @@ import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import { useState } from 'react';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import { startCall } from '@/components/Calls/CallCenter';
 import useEchoReady from '@/hooks/useEchoReady';
 
 interface Props {
@@ -26,9 +27,11 @@ interface Props {
     }[];
     colleagues: { id: number; name: string; presence?: string }[];
     my_status?: string | null;
+    calls?: { id: number; text: string; at: string }[];
 }
 
-const INPUT = 'rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
+const INPUT =
+    'rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
 
 function Listener({ roomId }: { roomId: number }) {
     useEcho(`staff.chat.${roomId}`, 'StaffChatMessageSent', () =>
@@ -45,6 +48,8 @@ export default function StaffChat({
     messages,
     colleagues,
     my_status,
+    calls = [],
+    me,
 }: Props) {
     const echoReady = useEchoReady();
     const form = useForm<{ body: string; file: File | null }>({
@@ -164,7 +169,8 @@ export default function StaffChat({
                                                             ? [...members, c.id]
                                                             : members.filter(
                                                                   (m) =>
-                                                                      m !== c.id,
+                                                                      m !==
+                                                                      c.id,
                                                               ),
                                                     )
                                                 }
@@ -189,6 +195,23 @@ export default function StaffChat({
                             </div>
                         </details>
                     )}
+                    {calls.length > 0 && (
+                        <details>
+                            <summary className="cursor-pointer font-bold">
+                                Recent calls
+                            </summary>
+                            <ul className="mt-1 space-y-1 text-xs">
+                                {calls.map((c) => (
+                                    <li key={c.id}>
+                                        {c.text}
+                                        <span className="block text-theme-muted">
+                                            {c.at}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </details>
+                    )}
                 </aside>
 
                 <section>
@@ -199,6 +222,34 @@ export default function StaffChat({
                     ) : (
                         <>
                             <h2 className="font-bold">{room.title}</h2>
+                            {!room.is_group && (
+                                <div className="my-1 flex gap-3 text-xs font-bold text-cyan-500">
+                                    {[false, true].map((video) => (
+                                        <button
+                                            key={String(video)}
+                                            type="button"
+                                            onClick={() => {
+                                                const other =
+                                                    room.member_ids?.find(
+                                                        (id) => id !== me,
+                                                    );
+
+                                                if (other) {
+                                                    startCall({
+                                                        employeeId: other,
+                                                        name: room.title,
+                                                        video,
+                                                    });
+                                                }
+                                            }}
+                                        >
+                                            {video
+                                                ? 'Video call'
+                                                : 'Voice call'}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                             <p className="mb-3 text-xs text-theme-muted">
                                 {room.members.join(', ')}
                             </p>
@@ -212,17 +263,30 @@ export default function StaffChat({
                                                 e.target.value &&
                                                 router.post(
                                                     `/staff/chat/${room.id}/members`,
-                                                    { employee_id: e.target.value },
+                                                    {
+                                                        employee_id:
+                                                            e.target.value,
+                                                    },
                                                     { preserveScroll: true },
                                                 )
                                             }
                                             className={INPUT}
                                         >
-                                            <option value="">Add someone…</option>
+                                            <option value="">
+                                                Add someone…
+                                            </option>
                                             {colleagues
-                                                .filter((c) => !room.member_ids?.includes(c.id))
+                                                .filter(
+                                                    (c) =>
+                                                        !room.member_ids?.includes(
+                                                            c.id,
+                                                        ),
+                                                )
                                                 .map((c) => (
-                                                    <option key={c.id} value={c.id}>
+                                                    <option
+                                                        key={c.id}
+                                                        value={c.id}
+                                                    >
                                                         {c.name}
                                                     </option>
                                                 ))}
@@ -232,8 +296,12 @@ export default function StaffChat({
                                         type="button"
                                         className="font-bold text-red-500"
                                         onClick={() =>
-                                            window.confirm('Leave this group?') &&
-                                            router.post(`/staff/chat/${room.id}/leave`)
+                                            window.confirm(
+                                                'Leave this group?',
+                                            ) &&
+                                            router.post(
+                                                `/staff/chat/${room.id}/leave`,
+                                            )
                                         }
                                     >
                                         Leave group

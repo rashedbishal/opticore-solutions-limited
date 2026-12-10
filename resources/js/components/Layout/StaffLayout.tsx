@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
+import CallCenter from '@/components/Calls/CallCenter';
 import IdleLock from '@/components/Security/IdleLock';
 
 const TABS = [
@@ -28,6 +29,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     return (
         <div className="min-h-screen bg-background text-foreground">
             <IdleLock />
+            <CallCenter />
             {typeof props.viewingAs === 'string' && (
                 <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">
                     You are viewing as {props.viewingAs}. Nothing can be

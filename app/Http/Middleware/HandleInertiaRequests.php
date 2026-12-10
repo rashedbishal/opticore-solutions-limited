@@ -68,6 +68,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'screenLockMinutes' => fn (): int => (int) ($request->user('admin')?->getAttribute('screen_lock_minutes') ?? 0),
+            // Whose call channel the portal listens on. Not set while viewing as someone else.
+            'staffAdminId' => fn (): ?int => $request->is('staff', 'staff/*') && ! $request->attributes->has('viewing_as') ? $request->user('admin')?->getKey() : null,
             'viewingAs' => fn (): ?string => $request->attributes->get('viewing_as'),
             'staffUnread' => fn (): int => $request->is('staff', 'staff/*') && $request->user('admin')
                 ? StaffNotice::query()->where('admin_id', $request->user('admin')->getKey())->whereNull('read_at')->count()

@@ -66,3 +66,8 @@ Broadcast::channel('staff.chat.{roomId}', function ($user, $roomId) {
             ->where('employees.admin_id', $user->id)
             ->exists();
 }, ['guards' => ['admin', 'web']]);
+
+// Call set-up messages go only to the person they are for.
+Broadcast::channel('staff.calls.{adminId}', function ($user, $adminId) {
+    return $user instanceof Admin && (int) $user->id === (int) $adminId;
+}, ['guards' => ['admin', 'web']]);
