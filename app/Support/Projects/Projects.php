@@ -4,6 +4,7 @@ namespace App\Support\Projects;
 
 use App\Models\Admin;
 use App\Models\ApprovalRequest;
+use App\Models\Deliverable;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\OrderRequest;
@@ -117,6 +118,27 @@ class Projects
         $name = Employee::query()->whereKey($pmEmployeeId)->value('full_name');
 
         return "Warning: {$name} already manages {$load} unfinished projects (limit {$limit}).";
+    }
+
+    /**
+     * "Delivered" is the project manager's decision, and needs the final files
+     * to be there (PRJ-15). A Super Admin may stand in for the manager.
+     */
+    public function markDelivered(Project $project, Admin $by): void
+    {
+        $isManager = $project->pm_employee_id !== null && Employee::query()->where('admin_id', $by->getKey())->whereKey($project->pm_employee_id)->exists();
+
+        if (! $isManager && ! $by->is_super_admin && ! $by->full_access) {
+            throw ValidationException::withMessages(['delivered' => "Only the project manager can mark this delivered."]);
+        }
+
+        $files = Deliverable::query()->where('project_id', $project->id)->with('versions')->get();
+
+        if ($files->isEmpty() || $files->contains(fn (Deliverable $d): bool => $d->state() === 'needs_upload')) {
+            throw ValidationException::withMessages(['delivered' => 'Upload every final file first.']);
+        }
+
+        $project->update(['delivered_at' => now(), 'delivered_by_name' => $by->name]);
     }
 
     public function addSubProject(Project $project, string $name, int $departmentId): SubProject

@@ -19,7 +19,9 @@ use App\Models\ProjectTemplate;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
 use App\Support\Approvals\ApprovalEngine;
+use App\Models\User;
 use App\Support\Finance\Budgets;
+use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,6 +90,15 @@ class ProjectController extends Controller
                 'pm_employee_id' => $project->pm_employee_id,
                 'due_on' => $project->due_on?->toDateString(),
                 'progress' => $this->projects->progress($project),
+                'delivered' => $project->delivered_at === null ? null : "{$project->delivered_at->toDateString()} by {$project->delivered_by_name}",
+            ],
+            'room' => [
+                'messages' => app(ProjectRoom::class)->messages($project->id, false),
+                'members' => DB::table('project_room_members')->where('project_id', $project->id)->get()->map(fn ($m): array => [
+                    'id' => $m->id,
+                    'name' => $m->employee_id !== null ? ($employees[$m->employee_id] ?? '?') : (User::query()->whereKey($m->user_id)->value('name').' (client)'),
+                ])->all(),
+                'clients' => User::query()->where('company_id', $project->company_id)->orderBy('name')->get(['id', 'name']),
             ],
             'subProjects' => $project->subProjects->map(fn (SubProject $s): array => [
                 'id' => $s->id,
@@ -321,6 +332,13 @@ class ProjectController extends Controller
         return $budgets->summary($project) + [
             'waiting' => $waiting === null ? null : ['id' => $waiting->id, 'extra' => $waiting->extra, 'reason' => $waiting->reason, 'can_decide' => $budgets->mayDecide($waiting, $admin)],
         ];
+    }
+
+    public function deliver(Request $request, Project $project): RedirectResponse
+    {
+        $this->projects->markDelivered($project, $request->user('admin'));
+
+        return back()->with('success', 'Marked as delivered.');
     }
 
     public function storeStatus(Request $request): RedirectResponse

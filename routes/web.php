@@ -105,6 +105,7 @@ use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectRoomController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
@@ -247,6 +248,8 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::get('/{project}', [ClientProjectController::class, 'show'])->name('show');
             Route::post('/versions/{version}/decision', [ClientProjectController::class, 'decide'])->name('versions.decide');
             Route::get('/versions/{version}/download', [ClientProjectController::class, 'download'])->name('versions.download');
+            Route::post('/{project}/messages', [ProjectRoomController::class, 'clientPost'])->middleware('throttle:60,1')->name('messages.store');
+            Route::get('/messages/{message}/file', [ProjectRoomController::class, 'clientFile'])->name('messages.file');
         });
 
         Route::middleware('verified')->prefix('meetings')->name('meetings.')->group(function () {
@@ -397,6 +400,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/meetings/{meeting}/actions', [StaffMeetingController::class, 'addAction'])->name('meetings.actions.store');
         Route::post('/meetings/{meeting}/actions/{action}/toggle', [StaffMeetingController::class, 'toggleAction'])->name('meetings.actions.toggle');
         Route::post('/meetings/{meeting}/actions/{action}/task', [StaffMeetingController::class, 'actionToTask'])->name('meetings.actions.task');
+        Route::get('/rooms/files/{message}', [ProjectRoomController::class, 'staffFile'])->name('rooms.file');
+        Route::get('/rooms/{project?}', [ProjectRoomController::class, 'staffIndex'])->name('rooms');
+        Route::post('/rooms/{project}', [ProjectRoomController::class, 'staffPost'])->middleware('throttle:60,1')->name('rooms.post');
         Route::get('/tasks', [StaffTaskController::class, 'index'])->name('tasks');
         Route::put('/tasks/{task}/status', [StaffTaskController::class, 'status'])->name('tasks.status');
         Route::put('/tasks/{task}/assignees', [StaffTaskController::class, 'assign'])->name('tasks.assign');
@@ -532,6 +538,11 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('{project}/budget', [AdminProjectController::class, 'setBudget'])->name('budget.set');
         Route::post('{project}/budget/extra', [AdminProjectController::class, 'requestBudget'])->name('budget.request');
         Route::post('budget-requests/{budgetRequest}/decision', [AdminProjectController::class, 'decideBudget'])->name('budget.decide');
+        Route::post('{project}/delivered', [AdminProjectController::class, 'deliver'])->name('delivered');
+        Route::post('{project}/messages', [ProjectRoomController::class, 'adminPost'])->name('messages.store');
+        Route::get('messages/{message}/file', [ProjectRoomController::class, 'adminFile'])->name('messages.file');
+        Route::post('{project}/room-members', [ProjectRoomController::class, 'addMember'])->name('room-members.store');
+        Route::delete('{project}/room-members/{member}', [ProjectRoomController::class, 'removeMember'])->whereNumber('member')->name('room-members.destroy');
         Route::post('{project}/hold', [AdminProjectController::class, 'requestHold'])->name('hold.request');
         Route::post('holds/{hold}/decision', [AdminProjectController::class, 'decideHold'])->name('hold.decide');
         Route::post('holds/{hold}/end', [AdminProjectController::class, 'endHold'])->name('hold.end');

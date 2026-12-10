@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
 import clientProjects from '@/routes/projects';
 
 interface Version {
@@ -22,6 +23,7 @@ interface Props {
         progress: number;
         due_on: string | null;
     };
+    room?: RoomMessage[] | null;
     deliverables: {
         id: string;
         name: string;
@@ -101,7 +103,11 @@ function VersionRow({ version }: { version: Version }) {
     );
 }
 
-export default function ProjectShow({ project, deliverables }: Props) {
+export default function ProjectShow({
+    project,
+    deliverables,
+    room,
+}: Props) {
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={project.name} />
@@ -147,6 +153,19 @@ export default function ProjectShow({ project, deliverables }: Props) {
                         </ul>
                     </section>
                 ))
+            )}
+
+            {room && (
+                <section className="mb-6">
+                    <h2 className="mb-2 text-lg font-bold text-foreground">
+                        Messages
+                    </h2>
+                    <RoomPanel
+                        messages={room}
+                        postUrl={`/projects/${project.id}/messages`}
+                        fileUrl={(id) => `/projects/messages/${id}/file`}
+                    />
+                </section>
             )}
 
             <Link

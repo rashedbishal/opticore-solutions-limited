@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -269,7 +270,14 @@ function BudgetCard({ projectId, money }: { projectId: string; money: Money }) {
     );
 }
 
+interface Room {
+    messages: RoomMessage[];
+    members: { id: number; name: string }[];
+    clients: { id: number; name: string }[];
+}
+
 interface Props {
+    room?: Room;
     money: Money | null;
     templates: { id: number; name: string }[];
     hold: Hold | null;
@@ -282,6 +290,7 @@ interface Props {
         pm_employee_id: number | null;
         due_on: string | null;
         progress: number;
+        delivered?: string | null;
     };
     subProjects: Sub[];
     deliverables: Deliverable[];
@@ -563,6 +572,7 @@ function SubProjectCard({
 }
 
 export default function ProjectShow({
+    room,
     money,
     templates,
     hold,
@@ -881,6 +891,94 @@ export default function ProjectShow({
                     Add file
                 </button>
             </form>
+
+            <div className={`${CARD} flex flex-wrap items-center gap-3 text-sm text-zinc-300`}>
+                {'delivered' in project && project.delivered ? (
+                    <span className="text-emerald-400">
+                        Delivered on {project.delivered}
+                    </span>
+                ) : (
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        onClick={() =>
+                            window.confirm('Mark this project as delivered?') &&
+                            router.post(
+                                routes.delivered.url(project.id),
+                                {},
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        Mark as delivered
+                    </button>
+                )}
+                {errors.delivered && (
+                    <span className="text-red-400">{errors.delivered}</span>
+                )}
+            </div>
+
+            {room && (
+                <div className={`${CARD} space-y-3`}>
+                    <h2 className="font-bold text-white">Project room</h2>
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
+                        {room.members.map((m) => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                title="Remove"
+                                className="rounded-full bg-violet-500/20 px-3 py-0.5 text-xs"
+                                onClick={() =>
+                                    router.delete(
+                                        routes.roomMembers.destroy.url({
+                                            project: project.id,
+                                            member: m.id,
+                                        }),
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                {m.name} ×
+                            </button>
+                        ))}
+                        <select
+                            aria-label="Add to the room"
+                            value=""
+                            onChange={(e) => {
+                                const [kind, id] = e.target.value.split(':');
+
+                                if (id) {
+                                    router.post(
+                                        routes.roomMembers.store.url(project.id),
+                                        { [kind]: Number(id) },
+                                        { preserveScroll: true },
+                                    );
+                                }
+                            }}
+                            className={INPUT}
+                        >
+                            <option value="">+ Add a person…</option>
+                            {employees.map((e) => (
+                                <option key={e.id} value={`employee_id:${e.id}`}>
+                                    {e.name}
+                                </option>
+                            ))}
+                            {room.clients.map((c) => (
+                                <option key={`c${c.id}`} value={`user_id:${c.id}`}>
+                                    {c.name} (client)
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <RoomPanel
+                        staff
+                        messages={room.messages}
+                        threads={subProjects}
+                        postUrl={routes.messages.store.url(project.id)}
+                        fileUrl={(id) => routes.messages.file.url(id)}
+                    />
+                </div>
+            )}
 
             <Link
                 href={routes.index.url()}

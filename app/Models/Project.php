@@ -21,6 +21,8 @@ use Illuminate\Support\Carbon;
  * @property int $status_id
  * @property int|null $pm_employee_id
  * @property string|null $budget
+ * @property Carbon|null $delivered_at
+ * @property string|null $delivered_by_name
  * @property Carbon|null $due_on
  */
 class Project extends Model
@@ -31,7 +33,7 @@ class Project extends Model
 
     protected function casts(): array
     {
-        return ['due_on' => 'date'];
+        return ['due_on' => 'date', 'delivered_at' => 'datetime'];
     }
 
     /**

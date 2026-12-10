@@ -6,6 +6,7 @@ use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Project;
 use App\Support\Projects\Deliverables;
+use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,8 +38,10 @@ class ClientProjectController extends Controller
         ]);
     }
 
-    public function show(Project $project): Response
+    public function show(Request $request, Project $project): Response
     {
+        $room = app(ProjectRoom::class);
+        $inRoom = $room->isClientMember($project->id, $request->user()->id);
         $project->load('status');
         $deliverables = Deliverable::where('project_id', $project->id)->with('versions')->orderBy('created_at')->get();
 
@@ -51,6 +54,7 @@ class ClientProjectController extends Controller
                 'progress' => $this->projects->progress($project),
                 'due_on' => $project->due_on?->toDateString(),
             ],
+            'room' => $inRoom ? $room->messages($project->id, true) : null,
             'deliverables' => $deliverables->map(fn (Deliverable $d): array => [
                 'id' => $d->id,
                 'name' => $d->name,
