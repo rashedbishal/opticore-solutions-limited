@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementContro
 use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatController;
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
+use App\Http\Controllers\Admin\BankReconciliationController as AdminBankController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
@@ -447,6 +448,11 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('journal', [AdminAccountingController::class, 'store'])->name('journal.store');
         Route::post('journal/{entry}/reverse', [AdminAccountingController::class, 'reverse'])->name('journal.reverse');
         Route::post('sync', [AdminAccountingController::class, 'sync'])->name('sync');
+        Route::get('bank', [AdminBankController::class, 'index'])->name('bank.index');
+        Route::post('bank/import', [AdminBankController::class, 'import'])->name('bank.import');
+        Route::post('bank/auto', [AdminBankController::class, 'auto'])->name('bank.auto');
+        Route::post('bank/{line}/match', [AdminBankController::class, 'match'])->name('bank.match');
+        Route::post('bank/{line}/unmatch', [AdminBankController::class, 'unmatch'])->name('bank.unmatch');
         Route::post('accounts', [AdminAccountingController::class, 'storeAccount'])->name('accounts.store');
     });
     Route::prefix('payroll')->name('payroll.')->group(function () {

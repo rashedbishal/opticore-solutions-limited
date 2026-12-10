@@ -123,6 +123,9 @@ export default function AccountingIndex({ from, to, report }: Props) {
                 >
                     Post new records
                 </button>
+                <Link href={routes.bank.index.url()} className="text-cyan-300">
+                    Bank →
+                </Link>
                 <Link href={routes.journal.url()} className="text-cyan-300">
                     Journal and accounts →
                 </Link>
