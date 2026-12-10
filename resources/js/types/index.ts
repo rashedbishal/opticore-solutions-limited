@@ -33,6 +33,7 @@ export interface SiteSettings {
     phoneUsa: string | null;
     phoneBangladesh: string | null;
     phoneBangladeshLink: string | null;
+    whatsappLink?: string | null;
     addressUsa: string | null;
     addressUsaMapUrl: string | null;
     addressBangladesh: string | null;

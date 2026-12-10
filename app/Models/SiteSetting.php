@@ -16,6 +16,7 @@ class SiteSetting extends Model
         'contact_email',
         'phone_usa',
         'phone_bangladesh',
+        'whatsapp_number',
         'address_usa',
         'address_usa_map_url',
         'address_bangladesh',
@@ -96,6 +97,9 @@ class SiteSetting extends Model
             'email' => $this->contact_email,
             'phoneUsa' => $this->phone_usa,
             'phoneBangladesh' => $this->phone_bangladesh,
+            'whatsappLink' => $this->whatsapp_number
+                ? 'https://wa.me/'.preg_replace('/[^0-9]/', '', $this->whatsapp_number)
+                : null,
             'phoneBangladeshLink' => $this->phone_bangladesh
                 ? 'tel:'.preg_replace('/[^0-9+]/', '', $this->phone_bangladesh)
                 : null,

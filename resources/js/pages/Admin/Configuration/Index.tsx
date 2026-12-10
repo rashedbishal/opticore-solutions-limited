@@ -28,6 +28,7 @@ interface SiteSettingData {
     contact_email: string | null;
     phone_usa: string | null;
     phone_bangladesh: string | null;
+    whatsapp_number?: string | null;
     address_usa: string | null;
     address_usa_map_url: string | null;
     address_bangladesh: string | null;
@@ -118,6 +119,7 @@ export default function ConfigurationIndex({ settings }: Props) {
         contact_email: settings.contact_email ?? '',
         phone_usa: settings.phone_usa ?? '',
         phone_bangladesh: settings.phone_bangladesh ?? '',
+        whatsapp_number: settings.whatsapp_number ?? '',
         address_usa: settings.address_usa ?? '',
         address_usa_map_url: settings.address_usa_map_url ?? '',
         address_bangladesh: settings.address_bangladesh ?? '',
@@ -274,6 +276,21 @@ export default function ConfigurationIndex({ settings }: Props) {
                                 value={data.phone_bangladesh}
                                 onChange={(e) =>
                                     setData('phone_bangladesh', e.target.value)
+                                }
+                                placeholder="+88-01XXXXXXXXX"
+                                className={INPUT}
+                            />
+                        </div>
+                        <div>
+                            <label className={LABEL}>
+                                WhatsApp (project room button)
+                            </label>
+                            <input
+                                aria-label="WhatsApp number"
+                                type="text"
+                                value={data.whatsapp_number}
+                                onChange={(e) =>
+                                    setData('whatsapp_number', e.target.value)
                                 }
                                 placeholder="+88-01XXXXXXXXX"
                                 className={INPUT}

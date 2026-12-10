@@ -52,6 +52,7 @@ class ConfigurationController extends Controller
             'contact_email' => ['nullable', 'email', 'max:255'],
             'phone_usa' => ['nullable', 'string', 'max:50'],
             'phone_bangladesh' => ['nullable', 'string', 'max:50'],
+            'whatsapp_number' => ['nullable', 'string', 'max:32', 'regex:/^[+0-9\s\-()]*$/'],
             'address_usa' => ['nullable', 'string', 'max:1000'],
             'address_usa_map_url' => ['nullable', 'url', 'max:500'],
             'address_bangladesh' => ['nullable', 'string', 'max:1000'],

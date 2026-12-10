@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import type { SharedPageProps } from '@/types';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
 import clientProjects from '@/routes/projects';
@@ -159,6 +160,8 @@ function ReviewBox({ project }: { project: Props['project'] }) {
 }
 
 export default function ProjectShow({ project, deliverables, room }: Props) {
+    const whatsappLink =
+        usePage<SharedPageProps>().props.siteSettings?.whatsappLink;
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={project.name} />
@@ -218,6 +221,16 @@ export default function ProjectShow({ project, deliverables, room }: Props) {
                     <h2 className="mb-2 text-lg font-bold text-foreground">
                         Messages
                     </h2>
+                    {whatsappLink && (
+                        <a
+                            href={whatsappLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mb-2 inline-block text-sm font-bold text-cyan-500"
+                        >
+                            Prefer a call? Talk to us on WhatsApp →
+                        </a>
+                    )}
                     <RoomPanel
                         messages={room}
                         postUrl={`/projects/${project.id}/messages`}
