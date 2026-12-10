@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (forty-second update)
-**Overall progress: about 83%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (forty-third update)
+**Overall progress: about 84%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 157.7. Overall: 157.7 / 191 = **83%**.
+Total weight: 191. Points done: 159.5. Overall: 159.5 / 191 = **84%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ Total weight: 191. Points done: 157.7. Overall: 157.7 / 191 = **83%**.
 | M16 | Screens and navigation | 8 | 65% | 5.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 90% | 7.2 |
-| M19 | Payroll | 12 | 65% | 7.8 |
+| M19 | Payroll | 12 | 80% | 9.6 |
 | M20 | Client billing and payments | 8 | 95% | 7.6 |
 | M21 | Approval engine | 8 | 95% | 7.6 |
 
@@ -238,7 +238,7 @@ Total weight: 191. Points done: 157.7. Overall: 157.7 / 191 = **83%**.
 - **Group calls** (up to four people) and meeting features beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
-- **Smaller items:** password-protected payslips by email, preview media for form choices, editable
+- **Smaller items:** preview media for form choices, editable
   email wording, previous-editor approval for sensitive edits, restoring a backup from the screen.
 
 ## Quality checks
@@ -261,7 +261,7 @@ Total weight: 191. Points done: 157.7. Overall: 157.7 / 191 = **83%**.
 3. **Lawyer:** overtime pay (none), unused leave expiring, and the data deletion rules.
 4. **Accountant:** counting income only when cash arrives, opening balances, VAT and Mushak format,
    the chart of accounts and the financial reports.
-5. **Before use:** an off-server place for backups, an AI key and an updated privacy page before the
+5. **Before use:** an off-server place for backups, `qpdf` installed and `QPDF_PATH` set for emailed payslips, an AI key and an updated privacy page before the
    assistant is switched on, and an SSLCommerz sandbox run for success, fail and cancel.
 6. **Server:** 6 CPUs, 11 GB memory, no swap, 82 GB of free disk. Files are kept forever and nightly
    backups copy them all, so watch the disk. Calls have no relay server, so some networks will not
@@ -329,3 +329,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 80% | Staff one-to-one calls. Not yet tried between real devices. |
 | 2026-12-10 | 81% | Written reasons for chosen actions, staff browser notifications, quick-response reminder. |
 | 2026-12-10 | 83% | Seven navigation groups, figures on each group page, arrangeable staff home. Existing tests pass. |
+| 2026-12-10 | 84% | Password-locked payslips by email (needs qpdf on the server; never run with it). |
