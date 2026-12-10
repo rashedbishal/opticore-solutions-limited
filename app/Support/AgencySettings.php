@@ -56,13 +56,30 @@ class AgencySettings
 
     public static function set(string $key, int $value): void
     {
-        DB::table('agency_settings')->updateOrInsert(['key' => $key], ['value' => (string) $value, 'created_at' => now(), 'updated_at' => now()]);
-        Cache::forget('agency_settings');
+        self::setText($key, (string) $value);
     }
 
     public static function setText(string $key, string $value): void
     {
+        $old = DB::table('agency_settings')->where('key', $key)->value('value');
+
         DB::table('agency_settings')->updateOrInsert(['key' => $key], ['value' => $value, 'created_at' => now(), 'updated_at' => now()]);
         Cache::forget('agency_settings');
+
+        // Only a real change is written down, with who made it (ARC-18).
+        if ($old !== $value && ($old !== null || $value !== (string) config(self::FIELDS[$key][0] ?? $key))) {
+            DB::table('setting_changes')->insert(['key' => $key, 'old_value' => $old, 'new_value' => mb_substr($value, 0, 255), 'changed_by_name' => auth('admin')->user()?->name ?? 'the system', 'changed_at' => now()]);
+        }
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, old: string|null, new: string, by: string|null, at: string}>
+     */
+    public static function recentChanges(int $limit = 30): array
+    {
+        return DB::table('setting_changes')->orderByDesc('id')->limit($limit)->get()->map(fn ($c): array => [
+            'key' => $c->key, 'label' => self::FIELDS[$c->key][1] ?? $c->key, 'old' => $c->old_value, 'new' => $c->new_value,
+            'by' => $c->changed_by_name, 'at' => substr((string) $c->changed_at, 0, 16),
+        ])->all();
     }
 }

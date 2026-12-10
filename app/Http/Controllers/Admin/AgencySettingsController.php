@@ -26,6 +26,7 @@ class AgencySettingsController extends Controller
                 'group' => $f[4],
                 'value' => AgencySettings::int($key),
             ])->values()->all(),
+            'changes' => AgencySettings::recentChanges(),
         ]);
     }
 
