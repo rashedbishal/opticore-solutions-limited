@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -24,6 +24,12 @@ interface Row {
         response: string | null;
     } | null;
     can_score: boolean;
+    markers?: {
+        id: number;
+        name: string;
+        weight: number;
+        score: string | null;
+    }[];
 }
 
 interface Props {
@@ -87,6 +93,115 @@ function AppealBox({ appeal }: { appeal: NonNullable<Row['appeal']> }) {
     );
 }
 
+function Markers({
+    row,
+    period,
+    people,
+}: {
+    row: {
+        employee_id: number;
+        status?: string | null;
+        markers?: {
+            id: number;
+            name: string;
+            weight: number;
+            score: string | null;
+        }[];
+    };
+    period: string;
+    people: { employee_id: number; name: string }[];
+}) {
+    const [who, setWho] = useState('');
+    const [share, setShare] = useState('20');
+    const open = row.status !== 'published';
+    const markers = row.markers ?? [];
+
+    if (!open && markers.length === 0) {
+        return null;
+    }
+
+    return (
+        <details className="text-xs text-zinc-400">
+            <summary className="cursor-pointer">
+                Other markers ({markers.length})
+            </summary>
+            {markers.map((m) => (
+                <p key={m.id}>
+                    {m.name}: {m.weight}% ·{' '}
+                    {m.score === null ? 'not scored yet' : `${m.score}/10`}
+                    {open && (
+                        <button
+                            type="button"
+                            className="ml-2 text-red-300"
+                            onClick={() =>
+                                router.delete(
+                                    `/admin/evaluations/markers/${m.id}`,
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            Remove
+                        </button>
+                    )}
+                </p>
+            ))}
+            {open && (
+                <div className="mt-1 flex flex-wrap items-center gap-1">
+                    <select
+                        aria-label="Who else marks"
+                        value={who}
+                        onChange={(e) => setWho(e.target.value)}
+                        className={INPUT}
+                    >
+                        <option value="">Add someone…</option>
+                        {people
+                            .filter((p) => p.employee_id !== row.employee_id)
+                            .map((p) => (
+                                <option
+                                    key={p.employee_id}
+                                    value={p.employee_id}
+                                >
+                                    {p.name}
+                                </option>
+                            ))}
+                    </select>
+                    <input
+                        aria-label="Share in percent"
+                        type="number"
+                        min={1}
+                        max={90}
+                        value={share}
+                        onChange={(e) => setShare(e.target.value)}
+                        className={`${INPUT} w-16`}
+                    />
+                    %
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        disabled={!who}
+                        onClick={() =>
+                            router.post(
+                                `/admin/evaluations/employees/${row.employee_id}/markers`,
+                                {
+                                    period,
+                                    marker_employee_id: who,
+                                    weight: share,
+                                },
+                                {
+                                    preserveScroll: true,
+                                    onSuccess: () => setWho(''),
+                                },
+                            )
+                        }
+                    >
+                        Add
+                    </button>
+                </div>
+            )}
+        </details>
+    );
+}
+
 export default function EvaluationsIndex({
     period,
     rows,
@@ -127,6 +242,12 @@ export default function EvaluationsIndex({
                 </label>
             </div>
 
+            {Object.values(usePage().props.errors).map((message) => (
+                <p key={String(message)} className="text-sm text-red-400">
+                    {String(message)}
+                </p>
+            ))}
+
             <div className={CARD}>
                 <table className="w-full text-left text-sm text-zinc-300">
                     <thead className="text-xs text-zinc-500">
@@ -149,6 +270,11 @@ export default function EvaluationsIndex({
                                     {r.appeal && (
                                         <AppealBox appeal={r.appeal} />
                                     )}
+                                    <Markers
+                                        row={r}
+                                        period={period}
+                                        people={rows}
+                                    />
                                 </td>
                                 <td>{r.department}</td>
                                 <td>{r.status ?? 'not started'}</td>

@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Evaluation;
 use App\Models\EvaluationAppeal;
 use App\Models\EvaluationCriterion;
+use App\Models\EvaluationParticipant;
 use App\Support\AgencySettings;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -156,9 +157,81 @@ class Evaluations
             throw ValidationException::withMessages(['evaluation' => 'Only a submitted evaluation can be published.']);
         }
 
-        $evaluation->update(['status' => 'published', 'published_at' => now()]);
+        $evaluation->update(['status' => 'published', 'published_at' => now(), 'total_score' => $this->finalScore($evaluation)]);
 
         return $evaluation;
+    }
+
+    /**
+     * HR adds someone else to mark this person for the month (PERF-07). The
+     * main scorer keeps whatever share is left.
+     */
+    public function addMarker(Employee $employee, string $period, int $markerId, int $weight, Admin $by): void
+    {
+        $this->ensureOpen($employee->id, $period);
+
+        $others = (int) EvaluationParticipant::query()->where('employee_id', $employee->id)->where('period', $period)->where('marker_employee_id', '!=', $markerId)->sum('weight');
+
+        if ($markerId === $employee->id) {
+            throw ValidationException::withMessages(['marker' => 'People do not mark themselves.']);
+        }
+
+        if ($others + $weight > 90) {
+            throw ValidationException::withMessages(['marker' => "Other markers can have at most 90% together; {$others}% is already given."]);
+        }
+
+        EvaluationParticipant::query()->updateOrCreate(
+            ['employee_id' => $employee->id, 'period' => $period, 'marker_employee_id' => $markerId],
+            ['weight' => $weight, 'added_by_name' => $by->name],
+        );
+    }
+
+    public function removeMarker(EvaluationParticipant $participant): void
+    {
+        $this->ensureOpen($participant->employee_id, $participant->period);
+
+        $participant->delete();
+    }
+
+    public function mark(EvaluationParticipant $participant, float $score, ?string $comment): void
+    {
+        $this->ensureOpen($participant->employee_id, $participant->period);
+
+        $participant->update(['score' => (string) $score, 'comment' => $comment]);
+    }
+
+    private function ensureOpen(int $employeeId, string $period): void
+    {
+        if (Evaluation::query()->where('employee_id', $employeeId)->where('period', $period)->where('status', 'published')->exists()) {
+            throw ValidationException::withMessages(['marker' => 'That month is already published.']);
+        }
+    }
+
+    /**
+     * The criteria average, blended with the other markers by their shares.
+     * Worked out from the criteria each time, so publishing twice is safe.
+     */
+    private function finalScore(Evaluation $evaluation): ?string
+    {
+        $scores = $evaluation->scores()->get();
+        $weights = (int) $scores->sum('weight');
+
+        if ($weights === 0) {
+            return $evaluation->total_score;
+        }
+
+        $base = $scores->reduce(fn (BigDecimal $sum, $s): BigDecimal => $sum->plus(BigDecimal::of((string) $s->score)->multipliedBy((int) $s->weight)), BigDecimal::zero())
+            ->dividedBy($weights, 4, RoundingMode::HalfUp);
+        $markers = EvaluationParticipant::query()->where('employee_id', $evaluation->employee_id)->where('period', $evaluation->period)->get();
+
+        if ($markers->contains(fn (EvaluationParticipant $m): bool => $m->score === null)) {
+            throw ValidationException::withMessages(['evaluation' => 'Another marker has not given their score yet. Wait for it or remove them.']);
+        }
+
+        $share = (int) $markers->sum('weight');
+        $total = $markers->reduce(fn (BigDecimal $sum, EvaluationParticipant $m): BigDecimal => $sum->plus(BigDecimal::of((string) $m->score)->multipliedBy($m->weight)), $base->multipliedBy(100 - $share));
+
+        return (string) $total->dividedBy(100, 2, RoundingMode::HalfUp);
     }
 
     public function appeal(Evaluation $evaluation, Employee $by, string $reason): EvaluationAppeal

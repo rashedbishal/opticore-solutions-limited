@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Evaluation;
+use App\Models\EvaluationParticipant;
 use App\Support\AgencySettings;
 use App\Support\Performance\Evaluations;
 use Illuminate\Http\RedirectResponse;
@@ -47,8 +48,27 @@ class EvaluationController extends Controller
                 'appeal' => $e->appeal === null ? null : ['status' => $e->appeal->status, 'response' => $e->appeal->response],
             ])->all(),
             'rollups' => $this->evaluations->rollups($employee, (int) now()->year),
+            // People this employee was asked to mark.
+            'asked' => EvaluationParticipant::query()->where('marker_employee_id', $employee->id)->orderByDesc('period')->limit(20)->get()->map(fn (EvaluationParticipant $p): array => [
+                'id' => $p->id,
+                'name' => Employee::query()->whereKey($p->employee_id)->value('full_name'),
+                'period' => $p->period,
+                'score' => $p->score,
+                'open' => ! Evaluation::query()->where('employee_id', $p->employee_id)->where('period', $p->period)->where('status', 'published')->exists(),
+            ])->all(),
             'team' => $team->map(fn (Employee $m): array => ['id' => $m->id, 'name' => $m->full_name, 'status' => $done->get($m->id)?->status])->all(),
         ]);
+    }
+
+    public function mark(Request $request, EvaluationParticipant $participant): RedirectResponse
+    {
+        abort_unless($this->employee($request)?->id === $participant->marker_employee_id, 404);
+
+        $validated = $request->validate(['score' => ['required', 'numeric', 'between:0,10'], 'comment' => ['nullable', 'string', 'max:1000']]);
+
+        $this->evaluations->mark($participant, (float) $validated['score'], $validated['comment'] ?? null);
+
+        return back()->with('success', 'Score saved.');
     }
 
     public function score(Request $request, Employee $member): Response

@@ -8,12 +8,13 @@ use App\Models\Employee;
 use App\Models\Evaluation;
 use App\Models\EvaluationAppeal;
 use App\Models\EvaluationCriterion;
+use App\Models\EvaluationParticipant;
 use App\Support\Performance\DepartmentRanking;
 use App\Support\Performance\Evaluations;
 use App\Support\Performance\Measured;
-use Illuminate\Validation\Rule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,6 +31,8 @@ class EvaluationController extends Controller
         $period = $request->validate(['period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'] ?? now()->format('Y-m');
         $admin = $request->user('admin');
         $done = Evaluation::query()->with('appeal')->where('period', $period)->get()->keyBy('employee_id');
+        $markers = EvaluationParticipant::query()->where('period', $period)->orderBy('id')->get()->groupBy('employee_id');
+        $names = Employee::query()->pluck('full_name', 'id');
 
         return Inertia::render('Admin/Evaluations/Index', [
             'period' => $period,
@@ -47,6 +50,7 @@ class EvaluationController extends Controller
                     'response' => $done->get($e->id)->appeal->response,
                 ],
                 'can_score' => $this->evaluations->mayScore($admin, $e),
+                'markers' => $markers->get($e->id, collect())->map(fn (EvaluationParticipant $m): array => ['id' => $m->id, 'name' => $names[$m->marker_employee_id] ?? '?', 'weight' => $m->weight, 'score' => $m->score])->values()->all(),
             ])->all(),
             'criteria' => EvaluationCriterion::query()->orderBy('department_id')->orderBy('id')->get(['id', 'department_id', 'name', 'weight', 'is_active', 'source']),
             'sources' => Measured::SOURCES,
@@ -113,6 +117,26 @@ class EvaluationController extends Controller
         $this->evaluations->save($employee, $validated['period'], $validated['scores'], $validated['comment'] ?? null, (bool) ($validated['submit'] ?? false), $request->user('admin'));
 
         return redirect()->route('admin.evaluations.index', ['period' => $validated['period']])->with('success', 'Saved.');
+    }
+
+    public function addMarker(Request $request, Employee $employee): RedirectResponse
+    {
+        $validated = $request->validate([
+            'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'marker_employee_id' => ['required', 'integer', 'exists:admin.employees,id'],
+            'weight' => ['required', 'integer', 'between:1,90'],
+        ]);
+
+        $this->evaluations->addMarker($employee, $validated['period'], (int) $validated['marker_employee_id'], (int) $validated['weight'], $request->user('admin'));
+
+        return back()->with('success', 'Added. They score from their Evaluations page.');
+    }
+
+    public function removeMarker(EvaluationParticipant $participant): RedirectResponse
+    {
+        $this->evaluations->removeMarker($participant);
+
+        return back()->with('success', 'Removed.');
     }
 
     public function publish(Evaluation $evaluation): RedirectResponse

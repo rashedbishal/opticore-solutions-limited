@@ -457,6 +457,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/evaluations/team/{member}', [StaffEvaluationController::class, 'score'])->name('evaluations.score');
         Route::post('/evaluations/team/{member}', [StaffEvaluationController::class, 'save'])->name('evaluations.save');
         Route::post('/evaluations/{evaluation}/appeal', [StaffEvaluationController::class, 'appeal'])->name('evaluations.appeal');
+        Route::post('/evaluations/markers/{participant}', [StaffEvaluationController::class, 'mark'])->name('evaluations.mark');
         Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
         Route::get('/payslips/statement/{year}', [StaffPayslipController::class, 'statement'])->whereNumber('year')->name('payslips.statement');
         Route::get('/payslips/{payslip}/pdf', [StaffPayslipController::class, 'pdf'])->name('payslips.pdf');
@@ -629,6 +630,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::put('criteria/{criterion}', [AdminEvaluationController::class, 'updateCriterion'])->name('criteria.update');
         Route::post('appeals/{appeal}', [AdminEvaluationController::class, 'resolveAppeal'])->name('appeals.resolve');
         Route::post('{evaluation}/publish', [AdminEvaluationController::class, 'publish'])->name('publish');
+        Route::post('employees/{employee}/markers', [AdminEvaluationController::class, 'addMarker'])->name('markers.store');
+        Route::delete('markers/{participant}', [AdminEvaluationController::class, 'removeMarker'])->name('markers.destroy');
         Route::get('employees/{employee}', [AdminEvaluationController::class, 'score'])->name('score');
         Route::post('employees/{employee}', [AdminEvaluationController::class, 'save'])->name('save');
     });

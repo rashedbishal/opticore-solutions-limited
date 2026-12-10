@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Result {
@@ -18,6 +17,7 @@ interface Props {
     rollups: { year: string | null; quarters: Record<string, string | null> };
     results: Result[];
     team: { id: number; name: string; status: string | null }[];
+    asked?: Asked[];
 }
 
 function ResultCard({ result }: { result: Result }) {
@@ -83,16 +83,88 @@ function ResultCard({ result }: { result: Result }) {
     );
 }
 
+interface Asked {
+    id: number;
+    name: string;
+    period: string;
+    score: string | null;
+    open: boolean;
+}
+
+function MarkRow({ item }: { item: Asked }) {
+    const [score, setScore] = useState(item.score ?? '');
+    const [comment, setComment] = useState('');
+
+    return (
+        <li className="flex flex-wrap items-center gap-2">
+            <span>
+                {item.name} · {item.period}
+            </span>
+            {item.open ? (
+                <>
+                    <input
+                        aria-label={`Score for ${item.name} out of 10`}
+                        type="number"
+                        min={0}
+                        max={10}
+                        step={0.5}
+                        value={score}
+                        onChange={(e) => setScore(e.target.value)}
+                        className="w-20 rounded-lg border border-theme bg-theme-surface px-2 py-1"
+                    />
+                    <input
+                        aria-label="Comment"
+                        placeholder="Comment (optional)"
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                        className="rounded-lg border border-theme bg-theme-surface px-2 py-1"
+                    />
+                    <button
+                        type="button"
+                        disabled={score === ''}
+                        onClick={() =>
+                            router.post(
+                                `/staff/evaluations/markers/${item.id}`,
+                                { score, comment: comment || null },
+                                { preserveScroll: true },
+                            )
+                        }
+                        className="font-bold text-cyan-500 disabled:opacity-40"
+                    >
+                        Save
+                    </button>
+                </>
+            ) : (
+                <span className="text-theme-muted">published</span>
+            )}
+        </li>
+    );
+}
+
 export default function StaffEvaluations({
     period,
     rollups,
     results,
     team,
+    asked = [],
 }: Props) {
     return (
         <>
             <Head title="My evaluations" />
             <h1 className="text-3xl font-black">My evaluations</h1>
+
+            {asked.length > 0 && (
+                <section className="mt-6">
+                    <h2 className="mb-2 text-lg font-bold">
+                        You were asked to mark
+                    </h2>
+                    <ul className="space-y-2 text-sm">
+                        {asked.map((a) => (
+                            <MarkRow key={a.id} item={a} />
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             {team.length > 0 && (
                 <section className="mt-6">
