@@ -64,12 +64,18 @@ class ChatController extends Controller
                 'file' => $m->attachment_name,
                 'at' => $m->created_at->timezone('Asia/Dhaka')->format('d M H:i'),
             ])->all(),
-            'calls' => StaffCall::query()->where('caller_employee_id', $employee->id)->orWhere('callee_employee_id', $employee->id)->latest('id')->limit(10)->get()->map(function (StaffCall $c) use ($employee): array {
-                $incoming = $c->callee_employee_id === $employee->id;
-                $other = Employee::query()->withTrashed()->whereKey($incoming ? $c->caller_employee_id : $c->callee_employee_id)->value('full_name');
-                $outcome = $c->answered_at === null ? ($incoming ? 'missed' : 'not answered') : ($c->ended_at === null ? 'answered' : (int) $c->answered_at->diffInMinutes($c->ended_at).' min');
+            'calls' => StaffCall::query()->with('participants')->whereHas('participants', fn ($q) => $q->where('employee_id', $employee->id))->latest('id')->limit(10)->get()->map(function (StaffCall $c) use ($employee): array {
+                $incoming = $c->caller_employee_id !== $employee->id;
+                $others = Employee::query()->withTrashed()->whereIn('id', $c->participants->pluck('employee_id')->reject(fn (int $id): bool => $id === $employee->id))->pluck('full_name')->implode(', ');
+                $mine = $c->participants->firstWhere('employee_id', $employee->id);
+                $outcome = match (true) {
+                    $mine?->joined_at === null => $incoming ? 'missed' : 'not answered',
+                    $c->answered_at === null => 'not answered',
+                    $mine->left_at === null => 'answered',
+                    default => (int) $mine->joined_at->diffInMinutes($mine->left_at).' min',
+                };
 
-                return ['id' => $c->id, 'text' => ($incoming ? "From {$other}" : "To {$other}").($c->video ? ' (video)' : '').", {$outcome}", 'at' => $c->created_at->timezone('Asia/Dhaka')->format('d M H:i')];
+                return ['id' => $c->id, 'text' => ($c->participants->count() > 2 ? 'Group with ' : ($incoming ? 'From ' : 'To ')).$others.($c->video ? ' (video)' : '').", {$outcome}", 'at' => $c->created_at->timezone('Asia/Dhaka')->format('d M H:i')];
             })->all(),
             'colleagues' => Employee::query()->where('status', 'active')->where('id', '!=', $employee->id)->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name, 'presence' => $e->presence()])->all(),
             'my_status' => $employee->presence_override,

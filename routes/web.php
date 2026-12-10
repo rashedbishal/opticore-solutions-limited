@@ -469,7 +469,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
         Route::post('/chat/direct', [StaffChatController::class, 'direct'])->name('chat.direct');
         Route::post('/calls', [StaffCallController::class, 'store'])->middleware('throttle:20,1')->name('calls.store');
+        Route::post('/calls/{call}/join', [StaffCallController::class, 'join'])->name('calls.join');
         Route::post('/calls/{call}/signal', [StaffCallController::class, 'signal'])->name('calls.signal');
+        Route::post('/calls/{call}/leave', [StaffCallController::class, 'leave'])->name('calls.leave');
         Route::post('/chat/{room}/members', [StaffChatController::class, 'addMember'])->whereNumber('room')->name('chat.members');
         Route::post('/chat/{room}/leave', [StaffChatController::class, 'leave'])->whereNumber('room')->name('chat.leave');
         Route::put('/chat/presence', [StaffChatController::class, 'presence'])->name('chat.presence');

@@ -4,28 +4,34 @@ import { useEffect, useRef, useState } from 'react';
 import useEchoReady from '@/hooks/useEchoReady';
 
 export interface StartCall {
-    employeeId: number;
-    name: string;
+    people: { id: number; name: string }[];
     video: boolean;
 }
 
-/** Ask the call window, which sits in the portal layout, to ring someone. */
+/** Ask the call window, which sits in the portal layout, to ring people. */
 export const startCall = (detail: StartCall) =>
     window.dispatchEvent(new CustomEvent<StartCall>('staff-call', { detail }));
 
 interface Signal {
     call: number;
-    type: 'offer' | 'answer' | 'ice' | 'end';
+    type: 'ring' | 'offer' | 'answer' | 'ice' | 'left' | 'end';
     video: boolean;
-    from: string;
+    from: number;
+    name: string;
     data: (RTCSessionDescriptionInit & RTCIceCandidateInit) | null;
 }
 
 interface Current {
     id: number;
-    name: string;
+    title: string;
     video: boolean;
     state: 'incoming' | 'calling' | 'connected';
+}
+
+interface Remote {
+    id: number;
+    name: string;
+    stream: MediaStream;
 }
 
 // Public address discovery only. There is no relay server (INT-04), so calls
@@ -68,135 +74,191 @@ function Listener({
     return null;
 }
 
+function RemoteView({ remote, video }: { remote: Remote; video: boolean }) {
+    const element = useRef<HTMLVideoElement>(null);
+
+    useEffect(() => {
+        if (element.current) {
+            element.current.srcObject = remote.stream;
+        }
+    }, [remote.stream]);
+
+    return (
+        <figure>
+            <video
+                ref={element}
+                autoPlay
+                playsInline
+                className={video ? 'w-full rounded-lg' : 'h-0 w-0'}
+            />
+            <figcaption className="text-xs text-zinc-400">
+                {remote.name}
+            </figcaption>
+        </figure>
+    );
+}
+
 export default function CallCenter() {
     const adminId = Number(usePage().props.staffAdminId ?? 0);
     const echoReady = useEchoReady();
     const [call, setCall] = useState<Current | null>(null);
+    const [remotes, setRemotes] = useState<Remote[]>([]);
     const [problem, setProblem] = useState('');
     const [sharing, setSharing] = useState(false);
     const live = useRef<Current | null>(null);
-    const peer = useRef<RTCPeerConnection | null>(null);
+    // One connection to each other person in the call.
+    const peers = useRef(new Map<number, RTCPeerConnection>());
+    const waiting = useRef(new Map<number, RTCIceCandidateInit[]>());
     const local = useRef<MediaStream | null>(null);
     const screen = useRef<MediaStream | null>(null);
-    const offer = useRef<RTCSessionDescriptionInit | null>(null);
-    const waiting = useRef<RTCIceCandidateInit[]>([]);
     const mine = useRef<HTMLVideoElement>(null);
-    const theirs = useRef<HTMLVideoElement>(null);
 
     const update = (next: Current | null) => {
         live.current = next;
         setCall(next);
     };
 
+    const drop = (person: number) => {
+        peers.current.get(person)?.close();
+        peers.current.delete(person);
+        waiting.current.delete(person);
+        setRemotes((all) => all.filter((r) => r.id !== person));
+    };
+
     const cleanUp = () => {
-        peer.current?.close();
-        peer.current = null;
+        peers.current.forEach((connection) => connection.close());
+        peers.current.clear();
+        waiting.current.clear();
         [local, screen].forEach((stream) => {
             stream.current?.getTracks().forEach((track) => track.stop());
             stream.current = null;
         });
-        offer.current = null;
-        waiting.current = [];
+        setRemotes([]);
         setSharing(false);
         update(null);
     };
 
-    const signal = (id: number, type: Signal['type'], data?: unknown) =>
-        send(`/staff/calls/${id}/signal`, { type, data }).catch(() =>
-            setProblem('The call server could not be reached.'),
-        );
+    const signal = (to: number, type: Signal['type'], data: unknown) =>
+        send(`/staff/calls/${live.current?.id}/signal`, {
+            to,
+            type,
+            data,
+        }).catch(() => setProblem('The call server could not be reached.'));
+
+    const leave = (id: number) =>
+        send(`/staff/calls/${id}/leave`, {}).catch(() => {});
 
     const hangUp = () => {
         if (live.current) {
-            void signal(live.current.id, 'end');
+            void leave(live.current.id);
         }
 
         cleanUp();
     };
 
-    const connect = async (id: number, video: boolean) => {
+    const openMedia = async (video: boolean) => {
         local.current = await navigator.mediaDevices.getUserMedia({
             audio: true,
             video,
         });
-        const connection = new RTCPeerConnection(ICE);
-
-        local.current
-            .getTracks()
-            .forEach((track) =>
-                connection.addTrack(track, local.current as MediaStream),
-            );
-        connection.onicecandidate = (e) => {
-            if (e.candidate) {
-                void signal(id, 'ice', e.candidate.toJSON());
-            }
-        };
-        connection.ontrack = (e) => {
-            if (theirs.current) {
-                theirs.current.srcObject = e.streams[0];
-            }
-        };
-        connection.onconnectionstatechange = () => {
-            if (connection.connectionState === 'failed') {
-                setProblem(
-                    'The two networks could not connect. Try another network.',
-                );
-                hangUp();
-            }
-        };
-        peer.current = connection;
 
         if (mine.current) {
             mine.current.srcObject = local.current;
         }
+    };
+
+    const connectTo = (person: number, name: string) => {
+        const connection = new RTCPeerConnection(ICE);
+        const stream = local.current as MediaStream;
+        const shared = screen.current?.getVideoTracks()[0];
+
+        stream.getTracks().forEach((track) =>
+            // Someone joining during a screen share sees the screen too.
+            connection.addTrack(
+                track.kind === 'video' && shared ? shared : track,
+                stream,
+            ),
+        );
+        connection.onicecandidate = (e) => {
+            if (e.candidate) {
+                void signal(person, 'ice', e.candidate.toJSON());
+            }
+        };
+        connection.ontrack = (e) =>
+            setRemotes((all) => [
+                ...all.filter((r) => r.id !== person),
+                { id: person, name, stream: e.streams[0] },
+            ]);
+        connection.onconnectionstatechange = () => {
+            if (connection.connectionState === 'failed') {
+                setProblem(
+                    `Could not connect to ${name}. Try another network.`,
+                );
+                drop(person);
+            }
+        };
+        peers.current.set(person, connection);
 
         return connection;
     };
 
-    const addWaiting = async () => {
-        for (const candidate of waiting.current.splice(0)) {
-            await peer.current?.addIceCandidate(candidate);
+    const addWaiting = async (person: number) => {
+        const connection = peers.current.get(person);
+
+        for (const candidate of waiting.current.get(person) ?? []) {
+            await connection?.addIceCandidate(candidate);
         }
+
+        waiting.current.delete(person);
     };
 
-    const ring = async ({ employeeId, name, video }: StartCall) => {
-        if (live.current) {
+    const ring = async ({ people, video }: StartCall) => {
+        if (live.current || people.length === 0) {
             return;
         }
 
         setProblem('');
 
         try {
+            await openMedia(video);
             const { id } = await send('/staff/calls', {
-                employee_id: employeeId,
+                employee_ids: people.map((p) => p.id),
                 video,
             });
-            update({ id, name, video, state: 'calling' });
-            const connection = await connect(id, video);
-            const description = await connection.createOffer();
-            await connection.setLocalDescription(description);
-            await signal(id, 'offer', description);
+            update({
+                id,
+                title: people.map((p) => p.name).join(', '),
+                video,
+                state: 'calling',
+            });
         } catch {
             setProblem('The call could not start. Check your microphone.');
-            hangUp();
+            cleanUp();
         }
     };
 
     const accept = async () => {
         const current = live.current;
 
-        if (!current || !offer.current) {
+        if (!current) {
             return;
         }
 
         try {
+            await openMedia(current.video);
             update({ ...current, state: 'connected' });
-            const connection = await connect(current.id, current.video);
-            await connection.setRemoteDescription(offer.current);
-            await addWaiting();
-            const description = await connection.createAnswer();
-            await connection.setLocalDescription(description);
-            await signal(current.id, 'answer', description);
+            const { peers: others } = await send(
+                `/staff/calls/${current.id}/join`,
+                {},
+            );
+
+            // The newcomer offers to everyone already there.
+            for (const person of others as { id: number; name: string }[]) {
+                const connection = connectTo(person.id, person.name);
+                const description = await connection.createOffer();
+                await connection.setLocalDescription(description);
+                await signal(person.id, 'offer', description);
+            }
         } catch {
             setProblem('The call could not be answered.');
             hangUp();
@@ -205,19 +267,19 @@ export default function CallCenter() {
 
     const receive = async ({ signal: message }: { signal: Signal }) => {
         const current = live.current;
+        const { from, data } = message;
 
-        if (message.type === 'offer') {
+        if (message.type === 'ring') {
             if (current) {
-                // Already talking: the other person sees the call end.
-                void signal(message.call, 'end');
+                // Already talking: this one is declined.
+                void leave(message.call);
 
                 return;
             }
 
-            offer.current = message.data;
             update({
                 id: message.call,
-                name: message.from,
+                title: message.name,
                 video: message.video,
                 state: 'incoming',
             });
@@ -226,45 +288,59 @@ export default function CallCenter() {
         }
 
         if (!current || current.id !== message.call) {
-            // A candidate can overtake the offer it belongs to.
-            if (message.type === 'ice' && message.data) {
-                waiting.current.push(message.data);
-            }
-
             return;
         }
 
         if (message.type === 'end') {
             cleanUp();
-        } else if (message.type === 'answer' && message.data) {
-            await peer.current?.setRemoteDescription(message.data);
-            await addWaiting();
+        } else if (message.type === 'left') {
+            drop(from);
+        } else if (message.type === 'offer' && data && local.current) {
+            const connection = connectTo(from, message.name);
             update({ ...current, state: 'connected' });
-        } else if (message.type === 'ice' && message.data) {
-            if (peer.current?.remoteDescription) {
-                await peer.current.addIceCandidate(message.data);
+            await connection.setRemoteDescription(data);
+            await addWaiting(from);
+            const description = await connection.createAnswer();
+            await connection.setLocalDescription(description);
+            await signal(from, 'answer', description);
+        } else if (message.type === 'answer' && data) {
+            await peers.current.get(from)?.setRemoteDescription(data);
+            await addWaiting(from);
+        } else if (message.type === 'ice' && data) {
+            const connection = peers.current.get(from);
+
+            if (connection?.remoteDescription) {
+                await connection.addIceCandidate(data);
             } else {
-                waiting.current.push(message.data);
+                // A candidate can overtake the offer it belongs to.
+                waiting.current.set(from, [
+                    ...(waiting.current.get(from) ?? []),
+                    data,
+                ]);
             }
         }
     };
 
+    const showTrack = (track: MediaStreamTrack | null) =>
+        Promise.all(
+            [...peers.current.values()].map((connection) =>
+                connection
+                    .getSenders()
+                    .find((s) => s.track?.kind === 'video')
+                    ?.replaceTrack(track),
+            ),
+        );
+
+    const stopSharing = async () => {
+        screen.current?.getTracks().forEach((track) => track.stop());
+        screen.current = null;
+        await showTrack(local.current?.getVideoTracks()[0] ?? null);
+        setSharing(false);
+    };
+
     const share = async () => {
-        const sender = peer.current
-            ?.getSenders()
-            .find((s) => s.track?.kind === 'video');
-
-        if (!sender) {
-            return;
-        }
-
-        const camera = local.current?.getVideoTracks()[0] ?? null;
-
         if (sharing) {
-            screen.current?.getTracks().forEach((track) => track.stop());
-            screen.current = null;
-            await sender.replaceTrack(camera);
-            setSharing(false);
+            await stopSharing();
 
             return;
         }
@@ -274,11 +350,8 @@ export default function CallCenter() {
                 video: true,
             });
             const track = screen.current.getVideoTracks()[0];
-            track.onended = () => {
-                void sender.replaceTrack(camera);
-                setSharing(false);
-            };
-            await sender.replaceTrack(track);
+            track.onended = () => void stopSharing();
+            await showTrack(track);
             setSharing(true);
         } catch {
             // The person closed the picker.
@@ -342,21 +415,31 @@ export default function CallCenter() {
                 role="dialog"
                 aria-label="Call"
                 hidden={!call}
-                className="fixed right-4 bottom-4 z-50 w-72 space-y-2 rounded-2xl bg-zinc-900 p-4 text-sm text-white shadow-2xl"
+                className="fixed right-4 bottom-4 z-50 max-h-[80vh] w-80 space-y-2 overflow-y-auto rounded-2xl bg-zinc-900 p-4 text-sm text-white shadow-2xl"
             >
                 <p className="font-bold">
                     {call?.state === 'incoming' &&
-                        `${call.name} is calling (${call.video ? 'video' : 'voice'})`}
-                    {call?.state === 'calling' && `Calling ${call.name}…`}
+                        `${call.title} is calling (${call.video ? 'video' : 'voice'})`}
+                    {call?.state === 'calling' && `Calling ${call.title}…`}
                     {call?.state === 'connected' &&
-                        `In a call with ${call.name}`}
+                        `In a call (${remotes.length + 1} people)`}
                 </p>
-                <video
-                    ref={theirs}
-                    autoPlay
-                    playsInline
-                    className={call?.video ? 'w-full rounded-lg' : 'h-0 w-0'}
-                />
+                {problem && call && (
+                    <p className="text-xs text-red-400">{problem}</p>
+                )}
+                <div
+                    className={
+                        remotes.length > 1 ? 'grid grid-cols-2 gap-2' : ''
+                    }
+                >
+                    {remotes.map((remote) => (
+                        <RemoteView
+                            key={remote.id}
+                            remote={remote}
+                            video={call?.video ?? false}
+                        />
+                    ))}
+                </div>
                 <video
                     ref={mine}
                     autoPlay

@@ -41,6 +41,73 @@ function Listener({ roomId }: { roomId: number }) {
     return null;
 }
 
+/** Voice and video buttons. A call holds four people: you and three others. */
+function CallButtons({ people }: { people: { id: number; name: string }[] }) {
+    const [picked, setPicked] = useState<number[]>([]);
+    const choosing = people.length > 3;
+    const chosen = choosing
+        ? people.filter((p) => picked.includes(p.id))
+        : people;
+
+    if (people.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className="my-1 space-y-1 text-xs">
+            {choosing && (
+                <details>
+                    <summary className="cursor-pointer">
+                        Choose up to three to call ({chosen.length})
+                    </summary>
+                    {people.map((p) => (
+                        <label key={p.id} className="mr-3 inline-flex gap-1">
+                            <input
+                                type="checkbox"
+                                checked={picked.includes(p.id)}
+                                disabled={
+                                    !picked.includes(p.id) && picked.length >= 3
+                                }
+                                onChange={(e) =>
+                                    setPicked(
+                                        e.target.checked
+                                            ? [...picked, p.id]
+                                            : picked.filter(
+                                                  (id) => id !== p.id,
+                                              ),
+                                    )
+                                }
+                            />
+                            {p.name}
+                        </label>
+                    ))}
+                </details>
+            )}
+            <div className="flex gap-3 font-bold text-cyan-500">
+                {[false, true].map((video) => (
+                    <button
+                        key={String(video)}
+                        type="button"
+                        disabled={chosen.length === 0}
+                        onClick={() =>
+                            startCall({
+                                people: chosen.map((p) => ({
+                                    id: p.id,
+                                    name: p.name,
+                                })),
+                                video,
+                            })
+                        }
+                        className="disabled:opacity-40"
+                    >
+                        {video ? 'Video call' : 'Voice call'}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 export default function StaffChat({
     is_team_leader,
     rooms,
@@ -222,34 +289,14 @@ export default function StaffChat({
                     ) : (
                         <>
                             <h2 className="font-bold">{room.title}</h2>
-                            {!room.is_group && (
-                                <div className="my-1 flex gap-3 text-xs font-bold text-cyan-500">
-                                    {[false, true].map((video) => (
-                                        <button
-                                            key={String(video)}
-                                            type="button"
-                                            onClick={() => {
-                                                const other =
-                                                    room.member_ids?.find(
-                                                        (id) => id !== me,
-                                                    );
-
-                                                if (other) {
-                                                    startCall({
-                                                        employeeId: other,
-                                                        name: room.title,
-                                                        video,
-                                                    });
-                                                }
-                                            }}
-                                        >
-                                            {video
-                                                ? 'Video call'
-                                                : 'Voice call'}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
+                            <CallButtons
+                                key={room.id}
+                                people={colleagues.filter(
+                                    (c) =>
+                                        c.id !== me &&
+                                        room.member_ids?.includes(c.id),
+                                )}
+                            />
                             <p className="mb-3 text-xs text-theme-muted">
                                 {room.members.join(', ')}
                             </p>
