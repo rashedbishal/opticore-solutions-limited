@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceRequest;
+use App\Models\AttendanceSeason;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Models\RemoteWorkDay;
@@ -40,6 +41,7 @@ class AttendanceController extends Controller
                     'ended' => $r?->ended_at?->timezone(AttendanceClock::TIMEZONE)->format('H:i'),
                     'ended_by' => $r?->ended_by,
                     'late_minutes' => $r?->late_minutes,
+                    'break_minutes' => $r === null ? null : app(AttendanceClock::class)->breaks($r)['minutes'],
                     'source' => $r?->start_source,
                     'is_off_day' => $r?->is_off_day,
                     'remote_day' => in_array($e->id, $remote, true),
@@ -61,7 +63,16 @@ class AttendanceController extends Controller
                 'grace_minutes' => $settings->grace_minutes,
                 'office_ips' => (string) $settings->office_ips,
                 'weekly_off_days' => $settings->weekly_off_days,
+                'break_minutes' => $settings->break_minutes,
             ],
+            'seasons' => AttendanceSeason::query()->orderByDesc('from_date')->limit(20)->get()->map(fn (AttendanceSeason $s): array => [
+                'id' => $s->id,
+                'name' => $s->name,
+                'from' => $s->from_date->toDateString(),
+                'to' => $s->to_date->toDateString(),
+                'start' => $s->office_start,
+                'end' => $s->office_end,
+            ])->all(),
         ]);
     }
 
@@ -72,6 +83,7 @@ class AttendanceController extends Controller
             'office_end' => ['required', 'date_format:H:i', 'after:office_start'],
             'grace_minutes' => ['required', 'integer', 'min:0', 'max:180'],
             'office_ips' => ['nullable', 'string', 'max:2000'],
+            'break_minutes' => ['required', 'integer', 'min:0', 'max:480'],
             'weekly_off_days' => ['array'],
             'weekly_off_days.*' => ['integer', 'between:0,6'],
         ]);
@@ -88,6 +100,26 @@ class AttendanceController extends Controller
         $requests->decide($attendanceRequest, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'));
 
         return back()->with('success', 'Done.');
+    }
+
+    public function storeSeason(Request $request): RedirectResponse
+    {
+        AttendanceSeason::create($request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'from_date' => ['required', 'date'],
+            'to_date' => ['required', 'date', 'after_or_equal:from_date'],
+            'office_start' => ['required', 'date_format:H:i'],
+            'office_end' => ['required', 'date_format:H:i', 'after:office_start'],
+        ]));
+
+        return back()->with('success', 'Seasonal hours added.');
+    }
+
+    public function destroySeason(AttendanceSeason $season): RedirectResponse
+    {
+        $season->delete();
+
+        return back()->with('success', 'Removed.');
     }
 
     public function toggleRemote(Request $request): RedirectResponse

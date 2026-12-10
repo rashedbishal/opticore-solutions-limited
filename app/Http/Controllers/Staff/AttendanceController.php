@@ -83,6 +83,18 @@ class AttendanceController extends Controller
         return back()->with('success', 'Done.');
     }
 
+    public function toggleBreak(Request $request, AttendanceClock $clock): RedirectResponse
+    {
+        $employee = Employee::query()->where('admin_id', $request->user('admin')->getKey())->firstOrFail();
+        $record = $clock->open($employee);
+
+        if ($record !== null) {
+            $clock->toggleBreak($record);
+        }
+
+        return back();
+    }
+
     public function end(Request $request, AttendanceClock $clock): RedirectResponse
     {
         $admin = $request->user('admin');

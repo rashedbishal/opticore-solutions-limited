@@ -112,15 +112,16 @@ class AttendanceRequests
         $date = $request->work_date->toDateString();
         $at = fn (string $time): Carbon => Carbon::parse("{$date} {$time}", AttendanceClock::TIMEZONE)->utc();
 
-        $start = $request->kind === 'field' ? $settings->office_start : $request->new_start;
-        $end = $request->kind === 'field' ? $settings->office_end : $request->new_end;
+        $hours = $settings->hoursOn($date);
+        $start = $request->kind === 'field' ? $hours['start'] : $request->new_start;
+        $end = $request->kind === 'field' ? $hours['end'] : $request->new_end;
         $existing = AttendanceRecord::query()->where('employee_id', $request->employee_id)->whereDate('work_date', $date)->first();
         $values = [
             'started_at' => $at((string) $start),
             'ended_at' => $at((string) $end),
             'ended_by' => 'system',
             'start_source' => $request->kind === 'field' ? 'field' : ($existing === null ? 'open' : $existing->start_source),
-            'late_minutes' => $request->kind === 'field' ? 0 : max(0, (int) $at($settings->office_start)->addMinutes($settings->grace_minutes)->diffInMinutes($at((string) $start), false)),
+            'late_minutes' => $request->kind === 'field' ? 0 : max(0, (int) $at($hours['start'])->addMinutes($settings->grace_minutes)->diffInMinutes($at((string) $start), false)),
         ];
 
         $existing !== null

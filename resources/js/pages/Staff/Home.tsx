@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
@@ -16,7 +16,12 @@ interface Props {
         team: { name: string }[];
     };
     links: { cms: boolean; meals: boolean };
-    today?: { started: string; late_minutes: number; source: string } | null;
+    today?: {
+        started: string;
+        late_minutes: number;
+        source: string;
+        break?: { minutes: number; on_break: boolean; allowed: number };
+    } | null;
     announcement?: { title: string } | null;
 }
 
@@ -37,6 +42,33 @@ function EndWork({ today }: { today: NonNullable<Props['today']> }) {
                     ` (${today.late_minutes} min after opening time)`}
                 .
             </p>
+            {today.break && (
+                <p className="flex flex-wrap items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            router.post(
+                                '/staff/attendance/break',
+                                {},
+                                { preserveScroll: true },
+                            )
+                        }
+                        className="rounded-xl border border-theme px-4 py-2 text-xs font-bold"
+                    >
+                        {today.break.on_break ? 'End break' : 'Start break'}
+                    </button>
+                    <span
+                        className={
+                            today.break.minutes > today.break.allowed
+                                ? 'text-amber-500'
+                                : 'text-theme-muted'
+                        }
+                    >
+                        Break so far: {today.break.minutes} of{' '}
+                        {today.break.allowed} min
+                    </span>
+                </p>
+            )}
             <label htmlFor="end_password" className="block text-xs font-bold">
                 Enter your password to end work and sign out
             </label>

@@ -31,6 +31,7 @@ interface Props {
         ended: string | null;
         ended_by: string | null;
         late_minutes: number | null;
+        break_minutes?: number | null;
         source: string | null;
         is_off_day: boolean | null;
         remote_day: boolean;
@@ -41,7 +42,16 @@ interface Props {
         grace_minutes: number;
         office_ips: string;
         weekly_off_days: number[];
+        break_minutes: number;
     };
+    seasons?: {
+        id: number;
+        name: string;
+        from: string;
+        to: string;
+        start: string;
+        end: string;
+    }[];
 }
 
 export default function AttendanceIndex({
@@ -49,7 +59,15 @@ export default function AttendanceIndex({
     rows,
     settings,
     waiting,
+    seasons = [],
 }: Props) {
+    const season = useForm({
+        name: '',
+        from_date: '',
+        to_date: '',
+        office_start: '09:00',
+        office_end: '16:00',
+    });
     const form = useForm(settings);
     const routes = adminRoutes.attendance;
 
@@ -141,6 +159,7 @@ export default function AttendanceIndex({
                             <th>Started</th>
                             <th>Ended</th>
                             <th>Late</th>
+                            <th>Break</th>
                             <th>From</th>
                             <th>Remote day</th>
                         </tr>
@@ -163,6 +182,18 @@ export default function AttendanceIndex({
                                 <td>
                                     {r.late_minutes
                                         ? `${r.late_minutes} min`
+                                        : '—'}
+                                </td>
+                                <td
+                                    className={
+                                        (r.break_minutes ?? 0) >
+                                        settings.break_minutes
+                                            ? 'text-amber-300'
+                                            : undefined
+                                    }
+                                >
+                                    {r.break_minutes
+                                        ? `${r.break_minutes} min`
                                         : '—'}
                                 </td>
                                 <td>
@@ -252,6 +283,24 @@ export default function AttendanceIndex({
                         />
                     </div>
                 </div>
+                <div>
+                    <label htmlFor="break_minutes" className={LABEL}>
+                        Break allowed (minutes)
+                    </label>
+                    <input
+                        id="break_minutes"
+                        type="number"
+                        min={0}
+                        value={form.data.break_minutes}
+                        onChange={(e) =>
+                            form.setData(
+                                'break_minutes',
+                                Number(e.target.value),
+                            )
+                        }
+                        className={INPUT}
+                    />
+                </div>
                 <fieldset>
                     <legend className={LABEL}>Weekly off days</legend>
                     <div className="flex gap-3 text-sm text-zinc-300">
@@ -296,6 +345,74 @@ export default function AttendanceIndex({
                     Save rules
                 </button>
             </form>
+
+            <div className={`${CARD} space-y-3 text-sm text-zinc-300`}>
+                <h2 className="text-lg font-bold text-white">
+                    Seasonal hours (for example Ramadan)
+                </h2>
+                {seasons.map((s) => (
+                    <p key={s.id} className="flex gap-3">
+                        <span className="flex-1">
+                            {s.name}: {s.from} to {s.to}, {s.start}–{s.end}
+                        </span>
+                        <button
+                            type="button"
+                            className="text-xs text-red-300"
+                            onClick={() =>
+                                router.delete(routes.seasons.destroy.url(s.id), {
+                                    preserveScroll: true,
+                                })
+                            }
+                        >
+                            Remove
+                        </button>
+                    </p>
+                ))}
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        season.post(routes.seasons.store.url(), {
+                            preserveScroll: true,
+                            onSuccess: () => season.reset(),
+                        });
+                    }}
+                    className="flex flex-wrap items-center gap-2"
+                >
+                    <input
+                        aria-label="Season name"
+                        placeholder="Name"
+                        value={season.data.name}
+                        onChange={(e) => season.setData('name', e.target.value)}
+                        className={INPUT}
+                    />
+                    {(
+                        [
+                            ['from_date', 'date', 'From'],
+                            ['to_date', 'date', 'To'],
+                            ['office_start', 'time', 'Opens'],
+                            ['office_end', 'time', 'Closes'],
+                        ] as const
+                    ).map(([field, type, label]) => (
+                        <input
+                            key={field}
+                            aria-label={label}
+                            type={type}
+                            value={season.data[field]}
+                            onChange={(e) =>
+                                season.setData(field, e.target.value)
+                            }
+                            className={INPUT}
+                        />
+                    ))}
+                    <button
+                        type="submit"
+                        className={BUTTON}
+                        disabled={season.processing || !season.data.name}
+                    >
+                        Add season
+                    </button>
+                </form>
+            </div>
         </div>
     );
 }

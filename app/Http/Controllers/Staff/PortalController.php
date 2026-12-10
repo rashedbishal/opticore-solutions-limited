@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Announcement;
+use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Support\AdminSections;
 use App\Support\Announcements\Announcements;
@@ -24,7 +25,7 @@ use Inertia\Response;
 class PortalController extends Controller
 {
     /**
-     * @return array{started: string, late_minutes: int, source: string}|null
+     * @return array<string, mixed>|null
      */
     private function today(Employee $employee): ?array
     {
@@ -34,6 +35,7 @@ class PortalController extends Controller
             'started' => $record->started_at->timezone(AttendanceClock::TIMEZONE)->format('H:i'),
             'late_minutes' => $record->late_minutes,
             'source' => $record->start_source,
+            'break' => app(AttendanceClock::class)->breaks($record) + ['allowed' => AttendanceSetting::current()->break_minutes],
         ];
     }
 

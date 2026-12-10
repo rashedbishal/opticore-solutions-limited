@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $office_start
  * @property string $office_end
  * @property int $grace_minutes
+ * @property int $break_minutes
  * @property string|null $office_ips
  * @property array<int, int> $weekly_off_days
  */
@@ -25,6 +26,18 @@ class AttendanceSetting extends Model
     protected function casts(): array
     {
         return ['weekly_off_days' => 'array'];
+    }
+
+    /**
+     * Office hours for a date: a season covering it wins over the usual hours.
+     *
+     * @return array{start: string, end: string}
+     */
+    public function hoursOn(string $date): array
+    {
+        $season = AttendanceSeason::query()->whereDate('from_date', '<=', $date)->whereDate('to_date', '>=', $date)->latest('id')->first();
+
+        return ['start' => $season->office_start ?? $this->office_start, 'end' => $season->office_end ?? $this->office_end];
     }
 
     public static function current(): self

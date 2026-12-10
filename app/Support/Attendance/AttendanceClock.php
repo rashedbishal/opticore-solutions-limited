@@ -3,6 +3,7 @@
 namespace App\Support\Attendance;
 
 use App\Models\Admin;
+use App\Models\AttendanceBreak;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceSetting;
 use App\Models\CompanyHoliday;
@@ -79,7 +80,7 @@ class AttendanceClock
         }
 
         $now = now();
-        $opens = Carbon::parse("{$date} {$settings->office_start}", self::TIMEZONE)->addMinutes($settings->grace_minutes);
+        $opens = Carbon::parse("{$date} {$settings->hoursOn($date)['start']}", self::TIMEZONE)->addMinutes($settings->grace_minutes);
 
         return AttendanceRecord::create([
             'employee_id' => $employee->id,
@@ -95,6 +96,36 @@ class AttendanceClock
     public function open(Employee $employee): ?AttendanceRecord
     {
         return AttendanceRecord::query()->where('employee_id', $employee->id)->whereDate('work_date', $this->today())->whereNull('ended_at')->first();
+    }
+
+    /**
+     * Start a break, or finish the one that is running.
+     */
+    public function toggleBreak(AttendanceRecord $record): void
+    {
+        $running = AttendanceBreak::query()->where('attendance_record_id', $record->id)->whereNull('ended_at')->first();
+
+        if ($running !== null) {
+            $running->update(['ended_at' => now()]);
+
+            return;
+        }
+
+        AttendanceBreak::create(['attendance_record_id' => $record->id, 'started_at' => now()]);
+    }
+
+    /**
+     * Minutes spent on breaks that day, and whether one is running now.
+     *
+     * @return array{minutes: int, on_break: bool}
+     */
+    public function breaks(AttendanceRecord $record): array
+    {
+        $breaks = AttendanceBreak::query()->where('attendance_record_id', $record->id)->get();
+        // A break never runs past the end of the working day.
+        $minutes = $breaks->sum(fn (AttendanceBreak $b): int => (int) $b->started_at->diffInMinutes($b->ended_at ?? $record->ended_at ?? now()));
+
+        return ['minutes' => (int) $minutes, 'on_break' => $record->ended_at === null && $breaks->contains(fn (AttendanceBreak $b): bool => $b->ended_at === null)];
     }
 
     public function end(AttendanceRecord $record, string $by): AttendanceRecord
@@ -114,7 +145,7 @@ class AttendanceClock
         $closed = 0;
 
         AttendanceRecord::query()->whereNull('ended_at')->each(function (AttendanceRecord $record) use ($settings, &$closed): void {
-            $end = Carbon::parse($record->work_date->toDateString().' '.$settings->office_end, self::TIMEZONE);
+            $end = Carbon::parse($record->work_date->toDateString().' '.$settings->hoursOn($record->work_date->toDateString())['end'], self::TIMEZONE);
 
             if (now()->lessThan($end)) {
                 return;
