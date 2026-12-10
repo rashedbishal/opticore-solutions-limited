@@ -46,6 +46,12 @@ class EmployeeOffboardingController extends Controller
                 'status' => $r->status,
                 'last_working_day' => $r->last_working_day->toDateString(),
                 'closing_note' => $r->closing_note,
+                'status_completed' => $r->status === 'completed',
+                'settlement' => [
+                    'amount' => $r->settlement_amount,
+                    'note' => $r->settlement_note,
+                    'paid' => $r->settlement_paid_at !== null,
+                ],
             ])->values()->all(),
         ]);
     }
@@ -69,6 +75,29 @@ class EmployeeOffboardingController extends Controller
         );
 
         return back()->with('success', 'Leaving process started. Work through the checklist.');
+    }
+
+    public function settlement(Request $request, Employee $employee, OffboardingRecord $offboarding): RedirectResponse
+    {
+        abort_unless($offboarding->employee_id === $employee->id, 404);
+
+        $validated = $request->validate([
+            'settlement_amount' => ['required', 'numeric', 'min:0', 'max:100000000'],
+            'settlement_note' => ['nullable', 'string', 'max:2000'],
+            'paid' => ['boolean'],
+        ]);
+
+        if ($offboarding->settlement_paid_at !== null) {
+            return back()->with('error', 'The settlement is already paid and cannot be changed.');
+        }
+
+        $offboarding->update([
+            'settlement_amount' => $validated['settlement_amount'],
+            'settlement_note' => $validated['settlement_note'] ?? null,
+            'settlement_paid_at' => ($validated['paid'] ?? false) ? now() : null,
+        ]);
+
+        return back()->with('success', 'Final settlement saved.');
     }
 
     public function tick(Request $request, Employee $employee, OffboardingItem $item): RedirectResponse

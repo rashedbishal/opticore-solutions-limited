@@ -100,6 +100,7 @@ class AdminSections
                 'description' => 'Dashboard, money, admins, settings and system health.',
                 'modules' => [
                     ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin/dashboard'],
+                    ['key' => 'agency-overview', 'label' => 'Agency overview', 'href' => '/admin/agency-overview'],
                     ['key' => 'transactions', 'label' => 'Transactions', 'href' => '/admin/transactions'],
                     ['key' => 'invoices', 'label' => 'Invoices', 'href' => '/admin/invoices'],
                     ['key' => 'payroll', 'label' => 'Payroll', 'href' => '/admin/payroll'],

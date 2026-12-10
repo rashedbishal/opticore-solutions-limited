@@ -17,6 +17,19 @@ export default function Payslips({ payslips }: Props) {
         <>
             <Head title="My payslips" />
             <h1 className="text-3xl font-black">My payslips</h1>
+            <p className="mt-2 flex flex-wrap gap-3 text-sm">
+                {[...new Set(payslips.map((p) => p.period.slice(0, 4)))].map(
+                    (year) => (
+                        <a
+                            key={year}
+                            href={`/staff/payslips/statement/${year}`}
+                            className="font-bold text-cyan-500"
+                        >
+                            {year} yearly statement
+                        </a>
+                    ),
+                )}
+            </p>
             {payslips.length === 0 ? (
                 <p className="mt-4 text-sm text-theme-muted">
                     Nothing yet. Payslips appear here once the month is paid.

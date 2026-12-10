@@ -27,6 +27,7 @@ import {
     Receipt,
     Clock,
     BookOpen,
+    Gauge,
     Megaphone,
     Siren,
     Trophy,
@@ -159,6 +160,12 @@ const NAV_ITEMS = [
         href: '/admin/accounting',
         icon: BookOpen,
         key: 'accounting',
+    },
+    {
+        name: 'Agency overview',
+        href: '/admin/agency-overview',
+        icon: Gauge,
+        key: 'agency-overview',
     },
     {
         name: 'Employees',

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatContr
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\BankReconciliationController as AdminBankController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\BrandController;
@@ -383,6 +384,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/evaluations/team/{member}', [StaffEvaluationController::class, 'save'])->name('evaluations.save');
         Route::post('/evaluations/{evaluation}/appeal', [StaffEvaluationController::class, 'appeal'])->name('evaluations.appeal');
         Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
+        Route::get('/payslips/statement/{year}', [StaffPayslipController::class, 'statement'])->whereNumber('year')->name('payslips.statement');
         Route::get('/payslips/{payslip}/pdf', [StaffPayslipController::class, 'pdf'])->name('payslips.pdf');
         Route::get('/expenses', [StaffExpenseController::class, 'index'])->name('expenses');
         Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store');
@@ -443,6 +445,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
     Route::get('change-history', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
+    Route::get('agency-overview', [AdminOverviewController::class, 'index'])->name('agency-overview.index');
     Route::get('staff-chat/{room?}', [AdminStaffChatController::class, 'index'])->name('staff-chat.index');
     Route::get('emergency', [AdminEmergencyController::class, 'index'])->name('emergency.index');
     Route::post('emergency/toggle', [AdminEmergencyController::class, 'toggle'])->name('emergency.toggle');
@@ -565,6 +568,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'show'])->name('employees.offboarding.show');
     Route::post('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'start'])->name('employees.offboarding.start');
     Route::put('employees/{employee}/offboarding/items/{item}', [AdminEmployeeOffboardingController::class, 'tick'])->name('employees.offboarding.tick');
+    Route::put('employees/{employee}/offboarding/{offboarding}/settlement', [AdminEmployeeOffboardingController::class, 'settlement'])->name('employees.offboarding.settlement');
     Route::post('employees/{employee}/offboarding/{offboarding}/cancel', [AdminEmployeeOffboardingController::class, 'cancel'])->name('employees.offboarding.cancel');
     Route::post('employees/{employee}/offboarding/{offboarding}/complete', [AdminEmployeeOffboardingController::class, 'complete'])->name('employees.offboarding.complete');
     Route::prefix('employee-setup')->name('employees.setup.')->group(function () {

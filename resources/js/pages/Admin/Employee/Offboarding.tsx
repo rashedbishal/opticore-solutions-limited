@@ -54,7 +54,89 @@ interface Props {
         status: string;
         last_working_day: string;
         closing_note: string | null;
+        status_completed?: boolean;
+        settlement?: {
+            amount: string | null;
+            note: string | null;
+            paid: boolean;
+        };
     }[];
+}
+
+function Settlement({
+    employeeId,
+    record,
+}: {
+    employeeId: number;
+    record: Props['history'][number];
+}) {
+    const form = useForm({
+        settlement_amount: record.settlement?.amount ?? '',
+        settlement_note: record.settlement?.note ?? '',
+        paid: false,
+    });
+
+    if (record.settlement?.paid) {
+        return (
+            <p className="text-xs text-emerald-400">
+                Final settlement paid: {record.settlement.amount} BDT.{' '}
+                {record.settlement.note}
+            </p>
+        );
+    }
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put(
+                    adminRoutes.employees.offboarding.settlement.url({
+                        employee: employeeId,
+                        offboarding: record.id,
+                    }),
+                    { preserveScroll: true },
+                );
+            }}
+            className="mt-1 flex flex-wrap items-center gap-2"
+        >
+            <input
+                aria-label="Final settlement amount"
+                placeholder="Final settlement (BDT)"
+                type="number"
+                min={0}
+                step="0.01"
+                value={form.data.settlement_amount}
+                onChange={(e) =>
+                    form.setData('settlement_amount', e.target.value)
+                }
+                className={`${INPUT} !w-52`}
+            />
+            <input
+                aria-label="How it was worked out"
+                placeholder="How it was worked out"
+                value={form.data.settlement_note}
+                onChange={(e) =>
+                    form.setData('settlement_note', e.target.value)
+                }
+                className={`${INPUT} !w-64`}
+            />
+            <label className="flex items-center gap-1 text-xs">
+                <input
+                    type="checkbox"
+                    checked={form.data.paid}
+                    onChange={(e) => form.setData('paid', e.target.checked)}
+                />
+                Paid
+            </label>
+            <button
+                type="submit"
+                className={SECONDARY}
+                disabled={form.processing || form.data.settlement_amount === ''}
+            >
+                Save
+            </button>
+        </form>
+    );
 }
 
 export default function Offboarding({
@@ -334,6 +416,12 @@ export default function Offboarding({
                                 {record.last_working_day}
                                 {record.closing_note &&
                                     ` · ${record.closing_note}`}
+                                {record.status_completed && (
+                                    <Settlement
+                                        employeeId={employee.id}
+                                        record={record}
+                                    />
+                                )}
                             </li>
                         ))}
                     </ul>
