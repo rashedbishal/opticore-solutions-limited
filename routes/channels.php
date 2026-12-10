@@ -56,3 +56,13 @@ Broadcast::channel('admin.lead-calls.{adminId}', function ($user, $adminId) {
         && (int) $user->id === (int) $adminId
         && $user->canUseLeads();
 }, ['guards' => ['admin', 'web']]);
+
+// Staff chat — only members of the room. Carries only the room id.
+Broadcast::channel('staff.chat.{roomId}', function ($user, $roomId) {
+    return $user instanceof Admin
+        && \Illuminate\Support\Facades\DB::connection('admin')->table('staff_chat_members')
+            ->join('employees', 'employees.id', '=', 'staff_chat_members.employee_id')
+            ->where('staff_chat_members.staff_chat_room_id', (int) $roomId)
+            ->where('employees.admin_id', $user->id)
+            ->exists();
+}, ['guards' => ['admin', 'web']]);

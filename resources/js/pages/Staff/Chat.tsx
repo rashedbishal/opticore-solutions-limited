@@ -1,0 +1,222 @@
+import type { ReactNode } from 'react';
+import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
+import { useEcho } from '@laravel/echo-react';
+import { useState } from 'react';
+import StaffLayout from '@/components/Layout/StaffLayout';
+import useEchoReady from '@/hooks/useEchoReady';
+
+interface Props {
+    me: number;
+    is_team_leader: boolean;
+    rooms: { id: number; title: string; unread: number }[];
+    room: { id: number; title: string; members: string[] } | null;
+    messages: {
+        id: number;
+        mine: boolean;
+        sender: string;
+        body: string;
+        at: string;
+    }[];
+    colleagues: { id: number; name: string }[];
+}
+
+const INPUT = 'rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
+
+function Listener({ roomId }: { roomId: number }) {
+    useEcho(`staff.chat.${roomId}`, 'StaffChatMessageSent', () =>
+        router.reload({ only: ['messages', 'rooms'] }),
+    );
+
+    return null;
+}
+
+export default function StaffChat({
+    is_team_leader,
+    rooms,
+    room,
+    messages,
+    colleagues,
+}: Props) {
+    const echoReady = useEchoReady();
+    const form = useForm({ body: '' });
+    const [name, setName] = useState('');
+    const [members, setMembers] = useState<number[]>([]);
+
+    // Fallback for when the real-time server is not reachable.
+    usePoll(20000, { only: ['messages', 'rooms'] });
+
+    const send = () => {
+        if (!room || !form.data.body.trim()) {
+            return;
+        }
+
+        form.post(`/staff/chat/${room.id}`, {
+            preserveScroll: true,
+            onSuccess: () => form.reset(),
+        });
+    };
+
+    return (
+        <>
+            <Head title="Chat" />
+            <h1 className="text-3xl font-black">Chat</h1>
+            {echoReady && room && <Listener roomId={room.id} />}
+
+            <div className="mt-6 grid gap-6 sm:grid-cols-[14rem_1fr]">
+                <aside className="space-y-3 text-sm">
+                    <select
+                        aria-label="Message a colleague"
+                        value=""
+                        onChange={(e) =>
+                            e.target.value &&
+                            router.post('/staff/chat/direct', {
+                                employee_id: e.target.value,
+                            })
+                        }
+                        className={`${INPUT} w-full`}
+                    >
+                        <option value="">Message a colleague…</option>
+                        {colleagues.map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.name}
+                            </option>
+                        ))}
+                    </select>
+                    <ul className="space-y-1">
+                        {rooms.map((r) => (
+                            <li key={r.id}>
+                                <Link
+                                    href={`/staff/chat/${r.id}`}
+                                    aria-current={
+                                        room?.id === r.id ? 'page' : undefined
+                                    }
+                                    className={`flex justify-between rounded-lg px-3 py-2 ${room?.id === r.id ? 'bg-theme-surface font-bold' : ''}`}
+                                >
+                                    <span>{r.title}</span>
+                                    {r.unread > 0 && (
+                                        <span className="rounded-full bg-cyan-500 px-2 text-xs font-bold text-white">
+                                            {r.unread}
+                                        </span>
+                                    )}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                    {is_team_leader && (
+                        <details>
+                            <summary className="cursor-pointer font-bold">
+                                New group
+                            </summary>
+                            <div className="mt-2 space-y-2">
+                                <input
+                                    aria-label="Group name"
+                                    placeholder="Group name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    className={`${INPUT} w-full`}
+                                />
+                                <div className="max-h-40 overflow-y-auto">
+                                    {colleagues.map((c) => (
+                                        <label
+                                            key={c.id}
+                                            className="flex items-center gap-2"
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={members.includes(c.id)}
+                                                onChange={(e) =>
+                                                    setMembers(
+                                                        e.target.checked
+                                                            ? [...members, c.id]
+                                                            : members.filter(
+                                                                  (m) =>
+                                                                      m !== c.id,
+                                                              ),
+                                                    )
+                                                }
+                                            />
+                                            {c.name}
+                                        </label>
+                                    ))}
+                                </div>
+                                <button
+                                    type="button"
+                                    disabled={!name || members.length === 0}
+                                    onClick={() =>
+                                        router.post('/staff/chat/groups', {
+                                            name,
+                                            member_ids: members,
+                                        })
+                                    }
+                                    className="rounded-lg border border-theme px-3 py-1 text-xs font-bold disabled:opacity-50"
+                                >
+                                    Create
+                                </button>
+                            </div>
+                        </details>
+                    )}
+                </aside>
+
+                <section>
+                    {room === null ? (
+                        <p className="text-sm text-theme-muted">
+                            Pick a conversation.
+                        </p>
+                    ) : (
+                        <>
+                            <h2 className="font-bold">{room.title}</h2>
+                            <p className="mb-3 text-xs text-theme-muted">
+                                {room.members.join(', ')}
+                            </p>
+                            <ul className="neo-panel flex max-h-[28rem] flex-col-reverse gap-2 overflow-y-auto rounded-2xl p-4 text-sm">
+                                {[...messages].reverse().map((m) => (
+                                    <li
+                                        key={m.id}
+                                        className={m.mine ? 'text-right' : ''}
+                                    >
+                                        <p className="text-xs text-theme-muted">
+                                            {m.mine ? 'You' : m.sender} · {m.at}
+                                        </p>
+                                        <p className="whitespace-pre-wrap">
+                                            {m.body}
+                                        </p>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="mt-3 flex gap-2">
+                                <textarea
+                                    aria-label="Message"
+                                    rows={2}
+                                    value={form.data.body}
+                                    onChange={(e) =>
+                                        form.setData('body', e.target.value)
+                                    }
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && !e.shiftKey) {
+                                            e.preventDefault();
+                                            send();
+                                        }
+                                    }}
+                                    className={`${INPUT} flex-1`}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={send}
+                                    disabled={form.processing || !form.data.body}
+                                    className="rounded-xl bg-foreground px-5 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                                >
+                                    Send
+                                </button>
+                            </div>
+                            <p className="mt-1 text-xs text-theme-muted">
+                                Messages cannot be edited or deleted.
+                            </p>
+                        </>
+                    )}
+                </section>
+            </div>
+        </>
+    );
+}
+
+StaffChat.layout = (page: ReactNode) => <StaffLayout>{page}</StaffLayout>;

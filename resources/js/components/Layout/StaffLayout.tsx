@@ -8,6 +8,7 @@ const TABS = [
     { label: 'Leave', href: '/staff/leave' },
     { label: 'Evaluations', href: '/staff/evaluations' },
     { label: 'News', href: '/staff/announcements' },
+    { label: 'Chat', href: '/staff/chat' },
     { label: 'Meetings', href: '/staff/meetings' },
     { label: 'Documents', href: '/staff/documents' },
     { label: 'Payslips', href: '/staff/payslips' },
@@ -22,10 +23,15 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     return (
         <div className="min-h-screen bg-background text-foreground">
             <header className="border-b border-theme">
-                <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3">
-                    <nav aria-label="Staff portal" className="flex gap-2">
+                <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+                    <nav aria-label="Staff portal" className="flex flex-wrap gap-2">
                         {TABS.map((tab) => {
-                            const active = url === tab.href;
+                            const path = url.split('?')[0];
+                            const active =
+                                tab.href === '/staff'
+                                    ? path === tab.href
+                                    : path === tab.href ||
+                                      path.startsWith(`${tab.href}/`);
 
                             return (
                                 <Link

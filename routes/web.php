@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatController;
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
@@ -108,6 +109,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
 use App\Http\Controllers\Staff\AnnouncementController as StaffAnnouncementController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
+use App\Http\Controllers\Staff\ChatController as StaffChatController;
 use App\Http\Controllers\Staff\DocumentController as StaffDocumentController;
 use App\Http\Controllers\Staff\EvaluationController as StaffEvaluationController;
 use App\Http\Controllers\Staff\ExpenseController as StaffExpenseController;
@@ -376,6 +378,10 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store');
         Route::post('/expenses/{expense}/decision', [StaffExpenseController::class, 'decide'])->name('expenses.decide');
         Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
+        Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
+        Route::post('/chat/direct', [StaffChatController::class, 'direct'])->name('chat.direct');
+        Route::post('/chat/groups', [StaffChatController::class, 'group'])->name('chat.group');
+        Route::post('/chat/{room}', [StaffChatController::class, 'send'])->middleware('throttle:120,1')->whereNumber('room')->name('chat.send');
         Route::get('/meetings', [StaffMeetingController::class, 'index'])->name('meetings');
         Route::post('/meetings', [StaffMeetingController::class, 'store'])->name('meetings.store');
         Route::get('/meetings/{meeting}', [StaffMeetingController::class, 'show'])->name('meetings.show');
@@ -413,6 +419,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('staff-chat/{room?}', [AdminStaffChatController::class, 'index'])->name('staff-chat.index');
     Route::get('emergency', [AdminEmergencyController::class, 'index'])->name('emergency.index');
     Route::post('emergency/toggle', [AdminEmergencyController::class, 'toggle'])->name('emergency.toggle');
     Route::post('emergency/suspend', [AdminEmergencyController::class, 'suspend'])->name('emergency.suspend');

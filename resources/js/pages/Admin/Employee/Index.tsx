@@ -34,6 +34,12 @@ export default function EmployeeIndex({
                 <h1 className="text-2xl font-bold text-white">Employees</h1>
                 <div className="flex gap-3">
                     <Link
+                        href={adminRoutes.staffChat.index.url()}
+                        className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-zinc-200"
+                    >
+                        Staff chat archive
+                    </Link>
+                    <Link
                         href={adminRoutes.employees.documents.index.url()}
                         className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-zinc-200"
                     >
