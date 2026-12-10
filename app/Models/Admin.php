@@ -6,6 +6,7 @@ use App\Leads\Enums\LeadRole;
 use App\Leads\Models\AdminNotification;
 use App\Support\AdminSections;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -136,6 +137,16 @@ class Admin extends Authenticatable
      * Whether this admin holds the role for the given CMS section
      * (see AdminSections for how roles are derived).
      */
+    /**
+     * The HR record of this staff account. The mother admin and Super Admins have none.
+     *
+     * @return HasOne<Employee, $this>
+     */
+    public function employee(): HasOne
+    {
+        return $this->hasOne(Employee::class);
+    }
+
     public function canAccessSection(string $sectionKey): bool
     {
         return in_array($sectionKey, AdminSections::rolesFor($this), true);

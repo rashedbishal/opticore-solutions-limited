@@ -96,8 +96,16 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectTo(
-            guests: fn (Request $request) => $request->is('admin*') ? route('admin.login') : '/login',
-            users: fn (Request $request) => $request->is('admin*') ? route('admin.home') : route('home'),
+            guests: fn (Request $request) => match (true) {
+                $request->is('admin*') => route('admin.login'),
+                $request->is('staff*') => route('staff.login'),
+                default => '/login',
+            },
+            users: fn (Request $request) => match (true) {
+                $request->is('admin*') => route('admin.home'),
+                $request->is('staff*') => route('staff.home'),
+                default => route('home'),
+            },
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

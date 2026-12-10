@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers\Staff;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The employee portal's own sign-in page (Tier 0 ORG-03 B). It uses the same
+ * staff accounts and the same `admin` guard as the CMS login; it only differs in
+ * where it lands (the portal, not the CMS) and how it looks.
+ */
+class LoginController extends Controller
+{
+    public function create(): Response
+    {
+        return Inertia::render('Staff/Login');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (! Auth::guard('admin')->attempt($credentials)) {
+            return back()->withErrors([
+                'email' => 'The provided credentials do not match our records.',
+            ])->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        $email = Str::lower($request->string('email'));
+        RateLimiter::clear(md5('admin-login'.$email.'|'.$request->ip()));
+        RateLimiter::clear(md5('admin-login'.'account:'.$email));
+
+        return redirect()->intended(route('staff.home'));
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        Auth::guard('admin')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('staff.login');
+    }
+}

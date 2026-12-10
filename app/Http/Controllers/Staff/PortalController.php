@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers\Staff;
+
+use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\Employee;
+use App\Support\AdminSections;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The signed-in employee's own home and profile. It only ever shows the
+ * signed-in person's own record: nothing here takes an employee id.
+ *
+ * Staff accounts without an employee record (the mother admin and Super
+ * Admins, Tier 0 ORG-04) have no portal and go to the CMS.
+ */
+class PortalController extends Controller
+{
+    public function home(Request $request): Response|RedirectResponse
+    {
+        $employee = $this->employee($request);
+
+        if ($employee === null) {
+            return redirect()->route('admin.home');
+        }
+
+        $admin = $employee->account;
+        $employee->load(['department', 'designation', 'employmentType', 'manager.designation', 'secondaryManagers', 'directReports']);
+
+        return Inertia::render('Staff/Home', [
+            'employee' => [
+                'name' => $employee->full_name,
+                'code' => $employee->employee_code,
+                'department' => $employee->department->name,
+                'designation' => $employee->designation->name,
+                'type' => $employee->employmentType->name,
+                'joined_on' => $employee->joined_on->toDateString(),
+                'is_team_leader' => $employee->isTeamLeader(),
+                'manager' => $employee->manager?->full_name,
+                'secondary_managers' => $employee->secondaryManagers->pluck('full_name')->all(),
+                'team' => $employee->directReports->where('status', 'active')->map(fn (Employee $e): array => ['name' => $e->full_name])->values()->all(),
+            ],
+            'links' => [
+                'cms' => $this->hasCmsAccess($admin),
+                'meals' => $admin->canAccess('meal-management'),
+            ],
+        ]);
+    }
+
+    public function profile(Request $request): Response|RedirectResponse
+    {
+        $employee = $this->employee($request);
+
+        if ($employee === null) {
+            return redirect()->route('admin.home');
+        }
+
+        return Inertia::render('Staff/Profile', [
+            'profile' => [
+                'name' => $employee->full_name,
+                'code' => $employee->employee_code,
+                'email' => $employee->account->email,
+                'department' => $employee->department->name,
+                'designation' => $employee->designation->name,
+                'phone' => $employee->phone,
+                'personal_email' => $employee->personal_email,
+                'present_address' => $employee->present_address,
+                'permanent_address' => $employee->permanent_address,
+                'emergency_contact_name' => $employee->emergency_contact_name,
+                'emergency_contact_phone' => $employee->emergency_contact_phone,
+                'nid_hint' => $employee->nid === null ? null : '••••'.substr($employee->nid, -4),
+            ],
+        ]);
+    }
+
+    /**
+     * Employees change their own contact and emergency details freely. Their
+     * name, ID, NID, job and department are HR's to change (Tier 2 HR-02 A).
+     */
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $employee = $this->employee($request);
+        abort_if($employee === null, 404);
+
+        $employee->update($request->validate([
+            'phone' => ['nullable', 'string', 'max:32'],
+            'personal_email' => ['nullable', 'email', 'max:255'],
+            'present_address' => ['nullable', 'string', 'max:1000'],
+            'permanent_address' => ['nullable', 'string', 'max:1000'],
+            'emergency_contact_name' => ['nullable', 'string', 'max:255'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:32'],
+        ]));
+
+        return back()->with('success', 'Your details were saved.');
+    }
+
+    private function employee(Request $request): ?Employee
+    {
+        /** @var Admin $admin */
+        $admin = $request->user('admin');
+
+        return Employee::query()->where('admin_id', $admin->getKey())->first();
+    }
+
+    private function hasCmsAccess(Admin $admin): bool
+    {
+        return AdminSections::forAdmin($admin) !== [];
+    }
+}

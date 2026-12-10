@@ -87,6 +87,8 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
+use App\Http\Controllers\Staff\LoginController as StaffLoginController;
+use App\Http\Controllers\Staff\PortalController as StaffPortalController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\RedirectAdminToPanel;
 use Illuminate\Http\Request;
@@ -304,6 +306,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('auth:admin')->group(function () {
         Route::post('/logout', [AdminLoginController::class, 'destroy'])->name('logout');
+    });
+});
+
+// Employee portal: its own sign-in page, same staff accounts (Tier 0 ORG-03 B)
+Route::prefix('staff')->name('staff.')->group(function () {
+    Route::middleware('guest:admin')->group(function () {
+        Route::get('/login', [StaffLoginController::class, 'create'])->name('login');
+        Route::post('/login', [StaffLoginController::class, 'store'])->middleware('throttle:admin-login');
+    });
+
+    Route::middleware(['auth:admin', 'admin.session'])->group(function () {
+        Route::get('/', [StaffPortalController::class, 'home'])->name('home');
+        Route::get('/profile', [StaffPortalController::class, 'profile'])->name('profile');
+        Route::put('/profile', [StaffPortalController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
     });
 });
 

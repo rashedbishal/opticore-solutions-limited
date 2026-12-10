@@ -1,0 +1,51 @@
+import type { ReactNode } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import { LogOut } from 'lucide-react';
+
+const TABS = [
+    { label: 'Home', href: '/staff' },
+    { label: 'My profile', href: '/staff/profile' },
+];
+
+/** Plain shell for the employee portal: name, two pages and sign out. */
+export default function StaffLayout({ children }: { children: ReactNode }) {
+    const { url } = usePage();
+
+    return (
+        <div className="min-h-screen bg-background text-foreground">
+            <header className="border-b border-theme">
+                <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3">
+                    <nav aria-label="Staff portal" className="flex gap-2">
+                        {TABS.map((tab) => {
+                            const active = url === tab.href;
+
+                            return (
+                                <Link
+                                    key={tab.href}
+                                    href={tab.href}
+                                    aria-current={active ? 'page' : undefined}
+                                    className={`rounded-full px-4 py-2 text-xs font-bold ${
+                                        active
+                                            ? 'bg-foreground text-background'
+                                            : 'text-theme-muted hover:text-foreground'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                    <Link
+                        href="/staff/logout"
+                        method="post"
+                        as="button"
+                        className="flex items-center gap-2 text-xs font-bold text-theme-muted hover:text-foreground"
+                    >
+                        <LogOut className="h-4 w-4" /> Sign out
+                    </Link>
+                </div>
+            </header>
+            <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>
+        </div>
+    );
+}

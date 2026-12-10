@@ -27,6 +27,13 @@ class SectionController extends Controller
             return redirect()->route('admin.meal-management.index');
         }
 
+        $sections = AdminSections::forAdmin($admin);
+
+        // An employee with no CMS access has nothing here: their home is the staff portal.
+        if ($sections === [] && $admin->employee()->exists()) {
+            return redirect()->route('staff.home');
+        }
+
         return Inertia::render('Admin/Home', [
             'sections' => array_map(
                 fn (array $section): array => [

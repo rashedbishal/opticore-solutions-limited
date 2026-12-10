@@ -30,6 +30,8 @@ class HandleInertiaRequests extends Middleware
      */
     protected $withoutSsr = [
         'admin/*',
+        'staff',
+        'staff/*',
         'dashboard',
         'profile',
         'checkout',
