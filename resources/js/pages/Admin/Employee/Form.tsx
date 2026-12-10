@@ -348,6 +348,18 @@ export default function EmployeeForm({
                 >
                     Back
                 </Link>
+                {employee && (
+                    <Link
+                        href={adminRoutes.employees.offboarding.show.url(
+                            employee.id,
+                        )}
+                        className="ml-auto rounded-lg border border-red-400/30 px-5 py-2 text-sm text-red-300"
+                    >
+                        {employee.status === 'active'
+                            ? 'Leaving the company'
+                            : 'Leaving details'}
+                    </Link>
+                )}
             </div>
         </form>
     );

@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\CustomerConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
+use App\Http\Controllers\Admin\EmployeeOffboardingController as AdminEmployeeOffboardingController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationController;
@@ -340,7 +341,15 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::get('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'show'])->name('employees.offboarding.show');
+    Route::post('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'start'])->name('employees.offboarding.start');
+    Route::put('employees/{employee}/offboarding/items/{item}', [AdminEmployeeOffboardingController::class, 'tick'])->name('employees.offboarding.tick');
+    Route::post('employees/{employee}/offboarding/{offboarding}/cancel', [AdminEmployeeOffboardingController::class, 'cancel'])->name('employees.offboarding.cancel');
+    Route::post('employees/{employee}/offboarding/{offboarding}/complete', [AdminEmployeeOffboardingController::class, 'complete'])->name('employees.offboarding.complete');
     Route::prefix('employee-setup')->name('employees.setup.')->group(function () {
+        Route::post('checklist', [AdminOrganisationController::class, 'storeTemplate'])->name('checklist.store');
+        Route::put('checklist/{template}', [AdminOrganisationController::class, 'updateTemplate'])->name('checklist.update');
+        Route::delete('checklist/{template}', [AdminOrganisationController::class, 'destroyTemplate'])->name('checklist.destroy');
         Route::get('/', [AdminOrganisationController::class, 'index'])->name('index');
         Route::post('departments', [AdminOrganisationController::class, 'storeDepartment'])->name('departments.store');
         Route::put('departments/{department}', [AdminOrganisationController::class, 'updateDepartment'])->name('departments.update');

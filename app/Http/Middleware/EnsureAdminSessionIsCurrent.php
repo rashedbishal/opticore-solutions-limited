@@ -27,6 +27,15 @@ class EnsureAdminSessionIsCurrent
             return $next($request);
         }
 
+        // A switched-off account (for example, an employee who left) is signed out at once.
+        if ($admin->disabled_at !== null) {
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('admin.login')->with('error', 'This account has been switched off.');
+        }
+
         $sessionKey = 'admin_security_stamp';
         $currentStamp = $admin->securityStamp();
 

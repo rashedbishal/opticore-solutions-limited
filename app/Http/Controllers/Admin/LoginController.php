@@ -33,7 +33,7 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::guard('admin')->attempt($credentials)) {
+        if (Auth::guard('admin')->attempt($credentials + ['disabled_at' => null])) {
             $request->session()->regenerate();
 
             $email = Str::lower($request->string('email'));

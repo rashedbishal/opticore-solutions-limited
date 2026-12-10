@@ -26,6 +26,13 @@ interface Counted {
     id: number;
     name: string;
     employees_count: number;
+    notice_period_days?: number;
+}
+
+interface Step {
+    id: number;
+    title: string;
+    is_active: boolean;
 }
 
 const act = (method: 'post' | 'put' | 'delete', url: string, data = {}) =>
@@ -43,6 +50,7 @@ function NameRow({
     label: string;
 }) {
     const [name, setName] = useState(item.name);
+    const [notice, setNotice] = useState(String(item.notice_period_days ?? ''));
 
     return (
         <li className="flex flex-wrap items-center gap-2">
@@ -52,10 +60,31 @@ function NameRow({
                 onChange={(e) => setName(e.target.value)}
                 className={`${INPUT} max-w-xs`}
             />
+            {item.notice_period_days !== undefined && (
+                <label className="flex items-center gap-2 text-sm text-zinc-400">
+                    Notice days
+                    <input
+                        type="number"
+                        min={0}
+                        max={365}
+                        value={notice}
+                        onChange={(e) => setNotice(e.target.value)}
+                        className={`${INPUT} !w-20`}
+                    />
+                </label>
+            )}
             <button
                 type="button"
                 className={BUTTON}
-                onClick={() => act('put', saveUrl, { name })}
+                onClick={() =>
+                    act(
+                        'put',
+                        saveUrl,
+                        notice === ''
+                            ? { name }
+                            : { name, notice_period_days: Number(notice) },
+                    )
+                }
             >
                 Save
             </button>
@@ -188,14 +217,48 @@ function DepartmentRow({ department }: { department: Department }) {
     );
 }
 
+function StepRow({ step }: { step: Step }) {
+    const [title, setTitle] = useState(step.title);
+    const routes = adminRoutes.employees.setup.checklist;
+
+    return (
+        <li className="flex flex-wrap items-center gap-2">
+            <input
+                aria-label="Checklist step"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className={`${INPUT} max-w-lg`}
+            />
+            <button
+                type="button"
+                className={BUTTON}
+                onClick={() =>
+                    act('put', routes.update.url(step.id), { title })
+                }
+            >
+                Save
+            </button>
+            <button
+                type="button"
+                className={GHOST}
+                onClick={() => act('delete', routes.destroy.url(step.id))}
+            >
+                Remove
+            </button>
+        </li>
+    );
+}
+
 export default function OrganisationIndex({
     departments,
     designations,
     employmentTypes,
+    checklist = [],
 }: {
     departments: Department[];
     designations: Counted[];
     employmentTypes: Counted[];
+    checklist?: Step[];
 }) {
     const setup = adminRoutes.employees.setup;
 
@@ -276,6 +339,25 @@ export default function OrganisationIndex({
                 <AddRow
                     label="employment type"
                     url={setup.employmentTypes.store.url()}
+                />
+            </section>
+
+            <section className={CARD}>
+                <h2 className="mb-1 text-lg font-bold text-white">
+                    Leaving checklist
+                </h2>
+                <p className="mb-3 text-sm text-zinc-400">
+                    These steps are copied onto everyone who starts leaving.
+                    Changes apply to people who start leaving from now on.
+                </p>
+                <ul className="space-y-2">
+                    {checklist.map((step) => (
+                        <StepRow key={step.id} step={step} />
+                    ))}
+                </ul>
+                <AddRow
+                    label="checklist step"
+                    url={setup.checklist.store.url()}
                 />
             </section>
         </div>

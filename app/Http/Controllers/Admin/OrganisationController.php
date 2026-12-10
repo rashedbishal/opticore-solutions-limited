@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
 use App\Models\EmploymentType;
+use App\Models\OffboardingTemplate;
 use App\Support\Staff\OrgStructure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +39,8 @@ class OrganisationController extends Controller
                         ->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
                 ]),
             'designations' => Designation::query()->withCount('employees')->orderBy('name')->get(['id', 'name']),
-            'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name']),
+            'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days']),
+            'checklist' => OffboardingTemplate::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'title', 'is_active']),
         ]);
     }
 
@@ -101,7 +103,10 @@ class OrganisationController extends Controller
 
     public function updateEmploymentType(Request $request, EmploymentType $employmentType): RedirectResponse
     {
-        $employmentType->update($request->validate(['name' => ['required', 'string', 'max:255', Rule::unique('admin.employment_types', 'name')->ignore($employmentType->id)->whereNull('deleted_at')]]));
+        $employmentType->update($request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('admin.employment_types', 'name')->ignore($employmentType->id)->whereNull('deleted_at')],
+            'notice_period_days' => ['sometimes', 'integer', 'min:0', 'max:365'],
+        ]));
 
         return back()->with('success', 'Employment type saved.');
     }
@@ -109,6 +114,29 @@ class OrganisationController extends Controller
     public function destroyEmploymentType(EmploymentType $employmentType): RedirectResponse
     {
         return $this->deleteUnused($employmentType, Employee::where('employment_type_id', $employmentType->id)->exists(), 'Employees still use this employment type.');
+    }
+
+    public function storeTemplate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['title' => ['required', 'string', 'max:255']]);
+
+        OffboardingTemplate::create($validated + ['sort_order' => (int) OffboardingTemplate::max('sort_order') + 1]);
+
+        return back()->with('success', 'Checklist step added. It applies to people who start leaving from now on.');
+    }
+
+    public function updateTemplate(Request $request, OffboardingTemplate $template): RedirectResponse
+    {
+        $template->update($request->validate(['title' => ['required', 'string', 'max:255'], 'is_active' => ['sometimes', 'boolean']]));
+
+        return back()->with('success', 'Checklist step saved.');
+    }
+
+    public function destroyTemplate(OffboardingTemplate $template): RedirectResponse
+    {
+        $template->delete();
+
+        return back()->with('success', 'Checklist step removed.');
     }
 
     private function deleteUnused(Model $model, bool $inUse, string $message): RedirectResponse

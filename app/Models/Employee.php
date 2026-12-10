@@ -121,6 +121,14 @@ class Employee extends Model
         return $this->hasMany(Department::class, 'team_leader_employee_id');
     }
 
+    /**
+     * @return HasMany<Offboarding, $this>
+     */
+    public function offboardings(): HasMany
+    {
+        return $this->hasMany(Offboarding::class)->latest();
+    }
+
     public function isTeamLeader(): bool
     {
         return $this->ledDepartments()->exists();
