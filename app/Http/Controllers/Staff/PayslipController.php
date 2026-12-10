@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Payslip;
+use App\Support\Pdf\PdfPassword;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +44,16 @@ class PayslipController extends Controller
             ->format('a4')->name("salary-statement-{$year}.pdf");
     }
 
+    public function password(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['password' => ['nullable', 'string', 'min:8', 'max:64', 'regex:/^[!-~]+$/', 'doesnt_start_with:-']]);
+        $employee = Employee::query()->where('admin_id', $request->user('admin')->getKey())->firstOrFail();
+
+        $employee->forceFill(['payslip_password' => $validated['password'] ?? null])->save();
+
+        return back()->with('success', filled($validated['password'] ?? null) ? 'Payslips will be emailed to you, locked with that password.' : 'Payslips will no longer be emailed as files.');
+    }
+
     public function index(Request $request): Response|RedirectResponse
     {
         $employee = Employee::query()->where('admin_id', $request->user('admin')->getKey())->first();
@@ -52,6 +63,9 @@ class PayslipController extends Controller
         }
 
         return Inertia::render('Staff/Payslips', [
+            // Whether files are emailed at all, and whether this person has chosen a password.
+            'emailing' => app(PdfPassword::class)->available(),
+            'hasPassword' => filled($employee->getAttribute('payslip_password')),
             'payslips' => Payslip::query()->with('run')->where('employee_id', $employee->id)
                 ->whereHas('run', fn ($q) => $q->where('status', 'paid'))->get()->sortByDesc(fn (Payslip $p) => $p->run->period)->map(fn (Payslip $p): array => [
                     'id' => $p->id,

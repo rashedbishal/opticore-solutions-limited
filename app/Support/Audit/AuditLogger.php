@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 class AuditLogger
 {
     /** Attributes whose values are never copied into the audit trail. */
-    public const ALWAYS_REDACTED = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_recovery', 'screen_pin'];
+    public const ALWAYS_REDACTED = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_recovery', 'screen_pin', 'payslip_password'];
 
     public const REDACTED = '[redacted]';
 

@@ -10,6 +10,9 @@ return [
     // SEC-14: path of the ClamAV scanner, e.g. /usr/bin/clamdscan. Empty = uploads are not scanned.
     'clamav' => env('CLAMAV_PATH'),
 
+    // PAY-11: path of qpdf, e.g. /usr/bin/qpdf. Empty = payslips are not emailed as files.
+    'qpdf' => env('QPDF_PATH'),
+
     // SEC-16: downloads that take data out of the system, logged each time.
     'export_routes' => [
         'admin.payroll.bank-list', 'admin.accounting.journal.export', 'admin.configuration.backup', 'admin.employees.documents.download', 'admin.meal-management.export*',

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
+    emailing?: boolean;
+    hasPassword?: boolean;
     payslips: {
         id: number;
         period: string;
@@ -12,7 +14,65 @@ interface Props {
     }[];
 }
 
-export default function Payslips({ payslips }: Props) {
+function EmailPassword({ hasPassword }: { hasPassword: boolean }) {
+    const form = useForm({ password: '' });
+    const send = (password: string) => {
+        form.transform(() => ({ password }));
+        form.put('/staff/payslips/password', {
+            preserveScroll: true,
+            onSuccess: () => form.reset(),
+        });
+    };
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                send(form.data.password);
+            }}
+            className="mt-4 max-w-md space-y-2 text-sm"
+        >
+            <label htmlFor="payslip_password" className="block">
+                {hasPassword
+                    ? 'Payslips are emailed to you as locked PDFs. Set a new password here.'
+                    : 'To get payslips by email, choose a password for the PDF. Do not reuse your sign-in password.'}
+            </label>
+            <input
+                id="payslip_password"
+                type="password"
+                autoComplete="new-password"
+                value={form.data.password}
+                onChange={(e) => form.setData('password', e.target.value)}
+                className="w-full rounded-xl border border-theme bg-theme-surface px-3 py-2"
+            />
+            {form.errors.password && (
+                <p className="text-xs text-red-500">{form.errors.password}</p>
+            )}
+            <button
+                type="submit"
+                disabled={form.processing || form.data.password.length < 8}
+                className="rounded-xl border border-theme px-4 py-2 text-xs font-bold disabled:opacity-50"
+            >
+                Save password
+            </button>
+            {hasPassword && (
+                <button
+                    type="button"
+                    onClick={() => send('')}
+                    className="ml-3 text-xs font-bold text-cyan-500"
+                >
+                    Stop emailing them
+                </button>
+            )}
+        </form>
+    );
+}
+
+export default function Payslips({
+    payslips,
+    emailing = false,
+    hasPassword = false,
+}: Props) {
     return (
         <>
             <Head title="My payslips" />
@@ -30,6 +90,7 @@ export default function Payslips({ payslips }: Props) {
                     ),
                 )}
             </p>
+            {emailing && <EmailPassword hasPassword={hasPassword} />}
             {payslips.length === 0 ? (
                 <p className="mt-4 text-sm text-theme-muted">
                     Nothing yet. Payslips appear here once the month is paid.

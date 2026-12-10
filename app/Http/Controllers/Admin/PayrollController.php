@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendPayslipPdf;
 use App\Models\Employee;
 use App\Models\PayItem;
 use App\Models\PayrollAdjustment;
@@ -240,6 +241,7 @@ class PayrollController extends Controller
 
             if ($account !== null) {
                 $notifications->toStaff($account, "Your payslip for {$run->period} is ready", 'Payslip ready', ['Open the staff portal to see it.'], 'See my payslips', route('staff.payslips'));
+                SendPayslipPdf::dispatch($slip->id);
             }
         }
 

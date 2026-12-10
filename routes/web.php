@@ -455,6 +455,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
         Route::get('/payslips/statement/{year}', [StaffPayslipController::class, 'statement'])->whereNumber('year')->name('payslips.statement');
         Route::get('/payslips/{payslip}/pdf', [StaffPayslipController::class, 'pdf'])->name('payslips.pdf');
+        Route::put('/payslips/password', [StaffPayslipController::class, 'password'])->name('payslips.password');
         Route::get('/expenses', [StaffExpenseController::class, 'index'])->name('expenses');
         Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store');
         Route::post('/expenses/{expense}/decision', [StaffExpenseController::class, 'decide'])->name('expenses.decide');
