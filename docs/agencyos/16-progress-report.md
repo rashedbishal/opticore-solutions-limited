@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (second update)
-**Overall progress: about 23%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (third update)
+**Overall progress: about 24%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -14,9 +14,10 @@ existing pieces.)
   save an order form, send it as a request, a counselor writes a quotation, a Super Admin approves big
   discounts, the client approves, a confirmed order and invoices follow, accounts record payments and
   send receipts, and clients get payment reminders.
-- The **staff side has just started**: HR can now add employees, departments and job titles. Projects and
-  tasks, attendance, performance, payroll and accounting have not been started. They are most of the
-  remaining work.
+- The **staff side has started**: HR can add employees, departments and job titles, employees have their own
+  portal, and HR can run the leaving process (checklist, last day, login switched off). Clients can now pay
+  invoices online. Projects and tasks, attendance, performance, payroll and accounting have not been
+  started. They are most of the remaining work.
 - **Nothing is live.** The code is merged on the developer's computer only. It needs a first deploy.
 
 ## How the percentage is worked out
@@ -27,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
+Total weight: 191. Points done: 45.7. Overall: 45.7 / 191 = **24%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -38,7 +39,7 @@ Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
 | M5 | Quotations and orders | 12 | 70% | 8.4 |
 | M6 | Projects and tasks | 12 | 3% | 0.4 |
 | M7 | Templates and task assignment | 12 | 0% | 0.0 |
-| M8 | Employees and HR | 12 | 12% | 1.4 |
+| M8 | Employees and HR | 12 | 25% | 3.0 |
 | M9 | Attendance, leave, overtime | 8 | 0% | 0.0 |
 | M10 | Performance evaluation | 8 | 0% | 0.0 |
 | M11 | Super Admin control centre | 12 | 15% | 1.8 |
@@ -50,7 +51,7 @@ Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 0% | 0.0 |
 | M19 | Payroll | 12 | 0% | 0.0 |
-| M20 | Client billing and payments | 8 | 65% | 5.2 |
+| M20 | Client billing and payments | 8 | 75% | 6.0 |
 | M21 | Approval engine | 8 | 55% | 4.4 |
 
 ## What is built
@@ -84,6 +85,8 @@ Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
 - Draft invoices follow the payment schedule. Staff issue them with a gap-free number.
 - Accounts record cash, bank or online payments, with receipts, and the tax certificate when a client withholds tax.
 - Clients see invoices, payments, receipts and PDFs.
+- Clients can pay an invoice (or part of it) online in BDT through SSLCommerz. It uses its own separate
+  path, checks every payment with the gateway, and records it only once. Not yet tried in the sandbox.
 - Reminders 3 days before the due date, on it, and 3 and 7 days after.
 - Emails for every step of the flow.
 
@@ -94,19 +97,24 @@ Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
 - Rules: no reporting loops, a Team Leader must work in their department, leave is routed to the
   direct manager (a Team Leader's goes to a Super Admin).
 - HR screens with a new Employees permission.
+- Employee portal at /staff: own sign-in, home page (job, manager, team) and a profile where employees
+  edit only their contact and emergency details.
+- Leaving the company: notice period per employment type, an HR-set checklist, and a finish step that
+  refuses while the person still leads a department or manages others. Finishing marks them as left
+  and switches off their login and tokens at once.
 
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
 ## What is not built yet
 
-- **Rest of the staff side (about 60% of the remaining work):** the staff portal, leaving and documents,
+- **Rest of the staff side (about 60% of the remaining work):** staff documents,
   projects and tasks, templates and
   automatic task assignment, attendance and leave, overtime, performance evaluation, payroll,
   full accounting, staff chat and calling, meetings.
 - **Roles and permissions install:** waiting for the first deploy.
-- **Online payment of invoices:** not started. The developer will not edit the SSLCommerz library or its
-  payment controller, so it must be built around them.
+- **Online invoice payment checks:** needs one SSLCommerz sandbox run each for success, fail and cancel,
+  and a receipt email after an online payment.
 - **Client chat for projects, and the AI assistant changes.**
 - **Admin settings screens** for values that are currently in configuration files (VAT, limits, reminder days).
 - **Real-time alerts (bell) for staff** for the new order flow. Only emails exist.
@@ -114,7 +122,8 @@ Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
 
 ## Quality checks
 
-- About 1,240 automated server tests and about 110 screen tests. Five older screen tests fail and
+- About 1,256 automated server tests and about 115 screen tests. New work since (leaving the company, online
+  invoice payment) has no automated tests yet, by choice: tests come after the module is done. Five older screen tests fail and
   failed before this work started (Careers, Profile, Portfolio sub-category).
 - Formatting, static analysis, type checks and lint pass on all new code.
 - No change has been made to the SSLCommerz library or its payment controller.
@@ -142,8 +151,8 @@ Total weight: 191. Points done: 43.3. Overall: 43.3 / 191 = **23%**.
 
 1. Deploy what exists, then check the Admins screens, because the permission column was renamed.
 2. Install roles and permissions (needs the deploy first).
-3. Online payment for invoices, built around the SSLCommerz code without editing it.
-4. Continue the staff side: the employee portal and login, leaving and documents, then projects and tasks.
+3. Sandbox-test online invoice payment.
+4. Continue the staff side: projects and tasks first.
 
 ## How this report is kept up to date
 
@@ -159,3 +168,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-07 | 4% | Starting point: existing website, chat, offers, payments, leads. |
 | 2026-12-10 | 22% | Foundations, client accounts, ordering, quotations, invoices, reminders built and merged. Not deployed. |
 | 2026-12-10 | 23% | HR basics: departments, Team Leaders, job titles, employee records and HR screens. |
+| 2026-12-10 | 24% | Employee portal, leaving the company with login block, online invoice payment. Not deployed, not tested in sandbox. |
