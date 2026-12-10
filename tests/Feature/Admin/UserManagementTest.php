@@ -253,6 +253,7 @@ it('blocks a regular admin from viewing the mother admins edit page', function (
 it('lets the mother admin update another admin name, email, password, and permissions', function () {
     $this->actingAs($this->mother, 'admin')
         ->put(route('admin.users.update', $this->regular), [
+            'reason' => 'Test change',
             'name' => 'Renamed Admin',
             'email' => 'renamed@example.com',
             'password' => 'NewSecurePass1!',
@@ -270,6 +271,7 @@ it('lets the mother admin update another admin name, email, password, and permis
 it('lets the mother admin grant full access to another admin via update', function () {
     $this->actingAs($this->mother, 'admin')
         ->put(route('admin.users.update', $this->regular), [
+            'reason' => 'Test change',
             'name' => $this->regular->name,
             'email' => $this->regular->email,
             'full_access' => true,
@@ -287,6 +289,7 @@ it('lets the mother admin update their own name, email, and password', function 
 
     $this->actingAs($this->mother, 'admin')
         ->put(route('admin.users.update', $this->mother), [
+            'reason' => 'Test change',
             'name' => 'Updated Mother',
             'email' => 'updated-mother@example.com',
             'password' => 'AnotherSecurePass1!',
@@ -305,6 +308,7 @@ it('ignores a crafted permissions payload when the mother admin edits themselves
 
     $this->actingAs($this->mother, 'admin')
         ->put(route('admin.users.update', $this->mother), [
+            'reason' => 'Test change',
             'name' => $this->mother->name,
             'email' => $this->mother->email,
             'full_access' => false,
@@ -323,6 +327,7 @@ it('lets a regular admin update their own name, email, and password', function (
 
     $this->actingAs($this->regular, 'admin')
         ->put(route('admin.users.update', $this->regular), [
+            'reason' => 'Test change',
             'name' => 'Updated Self',
             'email' => 'updated-self@example.com',
             'password' => 'YetAnotherSecure1!',
@@ -341,6 +346,7 @@ it('ignores a crafted permissions payload when a regular admin edits themselves'
 
     $this->actingAs($this->regular, 'admin')
         ->put(route('admin.users.update', $this->regular), [
+            'reason' => 'Test change',
             'name' => $this->regular->name,
             'email' => $this->regular->email,
             'full_access' => true,
@@ -362,6 +368,7 @@ it('blocks a regular admin from changing anything on another regular admin, incl
 
     $this->actingAs($this->regular, 'admin')
         ->put(route('admin.users.update', $other), [
+            'reason' => 'Test change',
             'name' => 'Hacked Name',
             'email' => 'hacked@example.com',
             'password' => 'BrandNewSecure1!',
@@ -383,6 +390,7 @@ it('does not change the password when the password field is empty on update', fu
 
     $this->actingAs($this->regular, 'admin')
         ->put(route('admin.users.update', $this->regular), [
+            'reason' => 'Test change',
             'name' => $this->regular->name,
             'email' => $this->regular->email,
             'password' => '',
@@ -395,6 +403,7 @@ it('does not change the password when the password field is empty on update', fu
 it('rejects a duplicate email when an admin updates their own profile', function () {
     $this->actingAs($this->regular, 'admin')
         ->put(route('admin.users.update', $this->regular), [
+            'reason' => 'Test change',
             'name' => $this->regular->name,
             'email' => $this->mother->email,
         ])
@@ -404,6 +413,7 @@ it('rejects a duplicate email when an admin updates their own profile', function
 it('allows updating an admin with their own existing email', function () {
     $this->actingAs($this->regular, 'admin')
         ->put(route('admin.users.update', $this->regular), [
+            'reason' => 'Test change',
             'name' => 'Same Email Admin',
             'email' => $this->regular->email,
         ])
@@ -415,6 +425,7 @@ it('blocks a regular admin from updating the mother admin, including their passw
 
     $this->actingAs($this->regular, 'admin')
         ->put(route('admin.users.update', $this->mother), [
+            'reason' => 'Test change',
             'name' => 'Hacked Mother',
             'email' => 'hacked-mother@example.com',
             'password' => 'BrandNewSecure1!',

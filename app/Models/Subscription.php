@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable(['email'])]
 class Subscription extends Model
 {
+    use Auditable;
+
     /**
      * Mirror the subscriber list onto a matching registered user's
      * "Promotional Emails" preference, regardless of whether the row was

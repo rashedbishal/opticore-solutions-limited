@@ -29,6 +29,7 @@ it('keeps the lead role when the admin is given full access', function () {
 
     $this->actingAs($mother, 'admin')
         ->put(route('admin.users.update', $admin), [
+            'reason' => 'Test change',
             'name' => $admin->name,
             'email' => $admin->email,
             'full_access' => true,
@@ -47,6 +48,7 @@ it('removes the lead role when both boxes are unticked', function () {
 
     $this->actingAs($mother, 'admin')
         ->put(route('admin.users.update', $admin), [
+            'reason' => 'Test change',
             'name' => $admin->name,
             'email' => $admin->email,
             'permissions' => [],
@@ -75,6 +77,7 @@ it('ignores a lead role sent by an admin who is not the mother admin', function 
 
     $this->actingAs($manager, 'admin')
         ->put(route('admin.users.update', $target), [
+            'reason' => 'Test change',
             'name' => $target->name,
             'email' => $target->email,
             'lead_role' => 'manager',

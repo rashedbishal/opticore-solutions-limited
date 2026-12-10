@@ -23,6 +23,7 @@ it('saves which sources an agent may see unowned leads from, and clears them for
     expect(DB::table('lead_source_unassigned_viewers')->where('admin_id', $agent->id)->pluck('lead_source_id')->all())->toBe([$source->id]);
 
     $this->actingAs($mother, 'admin')->put(route('admin.users.update', $agent), [
+            'reason' => 'Test change',
         'name' => $agent->name,
         'email' => $agent->email,
         'lead_role' => 'manager',

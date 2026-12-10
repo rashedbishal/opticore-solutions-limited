@@ -206,7 +206,7 @@ class UserController extends Controller
         $user->update($payload);
 
         if (($accessChanged ?? false) === true) {
-            $user->writeAudit('updated', [], ['access_changed_by' => $actor->name], $validated['reason']);
+            app(\App\Support\Audit\AuditLogger::class)->record($user, 'updated', [], ['access_changed_by' => $actor->name], $validated['reason']);
             app(OrderNotifications::class)->toStaff($user, 'Your access was changed', 'Your access changed', ["{$actor->name} changed what you can open. Reason: {$validated['reason']}"], 'Open', url('/admin'));
         }
 

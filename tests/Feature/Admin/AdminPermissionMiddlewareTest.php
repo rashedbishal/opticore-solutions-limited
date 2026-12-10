@@ -67,6 +67,7 @@ it('lets a regular admin granted the users permission manage other admins passwo
 
     $this->actingAs($admin, 'admin')
         ->put(route('admin.users.update', $other), [
+            'reason' => 'Test change',
             'password' => 'BrandNewSecure1!',
         ])
         ->assertRedirect(route('admin.users.index'));
