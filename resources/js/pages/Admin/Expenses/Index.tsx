@@ -38,6 +38,12 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Expenses</h1>
                 <Link
+                    href={routes.pettyCash.index.url()}
+                    className="mr-4 ml-auto text-sm text-cyan-300"
+                >
+                    Petty cash →
+                </Link>
+                <Link
                     href={routes.vendors.index.url()}
                     className="text-sm text-cyan-300"
                 >

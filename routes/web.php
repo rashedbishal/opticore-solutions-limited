@@ -58,6 +58,7 @@ use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestContro
 use App\Http\Controllers\Admin\OrganisationController as AdminOrganisationController;
 use App\Http\Controllers\Admin\PayrollController as AdminPayrollController;
 use App\Http\Controllers\Admin\PendingPaymentController;
+use App\Http\Controllers\Admin\PettyCashController as AdminPettyCashController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
@@ -401,6 +402,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('{expense}/decision', [AdminExpenseController::class, 'decide'])->name('decide');
         Route::post('{expense}/reimburse', [AdminExpenseController::class, 'reimburse'])->name('reimburse');
         Route::get('{expense}/receipt', [AdminExpenseController::class, 'receipt'])->name('receipt');
+        Route::get('petty-cash', [AdminPettyCashController::class, 'index'])->name('petty-cash.index');
+        Route::post('petty-cash', [AdminPettyCashController::class, 'store'])->name('petty-cash.store');
         Route::get('vendors', [AdminVendorController::class, 'index'])->name('vendors.index');
         Route::post('vendors', [AdminVendorController::class, 'storeVendor'])->name('vendors.store');
         Route::post('vendors/bills', [AdminVendorController::class, 'storeBill'])->name('vendors.bills.store');
