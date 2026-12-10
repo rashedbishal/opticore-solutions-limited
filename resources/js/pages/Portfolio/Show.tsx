@@ -233,6 +233,12 @@ export default function PortfolioShow({ categories, meta }: Props) {
                                 category opens into its own sub-category tabs so
                                 you can drill straight into relevant work.
                             </p>
+                            <Link
+                                href="/portfolio-search"
+                                className="mt-6 inline-block text-sm font-bold text-cyan-500"
+                            >
+                                Search all our work →
+                            </Link>
                         </motion.div>
                     </div>
                 </section>
