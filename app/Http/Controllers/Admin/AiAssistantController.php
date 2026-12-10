@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\AiKnowledge;
 use App\Models\AiReply;
 use App\Support\AgencySettings;
+use App\Support\Ai\AiSwitch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ class AiAssistantController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('Admin/AiAssistant/Index', [
-            'enabled' => AgencySettings::int('ai.client_chat_enabled') === 1,
+            'enabled' => AiSwitch::on(),
             'cap' => AgencySettings::int('ai.monthly_reply_cap'),
             'used' => AiReply::query()->where('created_at', '>=', now()->startOfMonth())->count(),
             'has_key' => filled(config('services.gemini.key')),
@@ -72,7 +73,7 @@ class AiAssistantController extends Controller
         abort_unless($this->isSuper($request->user('admin')), 403);
         $validated = $request->validate(['enabled' => ['required', 'boolean']]);
 
-        AgencySettings::set('ai.client_chat_enabled', $validated['enabled'] ? 1 : 0);
+        AiSwitch::set((bool) $validated['enabled']);
 
         return back()->with('success', $validated['enabled'] ? 'The assistant is on.' : 'The assistant is off.');
     }

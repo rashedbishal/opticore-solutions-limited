@@ -8,6 +8,7 @@ use App\Models\AiReply;
 use App\Models\Message;
 use App\Support\AgencySettings;
 use App\Support\Ai\AiProvider;
+use App\Support\Ai\AiSwitch;
 use App\Support\EmergencyControls;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -66,7 +67,7 @@ class ReplyToClientWithAi implements ShouldQueue
 
     private function shouldAnswer(Message $message): bool
     {
-        if (AgencySettings::int('ai.client_chat_enabled') !== 1 || EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF)) {
+        if (! AiSwitch::on() || EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF)) {
             return false;
         }
 

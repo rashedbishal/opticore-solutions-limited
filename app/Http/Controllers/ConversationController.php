@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Events\MessageSent;
 use App\Jobs\ReplyToClientWithAi;
-use App\Support\AgencySettings;
+use App\Support\Ai\AiSwitch;
 use App\Events\MessageStatusUpdated;
 use App\Events\UserPresenceUpdated;
 use App\Mail\AdminChatMessageReceivedMail;
@@ -156,7 +156,7 @@ class ConversationController extends Controller
         broadcast(new MessageSent($message))->toOthers();
 
         // The assistant decides for itself whether to answer; it is off unless switched on.
-        if (AgencySettings::int('ai.client_chat_enabled') === 1 && $request->filled('message')) {
+        if (AiSwitch::on() && $request->filled('message')) {
             ReplyToClientWithAi::dispatch($message->id);
         }
 
