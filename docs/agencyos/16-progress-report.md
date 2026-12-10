@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-seventh update)
-**Overall progress: about 91%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (sixty-eighth update)
+**Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -31,7 +31,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 173.9. Overall: 173.9 / 191 = **91%**.
+Total weight: 191. Points done: 175.7. Overall: 175.7 / 191 = **92%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -41,12 +41,12 @@ Total weight: 191. Points done: 173.9. Overall: 173.9 / 191 = **91%**.
 | M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
 | M5 | Quotations and orders | 12 | 100% | 12.0 |
 | M6 | Projects and tasks | 12 | 96% | 11.5 |
-| M7 | Templates and task assignment | 12 | 80% | 9.6 |
+| M7 | Templates and task assignment | 12 | 90% | 10.8 |
 | M8 | Employees and HR | 12 | 95% | 11.4 |
 | M9 | Attendance, leave, overtime | 8 | 100% | 8.0 |
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
 | M11 | Super Admin control centre | 12 | 95% | 11.4 |
-| M12 | Finance and accounting | 12 | 90% | 10.8 |
+| M12 | Finance and accounting | 12 | 95% | 11.4 |
 | M13 | Notifications and meetings | 8 | 95% | 7.6 |
 | M14 | AI and automation | 12 | 85% | 10.2 |
 | M15 | Security, change history, recovery | 8 | 100% | 8.0 |
@@ -244,6 +244,9 @@ Total weight: 191. Points done: 173.9. Overall: 173.9 / 191 = **91%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Year-end closing: a Super Admin locks the books through a date, only the mother admin can reopen; late automatic entries for a closed period go into the first open day. No closing entries are made, since the balance sheet already adds up earnings.
+- Mushak 6.3 invoice layout, switched on in agency settings (seller BIN in `INVOICE_SELLER_BIN`); the legal fields need the accountant's check.
+- Work templates keep a frozen copy at each publish, and sub-projects record the version used.
 - The client portal tabs now include the portfolio and the "Who are we" page.
 - Optional holidays: HR marks them, each employee may take a set number a year (default 2, changeable in settings), and they are not counted as absence in pay.
 - A delivery time on a quotation has to be confirmed by a Team Leader, a project manager or a Super Admin before the quotation can be sent.
@@ -265,7 +268,7 @@ Total weight: 191. Points done: 173.9. Overall: 173.9 / 191 = **91%**.
 
 - **Screens:** accessibility check (WCAG 2.1 AA) and a polish pass on the client portal.
 - **Meeting features** beyond the basics.
-- **Year-end closing** and parts of full accounting that need the accountant's answers.
+- **Accountant sign-off** on the year-end lock, the Mushak invoice fields and the chart of accounts.
 - **Roles and permissions package:** waiting for the first deploy.
 - **Smaller items:** editable wording for the remaining staff emails (client emails and staff order emails are done).
 
@@ -381,3 +384,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 90% | Delivery time confirmed by delivery staff before a quotation is sent. |
 | 2026-12-10 | 90% | Optional holidays employees can take. |
 | 2026-12-10 | 91% | Portfolio and credentials reachable inside the client portal. |
+| 2026-12-11 | 92% | Year-end lock, Mushak layout, template versions. |
