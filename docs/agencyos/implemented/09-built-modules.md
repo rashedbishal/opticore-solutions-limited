@@ -45,3 +45,7 @@ reminders, staff digests, book posting, automation rules and the nightly backup.
 | `BACKUP_COPY_DISK` | a second copy of the nightly backup, off this server |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | the AI assistant |
 | SSLCommerz credentials (existing) | paying invoices online; try success, fail and cancel in the sandbox |
+
+## Locked out by two-step sign-in
+
+`php artisan admin:reset-two-factor someone@example.com` (add `--stop-requiring` if it was being demanded of everyone).

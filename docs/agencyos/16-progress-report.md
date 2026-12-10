@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-eighth update)
+**Last updated:** 2026-12-10 (twenty-ninth update)
 **Overall progress: about 71%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -218,6 +218,12 @@ Total weight: 191. Points done: 134.7. Overall: 134.7 / 191 = **71%**.
 - Letter templates turned into PDFs in the employee's documents, HR approval for name, NID and bank changes,
   and employee photo and signature uploads.
 
+**Sign-in security**
+- Two-step sign-in for staff with an authenticator app, recovery codes and an emailed code. Off until set up;
+  the mother admin can require it for everyone. Email alert on sign-in from a new browser.
+- Still not built from the security answers: account lock after five failures, screen lock, 90-day password
+  change, staff password reset by email, virus scanning of uploads, the recycle bin.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -308,3 +314,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 69% | Approval reminders, cash salary ticks, finished placeholders removed. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 69% | Scope-change quotations, and a map of what is built. |
 | 2026-12-10 | 71% | Requests for more time, project team files, own activity. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 71% | Two-step sign-in and new-device alerts. The security module percentage is unchanged: several security answers are still unbuilt. |
