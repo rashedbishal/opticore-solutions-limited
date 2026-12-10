@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (seventh update)
-**Overall progress: about 37%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (eighth update)
+**Overall progress: about 39%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 70.9. Overall: 70.9 / 191 = **37%**.
+Total weight: 191. Points done: 74.1. Overall: 74.1 / 191 = **39%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -42,15 +42,15 @@ Total weight: 191. Points done: 70.9. Overall: 70.9 / 191 = **37%**.
 | M8 | Employees and HR | 12 | 40% | 4.8 |
 | M9 | Attendance, leave, overtime | 8 | 55% | 4.4 |
 | M10 | Performance evaluation | 8 | 35% | 2.8 |
-| M11 | Super Admin control centre | 12 | 30% | 3.6 |
-| M12 | Finance and accounting | 12 | 15% | 1.8 |
+| M11 | Super Admin control centre | 12 | 40% | 4.8 |
+| M12 | Finance and accounting | 12 | 30% | 3.6 |
 | M13 | Notifications and meetings | 8 | 20% | 1.6 |
 | M14 | AI and automation | 12 | 3% | 0.4 |
 | M15 | Security, change history, recovery | 8 | 35% | 2.8 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 0% | 0.0 |
-| M19 | Payroll | 12 | 33% | 4.0 |
+| M19 | Payroll | 12 | 35% | 4.2 |
 | M20 | Client billing and payments | 8 | 75% | 6.0 |
 | M21 | Approval engine | 8 | 55% | 4.4 |
 
@@ -148,6 +148,11 @@ Total weight: 191. Points done: 70.9. Overall: 70.9 / 191 = **37%**.
 - Staff expense claims (Team Leader, then accounts), vendors, their bills and payments. Full double-entry
   accounting is not built.
 
+**Money controls and emergencies**
+- Petty cash, project budgets with an overrun warning and approved extra budget, and reopening a paid
+  payroll with Super Admin approval.
+- Mother admin only: switch off the client portal, pause client messaging, suspend staff logins.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -217,3 +222,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 31% | Templates, project alerts, attendance clock, leave, holiday calendar, corrections. Merged locally, not deployed. |
 | 2026-12-10 | 35% | Evaluations, payroll (with advances and bank list), announcements, settings screen. Merged locally, not deployed. |
 | 2026-12-10 | 37% | Staff documents and policies, HR reminders, festival bonus, expenses, vendor bills. Merged locally, not deployed. |
+| 2026-12-10 | 39% | Petty cash, budgets, payroll reopen, emergency controls. Merged locally, not deployed. |
