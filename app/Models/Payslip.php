@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $gross
  * @property string $net
  * @property string $pay_method
- * @property array<int, array{label: string, amount: string}> $lines
+ * @property array<int, array{label: string, amount: string, advance_id?: int}> $lines
  */
 class Payslip extends Model
 {

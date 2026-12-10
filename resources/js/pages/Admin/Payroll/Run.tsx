@@ -77,6 +77,11 @@ export default function Run({ run, payslips, totals }: Props) {
                             {approve ? 'Approve payroll' : 'Reject'}
                         </button>
                     ))}
+                {['approved', 'paid'].includes(run.status) && (
+                    <a href={routes.bankList.url(run.id)} className={BUTTON}>
+                        Bank list (CSV)
+                    </a>
+                )}
                 {run.status === 'approved' && (
                     <button
                         type="button"

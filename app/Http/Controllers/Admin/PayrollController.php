@@ -7,12 +7,14 @@ use App\Models\Employee;
 use App\Models\PayItem;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
+use App\Models\SalaryAdvance;
 use App\Support\Payroll\Payroll;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Salaries and payroll runs. Gated by the `payroll` permission key, which
@@ -31,7 +33,7 @@ class PayrollController extends Controller
             'employees' => $employees->map(function (Employee $e): array {
                 $salary = $this->payroll->salaryOn($e, CarbonImmutable::now());
 
-                return ['id' => $e->id, 'name' => $e->full_name, 'gross' => $salary?->gross, 'since' => $salary?->effective_from->toDateString(), 'pay_method' => $salary?->pay_method];
+                return ['id' => $e->id, 'bank_name' => $e->bank_name, 'has_account' => $e->bank_account_number !== null, 'name' => $e->full_name, 'gross' => $salary?->gross, 'since' => $salary?->effective_from->toDateString(), 'pay_method' => $salary?->pay_method];
             })->all(),
             'items' => PayItem::query()->orderBy('employee_id')->get()->map(fn (PayItem $i): array => [
                 'id' => $i->id,
@@ -40,6 +42,14 @@ class PayrollController extends Controller
                 'kind' => $i->kind,
                 'amount' => $i->amount,
                 'is_active' => $i->is_active,
+            ])->all(),
+            'advances' => SalaryAdvance::query()->orderByDesc('id')->limit(50)->get()->map(fn (SalaryAdvance $a): array => [
+                'id' => $a->id,
+                'employee' => $names[$a->employee_id] ?? '?',
+                'amount' => $a->amount,
+                'installment' => $a->installment,
+                'remaining' => $a->remaining,
+                'status' => $a->status,
             ])->all(),
             'runs' => PayrollRun::query()->withCount('payslips')->orderByDesc('period')->get(['id', 'period', 'status'])->map(fn (PayrollRun $r): array => [
                 'id' => $r->id,
@@ -75,6 +85,43 @@ class PayrollController extends Controller
         ]));
 
         return back()->with('success', 'Added.');
+    }
+
+    public function storeAdvance(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'employee_id' => ['required', 'integer', 'exists:admin.employees,id'],
+            'amount' => ['required', 'numeric', 'min:1', 'max:100000000'],
+            'installment' => ['required', 'numeric', 'min:1', 'lte:amount'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        SalaryAdvance::create($validated + ['remaining' => $validated['amount']]);
+
+        return back()->with('success', 'Advance recorded. It is taken back in monthly instalments.');
+    }
+
+    public function setBank(Request $request, Employee $employee): RedirectResponse
+    {
+        $employee->update($request->validate(['bank_name' => ['nullable', 'string', 'max:120'], 'bank_account_number' => ['nullable', 'string', 'max:60']]));
+
+        return back()->with('success', 'Bank details saved.');
+    }
+
+    public function bankList(PayrollRun $run): StreamedResponse
+    {
+        abort_unless(in_array($run->status, ['approved', 'paid'], true), 404);
+
+        return response()->streamDownload(function () use ($run): void {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Employee', 'Bank', 'Account number', 'Net pay (BDT)']);
+
+            foreach ($run->payslips->where('pay_method', '!=', 'cash') as $slip) {
+                fputcsv($out, [$slip->employee->full_name, $slip->employee->bank_name, $slip->employee->bank_account_number, $slip->net]);
+            }
+
+            fclose($out);
+        }, "bank-list-{$run->period}.csv", ['Content-Type' => 'text/csv']);
     }
 
     public function toggleItem(PayItem $item): RedirectResponse

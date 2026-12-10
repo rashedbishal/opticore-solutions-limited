@@ -13,6 +13,7 @@ use App\Models\Offboarding;
 use App\Models\PayItem;
 use App\Models\PayrollRun;
 use App\Models\Salary;
+use App\Models\SalaryAdvance;
 use App\Support\Approvals\ApprovalEngine;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -146,6 +147,13 @@ class Payroll
             }
         }
 
+        // Advances come back in instalments, never more than what is still owed.
+        foreach (SalaryAdvance::query()->where('employee_id', $employee->id)->where('status', 'active')->get() as $advance) {
+            $take = BigDecimal::of($advance->installment)->isGreaterThan($advance->remaining) ? BigDecimal::of($advance->remaining) : BigDecimal::of($advance->installment);
+            $deduct = $deduct->plus($take);
+            $lines[] = ['label' => 'Advance repayment', 'amount' => '-'.$take->toScale(2), 'advance_id' => $advance->id];
+        }
+
         $net = $earned->minus($cut)->plus($allow)->minus($deduct);
 
         return [
@@ -237,7 +245,21 @@ class Payroll
             throw ValidationException::withMessages(['run' => 'Only an approved payroll can be marked as paid.']);
         }
 
-        $run->update(['status' => 'paid', 'paid_at' => now()]);
+        DB::connection('admin')->transaction(function () use ($run): void {
+            foreach ($run->payslips as $slip) {
+                foreach ($slip->lines as $line) {
+                    if (! isset($line['advance_id'])) {
+                        continue;
+                    }
+
+                    $advance = SalaryAdvance::query()->lockForUpdate()->find($line['advance_id']);
+                    $left = max(BigDecimal::zero(), BigDecimal::of($advance->remaining)->minus(ltrim($line['amount'], '-')));
+                    $advance->update(['remaining' => (string) $left->toScale(2), 'status' => $left->isZero() ? 'settled' : 'active']);
+                }
+            }
+
+            $run->update(['status' => 'paid', 'paid_at' => now()]);
+        });
 
         return $run;
     }

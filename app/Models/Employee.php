@@ -37,15 +37,16 @@ class Employee extends Model
     protected $guarded = [];
 
     /** Never shown in the change history; the encrypted columns are also redacted. */
-    protected array $auditExclude = ['date_of_birth', 'nid', 'phone', 'personal_email', 'present_address', 'permanent_address'];
+    protected array $auditExclude = ['date_of_birth', 'nid', 'bank_account_number', 'phone', 'personal_email', 'present_address', 'permanent_address'];
 
-    protected $hidden = ['date_of_birth', 'nid'];
+    protected $hidden = ['date_of_birth', 'nid', 'bank_account_number'];
 
     protected function casts(): array
     {
         return [
             'date_of_birth' => 'encrypted',
             'nid' => 'encrypted',
+            'bank_account_number' => 'encrypted',
             'joined_on' => 'date',
             'probation_ends_on' => 'date',
         ];

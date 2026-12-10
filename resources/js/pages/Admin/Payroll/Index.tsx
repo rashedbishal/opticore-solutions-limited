@@ -17,6 +17,16 @@ interface Props {
         gross: string | null;
         since: string | null;
         pay_method: string | null;
+        bank_name: string | null;
+        has_account: boolean;
+    }[];
+    advances: {
+        id: number;
+        employee: string;
+        amount: string;
+        installment: string;
+        remaining: string;
+        status: string;
     }[];
     items: {
         id: number;
@@ -33,6 +43,8 @@ interface Props {
 const routes = adminRoutes.payroll;
 
 function SalaryRow({ e }: { e: Props['employees'][number] }) {
+    const [bank, setBank] = useState(e.bank_name ?? '');
+    const [account, setAccount] = useState('');
     const [gross, setGross] = useState(e.gross ?? '');
     const [method, setMethod] = useState(e.pay_method ?? 'bank');
     const [from, setFrom] = useState(new Date().toISOString().slice(0, 10));
@@ -81,6 +93,44 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                 >
                     Save
                 </button>
+                <div className="mt-1 space-x-2">
+                    <input
+                        aria-label={`Bank for ${e.name}`}
+                        placeholder="Bank"
+                        value={bank}
+                        onChange={(ev) => setBank(ev.target.value)}
+                        className={`${INPUT} w-32`}
+                    />
+                    <input
+                        aria-label={`Account number for ${e.name}`}
+                        placeholder={
+                            e.has_account
+                                ? 'Account saved (type to change)'
+                                : 'Account number'
+                        }
+                        value={account}
+                        onChange={(ev) => setAccount(ev.target.value)}
+                        className={`${INPUT} w-44`}
+                    />
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        onClick={() =>
+                            router.put(
+                                routes.bank.url(e.id),
+                                {
+                                    bank_name: bank,
+                                    ...(account
+                                        ? { bank_account_number: account }
+                                        : {}),
+                                },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        Save bank
+                    </button>
+                </div>
             </td>
         </tr>
     );
@@ -88,11 +138,17 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
 
 export default function PayrollIndex({
     employees,
+    advances,
     items,
     runs,
     suggested_period,
 }: Props) {
     const [period, setPeriod] = useState(suggested_period);
+    const [adv, setAdv] = useState({
+        employee_id: '',
+        amount: '',
+        installment: '',
+    });
     const [item, setItem] = useState({
         employee_id: '',
         name: '',
@@ -152,6 +208,82 @@ export default function PayrollIndex({
                         ))}
                     </tbody>
                 </table>
+            </div>
+
+            <div className={CARD}>
+                <h2 className="mb-1 text-lg font-bold text-white">
+                    Salary advances
+                </h2>
+                <p className="mb-3 text-sm text-zinc-400">
+                    Taken back in monthly instalments from the payslip.
+                </p>
+                <ul className="mb-3 space-y-1 text-sm text-zinc-300">
+                    {advances.map((a) => (
+                        <li key={a.id}>
+                            {a.employee}: {a.amount} BDT, {a.installment} a
+                            month, {a.remaining} left ({a.status})
+                        </li>
+                    ))}
+                </ul>
+                <div className="flex flex-wrap gap-2">
+                    <select
+                        aria-label="Employee for advance"
+                        value={adv.employee_id}
+                        onChange={(e) =>
+                            setAdv({ ...adv, employee_id: e.target.value })
+                        }
+                        className={INPUT}
+                    >
+                        <option value="">Employee…</option>
+                        {employees.map((e) => (
+                            <option key={e.id} value={e.id}>
+                                {e.name}
+                            </option>
+                        ))}
+                    </select>
+                    <input
+                        aria-label="Advance amount"
+                        placeholder="Amount"
+                        type="number"
+                        min={1}
+                        value={adv.amount}
+                        onChange={(e) =>
+                            setAdv({ ...adv, amount: e.target.value })
+                        }
+                        className={`${INPUT} w-28`}
+                    />
+                    <input
+                        aria-label="Monthly instalment"
+                        placeholder="Per month"
+                        type="number"
+                        min={1}
+                        value={adv.installment}
+                        onChange={(e) =>
+                            setAdv({ ...adv, installment: e.target.value })
+                        }
+                        className={`${INPUT} w-28`}
+                    />
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        disabled={
+                            !adv.employee_id || !adv.amount || !adv.installment
+                        }
+                        onClick={() =>
+                            router.post(routes.advances.store.url(), adv, {
+                                preserveScroll: true,
+                                onSuccess: () =>
+                                    setAdv({
+                                        employee_id: '',
+                                        amount: '',
+                                        installment: '',
+                                    }),
+                            })
+                        }
+                    >
+                        Record advance
+                    </button>
+                </div>
             </div>
 
             <div className={CARD}>
