@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (eighty-third update)
+**Last updated:** 2026-12-10 (eighty-fourth update)
 **Overall progress: about 93%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -25,7 +25,7 @@ existing pieces.)
 
 ## Cross-check against all 456 decisions
 
-Every decision was marked against the code in `17-decision-check.md`: 333 built, 28 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 90% are built and the score with partly built counted as half is 93.8%.
+Every decision was marked against the code in `17-decision-check.md`: 337 built, 24 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 91% are built and the score with partly built counted as half is 94.3%.
 
 ## How the percentage is worked out
 
@@ -248,6 +248,7 @@ Total weight: 191. Points done: 177.4. Overall: 177.4 / 191 = **93%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Four partly built decisions finished: per-employee weekly off days, a history of every settings change, erasing a few kinds of deleted record for good with a written reason, and an optional billing contact who also gets invoice emails.
 - The last eight unbuilt decisions are now built: module release switches, a read-only client API (version 1), a to-do-note-and-retry job for work across the two databases (used when staff leave), three job priority queues, client data-deletion requests with anonymising, a "Remove Ads" company switch, a WhatsApp button in the project room, and converting a won lead into a client with a draft quotation. All are untried in a browser.
 - Accessibility: the theme's main, muted and subtle text colours were measured against the page background and all pass the AA contrast level (4.5:1): light 17.6, 7.2 and 6.3; dark 5.1 or better. Text on coloured panels and the hard-coded dark screens were not measured.
 - Accessibility: ten shared dialogs and modals announce themselves as dialogs and close with the Escape key, about 47 icon-only buttons (close, delete, send and so on) now have a name, and about 160 form fields on the admin and public screens now carry their label name for screen readers (a code pass; nothing was tried with assistive software).
@@ -414,3 +415,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Theme text contrast measured (passes AA on plain backgrounds). |
 | 2026-12-11 | 92% | All 456 decisions checked one by one (see 17-decision-check.md): 8 not built, 27 partly built. |
 | 2026-12-11 | 93% | The eight decisions found unbuilt are built. Decision check: 333 built, 28 partly built, 0 not built. |
+| 2026-12-11 | 93% | Four partly built decisions finished. Decision check: 337 built, 24 partly built. |

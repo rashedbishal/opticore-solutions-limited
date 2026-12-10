@@ -6,14 +6,14 @@
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| Built | 333 | The decision is in the code. |
-| Partly built | 28 | Built, but something named below is missing. |
+| Built | 337 | The decision is in the code. |
+| Partly built | 24 | Built, but something named below is missing. |
 | Not built | 0 | Nothing in the code yet. |
 | Waiting on others | 9 | Needs your accountant, a first deploy, or a deferred job. |
 | No code needed | 86 | A process answer, an answer to keep things as they are, or "not needed". |
 | **Total** | **456** | |
 
-Of the **370** decisions that ask for something to be built, **333 are built (90%)** and 28 are partly built. Counting a partly built decision as half, that is **93.8%**.
+Of the **370** decisions that ask for something to be built, **337 are built (91%)** and 24 are partly built. Counting a partly built decision as half, that is **94.3%**.
 
 ## How this was checked
 
@@ -25,21 +25,17 @@ Of the **370** decisions that ask for something to be built, **333 are built (90
 
 None.
 
-## Partly built (28)
+## Partly built (24)
 
 - **AI-13** Risk detection approach: AI writes no explanations yet; the risk rules are built
 - **ARC-05** Ready for a future mobile app: Version 1 is read-only and covers the client portal's main lists; staff screens and writes have no API
 - **ARC-06** Actions that change two databases at once: The pattern exists and is used when staff leave; other two-database actions still save both sides directly
 - **ARC-11** File backups: Backup and restore built; off-server copy and rehearsal deferred
-- **ARC-18** Where configurable rules are stored: Settings are stored centrally but changes have no history screen
-- **ATT-05** Weekly off days: Weekly off days are global only, not per employee
 - **ATT-13** Working on an off day: Recorded for information; the pay rule is the admin's
 - **AUD-03** What is audited: Key records are audited, not every record
 - **AUD-07** What goes to the recycle bin: Recycle bin covers main records, not all
-- **AUD-09** Permanent deletion: Permanent deletion needs the Super Admin; a written reason is optional (switch it on)
 - **AUD-11** Version history screens: History screens exist for some records only
 - **CAT-02** Where instant-checkout plans live: Plans are moved into the catalogue only in effect (instant orders now follow the same pipeline)
-- **CLI-03** Primary contact: One primary contact; no separate billing contact
 - **EXI-04** Existing Orders and Transactions screens: Orders and Transactions screens still exist beside billing
 - **EXI-05** Existing 'Client Workflow' module: Client Workflow still exists and still runs beside projects
 - **INT-04** Internal calls: Calls are built but never tried on real devices
@@ -104,7 +100,7 @@ None.
 | ARC-15 | Web addresses of the portals | Built |  |
 | ARC-16 | Order record name | Built |  |
 | ARC-17 | Foundation first | No code needed | No code: an answer to keep as is, or not needed |
-| ARC-18 | Where configurable rules are stored | Partly built | Settings are stored centrally but changes have no history screen |
+| ARC-18 | Where configurable rules are stored | Built |  |
 | ARC-19 | How money amounts are stored | Built |  |
 | ARC-20 | Record IDs visible in web addresses | Built |  |
 | ARC-21 | Background job priorities | Built |  |
@@ -113,7 +109,7 @@ None.
 | ATT-02 | Where people can clock in from | Built |  |
 | ATT-03 | Attendance machines | No code needed | No code: an answer to keep as is, or not needed |
 | ATT-04 | Work schedules | Built |  |
-| ATT-05 | Weekly off days | Partly built | Weekly off days are global only, not per employee |
+| ATT-05 | Weekly off days | Built |  |
 | ATT-06 | Ramadan and seasonal hours | Built |  |
 | ATT-07 | Breaks | Built |  |
 | ATT-08 | Lateness grace | Built |  |
@@ -149,7 +145,7 @@ None.
 | AUD-06 | Who reads audit logs | Built |  |
 | AUD-07 | What goes to the recycle bin | Partly built | Recycle bin covers main records, not all |
 | AUD-08 | Emptying the recycle bin | Built |  |
-| AUD-09 | Permanent deletion | Partly built | Permanent deletion needs the Super Admin; a written reason is optional (switch it on) |
+| AUD-09 | Permanent deletion | Built |  |
 | AUD-10 | Retention schedule | Built |  |
 | AUD-11 | Version history screens | Partly built | History screens exist for some records only |
 | AUD-12 | Client requests to delete their data | Built |  |
@@ -193,7 +189,7 @@ None.
 | CAT-19 | After an order request is submitted | Built |  |
 | CLI-01 | Must every client be a company? | Built |  |
 | CLI-02 | One login in several companies | Built |  |
-| CLI-03 | Primary contact | Partly built | One primary contact; no separate billing contact |
+| CLI-03 | Primary contact | Built |  |
 | CLI-04 | Required registration fields | Built |  |
 | CLI-05 | Trade licence expiry | Built |  |
 | CLI-06 | Username or email | Built |  |
