@@ -161,6 +161,7 @@ class ProjectController extends Controller
                 ])->all(),
             ])->all(),
             'hold' => $this->holdProps($project, $admin),
+            'deadlineRule' => $project->getAttribute('deadline_rule'),
             'clientWait' => ['since' => $project->getAttribute('waiting_on_client_since') ? substr((string) $project->getAttribute('waiting_on_client_since'), 0, 10) : null, 'for' => $project->getAttribute('waiting_for'), 'total_days' => (int) $project->getAttribute('client_wait_days')],
             'closure' => $admin === null ? null : $this->closureProps($project, $admin),
             'money' => $admin !== null && $admin->canAccess('expenses') ? $this->moneyProps($project, $admin) : null,
@@ -199,7 +200,27 @@ class ProjectController extends Controller
             'status_id' => ['sometimes', 'integer', 'exists:project_statuses,id'],
             'pm_employee_id' => ['nullable', 'integer'],
             'due_on' => ['nullable', 'date'],
+            'deadline_rule' => ['sometimes', 'in:anyone,pm,super_admin'],
         ]);
+        $admin = $request->user('admin');
+        $isSuper = $admin->is_super_admin || $admin->full_access;
+
+        // Only a Super Admin changes who may move the date, and the rule is kept for the date itself.
+        abort_if(isset($validated['deadline_rule']) && ! $isSuper, 403);
+
+        if (array_key_exists('due_on', $validated) && (string) $validated['due_on'] !== (string) $project->due_on?->toDateString()) {
+            $isPm = $project->pm_employee_id !== null && Employee::query()->whereKey($project->pm_employee_id)->where('admin_id', $admin->getKey())->exists();
+
+            $allowed = match ($project->getAttribute('deadline_rule')) {
+                'super_admin' => $isSuper,
+                'pm' => $isSuper || $isPm,
+                default => true,
+            };
+
+            if (! $allowed) {
+                return back()->withErrors(['due_on' => 'On this project, only '.($project->getAttribute('deadline_rule') === 'pm' ? 'the project manager or a Super Admin' : 'a Super Admin').' can change the due date.']);
+            }
+        }
 
         $project->update($validated);
 

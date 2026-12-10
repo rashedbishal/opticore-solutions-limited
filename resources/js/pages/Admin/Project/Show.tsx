@@ -338,6 +338,7 @@ interface Props {
     closure?: ClosureInfo | null;
     presales?: string | null;
     canTranslate?: boolean;
+    deadlineRule?: string;
     clientWait?: {
         since: string | null;
         for: string | null;
@@ -651,6 +652,7 @@ export default function ProjectShow({
     closure,
     presales,
     canTranslate,
+    deadlineRule,
     clientWait,
 }: Props) {
     const holdForm = useForm({ reason: '' });
@@ -730,6 +732,24 @@ export default function ProjectShow({
             </div>
 
             {money && <BudgetCard projectId={project.id} money={money} />}
+            <label className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
+                Who can change the due date
+                <select
+                    value={deadlineRule ?? 'anyone'}
+                    onChange={(e) =>
+                        router.put(
+                            routes.update.url(project.id),
+                            { deadline_rule: e.target.value },
+                            { preserveScroll: true },
+                        )
+                    }
+                    className={INPUT}
+                >
+                    <option value="anyone">Anyone with access</option>
+                    <option value="pm">Project manager or Super Admin</option>
+                    <option value="super_admin">Super Admin only</option>
+                </select>
+            </label>
             {clientWait && (
                 <ClientWaitCard projectId={project.id} wait={clientWait} />
             )}
