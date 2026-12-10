@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twelfth update)
-**Overall progress: about 46%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (thirteenth update)
+**Overall progress: about 47%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 88.5. Overall: 88.5 / 191 = **46%**.
+Total weight: 191. Points done: 89.3. Overall: 89.3 / 191 = **47%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Total weight: 191. Points done: 88.5. Overall: 88.5 / 191 = **46%**.
 | M10 | Performance evaluation | 8 | 50% | 4.0 |
 | M11 | Super Admin control centre | 12 | 40% | 4.8 |
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
-| M13 | Notifications and meetings | 8 | 60% | 4.8 |
+| M13 | Notifications and meetings | 8 | 70% | 5.6 |
 | M14 | AI and automation | 12 | 3% | 0.4 |
 | M15 | Security, change history, recovery | 8 | 35% | 2.8 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
@@ -168,6 +168,10 @@ Total weight: 191. Points done: 88.5. Overall: 88.5 / 191 = **46%**.
   import. Financial year starts in January (changeable in agency settings). No year closing yet.
 - Seasonal office hours and break tracking.
 
+**Staff alerts**
+- Workflow emails to staff also appear in the portal with an unread count; each person can choose one
+  daily summary instead.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -242,3 +246,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 44% | Accounting core. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 45% | Bank reconciliation, seasonal hours, breaks. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 46% | Department ranking, repeating meetings, chat attachments. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 47% | Staff alerts and daily summary. Merged locally, not deployed, not yet tested. |
