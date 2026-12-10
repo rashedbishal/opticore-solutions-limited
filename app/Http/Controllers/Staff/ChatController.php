@@ -109,7 +109,7 @@ class ChatController extends Controller
 
     public function send(Request $request, StaffChatRoom $room): RedirectResponse
     {
-        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'max:20480']]);
+        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'extensions:'.implode(',', config('uploads.chat.extensions')), 'max:'.config('uploads.chat.max_kb')]]);
         $this->chat->send($room, $this->employee($request), (string) ($validated['body'] ?? ''), $request->file('file'));
 
         return back();

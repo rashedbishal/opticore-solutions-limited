@@ -46,7 +46,7 @@ class EmployeeDocumentController extends Controller
 
     public function store(Request $request, Employee $employee): RedirectResponse
     {
-        $validated = $request->validate(['title' => ['required', 'string', 'max:160'], 'file' => ['required', 'file', 'max:20480']]);
+        $validated = $request->validate(['title' => ['required', 'string', 'max:160'], 'file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.hr_document.extensions')), 'max:'.config('uploads.hr_document.max_kb')]]);
         $file = $request->file('file');
 
         EmployeeDocument::create([

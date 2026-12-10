@@ -96,7 +96,7 @@ class SubscriptionController extends Controller
             'cc' => ['nullable', 'string', $emailList],
             'bcc' => ['nullable', 'string', $emailList],
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['file', 'max:10240'],
+            'attachments.*' => ['file', 'extensions:'.implode(',', config('uploads.email_attachment.extensions')), 'max:'.config('uploads.email_attachment.max_kb')],
         ]);
 
         $parseEmails = fn (?string $raw): array => array_values(

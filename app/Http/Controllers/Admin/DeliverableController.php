@@ -30,7 +30,7 @@ class DeliverableController extends Controller
 
     public function upload(Request $request, Deliverable $deliverable): RedirectResponse
     {
-        $request->validate(['file' => ['required', 'file', 'max:512000']]);
+        $request->validate(['file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.deliverable.extensions')), 'max:'.config('uploads.deliverable.max_kb')]]);
 
         $this->deliverables->upload($deliverable, $request->file('file'), $request->user('admin'));
 

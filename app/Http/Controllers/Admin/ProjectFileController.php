@@ -36,7 +36,7 @@ class ProjectFileController extends Controller
 
     public function store(Request $request, Project $project): RedirectResponse
     {
-        $validated = $request->validate(['folder' => ['required', Rule::in(array_keys(ProjectFile::FOLDERS))], 'file' => ['required', 'file', 'max:512000']]);
+        $validated = $request->validate(['folder' => ['required', Rule::in(array_keys(ProjectFile::FOLDERS))], 'file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.project_file.extensions')), 'max:'.config('uploads.project_file.max_kb')]]);
         $file = $request->file('file');
 
         ProjectFile::create([

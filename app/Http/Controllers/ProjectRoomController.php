@@ -114,7 +114,7 @@ class ProjectRoomController extends Controller
     {
         $validated = $request->validate([
             'body' => ['required_without:file', 'nullable', 'string', 'max:5000'],
-            'file' => ['nullable', 'file', 'max:20480'],
+            'file' => ['nullable', 'file', 'extensions:'.implode(',', config('uploads.chat.extensions')), 'max:'.config('uploads.chat.max_kb')],
             'internal' => ['boolean'],
             'sub_project_id' => ['nullable', 'string'],
         ]);
