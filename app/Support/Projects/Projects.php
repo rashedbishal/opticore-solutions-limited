@@ -35,6 +35,10 @@ class Projects
 
     public function createFromOrder(ServiceOrder $order, ?string $name, ?int $pmEmployeeId): Project
     {
+        if ($order->cancelled_at !== null) {
+            throw ValidationException::withMessages(['order' => 'This order was cancelled.']);
+        }
+
         if (Project::withoutGlobalScopes()->where('service_order_id', $order->id)->exists()) {
             throw ValidationException::withMessages(['order' => 'This order already has a project.']);
         }
@@ -294,6 +298,35 @@ class Projects
             }
 
             $hold->update(['status' => 'ended', 'ended_on' => now()->toDateString(), 'shifted_days' => $days]);
+
+            return $hold;
+        });
+    }
+
+    /**
+     * A pause for an unpaid invoice (BIL-08): approved by accounts, so it
+     * starts at once. It is ended like any other hold.
+     */
+    public function suspendForNonPayment(Project $project, Admin $by): ProjectHold
+    {
+        if (ProjectHold::query()->where('project_id', $project->id)->whereIn('status', ['requested', 'active'])->exists()) {
+            throw ValidationException::withMessages(['hold' => 'This project already has a hold that is waiting or running.']);
+        }
+
+        return DB::transaction(function () use ($project, $by): ProjectHold {
+            $hold = ProjectHold::create([
+                'project_id' => $project->id,
+                'reason' => 'Payment overdue',
+                'status' => 'active',
+                'requested_by_name' => $by->name,
+                'started_on' => now()->toDateString(),
+                'previous_status_id' => $project->status_id,
+            ]);
+            $onHold = ProjectStatus::query()->where('name', 'On hold')->value('id');
+
+            if ($onHold !== null) {
+                $project->update(['status_id' => $onHold]);
+            }
 
             return $hold;
         });

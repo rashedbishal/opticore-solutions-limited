@@ -6,9 +6,11 @@ use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\JournalEntry;
+use App\Models\OrderRefund;
 use App\Models\PayrollRun;
 use App\Models\PettyCashEntry;
 use App\Models\SalaryAdvance;
+use App\Models\ServiceOrder;
 use App\Models\VendorBill;
 use App\Models\VendorPayment;
 use Brick\Math\BigDecimal;
@@ -32,6 +34,7 @@ class BookKeeping
         $before = JournalEntry::query()->count();
         $foreign = $this->invoicePayments();
         $this->expenses();
+        $this->refunds();
         $this->vendors();
         $this->pettyCash();
         $this->advances();
@@ -69,6 +72,23 @@ class BookKeeping
         }
 
         return $foreign;
+    }
+
+    /**
+     * A refund takes income back. VAT on it is left for the accountant to adjust.
+     */
+    private function refunds(): void
+    {
+        foreach (OrderRefund::query()->get() as $refund) {
+            if (ServiceOrder::withoutGlobalScopes()->whereKey($refund->service_order_id)->value('currency') !== 'BDT') {
+                continue;
+            }
+
+            $this->ledger->post($refund->refunded_on, "Refund: {$refund->reason}", [
+                ['account' => 'income', 'debit' => $refund->amount],
+                ['account' => $refund->method === 'cash' ? 'cash' : 'bank', 'credit' => $refund->amount],
+            ], "refund:{$refund->id}");
+        }
     }
 
     private function expenses(): void

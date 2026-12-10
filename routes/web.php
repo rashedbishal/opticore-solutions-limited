@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogCo
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
+use App\Http\Controllers\Admin\ServiceOrderController as AdminServiceOrderController;
 use App\Http\Controllers\Admin\BankReconciliationController as AdminBankController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\BrandController;
@@ -586,6 +587,10 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::put('employment-types/{employmentType}', [AdminOrganisationController::class, 'updateEmploymentType'])->name('employment-types.update');
         Route::delete('employment-types/{employmentType}', [AdminOrganisationController::class, 'destroyEmploymentType'])->name('employment-types.destroy');
     });
+    Route::get('service-orders', [AdminServiceOrderController::class, 'index'])->name('invoices.orders.index');
+    Route::post('service-orders/{order}/cancel', [AdminServiceOrderController::class, 'cancel'])->name('invoices.orders.cancel');
+    Route::post('service-orders/{order}/refund', [AdminServiceOrderController::class, 'refund'])->name('invoices.orders.refund');
+    Route::post('service-orders/{order}/suspend', [AdminServiceOrderController::class, 'suspend'])->name('invoices.orders.suspend');
     Route::resource('invoices', AdminInvoiceController::class)->only(['index', 'show']);
     Route::post('invoices/{invoice}/issue', [AdminInvoiceController::class, 'issue'])->name('invoices.issue');
     Route::post('invoices/{invoice}/payments', [AdminInvoiceController::class, 'recordPayment'])->name('invoices.payments.store');

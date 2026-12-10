@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * The business order created when a client approves a quotation. Payments stay
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $total
  * @property array<int, array{label: string, percent: int|float}> $payment_terms
  * @property string $status
+ * @property Carbon|null $cancelled_at
+ * @property string|null $cancellation_reason
  */
 class ServiceOrder extends Model
 {
@@ -30,7 +33,7 @@ class ServiceOrder extends Model
 
     protected function casts(): array
     {
-        return ['payment_terms' => 'array'];
+        return ['payment_terms' => 'array', 'cancelled_at' => 'datetime'];
     }
 
     /**

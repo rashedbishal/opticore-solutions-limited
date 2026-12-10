@@ -40,6 +40,14 @@ export default function InvoiceIndex({
     return (
         <div className="space-y-6">
             <h1 className="text-2xl font-bold text-white">Invoices</h1>
+            <p className="text-sm">
+                <Link
+                    href={adminRoutes.invoices.orders.index.url()}
+                    className="text-cyan-300"
+                >
+                    Orders: cancel, refund or pause →
+                </Link>
+            </p>
             <nav aria-label="Filter" className="flex flex-wrap gap-2">
                 {FILTERS.map((filter) => (
                     <Link
