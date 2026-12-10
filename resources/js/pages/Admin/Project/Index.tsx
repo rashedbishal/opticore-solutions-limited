@@ -106,7 +106,15 @@ export default function ProjectIndex({
 
     return (
         <div className="mx-auto max-w-5xl space-y-6">
-            <h1 className="text-2xl font-bold text-white">Projects</h1>
+            <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-bold text-white">Projects</h1>
+                <Link
+                    href={adminRoutes.projects.templates.index.url()}
+                    className="text-sm text-cyan-300"
+                >
+                    Work templates →
+                </Link>
+            </div>
 
             <div className={CARD}>
                 {projects.length === 0 ? (

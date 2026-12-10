@@ -14,6 +14,7 @@ use App\Models\Project;
 use App\Models\ProjectHold;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
+use App\Models\ProjectTemplate;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
 use App\Support\Approvals\ApprovalEngine;
@@ -106,6 +107,7 @@ class ProjectController extends Controller
                 ])->all(),
             ])->all(),
             'hold' => $this->holdProps($project, $admin),
+            'templates' => ProjectTemplate::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'deliverables' => Deliverable::where('project_id', $project->id)->with(['versions', 'subProject'])->orderBy('created_at')->get()->map(fn (Deliverable $d): array => [
                 'id' => $d->id,
                 'name' => $d->name,

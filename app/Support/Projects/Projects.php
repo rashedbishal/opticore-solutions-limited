@@ -6,10 +6,12 @@ use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\OrderRequest;
 use App\Models\Project;
 use App\Models\ProjectHold;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
+use App\Models\ProjectTemplate;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
 use App\Support\Approvals\ApprovalEngine;
@@ -38,14 +40,59 @@ class Projects
         $first = ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->first()
             ?? throw ValidationException::withMessages(['order' => 'Add at least one project status first.']);
 
-        /** @var Project */
-        return DocumentNumbers::create(Project::class, 'PRJ', [
+        /** @var Project $project */
+        $project = DocumentNumbers::create(Project::class, 'PRJ', [
             'company_id' => $order->company_id,
             'service_order_id' => $order->id,
             'name' => $name ?: "Project for {$order->reference}",
             'status_id' => $first->id,
             'pm_employee_id' => $pmEmployeeId,
         ]);
+
+        // Templates linked to the ordered service fill the project in. No template: the PM builds it by hand.
+        $serviceId = OrderRequest::withoutGlobalScopes()->whereKey($order->quotation->order_request_id)->value('service_id');
+
+        if ($serviceId !== null) {
+            ProjectTemplate::query()->where('service_id', $serviceId)->where('is_active', true)->orderBy('id')->get()
+                ->each(fn (ProjectTemplate $template) => $this->applyTemplate($project, $template));
+        }
+
+        return $project;
+    }
+
+    /**
+     * Copy a template into a project as a new sub-project with its tasks,
+     * dependencies and default assignees. Due dates count from today.
+     */
+    public function applyTemplate(Project $project, ProjectTemplate $template): SubProject
+    {
+        return DB::transaction(function () use ($project, $template): SubProject {
+            $sub = $this->addSubProject($project, $template->name, $template->department_id);
+            $created = [];
+
+            foreach ($template->tasks as $row) {
+                $task = $this->addTask(
+                    $sub,
+                    $row->title,
+                    (string) $row->estimated_hours,
+                    $row->due_offset_days === null ? null : now()->addDays($row->due_offset_days)->toDateString(),
+                );
+                $created[$row->position] = $task;
+
+                if ($row->default_assignee_employee_id !== null
+                    && Employee::query()->whereKey($row->default_assignee_employee_id)->where('status', 'active')->exists()) {
+                    $this->assign($task, [$row->default_assignee_employee_id]);
+                }
+            }
+
+            foreach ($template->tasks as $row) {
+                if ($row->depends_on_position !== null && isset($created[$row->depends_on_position], $created[$row->position])) {
+                    $this->addDependency($created[$row->position], $created[$row->depends_on_position]->id, 'fs');
+                }
+            }
+
+            return $sub;
+        });
     }
 
     public function addSubProject(Project $project, string $name, int $departmentId): SubProject

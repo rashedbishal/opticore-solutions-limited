@@ -175,6 +175,7 @@ interface Hold {
 }
 
 interface Props {
+    templates: { id: number; name: string }[];
     hold: Hold | null;
     project: {
         id: string;
@@ -466,6 +467,7 @@ function SubProjectCard({
 }
 
 export default function ProjectShow({
+    templates,
     hold,
     project,
     subProjects,
@@ -649,6 +651,35 @@ export default function ProjectShow({
                     others={subProjects.flatMap((x) => x.tasks)}
                 />
             ))}
+
+            {templates.length > 0 && (
+                <div
+                    className={`${CARD} flex flex-wrap items-center gap-3 text-sm text-zinc-300`}
+                >
+                    <label className="flex items-center gap-2">
+                        Add work from a template
+                        <select
+                            value=""
+                            onChange={(e) =>
+                                e.target.value &&
+                                router.post(
+                                    routes.templates.apply.url(project.id),
+                                    { template_id: Number(e.target.value) },
+                                    { preserveScroll: true },
+                                )
+                            }
+                            className={INPUT}
+                        >
+                            <option value="">Choose a template…</option>
+                            {templates.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                    {t.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                </div>
+            )}
 
             <form
                 onSubmit={(e) => {
