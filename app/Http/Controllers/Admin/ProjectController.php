@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\ApprovalRequest;
+use App\Models\ApprovalStep;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Project;
+use App\Models\ProjectHold;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
+use App\Support\Approvals\ApprovalEngine;
 use App\Support\Projects\Projects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +30,7 @@ use Inertia\Response;
  */
 class ProjectController extends Controller
 {
-    public function __construct(private readonly Projects $projects) {}
+    public function __construct(private readonly Projects $projects, private readonly ApprovalEngine $approvals) {}
 
     public function index(): Response
     {
@@ -100,6 +105,7 @@ class ProjectController extends Controller
                     'assignees' => collect($t->assigneeIds())->map(fn (int $id): array => ['id' => $id, 'name' => $employees[$id] ?? '?'])->all(),
                 ])->all(),
             ])->all(),
+            'hold' => $this->holdProps($project, $admin),
             'deliverables' => Deliverable::where('project_id', $project->id)->with(['versions', 'subProject'])->orderBy('created_at')->get()->map(fn (Deliverable $d): array => [
                 'id' => $d->id,
                 'name' => $d->name,
@@ -208,6 +214,64 @@ class ProjectController extends Controller
         $task->delete();
 
         return back();
+    }
+
+    public function requestHold(Request $request, Project $project): RedirectResponse
+    {
+        $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        $this->projects->requestHold($project, $validated['reason'], $request->user('admin'));
+
+        return back()->with('success', 'Hold requested. A Super Admin must approve it.');
+    }
+
+    public function decideHold(Request $request, ProjectHold $hold): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'comment' => ['nullable', 'string', 'max:255']]);
+        $approval = ApprovalRequest::query()->where('subject_type', $hold->getMorphClass())->where('subject_id', $hold->id)->latest()->firstOrFail();
+        $step = $approval->steps()->where('status', ApprovalStep::PENDING)->first();
+        $admin = $request->user('admin');
+
+        abort_unless($step !== null && $this->approvals->canDecide($approval, $step, $admin), 403);
+
+        $validated['approve']
+            ? $this->approvals->approve($approval, $admin, $validated['comment'] ?? null)
+            : $this->approvals->reject($approval, $admin, $validated['comment'] ?? null);
+
+        $this->projects->syncHold($hold);
+
+        return back()->with('success', $validated['approve'] ? 'Hold approved. The project is on hold.' : 'Hold rejected.');
+    }
+
+    public function endHold(ProjectHold $hold): RedirectResponse
+    {
+        $this->projects->endHold($hold);
+
+        return back()->with('success', 'Hold ended. Deadlines moved later by the days it lasted.');
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function holdProps(Project $project, ?Admin $admin): ?array
+    {
+        $hold = ProjectHold::query()->where('project_id', $project->id)->whereIn('status', ['requested', 'active'])->latest()->first();
+
+        if ($hold === null) {
+            return null;
+        }
+
+        $approval = ApprovalRequest::query()->where('subject_type', $hold->getMorphClass())->where('subject_id', $hold->id)->latest()->first();
+        $step = $approval?->steps()->where('status', ApprovalStep::PENDING)->first();
+
+        return [
+            'id' => $hold->id,
+            'status' => $hold->status,
+            'reason' => $hold->reason,
+            'requested_by' => $hold->requested_by_name,
+            'started_on' => $hold->started_on?->toDateString(),
+            'can_decide' => $hold->status === 'requested' && $step !== null && $admin !== null && $this->approvals->canDecide($approval, $step, $admin),
+        ];
     }
 
     public function storeStatus(Request $request): RedirectResponse

@@ -366,6 +366,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('{project}', [AdminProjectController::class, 'show'])->name('show');
         Route::put('{project}', [AdminProjectController::class, 'update'])->name('update');
         Route::post('{project}/sub-projects', [AdminProjectController::class, 'storeSubProject'])->name('sub-projects.store');
+        Route::post('{project}/hold', [AdminProjectController::class, 'requestHold'])->name('hold.request');
+        Route::post('holds/{hold}/decision', [AdminProjectController::class, 'decideHold'])->name('hold.decide');
+        Route::post('holds/{hold}/end', [AdminProjectController::class, 'endHold'])->name('hold.end');
         Route::post('{project}/deliverables', [AdminDeliverableController::class, 'store'])->name('deliverables.store');
         Route::post('deliverables/{deliverable}/versions', [AdminDeliverableController::class, 'upload'])->name('deliverables.upload');
         Route::post('versions/{version}/review', [AdminDeliverableController::class, 'review'])->name('versions.review');

@@ -165,7 +165,17 @@ function DeliverableCard({ item }: { item: Deliverable }) {
     );
 }
 
+interface Hold {
+    id: string;
+    status: string;
+    reason: string;
+    requested_by: string | null;
+    started_on: string | null;
+    can_decide: boolean;
+}
+
 interface Props {
+    hold: Hold | null;
     project: {
         id: string;
         reference: string;
@@ -456,6 +466,7 @@ function SubProjectCard({
 }
 
 export default function ProjectShow({
+    hold,
     project,
     subProjects,
     deliverables,
@@ -463,6 +474,7 @@ export default function ProjectShow({
     employees,
     statuses,
 }: Props) {
+    const holdForm = useForm({ reason: '' });
     const sub = useForm({ name: '', department_id: '' });
     const newFile = useForm({ name: '', sub_project_id: '' });
     const errors = usePage().props.errors as Record<string, string | undefined>;
@@ -532,8 +544,86 @@ export default function ProjectShow({
                 </label>
             </div>
 
+            <div className={CARD}>
+                <h2 className="mb-2 font-bold text-white">Hold</h2>
+                {hold ? (
+                    <div className="space-y-2 text-sm text-zinc-300">
+                        <p>
+                            {hold.status === 'requested'
+                                ? `Hold requested by ${hold.requested_by}, waiting for a Super Admin`
+                                : `On hold since ${hold.started_on}`}
+                            : {hold.reason}
+                        </p>
+                        {hold.can_decide &&
+                            [true, false].map((approve) => (
+                                <button
+                                    key={String(approve)}
+                                    type="button"
+                                    className={`${BUTTON} mr-2`}
+                                    onClick={() =>
+                                        router.post(
+                                            routes.hold.decide.url(hold.id),
+                                            { approve },
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    {approve ? 'Approve hold' : 'Reject hold'}
+                                </button>
+                            ))}
+                        {hold.status === 'active' && (
+                            <button
+                                type="button"
+                                className={BUTTON}
+                                onClick={() =>
+                                    router.post(
+                                        routes.hold.end.url(hold.id),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                End hold (deadlines move later)
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            holdForm.post(routes.hold.request.url(project.id), {
+                                preserveScroll: true,
+                                onSuccess: () => holdForm.reset(),
+                            });
+                        }}
+                        className="flex flex-wrap items-end gap-3"
+                    >
+                        <label className="text-sm text-zinc-300">
+                            Why pause this project?
+                            <input
+                                value={holdForm.data.reason}
+                                onChange={(e) =>
+                                    holdForm.setData('reason', e.target.value)
+                                }
+                                className={`${INPUT} mt-1 block w-72`}
+                            />
+                        </label>
+                        <button
+                            type="submit"
+                            className={BUTTON}
+                            disabled={
+                                holdForm.processing || !holdForm.data.reason
+                            }
+                        >
+                            Ask for a hold
+                        </button>
+                    </form>
+                )}
+            </div>
+
             {[
                 errors.decision,
+                errors.hold,
                 errors.status_id,
                 errors.assignees,
                 errors.review,

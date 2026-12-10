@@ -3,13 +3,16 @@
 namespace App\Support\Projects;
 
 use App\Models\Admin;
+use App\Models\ApprovalRequest;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Project;
+use App\Models\ProjectHold;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
+use App\Support\Approvals\ApprovalEngine;
 use App\Support\DocumentNumbers;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -24,6 +27,8 @@ use Illuminate\Validation\ValidationException;
  */
 class Projects
 {
+    public function __construct(private readonly ApprovalEngine $approvals) {}
+
     public function createFromOrder(ServiceOrder $order, ?string $name, ?int $pmEmployeeId): Project
     {
         if (Project::withoutGlobalScopes()->where('service_order_id', $order->id)->exists()) {
@@ -122,6 +127,83 @@ class Projects
         $task->update(['status_id' => $target->id]);
 
         return $task;
+    }
+
+    /**
+     * Ask for a hold. A Super Admin must approve it.
+     */
+    public function requestHold(Project $project, string $reason, Admin $by): ProjectHold
+    {
+        if (ProjectHold::query()->where('project_id', $project->id)->whereIn('status', ['requested', 'active'])->exists()) {
+            throw ValidationException::withMessages(['hold' => 'This project already has a hold that is waiting or running.']);
+        }
+
+        return DB::transaction(function () use ($project, $reason, $by): ProjectHold {
+            $hold = ProjectHold::create(['project_id' => $project->id, 'reason' => $reason, 'status' => 'requested', 'requested_by_name' => $by->name]);
+
+            $this->approvals->request($hold, 'project_hold', $by, ['super_admin'], "Hold {$project->reference}: {$reason}");
+
+            return $hold;
+        });
+    }
+
+    /**
+     * Apply the approval result: an approved hold starts today and the project
+     * moves to the "On hold" status; a rejected one just closes.
+     */
+    public function syncHold(ProjectHold $hold): ProjectHold
+    {
+        if ($hold->status !== 'requested') {
+            return $hold;
+        }
+
+        $approval = ApprovalRequest::query()->where('subject_type', $hold->getMorphClass())->where('subject_id', $hold->id)->latest()->first();
+
+        if ($approval?->status === ApprovalRequest::APPROVED) {
+            $project = $hold->project;
+            $onHold = ProjectStatus::query()->where('name', 'On hold')->value('id');
+
+            $hold->update(['status' => 'active', 'started_on' => now()->toDateString(), 'previous_status_id' => $project->status_id]);
+
+            if ($onHold !== null) {
+                $project->update(['status_id' => $onHold]);
+            }
+        } elseif ($approval?->status === ApprovalRequest::REJECTED || $approval?->status === ApprovalRequest::CANCELLED) {
+            $hold->update(['status' => 'rejected']);
+        }
+
+        return $hold;
+    }
+
+    /**
+     * End a running hold: deadlines move later by the days it lasted.
+     */
+    public function endHold(ProjectHold $hold): ProjectHold
+    {
+        if ($hold->status !== 'active') {
+            throw ValidationException::withMessages(['hold' => 'Only a running hold can be ended.']);
+        }
+
+        return DB::transaction(function () use ($hold): ProjectHold {
+            $project = $hold->project;
+            $days = max(0, (int) $hold->started_on->diffInDays(now()->startOfDay()));
+
+            $project->update([
+                'due_on' => $project->due_on?->copy()->addDays($days),
+                'status_id' => $hold->previous_status_id ?? $project->status_id,
+            ]);
+
+            if ($days > 0) {
+                DB::table('project_tasks')
+                    ->whereIn('sub_project_id', SubProject::query()->where('project_id', $project->id)->select('id'))
+                    ->whereNotNull('due_on')
+                    ->update(['due_on' => DB::raw("due_on + interval '{$days} days'"), 'updated_at' => now()]);
+            }
+
+            $hold->update(['status' => 'ended', 'ended_on' => now()->toDateString(), 'shifted_days' => $days]);
+
+            return $hold;
+        });
     }
 
     public const DEPENDENCY_TYPES = ['fs', 'ss', 'ff', 'sf'];
