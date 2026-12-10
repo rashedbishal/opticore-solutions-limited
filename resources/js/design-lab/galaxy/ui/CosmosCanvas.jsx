@@ -1,15 +1,16 @@
-import { useEffect, useRef } from "react";
-import { Engine } from "../engine/Engine.js";
-import { boxActions, usePortfolioStore } from "../store/portfolioStore";
-import { signature } from "../content/signature";
-import { createLoaderController } from "./loaderController";
-import { createSignatureController } from "./signatureController";
+import { useEffect, useRef } from 'react';
+import { Engine } from '../engine/Engine.js';
+import { boxActions, usePortfolioStore } from '../store/portfolioStore';
+import { signature } from '../content/signature';
+import { createLoaderController } from './loaderController';
+import { createSignatureController } from './signatureController';
 
-const BASE = "/design-lab/galaxy-assets/";
+const BASE = '/design-lab/galaxy-assets/';
 
 // The signature layer: liquid-ink filters, the soft zones (behind the intro text and the name) and the pen tip.
 // Static markup, so it is written as one string; the controller animates it (src/ui/signatureController.js).
-const STROKE = 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+const STROKE =
+    'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
 const SIGNATURE_SVG = `
   <defs>
     <filter id="sig-tipblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
@@ -42,59 +43,132 @@ const SIGNATURE_SVG = `
 // The one React component that owns the 3D engine (decision D5). Everything inside the canvas is imperative, and so
 // are the DOM pieces the engine drives every frame: the hover label, the loader and the signature.
 export default function CosmosCanvas() {
-  const canvasRef = useRef(null);
-  const hudRef = useRef(null);
-  const hudLabelRef = useRef(null);
-  const loaderRef = useRef(null);
-  const sigRef = useRef(null);
+    const canvasRef = useRef(null);
+    const hudRef = useRef(null);
+    const hudLabelRef = useRef(null);
+    const loaderRef = useRef(null);
+    const sigRef = useRef(null);
 
-  useEffect(() => {
-    const store = usePortfolioStore.getState();
-    const loader = createLoaderController(loaderRef.current);
-    const sig = createSignatureController(sigRef.current, signature.d);
-    const engine = new Engine(canvasRef.current, {
-      baseUrl: BASE,
-      // the portrait is framed under the top row, and beside the glass box while one is open (read every frame)
-      getLayout: () => ({
-        top: document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0,
-        box: usePortfolioStore.getState().box ? document.querySelector(".box")?.getBoundingClientRect() ?? null : null,
-      }),
-      hud: { el: hudRef.current, label: hudLabelRef.current },
-      loader,
-      signature: sig,
-      onReady: store.setCosmos,
-      onArrive: boxActions.openFromUrl, // ?open=… waits until the portrait has formed, as on the reference
-      onFlags: store.setFlags,
-      onNow: store.setNow,
-      onOpen: boxActions.openProject,
-      onCloseRequest: boxActions.close,
-    });
-    store.setEngine(engine);
-    engine.start().catch((error) => { console.error("cosmos engine failed to start", error); loaderRef.current?.setAttribute("aria-label", "Could not load the work"); });
-    if (import.meta.env.DEV) window.__cosmos = engine; // dev-only handle for QA in the browser console
-    return () => { engine.dispose(); loader.dispose(); sig.dispose(); usePortfolioStore.getState().setEngine(null); };
-  }, []);
+    useEffect(() => {
+        const store = usePortfolioStore.getState();
+        const loader = createLoaderController(loaderRef.current);
+        const sig = createSignatureController(sigRef.current, signature.d);
+        const engine = new Engine(canvasRef.current, {
+            baseUrl: BASE,
+            // the portrait is framed under the top row, and beside the glass box while one is open (read every frame)
+            getLayout: () => ({
+                top:
+                    document.querySelector('.topbar')?.getBoundingClientRect()
+                        .bottom ?? 0,
+                box: usePortfolioStore.getState().box
+                    ? (document
+                          .querySelector('.box')
+                          ?.getBoundingClientRect() ?? null)
+                    : null,
+            }),
+            hud: { el: hudRef.current, label: hudLabelRef.current },
+            loader,
+            signature: sig,
+            onReady: store.setCosmos,
+            onArrive: boxActions.openFromUrl, // ?open=… waits until the portrait has formed, as on the reference
+            onFlags: store.setFlags,
+            onNow: store.setNow,
+            onOpen: boxActions.openProject,
+            onCloseRequest: boxActions.close,
+        });
+        store.setEngine(engine);
+        engine.start().catch((error) => {
+            console.error('cosmos engine failed to start', error);
+            loaderRef.current?.setAttribute(
+                'aria-label',
+                'Could not load the work',
+            );
+        });
+        if (import.meta.env.DEV) window.__cosmos = engine; // dev-only handle for QA in the browser console
+        return () => {
+            engine.dispose();
+            loader.dispose();
+            sig.dispose();
+            usePortfolioStore.getState().setEngine(null);
+        };
+    }, []);
 
-  return (
-    <>
-      <svg className="sig" ref={sigRef} viewBox={signature.viewBox} aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: SIGNATURE_SVG }} />
-      <canvas ref={canvasRef} className="cosmos-canvas" aria-hidden="true" />
-      <div className="hud" ref={hudRef} hidden><span ref={hudLabelRef} /></div>
-      <div className="loader" ref={loaderRef} aria-label="Loading">
-        <svg className="ld-mark" viewBox="0 0 454 453" aria-hidden="true">
-          <defs>
-            <mask id="ld-m1" maskUnits="userSpaceOnUse" x="-100" y="-100" width="654" height="653">
-              <path className="ld-pen" d="M95.4 178.1 A140 140 0 0 1 358.6 273.9 A140 140 0 0 1 95.4 178.1" pathLength="1" strokeWidth="200" />
-            </mask>
-            <mask id="ld-m2" maskUnits="userSpaceOnUse" x="-100" y="-100" width="654" height="653">
-              <path className="ld-pen" d="M-20 222 L330 222" pathLength="1" strokeWidth="260" />
-            </mask>
-          </defs>
-          <image href={`${BASE}brand/icon-part1.webp`} width="454" height="453" mask="url(#ld-m1)" />
-          <image href={`${BASE}brand/icon-part2.webp`} width="454" height="453" mask="url(#ld-m2)" />
-          <image className="ld-full" href={`${BASE}brand/icon.webp`} width="454" height="453" />
-        </svg>
-      </div>
-    </>
-  );
+    return (
+        <>
+            <svg
+                className="sig"
+                ref={sigRef}
+                viewBox={signature.viewBox}
+                aria-hidden="true"
+                focusable="false"
+                dangerouslySetInnerHTML={{ __html: SIGNATURE_SVG }}
+            />
+            <canvas
+                ref={canvasRef}
+                className="cosmos-canvas"
+                aria-hidden="true"
+            />
+            <div className="hud" ref={hudRef} hidden>
+                <span ref={hudLabelRef} />
+            </div>
+            <div className="loader" ref={loaderRef} aria-label="Loading">
+                <svg
+                    className="ld-mark"
+                    viewBox="0 0 454 453"
+                    aria-hidden="true"
+                >
+                    <defs>
+                        <mask
+                            id="ld-m1"
+                            maskUnits="userSpaceOnUse"
+                            x="-100"
+                            y="-100"
+                            width="654"
+                            height="653"
+                        >
+                            <path
+                                className="ld-pen"
+                                d="M95.4 178.1 A140 140 0 0 1 358.6 273.9 A140 140 0 0 1 95.4 178.1"
+                                pathLength="1"
+                                strokeWidth="200"
+                            />
+                        </mask>
+                        <mask
+                            id="ld-m2"
+                            maskUnits="userSpaceOnUse"
+                            x="-100"
+                            y="-100"
+                            width="654"
+                            height="653"
+                        >
+                            <path
+                                className="ld-pen"
+                                d="M-20 222 L330 222"
+                                pathLength="1"
+                                strokeWidth="260"
+                            />
+                        </mask>
+                    </defs>
+                    <image
+                        href={`${BASE}brand/icon-part1.webp`}
+                        width="454"
+                        height="453"
+                        mask="url(#ld-m1)"
+                    />
+                    <image
+                        href={`${BASE}brand/icon-part2.webp`}
+                        width="454"
+                        height="453"
+                        mask="url(#ld-m2)"
+                    />
+                    <image
+                        className="ld-full"
+                        href={`${BASE}brand/icon.webp`}
+                        width="454"
+                        height="453"
+                    />
+                </svg>
+            </div>
+        </>
+    );
 }

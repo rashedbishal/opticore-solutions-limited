@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import * as THREE from 'three';
 
 // The tile shader. One instanced 4:3 plane per tile, sampling its picture from an atlas sheet.
 // uFog/uFogV/uBlur go 0 -> 1 as you fly away from the portrait (P3); uSoft rises while a box is open (P5).
@@ -61,13 +61,23 @@ const hiVertexShader = /* glsl */ `
     gl_Position = projectionMatrix * mv;
   }`;
 
-const sheetSamplers = Array.from({ length: MAX_SHEETS }, (_, i) => `uniform sampler2D uSheet${i};`).join("\n");
-const sampleSheet = Array.from({ length: MAX_SHEETS }, (_, i) =>
-  `${i ? "else " : ""}if (vSheet < ${i}.5) { c = texture2D(uSheet${i}, vUv, vBias).rgb; ready = uReady[${i}]; }`).join("\n");
+const sheetSamplers = Array.from(
+    { length: MAX_SHEETS },
+    (_, i) => `uniform sampler2D uSheet${i};`,
+).join('\n');
+const sampleSheet = Array.from(
+    { length: MAX_SHEETS },
+    (_, i) =>
+        `${i ? 'else ' : ''}if (vSheet < ${i}.5) { c = texture2D(uSheet${i}, vUv, vBias).rgb; ready = uReady[${i}]; }`,
+).join('\n');
 
 const frag = (hi) => /* glsl */ `
-  ${hi ? "uniform sampler2D uMap;" : `${sheetSamplers}
-  uniform float uReady[${MAX_SHEETS}];   // time (s) each sheet arrived; 1e6 = not yet`}
+  ${
+      hi
+          ? 'uniform sampler2D uMap;'
+          : `${sheetSamplers}
+  uniform float uReady[${MAX_SHEETS}];   // time (s) each sheet arrived; 1e6 = not yet`
+  }
   uniform float uTime;
   uniform float uFog;
   uniform float uIn;
@@ -88,11 +98,15 @@ const frag = (hi) => /* glsl */ `
     if (length(max(q, 0.0)) > 0.06) discard;
 
     vec3 c = vec3(0.0);
-    ${hi ? "c = texture2D(uMap, vUv, vBias).rgb;" : `float ready = 1e6;
+    ${
+        hi
+            ? 'c = texture2D(uMap, vUv, vBias).rgb;'
+            : `float ready = 1e6;
     ${sampleSheet}
     // progressive load: mean colour until the sheet arrives, then each tile develops on its own beat
     float beat = fract(sin(dot(floor(vUv * 64.0) + vSheet * 17.0, vec2(12.9898, 78.233))) * 43758.5453);
-    c = mix(vMean, c, smoothstep(0.0, 1.0, clamp((uTime - ready - beat * 0.9) / 0.6, 0.0, 1.0)));`}
+    c = mix(vMean, c, smoothstep(0.0, 1.0, clamp((uTime - ready - beat * 0.9) / 0.6, 0.0, 1.0)));`
+    }
 
     c = mix(uBg, c, mix(vDim, 1.0, uFog));                       // fainter halo at the portrait
     float edge = min(min(vLocal.x, 1.0 - vLocal.x), min(vLocal.y, 1.0 - vLocal.y));
@@ -103,34 +117,44 @@ const frag = (hi) => /* glsl */ `
   }`;
 
 export function createTileMaterial({ cols, tilePx, bg }) {
-  const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
-  blank.needsUpdate = true;
-  const uniforms = {
-    uCols: { value: cols },
-    uRows: { value: new Array(MAX_SHEETS).fill(1) },
-    uTilePx: { value: new THREE.Vector2(tilePx[0], tilePx[1]) },
-    uReady: { value: new Array(MAX_SHEETS).fill(1e6) },
-    uTime: { value: 0 },
-    uFog: { value: 0 },
-    uFogV: { value: 0 },
-    uBlur: { value: 0 },
-    uSoft: { value: 0 },
-    uIn: { value: 1 },
-    uHover: { value: -1 },
-    uBg: { value: new THREE.Vector3(...bg) },
-  };
-  for (let i = 0; i < MAX_SHEETS; i += 1) uniforms[`uSheet${i}`] = { value: blank };
-  return new THREE.ShaderMaterial({ vertexShader, fragmentShader: frag(false), uniforms });
+    const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+    blank.needsUpdate = true;
+    const uniforms = {
+        uCols: { value: cols },
+        uRows: { value: new Array(MAX_SHEETS).fill(1) },
+        uTilePx: { value: new THREE.Vector2(tilePx[0], tilePx[1]) },
+        uReady: { value: new Array(MAX_SHEETS).fill(1e6) },
+        uTime: { value: 0 },
+        uFog: { value: 0 },
+        uFogV: { value: 0 },
+        uBlur: { value: 0 },
+        uSoft: { value: 0 },
+        uIn: { value: 1 },
+        uHover: { value: -1 },
+        uBg: { value: new THREE.Vector3(...bg) },
+    };
+    for (let i = 0; i < MAX_SHEETS; i += 1)
+        uniforms[`uSheet${i}`] = { value: blank };
+    return new THREE.ShaderMaterial({
+        vertexShader,
+        fragmentShader: frag(false),
+        uniforms,
+    });
 }
 
 // a sharp copy of one piece: shares the field's uniforms (fog, softness, background...), adds its own image and fade
 export function createHiMaterial(fieldUniforms, mean) {
-  return new THREE.ShaderMaterial({
-    vertexShader: hiVertexShader,
-    fragmentShader: frag(true),
-    polygonOffset: true, // drawn over its own tile at the same depth
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -4,
-    uniforms: { ...fieldUniforms, uMap: { value: null }, uMean: { value: new THREE.Vector3(...mean) }, uIn: { value: 0 } },
-  });
+    return new THREE.ShaderMaterial({
+        vertexShader: hiVertexShader,
+        fragmentShader: frag(true),
+        polygonOffset: true, // drawn over its own tile at the same depth
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -4,
+        uniforms: {
+            ...fieldUniforms,
+            uMap: { value: null },
+            uMean: { value: new THREE.Vector3(...mean) },
+            uIn: { value: 0 },
+        },
+    });
 }
