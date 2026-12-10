@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Http\Controllers\Staff;
+
+use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\ProjectStatus;
+use App\Models\ProjectTask;
+use App\Models\ProjectTaskFlag;
+use App\Models\SubProject;
+use App\Support\Orders\OrderNotifications;
+use App\Support\Projects\Projects;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * An employee's own tasks, and a Team Leader's department work: approving
+ * sub-projects, assigning within the team (TPL-10) and answering flags.
+ */
+class TaskController extends Controller
+{
+    public function __construct(private readonly Projects $projects) {}
+
+    public function index(Request $request): Response|RedirectResponse
+    {
+        $employee = $this->employee($request);
+
+        if ($employee === null) {
+            return redirect()->route('admin.home');
+        }
+
+        $leads = Department::query()->where('team_leader_employee_id', $employee->id)->pluck('id');
+        $names = Employee::query()->pluck('full_name', 'id');
+        $row = fn (ProjectTask $t): array => [
+            'id' => $t->id,
+            'title' => $t->title,
+            'project' => "{$t->subProject->project->reference} · {$t->subProject->name}",
+            'status_id' => $t->status_id,
+            'due_on' => $t->due_on?->toDateString(),
+            'assignee_ids' => $t->assigneeIds(),
+            'assignees' => collect($t->assigneeIds())->map(fn (int $id): string => $names[$id] ?? '?')->all(),
+            'flags' => ProjectTaskFlag::query()->where('project_task_id', $t->id)->whereNull('resolved_at')->get()->map(fn (ProjectTaskFlag $f): array => ['id' => $f->id, 'by' => $f->employee_name, 'reason' => $f->reason])->all(),
+        ];
+        $open = fn (Builder $q): Builder => $q->with(['subProject.project'])->whereHas('status', fn ($s) => $s->where('is_finished', false))->orderByRaw('due_on asc nulls last');
+
+        $mine = $open(ProjectTask::query()
+            ->whereIn('id', DB::table('project_task_assignees')->where('employee_id', $employee->id)->select('project_task_id'))
+            ->whereHas('subProject', fn ($q) => $q->where('approval', 'approved')))->get();
+
+        $team = $leads->isEmpty() ? collect() : $open(ProjectTask::query()->whereHas('subProject', fn ($q) => $q->whereIn('department_id', $leads)->where('approval', '!=', 'rejected')))->limit(200)->get();
+
+        return Inertia::render('Staff/Tasks', [
+            'statuses' => ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name']),
+            'mine' => $mine->map($row)->all(),
+            'team_tasks' => $team->map($row)->all(),
+            'waiting' => SubProject::query()->with('project')->whereIn('department_id', $leads)->where('approval', 'pending')->get()->map(fn (SubProject $s): array => [
+                'id' => $s->id,
+                'name' => $s->name,
+                'project' => "{$s->project->reference} {$s->project->name}",
+            ])->all(),
+            'members' => Employee::query()->whereIn('department_id', $leads)->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
+        ]);
+    }
+
+    public function status(Request $request, ProjectTask $task): RedirectResponse
+    {
+        $validated = $request->validate(['status_id' => ['required', 'integer', 'exists:project_statuses,id']]);
+        $employee = $this->employee($request);
+
+        abort_unless($employee !== null && (in_array($employee->id, $task->assigneeIds(), true) || $this->leadsTask($employee, $task)), 404);
+
+        $this->projects->setTaskStatus($task, $validated['status_id']);
+
+        return back();
+    }
+
+    public function flag(Request $request, ProjectTask $task, OrderNotifications $notifications): RedirectResponse
+    {
+        $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+        $employee = $this->employee($request);
+
+        abort_unless($employee !== null && in_array($employee->id, $task->assigneeIds(), true), 404);
+
+        ProjectTaskFlag::create(['project_task_id' => $task->id, 'employee_id' => $employee->id, 'employee_name' => $employee->full_name, 'reason' => $validated['reason']]);
+
+        $leader = Department::query()->with('teamLeader.account')->find($task->subProject->department_id)?->teamLeader?->account;
+
+        if ($leader !== null) {
+            $notifications->toStaff($leader, "Problem on a task: {$task->title}", 'A task has a problem', ["{$employee->full_name}: {$validated['reason']}"], 'Open my tasks', route('staff.tasks'));
+        }
+
+        return back()->with('success', 'Your Team Leader has been told. Keep working until they decide.');
+    }
+
+    public function resolve(Request $request, ProjectTaskFlag $flag): RedirectResponse
+    {
+        $validated = $request->validate(['resolution' => ['required', 'string', 'max:500']]);
+        $employee = $this->employee($request);
+
+        abort_unless($employee !== null && $this->leadsTask($employee, ProjectTask::query()->findOrFail($flag->project_task_id)), 404);
+
+        $flag->update(['resolution' => $validated['resolution'], 'resolved_by_name' => $employee->full_name, 'resolved_at' => now()]);
+
+        return back();
+    }
+
+    public function assign(Request $request, ProjectTask $task): RedirectResponse
+    {
+        $validated = $request->validate(['assignees' => ['present', 'array'], 'assignees.*' => ['integer']]);
+        $employee = $this->employee($request);
+
+        abort_unless($employee !== null && $this->leadsTask($employee, $task), 404);
+
+        // A Team Leader moves work only among their own team; people from other
+        // departments already on the task stay on it.
+        $team = Employee::query()->where('department_id', $task->subProject->department_id)->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $outsiders = array_values(array_diff($task->assigneeIds(), $team));
+        $chosen = array_map('intval', $validated['assignees']);
+
+        if (array_diff($chosen, $team, $outsiders) !== []) {
+            throw ValidationException::withMessages(['assignees' => 'You can only assign people in your own department.']);
+        }
+
+        $this->projects->assign($task, array_values(array_unique([...array_intersect($chosen, $team), ...$outsiders])));
+
+        return back();
+    }
+
+    public function decide(Request $request, SubProject $subProject): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean']]);
+
+        $this->projects->decide($subProject, (bool) $validated['approve'], null, $request->user('admin'));
+
+        return back()->with('success', 'Done.');
+    }
+
+    private function leadsTask(Employee $employee, ProjectTask $task): bool
+    {
+        return Department::query()->whereKey($task->subProject->department_id)->where('team_leader_employee_id', $employee->id)->exists();
+    }
+
+    private function employee(Request $request): ?Employee
+    {
+        return Employee::query()->where('admin_id', $request->user('admin')->getKey())->first();
+    }
+}
