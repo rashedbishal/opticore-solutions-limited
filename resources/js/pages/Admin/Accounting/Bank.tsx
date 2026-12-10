@@ -145,7 +145,10 @@ export default function Bank({ unmatched, matched, books }: Props) {
                     In the books, not on a statement ({books.length})
                 </h2>
                 {books.map((b) => (
-                    <p key={b.id} className="flex gap-3 border-t border-white/5">
+                    <p
+                        key={b.id}
+                        className="flex gap-3 border-t border-white/5"
+                    >
                         <span className="w-24">{b.entry_on}</span>
                         <span className="flex-1">
                             {b.reference} {b.description}

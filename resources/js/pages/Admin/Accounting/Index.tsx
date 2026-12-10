@@ -129,6 +129,9 @@ export default function AccountingIndex({ from, to, report }: Props) {
                 >
                     Export CSV
                 </a>
+                <Link href="/admin/accounting/profit" className="text-cyan-300">
+                    Profit by… →
+                </Link>
                 <Link href={routes.bank.index.url()} className="text-cyan-300">
                     Bank →
                 </Link>
@@ -199,7 +202,10 @@ export default function AccountingIndex({ from, to, report }: Props) {
                     </thead>
                     <tbody>
                         {trial_balance.map((r) => (
-                            <tr key={r.code} className="border-t border-white/5">
+                            <tr
+                                key={r.code}
+                                className="border-t border-white/5"
+                            >
                                 <td className="py-1">
                                     {r.code} {r.name}
                                 </td>

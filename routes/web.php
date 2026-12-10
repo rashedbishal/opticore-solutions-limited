@@ -75,6 +75,7 @@ use App\Http\Controllers\Admin\PettyCashController as AdminPettyCashController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioDetailsController as AdminPortfolioDetailsController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
+use App\Http\Controllers\Admin\ProfitController as AdminProfitController;
 use App\Http\Controllers\Admin\ProjectClosureController as AdminProjectClosureController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\WorkloadController as AdminWorkloadController;
@@ -597,6 +598,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('vendors/bills/{bill}/file', [AdminVendorController::class, 'file'])->name('vendors.bills.file');
     });
     Route::prefix('accounting')->name('accounting.')->group(function () {
+        Route::get('profit', [AdminProfitController::class, 'index'])->name('profit.index');
+        Route::put('profit/{project}', [AdminProfitController::class, 'split'])->name('profit.split');
         Route::get('/', [AdminAccountingController::class, 'index'])->name('index');
         Route::get('journal', [AdminAccountingController::class, 'journal'])->name('journal');
         Route::get('journal/export', [AdminAccountingController::class, 'export'])->name('journal.export');

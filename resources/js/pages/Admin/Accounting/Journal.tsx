@@ -51,9 +51,10 @@ export default function Journal({ accounts, types, entries }: Props) {
     });
     const errors = form.errors as Record<string, string | undefined>;
     const total = (side: 'debit' | 'credit') =>
-        form.data.lines
-            .reduce((sum, l) => sum + Math.round(Number(l[side] || 0) * 100), 0) /
-        100;
+        form.data.lines.reduce(
+            (sum, l) => sum + Math.round(Number(l[side] || 0) * 100),
+            0,
+        ) / 100;
     const setLine = (index: number, change: Partial<typeof blank>) =>
         form.setData(
             'lines',
@@ -81,9 +82,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                 }}
                 className={`${CARD} space-y-2`}
             >
-                <h2 className="text-lg font-bold text-white">
-                    Enter by hand
-                </h2>
+                <h2 className="text-lg font-bold text-white">Enter by hand</h2>
                 <div className="flex flex-wrap gap-2">
                     <input
                         aria-label="Date"
@@ -169,9 +168,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                         Post entry
                     </button>
                 </div>
-                {errors.lines && (
-                    <p className="text-red-400">{errors.lines}</p>
-                )}
+                {errors.lines && <p className="text-red-400">{errors.lines}</p>}
             </form>
 
             <div className={CARD}>
