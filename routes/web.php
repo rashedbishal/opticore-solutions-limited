@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\ViewAsController;
 use App\Http\Controllers\Admin\AutomationController as AdminAutomationController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
+use App\Http\Controllers\Admin\CreditNoteController as AdminCreditNoteController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ServiceOrderController as AdminServiceOrderController;
 use App\Http\Controllers\Admin\BankReconciliationController as AdminBankController;
@@ -713,6 +714,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('invoices/{invoice}/issue', [AdminInvoiceController::class, 'issue'])->name('invoices.issue');
     Route::post('invoices/{invoice}/payments', [AdminInvoiceController::class, 'recordPayment'])->name('invoices.payments.store');
     Route::post('invoices/{invoice}/void', [AdminInvoiceController::class, 'void'])->name('invoices.void');
+    Route::post('invoices/{invoice}/credit-notes', [AdminCreditNoteController::class, 'store'])->name('invoices.credit-notes.store');
+    Route::post('invoices/credit-notes/{creditNote}/decision', [AdminCreditNoteController::class, 'decide'])->name('invoices.credit-notes.decide');
+    Route::put('invoices/{invoice}/dispute', [AdminCreditNoteController::class, 'dispute'])->name('invoices.dispute');
     Route::get('invoices/{invoice}/pdf', [AdminInvoiceController::class, 'pdf'])->name('invoices.pdf');
     Route::get('invoices/{invoice}/payments/{payment}/receipt', [AdminInvoiceController::class, 'receipt'])->name('invoices.payments.receipt');
     Route::get('invoices/{invoice}/payments/{payment}/certificate', [AdminInvoiceController::class, 'certificate'])->name('invoices.payments.certificate');

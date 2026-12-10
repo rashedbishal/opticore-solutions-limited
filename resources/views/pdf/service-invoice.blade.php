@@ -34,6 +34,9 @@
         @if((float) $invoice->tax_withheld_amount > 0)
             <tr><td>Tax withheld by client</td><td class="num">{{ $invoice->tax_withheld_amount }}</td></tr>
         @endif
+        @if((float) $invoice->credited_amount > 0)
+            <tr><td>Credit given</td><td class="num">{{ $invoice->credited_amount }}</td></tr>
+        @endif
         <tr class="grand"><td>Balance due</td><td class="num">{{ $invoice->outstanding() }}</td></tr>
     </table>
 </body>

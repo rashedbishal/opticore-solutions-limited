@@ -26,6 +26,9 @@ use Illuminate\Support\Carbon;
  * @property string $vat_amount
  * @property string $paid_amount
  * @property string $tax_withheld_amount
+ * @property string|null $credited_amount
+ * @property Carbon|null $disputed_at
+ * @property string|null $disputed_reason
  * @property string $status draft|issued|partially_paid|paid|void
  * @property Carbon|null $due_on
  * @property Carbon|null $issued_at
@@ -53,17 +56,19 @@ class Invoice extends Model
             'due_on' => 'date',
             'issued_at' => 'datetime',
             'paid_at' => 'datetime',
+            'disputed_at' => 'datetime',
         ];
     }
 
     /**
-     * What is still owed: the amount, less money received and tax the client withheld.
+     * What is still owed: the amount, less money received, tax the client withheld and credit notes.
      */
     public function outstanding(): string
     {
         return (string) BigDecimal::of($this->amount)
             ->minus($this->paid_amount)
             ->minus($this->tax_withheld_amount)
+            ->minus($this->credited_amount ?? '0')
             ->toScale(2);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Support\Invoicing\Invoices;
@@ -75,6 +76,9 @@ class InvoiceController extends Controller
                 'paid_amount' => $invoice->paid_amount,
                 'tax_withheld_amount' => $invoice->tax_withheld_amount,
                 'outstanding' => $invoice->outstanding(),
+                'credited_amount' => $invoice->credited_amount,
+                'disputed_reason' => $invoice->disputed_reason,
+                'credit_notes' => CreditNote::query()->where('invoice_id', $invoice->id)->latest()->get()->map(fn (CreditNote $n): array => ['id' => $n->id, 'reference' => $n->reference, 'amount' => $n->amount, 'reason' => $n->reason, 'status' => $n->status])->all(),
                 'due_on' => $invoice->due_on?->toDateString(),
                 'issued_at' => $invoice->issued_at?->toIso8601String(),
                 'paid_at' => $invoice->paid_at?->toIso8601String(),

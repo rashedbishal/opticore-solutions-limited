@@ -54,6 +54,7 @@ class InvoiceController extends Controller
                 'vat_amount' => $invoice->vat_amount,
                 'paid_amount' => $invoice->paid_amount,
                 'tax_withheld_amount' => $invoice->tax_withheld_amount,
+                'credited_amount' => $invoice->credited_amount,
                 'outstanding' => $invoice->outstanding(),
                 'due_on' => $invoice->due_on?->toDateString(),
                 'order' => $invoice->serviceOrder->reference,

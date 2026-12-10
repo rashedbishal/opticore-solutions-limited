@@ -33,6 +33,7 @@ class Overview
         'leave_cancel' => ['Leave cancellation', '/admin/attendance/leave'],
         'attendance_correction' => ['Attendance correction', '/admin/attendance'],
         'attendance_field' => ['Field work', '/admin/attendance'],
+        'credit_note' => ['Credit note', '/admin/invoices'],
         'payroll' => ['Payroll', '/admin/payroll'],
         'payroll_reopen' => ['Reopen payroll', '/admin/payroll'],
     ];
@@ -78,7 +79,7 @@ class Overview
         $today = now(AttendanceClock::TIMEZONE)->toDateString();
         $open = [Invoice::ISSUED, Invoice::PARTIALLY_PAID];
         $owed = Invoice::withoutGlobalScopes()->whereIn('status', $open)->groupBy('currency')
-            ->selectRaw('currency, sum(amount - paid_amount - tax_withheld_amount) as total')->pluck('total', 'currency')
+            ->selectRaw('currency, sum(amount - paid_amount - tax_withheld_amount - credited_amount) as total')->pluck('total', 'currency')
             ->map(fn ($total, $currency): string => "{$total} {$currency}")->implode(' + ');
         $active = Employee::query()->where('status', 'active')->count();
         $present = AttendanceRecord::query()->whereDate('work_date', $today)->count();

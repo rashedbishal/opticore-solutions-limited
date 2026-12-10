@@ -144,7 +144,7 @@ class Invoices
 
             $paid = BigDecimal::of($locked->paid_amount)->plus($amount);
             $tax = BigDecimal::of($locked->tax_withheld_amount)->plus($withheld);
-            $settled = $paid->plus($tax)->isEqualTo(BigDecimal::of($locked->amount));
+            $settled = $paid->plus($tax)->plus($locked->credited_amount ?? '0')->isEqualTo(BigDecimal::of($locked->amount));
 
             $locked->update([
                 'paid_amount' => (string) $paid->toScale(2),

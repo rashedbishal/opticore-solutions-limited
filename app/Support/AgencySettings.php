@@ -27,6 +27,7 @@ class AgencySettings
         'support.hours_from' => ['support.hours_from', 'Human support starts at (hour, 0 to 23)', 0, 23, 'Client support'],
         'support.hours_to' => ['support.hours_to', 'Human support ends at (hour, 1 to 24)', 1, 24, 'Client support'],
         'clients.self_delete' => ['support.client_self_delete', 'Clients may delete their own account (1 = yes, 0 = they must ask staff)', 0, 1, 'Client support'],
+        'invoicing.credit_approval_over' => ['invoicing.credit_approval_over', 'A credit note above this amount needs a Super Admin', 0, 100000000, 'Expenses'],
         'finance.year_starts_month' => ['finance.year_starts_month', 'Month the financial year starts in (1 = January, 7 = July)', 1, 12, 'Expenses'],
         'performance.appeal_window_days' => ['performance.appeal_window_days', 'Days an employee has to appeal a published evaluation', 1, 90, 'Evaluations'],
     ];

@@ -13,6 +13,7 @@ interface Props {
         vat_amount: string;
         paid_amount: string;
         tax_withheld_amount: string;
+        credited_amount?: string | null;
         outstanding: string;
         due_on: string | null;
         order: string;
@@ -115,6 +116,12 @@ export default function InvoiceShow({ invoice, payments }: Props) {
                     <div className="flex justify-between">
                         <dt>Tax you withheld</dt>
                         <dd>{invoice.tax_withheld_amount}</dd>
+                    </div>
+                )}
+                {Number(invoice.credited_amount ?? 0) > 0 && (
+                    <div className="flex justify-between">
+                        <dt>Credit given</dt>
+                        <dd>{invoice.credited_amount}</dd>
                     </div>
                 )}
                 <div className="flex justify-between border-t border-theme pt-2 font-bold">

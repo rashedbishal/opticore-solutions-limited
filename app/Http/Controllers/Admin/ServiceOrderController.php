@@ -28,7 +28,7 @@ class ServiceOrderController extends Controller
         $orders = ServiceOrder::withoutGlobalScopes()->latest()->limit(100)->get();
         $companies = Company::query()->whereIn('id', $orders->pluck('company_id'))->pluck('name', 'id');
         $projects = Project::withoutGlobalScopes()->whereIn('service_order_id', $orders->pluck('id'))->get()->keyBy('service_order_id');
-        $overdue = Invoice::withoutGlobalScopes()->whereIn('status', [Invoice::ISSUED, Invoice::PARTIALLY_PAID])->where('due_on', '<', now()->toDateString())->pluck('service_order_id')->flip();
+        $overdue = Invoice::withoutGlobalScopes()->whereIn('status', [Invoice::ISSUED, Invoice::PARTIALLY_PAID])->whereNull('disputed_at')->where('due_on', '<', now()->toDateString())->pluck('service_order_id')->flip();
         // Orders from the same request are one job: the first is the original, later ones are changes to it.
         $originals = ServiceOrder::withoutGlobalScopes()->whereIn('order_request_id', $orders->pluck('order_request_id')->filter())->orderBy('created_at')->orderBy('reference')
             ->get(['id', 'order_request_id', 'reference'])->groupBy('order_request_id')->map(fn ($group) => $group->first());

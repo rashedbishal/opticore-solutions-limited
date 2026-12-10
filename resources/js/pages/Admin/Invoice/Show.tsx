@@ -31,6 +31,15 @@ interface Props {
         overdue: boolean;
         company: { name: string; phone: string | null };
         order: string;
+        credited_amount?: string | null;
+        disputed_reason?: string | null;
+        credit_notes?: {
+            id: string;
+            reference: string | null;
+            amount: string;
+            reason: string;
+            status: string;
+        }[];
     };
     payments: {
         id: string;
@@ -44,6 +53,117 @@ interface Props {
         recorded_by: string | null;
     }[];
     defaultDueDays: number;
+}
+
+function Adjustments({ invoice }: { invoice: Props['invoice'] }) {
+    const [amount, setAmount] = useState('');
+    const [reason, setReason] = useState('');
+    const open = ['issued', 'partially_paid'].includes(invoice.status);
+    const send = (
+        method: 'post' | 'put',
+        url: string,
+        data: Record<string, string | boolean>,
+    ) => router[method](url, data, { preserveScroll: true });
+    const notes = invoice.credit_notes ?? [];
+
+    if (!open && notes.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className={`${CARD} space-y-3 text-sm text-zinc-300`}>
+            <h2 className="text-lg font-bold text-white">
+                Disputes and credit notes
+            </h2>
+            {invoice.disputed_reason && (
+                <p className="text-amber-300">
+                    Disputed: {invoice.disputed_reason}. Reminders are paused.
+                </p>
+            )}
+            {notes.map((n) => (
+                <p key={n.id}>
+                    {n.reference ?? 'Credit note'}: {n.amount} · {n.reason} ·{' '}
+                    {n.status}
+                    {n.status === 'pending' &&
+                        [true, false].map((approve) => (
+                            <button
+                                key={String(approve)}
+                                type="button"
+                                className={`${SECONDARY} ml-2`}
+                                onClick={() =>
+                                    send(
+                                        'post',
+                                        adminRoutes.invoices.creditNotes.decide.url(
+                                            n.id,
+                                        ),
+                                        { approve },
+                                    )
+                                }
+                            >
+                                {approve ? 'Approve' : 'Reject'}
+                            </button>
+                        ))}
+                </p>
+            ))}
+            {open && (
+                <div className="flex flex-wrap gap-2">
+                    <input
+                        aria-label="Credit amount"
+                        placeholder="Credit amount"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        className={`${INPUT} !w-36`}
+                    />
+                    <input
+                        aria-label="Reason"
+                        placeholder="Reason"
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        className={`${INPUT} !w-64`}
+                    />
+                    <button
+                        type="button"
+                        className={SECONDARY}
+                        disabled={!amount || !reason}
+                        onClick={() =>
+                            send(
+                                'post',
+                                adminRoutes.invoices.creditNotes.store.url(
+                                    invoice.id,
+                                ),
+                                { amount, reason },
+                            )
+                        }
+                    >
+                        Give credit
+                    </button>
+                    <button
+                        type="button"
+                        className={SECONDARY}
+                        disabled={!invoice.disputed_reason && !reason}
+                        onClick={() =>
+                            send(
+                                'put',
+                                adminRoutes.invoices.dispute.url(invoice.id),
+                                {
+                                    reason: invoice.disputed_reason
+                                        ? ''
+                                        : reason,
+                                },
+                            )
+                        }
+                    >
+                        {invoice.disputed_reason
+                            ? 'Close dispute'
+                            : 'Mark as disputed'}
+                    </button>
+                </div>
+            )}
+        </div>
+    );
 }
 
 export default function InvoiceShow({
@@ -175,6 +295,8 @@ export default function InvoiceShow({
                     </div>
                 </div>
             )}
+
+            <Adjustments invoice={invoice} />
 
             {canPay && (
                 <form onSubmit={submitPayment} className={`${CARD} space-y-4`}>

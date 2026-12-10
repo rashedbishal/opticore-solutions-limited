@@ -20,6 +20,7 @@ class SendInvoiceReminders extends Command
         Invoice::withoutGlobalScopes()
             ->whereIn('status', [Invoice::ISSUED, Invoice::PARTIALLY_PAID])
             ->whereNotNull('due_on')
+            ->whereNull('disputed_at')
             // Nobody is chased for money on a cancelled order.
             ->whereNotIn('service_order_id', ServiceOrder::withoutGlobalScopes()->whereNotNull('cancelled_at')->select('id'))
             ->each(function (Invoice $invoice) use ($reminders, &$sent): void {

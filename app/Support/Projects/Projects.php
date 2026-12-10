@@ -18,6 +18,7 @@ use App\Models\SubProject;
 use App\Support\AgencySettings;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\DocumentNumbers;
+use App\Support\Invoicing\Restoration;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
@@ -310,7 +311,7 @@ class Projects
         return DB::transaction(function () use ($project, $by): ProjectHold {
             $hold = ProjectHold::create([
                 'project_id' => $project->id,
-                'reason' => 'Payment overdue',
+                'reason' => Restoration::REASON,
                 'status' => 'active',
                 'requested_by_name' => $by->name,
                 'started_on' => now()->toDateString(),

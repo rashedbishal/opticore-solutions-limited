@@ -17,6 +17,9 @@ return [
         'after_7' => 7,
     ],
 
+    // A credit note above this needs approval (BIL-12).
+    'credit_approval_over' => (int) env('INVOICE_CREDIT_APPROVAL_OVER', 5000),
+
     // No late fees (Tier 1 BIL-14 A).
     'late_fee_percent' => 0,
 ];
