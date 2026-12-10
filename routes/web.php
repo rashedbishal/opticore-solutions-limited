@@ -84,6 +84,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClientMeetingController;
 use App\Http\Controllers\ClientProjectController;
 use App\Http\Controllers\ClientReviewController;
 use App\Http\Controllers\ContactController;
@@ -112,6 +113,7 @@ use App\Http\Controllers\Staff\EvaluationController as StaffEvaluationController
 use App\Http\Controllers\Staff\ExpenseController as StaffExpenseController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\LoginController as StaffLoginController;
+use App\Http\Controllers\Staff\MeetingController as StaffMeetingController;
 use App\Http\Controllers\Staff\PayslipController as StaffPayslipController;
 use App\Http\Controllers\Staff\PortalController as StaffPortalController;
 use App\Http\Controllers\SubscriptionController;
@@ -241,6 +243,11 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::get('/versions/{version}/download', [ClientProjectController::class, 'download'])->name('versions.download');
         });
 
+        Route::middleware('verified')->prefix('meetings')->name('meetings.')->group(function () {
+            Route::get('/', [ClientMeetingController::class, 'index'])->name('index');
+            Route::post('/{meeting}/response', [ClientMeetingController::class, 'respond'])->name('respond');
+        });
+
         // Invoices issued to the client (verified clients only)
         Route::middleware('verified')->prefix('invoices')->name('invoices.')->group(function () {
             Route::get('/', [InvoiceController::class, 'index'])->name('index');
@@ -368,6 +375,15 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store');
         Route::post('/expenses/{expense}/decision', [StaffExpenseController::class, 'decide'])->name('expenses.decide');
         Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
+        Route::get('/meetings', [StaffMeetingController::class, 'index'])->name('meetings');
+        Route::post('/meetings', [StaffMeetingController::class, 'store'])->name('meetings.store');
+        Route::get('/meetings/{meeting}', [StaffMeetingController::class, 'show'])->name('meetings.show');
+        Route::post('/meetings/{meeting}/response', [StaffMeetingController::class, 'respond'])->name('meetings.respond');
+        Route::put('/meetings/{meeting}/minutes', [StaffMeetingController::class, 'minutes'])->name('meetings.minutes');
+        Route::post('/meetings/{meeting}/cancel', [StaffMeetingController::class, 'cancel'])->name('meetings.cancel');
+        Route::post('/meetings/{meeting}/actions', [StaffMeetingController::class, 'addAction'])->name('meetings.actions.store');
+        Route::post('/meetings/{meeting}/actions/{action}/toggle', [StaffMeetingController::class, 'toggleAction'])->name('meetings.actions.toggle');
+        Route::post('/meetings/{meeting}/actions/{action}/task', [StaffMeetingController::class, 'actionToTask'])->name('meetings.actions.task');
         Route::get('/documents', [StaffDocumentController::class, 'index'])->name('documents');
         Route::get('/documents/{document}/download', [StaffDocumentController::class, 'download'])->name('documents.download');
         Route::post('/policies/{policy}/acknowledge', [StaffDocumentController::class, 'acknowledge'])->name('policies.acknowledge');

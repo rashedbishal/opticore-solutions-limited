@@ -15,7 +15,7 @@ class EnforceEmergencyControls
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('dashboard', 'dashboard/*', 'order-drafts', 'order-drafts/*', 'order-requests', 'order-requests/*', 'quotations', 'quotations/*', 'invoices', 'invoices/*', 'projects', 'projects/*')
+        if ($request->is('dashboard', 'dashboard/*', 'order-drafts', 'order-drafts/*', 'order-requests', 'order-requests/*', 'quotations', 'quotations/*', 'invoices', 'invoices/*', 'projects', 'projects/*', 'meetings', 'meetings/*')
             && EmergencyControls::on(EmergencyControls::CLIENT_PORTAL_OFF)) {
             abort(503, 'The client portal is switched off for the moment. Please try again later.');
         }

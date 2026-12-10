@@ -232,6 +232,12 @@ class OrderNotifications
         ], 'View my invoice', route('invoices.show', $invoice));
     }
 
+    /** An email to anyone by address, for example a client invited to a meeting. */
+    public function toPerson(string $email, string $name, string $subject, string $headline, array $lines, string $label, string $url): void
+    {
+        $this->send($email, $name, $subject, $headline, $lines, $label, $url);
+    }
+
     /** A staff alert (project timing, approvals waiting). */
     public function toStaff(Admin $admin, string $subject, string $headline, array $lines, string $label, string $url): void
     {

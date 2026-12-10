@@ -11,6 +11,7 @@ const TABS = [
     { label: 'My quotations', href: '/quotations', prefix: '/quotations' },
     { label: 'My invoices', href: '/invoices', prefix: '/invoices' },
     { label: 'My projects', href: '/projects', prefix: '/projects' },
+    { label: 'My meetings', href: '/meetings', prefix: '/meetings' },
 ];
 
 /** Shared sub-navigation for the client's ordering pages. */

@@ -8,6 +8,7 @@ const TABS = [
     { label: 'Leave', href: '/staff/leave' },
     { label: 'Evaluations', href: '/staff/evaluations' },
     { label: 'News', href: '/staff/announcements' },
+    { label: 'Meetings', href: '/staff/meetings' },
     { label: 'Documents', href: '/staff/documents' },
     { label: 'Payslips', href: '/staff/payslips' },
     { label: 'Expenses', href: '/staff/expenses' },
