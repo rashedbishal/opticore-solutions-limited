@@ -716,6 +716,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::put('employees/{employee}/extra-fields', [AdminEmployeeController::class, 'extraFields'])->name('employees.extra-fields.update');
     Route::put('employees/{employee}/departments', [AdminEmployeeController::class, 'departments'])->name('employees.departments.update');
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::post('employees/suspend', [AdminEmployeeController::class, 'suspend'])->name('employees.suspend');
+    Route::post('employees/reinstate', [AdminEmployeeController::class, 'reinstate'])->name('employees.reinstate');
     Route::get('employees/discipline', [AdminDisciplineController::class, 'index'])->name('employees.discipline.index');
     Route::post('employees/discipline', [AdminDisciplineController::class, 'store'])->name('employees.discipline.store');
     Route::post('employees/discipline/{record}/withdraw', [AdminDisciplineController::class, 'withdraw'])->name('employees.discipline.withdraw');

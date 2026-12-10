@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 import { Plus, Settings } from 'lucide-react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -13,6 +14,7 @@ interface Row {
     type: string;
     manager: string | null;
     status: string;
+    suspended?: boolean;
     team_leader: boolean;
 }
 
@@ -28,6 +30,8 @@ export default function EmployeeIndex({
     departments: { id: number; name: string }[];
     department: number | null;
 }) {
+    const [picked, setPicked] = useState<number[]>([]);
+    const [reason, setReason] = useState('');
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -107,10 +111,62 @@ export default function EmployeeIndex({
                 </select>
             </div>
 
+            {picked.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
+                    {picked.length} selected
+                    <input
+                        aria-label="Reason for suspending"
+                        placeholder="Reason (needed to suspend)"
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        className="rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-white"
+                    />
+                    <button
+                        type="button"
+                        disabled={!reason}
+                        className="rounded-lg border border-red-500/40 px-3 py-1.5 text-red-300 disabled:opacity-40"
+                        onClick={() =>
+                            router.post(
+                                '/admin/employees/suspend',
+                                { ids: picked, reason },
+                                {
+                                    preserveScroll: true,
+                                    onSuccess: () => {
+                                        setPicked([]);
+                                        setReason('');
+                                    },
+                                },
+                            )
+                        }
+                    >
+                        Suspend
+                    </button>
+                    <button
+                        type="button"
+                        className="rounded-lg border border-white/10 px-3 py-1.5"
+                        onClick={() =>
+                            router.post(
+                                '/admin/employees/reinstate',
+                                { ids: picked },
+                                {
+                                    preserveScroll: true,
+                                    onSuccess: () => setPicked([]),
+                                },
+                            )
+                        }
+                    >
+                        Switch back on
+                    </button>
+                </div>
+            )}
+
             <div className="overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80">
                 <table className="min-w-full">
                     <thead>
                         <tr className="border-b border-violet-500/10 bg-violet-500/5">
+                            <th className={HEAD}>
+                                <span className="sr-only">Select</span>
+                            </th>
                             <th className={HEAD}>ID</th>
                             <th className={HEAD}>Name</th>
                             <th className={HEAD}>Department</th>
@@ -124,7 +180,7 @@ export default function EmployeeIndex({
                         {employees.length === 0 && (
                             <tr>
                                 <td
-                                    colSpan={7}
+                                    colSpan={8}
                                     className="px-6 py-8 text-center text-sm text-zinc-500"
                                 >
                                     No employees yet.
@@ -136,6 +192,24 @@ export default function EmployeeIndex({
                                 key={employee.id}
                                 className="border-b border-white/4 last:border-0 hover:bg-violet-500/5"
                             >
+                                <td className="px-6 py-2">
+                                    <input
+                                        type="checkbox"
+                                        aria-label={`Select ${employee.name}`}
+                                        checked={picked.includes(employee.id)}
+                                        onChange={(e) =>
+                                            setPicked(
+                                                e.target.checked
+                                                    ? [...picked, employee.id]
+                                                    : picked.filter(
+                                                          (id) =>
+                                                              id !==
+                                                              employee.id,
+                                                      ),
+                                            )
+                                        }
+                                    />
+                                </td>
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {employee.code}
                                 </td>
@@ -167,7 +241,9 @@ export default function EmployeeIndex({
                                     {employee.manager ?? '—'}
                                 </td>
                                 <td className="px-6 py-2 text-sm text-zinc-400 capitalize">
-                                    {employee.status}
+                                    {employee.suspended
+                                        ? 'suspended'
+                                        : employee.status}
                                 </td>
                             </tr>
                         ))}

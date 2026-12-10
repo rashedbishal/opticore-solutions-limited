@@ -53,8 +53,46 @@ class EmployeeController extends Controller
                     'manager' => $e->manager?->full_name,
                     'status' => $e->status,
                     'team_leader' => $e->isTeamLeader(),
+                    'suspended' => $e->status === 'active' && $e->account?->disabled_at !== null,
                 ]),
         ]);
+    }
+
+    /**
+     * Switch accounts off, one or many, with a reason (SA-16). Everything is
+     * kept and they can be switched back on.
+     */
+    public function suspend(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:100'], 'ids.*' => ['integer'], 'reason' => ['required', 'string', 'max:500']]);
+        $me = $request->user('admin');
+        $count = 0;
+
+        Employee::query()->whereIn('id', $validated['ids'])->where('status', 'active')->with('account')->get()->each(function (Employee $e) use ($me, $validated, &$count): void {
+            $account = $e->account;
+
+            // Never the person doing it, nor the mother admin.
+            if ($account === null || $account->is($me) || $account->isMotherAdmin() || $account->disabled_at !== null) {
+                return;
+            }
+
+            $account->forceFill(['disabled_at' => now(), 'suspension_reason' => $validated['reason'], 'remember_token' => null])->save();
+            $account->tokens()->delete();
+            $count++;
+        });
+
+        return back()->with('success', "{$count} account(s) suspended.");
+    }
+
+    public function reinstate(Request $request): RedirectResponse
+    {
+        $ids = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:100'], 'ids.*' => ['integer']])['ids'];
+
+        // Only people still working here: someone who left stays switched off.
+        Employee::query()->whereIn('id', $ids)->where('status', 'active')->with('account')->get()
+            ->each(fn (Employee $e) => $e->account?->forceFill(['disabled_at' => null, 'suspension_reason' => null])->save());
+
+        return back()->with('success', 'Switched back on.');
     }
 
     public function create(): Response
