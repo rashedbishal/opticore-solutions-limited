@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\EmployeeDocumentController as AdminEmployeeDocumentController;
 use App\Http\Controllers\Admin\EmployeeOffboardingController as AdminEmployeeOffboardingController;
 use App\Http\Controllers\Admin\EvaluationController as AdminEvaluationController;
+use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\HolidayController as AdminHolidayController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
@@ -105,6 +106,7 @@ use App\Http\Controllers\Staff\AnnouncementController as StaffAnnouncementContro
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\DocumentController as StaffDocumentController;
 use App\Http\Controllers\Staff\EvaluationController as StaffEvaluationController;
+use App\Http\Controllers\Staff\ExpenseController as StaffExpenseController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\LoginController as StaffLoginController;
 use App\Http\Controllers\Staff\PayslipController as StaffPayslipController;
@@ -359,6 +361,10 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/evaluations/team/{member}', [StaffEvaluationController::class, 'save'])->name('evaluations.save');
         Route::post('/evaluations/{evaluation}/appeal', [StaffEvaluationController::class, 'appeal'])->name('evaluations.appeal');
         Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
+        Route::get('/expenses', [StaffExpenseController::class, 'index'])->name('expenses');
+        Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store');
+        Route::post('/expenses/{expense}/decision', [StaffExpenseController::class, 'decide'])->name('expenses.decide');
+        Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
         Route::get('/documents', [StaffDocumentController::class, 'index'])->name('documents');
         Route::get('/documents/{document}/download', [StaffDocumentController::class, 'download'])->name('documents.download');
         Route::post('/policies/{policy}/acknowledge', [StaffDocumentController::class, 'acknowledge'])->name('policies.acknowledge');
@@ -388,6 +394,13 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
     Route::post('announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
+    Route::prefix('expenses')->name('expenses.')->group(function () {
+        Route::get('/', [AdminExpenseController::class, 'index'])->name('index');
+        Route::post('categories', [AdminExpenseController::class, 'storeCategory'])->name('categories.store');
+        Route::post('{expense}/decision', [AdminExpenseController::class, 'decide'])->name('decide');
+        Route::post('{expense}/reimburse', [AdminExpenseController::class, 'reimburse'])->name('reimburse');
+        Route::get('{expense}/receipt', [AdminExpenseController::class, 'receipt'])->name('receipt');
+    });
     Route::prefix('payroll')->name('payroll.')->group(function () {
         Route::get('/', [AdminPayrollController::class, 'index'])->name('index');
         Route::post('items', [AdminPayrollController::class, 'storeItem'])->name('items.store');

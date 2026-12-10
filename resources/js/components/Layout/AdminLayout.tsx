@@ -147,6 +147,12 @@ const NAV_ITEMS = [
         key: 'announcements',
     },
     {
+        name: 'Expenses',
+        href: '/admin/expenses',
+        icon: Receipt,
+        key: 'expenses',
+    },
+    {
         name: 'Employees',
         href: '/admin/employees',
         icon: Contact,

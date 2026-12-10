@@ -22,6 +22,7 @@ class AgencySettings
         'projects.alerts.approval_reminder_days' => ['projects.alerts.approval_reminder_days', 'Nudge a Team Leader after a sub-project waits (days)', 0, 60, 'Project alerts'],
         'projects.alerts.approval_escalate_days' => ['projects.alerts.approval_escalate_days', 'Tell the Super Admins after a sub-project waits (days)', 0, 90, 'Project alerts'],
         'projects.pm_capacity' => ['projects.pm_capacity', 'Warn when a project manager has this many unfinished projects', 1, 100, 'Project managers'],
+        'finance.receipt_required_over' => ['finance.receipt_required_over', 'An expense needs a receipt above this amount (BDT)', 0, 10000000, 'Expenses'],
         'performance.appeal_window_days' => ['performance.appeal_window_days', 'Days an employee has to appeal a published evaluation', 1, 90, 'Evaluations'],
     ];
 
