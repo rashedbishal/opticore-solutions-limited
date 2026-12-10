@@ -5,6 +5,7 @@ namespace App\Support\Invoicing;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\InvoicePaymentAttempt;
+use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Support\Orders\OrderNotifications;
 use Brick\Math\BigDecimal;
@@ -30,6 +31,10 @@ class OnlinePayments
     {
         if (! in_array($invoice->status, [Invoice::ISSUED, Invoice::PARTIALLY_PAID], true)) {
             throw ValidationException::withMessages(['amount' => 'This invoice cannot be paid right now.']);
+        }
+
+        if (ServiceOrder::withoutGlobalScopes()->whereKey($invoice->service_order_id)->whereNotNull('cancelled_at')->exists()) {
+            throw ValidationException::withMessages(['amount' => 'This order was cancelled. Please contact us about this invoice.']);
         }
 
         if ($invoice->currency !== 'BDT') {

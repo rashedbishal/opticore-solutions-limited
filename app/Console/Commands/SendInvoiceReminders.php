@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Invoice;
+use App\Models\ServiceOrder;
 use App\Support\Invoicing\InvoiceReminders;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -19,6 +20,8 @@ class SendInvoiceReminders extends Command
         Invoice::withoutGlobalScopes()
             ->whereIn('status', [Invoice::ISSUED, Invoice::PARTIALLY_PAID])
             ->whereNotNull('due_on')
+            // Nobody is chased for money on a cancelled order.
+            ->whereNotIn('service_order_id', ServiceOrder::withoutGlobalScopes()->whereNotNull('cancelled_at')->select('id'))
             ->each(function (Invoice $invoice) use ($reminders, &$sent): void {
                 if ($reminders->handle($invoice) !== null) {
                     $sent++;
