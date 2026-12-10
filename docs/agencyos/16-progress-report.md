@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-first update)
-**Overall progress: about 61%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twenty-second update)
+**Overall progress: about 62%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,12 +28,12 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 115.7. Overall: 115.7 / 191 = **61%**.
+Total weight: 191. Points done: 117.1. Overall: 117.1 / 191 = **62%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 80% | 6.4 |
-| M2 | Portfolio and credentials | 1.5 | 40% | 0.6 |
+| M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
 | M3 | Client chat and AI support | 8 | 60% | 4.8 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 80% | 9.6 |
@@ -49,7 +49,7 @@ Total weight: 191. Points done: 115.7. Overall: 115.7 / 191 = **61%**.
 | M15 | Security, change history, recovery | 8 | 75% | 6.0 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
-| M18 | Staff chat | 8 | 50% | 4.0 |
+| M18 | Staff chat | 8 | 60% | 4.8 |
 | M19 | Payroll | 12 | 55% | 6.6 |
 | M20 | Client billing and payments | 8 | 90% | 7.2 |
 | M21 | Approval engine | 8 | 60% | 4.8 |
@@ -157,7 +157,8 @@ Total weight: 191. Points done: 115.7. Overall: 115.7 / 191 = **61%**.
 - Meetings with email invitations and reminders, client attendees for their own project, RSVP, notes and
   action items that can become project tasks. Meetings can repeat weekly, fortnightly or monthly.
 - Staff chat: one-to-one and Team Leader groups, unread counts, Super Admin read-only archive. File
-  attachments. No presence or calls yet.
+  attachments and online status. No calls yet.
+- Public portfolio search; client names appear only where an admin allows.
 - Payslip PDF download in the employee portal.
 
 **Accounting**
@@ -290,3 +291,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 57% | Client company management. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 60% | AI assistant (off by default). Merged locally, not deployed, never run against the AI service. |
 | 2026-12-10 | 61% | Nightly backup. Merged locally, not deployed, not yet run. |
+| 2026-12-10 | 62% | Staff online status, portfolio search. Merged locally, not deployed, not yet tested. |
