@@ -21,6 +21,7 @@ use App\Models\SubProject;
 use App\Support\Approvals\ApprovalEngine;
 use App\Models\User;
 use App\Support\Finance\Budgets;
+use App\Support\Projects\ProjectRisk;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
 use Illuminate\Http\RedirectResponse;
@@ -51,6 +52,7 @@ class ProjectController extends Controller
                 'status' => $p->status->name,
                 'pm' => $pmNames[$p->pm_employee_id] ?? null,
                 'progress' => $this->projects->progress($p),
+                'risk' => app(ProjectRisk::class)->for($p),
                 'due_on' => $p->due_on?->toDateString(),
             ])->all(),
             'orders' => ServiceOrder::withoutGlobalScopes()->whereNotIn('id', Project::withoutGlobalScopes()->select('service_order_id'))

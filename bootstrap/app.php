@@ -7,6 +7,7 @@ use App\Console\Commands\ExpireOrderDrafts;
 use App\Console\Commands\ExpireQuotations;
 use App\Console\Commands\PruneOrphanedCheckoutUploads;
 use App\Console\Commands\PostBooks;
+use App\Console\Commands\RunAutomation;
 use App\Console\Commands\RunNightlyBackup;
 use App\Console\Commands\SendHrReminders;
 use App\Console\Commands\SendInvoiceReminders;
@@ -192,6 +193,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command(PostBooks::class)->dailyAt('23:30')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(SendStaffDigests::class)->dailyAt('17:00')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(RunNightlyBackup::class)->dailyAt('02:00')->timezone('Asia/Dhaka')->withoutOverlapping();
+        $schedule->command(RunAutomation::class)->hourly()->withoutOverlapping();
         $schedule->command(SendProjectAlerts::class)->dailyAt('08:30')->timezone('Asia/Dhaka')->withoutOverlapping();
 
         // Sent quotations past their validity become expired.

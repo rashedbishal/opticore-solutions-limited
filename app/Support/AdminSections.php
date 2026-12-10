@@ -51,6 +51,7 @@ class AdminSections
                     ['key' => 'clients', 'label' => 'Clients', 'href' => '/admin/clients'],
                     ['key' => 'companies', 'label' => 'Client companies', 'href' => '/admin/companies'],
                     ['key' => 'ai-assistant', 'label' => 'AI assistant', 'href' => '/admin/ai-assistant'],
+                    ['key' => 'automation', 'label' => 'Automation rules', 'href' => '/admin/automation'],
                     ['key' => 'orders', 'label' => 'Orders', 'href' => '/admin/orders'],
                     ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
                     ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],

@@ -30,6 +30,7 @@ interface Props {
         pm: string | null;
         progress: number;
         due_on: string | null;
+        risk?: { score: number; level: string; reasons: string[] };
     }[];
     orders: { id: string; reference: string }[];
     employees: { id: number; name: string }[];
@@ -151,7 +152,18 @@ export default function ProjectIndex({
                                     <td>{p.order}</td>
                                     <td>{p.status}</td>
                                     <td>{p.pm ?? '—'}</td>
-                                    <td>{p.progress}%</td>
+                                    <td>
+                                        {p.progress}%
+                                        {p.risk && p.risk.level !== 'low' && (
+                                            <span
+                                                title={p.risk.reasons.join(', ')}
+                                                className={`block text-xs ${p.risk.level === 'high' ? 'text-red-400' : 'text-amber-300'}`}
+                                            >
+                                                {p.risk.level} risk:{' '}
+                                                {p.risk.reasons.join(', ')}
+                                            </span>
+                                        )}
+                                    </td>
                                     <td>{p.due_on ?? '—'}</td>
                                 </tr>
                             ))}

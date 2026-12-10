@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatContr
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\AutomationController as AdminAutomationController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ServiceOrderController as AdminServiceOrderController;
@@ -463,6 +464,13 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::put('knowledge/{knowledge}', [AdminAiAssistantController::class, 'update'])->name('knowledge.update');
         Route::delete('knowledge/{knowledge}', [AdminAiAssistantController::class, 'destroy'])->name('knowledge.destroy');
         Route::post('knowledge/{knowledge}/approve', [AdminAiAssistantController::class, 'approve'])->name('knowledge.approve');
+    });
+    Route::prefix('automation')->name('automation.')->group(function () {
+        Route::get('/', [AdminAutomationController::class, 'index'])->name('index');
+        Route::post('/', [AdminAutomationController::class, 'store'])->name('store');
+        Route::post('stop', [AdminAutomationController::class, 'stop'])->name('stop');
+        Route::post('{rule}/status', [AdminAutomationController::class, 'status'])->name('status');
+        Route::delete('{rule}', [AdminAutomationController::class, 'destroy'])->name('destroy');
     });
     Route::get('companies', [AdminCompanyController::class, 'index'])->name('companies.index');
     Route::post('companies', [AdminCompanyController::class, 'store'])->name('companies.store');

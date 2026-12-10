@@ -28,6 +28,7 @@ import {
     Clock,
     BookOpen,
     Gauge,
+    Workflow,
     Bot,
     Building2,
     Megaphone,
@@ -180,6 +181,12 @@ const NAV_ITEMS = [
         href: '/admin/ai-assistant',
         icon: Bot,
         key: 'ai-assistant',
+    },
+    {
+        name: 'Automation rules',
+        href: '/admin/automation',
+        icon: Workflow,
+        key: 'automation',
     },
     {
         name: 'Employees',

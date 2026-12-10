@@ -47,6 +47,7 @@ class AdminPermissions
             ['key' => 'accounting', 'label' => 'Accounting'],
             ['key' => 'agency-overview', 'label' => 'Agency overview'],
             ['key' => 'ai-assistant', 'label' => 'AI assistant'],
+            ['key' => 'automation', 'label' => 'Automation rules'],
             ['key' => 'announcements', 'label' => 'Announcements'],
             ['key' => 'clients', 'label' => 'Clients'],
             ['key' => 'companies', 'label' => 'Client companies'],
