@@ -46,6 +46,12 @@ export default function EmployeeIndex({
                         Staff chat archive
                     </Link>
                     <Link
+                        href={adminRoutes.employees.paperwork.index.url()}
+                        className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-zinc-200"
+                    >
+                        Letters and change requests
+                    </Link>
+                    <Link
                         href={adminRoutes.employees.documents.index.url()}
                         className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-zinc-200"
                     >

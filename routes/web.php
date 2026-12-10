@@ -32,6 +32,7 @@ use App\Http\Controllers\Admin\EvaluationController as AdminEvaluationController
 use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\HolidayController as AdminHolidayController;
+use App\Http\Controllers\Admin\HrPaperworkController as AdminHrPaperworkController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationController;
 use App\Http\Controllers\Admin\JobListingController as AdminJobListingController;
@@ -424,6 +425,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/tasks/{task}/flag', [StaffTaskController::class, 'flag'])->name('tasks.flag');
         Route::post('/tasks/flags/{flag}/resolve', [StaffTaskController::class, 'resolve'])->name('tasks.resolve');
         Route::post('/tasks/sub-projects/{subProject}/decision', [StaffTaskController::class, 'decide'])->name('tasks.decide');
+        Route::post('/profile/changes', [StaffPortalController::class, 'requestChange'])->name('profile.changes');
+        Route::post('/profile/{kind}', [StaffPortalController::class, 'uploadImage'])->whereIn('kind', ['photo', 'signature'])->name('profile.upload');
+        Route::get('/profile/{kind}', [StaffPortalController::class, 'image'])->whereIn('kind', ['photo', 'signature'])->name('profile.image');
         Route::get('/alerts', [StaffAlertController::class, 'index'])->name('alerts');
         Route::get('/org-chart', [StaffOrgChartController::class, 'index'])->name('org-chart');
         Route::put('/alerts/preference', [StaffAlertController::class, 'preference'])->name('alerts.preference');
@@ -593,6 +597,11 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('versions/{version}/download', [AdminDeliverableController::class, 'download'])->name('versions.download');
     });
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::get('employees/paperwork', [AdminHrPaperworkController::class, 'index'])->name('employees.paperwork.index');
+    Route::post('employees/paperwork/templates', [AdminHrPaperworkController::class, 'storeTemplate'])->name('employees.paperwork.templates.store');
+    Route::delete('employees/paperwork/templates/{template}', [AdminHrPaperworkController::class, 'destroyTemplate'])->name('employees.paperwork.templates.destroy');
+    Route::post('employees/paperwork/templates/{template}/generate', [AdminHrPaperworkController::class, 'generate'])->name('employees.paperwork.templates.generate');
+    Route::post('employees/paperwork/changes/{change}', [AdminHrPaperworkController::class, 'decideChange'])->name('employees.paperwork.changes.decide');
     Route::get('employees/documents', [AdminEmployeeDocumentController::class, 'index'])->name('employees.documents.index');
     Route::post('employees/documents/policies', [AdminEmployeeDocumentController::class, 'storePolicy'])->name('employees.documents.policies.store');
     Route::post('employees/documents/policies/{policy}/toggle', [AdminEmployeeDocumentController::class, 'togglePolicy'])->name('employees.documents.policies.toggle');

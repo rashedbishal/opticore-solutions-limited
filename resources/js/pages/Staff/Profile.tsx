@@ -1,5 +1,5 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
@@ -21,6 +21,76 @@ interface Props {
 
 const INPUT =
     'w-full rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm';
+
+function ProtectedDetails() {
+    const form = useForm({
+        full_name: '',
+        nid: '',
+        bank_name: '',
+        bank_account_number: '',
+    });
+    const upload = (kind: string, file: File | undefined) =>
+        file &&
+        router.post(
+            `/staff/profile/${kind}`,
+            { file },
+            { forceFormData: true, preserveScroll: true },
+        );
+
+    return (
+        <>
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.post('/staff/profile/changes', {
+                        preserveScroll: true,
+                        onSuccess: () => form.reset(),
+                    });
+                }}
+                className="mt-8 space-y-3"
+            >
+                <h2 className="text-lg font-bold">Ask HR to change</h2>
+                {(
+                    [
+                        ['full_name', 'Name'],
+                        ['nid', 'National ID'],
+                        ['bank_name', 'Bank'],
+                        ['bank_account_number', 'Account number'],
+                    ] as const
+                ).map(([field, label]) => (
+                    <input
+                        key={field}
+                        aria-label={`New ${label}`}
+                        placeholder={`New ${label}`}
+                        value={form.data[field]}
+                        onChange={(e) => form.setData(field, e.target.value)}
+                        className={INPUT}
+                    />
+                ))}
+                <button
+                    type="submit"
+                    disabled={form.processing}
+                    className="rounded-xl border border-theme px-5 py-2 text-xs font-bold"
+                >
+                    Send to HR
+                </button>
+            </form>
+            <div className="mt-8 space-y-2 text-sm">
+                <h2 className="text-lg font-bold">Photo and signature</h2>
+                {['photo', 'signature'].map((kind) => (
+                    <label key={kind} className="block capitalize">
+                        {kind} (JPG or PNG){' '}
+                        <input
+                            type="file"
+                            accept=".jpg,.jpeg,.png"
+                            onChange={(e) => upload(kind, e.target.files?.[0])}
+                        />
+                    </label>
+                ))}
+            </div>
+        </>
+    );
+}
 
 export default function StaffProfile({ profile }: Props) {
     const { data, setData, put, processing, errors, wasSuccessful } = useForm({
@@ -118,6 +188,7 @@ export default function StaffProfile({ profile }: Props) {
                     </p>
                 )}
             </form>
+            <ProtectedDetails />
         </>
     );
 }

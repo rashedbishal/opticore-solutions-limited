@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\DocumentTemplate;
+use App\Models\Employee;
+use App\Models\EmployeeDocument;
+use App\Models\ProfileChangeRequest;
+use App\Support\Payroll\Payroll;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+use Spatie\LaravelPdf\Facades\Pdf;
+
+/**
+ * HR: letter templates and employees' requests to change protected details.
+ * Gated by the `employees` permission key.
+ */
+class HrPaperworkController extends Controller
+{
+    private const LABELS = ['full_name' => 'Name', 'nid' => 'National ID', 'bank_name' => 'Bank', 'bank_account_number' => 'Account number'];
+
+    public function index(): Response
+    {
+        return Inertia::render('Admin/Employee/Paperwork', [
+            'templates' => DocumentTemplate::query()->orderBy('title')->get(['id', 'title', 'body']),
+            'placeholders' => DocumentTemplate::PLACEHOLDERS,
+            'employees' => Employee::query()->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
+            'changes' => ProfileChangeRequest::query()->with('employee')->where('status', 'pending')->oldest()->get()->map(fn (ProfileChangeRequest $r): array => [
+                'id' => $r->id,
+                'employee' => $r->employee->full_name,
+                'changes' => collect($r->changes)->map(fn (string $value, string $key): string => (self::LABELS[$key] ?? $key).": {$value}")->values()->all(),
+            ])->all(),
+        ]);
+    }
+
+    public function storeTemplate(Request $request): RedirectResponse
+    {
+        DocumentTemplate::create($request->validate(['title' => ['required', 'string', 'max:160'], 'body' => ['required', 'string', 'max:20000']]));
+
+        return back()->with('success', 'Template saved.');
+    }
+
+    public function destroyTemplate(DocumentTemplate $template): RedirectResponse
+    {
+        $template->delete();
+
+        return back();
+    }
+
+    /**
+     * Fill a template for one person and file the PDF in their documents.
+     */
+    public function generate(Request $request, DocumentTemplate $template, Payroll $payroll): RedirectResponse
+    {
+        $validated = $request->validate(['employee_id' => ['required', 'integer', 'exists:admin.employees,id']]);
+        $employee = Employee::query()->with(['department', 'designation', 'employmentType'])->findOrFail($validated['employee_id']);
+
+        $values = [
+            'name' => $employee->full_name,
+            'employee_id' => $employee->employee_code,
+            'designation' => $employee->designation->name,
+            'department' => $employee->department->name,
+            'employment_type' => $employee->employmentType->name,
+            'joined_on' => $employee->joined_on->format('d F Y'),
+            'today' => now('Asia/Dhaka')->format('d F Y'),
+        ];
+
+        // A salary only goes into a letter when the person writing it may see salaries.
+        if (str_contains($template->body, '{{salary}}')) {
+            abort_unless($request->user('admin')->canAccess('payroll'), 403);
+            $values['salary'] = ($payroll->salaryOn($employee, CarbonImmutable::now())->gross ?? '—').' BDT';
+        }
+
+        $body = preg_replace_callback('/\{\{\s*(\w+)\s*\}\}/', fn (array $m): string => $values[$m[1]] ?? $m[0], $template->body);
+
+        $path = "employee-documents/{$employee->id}/".Str::uuid().'.pdf';
+        Storage::disk('local')->makeDirectory(dirname($path));
+        Pdf::view('pdf.letter', ['title' => $template->title, 'body' => $body])->format('a4')->save(Storage::disk('local')->path($path));
+
+        EmployeeDocument::create([
+            'employee_id' => $employee->id,
+            'title' => $template->title,
+            'file_path' => $path,
+            'original_name' => Str::slug($template->title).'.pdf',
+            'size' => Storage::disk('local')->size($path),
+            'uploaded_by_name' => $request->user('admin')->name,
+        ]);
+
+        return back()->with('success', "Letter made and added to {$employee->full_name}'s documents.");
+    }
+
+    public function decideChange(Request $request, ProfileChangeRequest $change): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean']]);
+        abort_unless($change->status === 'pending', 422);
+
+        // Nobody approves a change to their own record.
+        abort_if($change->employee->admin_id === $request->user('admin')->getKey() && ! $request->user('admin')->isMotherAdmin(), 403);
+
+        DB::connection('admin')->transaction(function () use ($change, $validated, $request): void {
+            if ($validated['approve']) {
+                $change->employee->update(array_intersect_key($change->changes, self::LABELS));
+            }
+
+            $change->update(['status' => $validated['approve'] ? 'approved' : 'rejected', 'decided_by_name' => $request->user('admin')->name, 'decided_at' => now()]);
+        });
+
+        return back()->with('success', 'Done.');
+    }
+}

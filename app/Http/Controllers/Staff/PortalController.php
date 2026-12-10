@@ -7,11 +7,14 @@ use App\Models\Admin;
 use App\Models\Announcement;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
+use App\Models\ProfileChangeRequest;
 use App\Support\AdminSections;
 use App\Support\Announcements\Announcements;
 use App\Support\Attendance\AttendanceClock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -102,6 +105,53 @@ class PortalController extends Controller
      * Employees change their own contact and emergency details freely. Their
      * name, ID, NID, job and department are HR's to change (Tier 2 HR-02 A).
      */
+    /**
+     * Name, NID and bank details need HR's approval.
+     */
+    public function requestChange(Request $request): RedirectResponse
+    {
+        $employee = $this->employee($request) ?? abort(403);
+        $changes = array_filter($request->validate([
+            'full_name' => ['nullable', 'string', 'max:255'],
+            'nid' => ['nullable', 'string', 'max:30'],
+            'bank_name' => ['nullable', 'string', 'max:120'],
+            'bank_account_number' => ['nullable', 'string', 'max:60'],
+        ]), 'filled');
+
+        if ($changes === []) {
+            return back()->withErrors(['full_name' => 'Fill in what should change.']);
+        }
+
+        ProfileChangeRequest::query()->where('employee_id', $employee->id)->where('status', 'pending')->delete();
+        ProfileChangeRequest::create(['employee_id' => $employee->id, 'changes' => $changes]);
+
+        return back()->with('success', 'Sent to HR. Nothing changes until they approve.');
+    }
+
+    public function uploadImage(Request $request, string $kind): RedirectResponse
+    {
+        $employee = $this->employee($request) ?? abort(403);
+        $request->validate(['file' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:2048']]);
+
+        $column = $kind === 'photo' ? 'photo_path' : 'signature_path';
+        $old = $employee->getAttribute($column);
+        $employee->forceFill([$column => $request->file('file')->store("employee-images/{$employee->id}", 'local')])->save();
+
+        if ($old !== null) {
+            Storage::disk('local')->delete($old);
+        }
+
+        return back()->with('success', 'Uploaded.');
+    }
+
+    public function image(Request $request, string $kind): StreamedResponse
+    {
+        $path = $this->employee($request)?->getAttribute($kind === 'photo' ? 'photo_path' : 'signature_path');
+        abort_unless($path !== null && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
+    }
+
     public function updateProfile(Request $request): RedirectResponse
     {
         $employee = $this->employee($request);
