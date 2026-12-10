@@ -15,6 +15,8 @@ class ClientFeatures
         'ordering' => ['label' => 'New orders', 'paths' => ['order-drafts', 'order-drafts/*']],
         'meetings' => ['label' => 'Meetings', 'paths' => ['meetings', 'meetings/*']],
         'messaging' => ['label' => 'Messaging', 'paths' => ['user-chat/*', 'projects/*/messages']],
+        // CLI-20: hides Opticore's own offers and newsletter prompts; no pages are blocked.
+        'promotions' => ['label' => 'Opticore offers and newsletter prompts ("Remove Ads")', 'paths' => []],
     ];
 
     public static function off(?string $companyId, string $feature): bool

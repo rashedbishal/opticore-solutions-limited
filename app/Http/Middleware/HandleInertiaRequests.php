@@ -82,6 +82,8 @@ class HandleInertiaRequests extends Middleware
 
                 return \App\Models\Employee::query()->whereIn('admin_id', $ids)->get()->contains(fn (\App\Models\Employee $e): bool => $e->presence() === 'online');
             }),
+            // True when this client's company has "Remove Ads" switched on (CLI-20).
+            'hidePromotions' => fn (): bool => \App\Support\Clients\ClientFeatures::off($request->user('web')?->company_id, 'promotions'),
             'clientChatOff' => fn (): bool => EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF),
             'name' => config('app.name'),
             'flash' => [

@@ -88,7 +88,7 @@ type SubscriptionModalVariant =
     | 'unsubscribed';
 
 export default function Footer() {
-    const { siteSettings, footerServices, flash } =
+    const { siteSettings, footerServices, flash, hidePromotions } =
         usePage<SharedPageProps>().props;
 
     const socialLinks = SOCIAL_PLATFORMS.filter(({ key }) =>
@@ -239,43 +239,47 @@ export default function Footer() {
                                 </MagneticButton>
                             )}
 
-                            {/* Newsletter subscription */}
-                            <div className="pt-1">
-                                <p className="mb-2 text-[11px] font-semibold tracking-wider text-theme-muted uppercase">
-                                    Newsletter
-                                </p>
-                                <p className="mb-3 text-xs leading-relaxed text-theme-subtle">
-                                    Subscribe for updates &amp; exclusive
-                                    offers.
-                                </p>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="email"
-                                        value={email}
-                                        onChange={handleEmailChange}
-                                        placeholder="your@email.com"
-                                        className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-800 placeholder-zinc-400 transition-all outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder-white/25 dark:focus:border-violet-500/40 dark:focus:ring-0"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={handleAction}
-                                        disabled={loading || checking || !email}
-                                        className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                                            isSubscribed
-                                                ? 'border border-rose-400 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20'
-                                                : 'border border-violet-400 bg-violet-50 text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20'
-                                        }`}
-                                    >
-                                        {loading || checking ? (
-                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                        ) : isSubscribed ? (
-                                            'Unsubscribe'
-                                        ) : (
-                                            'Subscribe'
-                                        )}
-                                    </button>
+                            {/* Newsletter subscription (hidden by "Remove Ads") */}
+                            {!hidePromotions && (
+                                <div className="pt-1">
+                                    <p className="mb-2 text-[11px] font-semibold tracking-wider text-theme-muted uppercase">
+                                        Newsletter
+                                    </p>
+                                    <p className="mb-3 text-xs leading-relaxed text-theme-subtle">
+                                        Subscribe for updates &amp; exclusive
+                                        offers.
+                                    </p>
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="email"
+                                            value={email}
+                                            onChange={handleEmailChange}
+                                            placeholder="your@email.com"
+                                            className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-800 placeholder-zinc-400 transition-all outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/20 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder-white/25 dark:focus:border-violet-500/40 dark:focus:ring-0"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={handleAction}
+                                            disabled={
+                                                loading || checking || !email
+                                            }
+                                            className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                                                isSubscribed
+                                                    ? 'border border-rose-400 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20'
+                                                    : 'border border-violet-400 bg-violet-50 text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20'
+                                            }`}
+                                        >
+                                            {loading || checking ? (
+                                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                            ) : isSubscribed ? (
+                                                'Unsubscribe'
+                                            ) : (
+                                                'Subscribe'
+                                            )}
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
 
                         <div>
