@@ -160,10 +160,20 @@ class PayrollController extends Controller
                 'absent' => $p->unpaid_absence_days,
                 'net' => $p->net,
                 'pay_method' => $p->pay_method,
+                'cash_paid' => $p->getAttribute('cash_paid_at') !== null,
                 'lines' => $p->lines,
             ])->sortBy('employee')->values()->all(),
             'totals' => ['net' => (string) $run->payslips->sum('net'), 'bank' => (string) $run->payslips->where('pay_method', '!=', 'cash')->sum('net'), 'cash' => (string) $run->payslips->where('pay_method', 'cash')->sum('net')],
         ]);
+    }
+
+    public function cashPaid(PayrollRun $run, Payslip $payslip): RedirectResponse
+    {
+        abort_unless($payslip->payroll_run_id === $run->id && $run->status === 'paid' && $payslip->pay_method !== 'bank', 404);
+
+        $payslip->forceFill(['cash_paid_at' => $payslip->getAttribute('cash_paid_at') === null ? now() : null])->save();
+
+        return back();
     }
 
     public function requestApproval(Request $request, PayrollRun $run): RedirectResponse

@@ -55,7 +55,7 @@ it('shows a regular admin only the sections they hold a role for', function () {
     $this->actingAs($admin, 'admin')->get('/admin/sections/nope')->assertNotFound();
 });
 
-it('lists only the modules the admin may use, plus greyed planned ones', function () {
+it('lists only the modules the admin may use, with no placeholders left', function () {
     $admin = Admin::factory()->regular()->create([
         'section_roles' => ['client-facing'],
         'module_permissions' => ['clients', 'blogs'],
@@ -66,7 +66,7 @@ it('lists only the modules the admin may use, plus greyed planned ones', functio
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Section')
             ->where('section.modules', fn ($modules) => collect($modules)->pluck('key')->all() === ['clients', 'blogs'])
-            ->has('section.planned', 4)
+            ->has('section.planned', 0)
         );
 });
 

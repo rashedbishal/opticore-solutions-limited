@@ -25,6 +25,7 @@ interface Props {
         absent: string;
         net: string;
         pay_method: string;
+        cash_paid?: boolean;
         lines: { label: string; amount: string }[];
     }[];
     totals: { net: string; bank: string; cash: string };
@@ -183,7 +184,27 @@ export default function Run({ run, payslips, totals }: Props) {
                                 <td>{p.gross}</td>
                                 <td>{p.absent}</td>
                                 <td className="font-bold">{p.net}</td>
-                                <td>{p.pay_method}</td>
+                                <td>
+                                    {p.pay_method}
+                                    {run.status === 'paid' &&
+                                        p.pay_method !== 'bank' && (
+                                            <label className="flex items-center gap-1 text-xs">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={!!p.cash_paid}
+                                                    onChange={() =>
+                                                        post(
+                                                            routes.cash.url({
+                                                                run: run.id,
+                                                                payslip: p.id,
+                                                            }),
+                                                        )
+                                                    }
+                                                />
+                                                Cash handed over
+                                            </label>
+                                        )}
+                                </td>
                             </tr>
                         ))}
                     </tbody>

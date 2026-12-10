@@ -67,12 +67,7 @@ class AdminSections
                     ['key' => 'subscriptions', 'label' => 'Subscriptions', 'href' => '/admin/subscriptions'],
                     ['key' => 'chats', 'label' => 'Chat Archive', 'href' => '/admin/chats'],
                 ],
-                'planned' => [
-                    ['code' => 'M1', 'label' => 'Client registration and companies'],
-                    ['code' => 'M3', 'label' => 'Project room'],
-                    ['code' => 'M4', 'label' => 'Service catalogue and order forms'],
-                    ['code' => 'M5', 'label' => 'Quotations and service orders'],
-                ],
+                'planned' => [],
             ],
             [
                 'key' => self::AGENCY_OPERATIONS,
@@ -88,13 +83,7 @@ class AdminSections
                     ['key' => 'job-applications', 'label' => 'Job Applications', 'href' => '/admin/job-applications'],
                     ['key' => 'meal-management', 'label' => 'Meal Management', 'href' => '/admin/meal-management'],
                 ],
-                'planned' => [
-                    ['code' => 'M7', 'label' => 'Templates and assignment'],
-                    ['code' => 'M8', 'label' => 'Employees and departments'],
-                    ['code' => 'M9', 'label' => 'Attendance and leave'],
-                    ['code' => 'M10', 'label' => 'Performance and evaluation'],
-                    ['code' => 'M18', 'label' => 'Internal chat'],
-                ],
+                'planned' => [],
             ],
             [
                 'key' => self::MANAGEMENT,
@@ -120,16 +109,7 @@ class AdminSections
                     ['key' => 'health', 'label' => 'Health', 'href' => '/health'],
                     ['key' => 'horizon', 'label' => 'Horizon', 'href' => '/horizon'],
                 ],
-                'planned' => [
-                    ['code' => 'M11', 'label' => 'Super Admin control center'],
-                    ['code' => 'M12', 'label' => 'Finance and budget'],
-                    ['code' => 'M13', 'label' => 'Meetings and notifications'],
-                    ['code' => 'M14', 'label' => 'AI and automation'],
-                    ['code' => 'M15', 'label' => 'Audit and recycle bin'],
-                    ['code' => 'M19', 'label' => 'Payroll'],
-                    ['code' => 'M20', 'label' => 'Billing and collections'],
-                    ['code' => 'M21', 'label' => 'Approvals'],
-                ],
+                'planned' => [],
             ],
         ];
     }
