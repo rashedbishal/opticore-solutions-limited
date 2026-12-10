@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 170.9. Overall: 170.9 / 191 = **89%**.
+Total weight: 191. Points done: 171.4. Overall: 171.4 / 191 = **89%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Total weight: 191. Points done: 170.9. Overall: 170.9 / 191 = **89%**.
 | M3 | Client chat and AI support | 8 | 92% | 7.4 |
 | M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
 | M5 | Quotations and orders | 12 | 95% | 11.4 |
-| M6 | Projects and tasks | 12 | 92% | 11.0 |
+| M6 | Projects and tasks | 12 | 96% | 11.5 |
 | M7 | Templates and task assignment | 12 | 80% | 9.6 |
 | M8 | Employees and HR | 12 | 95% | 11.4 |
 | M9 | Attendance, leave, overtime | 8 | 95% | 7.6 |
