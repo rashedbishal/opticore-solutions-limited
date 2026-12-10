@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-third update)
-**Overall progress: about 63%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twenty-fourth update)
+**Overall progress: about 67%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 118.7. Overall: 118.7 / 191 = **63%**.
+Total weight: 191. Points done: 127.3. Overall: 127.3 / 191 = **67%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -39,13 +39,13 @@ Total weight: 191. Points done: 118.7. Overall: 118.7 / 191 = **63%**.
 | M5 | Quotations and orders | 12 | 80% | 9.6 |
 | M6 | Projects and tasks | 12 | 70% | 8.4 |
 | M7 | Templates and task assignment | 12 | 60% | 7.2 |
-| M8 | Employees and HR | 12 | 50% | 6.0 |
+| M8 | Employees and HR | 12 | 80% | 9.6 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
 | M10 | Performance evaluation | 8 | 50% | 4.0 |
 | M11 | Super Admin control centre | 12 | 55% | 6.6 |
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
 | M13 | Notifications and meetings | 8 | 70% | 5.6 |
-| M14 | AI and automation | 12 | 33% | 4.0 |
+| M14 | AI and automation | 12 | 75% | 9.0 |
 | M15 | Security, change history, recovery | 8 | 75% | 6.0 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
@@ -212,6 +212,12 @@ Total weight: 191. Points done: 118.7. Overall: 118.7 / 191 = **63%**.
 - Admin-set half-day time and number of late days that cost a day's pay (both off until set), and extra
   hours recorded for information.
 
+**Risk, automation and HR paperwork**
+- Rule-based project risk warnings, and alert rules from a fixed list that a Super Admin switches on, with
+  an emergency stop.
+- Letter templates turned into PDFs in the employee's documents, HR approval for name, NID and bank changes,
+  and employee photo and signature uploads.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -297,3 +303,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 61% | Nightly backup. Merged locally, not deployed, not yet run. |
 | 2026-12-10 | 62% | Staff online status, portfolio search. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 63% | Half days, lateness rule, extra hours. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 67% | Project risk, automation rules, HR letters and change requests. Merged locally, not deployed, not yet tested. |
