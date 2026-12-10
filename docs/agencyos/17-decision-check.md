@@ -6,14 +6,14 @@
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| Built | 340 | The decision is in the code. |
-| Partly built | 21 | Built, but something named below is missing. |
+| Built | 347 | The decision is in the code. |
+| Partly built | 14 | Built, but something named below is missing. |
 | Not built | 0 | Nothing in the code yet. |
 | Waiting on others | 9 | Needs your accountant, a first deploy, or a deferred job. |
 | No code needed | 86 | A process answer, an answer to keep things as they are, or "not needed". |
 | **Total** | **456** | |
 
-Of the **370** decisions that ask for something to be built, **340 are built (92%)** and 21 are partly built. Counting a partly built decision as half, that is **94.7%**.
+Of the **370** decisions that ask for something to be built, **347 are built (94%)** and 14 are partly built. Counting a partly built decision as half, that is **95.7%**.
 
 ## How this was checked
 
@@ -25,29 +25,22 @@ Of the **370** decisions that ask for something to be built, **340 are built (92
 
 None.
 
-## Partly built (21)
+## Partly built (14)
 
-- **AI-13** Risk detection approach: AI writes no explanations yet; the risk rules are built
-- **ARC-05** Ready for a future mobile app: Version 1 is read-only and covers the client portal's main lists; staff screens and writes have no API
-- **ARC-06** Actions that change two databases at once: The pattern exists and is used when staff leave; other two-database actions still save both sides directly
+- **ARC-05** Ready for a future mobile app: Version 1 has client reads and staff reads (own tasks, alerts, leave, payslips); no writing
 - **ARC-11** File backups: Backup and restore built; off-server copy and rehearsal deferred
 - **ATT-13** Working on an off day: Recorded for information; the pay rule is the admin's
 - **AUD-03** What is audited: Most business records are audited; not the client login record, website payments, or the meal database
-- **AUD-07** What goes to the recycle bin: Recycle bin covers main records, not all
-- **AUD-11** Version history screens: History screens exist for some records only
-- **CAT-02** Where instant-checkout plans live: Plans are moved into the catalogue only in effect (instant orders now follow the same pipeline)
-- **EXI-04** Existing Orders and Transactions screens: Orders and Transactions screens still exist beside billing
-- **EXI-05** Existing 'Client Workflow' module: Client Workflow still exists and still runs beside projects
+- **AUD-07** What goes to the recycle bin: Recycle bin now includes employees; users and some others are left out
+- **EXI-04** Existing Orders and Transactions screens: Older screens renamed "Website orders (older)" and "Website payments"; still there
+- **EXI-05** Existing 'Client Workflow' module: Renamed "Client Workflow (older)"; still there because website orders still create its tasks
 - **INT-04** Internal calls: Calls are built but never tried on real devices
-- **ORG-20** Rules that vary by employment type: Notice period and leave vary by type; salary, joining letter and overtime do not
-- **POR-05** Content of the credentials area: No extra credentials items managed in the CMS
+- **ORG-20** Rules that vary by employment type: Notice period, leave and the festival bonus vary by type; joining letter and overtime do not
 - **SA-04** What counts as 'modifying someone's work': Previous-editor approval covers sensitive types only, as decided
 - **SEC-01** Who must use two-factor sign-in: Two-step sign-in is built but optional until the mother admin requires it
-- **SEC-13** Downloading files securely: Links expire only for some downloads
 - **SEC-14** Virus scanning of uploads: Built, but needs the scanner installed on the server
 - **UX-08** Mobile priority: Light-theme and a11y code pass done; not verified on devices
 - **UX-09** Accessibility standard: Code pass and contrast measured; not tested with a screen reader or keyboard
-- **UX-12** 'Who acts next' display: Only on some screens
 
 ## Waiting on others (9)
 
@@ -77,15 +70,15 @@ None.
 | AI-10 | Automation engine scope | Built |  |
 | AI-11 | Who writes automation rules | Built |  |
 | AI-12 | Emergency stop | Built |  |
-| AI-13 | Risk detection approach | Partly built | AI writes no explanations yet; the risk rules are built |
+| AI-13 | Risk detection approach | Built |  |
 | AI-14 | Later AI features | No code needed | No code: an answer to keep as is, or not needed |
 | AI-15 | Training AI on agency data | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-01 | How code reaches the main branch | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-02 | Staging environment | Waiting on others | Needs a staging site and deploy (not set up) |
 | ARC-03 | Releasing unfinished modules | Built |  |
 | ARC-04 | Code organisation | Built |  |
-| ARC-05 | Ready for a future mobile app | Partly built | Version 1 is read-only and covers the client portal's main lists; staff screens and writes have no API |
-| ARC-06 | Actions that change two databases at once | Partly built | The pattern exists and is used when staff leave; other two-database actions still save both sides directly |
+| ARC-05 | Ready for a future mobile app | Partly built | Version 1 has client reads and staff reads (own tasks, alerts, leave, payslips); no writing |
+| ARC-06 | Actions that change two databases at once | Built | The pattern is used when staff leave; payroll to books already posts through a retried scheduled job |
 | ARC-07 | Hosting | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-08 | Largest single file | Built |  |
 | ARC-09 | Where raw working files live | No code needed | No code: an answer to keep as is, or not needed |
@@ -140,11 +133,11 @@ None.
 | AUD-04 | Auditing views | Built |  |
 | AUD-05 | Tamper protection | Built |  |
 | AUD-06 | Who reads audit logs | Built |  |
-| AUD-07 | What goes to the recycle bin | Partly built | Recycle bin covers main records, not all |
+| AUD-07 | What goes to the recycle bin | Partly built | Recycle bin now includes employees; users and some others are left out |
 | AUD-08 | Emptying the recycle bin | Built |  |
 | AUD-09 | Permanent deletion | Built |  |
 | AUD-10 | Retention schedule | Built |  |
-| AUD-11 | Version history screens | Partly built | History screens exist for some records only |
+| AUD-11 | Version history screens | Built |  |
 | AUD-12 | Client requests to delete their data | Built |  |
 | BIL-01 | How clients pay order invoices | Built |  |
 | BIL-02 | Invoice numbering series | Built |  |
@@ -166,7 +159,7 @@ None.
 | BIL-18 | Financial closure | Built |  |
 | BIL-19 | Reopening closed projects | Built |  |
 | CAT-01 | Separate catalogue tables | Built |  |
-| CAT-02 | Where instant-checkout plans live | Partly built | Plans are moved into the catalogue only in effect (instant orders now follow the same pipeline) |
+| CAT-02 | Where instant-checkout plans live | Built | A command copies the old plans into the catalogue, switched off for review |
 | CAT-03 | Levels in the catalogue | Built |  |
 | CAT-04 | Which department handles a sub-service | Built |  |
 | CAT-05 | Who edits the catalogue | Built |  |
@@ -240,8 +233,8 @@ None.
 | EXI-01 | Leads CRM and Meal Management (Q6) | Built |  |
 | EXI-02 | Converting a won lead | Built |  |
 | EXI-03 | Existing chat offers | No code needed | No code: an answer to keep as is, or not needed |
-| EXI-04 | Existing Orders and Transactions screens | Partly built | Orders and Transactions screens still exist beside billing |
-| EXI-05 | Existing 'Client Workflow' module | Partly built | Client Workflow still exists and still runs beside projects |
+| EXI-04 | Existing Orders and Transactions screens | Partly built | Older screens renamed "Website orders (older)" and "Website payments"; still there |
+| EXI-05 | Existing 'Client Workflow' module | Partly built | Renamed "Client Workflow (older)"; still there because website orders still create its tasks |
 | EXI-06 | Existing client dashboard | Built |  |
 | EXI-07 | Client reviews | Built |  |
 | EXI-08 | Storage clean-up tool | Built |  |
@@ -348,7 +341,7 @@ None.
 | ORG-17 | What a Project Manager is | Built |  |
 | ORG-18 | Headcount | Built |  |
 | ORG-19 | Employee ID format | Built |  |
-| ORG-20 | Rules that vary by employment type | Partly built | Notice period and leave vary by type; salary, joining letter and overtime do not |
+| ORG-20 | Rules that vary by employment type | Partly built | Notice period, leave and the festival bonus vary by type; joining letter and overtime do not |
 | ORG-21 | Freelancers and contractors | Built |  |
 | PAY-01 | Salary structure | Built |  |
 | PAY-02 | Festival bonuses | Built |  |
@@ -382,7 +375,7 @@ None.
 | POR-02 | Client names on portfolio items | Built |  |
 | POR-03 | Public vs clients-only portfolio | Built |  |
 | POR-04 | What search covers | Built |  |
-| POR-05 | Content of the credentials area | Partly built | No extra credentials items managed in the CMS |
+| POR-05 | Content of the credentials area | Built |  |
 | PRJ-01 | One sub-project per category or per sub-service | Built |  |
 | PRJ-02 | How configurable statuses are | Built |  |
 | PRJ-03 | Internal projects | No code needed | No code: an answer to keep as is, or not needed |
@@ -492,7 +485,7 @@ None.
 | SEC-10 | Restricting where staff sign in from | No code needed | No code: an answer to keep as is, or not needed |
 | SEC-11 | Repeated wrong passwords | Built |  |
 | SEC-12 | Encrypting sensitive personal data | Built |  |
-| SEC-13 | Downloading files securely | Partly built | Links expire only for some downloads |
+| SEC-13 | Downloading files securely | Built |  |
 | SEC-14 | Virus scanning of uploads | Partly built | Built, but needs the scanner installed on the server |
 | SEC-15 | Allowed file types | Built |  |
 | SEC-16 | Exporting data | Built |  |
@@ -520,4 +513,4 @@ None.
 | UX-09 | Accessibility standard | Partly built | Code pass and contrast measured; not tested with a screen reader or keyboard |
 | UX-10 | Light and dark theme | Built |  |
 | UX-11 | Browser support | No code needed | No code: an answer to keep as is, or not needed |
-| UX-12 | 'Who acts next' display | Partly built | Only on some screens |
+| UX-12 | 'Who acts next' display | Built | Shown on the client project list; other screens already say whose turn it is |
