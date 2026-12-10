@@ -132,6 +132,18 @@ class EmployeeController extends Controller
         return back()->with('success', 'Saved.');
     }
 
+    /**
+     * Off days for one person; an empty choice puts them back on the company's days (ATT-05).
+     */
+    public function offDays(Request $request, Employee $employee): RedirectResponse
+    {
+        $validated = $request->validate(['own' => ['required', 'boolean'], 'days' => ['array'], 'days.*' => ['integer', 'between:0,6']]);
+
+        $employee->forceFill(['weekly_off_days' => $validated['own'] ? array_values(array_unique($validated['days'] ?? [])) : null])->save();
+
+        return back()->with('success', 'Saved.');
+    }
+
     public function extraFields(Request $request, Employee $employee): RedirectResponse
     {
         $validated = $request->validate(['values' => ['present', 'array'], 'values.*' => ['nullable', 'string', 'max:1000']]);
@@ -197,6 +209,7 @@ class EmployeeController extends Controller
                 'contract_ends_on' => $employee->contract_ends_on?->toDateString(),
                 'extra_fields' => ProfileFields::for($employee),
                 'department_id' => $employee->department_id,
+                'weekly_off_days' => $employee->weekly_off_days,
                 'other_department_ids' => array_values(array_diff($employee->departmentIds(), [$employee->department_id])),
                 'timeline' => $employee->events()->get()->map(fn ($e): array => ['id' => $e->id, 'on' => $e->happened_on->toDateString(), 'detail' => $e->detail])->all(),
                 'status' => $employee->status,

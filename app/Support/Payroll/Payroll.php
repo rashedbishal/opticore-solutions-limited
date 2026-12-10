@@ -194,7 +194,7 @@ class Payroll
     private function unpaidDays(Employee $employee, CarbonImmutable $start, CarbonImmutable $end): float
     {
         $settings = AttendanceSetting::current();
-        $offDays = $settings->weekly_off_days;
+        $offDays = $employee->offDays();
         $records = AttendanceRecord::query()->where('employee_id', $employee->id)->whereBetween('work_date', [$start, $end])->get()->keyBy(fn (AttendanceRecord $r): string => $r->work_date->toDateString());
         $lates = 0;
         $holidays = CompanyHoliday::query()->whereBetween('holiday_on', [$start, $end])

@@ -89,7 +89,7 @@ class AttendanceClock
             'start_ip' => $ip,
             'start_source' => $source,
             'late_minutes' => $now->greaterThan($opens) ? (int) $opens->diffInMinutes($now) : 0,
-            'is_off_day' => in_array(now(self::TIMEZONE)->dayOfWeek, $settings->weekly_off_days, true) || CompanyHoliday::closedOn($date) !== null,
+            'is_off_day' => in_array(now(self::TIMEZONE)->dayOfWeek, $employee->offDays(), true) || CompanyHoliday::closedOn($date) !== null,
         ]);
     }
 

@@ -41,6 +41,7 @@ interface Props {
         timeline?: { id: number; on: string; detail: string }[];
         extra_fields?: { id: number; label: string; value: string }[];
         other_department_ids?: number[];
+        weekly_off_days?: number[] | null;
         status: string;
         is_team_leader: boolean;
     } | null;
@@ -90,6 +91,55 @@ function OtherDepartments({
                             }
                         />
                         {d.name}
+                    </label>
+                ))}
+        </fieldset>
+    );
+}
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function OffDays({
+    employeeId,
+    days,
+}: {
+    employeeId: number;
+    days: number[] | null;
+}) {
+    const save = (own: boolean, next: number[]) =>
+        router.put(
+            `/admin/employees/${employeeId}/off-days`,
+            { own, days: next },
+            { preserveScroll: true },
+        );
+
+    return (
+        <fieldset className="mx-auto mt-6 flex max-w-4xl flex-wrap items-center gap-4 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 text-sm text-zinc-300">
+            <legend className="font-bold text-white">Weekly off days</legend>
+            <label className="flex items-center gap-2">
+                <input
+                    type="checkbox"
+                    checked={days === null}
+                    onChange={(e) => save(!e.target.checked, days ?? [])}
+                />
+                Same as the company
+            </label>
+            {days !== null &&
+                DAYS.map((name, index) => (
+                    <label key={name} className="flex items-center gap-1">
+                        <input
+                            type="checkbox"
+                            checked={days.includes(index)}
+                            onChange={(e) =>
+                                save(
+                                    true,
+                                    e.target.checked
+                                        ? [...days, index]
+                                        : days.filter((d) => d !== index),
+                                )
+                            }
+                        />
+                        {name}
                     </label>
                 ))}
         </fieldset>
@@ -526,6 +576,13 @@ export default function EmployeeForm({
                     mainId={Number(data.department_id)}
                     chosen={employee.other_department_ids ?? []}
                     departments={departments}
+                />
+            )}
+
+            {employee && (
+                <OffDays
+                    employeeId={employee.id}
+                    days={employee.weekly_off_days ?? null}
                 />
             )}
 

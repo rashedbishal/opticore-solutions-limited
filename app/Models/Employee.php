@@ -64,6 +64,16 @@ class Employee extends Model
     }
 
     /**
+     * Their own weekly off days, or the company's (0 = Sunday ... 6 = Saturday).
+     *
+     * @return array<int, int>
+     */
+    public function offDays(): array
+    {
+        return $this->weekly_off_days ?? AttendanceSetting::current()->weekly_off_days;
+    }
+
+    /**
      * @return array<int, int> the main department first
      */
     public function departmentIds(): array
@@ -77,6 +87,7 @@ class Employee extends Model
     {
         return [
             'payslip_password' => 'encrypted',
+            'weekly_off_days' => 'array',
             'date_of_birth' => 'encrypted',
             'nid' => 'encrypted',
             'bank_account_number' => 'encrypted',

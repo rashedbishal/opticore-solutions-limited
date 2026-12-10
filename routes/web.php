@@ -725,6 +725,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('employees/extra-fields', [AdminEmployeeController::class, 'addExtraField'])->name('employees.extra-fields.store');
     Route::put('employees/{employee}/extra-fields', [AdminEmployeeController::class, 'extraFields'])->name('employees.extra-fields.update');
     Route::put('employees/{employee}/departments', [AdminEmployeeController::class, 'departments'])->name('employees.departments.update');
+    Route::put('employees/{employee}/off-days', [AdminEmployeeController::class, 'offDays'])->name('employees.off-days.update');
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('clients/deletion-requests', [AdminDataDeletionController::class, 'index'])->name('clients.deletion-requests.index');
     Route::post('clients/deletion-requests/{id}/anonymise', [AdminDataDeletionController::class, 'anonymise'])->whereNumber('id')->name('clients.deletion-requests.anonymise');
