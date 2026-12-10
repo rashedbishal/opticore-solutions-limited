@@ -23,6 +23,7 @@ import {
     FolderTree,
     Layers,
     Inbox,
+    Receipt,
     ListChecks,
     Star,
     CheckCircle2,
@@ -108,6 +109,12 @@ const NAV_ITEMS = [
         href: '/admin/services',
         icon: ListChecks,
         key: 'services',
+    },
+    {
+        name: 'Invoices',
+        href: '/admin/invoices',
+        icon: Receipt,
+        key: 'invoices',
     },
     {
         name: 'Order Requests',

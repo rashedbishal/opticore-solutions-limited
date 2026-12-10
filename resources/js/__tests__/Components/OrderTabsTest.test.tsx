@@ -44,6 +44,7 @@ describe('isOrderAreaUrl', () => {
         expect(isOrderAreaUrl('/order-drafts/01abc')).toBe(true);
         expect(isOrderAreaUrl('/quotations/01abc/pdf')).toBe(true);
         expect(isOrderAreaUrl('/order-requests')).toBe(true);
+        expect(isOrderAreaUrl('/invoices/01abc')).toBe(true);
         expect(isOrderAreaUrl('/orders/12/invoice')).toBe(false);
         expect(isOrderAreaUrl('/portfolio')).toBe(false);
         expect(isOrderAreaUrl('/quotations-archive')).toBe(false);

@@ -9,6 +9,7 @@ const TABS = [
         prefix: '/order-requests',
     },
     { label: 'My quotations', href: '/quotations', prefix: '/quotations' },
+    { label: 'My invoices', href: '/invoices', prefix: '/invoices' },
 ];
 
 /** Shared sub-navigation for the client's ordering pages. */

@@ -44,6 +44,7 @@ class AdminPermissions
             ['key' => 'testimonials', 'label' => 'Testimonials'],
             ['key' => 'orders', 'label' => 'Orders'],
             ['key' => 'transactions', 'label' => 'Transactions'],
+            ['key' => 'invoices', 'label' => 'Invoices'],
             ['key' => 'configuration', 'label' => 'Configuration'],
             ['key' => 'subscriptions', 'label' => 'Subscriptions'],
             ['key' => 'meal-management', 'label' => 'Meal Management'],

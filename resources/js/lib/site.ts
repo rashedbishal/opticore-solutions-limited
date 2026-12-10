@@ -13,6 +13,7 @@ export const orderAreaPrefixes = [
     '/order-drafts',
     '/order-requests',
     '/quotations',
+    '/invoices',
 ];
 
 export const isOrderAreaUrl = (url: string): boolean =>

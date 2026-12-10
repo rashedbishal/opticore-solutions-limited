@@ -7,6 +7,8 @@ use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\ApprovalStep;
 use App\Models\Company;
+use App\Models\Invoice;
+use App\Models\InvoicePayment;
 use App\Models\OrderRequest;
 use App\Models\Quotation;
 use App\Models\ServiceOrder;
@@ -164,6 +166,35 @@ class OrderNotifications
         $this->toAuthor($quotation, "Renewal requested for {$quotation->reference}", 'A client wants a renewal', [
             "{$quotation->company->name} asked you to renew the expired quotation {$quotation->reference}. Start a new version and send it.",
         ]);
+    }
+
+    /** The invoice was issued: tell the client what is due and by when. */
+    public function invoiceIssued(Invoice $invoice): void
+    {
+        $invoice->loadMissing('company.owner');
+
+        $this->toClient($invoice->company, "Invoice {$invoice->reference} is ready", 'You have a new invoice', [
+            "{$invoice->label}: {$invoice->amount} {$invoice->currency}.",
+            $invoice->due_on ? "Please pay by {$invoice->due_on->format('d M Y')}." : 'Please pay it as soon as you can.',
+        ], 'View my invoice', route('invoices.show', $invoice));
+    }
+
+    /** Accounts recorded a payment: send the client the receipt. */
+    public function paymentReceived(InvoicePayment $payment): void
+    {
+        $invoice = $payment->invoice()->first();
+
+        if ($invoice === null) {
+            return;
+        }
+
+        $invoice->loadMissing('company.owner');
+        $settled = $invoice->status === Invoice::PAID;
+
+        $this->toClient($invoice->company, "Receipt {$payment->receipt_reference} for invoice {$invoice->reference}", 'We received your payment', [
+            "Thank you. We received {$payment->amount} {$invoice->currency} for {$invoice->label}.",
+            $settled ? 'This invoice is now fully paid.' : "Still to pay on this invoice: {$invoice->outstanding()} {$invoice->currency}.",
+        ], 'View my invoice', route('invoices.show', $invoice));
     }
 
     /**

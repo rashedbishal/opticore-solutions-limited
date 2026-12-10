@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\CustomerConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationController;
 use App\Http\Controllers\Admin\JobListingController as AdminJobListingController;
 use App\Http\Controllers\Admin\Leads\CallingAppPageController as AdminCallingAppPageController;
@@ -73,6 +74,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GooglePayCheckoutController;
 use App\Http\Controllers\HireUsController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderDraftController;
 use App\Http\Controllers\OrderRequestController;
@@ -202,6 +204,14 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::delete('/{draft}', [OrderDraftController::class, 'destroy'])->name('destroy');
         });
 
+        // Invoices issued to the client (verified clients only)
+        Route::middleware('verified')->prefix('invoices')->name('invoices.')->group(function () {
+            Route::get('/', [InvoiceController::class, 'index'])->name('index');
+            Route::get('/{invoice}', [InvoiceController::class, 'show'])->name('show');
+            Route::get('/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('pdf');
+            Route::get('/{invoice}/payments/{payment}/receipt', [InvoiceController::class, 'receipt'])->name('receipt');
+        });
+
         // Quotations sent to the client (verified clients only)
         Route::middleware('verified')->prefix('quotations')->name('quotations.')->group(function () {
             Route::get('/', [QuotationController::class, 'index'])->name('index');
@@ -310,6 +320,13 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::resource('invoices', AdminInvoiceController::class)->only(['index', 'show']);
+    Route::post('invoices/{invoice}/issue', [AdminInvoiceController::class, 'issue'])->name('invoices.issue');
+    Route::post('invoices/{invoice}/payments', [AdminInvoiceController::class, 'recordPayment'])->name('invoices.payments.store');
+    Route::post('invoices/{invoice}/void', [AdminInvoiceController::class, 'void'])->name('invoices.void');
+    Route::get('invoices/{invoice}/pdf', [AdminInvoiceController::class, 'pdf'])->name('invoices.pdf');
+    Route::get('invoices/{invoice}/payments/{payment}/receipt', [AdminInvoiceController::class, 'receipt'])->name('invoices.payments.receipt');
+    Route::get('invoices/{invoice}/payments/{payment}/certificate', [AdminInvoiceController::class, 'certificate'])->name('invoices.payments.certificate');
     Route::resource('order-requests', AdminOrderRequestController::class)->only(['index', 'show']);
     Route::post('order-requests/{order_request}/assign', [AdminOrderRequestController::class, 'assign'])->name('order-requests.assign');
     Route::resource('order-requests.quotations', AdminQuotationController::class)->only(['create', 'store', 'show', 'update']);
