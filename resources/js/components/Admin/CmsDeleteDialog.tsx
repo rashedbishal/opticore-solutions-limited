@@ -22,6 +22,9 @@ export function CmsDeleteDialog({
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.18 }}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Confirm deletion"
                     className="fixed inset-0 z-[200] flex items-center justify-center p-4"
                     style={{
                         backdropFilter: 'blur(4px)',

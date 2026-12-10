@@ -69,6 +69,9 @@ export default function DeleteLogFileDialog({ fileName, onClose }: Props) {
 
     return (
         <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Delete log file"
             className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
             onClick={onClose}
         >
