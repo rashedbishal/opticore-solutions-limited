@@ -32,6 +32,7 @@ class ProjectTemplateController extends Controller
                 'department_id' => $t->department_id,
                 'service_id' => $t->service_id,
                 'is_active' => $t->is_active,
+                'default_budget' => $t->getAttribute('default_budget'),
                 'tasks' => $t->tasks->map(fn (ProjectTemplateTask $row): array => [
                     'id' => $row->id,
                     'position' => $row->position,
@@ -56,20 +57,28 @@ class ProjectTemplateController extends Controller
             'service_id' => ['nullable', 'string', 'exists:services,id'],
         ]);
 
-        ProjectTemplate::create($validated);
+        // Only a Super Admin publishes; anyone else's template starts as a draft.
+        ProjectTemplate::create($validated + ['is_active' => $this->isSuperAdmin($request)]);
 
-        return back()->with('success', 'Template created. Add its tasks.');
+        return back()->with('success', $this->isSuperAdmin($request) ? 'Template created. Add its tasks.' : 'Draft created. Add its tasks, then ask a Super Admin to publish it.');
     }
 
     public function update(Request $request, ProjectTemplate $template): RedirectResponse
     {
-        $template->update($request->validate([
+        $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
             'service_id' => ['nullable', 'string', 'exists:services,id'],
             'is_active' => ['sometimes', 'boolean'],
-        ]));
+            'default_budget' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999999'],
+        ]);
 
-        return back()->with('success', 'Template saved.');
+        if (($validated['is_active'] ?? false) && ! $template->is_active && ! $this->isSuperAdmin($request)) {
+            return back()->withErrors(['is_active' => 'Only a Super Admin can publish a template.']);
+        }
+
+        $template->update($validated);
+
+        return back()->with('success', $this->backToDraft($request, $template, array_keys($validated) !== ['is_active']) ?? 'Template saved.');
     }
 
     public function destroy(ProjectTemplate $template): RedirectResponse
@@ -97,18 +106,20 @@ class ProjectTemplateController extends Controller
         }
 
         $template->tasks()->create($validated + ['position' => $position]);
+        $notice = $this->backToDraft($request, $template);
 
-        return back();
+        return $notice === null ? back() : back()->with('success', $notice);
     }
 
-    public function destroyTask(ProjectTemplate $template, ProjectTemplateTask $task): RedirectResponse
+    public function destroyTask(Request $request, ProjectTemplate $template, ProjectTemplateTask $task): RedirectResponse
     {
         abort_unless($task->project_template_id === $template->id, 404);
 
         $template->tasks()->where('depends_on_position', $task->position)->update(['depends_on_position' => null]);
         $task->delete();
+        $notice = $this->backToDraft($request, $template);
 
-        return back();
+        return $notice === null ? back() : back()->with('success', $notice);
     }
 
     /**
@@ -126,8 +137,36 @@ class ProjectTemplateController extends Controller
     {
         $validated = $request->validate(['template_id' => ['required', 'integer', 'exists:project_templates,id']]);
 
-        $this->projects->applyTemplate($project, ProjectTemplate::findOrFail($validated['template_id']));
+        $template = ProjectTemplate::findOrFail($validated['template_id']);
+
+        if (! $template->is_active) {
+            return back()->withErrors(['template_id' => 'That template is a draft. A Super Admin has to publish it.']);
+        }
+
+        $this->projects->applyTemplate($project, $template);
 
         return back()->with('success', 'Template applied: a sub-project with its tasks was added. Its Team Leader must approve it.');
+    }
+
+    private function isSuperAdmin(Request $request): bool
+    {
+        $admin = $request->user('admin');
+
+        return $admin->is_super_admin || $admin->full_access;
+    }
+
+    /**
+     * A published template changed by someone else goes back to draft until a
+     * Super Admin has looked at it again.
+     */
+    private function backToDraft(Request $request, ProjectTemplate $template, bool $contentChanged = true): ?string
+    {
+        if (! $contentChanged || ! $template->is_active || $this->isSuperAdmin($request)) {
+            return null;
+        }
+
+        $template->update(['is_active' => false]);
+
+        return 'Saved as a draft. A Super Admin needs to publish it again.';
     }
 }

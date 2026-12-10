@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -29,6 +29,7 @@ interface Template {
     department_id: number;
     service_id: string | null;
     is_active: boolean;
+    default_budget?: string | null;
     tasks: Row[];
 }
 interface Props {
@@ -94,7 +95,30 @@ function TemplateCard({
                         checked={template.is_active}
                         onChange={(e) => save({ is_active: e.target.checked })}
                     />
-                    Active
+                    Published
+                </label>
+                <label className="flex items-center gap-2 text-sm text-zinc-300">
+                    Budget
+                    <input
+                        type="number"
+                        min="0"
+                        defaultValue={template.default_budget ?? ''}
+                        onBlur={(e) => {
+                            if (
+                                e.target.value !==
+                                String(template.default_budget ?? '')
+                            ) {
+                                router.put(
+                                    routes.update.url(template.id),
+                                    {
+                                        default_budget: e.target.value || null,
+                                    },
+                                    { preserveScroll: true },
+                                );
+                            }
+                        }}
+                        className={`${INPUT} w-28`}
+                    />
                 </label>
                 <Link
                     href={routes.simulate.url(template.id)}
@@ -261,10 +285,15 @@ export default function Templates({
     services,
     employees,
 }: Props) {
+    const publishError = (usePage().props.errors as Record<string, string>)
+        .is_active;
     const form = useForm({ name: '', department_id: '', service_id: '' });
 
     return (
         <div className="mx-auto max-w-4xl space-y-5">
+            {publishError && (
+                <p className="text-sm text-red-400">{publishError}</p>
+            )}
             <h1 className="text-2xl font-bold text-white">Work templates</h1>
             <p className="text-sm text-zinc-400">
                 A template is one department&apos;s recipe: its tasks, hours,

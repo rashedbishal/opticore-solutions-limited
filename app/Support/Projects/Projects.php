@@ -60,8 +60,15 @@ class Projects
         $serviceId = OrderRequest::withoutGlobalScopes()->whereKey($order->quotation->order_request_id)->value('service_id');
 
         if ($serviceId !== null) {
-            ProjectTemplate::query()->where('service_id', $serviceId)->where('is_active', true)->orderBy('id')->get()
-                ->each(fn (ProjectTemplate $template) => $this->applyTemplate($project, $template));
+            $templates = ProjectTemplate::query()->where('service_id', $serviceId)->where('is_active', true)->orderBy('id')->get();
+            // Several templates on one service: their budgets add up.
+            $budget = $templates->sum(fn (ProjectTemplate $t): float => (float) $t->getAttribute('default_budget'));
+
+            if ($budget > 0) {
+                $project->update(['budget' => number_format($budget, 2, '.', '')]);
+            }
+
+            $templates->each(fn (ProjectTemplate $template) => $this->applyTemplate($project, $template));
         }
 
         return $project;
@@ -74,6 +81,12 @@ class Projects
     public function applyTemplate(Project $project, ProjectTemplate $template): SubProject
     {
         return DB::transaction(function () use ($project, $template): SubProject {
+            $budget = $template->getAttribute('default_budget');
+
+            if ($project->budget === null && $budget !== null) {
+                $project->update(['budget' => $budget]);
+            }
+
             $sub = $this->addSubProject($project, $template->name, $template->department_id);
             $created = [];
 
@@ -128,7 +141,7 @@ class Projects
         $isManager = $project->pm_employee_id !== null && Employee::query()->where('admin_id', $by->getKey())->whereKey($project->pm_employee_id)->exists();
 
         if (! $isManager && ! $by->is_super_admin && ! $by->full_access) {
-            throw ValidationException::withMessages(['delivered' => "Only the project manager can mark this delivered."]);
+            throw ValidationException::withMessages(['delivered' => 'Only the project manager can mark this delivered.']);
         }
 
         $files = Deliverable::query()->where('project_id', $project->id)->with('versions')->get();
