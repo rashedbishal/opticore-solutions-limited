@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-second update)
-**Overall progress: about 62%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twenty-third update)
+**Overall progress: about 63%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 117.1. Overall: 117.1 / 191 = **62%**.
+Total weight: 191. Points done: 118.7. Overall: 118.7 / 191 = **63%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ Total weight: 191. Points done: 117.1. Overall: 117.1 / 191 = **62%**.
 | M6 | Projects and tasks | 12 | 70% | 8.4 |
 | M7 | Templates and task assignment | 12 | 60% | 7.2 |
 | M8 | Employees and HR | 12 | 50% | 6.0 |
-| M9 | Attendance, leave, overtime | 8 | 65% | 5.2 |
+| M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
 | M10 | Performance evaluation | 8 | 50% | 4.0 |
 | M11 | Super Admin control centre | 12 | 55% | 6.6 |
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
@@ -208,6 +208,10 @@ Total weight: 191. Points done: 117.1. Overall: 117.1 / 191 = **62%**.
 - Nightly backup of the three databases and uploaded files, seven sets kept, with an email if it fails. The
   copy to another place needs a storage account to be set up. Restoring from the screen is not built.
 
+**Lateness and extra hours**
+- Admin-set half-day time and number of late days that cost a day's pay (both off until set), and extra
+  hours recorded for information.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -292,3 +296,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 60% | AI assistant (off by default). Merged locally, not deployed, never run against the AI service. |
 | 2026-12-10 | 61% | Nightly backup. Merged locally, not deployed, not yet run. |
 | 2026-12-10 | 62% | Staff online status, portfolio search. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 63% | Half days, lateness rule, extra hours. Merged locally, not deployed, not yet tested. |
