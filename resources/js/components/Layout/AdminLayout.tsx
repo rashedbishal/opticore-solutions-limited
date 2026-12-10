@@ -243,7 +243,7 @@ const NAV_ITEMS = [
         key: 'clients',
     },
     {
-        name: 'Client Workflow',
+        name: 'Client Workflow (older)',
         href: '/admin/tasks',
         icon: Briefcase,
         key: 'tasks',
@@ -261,13 +261,13 @@ const NAV_ITEMS = [
         key: 'testimonials',
     },
     {
-        name: 'Orders',
+        name: 'Website orders (older)',
         href: '/admin/orders',
         icon: ShoppingCart,
         key: 'orders',
     },
     {
-        name: 'Transactions',
+        name: 'Website payments',
         href: '/admin/transactions',
         icon: ArrowLeftRight,
         key: 'transactions',
