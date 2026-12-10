@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (forty-first update)
-**Overall progress: about 81%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (forty-second update)
+**Overall progress: about 83%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 154.1. Overall: 154.1 / 191 = **81%**.
+Total weight: 191. Points done: 157.7. Overall: 157.7 / 191 = **83%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Total weight: 191. Points done: 154.1. Overall: 154.1 / 191 = **81%**.
 | M13 | Notifications and meetings | 8 | 90% | 7.2 |
 | M14 | AI and automation | 12 | 75% | 9.0 |
 | M15 | Security, change history, recovery | 8 | 95% | 7.6 |
-| M16 | Screens and navigation | 8 | 20% | 1.6 |
+| M16 | Screens and navigation | 8 | 65% | 5.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 90% | 7.2 |
 | M19 | Payroll | 12 | 65% | 7.8 |
@@ -234,7 +234,7 @@ Total weight: 191. Points done: 154.1. Overall: 154.1 / 191 = **81%**.
 
 ## What is not built yet
 
-- **Navigation redesign** into the blueprint's menu groups.
+- **Screens:** accessibility check (WCAG 2.1 AA) and a polish pass on the client portal.
 - **Group calls** (up to four people) and meeting features beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
@@ -273,7 +273,7 @@ Total weight: 191. Points done: 154.1. Overall: 154.1 / 191 = **81%**.
 
 1. Run all the checks and fix what they find.
 2. Click through the main flows, then do a first deploy.
-3. Install the roles package, then the navigation redesign.
+3. Install the roles package.
 
 ## How this report is kept up to date
 
@@ -328,3 +328,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 79% | Service estimates, one-off payroll adjustments. |
 | 2026-12-10 | 80% | Staff one-to-one calls. Not yet tried between real devices. |
 | 2026-12-10 | 81% | Written reasons for chosen actions, staff browser notifications, quick-response reminder. |
+| 2026-12-10 | 83% | Seven navigation groups, figures on each group page, arrangeable staff home. Existing tests pass. |
