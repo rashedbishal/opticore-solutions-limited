@@ -25,6 +25,7 @@ interface Line {
 interface Term {
     label: string;
     percent: string | number;
+    due_days?: string | number | null;
 }
 
 interface VersionData {
@@ -496,7 +497,7 @@ export default function QuotationEdit({
                 {data.payment_terms.map((term, index) => (
                     <div
                         key={index}
-                        className="grid gap-2 sm:grid-cols-[3fr_1fr_auto]"
+                        className="grid gap-2 sm:grid-cols-[3fr_1fr_1fr_auto]"
                     >
                         <input
                             value={term.label}
@@ -516,6 +517,18 @@ export default function QuotationEdit({
                                 setTerm(index, { percent: e.target.value })
                             }
                             aria-label={`Payment ${index + 1} percent`}
+                            className={INPUT}
+                        />
+                        <input
+                            type="number"
+                            min={0}
+                            placeholder="Days to pay"
+                            value={term.due_days ?? ''}
+                            disabled={!editable}
+                            onChange={(e) =>
+                                setTerm(index, { due_days: e.target.value })
+                            }
+                            aria-label={`Payment ${index + 1} days to pay`}
                             className={INPUT}
                         />
                         {editable && (

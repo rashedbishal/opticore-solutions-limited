@@ -77,7 +77,9 @@ class Invoices
                 throw new LogicException('Only a draft invoice can be issued.');
             }
 
-            $due = $dueOn ?? now()->addDays((int) config('invoicing.default_due_days'));
+            // A payment step can carry its own number of days (QUO-22).
+            $stepDays = ServiceOrder::withoutGlobalScopes()->whereKey($locked->service_order_id)->first()?->payment_terms[$locked->position - 1]['due_days'] ?? null;
+            $due = $dueOn ?? now()->addDays((int) ($stepDays ?? config('invoicing.default_due_days')));
 
             if ($due->toDateString() < now()->toDateString()) {
                 throw ValidationException::withMessages(['due_on' => 'The due date cannot be in the past.']);

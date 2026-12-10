@@ -372,6 +372,8 @@ class Quotations
             'payment_terms' => ['required', 'array', 'min:1', 'max:12'],
             'payment_terms.*.label' => ['required', 'string', 'max:100'],
             'payment_terms.*.percent' => ['required', 'numeric', 'gt:0', 'max:100'],
+            // Days from issuing the invoice to the due date; empty uses the usual number (QUO-22).
+            'payment_terms.*.due_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'terms' => ['nullable', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'estimated_delivery_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
