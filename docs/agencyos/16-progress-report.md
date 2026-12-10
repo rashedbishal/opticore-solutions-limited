@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-seventh update)
+**Last updated:** 2026-12-10 (fifty-eighth update)
 **Overall progress: about 89%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -14,11 +14,14 @@ existing pieces.)
   save an order form, send it as a request, a counselor writes a quotation, a Super Admin approves big
   discounts, the client approves, a confirmed order and invoices follow, accounts record payments and
   send receipts, and clients get payment reminders.
-- The **staff side has started**: HR can add employees, departments and job titles, employees have their own
-  portal, and HR can run the leaving process (checklist, last day, login switched off). Clients can now pay
-  invoices online, and staff can run projects: sub-projects approved by Team Leaders, tasks, files for
-  the client to approve, and holds. Attendance, leave, monthly evaluations and a first payroll now work. Accounting and staff chat have not been started. They are most of the remaining work.
-- **Nothing is live.** The code is merged on the developer's computer only. It needs a first deploy.
+- The **staff side is largely built**: HR, the staff portal, attendance and leave, evaluations, payroll
+  (with payslip PDFs and one-off adjustments), expenses and full double-entry accounting with profit
+  reports, projects with files, holds, closure and client-wait tracking, staff chat with voice and
+  video calls (up to four people), meetings, announcements, warnings and discipline records, and the
+  Super Admin controls (approvals, written reasons, emergency stop, restore from backup).
+- Clients can pay invoices online, and an optional AI assistant answers client chat (off by default).
+- **Nothing is live.** The code is merged on the developer's computer only (185 commits ahead of the
+  published copy, about 94 new database migrations). It needs a first deploy.
 
 ## How the percentage is worked out
 
@@ -207,7 +210,10 @@ Total weight: 191. Points done: 171.4. Overall: 171.4 / 191 = **89%**.
 
 **Backups**
 - Nightly backup of the three databases and uploaded files, seven sets kept, with an email if it fails. The
-  copy to another place needs a storage account to be set up. Restoring from the screen is not built.
+  copy to another place needs a storage account to be set up.
+- Backups are signed by the site. The mother admin can restore one from the screen (or with
+  `php artisan backup:restore`): a safety backup is taken first and each database is replaced all or
+  nothing. Tried only on a scratch database. The backup work as a whole is deferred to the end.
 
 **Lateness and extra hours**
 - Admin-set half-day time and number of late days that cost a day's pay (both off until set), and extra
@@ -228,6 +234,20 @@ Total weight: 191. Points done: 171.4. Overall: 171.4 / 191 = **89%**.
   with a PIN; a report-a-problem box.
 - A list of signed-in devices that can be ended, a recycle bin to restore deleted records, a log of data
   exports, and portal features switched off per client company.
+
+**Added in the later rounds**
+- Disputed invoices, credit notes (approval above a limit), and a paused project restarting by itself
+  once its invoices are paid; a payroll reminder on the 9th.
+- Price and delivery estimates for services, and examples (uploads, YouTube, Vimeo) under form choices.
+- Editable wording for client emails and the staff order emails, with placeholders.
+- Group staff calls, written reasons for chosen actions, previous-editor approval between Super Admins,
+  browser notifications for staff, and the seven navigation groups with figures on each.
+- Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
+  in evaluations, and an arrangeable staff home page.
+- Project closure with checklists, waiting-for-client tracking with reminders, a per-project due-date
+  rule, template budgets and Super Admin publishing, an AI translation switch, read receipts for staff,
+  profit by service, client, manager, month and department, and several departments per person with a
+  workload page.
 
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
