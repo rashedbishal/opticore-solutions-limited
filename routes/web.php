@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\DeliverableController as AdminDeliverableControll
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\EmployeeOffboardingController as AdminEmployeeOffboardingController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\HolidayController as AdminHolidayController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationController;
 use App\Http\Controllers\Admin\JobListingController as AdminJobListingController;
@@ -364,6 +365,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('attendance', [AdminAttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('attendance/holidays', [AdminHolidayController::class, 'index'])->name('attendance.holidays.index');
+    Route::post('attendance/holidays', [AdminHolidayController::class, 'store'])->name('attendance.holidays.store');
+    Route::delete('attendance/holidays/{holiday}', [AdminHolidayController::class, 'destroy'])->name('attendance.holidays.destroy');
     Route::get('attendance/leave', [AdminLeaveController::class, 'index'])->name('attendance.leave.index');
     Route::post('attendance/leave/types', [AdminLeaveController::class, 'storeType'])->name('attendance.leave.types.store');
     Route::put('attendance/leave/entitlements', [AdminLeaveController::class, 'setEntitlement'])->name('attendance.leave.entitlements');

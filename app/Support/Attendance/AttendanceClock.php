@@ -5,6 +5,7 @@ namespace App\Support\Attendance;
 use App\Models\Admin;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceSetting;
+use App\Models\CompanyHoliday;
 use App\Models\Employee;
 use App\Models\RemoteWorkDay;
 use Illuminate\Support\Carbon;
@@ -87,7 +88,7 @@ class AttendanceClock
             'start_ip' => $ip,
             'start_source' => $source,
             'late_minutes' => $now->greaterThan($opens) ? (int) $opens->diffInMinutes($now) : 0,
-            'is_off_day' => in_array(now(self::TIMEZONE)->dayOfWeek, $settings->weekly_off_days, true),
+            'is_off_day' => in_array(now(self::TIMEZONE)->dayOfWeek, $settings->weekly_off_days, true) || CompanyHoliday::closedOn($date) !== null,
         ]);
     }
 

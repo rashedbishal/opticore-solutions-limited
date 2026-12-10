@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Admin;
+use App\Models\CompanyHoliday;
 use App\Models\MealCancellation;
 use App\Models\MealHoliday;
 use App\Models\MealSetting;
@@ -78,6 +79,11 @@ class MealScheduleService
 
         if ($holiday = self::customHoliday($date)) {
             return $holiday->note ?: 'Holiday — no lunch selection today.';
+        }
+
+        // The company calendar (ATT-28): a closed company holiday also closes lunch selection.
+        if ($company = CompanyHoliday::closedOn($date)) {
+            return $company->name.' (company holiday) — no lunch selection today.';
         }
 
         return null;

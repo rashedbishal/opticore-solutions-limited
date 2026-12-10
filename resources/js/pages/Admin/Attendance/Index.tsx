@@ -52,6 +52,12 @@ export default function AttendanceIndex({ date, rows, settings }: Props) {
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <h1 className="text-2xl font-bold text-white">Attendance</h1>
                 <Link
+                    href={adminRoutes.attendance.holidays.index.url()}
+                    className="text-sm text-cyan-300"
+                >
+                    Holidays →
+                </Link>
+                <Link
                     href={adminRoutes.attendance.leave.index.url()}
                     className="text-sm text-cyan-300"
                 >
