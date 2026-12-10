@@ -124,6 +124,30 @@ class Evaluations
         ];
     }
 
+    /**
+     * Quarterly and yearly figures are worked out from the published monthly
+     * results (PERF-09): the plain average of the months that exist.
+     *
+     * @return array{year: string|null, quarters: array<int, string|null>}
+     */
+    public function rollups(Employee $employee, int $year): array
+    {
+        $months = Evaluation::query()->where('employee_id', $employee->id)->where('status', 'published')
+            ->where('period', 'like', "{$year}-%")->pluck('total_score', 'period');
+        $average = function (array $keys) use ($months): ?string {
+            $values = collect($keys)->map(fn (string $k) => $months->get($k))->filter(fn ($v) => $v !== null);
+
+            return $values->isEmpty() ? null : (string) BigDecimal::of((string) $values->sum())->dividedBy($values->count(), 2, RoundingMode::HalfUp);
+        };
+        $quarters = [];
+
+        foreach ([1, 2, 3, 4] as $q) {
+            $quarters[$q] = $average(array_map(fn (int $m): string => sprintf('%d-%02d', $year, $m), range(($q - 1) * 3 + 1, $q * 3)));
+        }
+
+        return ['year' => $average($months->keys()->all()), 'quarters' => $quarters];
+    }
+
     public function publish(Evaluation $evaluation): Evaluation
     {
         if ($evaluation->status !== 'submitted') {

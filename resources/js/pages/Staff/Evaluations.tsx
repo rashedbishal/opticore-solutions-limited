@@ -15,6 +15,7 @@ interface Result {
 
 interface Props {
     period: string;
+    rollups: { year: string | null; quarters: Record<string, string | null> };
     results: Result[];
     team: { id: number; name: string; status: string | null }[];
 }
@@ -82,7 +83,12 @@ function ResultCard({ result }: { result: Result }) {
     );
 }
 
-export default function StaffEvaluations({ period, results, team }: Props) {
+export default function StaffEvaluations({
+    period,
+    rollups,
+    results,
+    team,
+}: Props) {
     return (
         <>
             <Head title="My evaluations" />
@@ -109,6 +115,15 @@ export default function StaffEvaluations({ period, results, team }: Props) {
                         ))}
                     </ul>
                 </section>
+            )}
+
+            {rollups.year && (
+                <p className="mt-6 text-sm">
+                    This year so far: <strong>{rollups.year}/10</strong>
+                    {Object.entries(rollups.quarters)
+                        .filter(([, v]) => v !== null)
+                        .map(([q, v]) => ` · Q${q}: ${v}`)}
+                </p>
             )}
 
             <section className="mt-8">

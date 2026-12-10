@@ -45,6 +45,7 @@ class EvaluationController extends Controller
                 'can_appeal' => $e->appeal === null && $e->published_at->addDays($windowDays)->isFuture(),
                 'appeal' => $e->appeal === null ? null : ['status' => $e->appeal->status, 'response' => $e->appeal->response],
             ])->all(),
+            'rollups' => $this->evaluations->rollups($employee, (int) now()->year),
             'team' => $team->map(fn (Employee $m): array => ['id' => $m->id, 'name' => $m->full_name, 'status' => $done->get($m->id)?->status])->all(),
         ]);
     }
