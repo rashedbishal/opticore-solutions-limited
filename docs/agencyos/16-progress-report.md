@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-sixth update)
-**Overall progress: about 90%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (sixty-seventh update)
+**Overall progress: about 91%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -31,12 +31,12 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 173.6. Overall: 173.6 / 191 = **90%**.
+Total weight: 191. Points done: 173.9. Overall: 173.9 / 191 = **91%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 100% | 8.0 |
-| M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
+| M2 | Portfolio and credentials | 1.5 | 90% | 1.4 |
 | M3 | Client chat and AI support | 8 | 92% | 7.4 |
 | M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
 | M5 | Quotations and orders | 12 | 100% | 12.0 |
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 173.6. Overall: 173.6 / 191 = **90%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- The client portal tabs now include the portfolio and the "Who are we" page.
 - Optional holidays: HR marks them, each employee may take a set number a year (default 2, changeable in settings), and they are not counted as absence in pay.
 - A delivery time on a quotation has to be confirmed by a Team Leader, a project manager or a Super Admin before the quotation can be sent.
 - Foreign-currency invoices: finance enters the exchange rate when issuing; it is frozen and the payments are posted to the books in BDT at that rate. Invoices issued before this have no rate and are still entered by hand.
@@ -379,3 +380,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 90% | Exchange rate frozen at issue for foreign invoices; payments post in BDT. |
 | 2026-12-10 | 90% | Delivery time confirmed by delivery staff before a quotation is sent. |
 | 2026-12-10 | 90% | Optional holidays employees can take. |
+| 2026-12-10 | 91% | Portfolio and credentials reachable inside the client portal. |
