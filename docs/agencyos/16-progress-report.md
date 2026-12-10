@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (seventy-fifth update)
+**Last updated:** 2026-12-10 (seventy-sixth update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -245,7 +245,7 @@ Total weight: 191. Points done: 176.7. Overall: 176.7 / 191 = **92%**.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
 - Clients can choose one daily summary email instead of one for each update (a switch in their profile); security codes still arrive at once.
-- An instant website purchase also creates an order and a project (no quotation), so it follows the same delivery steps. The payment code was not touched; this is done afterwards and a failure there is logged, never blocking the payment. Not tried against a real payment.
+- An instant website purchase also creates an order and a project (no quotation), so it follows the same delivery steps, and (in BDT) gets an invoice that is already paid, so website sales reach the books and profit reports. The payment code was not touched; this is done afterwards and a failure there is logged, never blocking the payment. Not tried against a real payment.
 - After final delivery the client is emailed and can rate the project once, with a comment; staff see it on the project page.
 - Changing someone's access needs a written reason, which goes into the change history, and the person is told by email and in the portal.
 - Super Admins can keep date of birth, phone and home addresses, or personal email and emergency contacts back from HR (three switches in the agency settings).
@@ -399,3 +399,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Client review asked after final delivery. |
 | 2026-12-11 | 92% | Instant purchases become an order and a project. |
 | 2026-12-11 | 92% | Daily summary email choice for clients. |
+| 2026-12-11 | 92% | Instant purchases get a settled invoice and reach the books. Decisions recorded: no call relay server, project reviews stay private. |
