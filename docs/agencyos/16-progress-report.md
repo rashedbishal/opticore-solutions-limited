@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (thirty-eighth update)
-**Overall progress: about 78%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (thirty-ninth update)
+**Overall progress: about 79%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,14 +28,14 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 148.7. Overall: 148.7 / 191 = **78%**.
+Total weight: 191. Points done: 151.1. Overall: 151.1 / 191 = **79%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 100% | 8.0 |
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
 | M3 | Client chat and AI support | 8 | 85% | 6.8 |
-| M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
+| M4 | Service list, order forms, drafts | 12 | 80% | 9.6 |
 | M5 | Quotations and orders | 12 | 95% | 11.4 |
 | M6 | Projects and tasks | 12 | 90% | 10.8 |
 | M7 | Templates and task assignment | 12 | 70% | 8.4 |
@@ -50,7 +50,7 @@ Total weight: 191. Points done: 148.7. Overall: 148.7 / 191 = **78%**.
 | M16 | Screens and navigation | 8 | 20% | 1.6 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 65% | 5.2 |
-| M19 | Payroll | 12 | 60% | 7.2 |
+| M19 | Payroll | 12 | 65% | 7.8 |
 | M20 | Client billing and payments | 8 | 95% | 7.6 |
 | M21 | Approval engine | 8 | 95% | 7.6 |
 
@@ -328,3 +328,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 76% | Task transfer between departments, extra revisions, voice messages. All screens type-check. |
 | 2026-12-10 | 77% | View As (read-only) and choosing overview figures. |
 | 2026-12-10 | 78% | Disputed invoices, credit notes, automatic restore, payroll reminder. Existing tests pass. |
+| 2026-12-10 | 79% | Service estimates, one-off payroll adjustments. |
