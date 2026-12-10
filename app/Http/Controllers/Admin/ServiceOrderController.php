@@ -29,10 +29,13 @@ class ServiceOrderController extends Controller
         $companies = Company::query()->whereIn('id', $orders->pluck('company_id'))->pluck('name', 'id');
         $projects = Project::withoutGlobalScopes()->whereIn('service_order_id', $orders->pluck('id'))->get()->keyBy('service_order_id');
         $overdue = Invoice::withoutGlobalScopes()->whereIn('status', [Invoice::ISSUED, Invoice::PARTIALLY_PAID])->where('due_on', '<', now()->toDateString())->pluck('service_order_id')->flip();
+        // Orders from the same request are one job: the first is the original, later ones are changes to it.
+        $originals = ServiceOrder::withoutGlobalScopes()->whereIn('order_request_id', $orders->pluck('order_request_id')->filter())->orderBy('created_at')->orderBy('reference')
+            ->get(['id', 'order_request_id', 'reference'])->groupBy('order_request_id')->map(fn ($group) => $group->first());
         $refunds = OrderRefund::query()->whereIn('service_order_id', $orders->pluck('id'))->get()->groupBy('service_order_id');
 
         return Inertia::render('Admin/Invoice/Orders', [
-            'orders' => $orders->map(function (ServiceOrder $o) use ($companies, $projects, $overdue, $refunds): array {
+            'orders' => $orders->map(function (ServiceOrder $o) use ($companies, $projects, $overdue, $refunds, $originals): array {
                 $project = $projects->get($o->id);
 
                 return [
@@ -45,6 +48,9 @@ class ServiceOrderController extends Controller
                     'refundable' => $this->cancellations->refundable($o),
                     'refunds' => ($refunds->get($o->id) ?? collect())->map(fn (OrderRefund $r): array => ['id' => $r->id, 'text' => "{$r->refunded_on->toDateString()}: {$r->amount} by {$r->method}, {$r->reason}"])->values()->all(),
                     'project' => $project?->reference,
+                    'change_of' => isset($originals[$o->order_request_id]) && $originals[$o->order_request_id]->id !== $o->id ? $originals[$o->order_request_id]->reference : null,
+                    // A change in scope is priced as another quotation on the same request (QUO-24).
+                    'change_url' => $o->order_request_id === null || $o->cancelled_at !== null ? null : route('admin.order-requests.quotations.create', $o->order_request_id),
                 ];
             })->all(),
         ]);

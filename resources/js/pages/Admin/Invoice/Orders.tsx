@@ -20,6 +20,8 @@ interface Order {
     refundable: string;
     refunds: { id: number; text: string }[];
     project: string | null;
+    change_of?: string | null;
+    change_url?: string | null;
 }
 
 const routes = adminRoutes.invoices.orders;
@@ -37,12 +39,22 @@ function OrderCard({ order }: { order: Order }) {
                 <strong className="text-white">{order.reference}</strong> ·{' '}
                 {order.company} · {order.total}
                 {order.project && ` · ${order.project}`}
+                {order.change_of && (
+                    <span className="ml-2 text-violet-300">
+                        change to {order.change_of}
+                    </span>
+                )}
                 {order.overdue && (
                     <span className="ml-2 text-red-400">payment overdue</span>
                 )}
             </p>
             {order.cancelled && (
                 <p className="text-amber-300">Cancelled {order.cancelled}</p>
+            )}
+            {order.change_url && (
+                <a href={order.change_url} className="text-xs text-cyan-300">
+                    Change the scope: write another quotation →
+                </a>
             )}
             {order.refunds.map((r) => (
                 <p key={r.id} className="text-xs text-zinc-500">
