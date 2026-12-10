@@ -601,6 +601,12 @@ export default function ProjectShow({
                 <h1 className="text-2xl font-bold text-white">
                     {project.name}
                 </h1>
+                <Link
+                    href={routes.files.index.url(project.id)}
+                    className="text-sm text-cyan-300"
+                >
+                    Team files →
+                </Link>
                 <p className="text-sm text-zinc-400">
                     {project.progress}% of the estimated work is finished
                 </p>

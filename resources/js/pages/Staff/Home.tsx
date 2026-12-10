@@ -155,6 +155,12 @@ export default function StaffHome({
                 <Link href="/staff/org-chart" className="font-bold text-cyan-500">
                     Organisation chart →
                 </Link>
+                <Link
+                    href="/staff/activity"
+                    className="ml-4 font-bold text-cyan-500"
+                >
+                    My activity →
+                </Link>
             </p>
 
             {today && <EndWork today={today} />}
