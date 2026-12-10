@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Employee;
+use App\Models\EmployeeDocument;
+use App\Models\Policy;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * HR: documents kept for each employee, and the policies to acknowledge.
+ * Gated by the `employees` permission key.
+ */
+class EmployeeDocumentController extends Controller
+{
+    public function index(): Response
+    {
+        $employees = Employee::query()->where('status', 'active')->orderBy('full_name')->get();
+        $names = $employees->pluck('full_name', 'id');
+        $acked = DB::connection('admin')->table('policy_acknowledgements')->get()->groupBy('policy_id');
+
+        return Inertia::render('Admin/Employee/Documents', [
+            'employees' => $employees->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
+            'documents' => EmployeeDocument::query()->latest()->limit(100)->get()->map(fn (EmployeeDocument $d): array => [
+                'id' => $d->id,
+                'employee' => $names[$d->employee_id] ?? 'Former employee',
+                'title' => $d->title,
+                'file' => $d->original_name,
+            ])->all(),
+            'policies' => Policy::query()->latest()->get()->map(fn (Policy $p): array => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'is_active' => $p->is_active,
+                'acknowledged' => $acked->get($p->id)?->count() ?? 0,
+                'missing' => $p->is_active ? $employees->whereNotIn('id', ($acked->get($p->id) ?? collect())->pluck('employee_id'))->pluck('full_name')->values()->all() : [],
+            ])->all(),
+        ]);
+    }
+
+    public function store(Request $request, Employee $employee): RedirectResponse
+    {
+        $validated = $request->validate(['title' => ['required', 'string', 'max:160'], 'file' => ['required', 'file', 'max:20480']]);
+        $file = $request->file('file');
+
+        EmployeeDocument::create([
+            'employee_id' => $employee->id,
+            'title' => $validated['title'],
+            'file_path' => $file->store("employee-documents/{$employee->id}", 'local'),
+            'original_name' => $file->getClientOriginalName(),
+            'size' => $file->getSize(),
+            'uploaded_by_name' => $request->user('admin')->name,
+        ]);
+
+        return back()->with('success', 'Document saved. The employee can see it in their portal.');
+    }
+
+    public function download(EmployeeDocument $document): StreamedResponse
+    {
+        abort_unless(Storage::disk('local')->exists($document->file_path), 404);
+
+        return Storage::disk('local')->download($document->file_path, $document->original_name);
+    }
+
+    public function destroy(EmployeeDocument $document): RedirectResponse
+    {
+        Storage::disk('local')->delete($document->file_path);
+        $document->delete();
+
+        return back()->with('success', 'Document removed.');
+    }
+
+    public function storePolicy(Request $request): RedirectResponse
+    {
+        Policy::create($request->validate(['title' => ['required', 'string', 'max:160'], 'body' => ['required', 'string', 'max:20000']]) + ['published_by_name' => $request->user('admin')->name]);
+
+        return back()->with('success', 'Policy published. Every employee must acknowledge it.');
+    }
+
+    public function togglePolicy(Policy $policy): RedirectResponse
+    {
+        $policy->update(['is_active' => ! $policy->is_active]);
+
+        return back();
+    }
+}
