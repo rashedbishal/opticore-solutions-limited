@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fiftieth update)
+**Last updated:** 2026-12-10 (fifty-first update)
 **Overall progress: about 87%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 165.7. Overall: 165.7 / 191 = **87%**.
+Total weight: 191. Points done: 166.3. Overall: 166.3 / 191 = **87%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Total weight: 191. Points done: 165.7. Overall: 165.7 / 191 = **87%**.
 | M11 | Super Admin control centre | 12 | 90% | 10.8 |
 | M12 | Finance and accounting | 12 | 75% | 9.0 |
 | M13 | Notifications and meetings | 8 | 95% | 7.6 |
-| M14 | AI and automation | 12 | 75% | 9.0 |
+| M14 | AI and automation | 12 | 80% | 9.6 |
 | M15 | Security, change history, recovery | 8 | 95% | 7.6 |
 | M16 | Screens and navigation | 8 | 65% | 5.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
@@ -261,7 +261,7 @@ Total weight: 191. Points done: 165.7. Overall: 165.7 / 191 = **87%**.
 3. **Lawyer:** overtime pay (none), unused leave expiring, and the data deletion rules.
 4. **Accountant:** counting income only when cash arrives, opening balances, VAT and Mushak format,
    the chart of accounts and the financial reports.
-5. **Before use:** an off-server place for backups, `qpdf` installed and `QPDF_PATH` set for emailed payslips, an AI key and an updated privacy page before the
+5. **Before use:** an off-server place for backups, `qpdf` installed and `QPDF_PATH` set for emailed payslips, an AI key and a read-through of the new privacy paragraph before the
    assistant is switched on, and an SSLCommerz sandbox run for success, fail and cancel.
 6. **Server:** 6 CPUs, 11 GB memory, no swap, 82 GB of free disk. Files are kept forever and nightly
    backups copy them all, so watch the disk. Calls have no relay server, so some networks will not
@@ -337,3 +337,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 86% | Financial closure of projects with checklists, and reopening. |
 | 2026-12-10 | 86% | Template budgets and Super Admin publishing. |
 | 2026-12-10 | 87% | HR can add other markers to an evaluation, each with a share. |
+| 2026-12-10 | 87% | Privacy notice for AI replies, editable handover words, two missing alerts. |
