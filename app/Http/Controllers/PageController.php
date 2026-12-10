@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Faq;
 use App\Models\JobListing;
 use App\Models\PortfolioSubCategory;
+use App\Support\Ai\AiSwitch;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -123,6 +124,7 @@ class PageController extends Controller
     public function privacyPolicy(): Response
     {
         return Inertia::render('PrivacyPolicy', [
+            'aiChat' => AiSwitch::on(),
             'meta' => [
                 'title' => 'Privacy Policy — Opticore Solutions Limited',
                 'description' => 'Review the privacy policy for Opticore Solutions Limited',

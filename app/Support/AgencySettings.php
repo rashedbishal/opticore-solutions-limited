@@ -52,4 +52,10 @@ class AgencySettings
         DB::table('agency_settings')->updateOrInsert(['key' => $key], ['value' => (string) $value, 'created_at' => now(), 'updated_at' => now()]);
         Cache::forget('agency_settings');
     }
+
+    public static function setText(string $key, string $value): void
+    {
+        DB::table('agency_settings')->updateOrInsert(['key' => $key], ['value' => $value, 'created_at' => now(), 'updated_at' => now()]);
+        Cache::forget('agency_settings');
+    }
 }

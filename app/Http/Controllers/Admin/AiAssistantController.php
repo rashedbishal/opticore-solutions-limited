@@ -24,6 +24,7 @@ class AiAssistantController extends Controller
         return Inertia::render('Admin/AiAssistant/Index', [
             'enabled' => AiSwitch::on(),
             'cap' => AgencySettings::int('ai.monthly_reply_cap'),
+            'handover' => implode(', ', AiSwitch::handoverWords()),
             'used' => AiReply::query()->where('created_at', '>=', now()->startOfMonth())->count(),
             'has_key' => filled(config('services.gemini.key')),
             'is_super' => $this->isSuper($request->user('admin')),
@@ -66,6 +67,17 @@ class AiAssistantController extends Controller
         $knowledge->delete();
 
         return back();
+    }
+
+    public function handover(Request $request): RedirectResponse
+    {
+        abort_unless($this->isSuper($request->user('admin')), 403);
+        $words = (string) ($request->validate(['words' => ['nullable', 'string', 'max:255']])['words'] ?? '');
+        $clean = implode(',', array_unique(array_filter(array_map(fn (string $w): string => mb_strtolower(trim($w)), explode(',', $words)))));
+
+        AgencySettings::setText('ai.handover_words', $clean);
+
+        return back()->with('success', 'Saved.');
     }
 
     public function toggle(Request $request): RedirectResponse

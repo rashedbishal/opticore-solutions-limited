@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Project;
 use App\Models\ProjectTemplate;
 use App\Models\ProjectTemplateTask;
 use App\Models\Service;
+use App\Support\Orders\OrderNotifications;
 use App\Support\Projects\Projects;
 use App\Support\Projects\TemplatePlan;
 use Illuminate\Http\RedirectResponse;
@@ -58,7 +60,11 @@ class ProjectTemplateController extends Controller
         ]);
 
         // Only a Super Admin publishes; anyone else's template starts as a draft.
-        ProjectTemplate::create($validated + ['is_active' => $this->isSuperAdmin($request)]);
+        $template = ProjectTemplate::create($validated + ['is_active' => $this->isSuperAdmin($request)]);
+
+        if (! $template->is_active) {
+            $this->askToPublish($request, $template);
+        }
 
         return back()->with('success', $this->isSuperAdmin($request) ? 'Template created. Add its tasks.' : 'Draft created. Add its tasks, then ask a Super Admin to publish it.');
     }
@@ -148,6 +154,14 @@ class ProjectTemplateController extends Controller
         return back()->with('success', 'Template applied: a sub-project with its tasks was added. Its Team Leader must approve it.');
     }
 
+    private function askToPublish(Request $request, ProjectTemplate $template): void
+    {
+        $by = $request->user('admin')->name;
+
+        Admin::query()->whereNull('disabled_at')->where(fn ($q) => $q->where('is_super_admin', true)->orWhere('full_access', true))->get()
+            ->each(fn (Admin $admin) => app(OrderNotifications::class)->toStaff($admin, "Template waiting to be published: {$template->name}", 'A template is waiting', ["{$by} saved a draft of the template \"{$template->name}\"."], 'Open templates', route('admin.projects.templates.index')));
+    }
+
     private function isSuperAdmin(Request $request): bool
     {
         $admin = $request->user('admin');
@@ -166,6 +180,7 @@ class ProjectTemplateController extends Controller
         }
 
         $template->update(['is_active' => false]);
+        $this->askToPublish($request, $template);
 
         return 'Saved as a draft. A Super Admin needs to publish it again.';
     }

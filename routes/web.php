@@ -542,6 +542,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
         Route::get('/', [AdminAiAssistantController::class, 'index'])->name('index');
         Route::post('toggle', [AdminAiAssistantController::class, 'toggle'])->name('toggle');
+        Route::put('handover', [AdminAiAssistantController::class, 'handover'])->name('handover');
         Route::post('knowledge', [AdminAiAssistantController::class, 'store'])->name('knowledge.store');
         Route::put('knowledge/{knowledge}', [AdminAiAssistantController::class, 'update'])->name('knowledge.update');
         Route::delete('knowledge/{knowledge}', [AdminAiAssistantController::class, 'destroy'])->name('knowledge.destroy');

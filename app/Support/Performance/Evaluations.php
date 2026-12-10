@@ -9,6 +9,7 @@ use App\Models\EvaluationAppeal;
 use App\Models\EvaluationCriterion;
 use App\Models\EvaluationParticipant;
 use App\Support\AgencySettings;
+use App\Support\Orders\OrderNotifications;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Collection;
@@ -184,6 +185,12 @@ class Evaluations
             ['employee_id' => $employee->id, 'period' => $period, 'marker_employee_id' => $markerId],
             ['weight' => $weight, 'added_by_name' => $by->name],
         );
+
+        $account = Employee::query()->find($markerId)?->account;
+
+        if ($account !== null) {
+            app(OrderNotifications::class)->toStaff($account, "Please mark {$employee->full_name} for {$period}", 'A score is wanted from you', ["HR asked you to mark {$employee->full_name} for {$period}."], 'Give your score', route('staff.evaluations'));
+        }
     }
 
     public function removeMarker(EvaluationParticipant $participant): void

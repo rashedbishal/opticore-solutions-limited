@@ -71,7 +71,7 @@ class ReplyToClientWithAi implements ShouldQueue
             return false;
         }
 
-        if (Str::contains(Str::lower((string) $message->message), config('ai.handover_words'))) {
+        if (Str::contains(Str::lower((string) $message->message), AiSwitch::handoverWords())) {
             return false;
         }
 

@@ -20,6 +20,7 @@ interface Entry {
 interface Props {
     enabled: boolean;
     cap: number;
+    handover?: string;
     used: number;
     has_key: boolean;
     is_super: boolean;
@@ -108,6 +109,7 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
 export default function AiAssistant({
     enabled,
     cap,
+    handover = '',
     used,
     has_key,
     is_super,
@@ -141,9 +143,27 @@ export default function AiAssistant({
                     </p>
                 )}
                 <p className="text-xs text-zinc-500">
-                    It sends only the chat text to Google. Your terms and privacy
-                    page must tell clients this before you turn it on.
+                    It sends only the chat text to Google. Your terms and
+                    privacy page must tell clients this before you turn it on.
                 </p>
+                {is_super && (
+                    <label className="block text-xs text-zinc-400">
+                        Hand over to a person when a message contains (comma
+                        separated)
+                        <input
+                            defaultValue={handover}
+                            onBlur={(e) =>
+                                e.target.value !== handover &&
+                                router.put(
+                                    '/admin/ai-assistant/handover',
+                                    { words: e.target.value },
+                                    { preserveScroll: true },
+                                )
+                            }
+                            className="mt-1 block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-sm text-white"
+                        />
+                    </label>
+                )}
                 {is_super && (
                     <button
                         type="button"

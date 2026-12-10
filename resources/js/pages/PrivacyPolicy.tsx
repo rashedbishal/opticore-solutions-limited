@@ -4,7 +4,24 @@ import { useState } from 'react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { privacySections } from '@/lib/site';
 
-export default function PrivacyPolicy() {
+// Shown only while the assistant answers clients (AI-02).
+const AI_SECTION = {
+    id: 'automated-chat-replies',
+    title: 'Automated Replies in Client Chat',
+    body: [
+        'Some replies in your client chat are written by an automated assistant. To write them, the text of your chat messages is sent to Google, which provides the AI service. Files, briefs and other uploads are not sent.',
+        'A member of our team takes over when you ask for a person.',
+    ],
+};
+
+export default function PrivacyPolicy({
+    aiChat = false,
+}: {
+    aiChat?: boolean;
+}) {
+    const sections = aiChat
+        ? [...privacySections, AI_SECTION]
+        : privacySections;
     const mobile = useMediaQuery('(max-width: 1023px)');
     const [activeSection, setActiveSection] = useState(
         privacySections[0]?.id ?? 'overview',
@@ -57,7 +74,7 @@ export default function PrivacyPolicy() {
                                 Contents
                             </p>
                             <div className="mt-4 space-y-2">
-                                {privacySections.map((section) => (
+                                {sections.map((section) => (
                                     <a
                                         key={section.id}
                                         href={`#${section.id}`}
@@ -75,7 +92,7 @@ export default function PrivacyPolicy() {
                             Privacy Policy
                         </h1>
                         <div className="legal-content mt-10">
-                            {privacySections.map((section) => (
+                            {sections.map((section) => (
                                 <motion.section
                                     key={section.id}
                                     id={section.id}

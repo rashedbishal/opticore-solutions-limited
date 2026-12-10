@@ -21,4 +21,16 @@ class AiSwitch
     {
         AgencySettings::set(self::KEY, $on ? 1 : 0);
     }
+
+    /**
+     * A message containing one of these goes to a person, not the assistant (COM-09).
+     *
+     * @return array<int, string>
+     */
+    public static function handoverWords(): array
+    {
+        $saved = AgencySettings::all()['ai.handover_words'] ?? null;
+
+        return $saved === null ? config('ai.handover_words') : array_values(array_filter(array_map('trim', explode(',', $saved))));
+    }
 }
