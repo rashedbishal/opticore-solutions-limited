@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (forty-seventh update)
-**Overall progress: about 85%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (forty-eighth update)
+**Overall progress: about 86%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 163.1. Overall: 163.1 / 191 = **85%**.
+Total weight: 191. Points done: 163.7. Overall: 163.7 / 191 = **86%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Total weight: 191. Points done: 163.1. Overall: 163.1 / 191 = **85%**.
 | M3 | Client chat and AI support | 8 | 85% | 6.8 |
 | M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
 | M5 | Quotations and orders | 12 | 95% | 11.4 |
-| M6 | Projects and tasks | 12 | 90% | 10.8 |
+| M6 | Projects and tasks | 12 | 92% | 11.0 |
 | M7 | Templates and task assignment | 12 | 70% | 8.4 |
 | M8 | Employees and HR | 12 | 90% | 10.8 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
@@ -51,7 +51,7 @@ Total weight: 191. Points done: 163.1. Overall: 163.1 / 191 = **85%**.
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 90% | 7.2 |
 | M19 | Payroll | 12 | 80% | 9.6 |
-| M20 | Client billing and payments | 8 | 95% | 7.6 |
+| M20 | Client billing and payments | 8 | 100% | 8.0 |
 | M21 | Approval engine | 8 | 95% | 7.6 |
 
 ## What is built
@@ -334,3 +334,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 85% | Examples under form choices (uploads, YouTube, Vimeo). |
 | 2026-12-10 | 85% | Editable wording for client emails. |
 | 2026-12-10 | 85% | Previous-editor approval between Super Admins on sensitive changes. |
+| 2026-12-10 | 86% | Financial closure of projects with checklists, and reopening. |
