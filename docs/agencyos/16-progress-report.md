@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-ninth update)
+**Last updated:** 2026-12-10 (seventieth update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -251,7 +251,7 @@ Total weight: 191. Points done: 175.7. Overall: 175.7 / 191 = **92%**.
 - Work templates keep a frozen copy at each publish, and sub-projects record the version used.
 - The client portal tabs now include the portfolio and the "Who are we" page.
 - Optional holidays: HR marks them, each employee may take a set number a year (default 2, changeable in settings), and they are not counted as absence in pay.
-- A delivery time on a quotation has to be confirmed by a Team Leader, a project manager or a Super Admin before the quotation can be sent.
+- A delivery time on a quotation has to be confirmed by a Team Leader, a project manager or a Super Admin before the quotation can be sent. Changing the time on a draft asks for confirmation again and alerts the Super Admins.
 - Foreign-currency invoices and refunds: finance enters the exchange rate when issuing; it is frozen and the payments are posted to the books in BDT at that rate. Invoices issued before this have no rate and are still entered by hand.
 - General terms kept as numbered versions; each quotation carries the version it was sent with, plus any special terms.
 - Monthly retainers: each month a draft invoice is made for review, and a work template can be added to the project.
@@ -388,3 +388,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 91% | Portfolio and credentials reachable inside the client portal. |
 | 2026-12-11 | 92% | Year-end lock, Mushak layout, template versions. |
 | 2026-12-11 | 92% | Deliverables as links, light-theme fixes. |
+| 2026-12-11 | 92% | Foreign refunds post in BDT; a changed delivery time needs confirming again. |
