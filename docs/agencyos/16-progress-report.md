@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifteenth update)
-**Overall progress: about 51%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (sixteenth update)
+**Overall progress: about 53%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 96.9. Overall: 96.9 / 191 = **51%**.
+Total weight: 191. Points done: 100.5. Overall: 100.5 / 191 = **53%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Total weight: 191. Points done: 96.9. Overall: 96.9 / 191 = **51%**.
 | M8 | Employees and HR | 12 | 50% | 6.0 |
 | M9 | Attendance, leave, overtime | 8 | 65% | 5.2 |
 | M10 | Performance evaluation | 8 | 50% | 4.0 |
-| M11 | Super Admin control centre | 12 | 45% | 5.4 |
+| M11 | Super Admin control centre | 12 | 55% | 6.6 |
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
 | M13 | Notifications and meetings | 8 | 70% | 5.6 |
 | M14 | AI and automation | 12 | 3% | 0.4 |
@@ -50,9 +50,9 @@ Total weight: 191. Points done: 96.9. Overall: 96.9 / 191 = **51%**.
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 50% | 4.0 |
-| M19 | Payroll | 12 | 38% | 4.6 |
+| M19 | Payroll | 12 | 55% | 6.6 |
 | M20 | Client billing and payments | 8 | 75% | 6.0 |
-| M21 | Approval engine | 8 | 55% | 4.4 |
+| M21 | Approval engine | 8 | 60% | 4.8 |
 
 ## What is built
 
@@ -183,6 +183,10 @@ Total weight: 191. Points done: 96.9. Overall: 96.9 / 191 = **51%**.
 - A change history screen for Super Admins, an organisation chart in the portal, and a dated job history on
   each employee.
 
+**Management overview**
+- One screen with everything waiting for a decision and the day's main figures.
+- Yearly salary statements for employees, and the final settlement recorded when someone leaves.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -260,3 +264,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 47% | Staff alerts and daily summary. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 49% | Portal tasks, project rooms, delivery marking. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 51% | Change history, organisation chart, job history. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 53% | Agency overview, salary statements, final settlement. Merged locally, not deployed, not yet tested. |
