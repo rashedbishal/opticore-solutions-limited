@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (third update)
-**Overall progress: about 24%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (fourth update)
+**Overall progress: about 26%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -16,8 +16,8 @@ existing pieces.)
   send receipts, and clients get payment reminders.
 - The **staff side has started**: HR can add employees, departments and job titles, employees have their own
   portal, and HR can run the leaving process (checklist, last day, login switched off). Clients can now pay
-  invoices online. Projects and tasks, attendance, performance, payroll and accounting have not been
-  started. They are most of the remaining work.
+  invoices online, and staff can run projects: sub-projects approved by Team Leaders, tasks, files for
+  the client to approve, and holds. Attendance, performance, payroll and accounting have not been started. They are most of the remaining work.
 - **Nothing is live.** The code is merged on the developer's computer only. It needs a first deploy.
 
 ## How the percentage is worked out
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 45.7. Overall: 45.7 / 191 = **24%**.
+Total weight: 191. Points done: 50.1. Overall: 50.1 / 191 = **26%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Total weight: 191. Points done: 45.7. Overall: 45.7 / 191 = **24%**.
 | M3 | Client chat and AI support | 8 | 15% | 1.2 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 70% | 8.4 |
-| M6 | Projects and tasks | 12 | 3% | 0.4 |
+| M6 | Projects and tasks | 12 | 40% | 4.8 |
 | M7 | Templates and task assignment | 12 | 0% | 0.0 |
 | M8 | Employees and HR | 12 | 25% | 3.0 |
 | M9 | Attendance, leave, overtime | 8 | 0% | 0.0 |
@@ -103,13 +103,24 @@ Total weight: 191. Points done: 45.7. Overall: 45.7 / 191 = **24%**.
   refuses while the person still leads a department or manages others. Finishing marks them as left
   and switches off their login and tokens at once.
 
+**Projects and tasks**
+- A project per confirmed order, split into one sub-project per department. The department's Team Leader
+  approves each, and work only starts after that.
+- Tasks with estimated hours, due dates, several assignees and free-form statuses (an admin ticks which
+  mean finished). Progress is the finished share of estimated hours.
+- Task dependencies of all four kinds, with loops refused.
+- Files for the client: numbered versions, Team Leader review before release, then the client approves or
+  asks for changes per file (each request counts as a revision). A "My projects" tab for clients.
+- Emails when a file is released and when the client decides.
+- Putting a project on hold needs Super Admin approval; ending it moves deadlines by the hold length.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
 ## What is not built yet
 
-- **Rest of the staff side (about 60% of the remaining work):** staff documents,
-  projects and tasks, templates and
+- **Rest of the staff side (about 55% of the remaining work):** staff documents, project escalation
+  alerts and manager capacity warnings, templates and
   automatic task assignment, attendance and leave, overtime, performance evaluation, payroll,
   full accounting, staff chat and calling, meetings.
 - **Roles and permissions install:** waiting for the first deploy.
@@ -123,15 +134,15 @@ Total weight: 191. Points done: 45.7. Overall: 45.7 / 191 = **24%**.
 ## Quality checks
 
 - About 1,256 automated server tests and about 115 screen tests. New work since (leaving the company, online
-  invoice payment) has no automated tests yet, by choice: tests come after the module is done. Five older screen tests fail and
+  invoice payment, projects and files) has no automated tests yet, by choice: tests come after the module is done. Five older screen tests fail and
   failed before this work started (Careers, Profile, Portfolio sub-category).
 - Formatting, static analysis, type checks and lint pass on all new code.
 - No change has been made to the SSLCommerz library or its payment controller.
 
 ## Risks and decisions waiting
 
-1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 24 merged
-   commits is the next milestone. It runs 13 new database migrations.
+1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 35 merged
+   commits is the next milestone. It runs 18 new database migrations.
 2. **Workload.** One backend and one frontend developer. The choices below add a lot of work. Ask which
    can wait until after launch: full accounting, staff calling with video and screen sharing, full
    work templates with trial runs, an API behind every screen, full meeting management, discipline records.
@@ -152,7 +163,7 @@ Total weight: 191. Points done: 45.7. Overall: 45.7 / 191 = **24%**.
 1. Deploy what exists, then check the Admins screens, because the permission column was renamed.
 2. Install roles and permissions (needs the deploy first).
 3. Sandbox-test online invoice payment.
-4. Continue the staff side: projects and tasks first.
+4. Continue: templates and automatic task assignment, escalation alerts, then attendance and leave.
 
 ## How this report is kept up to date
 
@@ -169,3 +180,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 22% | Foundations, client accounts, ordering, quotations, invoices, reminders built and merged. Not deployed. |
 | 2026-12-10 | 23% | HR basics: departments, Team Leaders, job titles, employee records and HR screens. |
 | 2026-12-10 | 24% | Employee portal, leaving the company with login block, online invoice payment. Not deployed, not tested in sandbox. |
+| 2026-12-10 | 26% | Projects and tasks: sub-projects, approvals, dependencies, client files, emails, holds. Merged locally, not deployed. |
