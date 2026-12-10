@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\ConfigurationController as AdminConfigurationController;
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\CreditNoteController as AdminCreditNoteController;
+use App\Http\Controllers\Admin\DisciplineController as AdminDisciplineController;
 use App\Http\Controllers\Admin\CustomerConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeliverableController as AdminDeliverableController;
@@ -512,6 +513,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/alerts/push', [StaffAlertController::class, 'subscribe'])->name('alerts.push');
         Route::get('/documents', [StaffDocumentController::class, 'index'])->name('documents');
         Route::get('/documents/{document}/download', [StaffDocumentController::class, 'download'])->name('documents.download');
+        Route::post('/records/{record}/reply', [StaffDocumentController::class, 'respond'])->name('records.reply');
         Route::post('/policies/{policy}/acknowledge', [StaffDocumentController::class, 'acknowledge'])->name('policies.acknowledge');
         Route::get('/announcements', [StaffAnnouncementController::class, 'index'])->name('announcements');
         Route::post('/announcements', [StaffAnnouncementController::class, 'store'])->name('announcements.store');
@@ -703,6 +705,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('employees/extra-fields', [AdminEmployeeController::class, 'addExtraField'])->name('employees.extra-fields.store');
     Route::put('employees/{employee}/extra-fields', [AdminEmployeeController::class, 'extraFields'])->name('employees.extra-fields.update');
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::get('employees/discipline', [AdminDisciplineController::class, 'index'])->name('employees.discipline.index');
+    Route::post('employees/discipline', [AdminDisciplineController::class, 'store'])->name('employees.discipline.store');
+    Route::post('employees/discipline/{record}/withdraw', [AdminDisciplineController::class, 'withdraw'])->name('employees.discipline.withdraw');
     Route::get('employees/paperwork', [AdminHrPaperworkController::class, 'index'])->name('employees.paperwork.index');
     Route::post('employees/paperwork/templates', [AdminHrPaperworkController::class, 'storeTemplate'])->name('employees.paperwork.templates.store');
     Route::delete('employees/paperwork/templates/{template}', [AdminHrPaperworkController::class, 'destroyTemplate'])->name('employees.paperwork.templates.destroy');

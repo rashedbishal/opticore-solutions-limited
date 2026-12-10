@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Models\DisciplinaryRecord;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\Policy;
@@ -29,7 +30,13 @@ class DocumentController extends Controller
 
         $done = DB::connection('admin')->table('policy_acknowledgements')->where('employee_id', $employee->id)->pluck('acknowledged_at', 'policy_id');
 
+        $records = DisciplinaryRecord::query()->where('employee_id', $employee->id)->latest('issued_on')->latest('id')->get();
+        $rows = $records->map(fn (DisciplinaryRecord $r): array => $r->toRow())->all();
+        // Opening the page is reading them.
+        $records->whereNull('seen_at')->each->update(['seen_at' => now()]);
+
         return Inertia::render('Staff/Documents', [
+            'records' => $rows,
             'documents' => EmployeeDocument::query()->where('employee_id', $employee->id)->latest()->get()->map(fn (EmployeeDocument $d): array => ['id' => $d->id, 'title' => $d->title, 'file' => $d->original_name, 'added' => $d->created_at->toDateString()])->all(),
             'policies' => Policy::query()->where('is_active', true)->latest()->get()->map(fn (Policy $p): array => ['id' => $p->id, 'title' => $p->title, 'body' => $p->body, 'acknowledged' => $done->has($p->id)])->all(),
         ]);
@@ -40,6 +47,21 @@ class DocumentController extends Controller
         abort_unless($document->employee_id === $this->employee($request)?->id && Storage::disk('local')->exists($document->file_path), 404);
 
         return Storage::disk('local')->download($document->file_path, $document->original_name);
+    }
+
+    /**
+     * The employee's own side of it, once.
+     */
+    public function respond(Request $request, DisciplinaryRecord $record): RedirectResponse
+    {
+        abort_unless($record->employee_id === $this->employee($request)?->id, 404);
+        $validated = $request->validate(['response' => ['required', 'string', 'max:2000']]);
+
+        if ($record->employee_response === null) {
+            $record->update(['employee_response' => $validated['response']]);
+        }
+
+        return back()->with('success', 'Your reply is saved.');
     }
 
     public function acknowledge(Request $request, Policy $policy): RedirectResponse

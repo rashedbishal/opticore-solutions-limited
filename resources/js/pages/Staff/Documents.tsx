@@ -1,8 +1,65 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Head, router } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
+interface Warning {
+    id: number;
+    kind: string;
+    subject: string;
+    details: string;
+    issued_on: string;
+    response: string | null;
+    withdrawn: string | null;
+}
+
+function WarningCard({ item }: { item: Warning }) {
+    const [response, setResponse] = useState('');
+
+    return (
+        <li className="neo-panel rounded-2xl p-5 text-sm">
+            <p className="font-bold">
+                {item.kind}: {item.subject}
+            </p>
+            <p className="mt-1 whitespace-pre-line">{item.details}</p>
+            <p className="mt-1 text-xs text-theme-muted">{item.issued_on}</p>
+            {item.withdrawn && (
+                <p className="mt-1 text-emerald-500">
+                    Withdrawn: {item.withdrawn}
+                </p>
+            )}
+            {item.response ? (
+                <p className="mt-2">Your reply: {item.response}</p>
+            ) : (
+                <div className="mt-2 flex flex-wrap gap-2">
+                    <input
+                        aria-label="Your reply"
+                        placeholder="Your reply (once)"
+                        value={response}
+                        onChange={(e) => setResponse(e.target.value)}
+                        className="flex-1 rounded-xl border border-theme bg-theme-surface px-3 py-2"
+                    />
+                    <button
+                        type="button"
+                        disabled={!response}
+                        onClick={() =>
+                            router.post(
+                                `/staff/records/${item.id}/reply`,
+                                { response },
+                                { preserveScroll: true },
+                            )
+                        }
+                        className="font-bold text-cyan-500 disabled:opacity-40"
+                    >
+                        Send
+                    </button>
+                </div>
+            )}
+        </li>
+    );
+}
+
 interface Props {
+    records?: Warning[];
     documents: { id: number; title: string; file: string; added: string }[];
     policies: {
         id: number;
@@ -12,11 +69,26 @@ interface Props {
     }[];
 }
 
-export default function StaffDocuments({ documents, policies }: Props) {
+export default function StaffDocuments({
+    documents,
+    policies,
+    records = [],
+}: Props) {
     return (
         <>
             <Head title="My documents" />
             <h1 className="text-3xl font-black">Documents and policies</h1>
+
+            {records.length > 0 && (
+                <section className="mt-6">
+                    <h2 className="mb-2 text-lg font-bold">On your record</h2>
+                    <ul className="space-y-3">
+                        {records.map((r) => (
+                            <WarningCard key={r.id} item={r} />
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             <section className="mt-6">
                 <h2 className="mb-2 text-lg font-bold">Policies</h2>
