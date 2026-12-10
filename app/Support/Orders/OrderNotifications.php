@@ -315,6 +315,13 @@ class OrderNotifications
         [$subject, $headline, $lines] = Wording::render($key, $values);
 
         $this->toClient($company, $subject, $headline, $lines, $label, $url);
+
+        // Money emails also go to the billing contact, when there is one (CLI-03).
+        $billing = $company->getAttribute('billing_email');
+
+        if ($billing !== null && $billing !== $company->owner?->email && (str_starts_with($key, 'invoice_') || $key === 'payment_received')) {
+            $this->send($billing, (string) ($company->getAttribute('billing_name') ?: $billing), $subject, $headline, $lines, $label, $url);
+        }
     }
 
     /**

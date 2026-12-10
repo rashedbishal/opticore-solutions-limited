@@ -19,6 +19,8 @@ interface Company {
     contact: string | null;
     counselor_id: number | null;
     disabled_features?: string[];
+    billing_name?: string | null;
+    billing_email?: string | null;
 }
 
 interface Props {
@@ -46,6 +48,10 @@ function CompanyRow({
     const [typed, setTyped] = useState('');
     const off = company.disabled_features ?? [];
     const [reason, setReason] = useState('');
+    const [billingName, setBillingName] = useState(company.billing_name ?? '');
+    const [billingEmail, setBillingEmail] = useState(
+        company.billing_email ?? '',
+    );
 
     return (
         <li className={`${CARD} flex flex-wrap items-center gap-3`}>
@@ -58,6 +64,40 @@ function CompanyRow({
                         Suspended: {company.reason}
                     </span>
                 )}
+            </span>
+            <span className="flex w-full flex-wrap items-center gap-2 text-xs">
+                Billing contact (also gets invoice emails):
+                <input
+                    aria-label="Billing contact name"
+                    placeholder="Name"
+                    value={billingName}
+                    onChange={(e) => setBillingName(e.target.value)}
+                    className="rounded border border-white/10 bg-transparent px-2 py-1"
+                />
+                <input
+                    aria-label="Billing contact email"
+                    type="email"
+                    placeholder="Email"
+                    value={billingEmail}
+                    onChange={(e) => setBillingEmail(e.target.value)}
+                    className="rounded border border-white/10 bg-transparent px-2 py-1"
+                />
+                <button
+                    type="button"
+                    className="text-cyan-300"
+                    onClick={() =>
+                        router.put(
+                            routes.billing.url(company.id),
+                            {
+                                billing_name: billingName || null,
+                                billing_email: billingEmail || null,
+                            },
+                            { preserveScroll: true },
+                        )
+                    }
+                >
+                    Save
+                </button>
             </span>
             <span className="flex w-full flex-wrap gap-3 text-xs">
                 {features.map((f) => (

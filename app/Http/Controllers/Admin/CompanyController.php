@@ -53,6 +53,8 @@ class CompanyController extends Controller
                     'contact' => $c->owner === null ? null : "{$c->owner->name} · {$c->owner->email}",
                     'counselor_id' => $c->getAttribute('counselor_admin_id'),
                     'disabled_features' => ClientFeatures::disabled($c->id),
+                    'billing_name' => $c->getAttribute('billing_name'),
+                    'billing_email' => $c->getAttribute('billing_email'),
                 ])->all(),
         ]);
     }
@@ -112,6 +114,18 @@ class CompanyController extends Controller
         $this->find($request, $company)->forceFill(['disabled_features' => json_encode(array_values($validated['disabled']))])->save();
 
         return back()->with('success', 'Saved.');
+    }
+
+    /**
+     * A second person who also receives the invoice and payment emails (CLI-03).
+     */
+    public function billing(Request $request, string $company): RedirectResponse
+    {
+        $validated = $request->validate(['billing_name' => ['nullable', 'string', 'max:255'], 'billing_email' => ['nullable', 'email', 'max:255']]);
+
+        $this->find($request, $company)->forceFill(['billing_name' => $validated['billing_name'] ?? null, 'billing_email' => $validated['billing_email'] ?? null])->save();
+
+        return back()->with('success', 'Billing contact saved.');
     }
 
     public function storeIndustry(Request $request): RedirectResponse

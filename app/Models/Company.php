@@ -34,7 +34,7 @@ class Company extends Model
     public const STATUS_SUSPENDED = 'suspended';
 
     protected $fillable = [
-        'name', 'type', 'industry', 'phone', 'address', 'established_year', 'description', 'trade_licence_path',
+        'name', 'type', 'industry', 'phone', 'address', 'billing_name', 'billing_email', 'established_year', 'description', 'trade_licence_path',
     ];
 
     protected function casts(): array

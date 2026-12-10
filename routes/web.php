@@ -578,6 +578,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('companies/industries/{industry}', [AdminCompanyController::class, 'destroyIndustry'])->name('companies.industries.destroy');
     Route::post('companies/{company}/merge', [AdminCompanyController::class, 'merge'])->name('companies.merge');
     Route::put('companies/{company}/features', [AdminCompanyController::class, 'features'])->name('companies.features');
+    Route::put('companies/{company}/billing', [AdminCompanyController::class, 'billing'])->name('companies.billing');
     Route::post('companies/{company}/suspend', [AdminCompanyController::class, 'suspend'])->name('companies.suspend');
     Route::post('companies/{company}/reinstate', [AdminCompanyController::class, 'reinstate'])->name('companies.reinstate');
     Route::get('change-history', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
