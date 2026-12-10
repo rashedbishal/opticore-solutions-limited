@@ -73,6 +73,7 @@ export interface SharedPageProps {
     name: string;
     auth: Auth;
     clientChatOff?: boolean;
+    counselorOnline?: boolean | null;
     supportHours?: string;
     flash: FlashProps;
     meta?: SiteMeta;

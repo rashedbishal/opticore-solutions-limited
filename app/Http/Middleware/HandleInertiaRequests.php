@@ -10,6 +10,7 @@ use App\Models\StaffNotice;
 use App\Support\AgencySettings;
 use App\Support\EmergencyControls;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -75,6 +76,12 @@ class HandleInertiaRequests extends Middleware
                 ? StaffNotice::query()->where('admin_id', $request->user('admin')->getKey())->whereNull('read_at')->count()
                 : 0,
             'supportHours' => fn (): string => sprintf('%02d:00 to %02d:00 (Dhaka time)', AgencySettings::int('support.hours_from'), AgencySettings::int('support.hours_to')),
+            // Whether a counselor is online right now (COM-08); worked out at most once a minute.
+            'counselorOnline' => fn (): ?bool => $request->user() === null ? null : Cache::remember('counselor-online', 60, function (): bool {
+                $ids = app(\App\Support\Orders\OrderRequests::class)->counselors()->pluck('id');
+
+                return \App\Models\Employee::query()->whereIn('admin_id', $ids)->get()->contains(fn (\App\Models\Employee $e): bool => $e->presence() === 'online');
+            }),
             'clientChatOff' => fn (): bool => EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF),
             'name' => config('app.name'),
             'flash' => [

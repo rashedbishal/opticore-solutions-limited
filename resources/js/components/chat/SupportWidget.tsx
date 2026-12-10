@@ -314,7 +314,7 @@ export default function SupportWidget({
     isOpen,
     onOpenChange,
 }: SupportWidgetProps) {
-    const { auth, clientChatOff, supportHours } =
+    const { auth, clientChatOff, supportHours, counselorOnline } =
         usePage<SharedPageProps>().props;
     const echoReady = useEchoReady();
     const [conversation, setConversation] = useState<Conversation | null>(null);
@@ -807,6 +807,9 @@ export default function SupportWidget({
 
                         {supportHours && !clientChatOff && (
                             <p className="px-4 py-1 text-center text-[10px] text-theme-muted">
+                                {counselorOnline
+                                    ? 'A counselor is online now. '
+                                    : 'No counselor is online right now. '}
                                 Our team replies {supportHours}
                             </p>
                         )}
