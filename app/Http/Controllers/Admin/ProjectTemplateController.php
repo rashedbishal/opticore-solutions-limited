@@ -15,6 +15,7 @@ use App\Support\Projects\Projects;
 use App\Support\Projects\TemplatePlan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,6 +36,7 @@ class ProjectTemplateController extends Controller
                 'service_id' => $t->service_id,
                 'is_active' => $t->is_active,
                 'default_budget' => $t->getAttribute('default_budget'),
+                'versions' => DB::table('project_template_versions')->where('project_template_id', $t->id)->orderByDesc('version')->get(['version', 'published_by_name', 'created_at'])->map(fn ($v): string => "v{$v->version} ".substr((string) $v->created_at, 0, 10)." by {$v->published_by_name}")->all(),
                 'tasks' => $t->tasks->map(fn (ProjectTemplateTask $row): array => [
                     'id' => $row->id,
                     'position' => $row->position,
@@ -61,6 +63,7 @@ class ProjectTemplateController extends Controller
 
         // Only a Super Admin publishes; anyone else's template starts as a draft.
         $template = ProjectTemplate::create($validated + ['is_active' => $this->isSuperAdmin($request)]);
+        $template->is_active && $this->freeze($template, $request->user('admin')->name);
 
         if (! $template->is_active) {
             $this->askToPublish($request, $template);
@@ -82,7 +85,12 @@ class ProjectTemplateController extends Controller
             return back()->withErrors(['is_active' => 'Only a Super Admin can publish a template.']);
         }
 
+        $wasPublished = $template->is_active;
         $template->update($validated);
+
+        if (! $wasPublished && $template->is_active) {
+            $this->freeze($template, $request->user('admin')->name);
+        }
 
         return back()->with('success', $this->backToDraft($request, $template, array_keys($validated) !== ['is_active']) ?? 'Template saved.');
     }
@@ -152,6 +160,23 @@ class ProjectTemplateController extends Controller
         $this->projects->applyTemplate($project, $template);
 
         return back()->with('success', 'Template applied: a sub-project with its tasks was added. Its Team Leader must approve it.');
+    }
+
+    /**
+     * Keep a copy of what was published, so later changes never rewrite history.
+     */
+    private function freeze(ProjectTemplate $template, string $by): void
+    {
+        $template->load('tasks');
+
+        DB::table('project_template_versions')->insert([
+            'project_template_id' => $template->id,
+            'version' => (int) DB::table('project_template_versions')->where('project_template_id', $template->id)->max('version') + 1,
+            'snapshot' => json_encode(['name' => $template->name, 'default_budget' => $template->getAttribute('default_budget'), 'tasks' => $template->tasks->map(fn ($t): array => $t->only(['position', 'title', 'estimated_hours', 'due_offset_days', 'default_assignee_employee_id', 'depends_on_position']))->all()]),
+            'published_by_name' => $by,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     private function askToPublish(Request $request, ProjectTemplate $template): void

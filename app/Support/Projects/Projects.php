@@ -89,6 +89,7 @@ class Projects
             }
 
             $sub = $this->addSubProject($project, $template->name, $template->department_id);
+            $sub->forceFill(['template_id' => $template->id, 'template_version' => DB::table('project_template_versions')->where('project_template_id', $template->id)->max('version')])->saveQuietly();
             $created = [];
 
             foreach (app(TemplatePlan::class)->for($template) as $step) {

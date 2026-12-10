@@ -30,6 +30,7 @@ interface Template {
     service_id: string | null;
     is_active: boolean;
     default_budget?: string | null;
+    versions?: string[];
     tasks: Row[];
 }
 interface Props {
@@ -138,6 +139,12 @@ function TemplateCard({
                     Delete
                 </button>
             </div>
+
+            {(template.versions?.length ?? 0) > 0 && (
+                <p className="mt-2 text-xs text-zinc-500">
+                    Published: {template.versions?.join(' · ')}
+                </p>
+            )}
 
             <ol className="mt-3 space-y-1 text-sm text-zinc-300">
                 {template.tasks.map((row) => (
