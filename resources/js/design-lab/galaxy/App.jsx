@@ -20,6 +20,16 @@ export default function App() {
     );
 
     useEffect(() => {
+        document.documentElement.classList.add('galaxy-page');
+        document.body.classList.add('galaxy-page');
+
+        return () => {
+            document.documentElement.classList.remove('galaxy-page');
+            document.body.classList.remove('galaxy-page');
+        };
+    }, []);
+
+    useEffect(() => {
         const onKey = (e) => {
             if (e.key === 'Escape') boxActions.close();
         };
