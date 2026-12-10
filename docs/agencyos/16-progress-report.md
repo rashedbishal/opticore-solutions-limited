@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixteenth update)
-**Overall progress: about 53%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (seventeenth update)
+**Overall progress: about 54%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 100.5. Overall: 100.5 / 191 = **53%**.
+Total weight: 191. Points done: 102.9. Overall: 102.9 / 191 = **54%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Total weight: 191. Points done: 100.5. Overall: 100.5 / 191 = **53%**.
 | M2 | Portfolio and credentials | 1.5 | 40% | 0.6 |
 | M3 | Client chat and AI support | 8 | 35% | 2.8 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
-| M5 | Quotations and orders | 12 | 70% | 8.4 |
+| M5 | Quotations and orders | 12 | 80% | 9.6 |
 | M6 | Projects and tasks | 12 | 70% | 8.4 |
 | M7 | Templates and task assignment | 12 | 30% | 3.6 |
 | M8 | Employees and HR | 12 | 50% | 6.0 |
@@ -51,7 +51,7 @@ Total weight: 191. Points done: 100.5. Overall: 100.5 / 191 = **53%**.
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 50% | 4.0 |
 | M19 | Payroll | 12 | 55% | 6.6 |
-| M20 | Client billing and payments | 8 | 75% | 6.0 |
+| M20 | Client billing and payments | 8 | 90% | 7.2 |
 | M21 | Approval engine | 8 | 60% | 4.8 |
 
 ## What is built
@@ -187,6 +187,10 @@ Total weight: 191. Points done: 100.5. Overall: 100.5 / 191 = **53%**.
 - One screen with everything waiting for a decision and the day's main figures.
 - Yearly salary statements for employees, and the final settlement recorded when someone leaves.
 
+**Cancellations**
+- Accounts can cancel an order (unpaid invoices are voided with it), record refunds up to what was paid,
+  and pause a project whose payment is overdue. Scope changes to an existing order are not built.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -265,3 +269,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 49% | Portal tasks, project rooms, delivery marking. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 51% | Change history, organisation chart, job history. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 53% | Agency overview, salary statements, final settlement. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 54% | Order cancellation, refunds, pause for non-payment. Merged locally, not deployed, not yet tested. |
