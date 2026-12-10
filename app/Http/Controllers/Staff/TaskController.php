@@ -10,6 +10,7 @@ use App\Models\ProjectTask;
 use App\Models\ProjectTaskFlag;
 use App\Models\SubProject;
 use App\Models\TaskExtensionRequest;
+use App\Models\TaskTransfer;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Projects\Projects;
 use Illuminate\Database\Eloquent\Builder;
@@ -61,6 +62,12 @@ class TaskController extends Controller
             'statuses' => ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name']),
             'mine' => $mine->map($row)->all(),
             'team_tasks' => $team->map($row)->all(),
+            'departments' => $leads->isEmpty() ? [] : Department::query()->where('is_active', true)->whereNotIn('id', $leads)->orderBy('name')->get(['id', 'name']),
+            'offers' => TaskTransfer::query()->where('status', 'pending')->whereIn('to_department_id', $leads)->get()->map(function (TaskTransfer $x): array {
+                $task = ProjectTask::query()->with('subProject.project')->findOrFail($x->project_task_id);
+
+                return ['id' => $x->id, 'task' => $task->title, 'project' => $task->subProject->project->reference, 'by' => $x->requested_by_name, 'reason' => $x->reason];
+            })->all(),
             'waiting' => SubProject::query()->with('project')->whereIn('department_id', $leads)->where('approval', 'pending')->get()->map(fn (SubProject $s): array => [
                 'id' => $s->id,
                 'name' => $s->name,
@@ -139,6 +146,63 @@ class TaskController extends Controller
         }
 
         return back();
+    }
+
+    /**
+     * A Team Leader offers a task to another department; its Team Leader must agree.
+     */
+    public function offer(Request $request, ProjectTask $task, OrderNotifications $notifications): RedirectResponse
+    {
+        $validated = $request->validate(['to_department_id' => ['required', 'integer'], 'reason' => ['required', 'string', 'max:500']]);
+        $employee = $this->employee($request);
+
+        abort_unless($employee !== null && $this->leadsTask($employee, $task), 404);
+
+        $target = Department::query()->with('teamLeader.account')->where('is_active', true)->findOrFail($validated['to_department_id']);
+
+        if ($target->id === $task->subProject->department_id || TaskTransfer::query()->where('project_task_id', $task->id)->where('status', 'pending')->exists()) {
+            throw ValidationException::withMessages(['assignees' => 'This task is already waiting for a department, or is in that one.']);
+        }
+
+        TaskTransfer::create(['project_task_id' => $task->id, 'to_department_id' => $target->id, 'reason' => $validated['reason'], 'requested_by_name' => $employee->full_name]);
+
+        if ($target->teamLeader?->account !== null) {
+            $notifications->toStaff($target->teamLeader->account, "A task offered to your department: {$task->title}", 'A task is offered to you', ["{$employee->full_name}: {$validated['reason']}"], 'Open my tasks', route('staff.tasks'));
+        }
+
+        return back()->with('success', 'Offered. It moves once the other Team Leader agrees.');
+    }
+
+    public function answerTransfer(Request $request, TaskTransfer $transfer): RedirectResponse
+    {
+        $validated = $request->validate(['accept' => ['required', 'boolean']]);
+        $employee = $this->employee($request);
+
+        abort_unless($employee !== null && $transfer->status === 'pending'
+            && Department::query()->whereKey($transfer->to_department_id)->where('team_leader_employee_id', $employee->id)->exists(), 404);
+
+        DB::transaction(function () use ($transfer, $validated, $employee): void {
+            $transfer->update(['status' => $validated['accept'] ? 'accepted' : 'refused', 'decided_by_name' => $employee->full_name, 'decided_at' => now()]);
+
+            if (! $validated['accept']) {
+                return;
+            }
+
+            // The task moves under the new department's part of the same project,
+            // already approved because its Team Leader just agreed.
+            $task = ProjectTask::query()->with('subProject.project')->findOrFail($transfer->project_task_id);
+            $project = $task->subProject->project;
+            $sub = $project->subProjects()->where('department_id', $transfer->to_department_id)->where('approval', 'approved')->first();
+
+            if ($sub === null) {
+                $sub = $project->subProjects()->create(['name' => Department::query()->whereKey($transfer->to_department_id)->value('name'), 'department_id' => $transfer->to_department_id, 'approval' => 'approved', 'decided_by_name' => $employee->full_name, 'decided_at' => now()]);
+            }
+
+            $this->projects->assign($task, []);
+            $task->update(['sub_project_id' => $sub->id]);
+        });
+
+        return back()->with('success', $validated['accept'] ? 'Taken. Assign someone from your team.' : 'Refused. It stays where it was.');
     }
 
     public function resolve(Request $request, ProjectTaskFlag $flag): RedirectResponse

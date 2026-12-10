@@ -90,6 +90,7 @@ interface Paginated<T> {
 }
 
 interface Props {
+    canSelfDelete?: boolean;
     tasks: Paginated<WorkflowTask>;
     orders: Paginated<Order>;
     pendingOrders: PendingOrder[];
@@ -449,6 +450,7 @@ export default function Profile() {
         notifySecurityAlerts = true,
         notifyPromotionalEmails = false,
         isSocialAccount = false,
+        canSelfDelete = true,
     } = usePage<SharedPageProps & Props>().props;
 
     const searchParams = new URLSearchParams(window.location.search);
@@ -1570,6 +1572,7 @@ export default function Profile() {
                                     </motion.div>
 
                                     {/* Danger Zone */}
+                                    {canSelfDelete && (
                                     <motion.div
                                         variants={fadeUp}
                                         className="relative overflow-hidden rounded-[2rem] border border-red-500/20 bg-gradient-to-b from-red-500/5 to-red-500/10 p-6 shadow-[0_8px_32px_rgba(239,68,68,0.06),inset_0_0_0_1px_rgba(239,68,68,0.1),inset_0_1px_0_rgba(255,255,255,0.6)] sm:p-8 dark:shadow-[0_8px_32px_rgba(239,68,68,0.04),inset_0_0_0_1px_rgba(239,68,68,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]"
@@ -1601,6 +1604,7 @@ export default function Profile() {
                                             </Button>
                                         </div>
                                     </motion.div>
+                                    )}
 
                                     {/* Delete account confirmation modal */}
                                     <Modal

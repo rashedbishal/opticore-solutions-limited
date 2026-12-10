@@ -44,6 +44,8 @@ interface Deliverable {
     sub_project_id: string | null;
     state: string;
     revisions: number;
+    included_revisions?: number;
+    extra_revisions?: string | null;
     versions: {
         id: string;
         version: number;
@@ -128,6 +130,33 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                     </li>
                 ))}
             </ul>
+            {item.revisions > (item.included_revisions ?? 2) && (
+                <label className="mt-2 block text-xs text-amber-300">
+                    More revisions than the {item.included_revisions ?? 2}{' '}
+                    included. Extra ones are{' '}
+                    <select
+                        value={item.extra_revisions ?? ''}
+                        onChange={(e) =>
+                            router.put(
+                                routes.deliverables.revisions.url(item.id),
+                                {
+                                    included_revisions:
+                                        item.included_revisions ?? 2,
+                                    extra_revisions: e.target.value || null,
+                                },
+                                { preserveScroll: true },
+                            )
+                        }
+                        className={INPUT}
+                    >
+                        <option value="">not decided</option>
+                        <option value="free">free</option>
+                        <option value="paid">
+                            paid (add a quotation for them)
+                        </option>
+                    </select>
+                </label>
+            )}
             {canUpload && (
                 <form
                     onSubmit={(e) => {

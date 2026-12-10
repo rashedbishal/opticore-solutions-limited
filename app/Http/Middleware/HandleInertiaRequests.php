@@ -89,6 +89,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'canSelfDelete' => fn (): bool => $request->is('profile') ? AgencySettings::int('clients.self_delete') === 1 : true,
             // Sections (and their usable modules) for the logged-in admin; drives
             // the grouped CMS sidebar. Null everywhere else.
             'adminSections' => function () {

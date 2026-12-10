@@ -46,6 +46,19 @@ class DeliverableController extends Controller
         return back()->with('success', $validated['approve'] ? 'Approved and released to the client.' : 'Rejected. Upload a new version.');
     }
 
+    /**
+     * Whether revisions beyond the included number are charged (QUO-26).
+     */
+    public function revisions(Request $request, Deliverable $deliverable): RedirectResponse
+    {
+        $deliverable->forceFill($request->validate([
+            'included_revisions' => ['required', 'integer', 'between:0,50'],
+            'extra_revisions' => ['nullable', 'in:free,paid'],
+        ]))->save();
+
+        return back()->with('success', 'Saved.');
+    }
+
     public function download(DeliverableVersion $version): StreamedResponse
     {
         abort_unless(Storage::disk('local')->exists($version->file_path), 404);

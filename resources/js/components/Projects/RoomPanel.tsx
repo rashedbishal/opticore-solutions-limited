@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import VoiceButton from '@/components/Projects/VoiceButton';
 
 export interface RoomMessage {
     id: number;
@@ -138,6 +139,9 @@ export default function RoomPanel({
                             form.setData('file', e.target.files[0])
                         }
                         className="text-xs"
+                    />
+                    <VoiceButton
+                        onRecorded={(file) => form.setData('file', file)}
                     />
                     {form.data.file && (
                         <span className="text-xs">{form.data.file.name}</span>

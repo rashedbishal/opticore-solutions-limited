@@ -474,6 +474,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::put('/team/{member}', [StaffTaskController::class, 'member'])->name('team.update');
         Route::post('/tasks/{task}/more-time', [StaffTaskController::class, 'askForTime'])->name('tasks.more-time');
         Route::post('/tasks/more-time/{extension}', [StaffTaskController::class, 'decideTime'])->name('tasks.more-time.decide');
+        Route::post('/tasks/{task}/transfer', [StaffTaskController::class, 'offer'])->name('tasks.transfer');
+        Route::post('/tasks/transfers/{transfer}', [StaffTaskController::class, 'answerTransfer'])->name('tasks.transfer.answer');
         Route::post('/tasks/{task}/flag', [StaffTaskController::class, 'flag'])->name('tasks.flag');
         Route::post('/tasks/flags/{flag}/resolve', [StaffTaskController::class, 'resolve'])->name('tasks.resolve');
         Route::post('/tasks/sub-projects/{subProject}/decision', [StaffTaskController::class, 'decide'])->name('tasks.decide');
@@ -658,6 +660,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('holds/{hold}/end', [AdminProjectController::class, 'endHold'])->name('hold.end');
         Route::post('{project}/deliverables', [AdminDeliverableController::class, 'store'])->name('deliverables.store');
         Route::post('deliverables/{deliverable}/versions', [AdminDeliverableController::class, 'upload'])->name('deliverables.upload');
+        Route::put('deliverables/{deliverable}/revisions', [AdminDeliverableController::class, 'revisions'])->name('deliverables.revisions');
         Route::post('versions/{version}/review', [AdminDeliverableController::class, 'review'])->name('versions.review');
         Route::get('versions/{version}/download', [AdminDeliverableController::class, 'download'])->name('versions.download');
     });

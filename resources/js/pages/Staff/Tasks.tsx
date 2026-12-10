@@ -25,6 +25,14 @@ interface Props {
     mine: Task[];
     team_tasks: Task[];
     waiting: { id: string; name: string; project: string }[];
+    departments?: { id: number; name: string }[];
+    offers?: {
+        id: number;
+        task: string;
+        project: string;
+        by: string;
+        reason: string;
+    }[];
     members: {
         id: number;
         name: string;
@@ -44,7 +52,9 @@ function TaskCard({
     statuses,
     members,
     leader,
+    departments = [],
 }: {
+    departments?: { id: number; name: string }[];
     task: Task;
     statuses: Props['statuses'];
     members: Props['members'];
@@ -53,6 +63,8 @@ function TaskCard({
     const [text, setText] = useState('');
     const [date, setDate] = useState('');
     const [why, setWhy] = useState('');
+    const [target, setTarget] = useState('');
+    const [because, setBecause] = useState('');
     const assign = (assignees: number[]) =>
         router.put(
             `/staff/tasks/${task.id}/assignees`,
@@ -122,6 +134,49 @@ function TaskCard({
                         ))}
                     </select>
                 </div>
+            )}
+
+            {leader && departments.length > 0 && (
+                <details>
+                    <summary className="cursor-pointer text-xs">
+                        Offer to another department
+                    </summary>
+                    <div className="mt-1 flex flex-wrap gap-2">
+                        <select
+                            aria-label="Department to offer to"
+                            value={target}
+                            onChange={(e) => setTarget(e.target.value)}
+                            className={INPUT}
+                        >
+                            <option value="">Department…</option>
+                            {departments.map((d) => (
+                                <option key={d.id} value={d.id}>
+                                    {d.name}
+                                </option>
+                            ))}
+                        </select>
+                        <input
+                            aria-label="Why move it"
+                            placeholder="Why"
+                            value={because}
+                            onChange={(e) => setBecause(e.target.value)}
+                            className={`${INPUT} flex-1`}
+                        />
+                        <button
+                            type="button"
+                            className={BUTTON}
+                            disabled={!target || !because}
+                            onClick={() =>
+                                post(`/staff/tasks/${task.id}/transfer`, {
+                                    to_department_id: target,
+                                    reason: because,
+                                })
+                            }
+                        >
+                            Offer
+                        </button>
+                    </div>
+                </details>
             )}
 
             {task.extension ? (
@@ -277,6 +332,8 @@ export default function Tasks({
     team_tasks,
     waiting,
     members,
+    departments = [],
+    offers = [],
 }: Props) {
     const errors = usePage().props.errors as Record<string, string | undefined>;
     const message =
@@ -326,6 +383,42 @@ export default function Tasks({
                 </section>
             )}
 
+            {offers.length > 0 && (
+                <section className="mt-6">
+                    <h2 className="mb-2 text-lg font-bold">
+                        Tasks offered to your department
+                    </h2>
+                    <ul className="space-y-2 text-sm">
+                        {offers.map((o) => (
+                            <li
+                                key={o.id}
+                                className="neo-panel flex flex-wrap items-center gap-3 rounded-2xl p-4"
+                            >
+                                <span className="flex-1">
+                                    {o.task} ({o.project}) from {o.by}:{' '}
+                                    {o.reason}
+                                </span>
+                                {[true, false].map((accept) => (
+                                    <button
+                                        key={String(accept)}
+                                        type="button"
+                                        className={BUTTON}
+                                        onClick={() =>
+                                            post(
+                                                `/staff/tasks/transfers/${o.id}`,
+                                                { accept },
+                                            )
+                                        }
+                                    >
+                                        {accept ? 'Take it' : 'Refuse'}
+                                    </button>
+                                ))}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
             <ul className="mt-6 space-y-2">
                 {mine.length === 0 && (
                     <li className="text-sm text-theme-muted">
@@ -356,6 +449,7 @@ export default function Tasks({
                                 statuses={statuses}
                                 members={members}
                                 leader
+                                departments={departments}
                             />
                         ))}
                     </ul>

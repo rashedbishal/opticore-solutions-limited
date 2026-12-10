@@ -130,6 +130,8 @@ class ProjectController extends Controller
                 'sub_project_id' => $d->sub_project_id,
                 'state' => $d->state(),
                 'revisions' => $d->versions->where('client_decision', 'changes_requested')->count(),
+                'included_revisions' => (int) $d->getAttribute('included_revisions'),
+                'extra_revisions' => $d->getAttribute('extra_revisions'),
                 'versions' => $d->versions->map(fn (DeliverableVersion $v): array => [
                     'id' => $v->id,
                     'version' => $v->version,
