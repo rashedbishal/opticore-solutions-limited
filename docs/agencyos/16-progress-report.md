@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (forty-eighth update)
+**Last updated:** 2026-12-10 (forty-ninth update)
 **Overall progress: about 86%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 163.7. Overall: 163.7 / 191 = **86%**.
+Total weight: 191. Points done: 164.9. Overall: 164.9 / 191 = **86%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ Total weight: 191. Points done: 163.7. Overall: 163.7 / 191 = **86%**.
 | M4 | Service list, order forms, drafts | 12 | 90% | 10.8 |
 | M5 | Quotations and orders | 12 | 95% | 11.4 |
 | M6 | Projects and tasks | 12 | 92% | 11.0 |
-| M7 | Templates and task assignment | 12 | 70% | 8.4 |
+| M7 | Templates and task assignment | 12 | 80% | 9.6 |
 | M8 | Employees and HR | 12 | 90% | 10.8 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
 | M10 | Performance evaluation | 8 | 70% | 5.6 |
@@ -335,3 +335,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 85% | Editable wording for client emails. |
 | 2026-12-10 | 85% | Previous-editor approval between Super Admins on sensitive changes. |
 | 2026-12-10 | 86% | Financial closure of projects with checklists, and reopening. |
+| 2026-12-10 | 86% | Template budgets and Super Admin publishing. |
