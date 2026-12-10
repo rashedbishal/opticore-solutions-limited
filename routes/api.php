@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\Leads\LeadCallController;
 use App\Http\Controllers\Api\CallingAppController;
 use App\Http\Controllers\Api\LeadWebhookController;
+use App\Http\Controllers\Api\V1\ClientApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -54,5 +55,22 @@ Route::prefix('calling-app')->name('api.calling-app.')->group(function () {
                 Route::post('outbound-connected', [LeadCallController::class, 'outboundConnected'])->name('outbound-connected');
             });
         });
+    });
+});
+
+/*
+| Client API, version 1 (ARC-05): read-only, personal tokens, the same company
+| isolation as the website. New versions go beside it as /v2, never over it.
+*/
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::post('token', [ClientApiController::class, 'token'])->middleware('throttle:10,1')->name('token');
+
+    Route::middleware(['auth:sanctum', 'client.api', 'throttle:120,1'])->group(function () {
+        Route::delete('token', [ClientApiController::class, 'revoke'])->name('token.revoke');
+        Route::get('me', [ClientApiController::class, 'me'])->name('me');
+        Route::get('order-requests', [ClientApiController::class, 'orderRequests'])->name('order-requests');
+        Route::get('quotations', [ClientApiController::class, 'quotations'])->name('quotations');
+        Route::get('invoices', [ClientApiController::class, 'invoices'])->name('invoices');
+        Route::get('projects', [ClientApiController::class, 'projects'])->name('projects');
     });
 });
