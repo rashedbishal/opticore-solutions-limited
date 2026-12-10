@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-fifth update)
+**Last updated:** 2026-12-10 (sixty-sixth update)
 **Overall progress: about 90%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -31,7 +31,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 173.2. Overall: 173.2 / 191 = **90%**.
+Total weight: 191. Points done: 173.6. Overall: 173.6 / 191 = **90%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Total weight: 191. Points done: 173.2. Overall: 173.2 / 191 = **90%**.
 | M6 | Projects and tasks | 12 | 96% | 11.5 |
 | M7 | Templates and task assignment | 12 | 80% | 9.6 |
 | M8 | Employees and HR | 12 | 95% | 11.4 |
-| M9 | Attendance, leave, overtime | 8 | 95% | 7.6 |
+| M9 | Attendance, leave, overtime | 8 | 100% | 8.0 |
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
 | M11 | Super Admin control centre | 12 | 95% | 11.4 |
 | M12 | Finance and accounting | 12 | 90% | 10.8 |
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 173.2. Overall: 173.2 / 191 = **90%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Optional holidays: HR marks them, each employee may take a set number a year (default 2, changeable in settings), and they are not counted as absence in pay.
 - A delivery time on a quotation has to be confirmed by a Team Leader, a project manager or a Super Admin before the quotation can be sent.
 - Foreign-currency invoices: finance enters the exchange rate when issuing; it is frozen and the payments are posted to the books in BDT at that rate. Invoices issued before this have no rate and are still entered by hand.
 - General terms kept as numbered versions; each quotation carries the version it was sent with, plus any special terms.
@@ -377,3 +378,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 90% | Versioned general terms on quotations. |
 | 2026-12-10 | 90% | Exchange rate frozen at issue for foreign invoices; payments post in BDT. |
 | 2026-12-10 | 90% | Delivery time confirmed by delivery staff before a quotation is sent. |
+| 2026-12-10 | 90% | Optional holidays employees can take. |
