@@ -5,6 +5,9 @@
 | Admin sets the timings; alerts then go out automatically).
 */
 return [
+    // PRJ-11: how often a client we are waiting on is reminded.
+    'client_reminder_days' => (int) env('PROJECT_CLIENT_REMINDER_DAYS', 3),
+
     // ATT-32: used for anyone without their own figure.
     'weekly_capacity_hours' => (int) env('STAFF_WEEKLY_CAPACITY_HOURS', 40),
 

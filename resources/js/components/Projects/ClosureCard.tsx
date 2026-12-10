@@ -120,3 +120,69 @@ export default function ClosureCard({
         </div>
     );
 }
+
+export function ClientWaitCard({
+    projectId,
+    wait,
+}: {
+    projectId: string;
+    wait: { since: string | null; for: string | null; total_days: number };
+}) {
+    const [what, setWhat] = useState('');
+    const base = `/admin/projects/${projectId}/client-wait`;
+
+    return (
+        <div className="space-y-2 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-5 text-sm text-zinc-300">
+            <h2 className="text-lg font-bold text-white">
+                Waiting for the client
+            </h2>
+            {wait.since ? (
+                <>
+                    <p>
+                        Waiting since {wait.since}: {wait.for}. The client is
+                        reminded; deadlines move later by the days waited.
+                    </p>
+                    <button
+                        type="button"
+                        className="rounded-lg border border-white/10 px-3 py-1.5"
+                        onClick={() =>
+                            router.delete(base, { preserveScroll: true })
+                        }
+                    >
+                        The client answered
+                    </button>
+                </>
+            ) : (
+                <div className="flex flex-wrap gap-2">
+                    <input
+                        aria-label="What we are waiting for"
+                        placeholder="What do we need from them?"
+                        value={what}
+                        onChange={(e) => setWhat(e.target.value)}
+                        className="min-w-60 flex-1 rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-white"
+                    />
+                    <button
+                        type="button"
+                        disabled={!what}
+                        onClick={() =>
+                            router.post(
+                                base,
+                                { what },
+                                { preserveScroll: true },
+                            )
+                        }
+                        className="rounded-lg border border-white/10 px-3 disabled:opacity-40"
+                    >
+                        Mark as waiting
+                    </button>
+                </div>
+            )}
+            {wait.total_days > 0 && (
+                <p className="text-xs text-zinc-500">
+                    {wait.total_days} day(s) waited so far, left out of the
+                    deadlines.
+                </p>
+            )}
+        </div>
+    );
+}

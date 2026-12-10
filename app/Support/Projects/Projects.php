@@ -21,6 +21,7 @@ use App\Support\DocumentNumbers;
 use App\Support\Invoicing\Restoration;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -278,6 +279,47 @@ class Projects
         }
 
         return $hold;
+    }
+
+    /**
+     * Mark the project as waiting for the client (PRJ-12).
+     */
+    public function startClientWait(Project $project, string $what): void
+    {
+        if ($project->getAttribute('waiting_on_client_since') !== null) {
+            throw ValidationException::withMessages(['wait' => 'It is already waiting for the client.']);
+        }
+
+        $project->forceFill(['waiting_on_client_since' => now()->toDateString(), 'waiting_for' => $what, 'client_reminded_on' => null])->save();
+    }
+
+    /**
+     * The client answered: the days waited are taken out of every deadline.
+     */
+    public function endClientWait(Project $project): int
+    {
+        $since = $project->getAttribute('waiting_on_client_since');
+
+        if ($since === null) {
+            throw ValidationException::withMessages(['wait' => 'It is not waiting for the client.']);
+        }
+
+        return DB::transaction(function () use ($project, $since): int {
+            $days = max(0, (int) CarbonImmutable::parse($since)->diffInDays(now()->startOfDay()));
+
+            $project->forceFill([
+                'due_on' => $project->due_on?->copy()->addDays($days),
+                'waiting_on_client_since' => null, 'waiting_for' => null, 'client_reminded_on' => null,
+                'client_wait_days' => (int) $project->getAttribute('client_wait_days') + $days,
+            ])->save();
+
+            if ($days > 0) {
+                DB::table('project_tasks')->whereIn('sub_project_id', SubProject::query()->where('project_id', $project->id)->select('id'))
+                    ->whereNotNull('due_on')->update(['due_on' => DB::raw("due_on + interval '{$days} days'"), 'updated_at' => now()]);
+            }
+
+            return $days;
+        });
     }
 
     /**

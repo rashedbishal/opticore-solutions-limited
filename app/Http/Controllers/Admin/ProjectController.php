@@ -161,6 +161,7 @@ class ProjectController extends Controller
                 ])->all(),
             ])->all(),
             'hold' => $this->holdProps($project, $admin),
+            'clientWait' => ['since' => $project->getAttribute('waiting_on_client_since') ? substr((string) $project->getAttribute('waiting_on_client_since'), 0, 10) : null, 'for' => $project->getAttribute('waiting_for'), 'total_days' => (int) $project->getAttribute('client_wait_days')],
             'closure' => $admin === null ? null : $this->closureProps($project, $admin),
             'money' => $admin !== null && $admin->canAccess('expenses') ? $this->moneyProps($project, $admin) : null,
             'templates' => ProjectTemplate::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
@@ -335,6 +336,20 @@ class ProjectController extends Controller
             'started_on' => $hold->started_on?->toDateString(),
             'can_decide' => $hold->status === 'requested' && $step !== null && $admin !== null && $this->approvals->canDecide($approval, $step, $admin),
         ];
+    }
+
+    public function startClientWait(Request $request, Project $project): RedirectResponse
+    {
+        $this->projects->startClientWait($project, $request->validate(['what' => ['required', 'string', 'max:255']])['what']);
+
+        return back()->with('success', 'Marked as waiting for the client. They will be reminded.');
+    }
+
+    public function endClientWait(Project $project): RedirectResponse
+    {
+        $days = $this->projects->endClientWait($project);
+
+        return back()->with('success', $days > 0 ? "Back to work. Deadlines moved {$days} day(s) later." : 'Back to work.');
     }
 
     public function setBudget(Request $request, Project $project, Budgets $budgets): RedirectResponse

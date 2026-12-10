@@ -701,6 +701,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('files/{file}/download', [AdminProjectFileController::class, 'download'])->name('files.download');
         Route::delete('files/{file}', [AdminProjectFileController::class, 'destroy'])->name('files.destroy');
         Route::post('{project}/hold', [AdminProjectController::class, 'requestHold'])->name('hold.request');
+        Route::post('{project}/client-wait', [AdminProjectController::class, 'startClientWait'])->name('client-wait.start');
+        Route::delete('{project}/client-wait', [AdminProjectController::class, 'endClientWait'])->name('client-wait.end');
         Route::post('holds/{hold}/decision', [AdminProjectController::class, 'decideHold'])->name('hold.decide');
         Route::post('holds/{hold}/end', [AdminProjectController::class, 'endHold'])->name('hold.end');
         Route::post('{project}/deliverables', [AdminDeliverableController::class, 'store'])->name('deliverables.store');

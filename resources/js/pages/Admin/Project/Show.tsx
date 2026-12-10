@@ -3,6 +3,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import ClosureCard, {
+    ClientWaitCard,
     type ClosureInfo,
 } from '@/components/Projects/ClosureCard';
 import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
@@ -337,6 +338,11 @@ interface Props {
     closure?: ClosureInfo | null;
     presales?: string | null;
     canTranslate?: boolean;
+    clientWait?: {
+        since: string | null;
+        for: string | null;
+        total_days: number;
+    };
     room?: Room;
     money: Money | null;
     templates: { id: number; name: string }[];
@@ -645,6 +651,7 @@ export default function ProjectShow({
     closure,
     presales,
     canTranslate,
+    clientWait,
 }: Props) {
     const holdForm = useForm({ reason: '' });
     const sub = useForm({ name: '', department_id: '' });
@@ -723,6 +730,9 @@ export default function ProjectShow({
             </div>
 
             {money && <BudgetCard projectId={project.id} money={money} />}
+            {clientWait && (
+                <ClientWaitCard projectId={project.id} wait={clientWait} />
+            )}
             {closure && (
                 <ClosureCard projectId={project.id} closure={closure} />
             )}
