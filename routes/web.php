@@ -42,6 +42,7 @@ use App\Http\Controllers\Admin\LeadSettings\CurrencyController as AdminLeadCurre
 use App\Http\Controllers\Admin\LeadSettings\GeneralController as AdminLeadGeneralSettingsController;
 use App\Http\Controllers\Admin\LeadSettings\LeadStatusController as AdminLeadStatusController;
 use App\Http\Controllers\Admin\LeadSettings\SourceController as AdminLeadSourceSettingsController;
+use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\LoginController as AdminLoginController;
 use App\Http\Controllers\Admin\MealManagementController;
 use App\Http\Controllers\Admin\MealReportController;
@@ -95,6 +96,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
+use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\LoginController as StaffLoginController;
 use App\Http\Controllers\Staff\PortalController as StaffPortalController;
 use App\Http\Controllers\SubscriptionController;
@@ -339,6 +341,10 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::put('/profile', [StaffPortalController::class, 'updateProfile'])->name('profile.update');
         Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
         Route::post('/attendance/end', [StaffAttendanceController::class, 'end'])->name('attendance.end');
+        Route::get('/leave', [StaffLeaveController::class, 'index'])->name('leave');
+        Route::post('/leave', [StaffLeaveController::class, 'store'])->name('leave.store');
+        Route::post('/leave/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->name('leave.cancel');
+        Route::post('/leave/{leave}/decision', [StaffLeaveController::class, 'decide'])->name('leave.decide');
     });
 });
 
@@ -358,6 +364,11 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('attendance', [AdminAttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('attendance/leave', [AdminLeaveController::class, 'index'])->name('attendance.leave.index');
+    Route::post('attendance/leave/types', [AdminLeaveController::class, 'storeType'])->name('attendance.leave.types.store');
+    Route::put('attendance/leave/entitlements', [AdminLeaveController::class, 'setEntitlement'])->name('attendance.leave.entitlements');
+    Route::put('attendance/leave/unit', [AdminLeaveController::class, 'setUnit'])->name('attendance.leave.unit');
+    Route::post('attendance/leave/{leave}/decision', [AdminLeaveController::class, 'decide'])->name('attendance.leave.decide');
     Route::put('attendance/settings', [AdminAttendanceController::class, 'updateSettings'])->name('attendance.settings');
     Route::post('attendance/remote-days', [AdminAttendanceController::class, 'toggleRemote'])->name('attendance.remote');
     Route::prefix('projects')->name('projects.')->group(function () {

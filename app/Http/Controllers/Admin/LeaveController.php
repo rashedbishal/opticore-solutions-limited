@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AttendanceSetting;
+use App\Models\EmploymentType;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use App\Support\Leave\Leaves;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * HR: leave types, yearly allowances per employment type, the smallest leave
+ * unit, and approving the cancellation of approved leave. Gated by `attendance`.
+ */
+class LeaveController extends Controller
+{
+    public function __construct(private readonly Leaves $leaves) {}
+
+    public function index(Request $request): Response
+    {
+        $admin = $request->user('admin');
+        $types = LeaveType::query()->orderBy('id')->get();
+        $entitlements = DB::connection('admin')->table('leave_entitlements')->get()->mapWithKeys(fn ($e): array => ["{$e->employment_type_id}:{$e->leave_type_id}" => (string) $e->days]);
+
+        return Inertia::render('Admin/Attendance/Leave', [
+            'types' => $types->map(fn (LeaveType $t): array => ['id' => $t->id, 'name' => $t->name, 'is_active' => $t->is_active])->all(),
+            'employmentTypes' => EmploymentType::query()->orderBy('name')->get(['id', 'name']),
+            'entitlements' => $entitlements,
+            'min_unit' => (string) AttendanceSetting::current()->leave_min_unit,
+            'requests' => LeaveRequest::query()->with(['employee', 'type'])->latest()->limit(50)->get()->map(fn (LeaveRequest $l): array => [
+                'id' => $l->id,
+                'employee' => $l->employee->full_name,
+                'type' => $l->type->name,
+                'from' => $l->from_date->toDateString(),
+                'to' => $l->to_date->toDateString(),
+                'days' => $l->days,
+                'status' => $l->status,
+                'can_decide' => $l->status === 'cancel_requested' && $this->leaves->mayDecide($l, $admin),
+            ])->all(),
+        ]);
+    }
+
+    public function storeType(Request $request): RedirectResponse
+    {
+        LeaveType::create($request->validate(['name' => ['required', 'string', 'max:60']]));
+
+        return back()->with('success', 'Leave type added.');
+    }
+
+    public function setEntitlement(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'employment_type_id' => ['required', 'integer', 'exists:admin.employment_types,id'],
+            'leave_type_id' => ['required', 'integer', 'exists:admin.leave_types,id'],
+            'days' => ['required', 'numeric', 'min:0', 'max:365'],
+        ]);
+
+        DB::connection('admin')->table('leave_entitlements')->updateOrInsert(
+            ['employment_type_id' => $validated['employment_type_id'], 'leave_type_id' => $validated['leave_type_id']],
+            ['days' => $validated['days'], 'created_at' => now(), 'updated_at' => now()],
+        );
+
+        return back()->with('success', 'Allowance saved. It applies to this leave year.');
+    }
+
+    public function setUnit(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['leave_min_unit' => ['required', 'in:0.5,1']]);
+
+        AttendanceSetting::current()->update($validated);
+
+        return back()->with('success', 'Saved.');
+    }
+
+    public function decide(Request $request, LeaveRequest $leave): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'comment' => ['nullable', 'string', 'max:255']]);
+
+        $this->leaves->decide($leave, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'));
+
+        return back()->with('success', 'Done.');
+    }
+}

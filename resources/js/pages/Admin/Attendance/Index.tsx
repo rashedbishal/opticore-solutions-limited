@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -51,6 +51,12 @@ export default function AttendanceIndex({ date, rows, settings }: Props) {
         <div className="mx-auto max-w-5xl space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <h1 className="text-2xl font-bold text-white">Attendance</h1>
+                <Link
+                    href={adminRoutes.attendance.leave.index.url()}
+                    className="text-sm text-cyan-300"
+                >
+                    Leave →
+                </Link>
                 <label className="text-sm text-zinc-300">
                     Day
                     <input
