@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-second update)
-**Overall progress: about 87%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (fifty-third update)
+**Overall progress: about 88%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 166.9. Overall: 166.9 / 191 = **87%**.
+Total weight: 191. Points done: 167.3. Overall: 167.3 / 191 = **88%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Total weight: 191. Points done: 166.9. Overall: 166.9 / 191 = **87%**.
 | M15 | Security, change history, recovery | 8 | 95% | 7.6 |
 | M16 | Screens and navigation | 8 | 65% | 5.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
-| M18 | Staff chat | 8 | 90% | 7.2 |
+| M18 | Staff chat | 8 | 95% | 7.6 |
 | M19 | Payroll | 12 | 80% | 9.6 |
 | M20 | Client billing and payments | 8 | 100% | 8.0 |
 | M21 | Approval engine | 8 | 95% | 7.6 |
@@ -158,7 +158,7 @@ Total weight: 191. Points done: 166.9. Overall: 166.9 / 191 = **87%**.
   action items that can become project tasks. Meetings can repeat weekly, fortnightly or monthly.
 - Staff chat: one-to-one and Team Leader groups, unread counts, Super Admin read-only archive. File
   attachments and online status. One-to-one voice and video calls
-  with screen sharing and history (group calls not built; never tried on real devices).
+  with screen sharing and history including group calls of up to four (never tried on real devices).
 - Public portfolio search; client names appear only where an admin allows.
 - Payslip PDF download in the employee portal.
 
@@ -235,7 +235,7 @@ Total weight: 191. Points done: 166.9. Overall: 166.9 / 191 = **87%**.
 ## What is not built yet
 
 - **Screens:** accessibility check (WCAG 2.1 AA) and a polish pass on the client portal.
-- **Group calls** (up to four people) and meeting features beyond the basics.
+- **Meeting features** beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
 - **Smaller items:** restoring a backup from the screen,
@@ -339,3 +339,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 87% | HR can add other markers to an evaluation, each with a share. |
 | 2026-12-10 | 87% | Privacy notice for AI replies, editable handover words, two missing alerts. |
 | 2026-12-10 | 87% | Staff read receipts in project rooms, link to the chat from before the order. |
+| 2026-12-10 | 88% | Group staff calls (up to four). |
