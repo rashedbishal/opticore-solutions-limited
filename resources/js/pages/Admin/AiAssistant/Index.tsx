@@ -20,6 +20,7 @@ interface Entry {
 interface Props {
     enabled: boolean;
     translation?: boolean;
+    explanations?: boolean;
     cap: number;
     handover?: string;
     used: number;
@@ -110,6 +111,7 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
 export default function AiAssistant({
     enabled,
     translation = false,
+    explanations = false,
     cap,
     handover = '',
     used,
@@ -164,6 +166,24 @@ export default function AiAssistant({
                         />
                         Let staff translate project chat messages (the text of
                         one message is sent to Google when they press Translate)
+                    </label>
+                )}
+                {is_super && (
+                    <label className="flex items-center gap-2 text-xs text-zinc-400">
+                        <input
+                            type="checkbox"
+                            checked={explanations}
+                            disabled={!enabled}
+                            onChange={(e) =>
+                                router.post(
+                                    '/admin/ai-assistant/explanations',
+                                    { enabled: e.target.checked },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        />
+                        Let the AI explain project risk warnings in plain words
+                        (only the warning counts are sent, no names or files)
                     </label>
                 )}
                 {is_super && (

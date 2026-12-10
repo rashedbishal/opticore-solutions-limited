@@ -567,6 +567,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('/', [AdminAiAssistantController::class, 'index'])->name('index');
         Route::post('toggle', [AdminAiAssistantController::class, 'toggle'])->name('toggle');
         Route::post('translation', [AdminAiAssistantController::class, 'toggleTranslation'])->name('translation');
+        Route::post('explanations', [AdminAiAssistantController::class, 'toggleExplanations'])->name('explanations');
         Route::put('handover', [AdminAiAssistantController::class, 'handover'])->name('handover');
         Route::post('knowledge', [AdminAiAssistantController::class, 'store'])->name('knowledge.store');
         Route::put('knowledge/{knowledge}', [AdminAiAssistantController::class, 'update'])->name('knowledge.update');
@@ -721,6 +722,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('files/{file}/download', [AdminProjectFileController::class, 'download'])->name('files.download');
         Route::delete('files/{file}', [AdminProjectFileController::class, 'destroy'])->name('files.destroy');
         Route::post('{project}/hold', [AdminProjectController::class, 'requestHold'])->name('hold.request');
+        Route::post('{project}/risk-explanation', [AdminProjectController::class, 'explainRisk'])->middleware('throttle:20,1')->name('risk.explain');
         Route::post('{project}/client-wait', [AdminProjectController::class, 'startClientWait'])->name('client-wait.start');
         Route::delete('{project}/client-wait', [AdminProjectController::class, 'endClientWait'])->name('client-wait.end');
         Route::post('holds/{hold}/decision', [AdminProjectController::class, 'decideHold'])->name('hold.decide');

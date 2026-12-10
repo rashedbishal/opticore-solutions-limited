@@ -24,6 +24,19 @@ class AiSwitch
 
     private const TRANSLATE = 'ai.translation_enabled';
 
+    private const EXPLAIN = 'ai.risk_explanations';
+
+    /** Plain-language explanations of a project's risk warnings (AI-13). Off until a Super Admin turns it on. */
+    public static function explanationsOn(): bool
+    {
+        return self::on() && (int) (AgencySettings::all()[self::EXPLAIN] ?? 0) === 1;
+    }
+
+    public static function setExplanations(bool $on): void
+    {
+        AgencySettings::set(self::EXPLAIN, $on ? 1 : 0);
+    }
+
     /** Translating room messages for staff (COM-19). Off until a Super Admin turns it on. */
     public static function translationOn(): bool
     {

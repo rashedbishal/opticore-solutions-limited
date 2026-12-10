@@ -24,6 +24,7 @@ class AiAssistantController extends Controller
         return Inertia::render('Admin/AiAssistant/Index', [
             'enabled' => AiSwitch::on(),
             'translation' => AiSwitch::translationOn(),
+            'explanations' => AiSwitch::explanationsOn(),
             'cap' => AgencySettings::int('ai.monthly_reply_cap'),
             'handover' => implode(', ', AiSwitch::handoverWords()),
             'used' => AiReply::query()->where('created_at', '>=', now()->startOfMonth())->count(),
@@ -77,6 +78,15 @@ class AiAssistantController extends Controller
         $clean = implode(',', array_unique(array_filter(array_map(fn (string $w): string => mb_strtolower(trim($w)), explode(',', $words)))));
 
         AgencySettings::setText('ai.handover_words', $clean);
+
+        return back()->with('success', 'Saved.');
+    }
+
+    public function toggleExplanations(Request $request): RedirectResponse
+    {
+        abort_unless($this->isSuper($request->user('admin')), 403);
+
+        AiSwitch::setExplanations((bool) $request->validate(['enabled' => ['required', 'boolean']])['enabled']);
 
         return back()->with('success', 'Saved.');
     }

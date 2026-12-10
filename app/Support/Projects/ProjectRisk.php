@@ -3,6 +3,8 @@
 namespace App\Support\Projects;
 
 use App\Models\Invoice;
+use App\Support\Ai\AiProvider;
+use App\Support\Ai\AiSwitch;
 use App\Models\Project;
 use App\Support\Finance\Budgets;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +15,25 @@ use Illuminate\Support\Facades\DB;
 class ProjectRisk
 {
     public function __construct(private readonly Budgets $budgets) {}
+
+    /**
+     * The AI writes what the warning signs mean and what to do first (AI-13). The
+     * score comes from the rules above; the AI only explains it. Only the warning
+     * counts are sent: no names, messages or files.
+     *
+     * @param  array{score: int, level: string, reasons: array<int, string>}  $risk
+     */
+    public function explain(array $risk): ?string
+    {
+        if ($risk['reasons'] === [] || ! AiSwitch::explanationsOn()) {
+            return null;
+        }
+
+        return app(AiProvider::class)->reply(
+            'You help a project manager at a creative agency. Given warning signs about one project, explain in two short plain sentences what they mean together, then give one practical thing to do first. Do not invent facts, names or dates.',
+            [['from' => 'client', 'text' => "Risk level: {$risk['level']}. Warning signs: ".implode('; ', $risk['reasons']).'.']],
+        );
+    }
 
     /**
      * @return array{score: int, level: string, reasons: array<int, string>}

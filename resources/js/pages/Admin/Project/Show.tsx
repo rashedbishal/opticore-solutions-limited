@@ -398,6 +398,11 @@ interface Props {
     closure?: ClosureInfo | null;
     presales?: string | null;
     canTranslate?: boolean;
+    risk?: {
+        level: string;
+        reasons: string[];
+        can_explain?: boolean;
+    };
     review?: { rating: number; comment: string | null } | null;
     deadlineRule?: string;
     clientWait?: {
@@ -699,6 +704,58 @@ function SubProjectCard({
     );
 }
 
+function RiskNote({
+    projectId,
+    risk,
+}: {
+    projectId: string;
+    risk: { level: string; reasons: string[]; can_explain?: boolean };
+}) {
+    const [text, setText] = useState('');
+
+    const explain = async () => {
+        setText('…');
+        const response = await fetch(
+            `/admin/projects/${projectId}/risk-explanation`,
+            {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN':
+                        document.querySelector<HTMLMetaElement>(
+                            'meta[name="csrf-token"]',
+                        )?.content ?? '',
+                },
+            },
+        );
+        setText(
+            response.ok
+                ? ((await response.json()).text as string)
+                : 'No explanation is available right now.',
+        );
+    };
+
+    return (
+        <div
+            className={`rounded-xl border p-4 text-sm ${risk.level === 'high' ? 'border-red-500/40 text-red-300' : 'border-amber-500/40 text-amber-300'}`}
+        >
+            <p>
+                {risk.level} risk: {risk.reasons.join(', ')}
+            </p>
+            {risk.can_explain && (
+                <button
+                    type="button"
+                    onClick={() => void explain()}
+                    className="mt-1 text-xs text-cyan-300"
+                >
+                    Explain in plain words
+                </button>
+            )}
+            {text && <p className="mt-1 text-zinc-300">{text}</p>}
+        </div>
+    );
+}
+
 export default function ProjectShow({
     room,
     money,
@@ -713,6 +770,7 @@ export default function ProjectShow({
     closure,
     presales,
     canTranslate,
+    risk,
     review,
     deadlineRule,
     clientWait,
@@ -813,6 +871,9 @@ export default function ProjectShow({
                     <option value="super_admin">Super Admin only</option>
                 </select>
             </label>
+            {risk && risk.reasons.length > 0 && (
+                <RiskNote projectId={project.id} risk={risk} />
+            )}
             {review && (
                 <p className="text-sm text-emerald-400">
                     Client review: {review.rating} of 5

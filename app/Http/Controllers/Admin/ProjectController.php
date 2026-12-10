@@ -27,6 +27,7 @@ use App\Support\Projects\Closure;
 use App\Support\Projects\ProjectRisk;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -162,6 +163,7 @@ class ProjectController extends Controller
             ])->all(),
             'hold' => $this->holdProps($project, $admin),
             'review' => DB::table('project_reviews')->where('project_id', $project->id)->first(['rating', 'comment']),
+            'risk' => app(ProjectRisk::class)->for($project) + ['can_explain' => AiSwitch::explanationsOn()],
             'deadlineRule' => $project->getAttribute('deadline_rule'),
             'clientWait' => ['since' => $project->getAttribute('waiting_on_client_since') ? substr((string) $project->getAttribute('waiting_on_client_since'), 0, 10) : null, 'for' => $project->getAttribute('waiting_for'), 'total_days' => (int) $project->getAttribute('client_wait_days')],
             'closure' => $admin === null ? null : $this->closureProps($project, $admin),
@@ -358,6 +360,13 @@ class ProjectController extends Controller
             'started_on' => $hold->started_on?->toDateString(),
             'can_decide' => $hold->status === 'requested' && $step !== null && $admin !== null && $this->approvals->canDecide($approval, $step, $admin),
         ];
+    }
+
+    public function explainRisk(Project $project): JsonResponse
+    {
+        $text = app(ProjectRisk::class)->explain(app(ProjectRisk::class)->for($project));
+
+        return response()->json(['text' => $text ?? 'No explanation is available right now.']);
     }
 
     public function startClientWait(Request $request, Project $project): RedirectResponse
