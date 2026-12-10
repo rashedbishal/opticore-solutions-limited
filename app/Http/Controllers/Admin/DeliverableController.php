@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Deliverable;
+use App\Models\DeliverableVersion;
+use App\Models\Project;
+use App\Support\Projects\Deliverables;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Deliverable files for a project. Gated by the `projects` permission key.
+ */
+class DeliverableController extends Controller
+{
+    public function __construct(private readonly Deliverables $deliverables) {}
+
+    public function store(Request $request, Project $project): RedirectResponse
+    {
+        $validated = $request->validate(['name' => ['required', 'string', 'max:255'], 'sub_project_id' => ['nullable', 'string']]);
+
+        $this->deliverables->create($project, $validated['name'], $validated['sub_project_id'] ?? null);
+
+        return back()->with('success', 'Deliverable added. Upload the first version when it is ready.');
+    }
+
+    public function upload(Request $request, Deliverable $deliverable): RedirectResponse
+    {
+        $request->validate(['file' => ['required', 'file', 'max:512000']]);
+
+        $this->deliverables->upload($deliverable, $request->file('file'), $request->user('admin'));
+
+        return back()->with('success', 'Uploaded. The Team Leader must review it before the client sees it.');
+    }
+
+    public function review(Request $request, DeliverableVersion $version): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'note' => ['nullable', 'string', 'max:255']]);
+
+        $this->deliverables->review($version, (bool) $validated['approve'], $validated['note'] ?? null, $request->user('admin'));
+
+        return back()->with('success', $validated['approve'] ? 'Approved and released to the client.' : 'Rejected. Upload a new version.');
+    }
+
+    public function download(DeliverableVersion $version): StreamedResponse
+    {
+        abort_unless(Storage::disk('local')->exists($version->file_path), 404);
+
+        return Storage::disk('local')->download($version->file_path, $version->original_name);
+    }
+}

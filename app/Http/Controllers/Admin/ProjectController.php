@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Deliverable;
+use App\Models\DeliverableVersion;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Project;
@@ -92,6 +94,24 @@ class ProjectController extends Controller
                     'estimated_hours' => $t->estimated_hours,
                     'due_on' => $t->due_on?->toDateString(),
                     'assignees' => collect($t->assigneeIds())->map(fn (int $id): array => ['id' => $id, 'name' => $employees[$id] ?? '?'])->all(),
+                ])->all(),
+            ])->all(),
+            'deliverables' => Deliverable::where('project_id', $project->id)->with(['versions', 'subProject'])->orderBy('created_at')->get()->map(fn (Deliverable $d): array => [
+                'id' => $d->id,
+                'name' => $d->name,
+                'sub_project_id' => $d->sub_project_id,
+                'state' => $d->state(),
+                'revisions' => $d->versions->where('client_decision', 'changes_requested')->count(),
+                'versions' => $d->versions->map(fn (DeliverableVersion $v): array => [
+                    'id' => $v->id,
+                    'version' => $v->version,
+                    'file' => $v->original_name,
+                    'uploaded_by' => $v->uploaded_by_name,
+                    'review' => $v->review,
+                    'review_note' => $v->review_note,
+                    'client_decision' => $v->client_decision,
+                    'client_note' => $v->client_note,
+                    'can_review' => $v->review === 'pending' && $admin !== null && ($d->subProject !== null ? $this->projects->mayDecide($d->subProject, $admin) : ($admin->is_super_admin || $admin->full_access)),
                 ])->all(),
             ])->all(),
             'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),

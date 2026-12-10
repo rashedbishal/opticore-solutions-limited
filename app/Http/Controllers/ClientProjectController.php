@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Deliverable;
+use App\Models\DeliverableVersion;
+use App\Models\Project;
+use App\Support\Projects\Deliverables;
+use App\Support\Projects\Projects;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * A client's projects. BelongsToCompany limits them to the client's company.
+ * Clients see only versions the Team Leader released, never staff names (PRJ-22
+ * is about staff; clients just see the status and the files).
+ */
+class ClientProjectController extends Controller
+{
+    public function __construct(private readonly Projects $projects, private readonly Deliverables $deliverables) {}
+
+    public function index(): Response
+    {
+        return Inertia::render('Projects/Index', [
+            'projects' => Project::query()->with('status')->latest()->get()->map(fn (Project $p): array => [
+                'id' => $p->id,
+                'reference' => $p->reference,
+                'name' => $p->name,
+                'status' => $p->status->name,
+                'progress' => $this->projects->progress($p),
+                'due_on' => $p->due_on?->toDateString(),
+            ]),
+        ]);
+    }
+
+    public function show(Project $project): Response
+    {
+        $project->load('status');
+        $deliverables = Deliverable::where('project_id', $project->id)->with('versions')->orderBy('created_at')->get();
+
+        return Inertia::render('Projects/Show', [
+            'project' => [
+                'id' => $project->id,
+                'reference' => $project->reference,
+                'name' => $project->name,
+                'status' => $project->status->name,
+                'progress' => $this->projects->progress($project),
+                'due_on' => $project->due_on?->toDateString(),
+            ],
+            'deliverables' => $deliverables->map(fn (Deliverable $d): array => [
+                'id' => $d->id,
+                'name' => $d->name,
+                'revisions' => $this->deliverables->revisions($d),
+                'versions' => $d->versions->filter(fn (DeliverableVersion $v) => $v->released_at !== null)->map(fn (DeliverableVersion $v): array => [
+                    'id' => $v->id,
+                    'version' => $v->version,
+                    'file' => $v->original_name,
+                    'released_at' => $v->released_at?->toDateString(),
+                    'decision' => $v->client_decision,
+                    'note' => $v->client_note,
+                    'can_decide' => $v->client_decision === null && $v->id === $d->versions->first()?->id,
+                ])->values()->all(),
+            ])->filter(fn (array $d): bool => $d['versions'] !== [])->values()->all(),
+        ]);
+    }
+
+    public function decide(Request $request, DeliverableVersion $version): RedirectResponse
+    {
+        $this->authorizeVersion($version);
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'note' => ['nullable', 'string', 'max:2000']]);
+
+        $this->deliverables->clientDecide($version, (bool) $validated['approve'], $validated['note'] ?? null, $request->user());
+
+        return back()->with('success', $validated['approve'] ? 'Thank you, approved.' : 'We have your notes and will send a new version.');
+    }
+
+    public function download(DeliverableVersion $version): StreamedResponse
+    {
+        $this->authorizeVersion($version);
+
+        return Storage::disk('local')->download($version->file_path, $version->original_name);
+    }
+
+    /**
+     * Released versions of the client's own company only; anything else is a 404.
+     */
+    private function authorizeVersion(DeliverableVersion $version): void
+    {
+        abort_unless(
+            $version->released_at !== null && Project::query()->whereKey($version->deliverable->project_id)->exists(),
+            404,
+        );
+    }
+}

@@ -36,6 +36,134 @@ interface Sub {
     can_decide: boolean;
     tasks: Task[];
 }
+interface Deliverable {
+    id: string;
+    name: string;
+    sub_project_id: string | null;
+    state: string;
+    revisions: number;
+    versions: {
+        id: string;
+        version: number;
+        file: string;
+        uploaded_by: string | null;
+        review: string;
+        review_note: string | null;
+        client_decision: string | null;
+        client_note: string | null;
+        can_review: boolean;
+    }[];
+}
+
+const STATE_LABELS: Record<string, string> = {
+    needs_upload: 'Needs a file',
+    in_review: 'With the Team Leader',
+    awaiting_client: 'With the client',
+    approved: 'Approved by the client',
+    changes_requested: 'Client asked for changes',
+};
+
+function DeliverableCard({ item }: { item: Deliverable }) {
+    const upload = useForm<{ file: File | null }>({ file: null });
+    const errors = upload.errors as Record<string, string | undefined>;
+    const canUpload = ['needs_upload', 'changes_requested'].includes(
+        item.state,
+    );
+
+    return (
+        <div className={CARD}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-white">{item.name}</h3>
+                <span className="text-xs text-zinc-300">
+                    {STATE_LABELS[item.state]}
+                    {item.revisions > 0 && ` · ${item.revisions} revision(s)`}
+                </span>
+            </div>
+            <ul className="mt-2 space-y-2 text-sm text-zinc-300">
+                {item.versions.map((v) => (
+                    <li key={v.id} className="border-t border-white/5 pt-2">
+                        <a
+                            href={routes.versions.download.url(v.id)}
+                            className="font-bold text-cyan-300"
+                        >
+                            v{v.version} {v.file}
+                        </a>{' '}
+                        <span className="text-xs text-zinc-500">
+                            by {v.uploaded_by} · review: {v.review}
+                            {v.review_note && ` (${v.review_note})`}
+                            {v.client_decision &&
+                                ` · client: ${v.client_decision.replace('_', ' ')}`}
+                        </span>
+                        {v.client_note && (
+                            <p className="text-xs text-amber-300">
+                                Client note: {v.client_note}
+                            </p>
+                        )}
+                        {v.can_review && (
+                            <span className="ml-2 inline-flex gap-2">
+                                {[true, false].map((approve) => (
+                                    <button
+                                        key={String(approve)}
+                                        type="button"
+                                        className={BUTTON}
+                                        onClick={() =>
+                                            router.post(
+                                                routes.versions.review.url(
+                                                    v.id,
+                                                ),
+                                                { approve },
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        {approve
+                                            ? 'Approve and release'
+                                            : 'Reject'}
+                                    </button>
+                                ))}
+                            </span>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            {canUpload && (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        upload.post(routes.deliverables.upload.url(item.id), {
+                            preserveScroll: true,
+                            forceFormData: true,
+                            onSuccess: () => upload.reset(),
+                        });
+                    }}
+                    className="mt-3 flex flex-wrap items-center gap-2"
+                >
+                    <input
+                        type="file"
+                        aria-label={`File for ${item.name}`}
+                        onChange={(e) =>
+                            upload.setData('file', e.target.files?.[0] ?? null)
+                        }
+                        className="text-sm text-zinc-300"
+                    />
+                    <button
+                        type="submit"
+                        className={BUTTON}
+                        disabled={upload.processing || !upload.data.file}
+                    >
+                        Upload new version
+                    </button>
+                    {errors.file && (
+                        <p className="w-full text-xs text-red-400">
+                            {errors.file}
+                        </p>
+                    )}
+                </form>
+            )}
+        </div>
+    );
+}
+
 interface Props {
     project: {
         id: string;
@@ -48,6 +176,7 @@ interface Props {
         progress: number;
     };
     subProjects: Sub[];
+    deliverables: Deliverable[];
     departments: Person[];
     employees: Person[];
     statuses: Status[];
@@ -257,11 +386,13 @@ function SubProjectCard({
 export default function ProjectShow({
     project,
     subProjects,
+    deliverables,
     departments,
     employees,
     statuses,
 }: Props) {
     const sub = useForm({ name: '', department_id: '' });
+    const newFile = useForm({ name: '', sub_project_id: '' });
     const errors = usePage().props.errors as Record<string, string | undefined>;
     const save = (data: Record<string, string | number | null>) =>
         router.put(routes.update.url(project.id), data, {
@@ -329,9 +460,15 @@ export default function ProjectShow({
                 </label>
             </div>
 
-            {(errors.decision || errors.status_id || errors.assignees) && (
+            {(errors.decision ||
+                errors.status_id ||
+                errors.assignees ||
+                errors.review) && (
                 <p className="text-sm text-red-400">
-                    {errors.decision ?? errors.status_id ?? errors.assignees}
+                    {errors.decision ??
+                        errors.status_id ??
+                        errors.assignees ??
+                        errors.review}
                 </p>
             )}
 
@@ -393,6 +530,58 @@ export default function ProjectShow({
                     }
                 >
                     Add sub-project
+                </button>
+            </form>
+
+            <h2 className="pt-2 text-lg font-bold text-white">
+                Files for the client
+            </h2>
+            {deliverables.map((d) => (
+                <DeliverableCard key={d.id} item={d} />
+            ))}
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    newFile.post(routes.deliverables.store.url(project.id), {
+                        preserveScroll: true,
+                        onSuccess: () => newFile.reset(),
+                    });
+                }}
+                className={`${CARD} flex flex-wrap items-end gap-3`}
+            >
+                <label className="text-sm text-zinc-300">
+                    New file the client is owed (for example "Final video")
+                    <input
+                        value={newFile.data.name}
+                        onChange={(e) =>
+                            newFile.setData('name', e.target.value)
+                        }
+                        className={`${INPUT} mt-1 block`}
+                    />
+                </label>
+                <label className="text-sm text-zinc-300">
+                    Belongs to
+                    <select
+                        value={newFile.data.sub_project_id}
+                        onChange={(e) =>
+                            newFile.setData('sub_project_id', e.target.value)
+                        }
+                        className={`${INPUT} mt-1 block`}
+                    >
+                        <option value="">No sub-project</option>
+                        {subProjects.map((s) => (
+                            <option key={s.id} value={s.id}>
+                                {s.name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <button
+                    type="submit"
+                    className={BUTTON}
+                    disabled={newFile.processing || !newFile.data.name}
+                >
+                    Add file
                 </button>
             </form>
 

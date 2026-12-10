@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ConfigurationController as AdminConfigurationCont
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\CustomerConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DeliverableController as AdminDeliverableController;
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\EmployeeOffboardingController as AdminEmployeeOffboardingController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
@@ -70,6 +71,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClientProjectController;
 use App\Http\Controllers\ClientReviewController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ConversationController;
@@ -209,6 +211,14 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::put('/{draft}', [OrderDraftController::class, 'update'])->middleware('throttle:120,1')->name('update');
             Route::post('/{draft}/submit', [OrderDraftController::class, 'submit'])->middleware('throttle:10,1')->name('submit');
             Route::delete('/{draft}', [OrderDraftController::class, 'destroy'])->name('destroy');
+        });
+
+        // The client's projects and the files released to them
+        Route::middleware('verified')->prefix('projects')->name('projects.')->group(function () {
+            Route::get('/', [ClientProjectController::class, 'index'])->name('index');
+            Route::get('/{project}', [ClientProjectController::class, 'show'])->name('show');
+            Route::post('/versions/{version}/decision', [ClientProjectController::class, 'decide'])->name('versions.decide');
+            Route::get('/versions/{version}/download', [ClientProjectController::class, 'download'])->name('versions.download');
         });
 
         // Invoices issued to the client (verified clients only)
@@ -356,6 +366,10 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('{project}', [AdminProjectController::class, 'show'])->name('show');
         Route::put('{project}', [AdminProjectController::class, 'update'])->name('update');
         Route::post('{project}/sub-projects', [AdminProjectController::class, 'storeSubProject'])->name('sub-projects.store');
+        Route::post('{project}/deliverables', [AdminDeliverableController::class, 'store'])->name('deliverables.store');
+        Route::post('deliverables/{deliverable}/versions', [AdminDeliverableController::class, 'upload'])->name('deliverables.upload');
+        Route::post('versions/{version}/review', [AdminDeliverableController::class, 'review'])->name('versions.review');
+        Route::get('versions/{version}/download', [AdminDeliverableController::class, 'download'])->name('versions.download');
     });
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'show'])->name('employees.offboarding.show');
