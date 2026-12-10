@@ -28,6 +28,7 @@ import {
     Clock,
     BookOpen,
     Gauge,
+    Bot,
     Building2,
     Megaphone,
     Siren,
@@ -173,6 +174,12 @@ const NAV_ITEMS = [
         href: '/admin/companies',
         icon: Building2,
         key: 'companies',
+    },
+    {
+        name: 'AI assistant',
+        href: '/admin/ai-assistant',
+        icon: Bot,
+        key: 'ai-assistant',
     },
     {
         name: 'Employees',

@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use App\Support\Ai\AiProvider;
+use App\Support\Ai\GeminiProvider;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -38,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(AiProvider::class, GeminiProvider::class);
+
         // The web server (www-data) and the queue worker run as different
         // users that share a group: new files/folders must be group
         // writable, or one can't use what the other saved. (See the

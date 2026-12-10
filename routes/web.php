@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
 use App\Http\Controllers\Admin\AccountingController as AdminAccountingController;
+use App\Http\Controllers\Admin\AiAssistantController as AdminAiAssistantController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatController;
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
@@ -447,6 +448,14 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
+        Route::get('/', [AdminAiAssistantController::class, 'index'])->name('index');
+        Route::post('toggle', [AdminAiAssistantController::class, 'toggle'])->name('toggle');
+        Route::post('knowledge', [AdminAiAssistantController::class, 'store'])->name('knowledge.store');
+        Route::put('knowledge/{knowledge}', [AdminAiAssistantController::class, 'update'])->name('knowledge.update');
+        Route::delete('knowledge/{knowledge}', [AdminAiAssistantController::class, 'destroy'])->name('knowledge.destroy');
+        Route::post('knowledge/{knowledge}/approve', [AdminAiAssistantController::class, 'approve'])->name('knowledge.approve');
+    });
     Route::get('companies', [AdminCompanyController::class, 'index'])->name('companies.index');
     Route::post('companies', [AdminCompanyController::class, 'store'])->name('companies.store');
     Route::put('companies/{company}/counselor', [AdminCompanyController::class, 'assign'])->name('companies.assign');

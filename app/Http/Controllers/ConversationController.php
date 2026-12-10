@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Events\MessageSent;
+use App\Jobs\ReplyToClientWithAi;
+use App\Support\AgencySettings;
 use App\Events\MessageStatusUpdated;
 use App\Events\UserPresenceUpdated;
 use App\Mail\AdminChatMessageReceivedMail;
@@ -152,6 +154,11 @@ class ConversationController extends Controller
         $message->load('conversation.user');
 
         broadcast(new MessageSent($message))->toOthers();
+
+        // The assistant decides for itself whether to answer; it is off unless switched on.
+        if (AgencySettings::int('ai.client_chat_enabled') === 1 && $request->filled('message')) {
+            ReplyToClientWithAi::dispatch($message->id);
+        }
 
         if (! $anyAdminOnline) {
             Admin::select(['email'])->get()->each(function (Admin $admin) use ($message) {
