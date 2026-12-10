@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (seventy-fourth update)
+**Last updated:** 2026-12-10 (seventy-fifth update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -31,7 +31,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 176.3. Overall: 176.3 / 191 = **92%**.
+Total weight: 191. Points done: 176.7. Overall: 176.7 / 191 = **92%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Total weight: 191. Points done: 176.3. Overall: 176.3 / 191 = **92%**.
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
 | M11 | Super Admin control centre | 12 | 95% | 11.4 |
 | M12 | Finance and accounting | 12 | 95% | 11.4 |
-| M13 | Notifications and meetings | 8 | 95% | 7.6 |
+| M13 | Notifications and meetings | 8 | 100% | 8.0 |
 | M14 | AI and automation | 12 | 85% | 10.2 |
 | M15 | Security, change history, recovery | 8 | 100% | 8.0 |
 | M16 | Screens and navigation | 8 | 65% | 5.2 |
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 176.3. Overall: 176.3 / 191 = **92%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Clients can choose one daily summary email instead of one for each update (a switch in their profile); security codes still arrive at once.
 - An instant website purchase also creates an order and a project (no quotation), so it follows the same delivery steps. The payment code was not touched; this is done afterwards and a failure there is logged, never blocking the payment. Not tried against a real payment.
 - After final delivery the client is emailed and can rate the project once, with a comment; staff see it on the project page.
 - Changing someone's access needs a written reason, which goes into the change history, and the person is told by email and in the portal.
@@ -397,3 +398,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Access changes need a reason and notify the person. |
 | 2026-12-11 | 92% | Client review asked after final delivery. |
 | 2026-12-11 | 92% | Instant purchases become an order and a project. |
+| 2026-12-11 | 92% | Daily summary email choice for clients. |
