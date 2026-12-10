@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Project;
 use App\Models\Vendor;
 use App\Models\VendorBill;
 use App\Models\VendorPayment;
@@ -25,6 +26,7 @@ class VendorController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Expenses/Vendors', [
+            'projects' => Project::withoutGlobalScopes()->orderByDesc('reference')->limit(200)->get()->map(fn (Project $p): array => ['id' => $p->id, 'name' => "{$p->reference} {$p->name}"])->all(),
             'vendors' => Vendor::query()->orderBy('name')->get(['id', 'name', 'contact', 'is_active']),
             'bills' => VendorBill::query()->with('vendor')->where('status', '!=', 'void')->orderByRaw("case status when 'paid' then 1 else 0 end")->orderBy('due_on')->limit(100)->get()->map(fn (VendorBill $b): array => [
                 'id' => $b->id,
@@ -52,6 +54,7 @@ class VendorController extends Controller
     {
         $validated = $request->validate([
             'vendor_id' => ['required', 'integer', 'exists:vendors,id'],
+            'project_id' => ['nullable', 'string', 'exists:projects,id'],
             'bill_number' => ['nullable', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'min:1', 'max:1000000000'],

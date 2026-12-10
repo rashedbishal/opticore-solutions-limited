@@ -16,6 +16,7 @@ interface Expense {
 }
 
 interface Props {
+    projects: { id: string; name: string }[];
     categories: { id: number; name: string }[];
     receipt_over: number;
     mine: Expense[];
@@ -26,6 +27,7 @@ const INPUT =
     'w-full rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
 
 export default function StaffExpenses({
+    projects,
     categories,
     receipt_over,
     mine,
@@ -37,12 +39,14 @@ export default function StaffExpenses({
         spent_on: string;
         description: string;
         receipt: File | null;
+        project_id: string;
     }>({
         expense_category_id: categories[0] ? String(categories[0].id) : '',
         amount: '',
         spent_on: '',
         description: '',
         receipt: null,
+        project_id: '',
     });
     const errors = usePage().props.errors as Record<string, string | undefined>;
 
@@ -200,6 +204,31 @@ export default function StaffExpenses({
                         className={INPUT}
                     />
                 </div>
+                {projects.length > 0 && (
+                    <div>
+                        <label
+                            htmlFor="project"
+                            className="mb-1 block text-xs font-bold"
+                        >
+                            For a project? (optional)
+                        </label>
+                        <select
+                            id="project"
+                            value={form.data.project_id}
+                            onChange={(e) =>
+                                form.setData('project_id', e.target.value)
+                            }
+                            className={INPUT}
+                        >
+                            <option value="">No</option>
+                            {projects.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
                 <div>
                     <label
                         htmlFor="receipt"

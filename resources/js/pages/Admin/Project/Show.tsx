@@ -174,7 +174,103 @@ interface Hold {
     can_decide: boolean;
 }
 
+interface Money {
+    budget: string | null;
+    spent: string;
+    over: boolean;
+    waiting: {
+        id: string;
+        extra: string;
+        reason: string;
+        can_decide: boolean;
+    } | null;
+}
+
+function BudgetCard({ projectId, money }: { projectId: string; money: Money }) {
+    const [amount, setAmount] = useState('');
+    const [reason, setReason] = useState('');
+    const first = money.budget === null;
+    const send = (url: string, data: Record<string, string | boolean>) =>
+        router.post(url, data, { preserveScroll: true });
+
+    return (
+        <div className={`${CARD} space-y-2 text-sm text-zinc-300`}>
+            <h2 className="font-bold text-white">Budget</h2>
+            <p>
+                {first ? 'No budget set.' : `Budget ${money.budget} BDT.`} Spent{' '}
+                {money.spent} BDT (expenses and vendor bills).
+                {money.over && (
+                    <strong className="ml-2 text-red-400">Over budget</strong>
+                )}
+            </p>
+            {money.waiting ? (
+                <p>
+                    Asking for {money.waiting.extra} BDT more:{' '}
+                    {money.waiting.reason}
+                    {money.waiting.can_decide &&
+                        [true, false].map((approve) => (
+                            <button
+                                key={String(approve)}
+                                type="button"
+                                className={`${BUTTON} ml-2`}
+                                onClick={() =>
+                                    send(
+                                        routes.budget.decide.url(
+                                            money.waiting!.id,
+                                        ),
+                                        { approve },
+                                    )
+                                }
+                            >
+                                {approve ? 'Approve' : 'Reject'}
+                            </button>
+                        ))}
+                </p>
+            ) : (
+                <div className="flex flex-wrap gap-2">
+                    <input
+                        aria-label={first ? 'Budget' : 'Extra budget'}
+                        placeholder={first ? 'Budget' : 'Extra amount'}
+                        type="number"
+                        min="0"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        className={`${INPUT} w-36`}
+                    />
+                    {!first && (
+                        <input
+                            aria-label="Why more budget"
+                            placeholder="Why"
+                            value={reason}
+                            onChange={(e) => setReason(e.target.value)}
+                            className={`${INPUT} w-64`}
+                        />
+                    )}
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        disabled={!amount || (!first && !reason)}
+                        onClick={() =>
+                            first
+                                ? send(routes.budget.set.url(projectId), {
+                                      budget: amount,
+                                  })
+                                : send(routes.budget.request.url(projectId), {
+                                      extra: amount,
+                                      reason,
+                                  })
+                        }
+                    >
+                        {first ? 'Set budget' : 'Ask for more'}
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}
+
 interface Props {
+    money: Money | null;
     templates: { id: number; name: string }[];
     hold: Hold | null;
     project: {
@@ -467,6 +563,7 @@ function SubProjectCard({
 }
 
 export default function ProjectShow({
+    money,
     templates,
     hold,
     project,
@@ -545,6 +642,8 @@ export default function ProjectShow({
                     />
                 </label>
             </div>
+
+            {money && <BudgetCard projectId={project.id} money={money} />}
 
             <div className={CARD}>
                 <h2 className="mb-2 font-bold text-white">Hold</h2>
@@ -626,6 +725,8 @@ export default function ProjectShow({
             {[
                 errors.decision,
                 errors.hold,
+                errors.budget,
+                errors.extra,
                 errors.status_id,
                 errors.assignees,
                 errors.review,

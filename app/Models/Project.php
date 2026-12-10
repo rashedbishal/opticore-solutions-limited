@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property int $status_id
  * @property int|null $pm_employee_id
+ * @property string|null $budget
  * @property Carbon|null $due_on
  */
 class Project extends Model

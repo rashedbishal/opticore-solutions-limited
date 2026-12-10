@@ -11,6 +11,7 @@ use App\Models\DeliverableVersion;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Project;
+use App\Models\ProjectBudgetRequest;
 use App\Models\ProjectHold;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
@@ -18,6 +19,7 @@ use App\Models\ProjectTemplate;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
 use App\Support\Approvals\ApprovalEngine;
+use App\Support\Finance\Budgets;
 use App\Support\Projects\Projects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -107,6 +109,7 @@ class ProjectController extends Controller
                 ])->all(),
             ])->all(),
             'hold' => $this->holdProps($project, $admin),
+            'money' => $admin !== null && $admin->canAccess('expenses') ? $this->moneyProps($project, $admin) : null,
             'templates' => ProjectTemplate::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'deliverables' => Deliverable::where('project_id', $project->id)->with(['versions', 'subProject'])->orderBy('created_at')->get()->map(fn (Deliverable $d): array => [
                 'id' => $d->id,
@@ -275,6 +278,48 @@ class ProjectController extends Controller
             'requested_by' => $hold->requested_by_name,
             'started_on' => $hold->started_on?->toDateString(),
             'can_decide' => $hold->status === 'requested' && $step !== null && $admin !== null && $this->approvals->canDecide($approval, $step, $admin),
+        ];
+    }
+
+    public function setBudget(Request $request, Project $project, Budgets $budgets): RedirectResponse
+    {
+        abort_unless($request->user('admin')->canAccess('expenses'), 403);
+        $validated = $request->validate(['budget' => ['required', 'numeric', 'min:0', 'max:1000000000']]);
+
+        $budgets->setBudget($project, (string) $validated['budget']);
+
+        return back()->with('success', 'Budget set.');
+    }
+
+    public function requestBudget(Request $request, Project $project, Budgets $budgets): RedirectResponse
+    {
+        abort_unless($request->user('admin')->canAccess('expenses'), 403);
+        $validated = $request->validate(['extra' => ['required', 'numeric', 'min:1', 'max:1000000000'], 'reason' => ['required', 'string', 'max:255']]);
+
+        $budgets->requestExtra($project, (string) $validated['extra'], $validated['reason'], $request->user('admin'));
+
+        return back()->with('success', 'Sent to a Super Admin.');
+    }
+
+    public function decideBudget(Request $request, ProjectBudgetRequest $budgetRequest, Budgets $budgets): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean']]);
+
+        $budgets->decide($budgetRequest, (bool) $validated['approve'], $request->user('admin'));
+
+        return back()->with('success', 'Done.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function moneyProps(Project $project, Admin $admin): array
+    {
+        $budgets = app(Budgets::class);
+        $waiting = ProjectBudgetRequest::query()->where('project_id', $project->id)->where('status', 'pending')->first();
+
+        return $budgets->summary($project) + [
+            'waiting' => $waiting === null ? null : ['id' => $waiting->id, 'extra' => $waiting->extra, 'reason' => $waiting->reason, 'can_decide' => $budgets->mayDecide($waiting, $admin)],
         ];
     }
 

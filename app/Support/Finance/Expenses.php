@@ -6,11 +6,14 @@ use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\Employee;
 use App\Models\Expense;
+use App\Models\Project;
 use App\Support\AgencySettings;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\DocumentNumbers;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -21,7 +24,7 @@ class Expenses
 {
     public function __construct(private readonly ApprovalEngine $approvals) {}
 
-    public function submit(Employee $employee, int $categoryId, string $amount, string $spentOn, string $description, ?UploadedFile $receipt): Expense
+    public function submit(Employee $employee, int $categoryId, string $amount, string $spentOn, string $description, ?UploadedFile $receipt, ?string $projectId = null): Expense
     {
         $limit = AgencySettings::int('finance.receipt_required_over');
 
@@ -35,11 +38,16 @@ class Expenses
 
         $duplicate = Expense::query()->where('amount', $amount)->whereDate('spent_on', $spentOn)->where('expense_category_id', $categoryId)->first();
 
+        if ($projectId !== null && ! $this->projectsFor($employee)->pluck('id')->contains($projectId)) {
+            throw ValidationException::withMessages(['project_id' => 'Pick a project you work on.']);
+        }
+
         /** @var Expense $expense */
         $expense = DocumentNumbers::create(Expense::class, 'EXP', [
             'employee_id' => $employee->id,
             'employee_name' => $employee->full_name,
             'expense_category_id' => $categoryId,
+            'project_id' => $projectId,
             'amount' => $amount,
             'spent_on' => $spentOn,
             'description' => $description,
@@ -54,6 +62,22 @@ class Expenses
         $expense->update(['approval_request_id' => $approval->id]);
 
         return $expense;
+    }
+
+    /**
+     * Projects this person manages or has tasks on.
+     *
+     * @return Collection<int, Project>
+     */
+    public function projectsFor(Employee $employee): Collection
+    {
+        $assigned = DB::table('project_task_assignees')
+            ->join('project_tasks', 'project_tasks.id', '=', 'project_task_assignees.project_task_id')
+            ->join('sub_projects', 'sub_projects.id', '=', 'project_tasks.sub_project_id')
+            ->where('project_task_assignees.employee_id', $employee->id)
+            ->pluck('sub_projects.project_id');
+
+        return Project::withoutGlobalScopes()->where(fn ($q) => $q->whereIn('id', $assigned)->orWhere('pm_employee_id', $employee->id))->orderBy('reference')->get();
     }
 
     public function decide(Expense $expense, bool $approve, ?string $comment, Admin $by): Expense

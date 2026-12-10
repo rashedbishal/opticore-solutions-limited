@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $reference
  * @property int $employee_id
+ * @property string|null $project_id
  * @property string $employee_name
  * @property int $expense_category_id
  * @property string $amount

@@ -468,6 +468,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('{project}', [AdminProjectController::class, 'show'])->name('show');
         Route::put('{project}', [AdminProjectController::class, 'update'])->name('update');
         Route::post('{project}/sub-projects', [AdminProjectController::class, 'storeSubProject'])->name('sub-projects.store');
+        Route::post('{project}/budget', [AdminProjectController::class, 'setBudget'])->name('budget.set');
+        Route::post('{project}/budget/extra', [AdminProjectController::class, 'requestBudget'])->name('budget.request');
+        Route::post('budget-requests/{budgetRequest}/decision', [AdminProjectController::class, 'decideBudget'])->name('budget.decide');
         Route::post('{project}/hold', [AdminProjectController::class, 'requestHold'])->name('hold.request');
         Route::post('holds/{hold}/decision', [AdminProjectController::class, 'decideHold'])->name('hold.decide');
         Route::post('holds/{hold}/end', [AdminProjectController::class, 'endHold'])->name('hold.end');

@@ -24,6 +24,7 @@ interface Bill {
 }
 
 interface Props {
+    projects: { id: string; name: string }[];
     vendors: {
         id: number;
         name: string;
@@ -125,10 +126,11 @@ function BillRow({ bill }: { bill: Bill }) {
     );
 }
 
-export default function Vendors({ vendors, bills }: Props) {
+export default function Vendors({ projects, vendors, bills }: Props) {
     const [name, setName] = useState('');
     const form = useForm<{
         vendor_id: string;
+        project_id: string;
         bill_number: string;
         description: string;
         amount: string;
@@ -137,6 +139,7 @@ export default function Vendors({ vendors, bills }: Props) {
         file: File | null;
     }>({
         vendor_id: '',
+        project_id: '',
         bill_number: '',
         description: '',
         amount: '',
@@ -215,6 +218,19 @@ export default function Vendors({ vendors, bills }: Props) {
                                 {v.name}
                             </option>
                         ))}
+                </select>
+                <select
+                    aria-label="Project"
+                    value={form.data.project_id}
+                    onChange={(e) => form.setData('project_id', e.target.value)}
+                    className={INPUT}
+                >
+                    <option value="">Not for a project</option>
+                    {projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                            {p.name}
+                        </option>
+                    ))}
                 </select>
                 <input
                     aria-label="Bill number"

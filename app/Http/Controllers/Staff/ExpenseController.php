@@ -47,6 +47,7 @@ class ExpenseController extends Controller
         ];
 
         return Inertia::render('Staff/Expenses', [
+            'projects' => $this->expenses->projectsFor($employee)->map(fn ($p): array => ['id' => $p->id, 'name' => "{$p->reference} {$p->name}"])->all(),
             'categories' => $categories->map(fn (ExpenseCategory $c): array => ['id' => $c->id, 'name' => $c->name])->all(),
             'receipt_over' => AgencySettings::int('finance.receipt_required_over'),
             'mine' => Expense::query()->where('employee_id', $employee->id)->latest()->limit(30)->get()->map($row)->all(),
@@ -62,10 +63,11 @@ class ExpenseController extends Controller
             'amount' => ['required', 'numeric', 'min:1', 'max:100000000'],
             'spent_on' => ['required', 'date', 'before_or_equal:today'],
             'description' => ['required', 'string', 'max:500'],
+            'project_id' => ['nullable', 'string'],
             'receipt' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,pdf'],
         ]);
 
-        $this->expenses->submit($this->employee($request) ?? abort(403), $validated['expense_category_id'], (string) $validated['amount'], $validated['spent_on'], $validated['description'], $request->file('receipt'));
+        $this->expenses->submit($this->employee($request) ?? abort(403), $validated['expense_category_id'], (string) $validated['amount'], $validated['spent_on'], $validated['description'], $request->file('receipt'), $validated['project_id'] ?? null);
 
         return back()->with('success', 'Expense sent for approval.');
     }
