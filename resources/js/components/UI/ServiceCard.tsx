@@ -56,7 +56,7 @@ export default function ServiceCard({
         <motion.div
             variants={scaleIn}
             className={cn(
-                'glass-panel group relative flex flex-col overflow-hidden rounded-[2rem] transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_0_40px_rgba(124,58,237,0.2)]',
+                'neo-panel group relative flex flex-col overflow-hidden rounded-[2rem] transition-all duration-300 hover:border-violet-400/40 hover:shadow-[0_0_40px_rgba(124,58,237,0.2)]',
                 className,
             )}
         >
@@ -71,7 +71,7 @@ export default function ServiceCard({
                             <Icon className="h-6 w-6" />
                         </span>
 
-                        <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[12px] font-medium text-zinc-400 uppercase tracking-wider">
+                        <span className="rounded-full border border-theme px-2.5 py-0.5 text-[12px] font-medium text-theme-muted uppercase tracking-wider">
                             {service.tagline}
                         </span>
                     </div>

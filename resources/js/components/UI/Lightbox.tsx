@@ -103,7 +103,7 @@ export default function Lightbox({ items, activeIndex, onClose }: LightboxProps)
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.35 }}
-                    className="glass-panel relative w-full max-w-5xl overflow-hidden rounded-[2rem]"
+                    className="neo-panel relative w-full max-w-5xl overflow-hidden rounded-[2rem]"
                     onClick={(event) => event.stopPropagation()}
                     onTouchStart={(event) => {
                         touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -139,8 +139,8 @@ export default function Lightbox({ items, activeIndex, onClose }: LightboxProps)
                         <p className="text-xs font-semibold tracking-[0.24em] text-cyan-300 uppercase">
                             {currentItem.category}
                         </p>
-                        <h3 className="mt-2 text-2xl font-semibold text-white">{currentItem.title}</h3>
-                        <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-400">{currentItem.description}</p>
+                        <h3 className="mt-2 text-2xl font-semibold text-theme">{currentItem.title}</h3>
+                        <p className="mt-3 max-w-2xl text-sm leading-7 text-theme-muted">{currentItem.description}</p>
                     </div>
                 </motion.div>
             </motion.div>

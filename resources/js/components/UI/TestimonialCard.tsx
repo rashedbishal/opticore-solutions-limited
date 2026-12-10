@@ -43,7 +43,7 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
     return (
         <motion.article
             variants={scaleIn}
-            className="glass-panel rounded-[2rem] border-l-4 border-l-violet-400 p-6 md:p-7"
+            className="neo-panel rounded-[2rem] border-l-4 border-l-violet-400 p-6 md:p-7"
         >
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1 text-cyan-300">
@@ -57,14 +57,14 @@ export default function TestimonialCard({ testimonial }: TestimonialCardProps) {
                     </div>
                 )}
             </div>
-            <p className="mt-6 text-base leading-8 text-zinc-300">
+            <p className="mt-6 text-base leading-8 text-theme">
                 “{testimonial.quote}”
             </p>
             <div className="mt-8">
-                <p className="text-base font-semibold text-white">
+                <p className="text-base font-semibold text-theme">
                     {testimonial.name}
                 </p>
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-theme-muted">
                     {testimonial.role}, {testimonial.company}
                 </p>
             </div>
