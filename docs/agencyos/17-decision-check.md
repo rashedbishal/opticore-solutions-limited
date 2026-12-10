@@ -1,40 +1,35 @@
 # AgencyOS decision check: all 456 decisions
 
-**Checked:** 2026-12-11. Every decision in the four answer sheets (`12` to `15`) was marked against the code.
+**Checked:** 2026-12-11, updated after the last eight were built. Every decision in the four answer sheets (`12` to `15`) was marked against the code.
 
 ## Result
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| Built | 326 | The decision is in the code. |
-| Partly built | 27 | Built, but something named below is missing. |
-| Not built | 8 | Nothing in the code yet. |
+| Built | 333 | The decision is in the code. |
+| Partly built | 28 | Built, but something named below is missing. |
+| Not built | 0 | Nothing in the code yet. |
 | Waiting on others | 9 | Needs your accountant, a first deploy, or a deferred job. |
 | No code needed | 86 | A process answer, an answer to keep things as they are, or "not needed". |
 | **Total** | **456** | |
 
-Of the **370** decisions that ask for something to be built, **326 are built (88%)** and 27 are partly built. Counting a partly built decision as half, that is **91.8%**. The module estimate in `16-progress-report.md` is 92.5%, so the two methods agree.
+Of the **370** decisions that ask for something to be built, **333 are built (90%)** and 28 are partly built. Counting a partly built decision as half, that is **93.8%**.
 
 ## How this was checked
 
-- For each decision I checked the code, the screens or the earlier work that built it. About 30 uncertain ones were searched for in the code this time (for example feature flags, a versioned API, queue priorities, data anonymisation, a billing contact).
+- For each decision I checked the code, the screens or the earlier work that built it. About 30 uncertain ones were searched for in the code (for example feature flags, a versioned API, queue priorities, data anonymisation, a billing contact).
 - **Built means written and, at most, tried with a temporary check.** It does not mean tried in a browser, against the real services, or covered by the full test suite. Most of it has not been.
 - Decisions marked "No code needed" are not counted as built or missing.
 
-## Not built (8)
+## Not built (0)
 
-- **ARC-03** Releasing unfinished modules
-- **ARC-05** Ready for a future mobile app
-- **ARC-06** Actions that change two databases at once
-- **ARC-21** Background job priorities
-- **AUD-12** Client requests to delete their data
-- **CLI-20** 'Remove Ads' meaning
-- **COM-03** Calls in the project room
-- **EXI-02** Converting a won lead
+None.
 
-## Partly built (27)
+## Partly built (28)
 
 - **AI-13** Risk detection approach: AI writes no explanations yet; the risk rules are built
+- **ARC-05** Ready for a future mobile app: Version 1 is read-only and covers the client portal's main lists; staff screens and writes have no API
+- **ARC-06** Actions that change two databases at once: The pattern exists and is used when staff leave; other two-database actions still save both sides directly
 - **ARC-11** File backups: Backup and restore built; off-server copy and rehearsal deferred
 - **ARC-18** Where configurable rules are stored: Settings are stored centrally but changes have no history screen
 - **ATT-05** Weekly off days: Weekly off days are global only, not per employee
@@ -47,7 +42,6 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 - **CLI-03** Primary contact: One primary contact; no separate billing contact
 - **EXI-04** Existing Orders and Transactions screens: Orders and Transactions screens still exist beside billing
 - **EXI-05** Existing 'Client Workflow' module: Client Workflow still exists and still runs beside projects
-- **FIN-02** Where the books live (if full accounting): Payroll is not posted to the books as one entry per department
 - **INT-04** Internal calls: Calls are built but never tried on real devices
 - **NOT-03** Editable templates: Client emails and staff order emails are editable; other staff emails are fixed
 - **ORG-20** Rules that vary by employment type: Notice period and leave vary by type; salary, joining letter and overtime do not
@@ -95,10 +89,10 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 | AI-15 | Training AI on agency data | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-01 | How code reaches the main branch | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-02 | Staging environment | Waiting on others | Needs a staging site and deploy (not set up) |
-| ARC-03 | Releasing unfinished modules | Not built | Not built |
+| ARC-03 | Releasing unfinished modules | Built |  |
 | ARC-04 | Code organisation | Built |  |
-| ARC-05 | Ready for a future mobile app | Not built | Not built |
-| ARC-06 | Actions that change two databases at once | Not built | Not built |
+| ARC-05 | Ready for a future mobile app | Partly built | Version 1 is read-only and covers the client portal's main lists; staff screens and writes have no API |
+| ARC-06 | Actions that change two databases at once | Partly built | The pattern exists and is used when staff leave; other two-database actions still save both sides directly |
 | ARC-07 | Hosting | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-08 | Largest single file | Built |  |
 | ARC-09 | Where raw working files live | No code needed | No code: an answer to keep as is, or not needed |
@@ -113,7 +107,7 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 | ARC-18 | Where configurable rules are stored | Partly built | Settings are stored centrally but changes have no history screen |
 | ARC-19 | How money amounts are stored | Built |  |
 | ARC-20 | Record IDs visible in web addresses | Built |  |
-| ARC-21 | Background job priorities | Not built | Not built |
+| ARC-21 | Background job priorities | Built |  |
 | ARC-22 | Client data isolation method | Built |  |
 | ATT-01 | What 'Login' means for attendance | Built |  |
 | ATT-02 | Where people can clock in from | Built |  |
@@ -158,7 +152,7 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 | AUD-09 | Permanent deletion | Partly built | Permanent deletion needs the Super Admin; a written reason is optional (switch it on) |
 | AUD-10 | Retention schedule | Built |  |
 | AUD-11 | Version history screens | Partly built | History screens exist for some records only |
-| AUD-12 | Client requests to delete their data | Not built | Not built |
+| AUD-12 | Client requests to delete their data | Built |  |
 | BIL-01 | How clients pay order invoices | Built |  |
 | BIL-02 | Invoice numbering series | Built |  |
 | BIL-03 | Client tax IDs | Built |  |
@@ -216,7 +210,7 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 | CLI-17 | A client user leaves their company | Built |  |
 | CLI-18 | Feature switches | Built |  |
 | CLI-19 | Effect of switching a feature off | Built |  |
-| CLI-20 | 'Remove Ads' meaning | Not built | Not built |
+| CLI-20 | 'Remove Ads' meaning | Built |  |
 | CLI-21 | Suspending a whole company | Built |  |
 | CLI-22 | Clients deleting their own account | Built |  |
 | CLI-23 | Industry list | Built |  |
@@ -226,7 +220,7 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 | CLI-27 | Switching off 'Reviews and approvals' | Built |  |
 | COM-01 | Phone verification before human chat | Built |  |
 | COM-02 | Details collected before human chat | No code needed | No code: an answer to keep as is, or not needed |
-| COM-03 | Calls in the project room | Not built | Not built |
+| COM-03 | Calls in the project room | Built |  |
 | COM-04 | Voice messages | Built |  |
 | COM-05 | AI voice | No code needed | No code: an answer to keep as is, or not needed |
 | COM-06 | Who counselors are | Built |  |
@@ -251,7 +245,7 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 | DATA-05 | Ongoing work at go-live | No code needed |  |
 | DATA-06 | Enriching portfolio data | No code needed |  |
 | EXI-01 | Leads CRM and Meal Management (Q6) | Built |  |
-| EXI-02 | Converting a won lead | Not built | Not built |
+| EXI-02 | Converting a won lead | Built |  |
 | EXI-03 | Existing chat offers | No code needed | No code: an answer to keep as is, or not needed |
 | EXI-04 | Existing Orders and Transactions screens | Partly built | Orders and Transactions screens still exist beside billing |
 | EXI-05 | Existing 'Client Workflow' module | Partly built | Client Workflow still exists and still runs beside projects |
@@ -260,7 +254,7 @@ Of the **370** decisions that ask for something to be built, **326 are built (88
 | EXI-08 | Storage clean-up tool | Built |  |
 | EXI-09 | WhatsApp calling app | No code needed | No code: an answer to keep as is, or not needed |
 | FIN-01 | How far finance goes | Built |  |
-| FIN-02 | Where the books live (if full accounting) | Partly built | Payroll is not posted to the books as one entry per department |
+| FIN-02 | Where the books live (if full accounting) | Built | Payroll already posts one entry per department |
 | FIN-03 | Chart of accounts | Waiting on others | Needs the accountant to review |
 | FIN-04 | Statements, standards and closing | Waiting on others | Needs the accountant to review |
 | FIN-05 | Financial year | Built |  |

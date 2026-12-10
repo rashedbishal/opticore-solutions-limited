@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (eighty-second update)
-**Overall progress: about 92%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (eighty-third update)
+**Overall progress: about 93%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -25,7 +25,7 @@ existing pieces.)
 
 ## Cross-check against all 456 decisions
 
-Every decision was marked against the code in `17-decision-check.md`: 326 built, 27 partly built, 8 not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 88% are built and the score with partly built counted as half is 91.7%, which agrees with the module estimate below.
+Every decision was marked against the code in `17-decision-check.md`: 333 built, 28 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 90% are built and the score with partly built counted as half is 93.8%.
 
 ## How the percentage is worked out
 
@@ -35,13 +35,13 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 176.7. Overall: 176.7 / 191 = **92%**.
+Total weight: 191. Points done: 177.4. Overall: 177.4 / 191 = **93%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 100% | 8.0 |
 | M2 | Portfolio and credentials | 1.5 | 90% | 1.4 |
-| M3 | Client chat and AI support | 8 | 92% | 7.4 |
+| M3 | Client chat and AI support | 8 | 96% | 7.7 |
 | M4 | Service list, order forms, drafts | 12 | 95% | 11.4 |
 | M5 | Quotations and orders | 12 | 100% | 12.0 |
 | M6 | Projects and tasks | 12 | 96% | 11.5 |
@@ -49,7 +49,7 @@ Total weight: 191. Points done: 176.7. Overall: 176.7 / 191 = **92%**.
 | M8 | Employees and HR | 12 | 95% | 11.4 |
 | M9 | Attendance, leave, overtime | 8 | 100% | 8.0 |
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
-| M11 | Super Admin control centre | 12 | 95% | 11.4 |
+| M11 | Super Admin control centre | 12 | 98% | 11.8 |
 | M12 | Finance and accounting | 12 | 95% | 11.4 |
 | M13 | Notifications and meetings | 8 | 100% | 8.0 |
 | M14 | AI and automation | 12 | 85% | 10.2 |
@@ -248,6 +248,7 @@ Total weight: 191. Points done: 176.7. Overall: 176.7 / 191 = **92%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- The last eight unbuilt decisions are now built: module release switches, a read-only client API (version 1), a to-do-note-and-retry job for work across the two databases (used when staff leave), three job priority queues, client data-deletion requests with anonymising, a "Remove Ads" company switch, a WhatsApp button in the project room, and converting a won lead into a client with a draft quotation. All are untried in a browser.
 - Accessibility: the theme's main, muted and subtle text colours were measured against the page background and all pass the AA contrast level (4.5:1): light 17.6, 7.2 and 6.3; dark 5.1 or better. Text on coloured panels and the hard-coded dark screens were not measured.
 - Accessibility: ten shared dialogs and modals announce themselves as dialogs and close with the Escape key, about 47 icon-only buttons (close, delete, send and so on) now have a name, and about 160 form fields on the admin and public screens now carry their label name for screen readers (a code pass; nothing was tried with assistive software).
 - Clients can choose one daily summary email instead of one for each update (a switch in their profile); security codes still arrive at once.
@@ -412,3 +413,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Shared dialogs close with Escape. |
 | 2026-12-11 | 92% | Theme text contrast measured (passes AA on plain backgrounds). |
 | 2026-12-11 | 92% | All 456 decisions checked one by one (see 17-decision-check.md): 8 not built, 27 partly built. |
+| 2026-12-11 | 93% | The eight decisions found unbuilt are built. Decision check: 333 built, 28 partly built, 0 not built. |
