@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fourth update)
-**Overall progress: about 26%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (fifth update)
+**Overall progress: about 31%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -17,7 +17,7 @@ existing pieces.)
 - The **staff side has started**: HR can add employees, departments and job titles, employees have their own
   portal, and HR can run the leaving process (checklist, last day, login switched off). Clients can now pay
   invoices online, and staff can run projects: sub-projects approved by Team Leaders, tasks, files for
-  the client to approve, and holds. Attendance, performance, payroll and accounting have not been started. They are most of the remaining work.
+  the client to approve, and holds. Attendance and leave now work. Performance, payroll and accounting have not been started. They are most of the remaining work.
 - **Nothing is live.** The code is merged on the developer's computer only. It needs a first deploy.
 
 ## How the percentage is worked out
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 50.1. Overall: 50.1 / 191 = **26%**.
+Total weight: 191. Points done: 58.7. Overall: 58.7 / 191 = **31%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -37,10 +37,10 @@ Total weight: 191. Points done: 50.1. Overall: 50.1 / 191 = **26%**.
 | M3 | Client chat and AI support | 8 | 15% | 1.2 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 70% | 8.4 |
-| M6 | Projects and tasks | 12 | 40% | 4.8 |
-| M7 | Templates and task assignment | 12 | 0% | 0.0 |
+| M6 | Projects and tasks | 12 | 50% | 6.0 |
+| M7 | Templates and task assignment | 12 | 25% | 3.0 |
 | M8 | Employees and HR | 12 | 25% | 3.0 |
-| M9 | Attendance, leave, overtime | 8 | 0% | 0.0 |
+| M9 | Attendance, leave, overtime | 8 | 55% | 4.4 |
 | M10 | Performance evaluation | 8 | 0% | 0.0 |
 | M11 | Super Admin control centre | 12 | 15% | 1.8 |
 | M12 | Finance and accounting | 12 | 3% | 0.4 |
@@ -114,18 +114,33 @@ Total weight: 191. Points done: 50.1. Overall: 50.1 / 191 = **26%**.
 - Emails when a file is released and when the client decides.
 - Putting a project on hold needs Super Admin approval; ending it moves deadlines by the hold length.
 
+**Templates and alerts**
+- Work templates per department (tasks, hours, due dates, order, default person), linkable to a service so
+  a new project fills itself in. Warnings when a project manager has too many projects.
+- Daily alert emails for tasks due or late, sub-projects waiting for approval, and overdue projects, with
+  escalation to the project manager and Super Admins.
+
+**Attendance and leave**
+- Signing in starts the working day; an end-work button (asks for the password) ends it and signs out;
+  a forgotten end is set to the office closing time automatically.
+- Sign-in only from office internet addresses, or on a remote day HR approved.
+- HR screens: the day's attendance, rules (hours, grace, weekly off days, office addresses), remote days.
+- Leave: yearly allowance per employment type, requests approved by the direct manager (a Super Admin for
+  Team Leaders), cancelling approved leave needs HR, the Team Leader is told about open tasks.
+- Company holiday calendar, also used by Meal Management.
+- Attendance corrections (Team Leader, then HR) and field-work days (Team Leader).
+- Employees see their own attendance and leave in the portal.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
 ## What is not built yet
 
-- **Rest of the staff side (about 55% of the remaining work):** staff documents, project escalation
-  alerts and manager capacity warnings, templates and
-  automatic task assignment, attendance and leave, overtime, performance evaluation, payroll,
-  full accounting, staff chat and calling, meetings.
+- **Rest of the staff side (about 50% of the remaining work):** staff documents, template simulation and
+  experience levels, half days, breaks, absence pay formula, seasonal hours, overtime records,
+  performance evaluation, payroll, full accounting, staff chat and calling, meetings.
 - **Roles and permissions install:** waiting for the first deploy.
-- **Online invoice payment checks:** needs one SSLCommerz sandbox run each for success, fail and cancel,
-  and a receipt email after an online payment.
+- **Online invoice payment checks:** needs one SSLCommerz sandbox run each for success, fail and cancel.
 - **Client chat for projects, and the AI assistant changes.**
 - **Admin settings screens** for values that are currently in configuration files (VAT, limits, reminder days).
 - **Real-time alerts (bell) for staff** for the new order flow. Only emails exist.
@@ -141,8 +156,8 @@ Total weight: 191. Points done: 50.1. Overall: 50.1 / 191 = **26%**.
 
 ## Risks and decisions waiting
 
-1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 35 merged
-   commits is the next milestone. It runs 19 new database migrations.
+1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 44 merged
+   commits is the next milestone. It runs 26 new database migrations.
 2. **Workload.** One backend and one frontend developer. The choices below add a lot of work. Ask which
    can wait until after launch: full accounting, staff calling with video and screen sharing, full
    work templates with trial runs, an API behind every screen, full meeting management, discipline records.
@@ -163,7 +178,7 @@ Total weight: 191. Points done: 50.1. Overall: 50.1 / 191 = **26%**.
 1. Deploy what exists, then check the Admins screens, because the permission column was renamed.
 2. Install roles and permissions (needs the deploy first).
 3. Sandbox-test online invoice payment.
-4. Continue: templates and automatic task assignment, escalation alerts, then attendance and leave.
+4. Continue: performance evaluation (M10), a Super Admin settings screen, then payroll groundwork.
 
 ## How this report is kept up to date
 
@@ -181,3 +196,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 23% | HR basics: departments, Team Leaders, job titles, employee records and HR screens. |
 | 2026-12-10 | 24% | Employee portal, leaving the company with login block, online invoice payment. Not deployed, not tested in sandbox. |
 | 2026-12-10 | 26% | Projects and tasks: sub-projects, approvals, dependencies, client files, emails, holds. Merged locally, not deployed. |
+| 2026-12-10 | 31% | Templates, project alerts, attendance clock, leave, holiday calendar, corrections. Merged locally, not deployed. |
