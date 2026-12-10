@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\OrderRequest;
 use App\Models\Quotation;
+use App\Support\Orders\OrderNotifications;
 use App\Support\Orders\OrderRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +22,10 @@ use LogicException;
  */
 class OrderRequestController extends Controller
 {
-    public function __construct(private readonly OrderRequests $requests) {}
+    public function __construct(
+        private readonly OrderRequests $requests,
+        private readonly OrderNotifications $notifications,
+    ) {}
 
     public function index(): Response
     {
@@ -86,6 +90,7 @@ class OrderRequestController extends Controller
 
         try {
             $this->requests->assign($orderRequest, Admin::findOrFail($validated['admin_id']));
+            $this->notifications->requestAssigned($orderRequest->refresh());
         } catch (LogicException $e) {
             return back()->withErrors(['admin_id' => $e->getMessage()]);
         }

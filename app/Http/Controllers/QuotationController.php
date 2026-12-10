@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Quotation;
 use App\Models\QuotationVersion;
+use App\Support\Orders\OrderNotifications;
 use App\Support\Quotations\Quotations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,10 @@ class QuotationController extends Controller
     /** Statuses a client may see. */
     private const VISIBLE = [Quotation::SENT, Quotation::APPROVED, Quotation::REJECTED, Quotation::EXPIRED];
 
-    public function __construct(private readonly Quotations $quotations) {}
+    public function __construct(
+        private readonly Quotations $quotations,
+        private readonly OrderNotifications $notifications,
+    ) {}
 
     public function index(): Response
     {
@@ -75,6 +79,8 @@ class QuotationController extends Controller
             return back()->withErrors(['quotation' => $e->getMessage()]);
         }
 
+        $this->notifications->quotationApproved($quotation->refresh(), $order);
+
         return back()->with('success', "Thank you. Your order {$order->reference} is confirmed.");
     }
 
@@ -89,6 +95,8 @@ class QuotationController extends Controller
             return back()->withErrors(['quotation' => $e->getMessage()]);
         }
 
+        $this->notifications->quotationRejected($quotation->refresh());
+
         return back()->with('success', 'You declined this quotation. Your counselor will be in touch.');
     }
 
@@ -101,6 +109,8 @@ class QuotationController extends Controller
         } catch (LogicException $e) {
             return back()->withErrors(['quotation' => $e->getMessage()]);
         }
+
+        $this->notifications->renewalRequested($quotation->refresh());
 
         return back()->with('success', 'We asked your counselor to renew this quotation.');
     }

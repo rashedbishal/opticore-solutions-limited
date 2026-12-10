@@ -1,0 +1,216 @@
+<?php
+
+namespace App\Support\Orders;
+
+use App\Mail\OrderFlowMail;
+use App\Models\Admin;
+use App\Models\ApprovalRequest;
+use App\Models\ApprovalStep;
+use App\Models\Company;
+use App\Models\OrderRequest;
+use App\Models\Quotation;
+use App\Models\ServiceOrder;
+use App\Support\Approvals\ApprovalEngine;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
+
+/**
+ * Emails for each step of the order flow, so nobody has to keep checking lists.
+ * Sending never breaks the step itself: a mail that cannot be queued is logged
+ * and the workflow carries on. Call these after the database change is saved.
+ */
+class OrderNotifications
+{
+    public function __construct(
+        private readonly OrderRequests $requests,
+        private readonly ApprovalEngine $approvals,
+    ) {}
+
+    /** A client sent a request: tell the counselors, and confirm to the client. */
+    public function requestSubmitted(OrderRequest $request): void
+    {
+        $request->loadMissing(['service', 'company.owner']);
+        $quick = $request->is_quick_response ? ' (quick response)' : '';
+
+        foreach ($this->requests->counselors() as $counselor) {
+            $this->send(
+                $counselor->email,
+                $counselor->name,
+                "New order request {$request->reference}{$quick}",
+                'New order request',
+                ["{$request->company->name} sent a request for {$request->service->name}.".($request->is_quick_response ? ' They asked for a quick response.' : '')],
+                'Open the request',
+                route('admin.order-requests.show', $request),
+            );
+        }
+
+        $this->toClient($request->company, "We received your request {$request->reference}", 'We received your request', [
+            "Your request for {$request->service->name} is with our team. A counselor will pick it up and prepare your quotation.",
+        ], 'See my requests', route('order-requests.show', $request));
+    }
+
+    /** A counselor was given a request. */
+    public function requestAssigned(OrderRequest $request): void
+    {
+        $counselor = $request->counselor_admin_id === null ? null : Admin::find($request->counselor_admin_id);
+
+        if ($counselor === null) {
+            return;
+        }
+
+        $request->loadMissing(['service', 'company']);
+
+        $this->send(
+            $counselor->email,
+            $counselor->name,
+            "Request {$request->reference} was assigned to you",
+            'A request is yours',
+            ["{$request->company->name} asked for {$request->service->name}. Please prepare the quotation.".($request->is_quick_response ? ' It is marked as a quick response.' : '')],
+            'Open the request',
+            route('admin.order-requests.show', $request),
+        );
+    }
+
+    /** The quotation reached the client. */
+    public function quotationSent(Quotation $quotation): void
+    {
+        $quotation->loadMissing('company.owner', 'orderRequest');
+        $version = $quotation->currentVersion();
+
+        $this->toClient($quotation->company, "Your quotation {$quotation->reference} is ready", 'Your quotation is ready', [
+            "Total: {$version->total} {$version->currency}.",
+            $version->valid_until ? "It is valid until {$version->valid_until->format('d M Y')}." : 'Please review it and let us know.',
+        ], 'View my quotation', route('quotations.show', $quotation));
+    }
+
+    /** A quotation is over the limits: ask the people who may approve it. */
+    public function approvalNeeded(Quotation $quotation): void
+    {
+        $version = $quotation->currentVersion();
+        $approval = ApprovalRequest::find($version->approval_request_id);
+        $step = $approval?->steps()->where('status', ApprovalStep::PENDING)->first();
+
+        if ($approval === null || $step === null) {
+            return;
+        }
+
+        foreach ($this->approvals->eligibleApprovers($approval, $step) as $approver) {
+            $this->send(
+                $approver->email,
+                $approver->name,
+                "Approval needed: quotation {$quotation->reference}",
+                'A quotation needs your approval',
+                [
+                    "{$quotation->created_by_name} wants to send quotation {$quotation->reference} for {$version->total} {$version->currency} (discount {$version->discount_percent}%).",
+                ],
+                'Review it',
+                route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]),
+            );
+        }
+    }
+
+    /** A Super Admin decided the approval: tell the counselor who wrote it. */
+    public function approvalDecided(Quotation $quotation, bool $approved, ?string $comment): void
+    {
+        $author = $quotation->created_by_admin_id === null ? null : Admin::find($quotation->created_by_admin_id);
+
+        if ($author === null) {
+            return;
+        }
+
+        $this->send(
+            $author->email,
+            $author->name,
+            'Quotation '.$quotation->reference.($approved ? ' was approved' : ' was not approved'),
+            $approved ? 'You can send it now' : 'It needs changes',
+            array_filter([
+                $approved ? 'A Super Admin approved your quotation. You can send it to the client.' : 'A Super Admin did not approve your quotation. It is a draft again.',
+                $comment ? "Comment: {$comment}" : null,
+            ]),
+            'Open the quotation',
+            route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]),
+        );
+    }
+
+    /** The client approved: tell the counselor, and confirm the order to the client. */
+    public function quotationApproved(Quotation $quotation, ServiceOrder $order): void
+    {
+        $quotation->loadMissing('company.owner');
+
+        $this->toAuthor($quotation, "Quotation {$quotation->reference} was approved", 'The client approved', [
+            "{$quotation->company->name} approved quotation {$quotation->reference}. Order {$order->reference} is confirmed ({$order->total} {$order->currency}).",
+        ]);
+
+        $this->toClient($quotation->company, "Order {$order->reference} is confirmed", 'Your order is confirmed', [
+            "Thank you for approving quotation {$quotation->reference}. Your order number is {$order->reference}.",
+        ], 'View my quotation', route('quotations.show', $quotation));
+    }
+
+    public function quotationRejected(Quotation $quotation): void
+    {
+        $quotation->loadMissing('company');
+
+        $this->toAuthor($quotation, "Quotation {$quotation->reference} was declined", 'The client declined', array_filter([
+            "{$quotation->company->name} declined quotation {$quotation->reference}.",
+            $quotation->rejection_reason ? "Reason: {$quotation->rejection_reason}" : null,
+        ]));
+    }
+
+    public function renewalRequested(Quotation $quotation): void
+    {
+        $quotation->loadMissing('company');
+
+        $this->toAuthor($quotation, "Renewal requested for {$quotation->reference}", 'A client wants a renewal', [
+            "{$quotation->company->name} asked you to renew the expired quotation {$quotation->reference}. Start a new version and send it.",
+        ]);
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     */
+    private function toAuthor(Quotation $quotation, string $subject, string $headline, array $lines): void
+    {
+        $author = $quotation->created_by_admin_id === null ? null : Admin::find($quotation->created_by_admin_id);
+
+        if ($author === null) {
+            return;
+        }
+
+        $this->send(
+            $author->email,
+            $author->name,
+            $subject,
+            $headline,
+            $lines,
+            'Open the quotation',
+            route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation]),
+        );
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     */
+    private function toClient(Company $company, string $subject, string $headline, array $lines, string $label, string $url): void
+    {
+        $owner = $company->owner;
+
+        if ($owner === null) {
+            return;
+        }
+
+        $this->send($owner->email, $owner->name, $subject, $headline, $lines, $label, $url);
+    }
+
+    /**
+     * @param  array<int, string>  $lines
+     */
+    private function send(string $to, string $name, string $subject, string $headline, array $lines, string $label, string $url): void
+    {
+        try {
+            Mail::to($to)->queue(new OrderFlowMail($subject, $name, $headline, array_values($lines), $label, $url));
+        } catch (Throwable $e) {
+            Log::error('Order flow email could not be queued.', ['subject' => $subject, 'message' => $e->getMessage()]);
+        }
+    }
+}

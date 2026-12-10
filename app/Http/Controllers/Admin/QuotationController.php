@@ -10,6 +10,7 @@ use App\Models\OrderRequest;
 use App\Models\Quotation;
 use App\Models\QuotationVersion;
 use App\Support\Approvals\ApprovalEngine;
+use App\Support\Orders\OrderNotifications;
 use App\Support\Quotations\Quotations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class QuotationController extends Controller
     public function __construct(
         private readonly Quotations $quotations,
         private readonly ApprovalEngine $approvals,
+        private readonly OrderNotifications $notifications,
     ) {}
 
     public function create(OrderRequest $orderRequest): Response
@@ -100,10 +102,21 @@ class QuotationController extends Controller
     {
         $this->ensureBelongs($orderRequest, $quotation);
 
+        $before = $quotation->status;
+
         try {
             $outcome = $this->quotations->send($quotation, $request->user('admin'));
         } catch (LogicException $e) {
             return back()->withErrors(['quotation' => $e->getMessage()]);
+        }
+
+        $quotation->refresh();
+
+        if ($outcome === 'sent') {
+            $this->notifications->quotationSent($quotation);
+        } elseif ($outcome === 'pending_approval' && $before === Quotation::DRAFT) {
+            // only the first time, not on every "check approval" press
+            $this->notifications->approvalNeeded($quotation);
         }
 
         return back()->with('success', match ($outcome) {
@@ -171,6 +184,8 @@ class QuotationController extends Controller
         } catch (LogicException) {
             return back()->withErrors(['quotation' => 'You cannot decide this approval.']);
         }
+
+        $this->notifications->approvalDecided($quotation, $validated['decision'] === 'approve', $validated['comment'] ?? null);
 
         return back()->with('success', $validated['decision'] === 'approve' ? 'Approved. The counselor can now send it.' : 'Rejected.');
     }

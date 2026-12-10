@@ -6,6 +6,7 @@ use App\Models\OrderDraft;
 use App\Models\Service;
 use App\Models\User;
 use App\Support\Orders\OrderDrafts;
+use App\Support\Orders\OrderNotifications;
 use App\Support\Orders\OrderRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -110,11 +111,12 @@ class OrderDraftController extends Controller
         ]);
     }
 
-    public function submit(Request $request, OrderDraft $draft, OrderRequests $requests): RedirectResponse
+    public function submit(Request $request, OrderDraft $draft, OrderRequests $requests, OrderNotifications $notifications): RedirectResponse
     {
         $validated = $request->validate(['quick_response' => ['sometimes', 'boolean']]);
 
         $orderRequest = $requests->submit($draft, $request->user(), (bool) ($validated['quick_response'] ?? false));
+        $notifications->requestSubmitted($orderRequest);
 
         return redirect()->route('order-requests.show', $orderRequest)->with('success', 'Your request was sent. A counselor will be in touch.');
     }
