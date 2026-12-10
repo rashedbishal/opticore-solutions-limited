@@ -3,6 +3,7 @@ import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import HistoryLink from '@/components/Admin/HistoryLink';
 
 const INPUT =
     'block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 outline-none focus:border-violet-500/50';
@@ -212,6 +213,7 @@ export default function InvoiceShow({
                 <h1 className="text-2xl font-bold text-white">
                     {invoice.label} — {invoice.company.name}
                 </h1>
+                <HistoryLink type="invoice" id={invoice.id} />
                 <p className="text-sm text-zinc-400 capitalize">
                     {invoice.status.replace('_', ' ')}
                     {invoice.due_on && ` · due ${invoice.due_on}`}

@@ -8,6 +8,7 @@ import ClosureCard, {
 } from '@/components/Projects/ClosureCard';
 import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
 import adminRoutes from '@/routes/admin';
+import HistoryLink from '@/components/Admin/HistoryLink';
 
 const INPUT =
     'rounded-lg border border-white/8 bg-white/4 px-2 py-1.5 text-sm text-white outline-none focus:border-violet-500/50';
@@ -734,6 +735,7 @@ export default function ProjectShow({
                 <h1 className="text-2xl font-bold text-white">
                     {project.name}
                 </h1>
+                <HistoryLink type="project" id={project.id} />
                 <Link
                     href={routes.files.index.url(project.id)}
                     className="text-sm text-cyan-300"

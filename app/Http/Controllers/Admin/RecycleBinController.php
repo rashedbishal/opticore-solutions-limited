@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Department;
 use App\Models\Designation;
+use App\Models\Employee;
 use App\Models\EmploymentType;
 use App\Models\Invoice;
 use App\Models\OrderRequest;
@@ -38,6 +39,7 @@ class RecycleBinController extends Controller
         'department' => [Department::class, 'Department', 'name'],
         'designation' => [Designation::class, 'Job title', 'name'],
         'employment_type' => [EmploymentType::class, 'Employment type', 'name'],
+        'employee' => [Employee::class, 'Employee', 'full_name'],
     ];
 
     /** Kinds that may be erased for good. Money and legal records (invoices, orders, quotations, companies) never can. */

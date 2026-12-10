@@ -3,6 +3,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm, router } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import HistoryLink from '@/components/Admin/HistoryLink';
 
 const INPUT =
     'block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 outline-none focus:border-violet-500/50 disabled:opacity-60';
@@ -340,6 +341,9 @@ export default function EmployeeForm({
                     <h1 className="text-2xl font-bold text-white">
                         {editing ? employee.full_name : 'Add employee'}
                     </h1>
+                    {editing && (
+                        <HistoryLink type="employee" id={employee.id} />
+                    )}
                     {editing && employee.is_team_leader && (
                         <p className="text-sm text-violet-300">Team Leader</p>
                     )}

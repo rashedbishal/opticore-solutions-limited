@@ -65,6 +65,7 @@ use App\Http\Controllers\Admin\MealManagementController;
 use App\Http\Controllers\Admin\MealReportController;
 use App\Http\Controllers\Admin\MessageTemplateController as AdminMessageTemplateController;
 use App\Http\Controllers\Admin\ModuleFlagController as AdminModuleFlagController;
+use App\Http\Controllers\Admin\RecordHistoryController as AdminRecordHistoryController;
 use App\Http\Controllers\Admin\RestoreBackupController as AdminRestoreBackupController;
 use App\Http\Controllers\Admin\RetainerController as AdminRetainerController;
 use App\Http\Controllers\Admin\TermsController as AdminTermsController;
@@ -774,6 +775,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::put('employment-types/{employmentType}', [AdminOrganisationController::class, 'updateEmploymentType'])->name('employment-types.update');
         Route::delete('employment-types/{employmentType}', [AdminOrganisationController::class, 'destroyEmploymentType'])->name('employment-types.destroy');
     });
+    Route::get('history/{type}/{id}', [AdminRecordHistoryController::class, 'show'])->name('history.show');
     Route::get('retainers', [AdminRetainerController::class, 'index'])->name('invoices.retainers.index');
     Route::post('retainers', [AdminRetainerController::class, 'store'])->name('invoices.retainers.store');
     Route::post('retainers/{retainer}/toggle', [AdminRetainerController::class, 'toggle'])->name('invoices.retainers.toggle');
