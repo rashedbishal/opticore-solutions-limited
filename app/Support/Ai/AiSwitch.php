@@ -22,6 +22,19 @@ class AiSwitch
         AgencySettings::set(self::KEY, $on ? 1 : 0);
     }
 
+    private const TRANSLATE = 'ai.translation_enabled';
+
+    /** Translating room messages for staff (COM-19). Off until a Super Admin turns it on. */
+    public static function translationOn(): bool
+    {
+        return self::on() && (int) (AgencySettings::all()[self::TRANSLATE] ?? 0) === 1;
+    }
+
+    public static function setTranslation(bool $on): void
+    {
+        AgencySettings::set(self::TRANSLATE, $on ? 1 : 0);
+    }
+
     /**
      * A message containing one of these goes to a person, not the assistant (COM-09).
      *

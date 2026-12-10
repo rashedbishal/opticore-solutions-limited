@@ -336,6 +336,7 @@ interface Room {
 interface Props {
     closure?: ClosureInfo | null;
     presales?: string | null;
+    canTranslate?: boolean;
     room?: Room;
     money: Money | null;
     templates: { id: number; name: string }[];
@@ -643,6 +644,7 @@ export default function ProjectShow({
     statuses,
     closure,
     presales,
+    canTranslate,
 }: Props) {
     const holdForm = useForm({ reason: '' });
     const sub = useForm({ name: '', department_id: '' });
@@ -1061,6 +1063,12 @@ export default function ProjectShow({
                         threads={subProjects}
                         postUrl={routes.messages.store.url(project.id)}
                         fileUrl={(id) => routes.messages.file.url(id)}
+                        translateUrl={
+                            canTranslate
+                                ? (id) =>
+                                      `/admin/projects/messages/${id}/translate`
+                                : undefined
+                        }
                     />
                 </div>
             )}

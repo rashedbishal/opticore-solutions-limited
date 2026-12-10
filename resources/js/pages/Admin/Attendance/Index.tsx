@@ -411,9 +411,12 @@ export default function AttendanceIndex({
                             type="button"
                             className="text-xs text-red-300"
                             onClick={() =>
-                                router.delete(routes.seasons.destroy.url(s.id), {
-                                    preserveScroll: true,
-                                })
+                                router.delete(
+                                    routes.seasons.destroy.url(s.id),
+                                    {
+                                        preserveScroll: true,
+                                    },
+                                )
                             }
                         >
                             Remove

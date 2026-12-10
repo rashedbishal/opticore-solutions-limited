@@ -19,6 +19,7 @@ interface Entry {
 
 interface Props {
     enabled: boolean;
+    translation?: boolean;
     cap: number;
     handover?: string;
     used: number;
@@ -108,6 +109,7 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
 
 export default function AiAssistant({
     enabled,
+    translation = false,
     cap,
     handover = '',
     used,
@@ -146,6 +148,24 @@ export default function AiAssistant({
                     It sends only the chat text to Google. Your terms and
                     privacy page must tell clients this before you turn it on.
                 </p>
+                {is_super && (
+                    <label className="flex items-center gap-2 text-xs text-zinc-400">
+                        <input
+                            type="checkbox"
+                            checked={translation}
+                            disabled={!enabled}
+                            onChange={(e) =>
+                                router.post(
+                                    '/admin/ai-assistant/translation',
+                                    { enabled: e.target.checked },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        />
+                        Let staff translate project chat messages (the text of
+                        one message is sent to Google when they press Translate)
+                    </label>
+                )}
                 {is_super && (
                     <label className="block text-xs text-zinc-400">
                         Hand over to a person when a message contains (comma

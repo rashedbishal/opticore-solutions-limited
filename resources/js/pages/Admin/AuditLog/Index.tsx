@@ -81,7 +81,9 @@ export default function AuditLogIndex({
             </form>
 
             <ul className="divide-y divide-white/5 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 px-4">
-                {entries.length === 0 && <li className="py-3">Nothing found.</li>}
+                {entries.length === 0 && (
+                    <li className="py-3">Nothing found.</li>
+                )}
                 {entries.map((e) => (
                     <li key={e.id} className="py-2">
                         <details>

@@ -21,6 +21,8 @@ interface Props {
     /** Staff see the internal tab; clients never receive internal messages at all. */
     staff?: boolean;
     threads?: { id: string; name: string }[];
+    /** URL builder for translating one message, when staff may. */
+    translateUrl?: (id: number) => string;
 }
 
 const FIELD =
@@ -33,7 +35,28 @@ export default function RoomPanel({
     fileUrl,
     staff = false,
     threads = [],
+    translateUrl,
 }: Props) {
+    const [translated, setTranslated] = useState<Record<number, string>>({});
+    const translate = async (id: number) => {
+        setTranslated((t) => ({ ...t, [id]: '…' }));
+        const response = await fetch(translateUrl!(id), {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'X-CSRF-TOKEN':
+                    document.querySelector<HTMLMetaElement>(
+                        'meta[name="csrf-token"]',
+                    )?.content ?? '',
+            },
+        });
+        const data = response.ok ? await response.json() : null;
+
+        setTranslated((t) => ({
+            ...t,
+            [id]: data?.text ?? 'Could not translate.',
+        }));
+    };
     const [tab, setTab] = useState<'client' | 'internal'>('client');
     const [thread, setThread] = useState('');
     const form = useForm<{ body: string; file: File | null }>({
@@ -91,6 +114,20 @@ export default function RoomPanel({
                             {m.from_client && ' (client)'} · {m.at}
                         </p>
                         <p className="whitespace-pre-wrap">{m.body}</p>
+                        {staff && translateUrl && (
+                            <button
+                                type="button"
+                                onClick={() => void translate(m.id)}
+                                className="text-xs text-cyan-500"
+                            >
+                                Translate
+                            </button>
+                        )}
+                        {translated[m.id] && (
+                            <p className="text-xs text-theme-muted italic">
+                                {translated[m.id]}
+                            </p>
+                        )}
                         {m.file && (
                             <a
                                 href={fileUrl(m.id)}

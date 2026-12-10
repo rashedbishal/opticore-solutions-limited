@@ -549,6 +549,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
         Route::get('/', [AdminAiAssistantController::class, 'index'])->name('index');
         Route::post('toggle', [AdminAiAssistantController::class, 'toggle'])->name('toggle');
+        Route::post('translation', [AdminAiAssistantController::class, 'toggleTranslation'])->name('translation');
         Route::put('handover', [AdminAiAssistantController::class, 'handover'])->name('handover');
         Route::post('knowledge', [AdminAiAssistantController::class, 'store'])->name('knowledge.store');
         Route::put('knowledge/{knowledge}', [AdminAiAssistantController::class, 'update'])->name('knowledge.update');
@@ -692,6 +693,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('{project}/delivered', [AdminProjectController::class, 'deliver'])->name('delivered');
         Route::post('{project}/messages', [ProjectRoomController::class, 'adminPost'])->name('messages.store');
         Route::get('messages/{message}/file', [ProjectRoomController::class, 'adminFile'])->name('messages.file');
+        Route::post('messages/{message}/translate', [ProjectRoomController::class, 'translate'])->middleware('throttle:30,1')->name('messages.translate');
         Route::post('{project}/room-members', [ProjectRoomController::class, 'addMember'])->name('room-members.store');
         Route::delete('{project}/room-members/{member}', [ProjectRoomController::class, 'removeMember'])->whereNumber('member')->name('room-members.destroy');
         Route::get('{project}/files', [AdminProjectFileController::class, 'index'])->name('files.index');

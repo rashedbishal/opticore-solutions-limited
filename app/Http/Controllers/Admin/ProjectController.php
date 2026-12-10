@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Ai\AiSwitch;
 use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\ApprovalStep;
@@ -120,6 +121,7 @@ class ProjectController extends Controller
         return Inertia::render('Admin/Project/Show', [
             // The chat with this client from before the order (COM-20).
             'presales' => $this->presales($project, $admin),
+            'canTranslate' => AiSwitch::translationOn(),
             'project' => [
                 'id' => $project->id,
                 'reference' => $project->reference,

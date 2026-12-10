@@ -9,14 +9,12 @@ interface Props {
     selected: number | null;
 }
 
-export default function StaffChatArchive({
-    rooms,
-    messages,
-    selected,
-}: Props) {
+export default function StaffChatArchive({ rooms, messages, selected }: Props) {
     return (
         <div className="mx-auto max-w-5xl space-y-4">
-            <h1 className="text-2xl font-bold text-white">Staff chat archive</h1>
+            <h1 className="text-2xl font-bold text-white">
+                Staff chat archive
+            </h1>
             <p className="text-sm text-zinc-400">
                 Read only. Visible to Super Admins and the mother admin.
             </p>

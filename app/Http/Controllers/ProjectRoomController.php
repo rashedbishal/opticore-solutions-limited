@@ -7,6 +7,10 @@ use App\Models\Project;
 use App\Models\ProjectMessage;
 use App\Support\Projects\ProjectRoom;
 use Illuminate\Http\RedirectResponse;
+use App\Support\Ai\AiProvider;
+use App\Support\Ai\AiSwitch;
+use App\Support\EmergencyControls;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -128,5 +132,17 @@ class ProjectRoomController extends Controller
     private function employee(Request $request): Employee
     {
         return Employee::query()->where('admin_id', $request->user('admin')->getKey())->firstOrFail();
+    }
+
+    /**
+     * An English version of one message, for staff. Only that message's text is sent out.
+     */
+    public function translate(Request $request, ProjectMessage $message): JsonResponse
+    {
+        abort_unless(AiSwitch::translationOn() && ! EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF), 404);
+
+        $text = app(AiProvider::class)->reply('Translate the user\'s message into English. If it is already English, translate it into Bangla. Reply with the translation only.', [['from' => 'client', 'text' => mb_substr($message->body, 0, 2000)]]);
+
+        return response()->json(['text' => $text ?? 'The translation service is not available.']);
     }
 }
