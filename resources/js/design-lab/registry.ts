@@ -41,6 +41,14 @@ export const DEMOS: DesignLabDemo[] = [
         tags: ['GSAP', 'State machine', 'Keyboard accessible'],
         Component: lazy(() => import('./liquid-glass/LiquidGlassDemo')),
     },
+    {
+        slug: 'galaxy',
+        title: 'Galaxy portfolio',
+        description:
+            'The imported spatial portfolio prototype: Opticore’s mark dissolves into a flight through image-based work, with project details in a glass panel.',
+        tags: ['Three.js', 'Spatial portfolio', 'Imported prototype'],
+        Component: lazy(() => import('./galaxy/App')),
+    },
 ];
 
 export function findDemo(slug: string | null): DesignLabDemo | undefined {
