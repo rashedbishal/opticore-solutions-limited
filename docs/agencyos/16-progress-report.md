@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (nineteenth update)
-**Overall progress: about 57%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twentieth update)
+**Overall progress: about 60%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,13 +28,13 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 108.1. Overall: 108.1 / 191 = **57%**.
+Total weight: 191. Points done: 113.7. Overall: 113.7 / 191 = **60%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 80% | 6.4 |
 | M2 | Portfolio and credentials | 1.5 | 40% | 0.6 |
-| M3 | Client chat and AI support | 8 | 35% | 2.8 |
+| M3 | Client chat and AI support | 8 | 60% | 4.8 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 80% | 9.6 |
 | M6 | Projects and tasks | 12 | 70% | 8.4 |
@@ -45,7 +45,7 @@ Total weight: 191. Points done: 108.1. Overall: 108.1 / 191 = **57%**.
 | M11 | Super Admin control centre | 12 | 55% | 6.6 |
 | M12 | Finance and accounting | 12 | 70% | 8.4 |
 | M13 | Notifications and meetings | 8 | 70% | 5.6 |
-| M14 | AI and automation | 12 | 3% | 0.4 |
+| M14 | AI and automation | 12 | 33% | 4.0 |
 | M15 | Security, change history, recovery | 8 | 50% | 4.0 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
@@ -198,6 +198,11 @@ Total weight: 191. Points done: 108.1. Overall: 108.1 / 191 = **57%**.
 **Client company management**
 - Staff can add and invite a client, say who looks after them, and suspend or reinstate a company.
 
+**AI assistant**
+- Optional automatic answers in client chat, off by default, from Super Admin approved knowledge only, with
+  no prices, a monthly cap, a review list, and a person taking over. Needs a Gemini key, a live trial and a
+  terms update before use.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -279,3 +284,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 54% | Order cancellation, refunds, pause for non-payment. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 56% | Skill levels, automatic assignment, template trial run. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 57% | Client company management. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 60% | AI assistant (off by default). Merged locally, not deployed, never run against the AI service. |
