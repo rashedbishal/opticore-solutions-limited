@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (thirteenth update)
-**Overall progress: about 47%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (fourteenth update)
+**Overall progress: about 49%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,17 +28,17 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 89.3. Overall: 89.3 / 191 = **47%**.
+Total weight: 191. Points done: 93.9. Overall: 93.9 / 191 = **49%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
 | M1 | Client accounts and companies | 8 | 60% | 4.8 |
 | M2 | Portfolio and credentials | 1.5 | 40% | 0.6 |
-| M3 | Client chat and AI support | 8 | 15% | 1.2 |
+| M3 | Client chat and AI support | 8 | 35% | 2.8 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 70% | 8.4 |
-| M6 | Projects and tasks | 12 | 50% | 6.0 |
-| M7 | Templates and task assignment | 12 | 25% | 3.0 |
+| M6 | Projects and tasks | 12 | 70% | 8.4 |
+| M7 | Templates and task assignment | 12 | 30% | 3.6 |
 | M8 | Employees and HR | 12 | 40% | 4.8 |
 | M9 | Attendance, leave, overtime | 8 | 65% | 5.2 |
 | M10 | Performance evaluation | 8 | 50% | 4.0 |
@@ -172,6 +172,13 @@ Total weight: 191. Points done: 89.3. Overall: 89.3 / 191 = **47%**.
 - Workflow emails to staff also appear in the portal with an unread count; each person can choose one
   daily summary instead.
 
+**Tasks and project rooms**
+- Employees see their own tasks in the portal and can report a problem; Team Leaders approve sub-projects,
+  assign within their department and answer problems there.
+- A room per project for the client and the team, with an internal tab the client never sees, threads per
+  sub-project and file attachments.
+- The project manager can mark a project delivered once the final files are uploaded.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -247,3 +254,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 45% | Bank reconciliation, seasonal hours, breaks. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 46% | Department ranking, repeating meetings, chat attachments. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 47% | Staff alerts and daily summary. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 49% | Portal tasks, project rooms, delivery marking. Merged locally, not deployed, not yet tested. |
