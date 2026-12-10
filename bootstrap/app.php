@@ -112,6 +112,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'client.api' => \App\Http\Middleware\ClientApiUser::class,
+            'staff.api' => \App\Http\Middleware\StaffApiUser::class,
             'admin.permission' => EnsureAdminHasPermission::class,
             'verify.meta.signature' => VerifyMetaWebhookSignature::class,
             'calling-app.device' => AuthenticateCallingAppDevice::class,

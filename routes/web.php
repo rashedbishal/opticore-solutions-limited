@@ -462,6 +462,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::put('/home-layout', [StaffPortalController::class, 'saveLayout'])->name('home-layout');
         Route::get('/profile', [StaffPortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [StaffPortalController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/api-token', [\App\Http\Controllers\Api\V1\StaffApiController::class, 'issue'])->middleware('throttle:5,1')->name('api-token');
         Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
         Route::post('/attendance/end', [StaffAttendanceController::class, 'end'])->name('attendance.end');
         Route::post('/attendance/break', [StaffAttendanceController::class, 'toggleBreak'])->name('attendance.break');

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\Leads\LeadCallController;
 use App\Http\Controllers\Api\CallingAppController;
 use App\Http\Controllers\Api\LeadWebhookController;
 use App\Http\Controllers\Api\V1\ClientApiController;
+use App\Http\Controllers\Api\V1\StaffApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -72,5 +73,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('quotations', [ClientApiController::class, 'quotations'])->name('quotations');
         Route::get('invoices', [ClientApiController::class, 'invoices'])->name('invoices');
         Route::get('projects', [ClientApiController::class, 'projects'])->name('projects');
+    });
+
+    // Staff: read only, own data only. The token is made inside the staff portal.
+    Route::prefix('staff')->name('staff.')->middleware(['auth:sanctum', 'staff.api', 'throttle:120,1'])->group(function () {
+        Route::get('me', [StaffApiController::class, 'me'])->name('me');
+        Route::get('tasks', [StaffApiController::class, 'tasks'])->name('tasks');
+        Route::get('alerts', [StaffApiController::class, 'alerts'])->name('alerts');
+        Route::get('leave', [StaffApiController::class, 'leave'])->name('leave');
+        Route::get('payslips', [StaffApiController::class, 'payslips'])->name('payslips');
     });
 });
