@@ -41,6 +41,7 @@ class AdminPermissions
             ['key' => 'employees', 'label' => 'Employees'],
             ['key' => 'projects', 'label' => 'Projects'],
             ['key' => 'attendance', 'label' => 'Attendance'],
+            ['key' => 'evaluations', 'label' => 'Evaluations'],
             ['key' => 'clients', 'label' => 'Clients'],
             ['key' => 'tasks', 'label' => 'Client Workflow'],
             ['key' => 'client-reviews', 'label' => 'Review Control'],

@@ -79,6 +79,7 @@ class AdminSections
                 'modules' => [
                     ['key' => 'projects', 'label' => 'Projects', 'href' => '/admin/projects'],
                     ['key' => 'attendance', 'label' => 'Attendance', 'href' => '/admin/attendance'],
+                    ['key' => 'evaluations', 'label' => 'Evaluations', 'href' => '/admin/evaluations'],
                     ['key' => 'tasks', 'label' => 'Client Workflow', 'href' => '/admin/tasks'],
                     ['key' => 'job-listings', 'label' => 'Job Listings', 'href' => '/admin/job-listings'],
                     ['key' => 'job-applications', 'label' => 'Job Applications', 'href' => '/admin/job-applications'],

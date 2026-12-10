@@ -26,6 +26,7 @@ import {
     Inbox,
     Receipt,
     Clock,
+    Trophy,
     FolderKanban,
     ListChecks,
     Star,
@@ -124,6 +125,12 @@ const NAV_ITEMS = [
         href: '/admin/attendance',
         icon: Clock,
         key: 'attendance',
+    },
+    {
+        name: 'Evaluations',
+        href: '/admin/evaluations',
+        icon: Trophy,
+        key: 'evaluations',
     },
     {
         name: 'Employees',

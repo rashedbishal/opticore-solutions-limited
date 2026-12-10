@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Support\Performance;
+
+use App\Models\Admin;
+use App\Models\Employee;
+use App\Models\Evaluation;
+use App\Models\EvaluationAppeal;
+use App\Models\EvaluationCriterion;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Monthly evaluations. The score is out of 10: each criterion's score times its
+ * weight, divided by the total weight. Only the person's Team Leader (or a
+ * Super Admin) scores; HR publishes; the employee sees only their own result
+ * and may appeal once, inside the window.
+ */
+class Evaluations
+{
+    /**
+     * @return Collection<int, EvaluationCriterion>
+     */
+    public function criteriaFor(Employee $employee): Collection
+    {
+        return EvaluationCriterion::query()->where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('department_id')->orWhere('department_id', $employee->department_id))
+            ->orderBy('id')->get();
+    }
+
+    public function mayScore(Admin $admin, Employee $employee): bool
+    {
+        if ($admin->is_super_admin || $admin->full_access) {
+            return true;
+        }
+
+        $self = Employee::query()->where('admin_id', $admin->getKey())->first();
+
+        return $self !== null && $self->id !== $employee->id && $employee->department?->team_leader_employee_id === $self->id;
+    }
+
+    /**
+     * @param  array<int, float|int|string>  $scores  criterion id => 0..10
+     */
+    public function save(Employee $employee, string $period, array $scores, ?string $comment, bool $submit, Admin $by): Evaluation
+    {
+        if (! $this->mayScore($by, $employee)) {
+            throw ValidationException::withMessages(['evaluation' => 'You cannot score this person.']);
+        }
+
+        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period) !== 1) {
+            throw ValidationException::withMessages(['period' => 'Use a month like 2026-12.']);
+        }
+
+        $criteria = $this->criteriaFor($employee)->keyBy('id');
+
+        if ($criteria->isEmpty()) {
+            throw ValidationException::withMessages(['evaluation' => 'HR has not set any criteria for this department yet.']);
+        }
+
+        foreach ($criteria as $id => $criterion) {
+            $value = $scores[$id] ?? null;
+
+            if (! is_numeric($value) || (float) $value < 0 || (float) $value > 10) {
+                throw ValidationException::withMessages(['scores' => "Give \"{$criterion->name}\" a score from 0 to 10."]);
+            }
+        }
+
+        return DB::connection('admin')->transaction(function () use ($employee, $period, $scores, $comment, $submit, $by, $criteria): Evaluation {
+            $evaluation = Evaluation::query()->where('employee_id', $employee->id)->where('period', $period)->lockForUpdate()->first()
+                ?? Evaluation::create(['employee_id' => $employee->id, 'period' => $period]);
+
+            if ($evaluation->status === 'published') {
+                throw ValidationException::withMessages(['evaluation' => 'This evaluation is already published. HR can reopen it after an appeal.']);
+            }
+
+            $evaluation->scores()->delete();
+            $weighted = BigDecimal::zero();
+            $weights = 0;
+
+            foreach ($criteria as $id => $criterion) {
+                $evaluation->scores()->create(['criterion_id' => $id, 'criterion_name' => $criterion->name, 'weight' => $criterion->weight, 'score' => (string) $scores[$id]]);
+                $weighted = $weighted->plus(BigDecimal::of((string) $scores[$id])->multipliedBy($criterion->weight));
+                $weights += $criterion->weight;
+            }
+
+            $evaluation->update([
+                'evaluator_admin_id' => $by->getKey(),
+                'evaluator_name' => $by->name,
+                'comment' => $comment,
+                'total_score' => $weights === 0 ? null : (string) $weighted->dividedBy($weights, 2, RoundingMode::HalfUp),
+                'status' => $submit ? 'submitted' : 'draft',
+                'submitted_at' => $submit ? now() : null,
+            ]);
+
+            return $evaluation;
+        });
+    }
+
+    /**
+     * What the scoring form needs for one person and month.
+     *
+     * @return array<string, mixed>
+     */
+    public function form(Employee $employee, string $period): array
+    {
+        $existing = Evaluation::query()->with('scores')->where('employee_id', $employee->id)->where('period', $period)->first();
+        $given = $existing?->scores->keyBy('criterion_id');
+
+        return [
+            'employee' => ['id' => $employee->id, 'name' => $employee->full_name],
+            'period' => $period,
+            'status' => $existing?->status,
+            'comment' => $existing?->comment,
+            'criteria' => $this->criteriaFor($employee)->map(fn (EvaluationCriterion $c): array => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'weight' => $c->weight,
+                'score' => $given?->get($c->id)?->score,
+            ])->values()->all(),
+        ];
+    }
+
+    public function publish(Evaluation $evaluation): Evaluation
+    {
+        if ($evaluation->status !== 'submitted') {
+            throw ValidationException::withMessages(['evaluation' => 'Only a submitted evaluation can be published.']);
+        }
+
+        $evaluation->update(['status' => 'published', 'published_at' => now()]);
+
+        return $evaluation;
+    }
+
+    public function appeal(Evaluation $evaluation, Employee $by, string $reason): EvaluationAppeal
+    {
+        $days = (int) config('performance.appeal_window_days');
+
+        if ($evaluation->employee_id !== $by->id || $evaluation->status !== 'published') {
+            throw ValidationException::withMessages(['appeal' => 'You can only appeal your own published result.']);
+        }
+
+        if ($evaluation->published_at->addDays($days)->isPast()) {
+            throw ValidationException::withMessages(['appeal' => "The {$days}-day window to appeal has closed."]);
+        }
+
+        if ($evaluation->appeal()->exists()) {
+            throw ValidationException::withMessages(['appeal' => 'You have already appealed this month.']);
+        }
+
+        return $evaluation->appeal()->create(['reason' => $reason, 'status' => 'open']);
+    }
+
+    /**
+     * HR answers an appeal. Reopening sends the evaluation back to the scorer
+     * as a draft; otherwise the published result stands.
+     */
+    public function resolveAppeal(EvaluationAppeal $appeal, string $response, bool $reopen, Admin $by): EvaluationAppeal
+    {
+        if ($appeal->status !== 'open') {
+            throw ValidationException::withMessages(['appeal' => 'This appeal is already answered.']);
+        }
+
+        DB::connection('admin')->transaction(function () use ($appeal, $response, $reopen, $by): void {
+            $appeal->update(['status' => 'resolved', 'response' => $response, 'resolved_by_name' => $by->name, 'resolved_at' => now()]);
+
+            if ($reopen) {
+                Evaluation::query()->whereKey($appeal->evaluation_id)->update(['status' => 'draft', 'published_at' => null]);
+            }
+        });
+
+        return $appeal;
+    }
+}

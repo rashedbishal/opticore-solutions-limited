@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\Evaluation;
+use App\Models\EvaluationAppeal;
+use App\Models\EvaluationCriterion;
+use App\Support\Performance\Evaluations;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * HR and Super Admins: criteria, scoring, publishing and appeals.
+ * Gated by the `evaluations` permission key.
+ */
+class EvaluationController extends Controller
+{
+    public function __construct(private readonly Evaluations $evaluations) {}
+
+    public function index(Request $request): Response
+    {
+        $period = $request->validate(['period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'] ?? now()->format('Y-m');
+        $admin = $request->user('admin');
+        $done = Evaluation::query()->with('appeal')->where('period', $period)->get()->keyBy('employee_id');
+
+        return Inertia::render('Admin/Evaluations/Index', [
+            'period' => $period,
+            'rows' => Employee::query()->where('status', 'active')->with('department')->orderBy('full_name')->get()->map(fn (Employee $e): array => [
+                'employee_id' => $e->id,
+                'name' => $e->full_name,
+                'department' => $e->department->name,
+                'evaluation_id' => $done->get($e->id)?->id,
+                'status' => $done->get($e->id)?->status,
+                'score' => $done->get($e->id)?->total_score,
+                'appeal' => $done->get($e->id)?->appeal === null ? null : [
+                    'id' => $done->get($e->id)->appeal->id,
+                    'reason' => $done->get($e->id)->appeal->reason,
+                    'status' => $done->get($e->id)->appeal->status,
+                    'response' => $done->get($e->id)->appeal->response,
+                ],
+                'can_score' => $this->evaluations->mayScore($admin, $e),
+            ])->all(),
+            'criteria' => EvaluationCriterion::query()->orderBy('department_id')->orderBy('id')->get(['id', 'department_id', 'name', 'weight', 'is_active']),
+            'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function score(Request $request, Employee $employee): Response
+    {
+        $period = $request->validate(['period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'];
+        abort_unless($this->evaluations->mayScore($request->user('admin'), $employee), 403);
+
+        return Inertia::render('Admin/Evaluations/Score', ['form' => $this->evaluations->form($employee, $period)]);
+    }
+
+    public function save(Request $request, Employee $employee): RedirectResponse
+    {
+        $validated = $request->validate([
+            'period' => ['required', 'string'],
+            'scores' => ['required', 'array'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+            'submit' => ['boolean'],
+        ]);
+
+        $this->evaluations->save($employee, $validated['period'], $validated['scores'], $validated['comment'] ?? null, (bool) ($validated['submit'] ?? false), $request->user('admin'));
+
+        return redirect()->route('admin.evaluations.index', ['period' => $validated['period']])->with('success', 'Saved.');
+    }
+
+    public function publish(Evaluation $evaluation): RedirectResponse
+    {
+        $this->evaluations->publish($evaluation);
+
+        return back()->with('success', 'Published. The employee can now see it.');
+    }
+
+    public function resolveAppeal(Request $request, EvaluationAppeal $appeal): RedirectResponse
+    {
+        $validated = $request->validate(['response' => ['required', 'string', 'max:2000'], 'reopen' => ['boolean']]);
+
+        $this->evaluations->resolveAppeal($appeal, $validated['response'], (bool) ($validated['reopen'] ?? false), $request->user('admin'));
+
+        return back()->with('success', 'Appeal answered.');
+    }
+
+    public function storeCriterion(Request $request): RedirectResponse
+    {
+        EvaluationCriterion::create($request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'weight' => ['required', 'integer', 'min:1', 'max:100'],
+            'department_id' => ['nullable', 'integer'],
+        ]));
+
+        return back()->with('success', 'Criterion added.');
+    }
+
+    public function updateCriterion(Request $request, EvaluationCriterion $criterion): RedirectResponse
+    {
+        $criterion->update($request->validate([
+            'name' => ['sometimes', 'string', 'max:120'],
+            'weight' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]));
+
+        return back()->with('success', 'Saved. Past evaluations keep the weights they were scored with.');
+    }
+}

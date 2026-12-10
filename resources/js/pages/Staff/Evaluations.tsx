@@ -1,0 +1,134 @@
+import type { ReactNode } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import StaffLayout from '@/components/Layout/StaffLayout';
+
+interface Result {
+    id: number;
+    period: string;
+    total: string | null;
+    comment: string | null;
+    scores: { name: string; weight: number; score: string }[];
+    can_appeal: boolean;
+    appeal: { status: string; response: string | null } | null;
+}
+
+interface Props {
+    period: string;
+    results: Result[];
+    team: { id: number; name: string; status: string | null }[];
+}
+
+function ResultCard({ result }: { result: Result }) {
+    const [reason, setReason] = useState('');
+    const errors = usePage().props.errors as Record<string, string | undefined>;
+
+    return (
+        <li className="neo-panel rounded-2xl p-5 text-sm">
+            <p className="text-lg font-black">
+                {result.period}: {result.total}/10
+            </p>
+            <ul className="mt-2 space-y-1">
+                {result.scores.map((s) => (
+                    <li key={s.name}>
+                        {s.name}: {s.score}{' '}
+                        <span className="text-xs text-theme-muted">
+                            (weight {s.weight})
+                        </span>
+                    </li>
+                ))}
+            </ul>
+            {result.comment && <p className="mt-2 italic">{result.comment}</p>}
+            {result.appeal && (
+                <p className="mt-2 text-xs text-theme-muted">
+                    Your appeal: {result.appeal.status}
+                    {result.appeal.response && ` — ${result.appeal.response}`}
+                </p>
+            )}
+            {result.can_appeal && (
+                <div className="mt-3 space-y-2">
+                    <label
+                        htmlFor={`appeal-${result.id}`}
+                        className="block text-xs font-bold"
+                    >
+                        Think it is unfair? Tell HR why (one appeal per month)
+                    </label>
+                    <input
+                        id={`appeal-${result.id}`}
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        className="w-full rounded-xl border border-theme bg-theme-surface px-3 py-2"
+                    />
+                    {errors.appeal && (
+                        <p className="text-xs text-red-500">{errors.appeal}</p>
+                    )}
+                    <button
+                        type="button"
+                        disabled={!reason}
+                        onClick={() =>
+                            router.post(
+                                `/staff/evaluations/${result.id}/appeal`,
+                                { reason },
+                                { preserveScroll: true },
+                            )
+                        }
+                        className="rounded-xl border border-theme px-4 py-2 text-xs font-bold disabled:opacity-50"
+                    >
+                        Send appeal
+                    </button>
+                </div>
+            )}
+        </li>
+    );
+}
+
+export default function StaffEvaluations({ period, results, team }: Props) {
+    return (
+        <>
+            <Head title="My evaluations" />
+            <h1 className="text-3xl font-black">My evaluations</h1>
+
+            {team.length > 0 && (
+                <section className="mt-6">
+                    <h2 className="mb-2 text-lg font-bold">
+                        Score your team for {period}
+                    </h2>
+                    <ul className="space-y-1 text-sm">
+                        {team.map((m) => (
+                            <li key={m.id}>
+                                <Link
+                                    href={`/staff/evaluations/team/${m.id}?period=${period}`}
+                                    className="font-bold text-cyan-500"
+                                >
+                                    {m.name}
+                                </Link>{' '}
+                                <span className="text-xs text-theme-muted">
+                                    {m.status ?? 'not started'}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            <section className="mt-8">
+                <h2 className="mb-2 text-lg font-bold">My results</h2>
+                {results.length === 0 ? (
+                    <p className="text-sm text-theme-muted">
+                        Nothing published yet.
+                    </p>
+                ) : (
+                    <ul className="space-y-3">
+                        {results.map((r) => (
+                            <ResultCard key={r.id} result={r} />
+                        ))}
+                    </ul>
+                )}
+            </section>
+        </>
+    );
+}
+
+StaffEvaluations.layout = (page: ReactNode) => (
+    <StaffLayout>{page}</StaffLayout>
+);

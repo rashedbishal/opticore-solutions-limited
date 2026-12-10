@@ -1,0 +1,276 @@
+import type { ReactNode } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import AdminLayout from '@/components/Layout/AdminLayout';
+import adminRoutes from '@/routes/admin';
+
+const INPUT =
+    'rounded-lg border border-white/8 bg-white/4 px-2 py-1.5 text-sm text-white outline-none focus:border-violet-500/50';
+const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
+const BUTTON =
+    'rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-200 disabled:opacity-50';
+
+interface Row {
+    employee_id: number;
+    name: string;
+    department: string;
+    evaluation_id: number | null;
+    status: string | null;
+    score: string | null;
+    appeal: {
+        id: number;
+        reason: string;
+        status: string;
+        response: string | null;
+    } | null;
+    can_score: boolean;
+}
+
+interface Props {
+    period: string;
+    rows: Row[];
+    criteria: {
+        id: number;
+        department_id: number | null;
+        name: string;
+        weight: number;
+        is_active: boolean;
+    }[];
+    departments: { id: number; name: string }[];
+}
+
+const routes = adminRoutes.evaluations;
+
+function AppealBox({ appeal }: { appeal: NonNullable<Row['appeal']> }) {
+    const [response, setResponse] = useState('');
+
+    return (
+        <div className="mt-1 text-xs text-amber-300">
+            Appeal: {appeal.reason}
+            {appeal.status === 'resolved' ? (
+                <span className="text-zinc-400">
+                    {' '}
+                    — answered: {appeal.response}
+                </span>
+            ) : (
+                <span className="ml-2 inline-flex flex-wrap items-center gap-2">
+                    <input
+                        aria-label="Answer to the appeal"
+                        value={response}
+                        onChange={(e) => setResponse(e.target.value)}
+                        className={`${INPUT} w-64`}
+                    />
+                    {[false, true].map((reopen) => (
+                        <button
+                            key={String(reopen)}
+                            type="button"
+                            disabled={!response}
+                            className={BUTTON}
+                            onClick={() =>
+                                router.post(
+                                    routes.appeals.resolve.url(appeal.id),
+                                    { response, reopen },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {reopen
+                                ? 'Answer and reopen for re-scoring'
+                                : 'Answer, result stands'}
+                        </button>
+                    ))}
+                </span>
+            )}
+        </div>
+    );
+}
+
+export default function EvaluationsIndex({
+    period,
+    rows,
+    criteria,
+    departments,
+}: Props) {
+    const [name, setName] = useState('');
+    const [weight, setWeight] = useState('1');
+    const [dept, setDept] = useState('');
+
+    return (
+        <div className="mx-auto max-w-5xl space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+                <h1 className="text-2xl font-bold text-white">Evaluations</h1>
+                <label className="text-sm text-zinc-300">
+                    Month
+                    <input
+                        type="month"
+                        value={period}
+                        onChange={(e) =>
+                            e.target.value &&
+                            router.get(
+                                routes.index.url({
+                                    query: { period: e.target.value },
+                                }),
+                            )
+                        }
+                        className={`${INPUT} ml-2`}
+                    />
+                </label>
+            </div>
+
+            <div className={CARD}>
+                <table className="w-full text-left text-sm text-zinc-300">
+                    <thead className="text-xs text-zinc-500">
+                        <tr>
+                            <th className="py-2">Employee</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Score</th>
+                            <th />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map((r) => (
+                            <tr
+                                key={r.employee_id}
+                                className="border-t border-white/5 align-top"
+                            >
+                                <td className="py-2">
+                                    {r.name}
+                                    {r.appeal && (
+                                        <AppealBox appeal={r.appeal} />
+                                    )}
+                                </td>
+                                <td>{r.department}</td>
+                                <td>{r.status ?? 'not started'}</td>
+                                <td>{r.score ? `${r.score}/10` : '—'}</td>
+                                <td className="space-x-2 whitespace-nowrap">
+                                    {r.can_score &&
+                                        r.status !== 'published' && (
+                                            <Link
+                                                href={routes.score.url(
+                                                    { employee: r.employee_id },
+                                                    { query: { period } },
+                                                )}
+                                                className="text-cyan-300"
+                                            >
+                                                Score
+                                            </Link>
+                                        )}
+                                    {r.status === 'submitted' &&
+                                        r.evaluation_id && (
+                                            <button
+                                                type="button"
+                                                className={BUTTON}
+                                                onClick={() =>
+                                                    router.post(
+                                                        routes.publish.url(
+                                                            r.evaluation_id!,
+                                                        ),
+                                                        {},
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
+                                            >
+                                                Publish
+                                            </button>
+                                        )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className={CARD}>
+                <h2 className="mb-1 text-lg font-bold text-white">Criteria</h2>
+                <p className="mb-3 text-sm text-zinc-400">
+                    What each department is scored on, with a weight. A
+                    criterion with no department applies to everyone. Scores are
+                    0 to 10; the result is the weighted average.
+                </p>
+                <ul className="space-y-1 text-sm text-zinc-300">
+                    {criteria.map((c) => (
+                        <li key={c.id} className="flex items-center gap-3">
+                            <span className="flex-1">
+                                {c.name}{' '}
+                                <span className="text-xs text-zinc-500">
+                                    weight {c.weight} ·{' '}
+                                    {departments.find(
+                                        (d) => d.id === c.department_id,
+                                    )?.name ?? 'everyone'}
+                                </span>
+                            </span>
+                            <label className="flex items-center gap-1 text-xs">
+                                <input
+                                    type="checkbox"
+                                    checked={c.is_active}
+                                    onChange={(e) =>
+                                        router.put(
+                                            routes.criteria.update.url(c.id),
+                                            { is_active: e.target.checked },
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                />
+                                Active
+                            </label>
+                        </li>
+                    ))}
+                </ul>
+                <div className="mt-3 flex flex-wrap gap-2">
+                    <input
+                        aria-label="Criterion name"
+                        placeholder="New criterion"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className={INPUT}
+                    />
+                    <input
+                        aria-label="Weight"
+                        type="number"
+                        min={1}
+                        value={weight}
+                        onChange={(e) => setWeight(e.target.value)}
+                        className={`${INPUT} w-20`}
+                    />
+                    <select
+                        aria-label="Department"
+                        value={dept}
+                        onChange={(e) => setDept(e.target.value)}
+                        className={INPUT}
+                    >
+                        <option value="">Everyone</option>
+                        {departments.map((d) => (
+                            <option key={d.id} value={d.id}>
+                                {d.name}
+                            </option>
+                        ))}
+                    </select>
+                    <button
+                        type="button"
+                        disabled={!name}
+                        className={BUTTON}
+                        onClick={() =>
+                            router.post(
+                                routes.criteria.store.url(),
+                                { name, weight, department_id: dept || null },
+                                {
+                                    preserveScroll: true,
+                                    onSuccess: () => setName(''),
+                                },
+                            )
+                        }
+                    >
+                        Add criterion
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+EvaluationsIndex.layout = (page: ReactNode) => (
+    <AdminLayout title="Evaluations">{page}</AdminLayout>
+);
