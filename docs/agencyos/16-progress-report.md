@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixtieth update)
-**Overall progress: about 89%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (sixty-first update)
+**Overall progress: about 90%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -31,7 +31,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 171.4. Overall: 171.4 / 191 = **89%**.
+Total weight: 191. Points done: 172.0. Overall: 172.0 / 191 = **90%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Total weight: 191. Points done: 171.4. Overall: 171.4 / 191 = **89%**.
 | M8 | Employees and HR | 12 | 95% | 11.4 |
 | M9 | Attendance, leave, overtime | 8 | 95% | 7.6 |
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
-| M11 | Super Admin control centre | 12 | 90% | 10.8 |
+| M11 | Super Admin control centre | 12 | 95% | 11.4 |
 | M12 | Finance and accounting | 12 | 85% | 10.2 |
 | M13 | Notifications and meetings | 8 | 95% | 7.6 |
 | M14 | AI and automation | 12 | 85% | 10.2 |
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 171.4. Overall: 171.4 / 191 = **89%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Super Admins can suspend and reinstate staff accounts, one or many, with a reason.
 - The client chat window says whether a counselor is online right now.
 - A Team Leader can refuse extra time and offer another date; the person asking is told.
 - Project closure with checklists, waiting-for-client tracking with reminders, a per-project due-date
@@ -367,3 +368,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 89% | Editable staff order emails, AI translation switch, waiting-for-client tracking, per-project due-date rule. |
 | 2026-12-10 | 89% | Refused extensions can carry another date, and the requester is told. |
 | 2026-12-10 | 89% | Chat window shows whether a counselor is online. |
+| 2026-12-10 | 90% | Suspend and reinstate staff accounts, singly or in bulk, with a reason. |
