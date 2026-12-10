@@ -39,6 +39,7 @@ class AdminPermissions
             ['key' => 'brands', 'label' => 'Brands'],
             ['key' => 'users', 'label' => 'Admins'],
             ['key' => 'employees', 'label' => 'Employees'],
+            ['key' => 'projects', 'label' => 'Projects'],
             ['key' => 'clients', 'label' => 'Clients'],
             ['key' => 'tasks', 'label' => 'Client Workflow'],
             ['key' => 'client-reviews', 'label' => 'Review Control'],

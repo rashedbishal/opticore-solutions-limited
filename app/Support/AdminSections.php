@@ -77,13 +77,13 @@ class AdminSections
                 'role' => 'Agency Operations role',
                 'description' => 'Projects, tasks, staff and daily operations.',
                 'modules' => [
+                    ['key' => 'projects', 'label' => 'Projects', 'href' => '/admin/projects'],
                     ['key' => 'tasks', 'label' => 'Client Workflow', 'href' => '/admin/tasks'],
                     ['key' => 'job-listings', 'label' => 'Job Listings', 'href' => '/admin/job-listings'],
                     ['key' => 'job-applications', 'label' => 'Job Applications', 'href' => '/admin/job-applications'],
                     ['key' => 'meal-management', 'label' => 'Meal Management', 'href' => '/admin/meal-management'],
                 ],
                 'planned' => [
-                    ['code' => 'M6', 'label' => 'Projects and tasks'],
                     ['code' => 'M7', 'label' => 'Templates and assignment'],
                     ['code' => 'M8', 'label' => 'Employees and departments'],
                     ['code' => 'M9', 'label' => 'Attendance and leave'],

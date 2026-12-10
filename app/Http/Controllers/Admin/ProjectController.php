@@ -1,0 +1,215 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\Project;
+use App\Models\ProjectStatus;
+use App\Models\ProjectTask;
+use App\Models\ServiceOrder;
+use App\Models\SubProject;
+use App\Support\Projects\Projects;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Projects and tasks. Gated by the `projects` permission key; approving a
+ * sub-project is further limited to that department's Team Leader.
+ */
+class ProjectController extends Controller
+{
+    public function __construct(private readonly Projects $projects) {}
+
+    public function index(): Response
+    {
+        $projects = Project::query()->with(['status', 'serviceOrder:id,reference'])->latest()->get();
+        $pmNames = Employee::query()->whereIn('id', $projects->pluck('pm_employee_id')->filter())->pluck('full_name', 'id');
+
+        return Inertia::render('Admin/Project/Index', [
+            'projects' => $projects->map(fn (Project $p): array => [
+                'id' => $p->id,
+                'reference' => $p->reference,
+                'name' => $p->name,
+                'order' => $p->serviceOrder->reference,
+                'status' => $p->status->name,
+                'pm' => $pmNames[$p->pm_employee_id] ?? null,
+                'progress' => $this->projects->progress($p),
+                'due_on' => $p->due_on?->toDateString(),
+            ])->all(),
+            'orders' => ServiceOrder::withoutGlobalScopes()->whereNotIn('id', Project::withoutGlobalScopes()->select('service_order_id'))
+                ->latest()->get(['id', 'reference'])->all(),
+            'employees' => $this->employees(),
+            'statuses' => ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_finished']),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'service_order_id' => ['required', 'string'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'pm_employee_id' => ['nullable', 'integer'],
+        ]);
+
+        $order = ServiceOrder::withoutGlobalScopes()->findOrFail($validated['service_order_id']);
+        $project = $this->projects->createFromOrder($order, $validated['name'] ?? null, $validated['pm_employee_id'] ?? null);
+
+        return redirect()->route('admin.projects.show', $project->id)->with('success', 'Project created.');
+    }
+
+    public function show(Project $project): Response
+    {
+        $project->load(['status', 'serviceOrder:id,reference', 'subProjects.tasks.status']);
+        $admin = auth('admin')->user();
+        $employees = Employee::query()->pluck('full_name', 'id');
+
+        return Inertia::render('Admin/Project/Show', [
+            'project' => [
+                'id' => $project->id,
+                'reference' => $project->reference,
+                'name' => $project->name,
+                'order' => $project->serviceOrder->reference,
+                'status_id' => $project->status_id,
+                'pm_employee_id' => $project->pm_employee_id,
+                'due_on' => $project->due_on?->toDateString(),
+                'progress' => $this->projects->progress($project),
+            ],
+            'subProjects' => $project->subProjects->map(fn (SubProject $s): array => [
+                'id' => $s->id,
+                'name' => $s->name,
+                'department_id' => $s->department_id,
+                'approval' => $s->approval,
+                'decided_by' => $s->decided_by_name,
+                'can_decide' => $admin !== null && $s->approval === 'pending' && $this->projects->mayDecide($s, $admin),
+                'tasks' => $s->tasks->map(fn (ProjectTask $t): array => [
+                    'id' => $t->id,
+                    'title' => $t->title,
+                    'status_id' => $t->status_id,
+                    'estimated_hours' => $t->estimated_hours,
+                    'due_on' => $t->due_on?->toDateString(),
+                    'assignees' => collect($t->assigneeIds())->map(fn (int $id): array => ['id' => $id, 'name' => $employees[$id] ?? '?'])->all(),
+                ])->all(),
+            ])->all(),
+            'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'employees' => $this->employees(),
+            'statuses' => ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_finished']),
+        ]);
+    }
+
+    public function update(Request $request, Project $project): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'status_id' => ['sometimes', 'integer', 'exists:project_statuses,id'],
+            'pm_employee_id' => ['nullable', 'integer'],
+            'due_on' => ['nullable', 'date'],
+        ]);
+
+        $project->update($validated);
+
+        return back()->with('success', 'Project saved.');
+    }
+
+    public function storeSubProject(Request $request, Project $project): RedirectResponse
+    {
+        $validated = $request->validate(['name' => ['required', 'string', 'max:255'], 'department_id' => ['required', 'integer']]);
+
+        $this->projects->addSubProject($project, $validated['name'], $validated['department_id']);
+
+        return back()->with('success', 'Sub-project added. Its Team Leader must approve it before work starts.');
+    }
+
+    public function decide(Request $request, SubProject $subProject): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'note' => ['nullable', 'string', 'max:255']]);
+
+        $this->projects->decide($subProject, (bool) $validated['approve'], $validated['note'] ?? null, $request->user('admin'));
+
+        return back()->with('success', $validated['approve'] ? 'Approved. Work can start.' : 'Rejected.');
+    }
+
+    public function storeTask(Request $request, SubProject $subProject): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'estimated_hours' => ['required', 'numeric', 'min:0.25', 'max:1000'],
+            'due_on' => ['nullable', 'date'],
+        ]);
+
+        $this->projects->addTask($subProject, $validated['title'], (string) $validated['estimated_hours'], $validated['due_on'] ?? null);
+
+        return back();
+    }
+
+    public function updateTask(Request $request, ProjectTask $task): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status_id' => ['sometimes', 'integer', 'exists:project_statuses,id'],
+            'assignees' => ['sometimes', 'array'],
+            'assignees.*' => ['integer'],
+            'estimated_hours' => ['sometimes', 'numeric', 'min:0.25', 'max:1000'],
+            'due_on' => ['nullable', 'date'],
+        ]);
+
+        if (isset($validated['status_id'])) {
+            $this->projects->setTaskStatus($task, (int) $validated['status_id']);
+        }
+
+        if (isset($validated['assignees'])) {
+            $this->projects->assign($task, $validated['assignees']);
+        }
+
+        $task->update(collect($validated)->only(['estimated_hours', 'due_on'])->all());
+
+        return back();
+    }
+
+    public function destroyTask(ProjectTask $task): RedirectResponse
+    {
+        $task->delete();
+
+        return back();
+    }
+
+    public function storeStatus(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['name' => ['required', 'string', 'max:60'], 'is_finished' => ['sometimes', 'boolean']]);
+
+        ProjectStatus::create($validated + ['sort_order' => (int) ProjectStatus::max('sort_order') + 1]);
+
+        return back()->with('success', 'Status added.');
+    }
+
+    public function updateStatus(Request $request, ProjectStatus $status): RedirectResponse
+    {
+        $status->update($request->validate(['name' => ['required', 'string', 'max:60'], 'is_finished' => ['sometimes', 'boolean']]));
+
+        return back()->with('success', 'Status saved.');
+    }
+
+    public function destroyStatus(ProjectStatus $status): RedirectResponse
+    {
+        $inUse = Project::withoutGlobalScopes()->where('status_id', $status->id)->exists() || ProjectTask::where('status_id', $status->id)->exists();
+
+        if ($inUse || ProjectStatus::count() <= 1) {
+            return back()->with('error', 'This status is in use, or is the last one, so it cannot be removed.');
+        }
+
+        $status->delete();
+
+        return back()->with('success', 'Status removed.');
+    }
+
+    /**
+     * @return array<int, array{id: int, name: string}>
+     */
+    private function employees(): array
+    {
+        return Employee::query()->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name'])
+            ->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all();
+    }
+}

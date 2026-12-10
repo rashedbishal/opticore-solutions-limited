@@ -50,6 +50,7 @@ use App\Http\Controllers\Admin\OrganisationController as AdminOrganisationContro
 use App\Http\Controllers\Admin\PendingPaymentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
 use App\Http\Controllers\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
@@ -342,6 +343,20 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::prefix('projects')->name('projects.')->group(function () {
+        Route::get('/', [AdminProjectController::class, 'index'])->name('index');
+        Route::post('/', [AdminProjectController::class, 'store'])->name('store');
+        Route::post('statuses', [AdminProjectController::class, 'storeStatus'])->name('statuses.store');
+        Route::put('statuses/{status}', [AdminProjectController::class, 'updateStatus'])->name('statuses.update');
+        Route::delete('statuses/{status}', [AdminProjectController::class, 'destroyStatus'])->name('statuses.destroy');
+        Route::post('sub-projects/{subProject}/decision', [AdminProjectController::class, 'decide'])->name('sub-projects.decide');
+        Route::post('sub-projects/{subProject}/tasks', [AdminProjectController::class, 'storeTask'])->name('tasks.store');
+        Route::put('tasks/{task}', [AdminProjectController::class, 'updateTask'])->name('tasks.update');
+        Route::delete('tasks/{task}', [AdminProjectController::class, 'destroyTask'])->name('tasks.destroy');
+        Route::get('{project}', [AdminProjectController::class, 'show'])->name('show');
+        Route::put('{project}', [AdminProjectController::class, 'update'])->name('update');
+        Route::post('{project}/sub-projects', [AdminProjectController::class, 'storeSubProject'])->name('sub-projects.store');
+    });
     Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'show'])->name('employees.offboarding.show');
     Route::post('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'start'])->name('employees.offboarding.start');
