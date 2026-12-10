@@ -58,7 +58,7 @@ class Admin extends Authenticatable
      */
     protected $hidden = [
         'password',
-        'remember_token',
+        'remember_token', 'two_factor_secret', 'two_factor_recovery', 'two_factor_last_step',
     ];
 
     protected static function booted(): void

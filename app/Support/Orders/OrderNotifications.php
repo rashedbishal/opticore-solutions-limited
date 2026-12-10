@@ -233,6 +233,12 @@ class OrderNotifications
         ], 'View my invoice', route('invoices.show', $invoice));
     }
 
+    /** Straight to the inbox, never kept in the alerts list: sign-in codes and security notices. */
+    public function sendNow(string $email, string $name, string $subject, string $headline, array $lines, string $label, string $url): void
+    {
+        Mail::to($email)->queue(new OrderFlowMail($subject, $name, $headline, array_values($lines), $label, $url));
+    }
+
     /** An email to anyone by address, for example a client invited to a meeting. */
     public function toPerson(string $email, string $name, string $subject, string $headline, array $lines, string $label, string $url): void
     {

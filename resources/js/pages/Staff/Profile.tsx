@@ -189,6 +189,12 @@ export default function StaffProfile({ profile }: Props) {
                 )}
             </form>
             <ProtectedDetails />
+            <a
+                href="/two-factor/setup"
+                className="mt-8 block text-sm font-bold text-cyan-500"
+            >
+                Two-step sign-in →
+            </a>
         </>
     );
 }

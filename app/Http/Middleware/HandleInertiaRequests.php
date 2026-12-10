@@ -32,6 +32,7 @@ class HandleInertiaRequests extends Middleware
      * @var array<int, string>
      */
     protected $withoutSsr = [
+        'two-factor/*',
         'admin/*',
         'staff',
         'staff/*',

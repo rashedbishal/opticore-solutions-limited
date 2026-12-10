@@ -49,6 +49,12 @@ export default function Home({ sections }: HomeProps) {
                     </div>
                 </motion.div>
             ))}
+            <a
+                href="/two-factor/setup"
+                className="text-sm text-cyan-300 hover:text-cyan-200"
+            >
+                Protect your account with two-step sign-in →
+            </a>
         </div>
     );
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\Attendance\AttendanceClock;
+use App\Support\Security\TwoFactor;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,17 @@ class EnsureAdminSessionIsCurrent
     public function handle(Request $request, Closure $next): Response
     {
         $admin = Auth::guard('admin')->user();
+
+        // Two-step sign-in, for the mother admin too.
+        if ($admin && ! $request->is('two-factor/*', 'staff/logout', 'admin/logout')) {
+            if (TwoFactor::enrolled($admin) && ! TwoFactor::passed($request, $admin)) {
+                return redirect()->guest(route('two-factor.challenge'));
+            }
+
+            if (! TwoFactor::enrolled($admin) && TwoFactor::required()) {
+                return redirect()->route('two-factor.setup');
+            }
+        }
 
         if (! $admin || $admin->is_super_admin) {
             return $next($request);

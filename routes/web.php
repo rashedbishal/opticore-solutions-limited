@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatContr
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\AutomationController as AdminAutomationController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
@@ -156,6 +157,17 @@ Route::post('/broadcasting/auth', function (Request $request) {
 
     return Broadcast::auth($request);
 })->middleware(['web', 'auth:web,admin']);
+
+// Two-step sign-in for staff. Outside `admin.session`, which sends people here.
+Route::middleware('auth:admin')->prefix('two-factor')->name('two-factor.')->group(function () {
+    Route::get('setup', [TwoFactorController::class, 'setup'])->name('setup');
+    Route::post('setup', [TwoFactorController::class, 'confirm'])->middleware('throttle:two-factor')->name('confirm');
+    Route::delete('setup', [TwoFactorController::class, 'disable'])->middleware('throttle:two-factor')->name('disable');
+    Route::put('required', [TwoFactorController::class, 'requireForAll'])->name('required');
+    Route::get('challenge', [TwoFactorController::class, 'challenge'])->name('challenge');
+    Route::post('challenge', [TwoFactorController::class, 'verify'])->middleware('throttle:two-factor')->name('verify');
+    Route::post('email', [TwoFactorController::class, 'email'])->middleware('throttle:two-factor')->name('email');
+});
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 

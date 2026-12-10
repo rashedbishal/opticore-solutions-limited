@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use App\Support\Ai\AiProvider;
 use App\Support\Ai\GeminiProvider;
+use App\Support\Security\NewDeviceAlert;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -69,6 +71,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(Login::class, [NewDeviceAlert::class, 'handle']);
+
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by('two-factor:'.$request->user('admin')?->getKey()));
+
         Sanctum::usePersonalAccessTokenModel(CallingAppToken::class);
 
         $this->configureDefaults();
