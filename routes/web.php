@@ -371,6 +371,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/evaluations/team/{member}', [StaffEvaluationController::class, 'save'])->name('evaluations.save');
         Route::post('/evaluations/{evaluation}/appeal', [StaffEvaluationController::class, 'appeal'])->name('evaluations.appeal');
         Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
+        Route::get('/payslips/{payslip}/pdf', [StaffPayslipController::class, 'pdf'])->name('payslips.pdf');
         Route::get('/expenses', [StaffExpenseController::class, 'index'])->name('expenses');
         Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store');
         Route::post('/expenses/{expense}/decision', [StaffExpenseController::class, 'decide'])->name('expenses.decide');

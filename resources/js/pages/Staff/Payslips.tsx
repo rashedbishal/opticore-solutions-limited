@@ -38,6 +38,12 @@ export default function Payslips({ payslips }: Props) {
                                     </li>
                                 ))}
                             </ul>
+                            <a
+                                href={`/staff/payslips/${p.id}/pdf`}
+                                className="mt-2 inline-block font-bold text-cyan-500"
+                            >
+                                Download PDF
+                            </a>
                             <p className="mt-2 text-xs text-theme-muted">
                                 Paid by {p.pay_method}
                             </p>
