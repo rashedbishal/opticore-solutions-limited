@@ -74,6 +74,7 @@ const STATE_LABELS: Record<string, string> = {
 
 function DeliverableCard({ item }: { item: Deliverable }) {
     const upload = useForm<{ file: File | null }>({ file: null });
+    const link = useForm({ url: '', name: '' });
     const errors = upload.errors as Record<string, string | undefined>;
     const canUpload = ['needs_upload', 'changes_requested'].includes(
         item.state,
@@ -216,6 +217,51 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                     {errors.file && (
                         <p className="w-full text-xs text-red-400">
                             {errors.file}
+                        </p>
+                    )}
+                </form>
+            )}
+            {canUpload && (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        link.post(
+                            routes.deliverables.links.store.url(item.id),
+                            {
+                                preserveScroll: true,
+                                onSuccess: () => link.reset(),
+                            },
+                        );
+                    }}
+                    className="mt-2 flex flex-wrap items-center gap-2"
+                >
+                    <input
+                        type="url"
+                        aria-label={`Link for ${item.name}`}
+                        placeholder="Or a link (Drive, WeTransfer) for a very large file"
+                        value={link.data.url}
+                        onChange={(e) => link.setData('url', e.target.value)}
+                        className={`${INPUT} min-w-60 flex-1`}
+                    />
+                    <input
+                        aria-label="Name shown to the client"
+                        placeholder="Name"
+                        value={link.data.name}
+                        onChange={(e) => link.setData('name', e.target.value)}
+                        className={INPUT}
+                    />
+                    <button
+                        type="submit"
+                        className={BUTTON}
+                        disabled={
+                            link.processing || !link.data.url || !link.data.name
+                        }
+                    >
+                        Add the link
+                    </button>
+                    {(link.errors.url || link.errors.name) && (
+                        <p className="w-full text-xs text-red-400">
+                            {link.errors.url ?? link.errors.name}
                         </p>
                     )}
                 </form>

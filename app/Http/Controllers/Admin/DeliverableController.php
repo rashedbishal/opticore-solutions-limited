@@ -37,6 +37,15 @@ class DeliverableController extends Controller
         return back()->with('success', 'Uploaded. The Team Leader must review it before the client sees it.');
     }
 
+    public function uploadLink(Request $request, Deliverable $deliverable): RedirectResponse
+    {
+        $validated = $request->validate(['url' => ['required', 'url:https', 'max:1000'], 'name' => ['required', 'string', 'max:150']]);
+
+        $this->deliverables->uploadLink($deliverable, $validated['url'], $validated['name'], $request->user('admin'));
+
+        return back()->with('success', 'Link added. The Team Leader must review it before the client sees it.');
+    }
+
     public function review(Request $request, DeliverableVersion $version): RedirectResponse
     {
         $validated = $request->validate(['approve' => ['required', 'boolean'], 'note' => ['nullable', 'string', 'max:255']]);
@@ -68,8 +77,12 @@ class DeliverableController extends Controller
         return back()->with('success', 'Saved.');
     }
 
-    public function download(DeliverableVersion $version): StreamedResponse
+    public function download(DeliverableVersion $version): StreamedResponse|RedirectResponse
     {
+        if ($version->getAttribute('external_url') !== null) {
+            return redirect()->away($version->getAttribute('external_url'));
+        }
+
         abort_unless(Storage::disk('local')->exists($version->file_path), 404);
 
         return Storage::disk('local')->download($version->file_path, $version->original_name);

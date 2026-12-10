@@ -87,9 +87,13 @@ class ClientProjectController extends Controller
         return back()->with('success', $validated['approve'] ? 'Thank you, approved.' : 'We have your notes and will send a new version.');
     }
 
-    public function download(DeliverableVersion $version): StreamedResponse
+    public function download(DeliverableVersion $version): StreamedResponse|RedirectResponse
     {
         $this->authorizeVersion($version);
+
+        if ($version->getAttribute('external_url') !== null) {
+            return redirect()->away($version->getAttribute('external_url'));
+        }
 
         return Storage::disk('local')->download($version->file_path, $version->original_name);
     }

@@ -55,6 +55,32 @@ class Deliverables
     }
 
     /**
+     * A version that is a link to a file kept elsewhere (ARC-08).
+     */
+    public function uploadLink(Deliverable $deliverable, string $url, string $name, Admin $by): DeliverableVersion
+    {
+        return DB::transaction(function () use ($deliverable, $url, $name, $by): DeliverableVersion {
+            Deliverable::whereKey($deliverable->id)->lockForUpdate()->firstOrFail();
+            $deliverable->load('versions');
+
+            if (! in_array($deliverable->state(), ['needs_upload', 'changes_requested'], true)) {
+                throw ValidationException::withMessages(['url' => 'The latest version is still being reviewed or is with the client.']);
+            }
+
+            return $deliverable->versions()->create([
+                'version' => (int) $deliverable->versions()->max('version') + 1,
+                'file_path' => null,
+                'external_url' => $url,
+                'original_name' => $name,
+                'size' => 0,
+                'uploaded_by_admin_id' => $by->getKey(),
+                'uploaded_by_name' => $by->name,
+                'review' => 'pending',
+            ]);
+        });
+    }
+
+    /**
      * The department's Team Leader (or a Super Admin) checks the version before the client sees it.
      */
     public function review(DeliverableVersion $version, bool $approve, ?string $note, Admin $by): DeliverableVersion

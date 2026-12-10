@@ -712,6 +712,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('holds/{hold}/end', [AdminProjectController::class, 'endHold'])->name('hold.end');
         Route::post('{project}/deliverables', [AdminDeliverableController::class, 'store'])->name('deliverables.store');
         Route::post('deliverables/{deliverable}/versions', [AdminDeliverableController::class, 'upload'])->name('deliverables.upload');
+        Route::post('deliverables/{deliverable}/links', [AdminDeliverableController::class, 'uploadLink'])->name('deliverables.links.store');
         Route::put('deliverables/{deliverable}/revisions', [AdminDeliverableController::class, 'revisions'])->name('deliverables.revisions');
         Route::put('deliverables/versions/{version}/cause', [AdminDeliverableController::class, 'cause'])->name('deliverables.cause');
         Route::post('versions/{version}/review', [AdminDeliverableController::class, 'review'])->name('versions.review');
