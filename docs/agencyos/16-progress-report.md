@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fortieth update)
-**Overall progress: about 80%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (forty-first update)
+**Overall progress: about 81%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 153.1. Overall: 153.1 / 191 = **80%**.
+Total weight: 191. Points done: 154.1. Overall: 154.1 / 191 = **81%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -42,9 +42,9 @@ Total weight: 191. Points done: 153.1. Overall: 153.1 / 191 = **80%**.
 | M8 | Employees and HR | 12 | 90% | 10.8 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
 | M10 | Performance evaluation | 8 | 60% | 4.8 |
-| M11 | Super Admin control centre | 12 | 75% | 9.0 |
+| M11 | Super Admin control centre | 12 | 80% | 9.6 |
 | M12 | Finance and accounting | 12 | 75% | 9.0 |
-| M13 | Notifications and meetings | 8 | 85% | 6.8 |
+| M13 | Notifications and meetings | 8 | 90% | 7.2 |
 | M14 | AI and automation | 12 | 75% | 9.0 |
 | M15 | Security, change history, recovery | 8 | 95% | 7.6 |
 | M16 | Screens and navigation | 8 | 20% | 1.6 |
@@ -238,9 +238,8 @@ Total weight: 191. Points done: 153.1. Overall: 153.1 / 191 = **80%**.
 - **Group calls** (up to four people) and meeting features beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
-- **Smaller items:** password-protected payslips by email, preview media for form choices, the quick
-  response charge, editable email wording, browser push alerts, written reasons and previous-editor
-  approval for sensitive edits, restoring a backup from the screen.
+- **Smaller items:** password-protected payslips by email, preview media for form choices, editable
+  email wording, previous-editor approval for sensitive edits, restoring a backup from the screen.
 
 ## Quality checks
 
@@ -328,3 +327,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 78% | Disputed invoices, credit notes, automatic restore, payroll reminder. Existing tests pass. |
 | 2026-12-10 | 79% | Service estimates, one-off payroll adjustments. |
 | 2026-12-10 | 80% | Staff one-to-one calls. Not yet tried between real devices. |
+| 2026-12-10 | 81% | Written reasons for chosen actions, staff browser notifications, quick-response reminder. |
