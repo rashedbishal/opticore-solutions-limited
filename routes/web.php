@@ -420,6 +420,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('runs/{run}/approval', [AdminPayrollController::class, 'requestApproval'])->name('approval');
         Route::post('runs/{run}/decision', [AdminPayrollController::class, 'decide'])->name('decide');
         Route::post('runs/{run}/paid', [AdminPayrollController::class, 'markPaid'])->name('paid');
+        Route::post('runs/{run}/reopen', [AdminPayrollController::class, 'requestReopen'])->name('reopen');
+        Route::post('runs/{run}/reopen/decision', [AdminPayrollController::class, 'decideReopen'])->name('reopen.decide');
         Route::post('salaries/{employee}', [AdminPayrollController::class, 'setSalary'])->name('salary');
         Route::put('bank/{employee}', [AdminPayrollController::class, 'setBank'])->name('bank');
         Route::post('advances', [AdminPayrollController::class, 'storeAdvance'])->name('advances.store');

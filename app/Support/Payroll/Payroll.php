@@ -247,6 +247,73 @@ class Payroll
         return $approval !== null && $step !== null && $this->approvals->canDecide($approval, $step, $admin);
     }
 
+    /**
+     * Correcting a paid month (PAY-12): ask first, a Super Admin approves, and
+     * only then does the run go back to draft.
+     */
+    public function requestReopen(PayrollRun $run, string $reason, Admin $by): PayrollRun
+    {
+        if ($run->status !== 'paid') {
+            throw ValidationException::withMessages(['run' => 'Only a paid payroll needs reopening.']);
+        }
+
+        if ($this->pendingReopen($run) !== null) {
+            throw ValidationException::withMessages(['run' => 'A request to reopen is already waiting.']);
+        }
+
+        $approval = $this->approvals->request($run, 'payroll_reopen', $by, ['super_admin'], "Reopen payroll {$run->period}: {$reason}");
+        $run->update(['reopen_approval_request_id' => $approval->id]);
+
+        return $run;
+    }
+
+    public function decideReopen(PayrollRun $run, bool $approve, Admin $by): PayrollRun
+    {
+        $approval = $this->pendingReopen($run);
+        $step = $approval?->steps()->where('status', 'pending')->first();
+
+        if ($approval === null || $step === null || ! $this->approvals->canDecide($approval, $step, $by)) {
+            throw ValidationException::withMessages(['run' => 'You cannot decide this request.']);
+        }
+
+        $approve ? $this->approvals->approve($approval, $by) : $this->approvals->reject($approval, $by);
+
+        if ($approve && $approval->refresh()->status === ApprovalRequest::APPROVED) {
+            DB::connection('admin')->transaction(function () use ($run): void {
+                // Give back what this run had taken off any advance, so re-working it cannot take it twice.
+                foreach ($run->payslips as $slip) {
+                    foreach ($slip->lines as $line) {
+                        $advance = isset($line['advance_id']) ? SalaryAdvance::query()->lockForUpdate()->find($line['advance_id']) : null;
+
+                        $advance?->update([
+                            'remaining' => (string) BigDecimal::of($advance->remaining)->plus(ltrim($line['amount'], '-'))->toScale(2),
+                            'status' => 'active',
+                        ]);
+                    }
+                }
+
+                $run->update(['status' => 'draft', 'paid_at' => null, 'approval_request_id' => null]);
+            });
+        }
+
+        return $run;
+    }
+
+    public function pendingReopen(PayrollRun $run): ?ApprovalRequest
+    {
+        $approval = $run->reopen_approval_request_id === null ? null : ApprovalRequest::on('admin')->find($run->reopen_approval_request_id);
+
+        return $approval?->status === ApprovalRequest::PENDING ? $approval : null;
+    }
+
+    public function mayDecideReopen(PayrollRun $run, Admin $admin): bool
+    {
+        $approval = $this->pendingReopen($run);
+        $step = $approval?->steps()->where('status', 'pending')->first();
+
+        return $approval !== null && $step !== null && $this->approvals->canDecide($approval, $step, $admin);
+    }
+
     public function markPaid(PayrollRun $run): PayrollRun
     {
         if ($run->status !== 'approved') {

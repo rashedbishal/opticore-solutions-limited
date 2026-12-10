@@ -150,6 +150,8 @@ class PayrollController extends Controller
                 'status' => $run->status,
                 'can_decide' => $this->payroll->mayDecide($run, $request->user('admin')),
                 'awaiting' => $run->status === 'draft' && $run->approval_request_id !== null,
+                'reopen_waiting' => $this->payroll->pendingReopen($run) !== null,
+                'can_decide_reopen' => $this->payroll->mayDecideReopen($run, $request->user('admin')),
             ],
             'payslips' => $run->payslips->map(fn (Payslip $p): array => [
                 'id' => $p->id,
@@ -178,6 +180,24 @@ class PayrollController extends Controller
         $this->payroll->decide($run, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'));
 
         return back()->with('success', 'Done.');
+    }
+
+    public function requestReopen(Request $request, PayrollRun $run): RedirectResponse
+    {
+        $validated = $request->validate(['reason' => ['required', 'string', 'max:255']]);
+
+        $this->payroll->requestReopen($run, $validated['reason'], $request->user('admin'));
+
+        return back()->with('success', 'Sent to a Super Admin.');
+    }
+
+    public function decideReopen(Request $request, PayrollRun $run): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean']]);
+
+        $this->payroll->decideReopen($run, (bool) $validated['approve'], $request->user('admin'));
+
+        return back()->with('success', $validated['approve'] ? 'Reopened. Work out the payslips again from the Payroll page.' : 'Rejected. The payroll stays paid.');
     }
 
     public function markPaid(PayrollRun $run): RedirectResponse

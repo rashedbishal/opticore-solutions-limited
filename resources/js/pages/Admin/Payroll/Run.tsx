@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -14,6 +15,8 @@ interface Props {
         status: string;
         can_decide: boolean;
         awaiting: boolean;
+        reopen_waiting: boolean;
+        can_decide_reopen: boolean;
     };
     payslips: {
         id: number;
@@ -31,6 +34,7 @@ const routes = adminRoutes.payroll;
 
 export default function Run({ run, payslips, totals }: Props) {
     const errors = usePage().props.errors as Record<string, string | undefined>;
+    const [reason, setReason] = useState('');
     const post = (url: string, data: Record<string, unknown> = {}) =>
         router.post(url, data as Record<string, never>, {
             preserveScroll: true,
@@ -95,6 +99,59 @@ export default function Run({ run, payslips, totals }: Props) {
                     <span className="text-red-400">{errors.run}</span>
                 )}
             </div>
+
+            {run.status === 'paid' && (
+                <div
+                    className={`${CARD} flex flex-wrap items-center gap-3 text-sm text-zinc-300`}
+                >
+                    {run.reopen_waiting ? (
+                        <>
+                            <span>
+                                A request to reopen is waiting for a Super
+                                Admin.
+                            </span>
+                            {run.can_decide_reopen &&
+                                [true, false].map((approve) => (
+                                    <button
+                                        key={String(approve)}
+                                        type="button"
+                                        className={BUTTON}
+                                        onClick={() =>
+                                            post(
+                                                routes.reopen.decide.url(
+                                                    run.id,
+                                                ),
+                                                { approve },
+                                            )
+                                        }
+                                    >
+                                        {approve ? 'Reopen it' : 'Keep it paid'}
+                                    </button>
+                                ))}
+                        </>
+                    ) : (
+                        <>
+                            <input
+                                aria-label="Why reopen"
+                                placeholder="Something wrong? Say why"
+                                value={reason}
+                                onChange={(e) => setReason(e.target.value)}
+                                className="w-72 rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-white"
+                            />
+                            <button
+                                type="button"
+                                className={BUTTON}
+                                disabled={!reason}
+                                onClick={() =>
+                                    post(routes.reopen.url(run.id), { reason })
+                                }
+                            >
+                                Ask to reopen
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
 
             <div className={CARD}>
                 <table className="w-full text-left text-sm text-zinc-300">

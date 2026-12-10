@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $period
  * @property string $status draft|approved|paid
  * @property string|null $approval_request_id
+ * @property string|null $reopen_approval_request_id
  * @property Carbon|null $paid_at
  */
 class PayrollRun extends Model
