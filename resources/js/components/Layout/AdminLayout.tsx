@@ -26,6 +26,7 @@ import {
     Inbox,
     Receipt,
     Clock,
+    BookOpen,
     Megaphone,
     Siren,
     Trophy,
@@ -152,6 +153,12 @@ const NAV_ITEMS = [
         href: '/admin/expenses',
         icon: Receipt,
         key: 'expenses',
+    },
+    {
+        name: 'Accounting',
+        href: '/admin/accounting',
+        icon: BookOpen,
+        key: 'accounting',
     },
     {
         name: 'Employees',

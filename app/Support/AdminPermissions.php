@@ -44,6 +44,7 @@ class AdminPermissions
             ['key' => 'evaluations', 'label' => 'Evaluations'],
             ['key' => 'payroll', 'label' => 'Payroll'],
             ['key' => 'expenses', 'label' => 'Expenses'],
+            ['key' => 'accounting', 'label' => 'Accounting'],
             ['key' => 'announcements', 'label' => 'Announcements'],
             ['key' => 'clients', 'label' => 'Clients'],
             ['key' => 'tasks', 'label' => 'Client Workflow'],

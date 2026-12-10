@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (ninth update)
-**Overall progress: about 42%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (tenth update)
+**Overall progress: about 44%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 80.5. Overall: 80.5 / 191 = **42%**.
+Total weight: 191. Points done: 84.7. Overall: 84.7 / 191 = **44%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Total weight: 191. Points done: 80.5. Overall: 80.5 / 191 = **42%**.
 | M9 | Attendance, leave, overtime | 8 | 55% | 4.4 |
 | M10 | Performance evaluation | 8 | 35% | 2.8 |
 | M11 | Super Admin control centre | 12 | 40% | 4.8 |
-| M12 | Finance and accounting | 12 | 30% | 3.6 |
+| M12 | Finance and accounting | 12 | 65% | 7.8 |
 | M13 | Notifications and meetings | 8 | 55% | 4.4 |
 | M14 | AI and automation | 12 | 3% | 0.4 |
 | M15 | Security, change history, recovery | 8 | 35% | 2.8 |
@@ -160,6 +160,12 @@ Total weight: 191. Points done: 80.5. Overall: 80.5 / 191 = **42%**.
   attachments, presence or calls yet.
 - Payslip PDF download in the employee portal.
 
+**Accounting**
+- Double-entry books in BDT with a starting chart of accounts, automatic posting from invoice payments,
+  expenses, vendor bills, petty cash, advances and payroll (nightly or on demand), manual entries and
+  reversals, profit and loss, balance sheet and trial balance. Needs the accountant's review. Website shop
+  orders and foreign-currency payments are not posted. No bank reconciliation or year closing yet.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -231,3 +237,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 37% | Staff documents and policies, HR reminders, festival bonus, expenses, vendor bills. Merged locally, not deployed. |
 | 2026-12-10 | 39% | Petty cash, budgets, payroll reopen, emergency controls. Merged locally, not deployed. |
 | 2026-12-10 | 42% | Meetings, staff chat, payslip PDF. Merged locally, not deployed. Formatting, analysis and tests not run on these three. |
+| 2026-12-10 | 44% | Accounting core. Merged locally, not deployed, not yet tested. |

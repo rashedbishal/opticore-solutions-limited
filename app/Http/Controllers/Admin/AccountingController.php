@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\JournalEntry;
+use App\Models\JournalLine;
+use App\Models\LedgerAccount;
+use App\Support\Finance\BookKeeping;
+use App\Support\Finance\Ledger;
+use App\Support\Finance\Statements;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The books. Gated by the `accounting` permission key.
+ */
+class AccountingController extends Controller
+{
+    public function __construct(private readonly Ledger $ledger) {}
+
+    public function index(Request $request, Statements $statements): Response
+    {
+        $validated = $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
+        $to = CarbonImmutable::parse($validated['to'] ?? now()->toDateString());
+        $from = isset($validated['from']) ? CarbonImmutable::parse($validated['from']) : $statements->yearStart($to);
+
+        return Inertia::render('Admin/Accounting/Index', [
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
+            'report' => $statements->report($from->toDateString(), $to->toDateString()),
+        ]);
+    }
+
+    public function journal(): Response
+    {
+        $reversed = JournalEntry::query()->whereNotNull('reverses_id')->pluck('reverses_id')->all();
+
+        return Inertia::render('Admin/Accounting/Journal', [
+            'accounts' => LedgerAccount::query()->orderBy('code')->get(['id', 'code', 'name', 'type', 'is_active']),
+            'types' => LedgerAccount::TYPES,
+            'entries' => JournalEntry::query()->with('lines.account')->orderByDesc('id')->limit(100)->get()->map(fn (JournalEntry $e): array => [
+                'id' => $e->id,
+                'reference' => $e->reference,
+                'date' => $e->entry_on->toDateString(),
+                'description' => $e->description,
+                'can_reverse' => $e->reverses_id === null && ! in_array($e->id, $reversed, true) && $e->source_key === null,
+                'lines' => $e->lines->map(fn (JournalLine $l): array => ['id' => $l->id, 'account' => "{$l->account->code} {$l->account->name}", 'memo' => $l->memo, 'debit' => $l->debit, 'credit' => $l->credit])->all(),
+            ])->all(),
+        ]);
+    }
+
+    public function sync(BookKeeping $books): RedirectResponse
+    {
+        $result = $books->sync();
+        $note = $result['skipped_foreign'] > 0 ? " {$result['skipped_foreign']} foreign-currency payment(s) must be entered by hand." : '';
+
+        return back()->with('success', "Posted {$result['posted']} entries.{$note}");
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'entry_on' => ['required', 'date'],
+            'description' => ['required', 'string', 'max:255'],
+            'lines' => ['required', 'array', 'min:2', 'max:50'],
+            'lines.*.account' => ['required', 'integer', Rule::exists('ledger_accounts', 'id')->where('is_active', true)],
+            'lines.*.debit' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
+            'lines.*.credit' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
+        ]);
+        $lines = array_map(fn (array $l): array => ['account' => (int) $l['account'], 'debit' => $l['debit'] ?? '0', 'credit' => $l['credit'] ?? '0'], $validated['lines']);
+
+        $this->ledger->post($validated['entry_on'], $validated['description'], $lines, null, $request->user('admin')->name);
+
+        return back()->with('success', 'Entry posted.');
+    }
+
+    public function reverse(Request $request, JournalEntry $entry): RedirectResponse
+    {
+        // Automatic entries are corrected at their source, not by hand.
+        abort_if($entry->source_key !== null, 422);
+
+        $this->ledger->reverse($entry->load('lines'), $request->user('admin')->name);
+
+        return back()->with('success', 'Reversed.');
+    }
+
+    public function storeAccount(Request $request): RedirectResponse
+    {
+        LedgerAccount::create($request->validate([
+            'code' => ['required', 'string', 'max:12', 'unique:ledger_accounts,code'],
+            'name' => ['required', 'string', 'max:120'],
+            'type' => ['required', Rule::in(LedgerAccount::TYPES)],
+        ]));
+
+        return back()->with('success', 'Account added.');
+    }
+}

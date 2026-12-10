@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
+use App\Http\Controllers\Admin\AccountingController as AdminAccountingController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatController;
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
@@ -439,6 +440,14 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('vendors/bills/{bill}/payments', [AdminVendorController::class, 'pay'])->name('vendors.bills.pay');
         Route::post('vendors/bills/{bill}/void', [AdminVendorController::class, 'void'])->name('vendors.bills.void');
         Route::get('vendors/bills/{bill}/file', [AdminVendorController::class, 'file'])->name('vendors.bills.file');
+    });
+    Route::prefix('accounting')->name('accounting.')->group(function () {
+        Route::get('/', [AdminAccountingController::class, 'index'])->name('index');
+        Route::get('journal', [AdminAccountingController::class, 'journal'])->name('journal');
+        Route::post('journal', [AdminAccountingController::class, 'store'])->name('journal.store');
+        Route::post('journal/{entry}/reverse', [AdminAccountingController::class, 'reverse'])->name('journal.reverse');
+        Route::post('sync', [AdminAccountingController::class, 'sync'])->name('sync');
+        Route::post('accounts', [AdminAccountingController::class, 'storeAccount'])->name('accounts.store');
     });
     Route::prefix('payroll')->name('payroll.')->group(function () {
         Route::get('/', [AdminPayrollController::class, 'index'])->name('index');
