@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceRecord;
+use App\Models\AttendanceRequest;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Models\RemoteWorkDay;
 use App\Support\Attendance\AttendanceClock;
+use App\Support\Attendance\AttendanceRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,7 +21,7 @@ use Inertia\Response;
  */
 class AttendanceController extends Controller
 {
-    public function index(Request $request, AttendanceClock $clock): Response
+    public function index(Request $request, AttendanceClock $clock, AttendanceRequests $requests): Response
     {
         $date = $request->validate(['date' => ['nullable', 'date']])['date'] ?? $clock->today();
         $settings = AttendanceSetting::current();
@@ -43,6 +45,16 @@ class AttendanceController extends Controller
                     'remote_day' => in_array($e->id, $remote, true),
                 ];
             })->all(),
+            'waiting' => AttendanceRequest::query()->with('employee')->where('status', 'pending')->get()
+                ->filter(fn (AttendanceRequest $r): bool => $requests->mayDecide($r, $request->user('admin')))->map(fn (AttendanceRequest $r): array => [
+                    'id' => $r->id,
+                    'employee' => $r->employee->full_name,
+                    'kind' => $r->kind,
+                    'date' => $r->work_date->toDateString(),
+                    'new_start' => $r->new_start,
+                    'new_end' => $r->new_end,
+                    'reason' => $r->reason,
+                ])->values()->all(),
             'settings' => [
                 'office_start' => $settings->office_start,
                 'office_end' => $settings->office_end,
@@ -67,6 +79,15 @@ class AttendanceController extends Controller
         AttendanceSetting::current()->update($validated + ['weekly_off_days' => $validated['weekly_off_days'] ?? []]);
 
         return back()->with('success', 'Attendance rules saved.');
+    }
+
+    public function decideRequest(Request $request, AttendanceRequest $attendanceRequest, AttendanceRequests $requests): RedirectResponse
+    {
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'comment' => ['nullable', 'string', 'max:255']]);
+
+        $requests->decide($attendanceRequest, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'));
+
+        return back()->with('success', 'Done.');
     }
 
     public function toggleRemote(Request $request): RedirectResponse

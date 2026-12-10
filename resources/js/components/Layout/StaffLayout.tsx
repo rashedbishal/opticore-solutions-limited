@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react';
 
 const TABS = [
     { label: 'Home', href: '/staff' },
+    { label: 'Attendance', href: '/staff/attendance' },
     { label: 'Leave', href: '/staff/leave' },
     { label: 'My profile', href: '/staff/profile' },
 ];

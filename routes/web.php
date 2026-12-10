@@ -342,6 +342,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::put('/profile', [StaffPortalController::class, 'updateProfile'])->name('profile.update');
         Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
         Route::post('/attendance/end', [StaffAttendanceController::class, 'end'])->name('attendance.end');
+        Route::get('/attendance', [StaffAttendanceController::class, 'index'])->name('attendance');
+        Route::post('/attendance/requests', [StaffAttendanceController::class, 'submit'])->name('attendance.submit');
+        Route::post('/attendance/requests/{attendanceRequest}/decision', [StaffAttendanceController::class, 'decide'])->name('attendance.decide');
         Route::get('/leave', [StaffLeaveController::class, 'index'])->name('leave');
         Route::post('/leave', [StaffLeaveController::class, 'store'])->name('leave.store');
         Route::post('/leave/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->name('leave.cancel');
@@ -374,6 +377,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::put('attendance/leave/unit', [AdminLeaveController::class, 'setUnit'])->name('attendance.leave.unit');
     Route::post('attendance/leave/{leave}/decision', [AdminLeaveController::class, 'decide'])->name('attendance.leave.decide');
     Route::put('attendance/settings', [AdminAttendanceController::class, 'updateSettings'])->name('attendance.settings');
+    Route::post('attendance/requests/{attendanceRequest}/decision', [AdminAttendanceController::class, 'decideRequest'])->name('attendance.requests.decide');
     Route::post('attendance/remote-days', [AdminAttendanceController::class, 'toggleRemote'])->name('attendance.remote');
     Route::prefix('projects')->name('projects.')->group(function () {
         Route::get('/', [AdminProjectController::class, 'index'])->name('index');

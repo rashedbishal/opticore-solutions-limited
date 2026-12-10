@@ -14,6 +14,15 @@ const BUTTON =
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 interface Props {
+    waiting: {
+        id: number;
+        employee: string;
+        kind: string;
+        date: string;
+        new_start: string | null;
+        new_end: string | null;
+        reason: string;
+    }[];
     date: string;
     rows: {
         employee_id: number;
@@ -35,7 +44,12 @@ interface Props {
     };
 }
 
-export default function AttendanceIndex({ date, rows, settings }: Props) {
+export default function AttendanceIndex({
+    date,
+    rows,
+    settings,
+    waiting,
+}: Props) {
     const form = useForm(settings);
     const routes = adminRoutes.attendance;
 
@@ -79,6 +93,45 @@ export default function AttendanceIndex({ date, rows, settings }: Props) {
                     />
                 </label>
             </div>
+
+            {waiting.length > 0 && (
+                <div className={CARD}>
+                    <h2 className="mb-2 text-lg font-bold text-white">
+                        Waiting for you
+                    </h2>
+                    <ul className="space-y-2 text-sm text-zinc-300">
+                        {waiting.map((r) => (
+                            <li key={r.id}>
+                                {r.employee}:{' '}
+                                {r.kind === 'field'
+                                    ? 'field work'
+                                    : `times ${r.new_start}–${r.new_end}`}{' '}
+                                on {r.date} — {r.reason}
+                                <span className="ml-3 inline-flex gap-2">
+                                    {[true, false].map((approve) => (
+                                        <button
+                                            key={String(approve)}
+                                            type="button"
+                                            className={BUTTON}
+                                            onClick={() =>
+                                                router.post(
+                                                    routes.requests.decide.url(
+                                                        r.id,
+                                                    ),
+                                                    { approve },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        >
+                                            {approve ? 'Approve' : 'Reject'}
+                                        </button>
+                                    ))}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             <div className={CARD}>
                 <table className="w-full text-left text-sm text-zinc-300">
