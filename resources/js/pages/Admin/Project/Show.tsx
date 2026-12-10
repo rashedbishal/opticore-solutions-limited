@@ -26,6 +26,7 @@ interface Task {
     estimated_hours: string;
     due_on: string | null;
     assignees: Person[];
+    dependencies: { id: string; title: string; type: string }[];
 }
 interface Sub {
     id: string;
@@ -185,16 +186,26 @@ interface Props {
 const routes = adminRoutes.projects;
 const go = (fn: () => void) => fn();
 
+const DEP_LABELS: Record<string, string> = {
+    fs: 'can start after it finishes',
+    ss: 'can start after it starts',
+    ff: 'can finish after it finishes',
+    sf: 'can finish after it starts',
+};
+
 function TaskRow({
     task,
     statuses,
     employees,
+    others,
 }: {
     task: Task;
     statuses: Status[];
     employees: Person[];
+    others: { id: string; title: string }[];
 }) {
     const mine = task.assignees.map((a) => a.id);
+    const [depType, setDepType] = useState('fs');
 
     return (
         <li className="flex flex-wrap items-center gap-2 border-t border-white/5 py-2 text-sm text-zinc-200">
@@ -262,6 +273,64 @@ function TaskRow({
                     {a.name} ×
                 </button>
             ))}
+            <select
+                aria-label={`Make ${task.title} wait for another task`}
+                value=""
+                onChange={(e) =>
+                    e.target.value &&
+                    router.put(
+                        routes.tasks.update.url(task.id),
+                        {
+                            depends_on: e.target.value,
+                            dependency_type: depType,
+                        },
+                        { preserveScroll: true },
+                    )
+                }
+                className={INPUT}
+            >
+                <option value="">+ Waits for…</option>
+                {others
+                    .filter(
+                        (o) =>
+                            o.id !== task.id &&
+                            !task.dependencies.some((d) => d.id === o.id),
+                    )
+                    .map((o) => (
+                        <option key={o.id} value={o.id}>
+                            {o.title}
+                        </option>
+                    ))}
+            </select>
+            <select
+                aria-label="Kind of wait"
+                value={depType}
+                onChange={(e) => setDepType(e.target.value)}
+                className={INPUT}
+            >
+                {Object.entries(DEP_LABELS).map(([key, label]) => (
+                    <option key={key} value={key}>
+                        {label}
+                    </option>
+                ))}
+            </select>
+            {task.dependencies.map((d) => (
+                <button
+                    key={d.id}
+                    type="button"
+                    title="Remove"
+                    className="w-full text-left text-xs text-amber-300"
+                    onClick={() =>
+                        router.put(
+                            routes.tasks.update.url(task.id),
+                            { remove_dependency: d.id },
+                            { preserveScroll: true },
+                        )
+                    }
+                >
+                    Waits for "{d.title}" ({DEP_LABELS[d.type]}) ×
+                </button>
+            ))}
             <button
                 type="button"
                 className="text-xs text-red-300"
@@ -284,11 +353,13 @@ function SubProjectCard({
     department,
     statuses,
     employees,
+    others,
 }: {
     sub: Sub;
     department: string;
     statuses: Status[];
     employees: Person[];
+    others: { id: string; title: string }[];
 }) {
     const [title, setTitle] = useState('');
     const [hours, setHours] = useState('4');
@@ -339,6 +410,7 @@ function SubProjectCard({
                         task={t}
                         statuses={statuses}
                         employees={employees}
+                        others={others}
                     />
                 ))}
             </ul>
@@ -460,17 +532,19 @@ export default function ProjectShow({
                 </label>
             </div>
 
-            {(errors.decision ||
-                errors.status_id ||
-                errors.assignees ||
-                errors.review) && (
-                <p className="text-sm text-red-400">
-                    {errors.decision ??
-                        errors.status_id ??
-                        errors.assignees ??
-                        errors.review}
-                </p>
-            )}
+            {[
+                errors.decision,
+                errors.status_id,
+                errors.assignees,
+                errors.review,
+                errors.dependency,
+            ]
+                .filter(Boolean)
+                .map((message) => (
+                    <p key={message} className="text-sm text-red-400">
+                        {message}
+                    </p>
+                ))}
 
             {subProjects.map((s) => (
                 <SubProjectCard
@@ -482,6 +556,7 @@ export default function ProjectShow({
                     }
                     statuses={statuses}
                     employees={employees}
+                    others={subProjects.flatMap((x) => x.tasks)}
                 />
             ))}
 

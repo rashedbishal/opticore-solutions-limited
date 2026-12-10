@@ -15,6 +15,7 @@ use App\Models\SubProject;
 use App\Support\Projects\Projects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -93,6 +94,9 @@ class ProjectController extends Controller
                     'status_id' => $t->status_id,
                     'estimated_hours' => $t->estimated_hours,
                     'due_on' => $t->due_on?->toDateString(),
+                    'dependencies' => DB::table('project_task_dependencies')->join('project_tasks', 'project_tasks.id', '=', 'project_task_dependencies.depends_on_task_id')
+                        ->where('project_task_dependencies.project_task_id', $t->id)->get(['project_tasks.id', 'project_tasks.title', 'project_task_dependencies.type'])
+                        ->map(fn ($d): array => ['id' => $d->id, 'title' => $d->title, 'type' => $d->type])->all(),
                     'assignees' => collect($t->assigneeIds())->map(fn (int $id): array => ['id' => $id, 'name' => $employees[$id] ?? '?'])->all(),
                 ])->all(),
             ])->all(),
@@ -169,6 +173,9 @@ class ProjectController extends Controller
     {
         $validated = $request->validate([
             'status_id' => ['sometimes', 'integer', 'exists:project_statuses,id'],
+            'depends_on' => ['sometimes', 'string'],
+            'dependency_type' => ['required_with:depends_on', 'string'],
+            'remove_dependency' => ['sometimes', 'string'],
             'assignees' => ['sometimes', 'array'],
             'assignees.*' => ['integer'],
             'estimated_hours' => ['sometimes', 'numeric', 'min:0.25', 'max:1000'],
@@ -177,6 +184,14 @@ class ProjectController extends Controller
 
         if (isset($validated['status_id'])) {
             $this->projects->setTaskStatus($task, (int) $validated['status_id']);
+        }
+
+        if (isset($validated['depends_on'])) {
+            $this->projects->addDependency($task, $validated['depends_on'], $validated['dependency_type']);
+        }
+
+        if (isset($validated['remove_dependency'])) {
+            $this->projects->removeDependency($task, $validated['remove_dependency']);
         }
 
         if (isset($validated['assignees'])) {

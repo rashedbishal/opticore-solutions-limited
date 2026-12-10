@@ -111,14 +111,104 @@ class Projects
     public function setTaskStatus(ProjectTask $task, int $statusId): ProjectTask
     {
         $first = ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->value('id');
+        $target = ProjectStatus::query()->findOrFail($statusId);
+
+        $this->checkDependencies($task, $statusId !== $first, $target->is_finished);
 
         if ($statusId !== $first && ! $task->subProject->isApproved()) {
             throw ValidationException::withMessages(['status_id' => 'Work can start once the Team Leader approves this sub-project.']);
         }
 
-        $task->update(['status_id' => ProjectStatus::query()->findOrFail($statusId)->id]);
+        $task->update(['status_id' => $target->id]);
 
         return $task;
+    }
+
+    public const DEPENDENCY_TYPES = ['fs', 'ss', 'ff', 'sf'];
+
+    /**
+     * "This task depends on that one." fs: cannot start until that one is finished.
+     * ss: cannot start until that one has started. ff: cannot finish until that
+     * one is finished. sf: cannot finish until that one has started.
+     */
+    public function addDependency(ProjectTask $task, string $dependsOnId, string $type): void
+    {
+        if (! in_array($type, self::DEPENDENCY_TYPES, true)) {
+            throw ValidationException::withMessages(['dependency' => 'Choose a dependency type.']);
+        }
+
+        $other = ProjectTask::query()->find($dependsOnId);
+
+        if ($other === null || $other->id === $task->id || $other->subProject->project_id !== $task->subProject->project_id) {
+            throw ValidationException::withMessages(['dependency' => 'Pick a different task from the same project.']);
+        }
+
+        if ($this->reaches($other->id, $task->id)) {
+            throw ValidationException::withMessages(['dependency' => 'That would make the tasks wait for each other forever.']);
+        }
+
+        DB::table('project_task_dependencies')->updateOrInsert(
+            ['project_task_id' => $task->id, 'depends_on_task_id' => $other->id],
+            ['type' => $type, 'created_at' => now(), 'updated_at' => now()],
+        );
+    }
+
+    public function removeDependency(ProjectTask $task, string $dependsOnId): void
+    {
+        DB::table('project_task_dependencies')->where(['project_task_id' => $task->id, 'depends_on_task_id' => $dependsOnId])->delete();
+    }
+
+    /**
+     * Does `$from` (directly or through others) already depend on `$target`?
+     */
+    private function reaches(string $from, string $target): bool
+    {
+        $seen = [];
+        $queue = [$from];
+
+        while ($queue !== []) {
+            $id = array_pop($queue);
+
+            if ($id === $target) {
+                return true;
+            }
+
+            if (isset($seen[$id])) {
+                continue;
+            }
+
+            $seen[$id] = true;
+            array_push($queue, ...DB::table('project_task_dependencies')->where('project_task_id', $id)->pluck('depends_on_task_id')->all());
+        }
+
+        return false;
+    }
+
+    private function checkDependencies(ProjectTask $task, bool $starting, bool $finishing): void
+    {
+        $first = ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->value('id');
+        $rows = DB::table('project_task_dependencies')
+            ->join('project_tasks', 'project_tasks.id', '=', 'project_task_dependencies.depends_on_task_id')
+            ->join('project_statuses', 'project_statuses.id', '=', 'project_tasks.status_id')
+            ->where('project_task_dependencies.project_task_id', $task->id)
+            ->get(['project_tasks.title', 'project_task_dependencies.type', 'project_statuses.is_finished', 'project_tasks.status_id']);
+
+        foreach ($rows as $row) {
+            $started = (int) $row->status_id !== (int) $first;
+            $blocked = match ($row->type) {
+                'fs' => $starting && ! $row->is_finished ? 'finish' : null,
+                'ss' => $starting && ! $started ? 'start' : null,
+                'ff' => $finishing && ! $row->is_finished ? 'finish' : null,
+                'sf' => $finishing && ! $started ? 'start' : null,
+                default => null,
+            };
+
+            if ($blocked !== null) {
+                $what = in_array($row->type, ['fs', 'ss'], true) ? 'start' : 'finish';
+
+                throw ValidationException::withMessages(['status_id' => "This task cannot {$what} until \"{$row->title}\" has {$blocked}ed."]);
+            }
+        }
     }
 
     /**
