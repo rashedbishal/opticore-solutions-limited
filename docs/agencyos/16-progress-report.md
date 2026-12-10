@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-fifth update)
-**Overall progress: about 68%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (twenty-sixth update)
+**Overall progress: about 69%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 128.9. Overall: 128.9 / 191 = **68%**.
+Total weight: 191. Points done: 131.1. Overall: 131.1 / 191 = **69%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -47,12 +47,12 @@ Total weight: 191. Points done: 128.9. Overall: 128.9 / 191 = **68%**.
 | M13 | Notifications and meetings | 8 | 70% | 5.6 |
 | M14 | AI and automation | 12 | 75% | 9.0 |
 | M15 | Security, change history, recovery | 8 | 75% | 6.0 |
-| M16 | Screens and navigation | 8 | 15% | 1.2 |
+| M16 | Screens and navigation | 8 | 20% | 1.6 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 60% | 4.8 |
-| M19 | Payroll | 12 | 55% | 6.6 |
+| M19 | Payroll | 12 | 60% | 7.2 |
 | M20 | Client billing and payments | 8 | 90% | 7.2 |
-| M21 | Approval engine | 8 | 60% | 4.8 |
+| M21 | Approval engine | 8 | 75% | 6.0 |
 
 ## What is built
 
@@ -305,3 +305,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 63% | Half days, lateness rule, extra hours. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 67% | Project risk, automation rules, HR letters and change requests. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 68% | Counselor introduction and support hours in client chat. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 69% | Approval reminders, cash salary ticks, finished placeholders removed. Merged locally, not deployed, not yet tested. |
