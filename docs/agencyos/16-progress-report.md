@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (seventeenth update)
-**Overall progress: about 54%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (eighteenth update)
+**Overall progress: about 56%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 102.9. Overall: 102.9 / 191 = **54%**.
+Total weight: 191. Points done: 106.5. Overall: 106.5 / 191 = **56%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ Total weight: 191. Points done: 102.9. Overall: 102.9 / 191 = **54%**.
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
 | M5 | Quotations and orders | 12 | 80% | 9.6 |
 | M6 | Projects and tasks | 12 | 70% | 8.4 |
-| M7 | Templates and task assignment | 12 | 30% | 3.6 |
+| M7 | Templates and task assignment | 12 | 60% | 7.2 |
 | M8 | Employees and HR | 12 | 50% | 6.0 |
 | M9 | Attendance, leave, overtime | 8 | 65% | 5.2 |
 | M10 | Performance evaluation | 8 | 50% | 4.0 |
@@ -191,6 +191,10 @@ Total weight: 191. Points done: 102.9. Overall: 102.9 / 191 = **54%**.
 - Accounts can cancel an order (unpaid invoices are voided with it), record refunds up to what was paid,
   and pause a project whose payment is overdue. Scope changes to an existing order are not built.
 
+**Template assignment**
+- Team Leaders set each person's level and skills; a template step can pick the least busy qualified person,
+  skipping anyone on leave. A trial run shows the dates, people and warnings before applying.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
@@ -270,3 +274,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 51% | Change history, organisation chart, job history. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 53% | Agency overview, salary statements, final settlement. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 54% | Order cancellation, refunds, pause for non-payment. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 56% | Skill levels, automatic assignment, template trial run. Merged locally, not deployed, not yet tested. |
