@@ -11,6 +11,7 @@ use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\DocumentNumbers;
+use App\Support\Invoicing\Invoices;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +30,10 @@ use LogicException;
  */
 class Quotations
 {
-    public function __construct(private readonly ApprovalEngine $approvals) {}
+    public function __construct(
+        private readonly ApprovalEngine $approvals,
+        private readonly Invoices $invoices,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $content
@@ -206,6 +210,9 @@ class Quotations
                 'payment_terms' => $version->payment_terms,
                 'status' => 'confirmed',
             ]);
+
+            // Draft invoices for each step of the payment schedule; staff issue them.
+            $this->invoices->createForOrder($order, $version);
 
             return $order;
         });

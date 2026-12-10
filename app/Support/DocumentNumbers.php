@@ -15,6 +15,26 @@ use LogicException;
 class DocumentNumbers
 {
     /**
+     * The next number of a gap-free series, `<PREFIX>-<year>-<5 digits>`. Must run
+     * inside the transaction that saves the document: the counter row is locked
+     * until it commits, and a rollback gives the number back, so numbers are
+     * never skipped or reused.
+     */
+    public static function nextInSeries(string $prefix): string
+    {
+        $year = now()->year;
+
+        DB::table('document_sequences')->insertOrIgnore(['prefix' => $prefix, 'year' => $year, 'last_number' => 0]);
+
+        $row = DB::table('document_sequences')->where('prefix', $prefix)->where('year', $year)->lockForUpdate()->first();
+        $next = $row->last_number + 1;
+
+        DB::table('document_sequences')->where('id', $row->id)->update(['last_number' => $next]);
+
+        return sprintf('%s-%d-%05d', $prefix, $year, $next);
+    }
+
+    /**
      * @param  class-string<Model>  $model  Uses the `reference` column; must apply no global scopes.
      * @param  array<string, mixed>  $attributes
      */
