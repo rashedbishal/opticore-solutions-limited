@@ -53,6 +53,7 @@ use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestController;
 use App\Http\Controllers\Admin\OrganisationController as AdminOrganisationController;
+use App\Http\Controllers\Admin\PayrollController as AdminPayrollController;
 use App\Http\Controllers\Admin\PendingPaymentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
@@ -102,6 +103,7 @@ use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController
 use App\Http\Controllers\Staff\EvaluationController as StaffEvaluationController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\LoginController as StaffLoginController;
+use App\Http\Controllers\Staff\PayslipController as StaffPayslipController;
 use App\Http\Controllers\Staff\PortalController as StaffPortalController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\RedirectAdminToPanel;
@@ -352,6 +354,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/evaluations/team/{member}', [StaffEvaluationController::class, 'score'])->name('evaluations.score');
         Route::post('/evaluations/team/{member}', [StaffEvaluationController::class, 'save'])->name('evaluations.save');
         Route::post('/evaluations/{evaluation}/appeal', [StaffEvaluationController::class, 'appeal'])->name('evaluations.appeal');
+        Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
         Route::get('/leave', [StaffLeaveController::class, 'index'])->name('leave');
         Route::post('/leave', [StaffLeaveController::class, 'store'])->name('leave.store');
         Route::post('/leave/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->name('leave.cancel');
@@ -374,6 +377,17 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::prefix('payroll')->name('payroll.')->group(function () {
+        Route::get('/', [AdminPayrollController::class, 'index'])->name('index');
+        Route::post('items', [AdminPayrollController::class, 'storeItem'])->name('items.store');
+        Route::post('items/{item}/toggle', [AdminPayrollController::class, 'toggleItem'])->name('items.toggle');
+        Route::post('runs', [AdminPayrollController::class, 'generate'])->name('generate');
+        Route::get('runs/{run}', [AdminPayrollController::class, 'show'])->name('show');
+        Route::post('runs/{run}/approval', [AdminPayrollController::class, 'requestApproval'])->name('approval');
+        Route::post('runs/{run}/decision', [AdminPayrollController::class, 'decide'])->name('decide');
+        Route::post('runs/{run}/paid', [AdminPayrollController::class, 'markPaid'])->name('paid');
+        Route::post('salaries/{employee}', [AdminPayrollController::class, 'setSalary'])->name('salary');
+    });
     Route::prefix('evaluations')->name('evaluations.')->group(function () {
         Route::get('/', [AdminEvaluationController::class, 'index'])->name('index');
         Route::post('criteria', [AdminEvaluationController::class, 'storeCriterion'])->name('criteria.store');

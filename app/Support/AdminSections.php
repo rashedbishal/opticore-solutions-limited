@@ -102,6 +102,7 @@ class AdminSections
                     ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin/dashboard'],
                     ['key' => 'transactions', 'label' => 'Transactions', 'href' => '/admin/transactions'],
                     ['key' => 'invoices', 'label' => 'Invoices', 'href' => '/admin/invoices'],
+                    ['key' => 'payroll', 'label' => 'Payroll', 'href' => '/admin/payroll'],
                     ['key' => 'users', 'label' => 'Admins', 'href' => '/admin/users'],
                     ['key' => 'employees', 'label' => 'Employees', 'href' => '/admin/employees'],
                     ['key' => 'configuration', 'label' => 'Configuration', 'href' => '/admin/configuration'],

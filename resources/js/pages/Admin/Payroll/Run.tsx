@@ -1,0 +1,143 @@
+import type { ReactNode } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import AdminLayout from '@/components/Layout/AdminLayout';
+import adminRoutes from '@/routes/admin';
+
+const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
+const BUTTON =
+    'rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-zinc-200 disabled:opacity-50';
+
+interface Props {
+    run: {
+        id: number;
+        period: string;
+        status: string;
+        can_decide: boolean;
+        awaiting: boolean;
+    };
+    payslips: {
+        id: number;
+        employee: string;
+        gross: string;
+        absent: string;
+        net: string;
+        pay_method: string;
+        lines: { label: string; amount: string }[];
+    }[];
+    totals: { net: string; bank: string; cash: string };
+}
+
+const routes = adminRoutes.payroll;
+
+export default function Run({ run, payslips, totals }: Props) {
+    const errors = usePage().props.errors as Record<string, string | undefined>;
+    const post = (url: string, data: Record<string, unknown> = {}) =>
+        router.post(url, data as Record<string, never>, {
+            preserveScroll: true,
+        });
+
+    return (
+        <div className="mx-auto max-w-4xl space-y-6">
+            <div>
+                <h1 className="text-2xl font-bold text-white">
+                    Payroll {run.period}
+                </h1>
+                <p className="text-sm text-zinc-400 capitalize">
+                    {run.status}
+                    {run.awaiting && ' · waiting for a Super Admin'}
+                </p>
+            </div>
+
+            <div
+                className={`${CARD} flex flex-wrap items-center gap-3 text-sm text-zinc-300`}
+            >
+                <span>
+                    Total to pay: <strong>{totals.net}</strong> (bank/both{' '}
+                    {totals.bank}, cash {totals.cash})
+                </span>
+                {run.status === 'draft' && !run.awaiting && (
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        onClick={() => post(routes.approval.url(run.id))}
+                    >
+                        Send for approval
+                    </button>
+                )}
+                {run.can_decide &&
+                    [true, false].map((approve) => (
+                        <button
+                            key={String(approve)}
+                            type="button"
+                            className={BUTTON}
+                            onClick={() =>
+                                post(routes.decide.url(run.id), { approve })
+                            }
+                        >
+                            {approve ? 'Approve payroll' : 'Reject'}
+                        </button>
+                    ))}
+                {run.status === 'approved' && (
+                    <button
+                        type="button"
+                        className={BUTTON}
+                        onClick={() => post(routes.paid.url(run.id))}
+                    >
+                        Mark as paid
+                    </button>
+                )}
+                {errors.run && (
+                    <span className="text-red-400">{errors.run}</span>
+                )}
+            </div>
+
+            <div className={CARD}>
+                <table className="w-full text-left text-sm text-zinc-300">
+                    <thead className="text-xs text-zinc-500">
+                        <tr>
+                            <th className="py-2">Employee</th>
+                            <th>Gross</th>
+                            <th>Unpaid days</th>
+                            <th>Net</th>
+                            <th>Paid by</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {payslips.map((p) => (
+                            <tr
+                                key={p.id}
+                                className="border-t border-white/5 align-top"
+                            >
+                                <td className="py-2">
+                                    {p.employee}
+                                    <ul className="text-xs text-zinc-500">
+                                        {p.lines.map((l) => (
+                                            <li key={l.label}>
+                                                {l.label}: {l.amount}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </td>
+                                <td>{p.gross}</td>
+                                <td>{p.absent}</td>
+                                <td className="font-bold">{p.net}</td>
+                                <td>{p.pay_method}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <Link
+                href={routes.index.url()}
+                className="inline-block text-sm text-cyan-300"
+            >
+                ← Payroll
+            </Link>
+        </div>
+    );
+}
+
+Run.layout = (page: ReactNode) => (
+    <AdminLayout title="Payroll run">{page}</AdminLayout>
+);

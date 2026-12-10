@@ -1,0 +1,244 @@
+<?php
+
+namespace App\Support\Payroll;
+
+use App\Models\Admin;
+use App\Models\ApprovalRequest;
+use App\Models\AttendanceRecord;
+use App\Models\AttendanceSetting;
+use App\Models\CompanyHoliday;
+use App\Models\Employee;
+use App\Models\LeaveRequest;
+use App\Models\Offboarding;
+use App\Models\PayItem;
+use App\Models\PayrollRun;
+use App\Models\Salary;
+use App\Support\Approvals\ApprovalEngine;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Monthly payroll. Pay is by calendar days (PAY-08); a working day with no
+ * attendance and no approved leave is unpaid and cut by gross / days in month
+ * (ATT-31). Allowances and deductions are plain per-person items (PAY-03).
+ * A Super Admin approves the run; then it is marked paid.
+ */
+class Payroll
+{
+    public function __construct(private readonly ApprovalEngine $approvals) {}
+
+    public function salaryOn(Employee $employee, CarbonImmutable $date): ?Salary
+    {
+        return Salary::query()->where('employee_id', $employee->id)->whereDate('effective_from', '<=', $date)->orderByDesc('effective_from')->orderByDesc('id')->first();
+    }
+
+    public function setSalary(Employee $employee, string $gross, string $from, string $method, ?string $note): Salary
+    {
+        if (! in_array($method, ['bank', 'cash', 'both'], true)) {
+            throw ValidationException::withMessages(['pay_method' => 'Choose bank, cash or both.']);
+        }
+
+        return Salary::create(['employee_id' => $employee->id, 'gross' => $gross, 'effective_from' => $from, 'pay_method' => $method, 'note' => $note]);
+    }
+
+    /**
+     * Work out (or re-work, while still a draft) every payslip for a month.
+     *
+     * @return array{run: PayrollRun, skipped: array<int, string>}
+     */
+    public function generate(string $period, Admin $by): array
+    {
+        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period) !== 1) {
+            throw ValidationException::withMessages(['period' => 'Use a month like 2026-11.']);
+        }
+
+        $month = CarbonImmutable::parse("{$period}-01")->startOfDay();
+
+        if ($month->copy()->endOfMonth()->isFuture()) {
+            throw ValidationException::withMessages(['period' => 'Payroll runs after the month has ended.']);
+        }
+
+        $run = PayrollRun::query()->where('period', $period)->first();
+
+        if ($run !== null && $run->status !== 'draft') {
+            throw ValidationException::withMessages(['period' => 'This month is already approved or paid.']);
+        }
+
+        return DB::connection('admin')->transaction(function () use ($period, $by, $month, $run): array {
+            $run ??= PayrollRun::create(['period' => $period, 'created_by_name' => $by->name]);
+            $run->payslips()->delete();
+            $skipped = [];
+
+            foreach (Employee::query()->whereDate('joined_on', '<=', $month->copy()->endOfMonth())->get() as $employee) {
+                $end = $this->lastDay($employee, $month);
+
+                if ($end === null) {
+                    continue;
+                }
+
+                $salary = $this->salaryOn($employee, $month->copy()->endOfMonth());
+
+                if ($salary === null) {
+                    $skipped[$employee->id] = "{$employee->full_name}: no salary set";
+
+                    continue;
+                }
+
+                $run->payslips()->create($this->payslip($employee, $salary, $month, $end));
+            }
+
+            return ['run' => $run, 'skipped' => array_values($skipped)];
+        });
+    }
+
+    /**
+     * Last paid day in this month, or null if the person was not employed in it.
+     */
+    private function lastDay(Employee $employee, CarbonImmutable $month): ?CarbonImmutable
+    {
+        $end = $month->copy()->endOfMonth()->startOfDay();
+
+        if ($employee->status === 'former') {
+            $left = Offboarding::query()->where('employee_id', $employee->id)->where('status', 'completed')->latest('id')->first()?->last_working_day;
+
+            if ($left === null || $left->lt($month)) {
+                return null;
+            }
+
+            $end = $left->lt($end) ? CarbonImmutable::parse($left)->startOfDay() : $end;
+        }
+
+        return $end->lt($employee->joined_on) ? null : $end;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function payslip(Employee $employee, Salary $salary, CarbonImmutable $month, CarbonImmutable $end): array
+    {
+        $daysInMonth = $month->daysInMonth;
+        $start = $employee->joined_on->gt($month) ? CarbonImmutable::parse($employee->joined_on)->startOfDay() : $month;
+        $employed = (int) $start->diffInDays($end) + 1;
+        $perDay = BigDecimal::of($salary->gross)->dividedBy($daysInMonth, 10, RoundingMode::HalfUp);
+        $earned = $perDay->multipliedBy($employed)->toScale(2, RoundingMode::HalfUp);
+        $absent = $this->unpaidDays($employee, $start, $end);
+        $cut = $perDay->multipliedBy((string) $absent)->toScale(2, RoundingMode::HalfUp);
+        $lines = [['label' => $employed === $daysInMonth ? 'Gross salary' : "Gross salary for {$employed} of {$daysInMonth} days", 'amount' => (string) $earned]];
+        $allow = BigDecimal::zero();
+        $deduct = BigDecimal::zero();
+
+        if ($absent > 0) {
+            $lines[] = ['label' => "Unpaid absence ({$absent} days)", 'amount' => '-'.$cut];
+        }
+
+        foreach (PayItem::query()->where('employee_id', $employee->id)->where('is_active', true)->get() as $item) {
+            $amount = BigDecimal::of($item->amount);
+
+            if ($item->kind === 'allowance') {
+                $allow = $allow->plus($amount);
+                $lines[] = ['label' => $item->name, 'amount' => (string) $amount->toScale(2)];
+            } else {
+                $deduct = $deduct->plus($amount);
+                $lines[] = ['label' => $item->name, 'amount' => '-'.$amount->toScale(2)];
+            }
+        }
+
+        $net = $earned->minus($cut)->plus($allow)->minus($deduct);
+
+        return [
+            'employee_id' => $employee->id,
+            'gross' => $salary->gross,
+            'days_in_month' => $daysInMonth,
+            'days_employed' => $employed,
+            'unpaid_absence_days' => $absent,
+            'absence_deduction' => (string) $cut,
+            'allowances' => (string) $allow->toScale(2),
+            'deductions' => (string) $deduct->toScale(2),
+            'net' => (string) ($net->isNegative() ? BigDecimal::zero()->toScale(2) : $net->toScale(2)),
+            'pay_method' => $salary->pay_method,
+            'lines' => $lines,
+        ];
+    }
+
+    /**
+     * Working days with no attendance and no approved leave (half-day leave covers half).
+     */
+    private function unpaidDays(Employee $employee, CarbonImmutable $start, CarbonImmutable $end): float
+    {
+        $offDays = AttendanceSetting::current()->weekly_off_days;
+        $present = AttendanceRecord::query()->where('employee_id', $employee->id)->whereBetween('work_date', [$start, $end])->pluck('work_date')->map(fn ($d) => $d->toDateString())->all();
+        $holidays = CompanyHoliday::query()->where('is_optional', false)->whereBetween('holiday_on', [$start, $end])->pluck('holiday_on')->map(fn ($d) => $d->toDateString())->all();
+        $leaves = LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', ['approved', 'cancel_requested'])
+            ->whereDate('from_date', '<=', $end)->whereDate('to_date', '>=', $start)->get();
+        $absent = 0.0;
+
+        for ($day = $start; $day->lte($end); $day = $day->addDay()) {
+            $date = $day->toDateString();
+
+            if ($day->isFuture() || in_array($day->dayOfWeek, $offDays, true) || in_array($date, $holidays, true) || in_array($date, $present, true)) {
+                continue;
+            }
+
+            $cover = $leaves->first(fn (LeaveRequest $l): bool => $day->betweenIncluded($l->from_date, $l->to_date));
+            $absent += $cover === null ? 1.0 : ($cover->half_day ? 0.5 : 0.0);
+        }
+
+        return $absent;
+    }
+
+    public function requestApproval(PayrollRun $run, Admin $by): PayrollRun
+    {
+        if ($run->status !== 'draft' || $run->approval_request_id !== null && ApprovalRequest::on('admin')->find($run->approval_request_id)?->status === ApprovalRequest::PENDING) {
+            throw ValidationException::withMessages(['run' => 'This payroll is not ready to send for approval.']);
+        }
+
+        if (! $run->payslips()->exists()) {
+            throw ValidationException::withMessages(['run' => 'There are no payslips in this run.']);
+        }
+
+        $approval = $this->approvals->request($run, 'payroll', $by, ['super_admin'], "Payroll {$run->period}");
+        $run->update(['approval_request_id' => $approval->id]);
+
+        return $run;
+    }
+
+    public function decide(PayrollRun $run, bool $approve, ?string $comment, Admin $by): PayrollRun
+    {
+        $approval = ApprovalRequest::on('admin')->find($run->approval_request_id);
+        $step = $approval?->steps()->where('status', 'pending')->first();
+
+        if ($approval === null || $step === null || ! $this->approvals->canDecide($approval, $step, $by)) {
+            throw ValidationException::withMessages(['run' => 'You cannot decide this payroll.']);
+        }
+
+        $approve ? $this->approvals->approve($approval, $by, $comment) : $this->approvals->reject($approval, $by, $comment);
+
+        if ($approve && $approval->refresh()->status === ApprovalRequest::APPROVED) {
+            $run->update(['status' => 'approved']);
+        }
+
+        return $run;
+    }
+
+    public function mayDecide(PayrollRun $run, Admin $admin): bool
+    {
+        $approval = $run->status === 'draft' && $run->approval_request_id !== null ? ApprovalRequest::on('admin')->find($run->approval_request_id) : null;
+        $step = $approval?->steps()->where('status', 'pending')->first();
+
+        return $approval !== null && $step !== null && $this->approvals->canDecide($approval, $step, $admin);
+    }
+
+    public function markPaid(PayrollRun $run): PayrollRun
+    {
+        if ($run->status !== 'approved') {
+            throw ValidationException::withMessages(['run' => 'Only an approved payroll can be marked as paid.']);
+        }
+
+        $run->update(['status' => 'paid', 'paid_at' => now()]);
+
+        return $run;
+    }
+}
