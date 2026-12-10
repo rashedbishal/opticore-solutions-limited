@@ -22,6 +22,7 @@
 | [06-decisions-and-risks.md](06-decisions-and-risks.md) | 6. Blocking questions Q1–Q9, owner decisions (PDF §22), risks |
 | [implemented/07-cms-sections.md](implemented/07-cms-sections.md) | 7. CMS scaffolding: three sections for the mother admin (implemented) |
 | [implemented/08-section-sidebar.md](implemented/08-section-sidebar.md) | 8. Section-separated sidebar (implemented) |
+| [implemented/09-built-modules.md](implemented/09-built-modules.md) | Map of the modules built in December 2026: screens, code, scheduled jobs, settings |
 | [09-plan-review.md](09-plan-review.md) | 9. Deep plan review: 32 problems found, how to use and return the decision workbook, remaining Phase 0 steps |
 | [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx) | 9. Decision workbook: all 456 open questions with options and examples, problems, previously recorded decisions, glossary (Tiers 0–3 to be filled in) |
 | [10-erd-draft.md](10-erd-draft.md) | 10. **Draft** ERD: tables per database, key fields, cross-database references, design choices to review |

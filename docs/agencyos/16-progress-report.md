@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (twenty-sixth update)
+**Last updated:** 2026-12-10 (twenty-seventh update)
 **Overall progress: about 69%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 131.1. Overall: 131.1 / 191 = **69%**.
+Total weight: 191. Points done: 132.3. Overall: 132.3 / 191 = **69%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Total weight: 191. Points done: 131.1. Overall: 131.1 / 191 = **69%**.
 | M2 | Portfolio and credentials | 1.5 | 70% | 1.1 |
 | M3 | Client chat and AI support | 8 | 80% | 6.4 |
 | M4 | Service list, order forms, drafts | 12 | 65% | 7.8 |
-| M5 | Quotations and orders | 12 | 80% | 9.6 |
+| M5 | Quotations and orders | 12 | 90% | 10.8 |
 | M6 | Projects and tasks | 12 | 70% | 8.4 |
 | M7 | Templates and task assignment | 12 | 60% | 7.2 |
 | M8 | Employees and HR | 12 | 80% | 9.6 |
@@ -190,7 +190,7 @@ Total weight: 191. Points done: 131.1. Overall: 131.1 / 191 = **69%**.
 
 **Cancellations**
 - Accounts can cancel an order (unpaid invoices are voided with it), record refunds up to what was paid,
-  and pause a project whose payment is overdue. Scope changes to an existing order are not built.
+  and pause a project whose payment is overdue. A change of scope is priced as a further quotation, shown as a change to the original order.
 
 **Template assignment**
 - Team Leaders set each person's level and skills; a template step can pick the least busy qualified person,
@@ -306,3 +306,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 67% | Project risk, automation rules, HR letters and change requests. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 68% | Counselor introduction and support hours in client chat. Merged locally, not deployed, not yet tested. |
 | 2026-12-10 | 69% | Approval reminders, cash salary ticks, finished placeholders removed. Merged locally, not deployed, not yet tested. |
+| 2026-12-10 | 69% | Scope-change quotations, and a map of what is built. |
