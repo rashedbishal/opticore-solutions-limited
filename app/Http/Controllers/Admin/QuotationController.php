@@ -219,6 +219,7 @@ class QuotationController extends Controller
             'service' => $orderRequest->service->name,
             'company' => $orderRequest->company->name,
             'summary' => $orderRequest->answerSummary(),
+            'quick_response' => (bool) $orderRequest->is_quick_response,
         ];
     }
 

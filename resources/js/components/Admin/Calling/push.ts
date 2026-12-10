@@ -51,7 +51,10 @@ function keyBytes(base64: string): Uint8Array<ArrayBuffer> {
     return bytes;
 }
 
-export async function enablePush(publicKey: string): Promise<PushState> {
+export async function enablePush(
+    publicKey: string,
+    saveTo: string = pushRoutes.subscribe.url(),
+): Promise<PushState> {
     if (!pushSupported()) {
         return 'unsupported';
     }
@@ -77,7 +80,7 @@ export async function enablePush(publicKey: string): Promise<PushState> {
     });
 
     const json = sub.toJSON();
-    await api.post(pushRoutes.subscribe.url(), {
+    await api.post(saveTo, {
         endpoint: json.endpoint,
         keys: json.keys,
         content_encoding: (

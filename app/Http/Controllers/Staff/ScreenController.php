@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Support\Orders\OrderNotifications;
+use App\Support\Security\ActionReasons;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,45 @@ class ScreenController extends Controller
         $request->session()->put('password_confirmed_for_'.$admin->getKey(), now()->getTimestamp());
 
         return redirect()->to($request->session()->pull('confirm_return_to', '/admin'))->with('success', 'Confirmed. Press the button again.');
+    }
+
+    public function reason(Request $request): Response|RedirectResponse
+    {
+        $route = $request->session()->get('reason_for');
+
+        return $route === null
+            ? redirect()->to('/admin')
+            : Inertia::render('Security/Reason', ['action' => ActionReasons::ACTIONS[$route] ?? 'This action']);
+    }
+
+    public function giveReason(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
+        $route = $request->session()->get('reason_for');
+        abort_if($route === null, 422);
+
+        $request->session()->put('action_reason', ['route' => $route, 'admin' => $request->user('admin')->getKey(), 'text' => $validated['reason']]);
+        $request->session()->forget('reason_for');
+
+        return redirect()->to($request->session()->pull('reason_return_to', '/admin'))->with('success', 'Noted. Press the button again.');
+    }
+
+    public function reasonList(Request $request): Response
+    {
+        $admin = $request->user('admin');
+        abort_unless($admin->isMotherAdmin() || $admin->full_access, 403);
+
+        return Inertia::render('Security/ReasonList', ['actions' => ActionReasons::ACTIONS, 'required' => ActionReasons::required()]);
+    }
+
+    public function saveReasonList(Request $request): RedirectResponse
+    {
+        $admin = $request->user('admin');
+        abort_unless($admin->isMotherAdmin() || $admin->full_access, 403);
+
+        ActionReasons::set($request->validate(['required' => ['present', 'array'], 'required.*' => ['string']])['required']);
+
+        return back()->with('success', 'Saved.');
     }
 
     public function settings(Request $request): RedirectResponse

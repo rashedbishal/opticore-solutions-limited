@@ -14,6 +14,7 @@ use App\Models\OrderRequest;
 use App\Models\Quotation;
 use App\Models\ServiceOrder;
 use App\Models\StaffNotice;
+use App\Notifications\StaffAlertPush;
 use App\Support\Approvals\ApprovalEngine;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -357,6 +358,13 @@ class OrderNotifications
         }
 
         $held = (bool) $admin->email_digest;
+
+        // On their device too, if they have allowed it. A push problem must not stop the email.
+        rescue(function () use ($admin, $subject, $url): void {
+            if ($admin->pushSubscriptions()->exists()) {
+                $admin->notify(new StaffAlertPush(mb_substr($subject, 0, 150), $url));
+            }
+        });
 
         StaffNotice::create([
             'admin_id' => $admin->getKey(),

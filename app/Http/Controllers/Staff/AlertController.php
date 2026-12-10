@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Models\StaffNotice;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,7 +32,25 @@ class AlertController extends Controller
                 'at' => $n->created_at->timezone('Asia/Dhaka')->format('d M H:i'),
             ])->all(),
             'digest' => (bool) $admin->email_digest,
+            'pushKey' => config('webpush.vapid.public_key'),
         ]);
+    }
+
+    /**
+     * Let this browser receive the alerts as notifications.
+     */
+    public function subscribe(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'endpoint' => ['required', 'url:https', 'max:500'],
+            'keys.p256dh' => ['required', 'string', 'max:255'],
+            'keys.auth' => ['required', 'string', 'max:255'],
+            'content_encoding' => ['nullable', 'in:aes128gcm,aesgcm'],
+        ]);
+
+        $request->user('admin')->updatePushSubscription($validated['endpoint'], $validated['keys']['p256dh'], $validated['keys']['auth'], $validated['content_encoding'] ?? 'aes128gcm');
+
+        return response()->json(['data' => ['ok' => true]]);
     }
 
     public function preference(Request $request): RedirectResponse

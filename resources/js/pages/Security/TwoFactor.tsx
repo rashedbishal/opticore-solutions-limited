@@ -39,8 +39,8 @@ export default function TwoFactor({
             {recovery && (
                 <div className="neo-panel rounded-2xl p-4">
                     <p className="font-bold">
-                        Write these down now. They are shown only once, and
-                        each works once if you lose your phone.
+                        Write these down now. They are shown only once, and each
+                        works once if you lose your phone.
                     </p>
                     <ul className="mt-2 grid grid-cols-2 font-mono">
                         {recovery.map((code) => (
@@ -59,8 +59,7 @@ export default function TwoFactor({
                     className="space-y-3"
                 >
                     <p>
-                        1. Scan this with Google Authenticator or a similar
-                        app.
+                        1. Scan this with Google Authenticator or a similar app.
                     </p>
                     <img src={qr} alt="QR code for your authenticator app" />
                     <p className="text-xs break-all text-theme-muted">
@@ -157,7 +156,9 @@ export default function TwoFactor({
                 className="space-y-2 border-t border-theme pt-5"
             >
                 <h2 className="text-lg font-bold">Screen lock</h2>
-                <p>Lock the screen when you leave it, and open it with a PIN.</p>
+                <p>
+                    Lock the screen when you leave it, and open it with a PIN.
+                </p>
                 <select
                     aria-label="Lock after"
                     value={lock.data.minutes}
@@ -200,7 +201,10 @@ export default function TwoFactor({
                 </button>
             </form>
 
-            <a href="/screen/sessions" className="block font-bold text-cyan-500">
+            <a
+                href="/screen/sessions"
+                className="block font-bold text-cyan-500"
+            >
                 Signed-in devices →
             </a>
 

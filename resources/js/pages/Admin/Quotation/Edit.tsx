@@ -54,6 +54,7 @@ interface Props {
         service: string;
         company: string;
         summary: { label: string; answer: string }[];
+        quick_response?: boolean;
     };
     quotation: {
         id: string;
@@ -203,6 +204,12 @@ export default function QuotationEdit({
                 <h1 className="text-2xl font-bold text-white">
                     {orderRequest.service} for {orderRequest.company}
                 </h1>
+                {orderRequest.quick_response && (
+                    <p className="mt-1 text-sm text-amber-300">
+                        The client asked for a quick response. Decide whether to
+                        charge extra; if so, add it as a line.
+                    </p>
+                )}
                 {quotation && (
                     <p className="text-sm text-zinc-400">
                         {STATUS[quotation.status] ?? quotation.status} · version{' '}

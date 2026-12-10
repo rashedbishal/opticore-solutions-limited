@@ -1,5 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
+import {
+    enablePush,
+    pushState,
+    type PushState,
+} from '@/components/Admin/Calling/push';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
@@ -12,10 +17,24 @@ interface Props {
         at: string;
     }[];
     digest: boolean;
+    pushKey?: string | null;
 }
 
-export default function Alerts({ alerts, digest }: Props) {
+export default function Alerts({ alerts, digest, pushKey }: Props) {
     const report = useForm({ message: '' });
+    const [push, setPush] = useState<PushState | null>(null);
+
+    useEffect(() => {
+        void pushState().then(setPush);
+    }, []);
+
+    const allowPush = () => {
+        if (pushKey) {
+            void enablePush(pushKey, '/staff/alerts/push')
+                .then(setPush)
+                .catch(() => setPush('off'));
+        }
+    };
 
     return (
         <>
@@ -36,9 +55,7 @@ export default function Alerts({ alerts, digest }: Props) {
                     aria-label="Report a problem"
                     placeholder="Something broken? Report it"
                     value={report.data.message}
-                    onChange={(e) =>
-                        report.setData('message', e.target.value)
-                    }
+                    onChange={(e) => report.setData('message', e.target.value)}
                     className="flex-1 rounded-xl border border-theme bg-theme-surface px-3 py-2"
                 />
                 <button
@@ -65,6 +82,24 @@ export default function Alerts({ alerts, digest }: Props) {
                 Send me one summary email a day instead of an email for each
                 alert
             </label>
+
+            {pushKey && push && push !== 'unsupported' && (
+                <p className="mt-3 text-sm">
+                    {push === 'blocked' ? (
+                        'Notifications are blocked in your browser settings.'
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={allowPush}
+                            className="font-bold text-cyan-500"
+                        >
+                            {push === 'on'
+                                ? 'Notifications are on for this browser. Press to refresh.'
+                                : 'Show alerts as notifications on this device'}
+                        </button>
+                    )}
+                </p>
+            )}
 
             {alerts.length === 0 ? (
                 <p className="mt-6 text-sm text-theme-muted">Nothing yet.</p>

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\AuditLog;
+use App\Support\Security\ActionReasons;
 use App\Support\Security\Sessions;
 use Closure;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +63,32 @@ class GuardStaffSession
                 // 303 so the browser follows with a plain GET, whatever the method was.
                 return redirect()->to('/screen/confirm-password', 303);
             }
+        }
+
+        $route = $request->route()?->getName();
+
+        if ($route !== null && ! $request->isMethodSafe() && in_array($route, ActionReasons::required(), true)) {
+            // One reason, one action: it is used up here.
+            $given = $request->session()->pull('action_reason');
+
+            if (! is_array($given) || $given['route'] !== $route || $given['admin'] !== $admin->getKey()) {
+                $request->session()->put('reason_for', $route);
+                $request->session()->put('reason_return_to', url()->previous());
+
+                return redirect()->to('/screen/reason', 303);
+            }
+
+            AuditLog::on('admin')->create([
+                'occurred_at' => now(),
+                'actor_type' => 'admin',
+                'actor_id' => $admin->getKey(),
+                'actor_name' => $admin->name,
+                'action' => 'reason given',
+                'auditable_type' => ActionReasons::ACTIONS[$route] ?? $route,
+                'auditable_id' => mb_substr($request->path(), 0, 255),
+                'reason' => $given['text'],
+                'ip_address' => $request->ip(),
+            ]);
         }
 
         return $next($request);

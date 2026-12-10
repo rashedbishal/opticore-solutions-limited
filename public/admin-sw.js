@@ -42,11 +42,13 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
     const url = (event.notification.data && event.notification.data.url) || '/admin';
+    // Reuse a window from the same side of the site (CMS or staff portal).
+    const side = new URL(url, self.location.origin).pathname.startsWith('/staff') ? '/staff' : '/admin';
 
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
             for (const win of windows) {
-                if (new URL(win.url).pathname.startsWith('/admin') && 'focus' in win) {
+                if (new URL(win.url).pathname.startsWith(side) && 'focus' in win) {
                     win.navigate(url);
 
                     return win.focus();

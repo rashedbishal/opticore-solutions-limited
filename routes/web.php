@@ -190,6 +190,10 @@ Route::middleware(['auth:admin', 'admin.session'])->prefix('screen')->name('scre
     Route::get('locked', [ScreenController::class, 'locked'])->name('locked');
     Route::post('unlock', [ScreenController::class, 'unlock'])->name('unlock');
     Route::post('report', [ScreenController::class, 'report'])->middleware('throttle:two-factor')->name('report');
+    Route::get('reason', [ScreenController::class, 'reason'])->name('reason');
+    Route::post('reason', [ScreenController::class, 'giveReason'])->name('reason.give');
+    Route::get('reasons', [ScreenController::class, 'reasonList'])->name('reasons');
+    Route::put('reasons', [ScreenController::class, 'saveReasonList'])->name('reasons.save');
     Route::get('sessions', [SessionsController::class, 'index'])->name('sessions');
     Route::delete('sessions/{session}', [SessionsController::class, 'end'])->whereNumber('session')->name('sessions.end');
     Route::get('recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin');
@@ -494,6 +498,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/activity', [StaffActivityController::class, 'index'])->name('activity');
         Route::get('/org-chart', [StaffOrgChartController::class, 'index'])->name('org-chart');
         Route::put('/alerts/preference', [StaffAlertController::class, 'preference'])->name('alerts.preference');
+        Route::post('/alerts/push', [StaffAlertController::class, 'subscribe'])->name('alerts.push');
         Route::get('/documents', [StaffDocumentController::class, 'index'])->name('documents');
         Route::get('/documents/{document}/download', [StaffDocumentController::class, 'download'])->name('documents.download');
         Route::post('/policies/{policy}/acknowledge', [StaffDocumentController::class, 'acknowledge'])->name('policies.acknowledge');
