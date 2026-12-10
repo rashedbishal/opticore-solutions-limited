@@ -271,6 +271,8 @@ class Quotations
     private function markSent(Quotation $quotation, QuotationVersion $version): string
     {
         $version->update([
+            // The general terms current today stay with this quotation (QUO-19).
+            'terms_version_id' => \App\Models\TermsVersion::query()->orderByDesc('version')->value('id'),
             'sent_at' => now(),
             'valid_until' => now()->addDays($version->valid_days)->toDateString(),
         ]);

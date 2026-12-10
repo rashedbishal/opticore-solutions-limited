@@ -50,6 +50,6 @@
         <p class="box"><strong>Estimated delivery:</strong> {{ $version->estimated_delivery_days }} working days after the first payment and all material are received.</p>
     @endif
     @if($version->notes)<p class="box"><strong>Notes</strong>{{ "\n" }}{{ $version->notes }}</p>@endif
-    @if($version->terms)<p class="box"><strong>Terms</strong>{{ "\n" }}{{ $version->terms }}</p>@endif
+    @if($version->fullTerms())<p class="box"><strong>Terms</strong>{{ "\n" }}{{ $version->fullTerms() }}</p>@endif
 </body>
 </html>

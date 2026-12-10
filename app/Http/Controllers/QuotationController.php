@@ -155,7 +155,7 @@ class QuotationController extends Controller
             'payment_terms' => collect($version->payment_terms)->map(fn (array $term): array => $term + [
                 'amount' => number_format((float) $version->total * (float) $term['percent'] / 100, 2, '.', ''),
             ])->all(),
-            'terms' => $version->terms,
+            'terms' => $version->fullTerms(),
             'notes' => $version->notes,
             'estimated_delivery_days' => $version->estimated_delivery_days,
             'valid_until' => $version->valid_until?->toDateString(),

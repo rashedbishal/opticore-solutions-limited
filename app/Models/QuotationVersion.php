@@ -54,4 +54,15 @@ class QuotationVersion extends Model
     {
         return $this->sent_at !== null;
     }
+
+    /**
+     * The general terms this quotation was sent with, then any written on it.
+     */
+    public function fullTerms(): ?string
+    {
+        $general = $this->getAttribute('terms_version_id') === null ? null : TermsVersion::query()->whereKey($this->getAttribute('terms_version_id'))->value('body');
+        $text = trim(implode("\n\n", array_filter([$general, $this->terms])));
+
+        return $text === '' ? null : $text;
+    }
 }

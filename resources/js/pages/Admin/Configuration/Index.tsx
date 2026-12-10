@@ -201,6 +201,12 @@ export default function ConfigurationIndex({ settings }: Props) {
                 >
                     Email wording →
                 </Link>
+                <Link
+                    href="/admin/configuration/terms"
+                    className="ml-4 text-cyan-300"
+                >
+                    General terms →
+                </Link>
                 {isMother && (
                     <Link
                         href="/admin/configuration/restore"

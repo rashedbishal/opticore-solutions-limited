@@ -65,6 +65,7 @@ use App\Http\Controllers\Admin\MealReportController;
 use App\Http\Controllers\Admin\MessageTemplateController as AdminMessageTemplateController;
 use App\Http\Controllers\Admin\RestoreBackupController as AdminRestoreBackupController;
 use App\Http\Controllers\Admin\RetainerController as AdminRetainerController;
+use App\Http\Controllers\Admin\TermsController as AdminTermsController;
 use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestController;
@@ -834,6 +835,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('/configuration/restore', [AdminRestoreBackupController::class, 'store'])->name('configuration.restore.store');
     Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');
     Route::put('/configuration/agency', [AdminAgencySettingsController::class, 'update'])->name('configuration.agency.update');
+    Route::get('/configuration/terms', [AdminTermsController::class, 'index'])->name('configuration.terms.index');
+    Route::post('/configuration/terms', [AdminTermsController::class, 'store'])->name('configuration.terms.store');
     Route::get('/configuration/messages', [AdminMessageTemplateController::class, 'index'])->name('configuration.messages.index');
     Route::put('/configuration/messages/{key}', [AdminMessageTemplateController::class, 'update'])->name('configuration.messages.update');
     Route::delete('/configuration/messages/{key}', [AdminMessageTemplateController::class, 'destroy'])->name('configuration.messages.destroy');
