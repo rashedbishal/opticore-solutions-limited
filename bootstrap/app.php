@@ -5,6 +5,7 @@ use App\Console\Commands\CleanStorage;
 use App\Console\Commands\ExpireOrderDrafts;
 use App\Console\Commands\ExpireQuotations;
 use App\Console\Commands\PruneOrphanedCheckoutUploads;
+use App\Console\Commands\SendInvoiceReminders;
 use App\Console\Commands\WarmCache;
 use App\Http\Middleware\AuthenticateCallingAppDevice;
 use App\Http\Middleware\EnsureAdminHasPermission;
@@ -164,6 +165,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Reminders on days 23 and 29 and expiry of unfinished order drafts.
         $schedule->command(ExpireOrderDrafts::class)->dailyAt('03:00')->withoutOverlapping();
+
+        // Payment reminders for unpaid invoices, once each, at 9 am Dhaka time.
+        $schedule->command(SendInvoiceReminders::class)->dailyAt('09:00')->timezone('Asia/Dhaka')->withoutOverlapping();
 
         // Sent quotations past their validity become expired.
         $schedule->command(ExpireQuotations::class)->dailyAt('03:10')->withoutOverlapping();

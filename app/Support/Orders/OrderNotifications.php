@@ -179,6 +179,40 @@ class OrderNotifications
         ], 'View my invoice', route('invoices.show', $invoice));
     }
 
+    /**
+     * A payment reminder. `$offset` is days past the due date (negative: still to go).
+     * A week after the due date, accounts are told too.
+     */
+    public function invoiceReminder(Invoice $invoice, string $kind, int $offset): void
+    {
+        $invoice->loadMissing('company.owner');
+        $owed = "{$invoice->outstanding()} {$invoice->currency}";
+        $days = abs($offset);
+        $plural = $days === 1 ? 'day' : 'days';
+
+        [$subject, $headline, $line] = match (true) {
+            $offset < 0 => ["Invoice {$invoice->reference} is due in {$days} {$plural}", 'A payment is coming up', "Invoice {$invoice->reference} ({$invoice->label}) is due in {$days} {$plural}, on {$invoice->due_on->format('d M Y')}. Amount to pay: {$owed}."],
+            $offset === 0 => ["Invoice {$invoice->reference} is due today", 'A payment is due today', "Invoice {$invoice->reference} ({$invoice->label}) is due today. Amount to pay: {$owed}."],
+            default => ["Invoice {$invoice->reference} is {$days} {$plural} overdue", 'A payment is overdue', "Invoice {$invoice->reference} ({$invoice->label}) was due on {$invoice->due_on->format('d M Y')}, {$days} {$plural} ago. Amount to pay: {$owed}. If you have already paid, please tell your counselor."],
+        };
+
+        $this->toClient($invoice->company, $subject, $headline, [$line], 'View my invoice', route('invoices.show', $invoice));
+
+        if ($kind === 'after_7') {
+            foreach (Admin::query()->get()->filter(fn (Admin $admin): bool => $admin->canAccess('invoices')) as $accountant) {
+                $this->send(
+                    $accountant->email,
+                    $accountant->name,
+                    "Overdue: invoice {$invoice->reference} ({$invoice->company->name})",
+                    'An invoice is a week overdue',
+                    ["{$invoice->company->name} still owes {$owed} on invoice {$invoice->reference}, due {$invoice->due_on->format('d M Y')}."],
+                    'Open the invoice',
+                    route('admin.invoices.show', $invoice),
+                );
+            }
+        }
+    }
+
     /** Accounts recorded a payment: send the client the receipt. */
     public function paymentReceived(InvoicePayment $payment): void
     {
