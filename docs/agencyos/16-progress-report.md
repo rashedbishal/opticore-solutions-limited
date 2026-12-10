@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifth update)
-**Overall progress: about 31%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (sixth update)
+**Overall progress: about 35%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -17,7 +17,7 @@ existing pieces.)
 - The **staff side has started**: HR can add employees, departments and job titles, employees have their own
   portal, and HR can run the leaving process (checklist, last day, login switched off). Clients can now pay
   invoices online, and staff can run projects: sub-projects approved by Team Leaders, tasks, files for
-  the client to approve, and holds. Attendance and leave now work. Performance, payroll and accounting have not been started. They are most of the remaining work.
+  the client to approve, and holds. Attendance, leave, monthly evaluations and a first payroll now work. Accounting and staff chat have not been started. They are most of the remaining work.
 - **Nothing is live.** The code is merged on the developer's computer only. It needs a first deploy.
 
 ## How the percentage is worked out
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 58.7. Overall: 58.7 / 191 = **31%**.
+Total weight: 191. Points done: 67.3. Overall: 67.3 / 191 = **35%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -41,16 +41,16 @@ Total weight: 191. Points done: 58.7. Overall: 58.7 / 191 = **31%**.
 | M7 | Templates and task assignment | 12 | 25% | 3.0 |
 | M8 | Employees and HR | 12 | 25% | 3.0 |
 | M9 | Attendance, leave, overtime | 8 | 55% | 4.4 |
-| M10 | Performance evaluation | 8 | 0% | 0.0 |
-| M11 | Super Admin control centre | 12 | 15% | 1.8 |
+| M10 | Performance evaluation | 8 | 35% | 2.8 |
+| M11 | Super Admin control centre | 12 | 30% | 3.6 |
 | M12 | Finance and accounting | 12 | 3% | 0.4 |
-| M13 | Notifications and meetings | 8 | 15% | 1.2 |
+| M13 | Notifications and meetings | 8 | 20% | 1.6 |
 | M14 | AI and automation | 12 | 3% | 0.4 |
 | M15 | Security, change history, recovery | 8 | 35% | 2.8 |
 | M16 | Screens and navigation | 8 | 15% | 1.2 |
 | M17 | Public website | 1.5 | 90% | 1.4 |
 | M18 | Staff chat | 8 | 0% | 0.0 |
-| M19 | Payroll | 12 | 0% | 0.0 |
+| M19 | Payroll | 12 | 30% | 3.6 |
 | M20 | Client billing and payments | 8 | 75% | 6.0 |
 | M21 | Approval engine | 8 | 55% | 4.4 |
 
@@ -131,14 +131,26 @@ Total weight: 191. Points done: 58.7. Overall: 58.7 / 191 = **31%**.
 - Attendance corrections (Team Leader, then HR) and field-work days (Team Leader).
 - Employees see their own attendance and leave in the portal.
 
+**Evaluations, payroll and announcements**
+- Monthly evaluations: criteria and weights per department, the Team Leader scores (a Super Admin scores
+  Team Leaders), HR publishes, employees see only their own result and may appeal once in a set window.
+  Quarterly and yearly figures are averages of the published months.
+- Payroll: salary history per person (BDT), allowances and deductions, advances repaid by instalment,
+  monthly payslips by calendar days with unpaid absence cut, Super Admin approval, mark paid, a bank
+  transfer list (CSV), and payslips in the employee portal.
+- Announcements to everyone or one department by email and in the portal, with optional read tracking.
+  Super Admins write to anyone, HR to all, Team Leaders to their own department.
+- A Super Admin settings screen for alert timings, the project manager limit and the appeal window.
+
 **Navigation**
 - A "My Orders" menu entry and tabs: Start an order, My requests, My quotations, My invoices.
 
 ## What is not built yet
 
 - **Rest of the staff side (about 50% of the remaining work):** staff documents, template simulation and
-  experience levels, half days, breaks, absence pay formula, seasonal hours, overtime records,
-  performance evaluation, payroll, full accounting, staff chat and calling, meetings.
+  experience levels, half days, breaks, seasonal hours, overtime records, department ranking,
+  festival bonus rule, payslip PDFs by email, final settlement, full accounting, staff chat and calling,
+  meetings.
 - **Roles and permissions install:** waiting for the first deploy.
 - **Online invoice payment checks:** needs one SSLCommerz sandbox run each for success, fail and cancel.
 - **Client chat for projects, and the AI assistant changes.**
@@ -156,8 +168,8 @@ Total weight: 191. Points done: 58.7. Overall: 58.7 / 191 = **31%**.
 
 ## Risks and decisions waiting
 
-1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 44 merged
-   commits is the next milestone. It runs 26 new database migrations.
+1. **Nothing is deployed.** Until it is, real progress is unproven. A first deploy of the 56 merged
+   commits is the next milestone. It runs 31 new database migrations.
 2. **Workload.** One backend and one frontend developer. The choices below add a lot of work. Ask which
    can wait until after launch: full accounting, staff calling with video and screen sharing, full
    work templates with trial runs, an API behind every screen, full meeting management, discipline records.
@@ -178,7 +190,7 @@ Total weight: 191. Points done: 58.7. Overall: 58.7 / 191 = **31%**.
 1. Deploy what exists, then check the Admins screens, because the permission column was renamed.
 2. Install roles and permissions (needs the deploy first).
 3. Sandbox-test online invoice payment.
-4. Continue: performance evaluation (M10), a Super Admin settings screen, then payroll groundwork.
+4. Continue: the rest of payroll (PDF payslips, bonus rule, settlement), staff documents, then accounting.
 
 ## How this report is kept up to date
 
@@ -197,3 +209,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 24% | Employee portal, leaving the company with login block, online invoice payment. Not deployed, not tested in sandbox. |
 | 2026-12-10 | 26% | Projects and tasks: sub-projects, approvals, dependencies, client files, emails, holds. Merged locally, not deployed. |
 | 2026-12-10 | 31% | Templates, project alerts, attendance clock, leave, holiday calendar, corrections. Merged locally, not deployed. |
+| 2026-12-10 | 35% | Evaluations, payroll (with advances and bank list), announcements, settings screen. Merged locally, not deployed. |
