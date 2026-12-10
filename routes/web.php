@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountingController as AdminAccountingController;
+use App\Http\Controllers\Admin\AgencyCredentialController as AdminAgencyCredentialController;
 use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
 use App\Http\Controllers\Admin\AiAssistantController as AdminAiAssistantController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
@@ -546,6 +547,10 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('/', [AdminSectionController::class, 'home'])->name('home');
     Route::get('sections/{section}', [AdminSectionController::class, 'show'])->name('sections.show');
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('portfolio-credentials', [AdminAgencyCredentialController::class, 'index'])->name('portfolios.credentials.index');
+    Route::post('portfolio-credentials', [AdminAgencyCredentialController::class, 'store'])->name('portfolios.credentials.store');
+    Route::put('portfolio-credentials/{credential}', [AdminAgencyCredentialController::class, 'update'])->name('portfolios.credentials.update');
+    Route::delete('portfolio-credentials/{credential}', [AdminAgencyCredentialController::class, 'destroy'])->name('portfolios.credentials.destroy');
     Route::get('portfolio-details', [AdminPortfolioDetailsController::class, 'index'])->name('portfolios.details.index');
     Route::put('portfolio-details/{portfolio}', [AdminPortfolioDetailsController::class, 'update'])->name('portfolios.details.update');
     Route::resource('portfolios', AdminPortfolioController::class)->except(['show']);

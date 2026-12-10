@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Faq;
 use App\Models\JobListing;
 use App\Models\PortfolioSubCategory;
+use App\Models\AgencyCredential;
 use App\Support\Ai\AiSwitch;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -62,6 +63,7 @@ class PageController extends Controller
     public function aboutUs(): Response
     {
         return Inertia::render('About', [
+            'credentials' => cache()->remember('about.credentials', 3600, fn (): array => AgencyCredential::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(['title', 'body'])->all()),
             'meta' => [
                 'title' => 'About Us — Opticore Solutions Limited',
                 'description' => 'Learn more about Opticore Solutions Limited, our approach, values, and multidisciplinary digital expertise.',

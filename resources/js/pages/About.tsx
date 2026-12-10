@@ -54,7 +54,11 @@ const storySections = [
     },
 ];
 
-export default function About() {
+export default function About({
+    credentials = [],
+}: {
+    credentials?: { title: string; body: string | null }[];
+}) {
     return (
         <>
             <Head>
@@ -218,6 +222,28 @@ export default function About() {
                     </div>
                 </div>
             </section>
+
+            {credentials.length > 0 && (
+                <section className="section-shell pt-0">
+                    <div className="section-inner grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {credentials.map((c) => (
+                            <div
+                                key={c.title}
+                                className="neo-panel rounded-2xl p-6"
+                            >
+                                <h3 className="text-lg font-bold text-theme">
+                                    {c.title}
+                                </h3>
+                                {c.body && (
+                                    <p className="mt-2 text-sm text-theme-muted">
+                                        {c.body}
+                                    </p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
 
             <section className="section-shell pt-0">
                 <div className="section-inner">
