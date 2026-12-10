@@ -58,7 +58,7 @@ class Projects
         ]);
 
         // Templates linked to the ordered service fill the project in. No template: the PM builds it by hand.
-        $serviceId = OrderRequest::withoutGlobalScopes()->whereKey($order->quotation->order_request_id)->value('service_id');
+        $serviceId = OrderRequest::withoutGlobalScopes()->whereKey($order->quotation?->order_request_id)->value('service_id');
 
         if ($serviceId !== null) {
             $templates = ProjectTemplate::query()->where('service_id', $serviceId)->where('is_active', true)->orderBy('id')->get();
