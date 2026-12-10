@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import adminRoutes from '@/routes/admin';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Props {
     figures: { label: string; value: string; url: string }[];
+    hidden?: string[];
     waiting: {
         id: string;
         kind: string;
@@ -17,25 +19,60 @@ interface Props {
 
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-4';
 
-export default function Overview({ figures, waiting }: Props) {
+export default function Overview({ figures, waiting, hidden = [] }: Props) {
     return (
         <div className="mx-auto max-w-5xl space-y-6 text-sm text-zinc-300">
             <h1 className="text-2xl font-bold text-white">Agency overview</h1>
 
             <ul className="grid gap-3 sm:grid-cols-3">
-                {figures.map((f) => (
-                    <li key={f.label}>
-                        <Link href={f.url} className={`${CARD} block`}>
-                            <span className="block text-xs text-zinc-500">
-                                {f.label}
-                            </span>
-                            <span className="text-2xl font-bold text-white">
-                                {f.value}
-                            </span>
-                        </Link>
-                    </li>
-                ))}
+                {figures
+                    .filter((f) => !hidden.includes(f.label))
+                    .map((f) => (
+                        <li key={f.label}>
+                            <Link href={f.url} className={`${CARD} block`}>
+                                <span className="block text-xs text-zinc-500">
+                                    {f.label}
+                                </span>
+                                <span className="text-2xl font-bold text-white">
+                                    {f.value}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
             </ul>
+
+            <details className="text-xs">
+                <summary className="cursor-pointer text-zinc-500">
+                    Choose what to show
+                </summary>
+                <div className="mt-2 flex flex-wrap gap-3">
+                    {figures.map((f) => (
+                        <label
+                            key={f.label}
+                            className="flex items-center gap-1"
+                        >
+                            <input
+                                type="checkbox"
+                                checked={!hidden.includes(f.label)}
+                                onChange={(e) =>
+                                    router.put(
+                                        adminRoutes.agencyOverview.hide.url(),
+                                        {
+                                            hidden: e.target.checked
+                                                ? hidden.filter(
+                                                      (h) => h !== f.label,
+                                                  )
+                                                : [...hidden, f.label],
+                                        },
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            />
+                            {f.label}
+                        </label>
+                    ))}
+                </div>
+            </details>
 
             <div className={CARD}>
                 <h2 className="mb-2 text-lg font-bold text-white">

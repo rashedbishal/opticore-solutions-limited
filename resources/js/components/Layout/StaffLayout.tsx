@@ -28,6 +28,20 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     return (
         <div className="min-h-screen bg-background text-foreground">
             <IdleLock />
+            {typeof props.viewingAs === 'string' && (
+                <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">
+                    You are viewing as {props.viewingAs}. Nothing can be
+                    changed.
+                    <Link
+                        href="/staff/view-as/stop"
+                        method="post"
+                        as="button"
+                        className="underline"
+                    >
+                        Stop viewing
+                    </Link>
+                </p>
+            )}
             <header className="border-b border-theme">
                 <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
                     <nav aria-label="Staff portal" className="flex flex-wrap gap-2">

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SessionsController;
 use App\Http\Controllers\Admin\TwoFactorController;
+use App\Http\Controllers\Admin\ViewAsController;
 use App\Http\Controllers\Admin\AutomationController as AdminAutomationController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
@@ -118,6 +119,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\PortfolioSearchController;
 use App\Http\Middleware\TouchStaffPresence;
+use App\Http\Middleware\ViewAsEmployee;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectRoomController;
 use App\Http\Controllers\QuotationController;
@@ -426,7 +428,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/login', [StaffLoginController::class, 'store'])->middleware('throttle:admin-login');
     });
 
-    Route::middleware(['auth:admin', 'admin.session', TouchStaffPresence::class])->group(function () {
+    // Outside the group below, which refuses changes while viewing.
+    Route::post('/view-as/stop', [ViewAsController::class, 'stop'])->middleware(['auth:admin', 'admin.session'])->name('view-as.stop');
+    Route::middleware(['auth:admin', 'admin.session', TouchStaffPresence::class, ViewAsEmployee::class])->group(function () {
         Route::get('/', [StaffPortalController::class, 'home'])->name('home');
         Route::get('/profile', [StaffPortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [StaffPortalController::class, 'updateProfile'])->name('profile.update');
@@ -544,6 +548,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('locked-accounts', [AccountSecurityController::class, 'locked'])->name('locked-accounts.index');
     Route::post('locked-accounts/{admin}', [AccountSecurityController::class, 'unlockByAdmin'])->whereNumber('admin')->name('locked-accounts.unlock');
     Route::get('agency-overview', [AdminOverviewController::class, 'index'])->name('agency-overview.index');
+    Route::put('agency-overview/hidden', [AdminOverviewController::class, 'hide'])->name('agency-overview.hide');
     Route::get('staff-chat/{room?}', [AdminStaffChatController::class, 'index'])->name('staff-chat.index');
     Route::get('emergency', [AdminEmergencyController::class, 'index'])->name('emergency.index');
     Route::post('emergency/toggle', [AdminEmergencyController::class, 'toggle'])->name('emergency.toggle');
@@ -678,6 +683,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('employees/documents/{document}/download', [AdminEmployeeDocumentController::class, 'download'])->name('employees.documents.download');
     Route::delete('employees/documents/{document}', [AdminEmployeeDocumentController::class, 'destroy'])->name('employees.documents.destroy');
     Route::post('employees/{employee}/documents', [AdminEmployeeDocumentController::class, 'store'])->name('employees.documents.store');
+    Route::post('employees/{employee}/view-as', [ViewAsController::class, 'start'])->name('employees.view-as');
     Route::get('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'show'])->name('employees.offboarding.show');
     Route::post('employees/{employee}/offboarding', [AdminEmployeeOffboardingController::class, 'start'])->name('employees.offboarding.start');
     Route::put('employees/{employee}/offboarding/items/{item}', [AdminEmployeeOffboardingController::class, 'tick'])->name('employees.offboarding.tick');

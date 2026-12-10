@@ -68,6 +68,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'screenLockMinutes' => fn (): int => (int) ($request->user('admin')?->getAttribute('screen_lock_minutes') ?? 0),
+            'viewingAs' => fn (): ?string => $request->attributes->get('viewing_as'),
             'staffUnread' => fn (): int => $request->is('staff', 'staff/*') && $request->user('admin')
                 ? StaffNotice::query()->where('admin_id', $request->user('admin')->getKey())->whereNull('read_at')->count()
                 : 0,

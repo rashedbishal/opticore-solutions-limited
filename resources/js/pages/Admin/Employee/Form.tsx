@@ -452,6 +452,17 @@ export default function EmployeeForm({
                                 : 'Leaving details'}
                         </Link>
                     )}
+                    {employee && (
+                        <Link
+                            href={adminRoutes.employees.viewAs.url(employee.id)}
+                            method="post"
+                            as="button"
+                            type="button"
+                            className="rounded-lg border border-amber-400/30 px-5 py-2 text-sm text-amber-300"
+                        >
+                            View as
+                        </Link>
+                    )}
                 </div>
             </form>
 
