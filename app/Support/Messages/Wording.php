@@ -20,6 +20,10 @@ class Wording
         'invoice_due_today' => ['name' => 'Payment due today', 'subject' => 'Invoice {reference} is due today', 'headline' => 'A payment is due today', 'body' => 'Invoice {reference} ({label}) is due today. Amount to pay: {owed}.'],
         'invoice_overdue' => ['name' => 'Payment overdue', 'subject' => 'Invoice {reference} is {days} overdue', 'headline' => 'A payment is overdue', 'body' => 'Invoice {reference} ({label}) was due on {date}, {days} ago. Amount to pay: {owed}. If you have already paid, please tell your counselor.'],
         'payment_received' => ['name' => 'Payment receipt', 'subject' => 'Receipt {receipt} for invoice {reference}', 'headline' => 'We received your payment', 'body' => "Thank you. We received {amount} for {label}.\n{balance}"],
+        'staff_request_new' => ['name' => 'Staff: new order request', 'subject' => 'New order request {reference}{quick}', 'headline' => 'New order request', 'body' => '{company} sent a request for {service}.{urgent}'],
+        'staff_request_assigned' => ['name' => 'Staff: request assigned to you', 'subject' => 'Request {reference} was assigned to you', 'headline' => 'A request is yours', 'body' => '{company} asked for {service}. Please prepare the quotation.{urgent}'],
+        'staff_quotation_approved' => ['name' => 'Staff: client approved a quotation', 'subject' => 'Quotation {quotation} was approved', 'headline' => 'The client approved', 'body' => '{company} approved quotation {quotation}. Order {order} is confirmed ({total}).'],
+        'staff_quotation_declined' => ['name' => 'Staff: client declined a quotation', 'subject' => 'Quotation {quotation} was declined', 'headline' => 'The client declined', 'body' => "{company} declined quotation {quotation}.\n{reason}"],
         'file_ready' => ['name' => 'File ready to review', 'subject' => 'A file is ready: {file}', 'headline' => 'A file is ready for you', 'body' => "{file} (version {version}) is ready in project {project}.\nPlease look at it and approve it, or tell us what to change."],
     ];
 

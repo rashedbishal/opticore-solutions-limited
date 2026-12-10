@@ -40,15 +40,8 @@ class OrderNotifications
         $quick = $request->is_quick_response ? ' (quick response)' : '';
 
         foreach ($this->requests->counselors() as $counselor) {
-            $this->send(
-                $counselor->email,
-                $counselor->name,
-                "New order request {$request->reference}{$quick}",
-                'New order request',
-                ["{$request->company->name} sent a request for {$request->service->name}.".($request->is_quick_response ? ' They asked for a quick response.' : '')],
-                'Open the request',
-                route('admin.order-requests.show', $request),
-            );
+            [$subject, $headline, $lines] = Wording::render('staff_request_new', ['reference' => $request->reference, 'quick' => $quick, 'company' => $request->company->name, 'service' => $request->service->name, 'urgent' => $request->is_quick_response ? ' They asked for a quick response.' : '']);
+            $this->send($counselor->email, $counselor->name, $subject, $headline, $lines, 'Open the request', route('admin.order-requests.show', $request));
         }
 
         $this->worded($request->company, 'request_received', ['reference' => $request->reference, 'service' => $request->service->name], 'See my requests', route('order-requests.show', $request));
@@ -65,15 +58,8 @@ class OrderNotifications
 
         $request->loadMissing(['service', 'company']);
 
-        $this->send(
-            $counselor->email,
-            $counselor->name,
-            "Request {$request->reference} was assigned to you",
-            'A request is yours',
-            ["{$request->company->name} asked for {$request->service->name}. Please prepare the quotation.".($request->is_quick_response ? ' It is marked as a quick response.' : '')],
-            'Open the request',
-            route('admin.order-requests.show', $request),
-        );
+        [$subject, $headline, $lines] = Wording::render('staff_request_assigned', ['reference' => $request->reference, 'company' => $request->company->name, 'service' => $request->service->name, 'urgent' => $request->is_quick_response ? ' It is marked as a quick response.' : '']);
+        $this->send($counselor->email, $counselor->name, $subject, $headline, $lines, 'Open the request', route('admin.order-requests.show', $request));
     }
 
     /** The quotation reached the client. */
@@ -143,9 +129,8 @@ class OrderNotifications
     {
         $quotation->loadMissing('company.owner');
 
-        $this->toAuthor($quotation, "Quotation {$quotation->reference} was approved", 'The client approved', [
-            "{$quotation->company->name} approved quotation {$quotation->reference}. Order {$order->reference} is confirmed ({$order->total} {$order->currency}).",
-        ]);
+        [$subject, $headline, $lines] = Wording::render('staff_quotation_approved', ['quotation' => $quotation->reference, 'company' => $quotation->company->name, 'order' => $order->reference, 'total' => "{$order->total} {$order->currency}"]);
+        $this->toAuthor($quotation, $subject, $headline, $lines);
 
         $this->worded($quotation->company, 'order_confirmed', ['order' => $order->reference, 'quotation' => $quotation->reference], 'View my quotation', route('quotations.show', $quotation));
     }
@@ -154,10 +139,8 @@ class OrderNotifications
     {
         $quotation->loadMissing('company');
 
-        $this->toAuthor($quotation, "Quotation {$quotation->reference} was declined", 'The client declined', array_filter([
-            "{$quotation->company->name} declined quotation {$quotation->reference}.",
-            $quotation->rejection_reason ? "Reason: {$quotation->rejection_reason}" : null,
-        ]));
+        [$subject, $headline, $lines] = Wording::render('staff_quotation_declined', ['quotation' => $quotation->reference, 'company' => $quotation->company->name, 'reason' => $quotation->rejection_reason ? "Reason: {$quotation->rejection_reason}" : '']);
+        $this->toAuthor($quotation, $subject, $headline, $lines);
     }
 
     public function renewalRequested(Quotation $quotation): void
