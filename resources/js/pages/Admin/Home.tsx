@@ -61,6 +61,18 @@ export default function Home({ sections }: HomeProps) {
             >
                 Locked accounts
             </a>
+            <a
+                href="/screen/sessions"
+                className="text-sm text-zinc-400 hover:text-zinc-200"
+            >
+                Signed-in devices
+            </a>
+            <a
+                href="/screen/recycle-bin"
+                className="text-sm text-zinc-400 hover:text-zinc-200"
+            >
+                Recycle bin
+            </a>
         </div>
     );
 }

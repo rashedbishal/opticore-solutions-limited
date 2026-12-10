@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatContr
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\RecycleBinController;
+use App\Http\Controllers\Admin\SessionsController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\AutomationController as AdminAutomationController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
@@ -184,6 +186,10 @@ Route::middleware(['auth:admin', 'admin.session'])->prefix('screen')->name('scre
     Route::get('locked', [ScreenController::class, 'locked'])->name('locked');
     Route::post('unlock', [ScreenController::class, 'unlock'])->name('unlock');
     Route::post('report', [ScreenController::class, 'report'])->middleware('throttle:two-factor')->name('report');
+    Route::get('sessions', [SessionsController::class, 'index'])->name('sessions');
+    Route::delete('sessions/{session}', [SessionsController::class, 'end'])->whereNumber('session')->name('sessions.end');
+    Route::get('recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin');
+    Route::post('recycle-bin/{type}/{id}', [RecycleBinController::class, 'restore'])->name('recycle-bin.restore');
 });
 
 // Two-step sign-in for staff. Outside `admin.session`, which sends people here.
@@ -524,6 +530,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('companies', [AdminCompanyController::class, 'index'])->name('companies.index');
     Route::post('companies', [AdminCompanyController::class, 'store'])->name('companies.store');
     Route::put('companies/{company}/counselor', [AdminCompanyController::class, 'assign'])->name('companies.assign');
+    Route::put('companies/{company}/features', [AdminCompanyController::class, 'features'])->name('companies.features');
     Route::post('companies/{company}/suspend', [AdminCompanyController::class, 'suspend'])->name('companies.suspend');
     Route::post('companies/{company}/reinstate', [AdminCompanyController::class, 'reinstate'])->name('companies.reinstate');
     Route::get('change-history', [AdminAuditLogController::class, 'index'])->name('audit-log.index');

@@ -1,0 +1,55 @@
+import { Head, router } from '@inertiajs/react';
+
+interface Props {
+    records: {
+        type: string;
+        id: string;
+        kind: string;
+        name: string;
+        deleted: string;
+    }[];
+}
+
+export default function RecycleBin({ records }: Props) {
+    return (
+        <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-foreground">
+            <Head title="Recycle bin" />
+            <h1 className="text-3xl font-black">Recycle bin</h1>
+            <p className="mt-1 text-theme-muted">
+                Deleted records are kept and can be restored.
+            </p>
+            {records.length === 0 && <p className="mt-6">It is empty.</p>}
+            <ul className="mt-6 space-y-2">
+                {records.map((r) => (
+                    <li
+                        key={`${r.type}-${r.id}`}
+                        className="neo-panel flex items-center gap-3 rounded-2xl p-4"
+                    >
+                        <span className="flex-1">
+                            <strong>{r.name}</strong> · {r.kind}
+                            <span className="block text-xs text-theme-muted">
+                                deleted {r.deleted}
+                            </span>
+                        </span>
+                        <button
+                            type="button"
+                            className="rounded-lg border border-theme px-3 py-1 text-xs font-bold"
+                            onClick={() =>
+                                router.post(
+                                    `/screen/recycle-bin/${r.type}/${r.id}`,
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            Restore
+                        </button>
+                    </li>
+                ))}
+            </ul>
+            <a href="/admin" className="mt-6 block font-bold text-cyan-500">
+                ← Back
+            </a>
+        </div>
+    );
+}

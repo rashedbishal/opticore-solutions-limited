@@ -10,6 +10,12 @@ return [
     // SEC-14: path of the ClamAV scanner, e.g. /usr/bin/clamdscan. Empty = uploads are not scanned.
     'clamav' => env('CLAMAV_PATH'),
 
+    // SEC-16: downloads that take data out of the system, logged each time.
+    'export_routes' => [
+        'admin.payroll.bank-list', 'admin.configuration.backup', 'admin.employees.documents.download', 'admin.meal-management.export*',
+        'admin.transactions.export*', 'admin.subscriptions.export*', 'admin.leads.export*',
+    ],
+
     // SEC-03: ask for the password again before the actions listed below.
     'confirm_sensitive' => (bool) env('SECURITY_CONFIRM_SENSITIVE', true),
     'confirm_minutes' => 15,

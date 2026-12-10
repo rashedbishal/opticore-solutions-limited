@@ -200,6 +200,10 @@ export default function TwoFactor({
                 </button>
             </form>
 
+            <a href="/screen/sessions" className="block font-bold text-cyan-500">
+                Signed-in devices →
+            </a>
+
             <a href="/staff" className="block font-bold text-cyan-500">
                 ← Back
             </a>

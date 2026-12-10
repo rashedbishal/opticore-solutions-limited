@@ -18,12 +18,14 @@ interface Company {
     reason: string | null;
     contact: string | null;
     counselor_id: number | null;
+    disabled_features?: string[];
 }
 
 interface Props {
     search: string;
     staff: { id: number; name: string }[];
     companies: Company[];
+    features?: { key: string; label: string }[];
 }
 
 const routes = adminRoutes.companies;
@@ -31,10 +33,13 @@ const routes = adminRoutes.companies;
 function CompanyRow({
     company,
     staff,
+    features,
 }: {
     company: Company;
     staff: Props['staff'];
+    features: { key: string; label: string }[];
 }) {
+    const off = company.disabled_features ?? [];
     const [reason, setReason] = useState('');
 
     return (
@@ -48,6 +53,28 @@ function CompanyRow({
                         Suspended: {company.reason}
                     </span>
                 )}
+            </span>
+            <span className="flex w-full flex-wrap gap-3 text-xs">
+                {features.map((f) => (
+                    <label key={f.key} className="flex items-center gap-1">
+                        <input
+                            type="checkbox"
+                            checked={!off.includes(f.key)}
+                            onChange={(e) =>
+                                router.put(
+                                    routes.features.url(company.id),
+                                    {
+                                        disabled: e.target.checked
+                                            ? off.filter((k) => k !== f.key)
+                                            : [...off, f.key],
+                                    },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        />
+                        {f.label}
+                    </label>
+                ))}
             </span>
             <select
                 aria-label={`Who looks after ${company.name}`}
@@ -112,7 +139,12 @@ function CompanyRow({
     );
 }
 
-export default function Companies({ search, staff, companies }: Props) {
+export default function Companies({
+    search,
+    staff,
+    companies,
+    features = [],
+}: Props) {
     const [term, setTerm] = useState(search);
     const form = useForm({
         name: '',
@@ -151,7 +183,12 @@ export default function Companies({ search, staff, companies }: Props) {
 
             <ul className="space-y-2">
                 {companies.map((c) => (
-                    <CompanyRow key={c.id} company={c} staff={staff} />
+                    <CompanyRow
+                        key={c.id}
+                        company={c}
+                        staff={staff}
+                        features={features}
+                    />
                 ))}
             </ul>
 

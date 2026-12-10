@@ -8,6 +8,7 @@ use App\Models\MeetingAction;
 use App\Models\Project;
 use App\Models\SubProject;
 use App\Models\User;
+use App\Support\Clients\ClientFeatures;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Projects\Projects;
 use Illuminate\Support\Carbon;
@@ -183,6 +184,8 @@ class Meetings
             ->each(fn (Employee $e) => $this->notifications->toStaff($e->account, $subject, $headline, $lines, 'Open the meeting', route('staff.meetings.show', $meeting->id)));
 
         User::query()->whereIn('id', $attendees->pluck('user_id')->filter())->get()
+            // Nothing is sent about a feature switched off for their company (CLI-19).
+            ->reject(fn (User $u): bool => ClientFeatures::off($u->company_id, 'meetings'))
             ->each(fn (User $u) => $this->notifications->toPerson($u->email, $u->name, $subject, $headline, $lines, 'See my meetings', route('meetings.index')));
     }
 }

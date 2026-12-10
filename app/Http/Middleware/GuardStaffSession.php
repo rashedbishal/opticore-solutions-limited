@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AuditLog;
+use App\Support\Security\Sessions;
 use Closure;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -18,6 +21,30 @@ class GuardStaffSession
 
         if ($admin === null) {
             return $next($request);
+        }
+
+        $token = $request->session()->get(Sessions::KEY);
+
+        if (is_string($token) && Sessions::ended($token)) {
+            Auth::guard('admin')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->to('/staff/login', 303)->with('error', 'This sign-in was ended from another device.');
+        }
+
+        // Every export of data is recorded (SEC-16).
+        if ($request->routeIs(...config('security.export_routes'))) {
+            AuditLog::on('admin')->create([
+                'occurred_at' => now(),
+                'actor_type' => 'admin',
+                'actor_id' => $admin->getKey(),
+                'actor_name' => $admin->name,
+                'action' => 'exported',
+                'auditable_type' => 'export',
+                'auditable_id' => mb_substr($request->path(), 0, 255),
+                'ip_address' => $request->ip(),
+            ]);
         }
 
         if ($request->session()->get('screen_locked') === $admin->getKey()

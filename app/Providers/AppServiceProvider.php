@@ -22,6 +22,7 @@ use App\Support\Ai\AiProvider;
 use App\Support\Ai\GeminiProvider;
 use App\Support\Security\AccountLock;
 use App\Support\Security\NewDeviceAlert;
+use App\Support\Security\Sessions;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\ServiceProvider;
@@ -76,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, [NewDeviceAlert::class, 'handle']);
         Event::listen(Login::class, [AccountLock::class, 'succeeded']);
         Event::listen(Failed::class, [AccountLock::class, 'failed']);
+        Event::listen(Login::class, [Sessions::class, 'started']);
 
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by('two-factor:'.$request->user('admin')?->getKey()));
 

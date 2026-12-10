@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Mail\OrderDraftReminderMail;
+use App\Support\Clients\ClientFeatures;
 use App\Models\OrderDraft;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -34,6 +35,10 @@ class ExpireOrderDrafts extends Command
                     $owner = $draft->company->owner;
 
                     if ($owner !== null) {
+                        if (ClientFeatures::off($owner->company_id, 'ordering')) {
+                            return;
+                        }
+
                         Mail::to($owner->email)->queue(new OrderDraftReminderMail(
                             recipientName: $owner->name,
                             serviceName: $draft->service->name,

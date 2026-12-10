@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\Conversation;
 use App\Models\User;
 use App\Support\Clients\ClientCompanies;
+use App\Support\Clients\ClientFeatures;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class CompanyController extends Controller
 
         return Inertia::render('Admin/Companies/Index', [
             'search' => $search,
+            'features' => collect(ClientFeatures::FEATURES)->map(fn (array $f, string $key): array => ['key' => $key, 'label' => $f['label']])->values()->all(),
             'staff' => $admins->map(fn (Admin $a): array => ['id' => $a->id, 'name' => $a->name])->all(),
             'companies' => $this->visible($request->user('admin'))->with('owner')
                 ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('name', 'ilike', $like)->orWhereHas('owner', fn (Builder $o) => $o->where('email', 'ilike', $like))))
@@ -47,6 +49,7 @@ class CompanyController extends Controller
                     'reason' => $c->getAttribute('suspension_reason'),
                     'contact' => $c->owner === null ? null : "{$c->owner->name} · {$c->owner->email}",
                     'counselor_id' => $c->getAttribute('counselor_admin_id'),
+                    'disabled_features' => ClientFeatures::disabled($c->id),
                 ])->all(),
         ]);
     }
@@ -97,6 +100,15 @@ class CompanyController extends Controller
         }
 
         return back();
+    }
+
+    public function features(Request $request, string $company): RedirectResponse
+    {
+        $validated = $request->validate(['disabled' => ['present', 'array'], 'disabled.*' => [Rule::in(array_keys(ClientFeatures::FEATURES))]]);
+
+        $this->find($request, $company)->forceFill(['disabled_features' => json_encode(array_values($validated['disabled']))])->save();
+
+        return back()->with('success', 'Saved.');
     }
 
     public function suspend(Request $request, string $company): RedirectResponse
