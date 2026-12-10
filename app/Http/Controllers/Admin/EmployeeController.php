@@ -101,6 +101,7 @@ class EmployeeController extends Controller
                 'joined_on' => $employee->joined_on->toDateString(),
                 'probation_ends_on' => $employee->probation_ends_on?->toDateString(),
                 'contract_ends_on' => $employee->contract_ends_on?->toDateString(),
+                'timeline' => $employee->events()->get()->map(fn ($e): array => ['id' => $e->id, 'on' => $e->happened_on->toDateString(), 'detail' => $e->detail])->all(),
                 'status' => $employee->status,
                 'is_team_leader' => $employee->isTeamLeader(),
             ],

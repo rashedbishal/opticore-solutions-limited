@@ -124,6 +124,20 @@ class Employee extends Model
         return $this->hasMany(Department::class, 'team_leader_employee_id');
     }
 
+    protected static function booted(): void
+    {
+        static::created(fn (Employee $employee) => EmploymentEvent::recordFor($employee));
+        static::updated(fn (Employee $employee) => EmploymentEvent::recordFor($employee));
+    }
+
+    /**
+     * @return HasMany<EmploymentEvent, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(EmploymentEvent::class)->orderByDesc('happened_on')->orderByDesc('id');
+    }
+
     /**
      * @return HasMany<Offboarding, $this>
      */

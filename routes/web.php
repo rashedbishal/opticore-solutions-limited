@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementContro
 use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatController;
 use App\Http\Controllers\Admin\ApplicationLogController as AdminApplicationLogController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\BankReconciliationController as AdminBankController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\BrandController;
@@ -120,6 +121,7 @@ use App\Http\Controllers\Staff\ExpenseController as StaffExpenseController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\LoginController as StaffLoginController;
 use App\Http\Controllers\Staff\MeetingController as StaffMeetingController;
+use App\Http\Controllers\Staff\OrgChartController as StaffOrgChartController;
 use App\Http\Controllers\Staff\TaskController as StaffTaskController;
 use App\Http\Controllers\Staff\PayslipController as StaffPayslipController;
 use App\Http\Controllers\Staff\PortalController as StaffPortalController;
@@ -410,6 +412,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/tasks/flags/{flag}/resolve', [StaffTaskController::class, 'resolve'])->name('tasks.resolve');
         Route::post('/tasks/sub-projects/{subProject}/decision', [StaffTaskController::class, 'decide'])->name('tasks.decide');
         Route::get('/alerts', [StaffAlertController::class, 'index'])->name('alerts');
+        Route::get('/org-chart', [StaffOrgChartController::class, 'index'])->name('org-chart');
         Route::put('/alerts/preference', [StaffAlertController::class, 'preference'])->name('alerts.preference');
         Route::get('/documents', [StaffDocumentController::class, 'index'])->name('documents');
         Route::get('/documents/{document}/download', [StaffDocumentController::class, 'download'])->name('documents.download');
@@ -439,6 +442,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('change-history', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
     Route::get('staff-chat/{room?}', [AdminStaffChatController::class, 'index'])->name('staff-chat.index');
     Route::get('emergency', [AdminEmergencyController::class, 'index'])->name('emergency.index');
     Route::post('emergency/toggle', [AdminEmergencyController::class, 'toggle'])->name('emergency.toggle');

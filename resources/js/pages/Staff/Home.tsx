@@ -151,6 +151,12 @@ export default function StaffHome({
                 </div>
             </dl>
 
+            <p className="mt-4 text-sm">
+                <Link href="/staff/org-chart" className="font-bold text-cyan-500">
+                    Organisation chart →
+                </Link>
+            </p>
+
             {today && <EndWork today={today} />}
 
             {employee.team.length > 0 && (

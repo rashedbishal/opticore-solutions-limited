@@ -37,6 +37,7 @@ interface Props {
         joined_on: string;
         probation_ends_on: string | null;
         contract_ends_on?: string | null;
+        timeline?: { id: number; on: string; detail: string }[];
         status: string;
         is_team_leader: boolean;
     } | null;
@@ -150,221 +151,249 @@ export default function EmployeeForm({
     );
 
     return (
-        <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-white">
-                    {editing ? employee.full_name : 'Add employee'}
-                </h1>
-                {editing && employee.is_team_leader && (
-                    <p className="text-sm text-violet-300">Team Leader</p>
-                )}
-            </div>
+        <>
+            <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
+                <div>
+                    <h1 className="text-2xl font-bold text-white">
+                        {editing ? employee.full_name : 'Add employee'}
+                    </h1>
+                    {editing && employee.is_team_leader && (
+                        <p className="text-sm text-violet-300">Team Leader</p>
+                    )}
+                </div>
 
-            {messages.length > 0 && (
-                <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-                    {messages.map((message) => (
-                        <p key={message}>{message}</p>
-                    ))}
+                {messages.length > 0 && (
+                    <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+                        {messages.map((message) => (
+                            <p key={message}>{message}</p>
+                        ))}
+                    </div>
+                )}
+
+                <div className={`${CARD} grid gap-4 sm:grid-cols-2`}>
+                    <h2 className="text-lg font-bold text-white sm:col-span-2">
+                        Sign-in account
+                    </h2>
+                    {editing ? (
+                        <div className="sm:col-span-2">
+                            <p className={LABEL}>Company email (sign-in)</p>
+                            <p className="text-sm text-zinc-200">
+                                {employee.email}
+                            </p>
+                        </div>
+                    ) : (
+                        <>
+                            {text('email', 'Company email (sign-in)', 'email', {
+                                required: true,
+                            })}
+                            {text('password', 'First password', 'password', {
+                                required: true,
+                                autoComplete: 'new-password',
+                            })}
+                        </>
+                    )}
+                </div>
+
+                <div className={`${CARD} grid gap-4 sm:grid-cols-2`}>
+                    <h2 className="text-lg font-bold text-white sm:col-span-2">
+                        Job
+                    </h2>
+                    {text('employee_code', 'Employee ID', 'text', {
+                        required: true,
+                    })}
+                    {text('full_name', 'Full name', 'text', { required: true })}
+                    {select('department_id', 'Department', departments)}
+                    {select('designation_id', 'Job title', designations)}
+                    {select(
+                        'employment_type_id',
+                        'Employment type',
+                        employmentTypes,
+                    )}
+                    {text('joined_on', 'Joined on', 'date', { required: true })}
+                    {text('probation_ends_on', 'Probation ends on', 'date')}
+                    {text('contract_ends_on', 'Contract ends on', 'date')}
+                    <div>
+                        <label
+                            htmlFor="reports_to_employee_id"
+                            className={LABEL}
+                        >
+                            Reports to (approves leave)
+                        </label>
+                        <select
+                            id="reports_to_employee_id"
+                            value={String(data.reports_to_employee_id)}
+                            onChange={(e) =>
+                                setData(
+                                    'reports_to_employee_id',
+                                    e.target.value === ''
+                                        ? ''
+                                        : (Number(e.target.value) as never),
+                                )
+                            }
+                            className={INPUT}
+                        >
+                            <option value="">Nobody</option>
+                            {colleagues.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.name} ({c.code})
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <fieldset className="sm:col-span-2">
+                        <legend className={LABEL}>
+                            Also reports to (optional)
+                        </legend>
+                        <div className="flex flex-wrap gap-x-5 gap-y-2">
+                            {colleagues.map((c) => (
+                                <label
+                                    key={c.id}
+                                    className="flex items-center gap-2 text-sm text-zinc-300"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={data.secondary_manager_ids.includes(
+                                            c.id,
+                                        )}
+                                        onChange={(e) =>
+                                            setData(
+                                                'secondary_manager_ids',
+                                                e.target.checked
+                                                    ? [
+                                                          ...data.secondary_manager_ids,
+                                                          c.id,
+                                                      ]
+                                                    : data.secondary_manager_ids.filter(
+                                                          (id) => id !== c.id,
+                                                      ),
+                                            )
+                                        }
+                                        className="h-4 w-4 accent-violet-500"
+                                    />
+                                    {c.name}
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div className={`${CARD} grid gap-4 sm:grid-cols-2`}>
+                    <h2 className="text-lg font-bold text-white sm:col-span-2">
+                        Personal details
+                    </h2>
+                    {text('personal_email', 'Personal email', 'email')}
+                    {text('phone', 'Phone')}
+                    {text('date_of_birth', 'Date of birth', 'date')}
+                    <div>
+                        <label htmlFor="blood_group" className={LABEL}>
+                            Blood group
+                        </label>
+                        <select
+                            id="blood_group"
+                            value={data.blood_group}
+                            onChange={(e) =>
+                                setData('blood_group', e.target.value)
+                            }
+                            className={INPUT}
+                        >
+                            <option value="">Not given</option>
+                            {bloodGroups.map((group) => (
+                                <option key={group}>{group}</option>
+                            ))}
+                        </select>
+                    </div>
+                    {text(
+                        'nid',
+                        editing && employee.nid_hint
+                            ? `National ID (saved: ${employee.nid_hint}; leave empty to keep)`
+                            : 'National ID (optional)',
+                        'text',
+                        { autoComplete: 'off' },
+                    )}
+                    <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+                        <div>
+                            <label htmlFor="present_address" className={LABEL}>
+                                Present address
+                            </label>
+                            <textarea
+                                id="present_address"
+                                rows={2}
+                                value={data.present_address}
+                                onChange={(e) =>
+                                    setData('present_address', e.target.value)
+                                }
+                                className={INPUT}
+                            />
+                        </div>
+                        <div>
+                            <label
+                                htmlFor="permanent_address"
+                                className={LABEL}
+                            >
+                                Permanent address
+                            </label>
+                            <textarea
+                                id="permanent_address"
+                                rows={2}
+                                value={data.permanent_address}
+                                onChange={(e) =>
+                                    setData('permanent_address', e.target.value)
+                                }
+                                className={INPUT}
+                            />
+                        </div>
+                    </div>
+                    {text('emergency_contact_name', 'Emergency contact name')}
+                    {text('emergency_contact_phone', 'Emergency contact phone')}
+                </div>
+
+                <div className="flex gap-3">
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="rounded-lg border border-violet-400/30 bg-violet-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    >
+                        {editing ? 'Save employee' : 'Add employee'}
+                    </button>
+                    <Link
+                        href={adminRoutes.employees.index.url()}
+                        className="rounded-lg border border-white/10 px-5 py-2 text-sm text-zinc-200"
+                    >
+                        Back
+                    </Link>
+                    {employee && (
+                        <Link
+                            href={adminRoutes.employees.offboarding.show.url(
+                                employee.id,
+                            )}
+                            className="ml-auto rounded-lg border border-red-400/30 px-5 py-2 text-sm text-red-300"
+                        >
+                            {employee.status === 'active'
+                                ? 'Leaving the company'
+                                : 'Leaving details'}
+                        </Link>
+                    )}
+                </div>
+            </form>
+
+            {employee?.timeline && employee.timeline.length > 0 && (
+                <div className="mx-auto mt-6 max-w-4xl rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 text-sm text-zinc-300">
+                    <h2 className="mb-2 text-lg font-bold text-white">
+                        Job history
+                    </h2>
+                    <ul className="space-y-1">
+                        {employee.timeline.map((e) => (
+                            <li key={e.id}>
+                                <span className="mr-3 font-mono text-zinc-500">
+                                    {e.on}
+                                </span>
+                                {e.detail}
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             )}
-
-            <div className={`${CARD} grid gap-4 sm:grid-cols-2`}>
-                <h2 className="text-lg font-bold text-white sm:col-span-2">
-                    Sign-in account
-                </h2>
-                {editing ? (
-                    <div className="sm:col-span-2">
-                        <p className={LABEL}>Company email (sign-in)</p>
-                        <p className="text-sm text-zinc-200">
-                            {employee.email}
-                        </p>
-                    </div>
-                ) : (
-                    <>
-                        {text('email', 'Company email (sign-in)', 'email', {
-                            required: true,
-                        })}
-                        {text('password', 'First password', 'password', {
-                            required: true,
-                            autoComplete: 'new-password',
-                        })}
-                    </>
-                )}
-            </div>
-
-            <div className={`${CARD} grid gap-4 sm:grid-cols-2`}>
-                <h2 className="text-lg font-bold text-white sm:col-span-2">
-                    Job
-                </h2>
-                {text('employee_code', 'Employee ID', 'text', {
-                    required: true,
-                })}
-                {text('full_name', 'Full name', 'text', { required: true })}
-                {select('department_id', 'Department', departments)}
-                {select('designation_id', 'Job title', designations)}
-                {select(
-                    'employment_type_id',
-                    'Employment type',
-                    employmentTypes,
-                )}
-                {text('joined_on', 'Joined on', 'date', { required: true })}
-                {text('probation_ends_on', 'Probation ends on', 'date')}
-                {text('contract_ends_on', 'Contract ends on', 'date')}
-                <div>
-                    <label htmlFor="reports_to_employee_id" className={LABEL}>
-                        Reports to (approves leave)
-                    </label>
-                    <select
-                        id="reports_to_employee_id"
-                        value={String(data.reports_to_employee_id)}
-                        onChange={(e) =>
-                            setData(
-                                'reports_to_employee_id',
-                                e.target.value === ''
-                                    ? ''
-                                    : (Number(e.target.value) as never),
-                            )
-                        }
-                        className={INPUT}
-                    >
-                        <option value="">Nobody</option>
-                        {colleagues.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {c.name} ({c.code})
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <fieldset className="sm:col-span-2">
-                    <legend className={LABEL}>
-                        Also reports to (optional)
-                    </legend>
-                    <div className="flex flex-wrap gap-x-5 gap-y-2">
-                        {colleagues.map((c) => (
-                            <label
-                                key={c.id}
-                                className="flex items-center gap-2 text-sm text-zinc-300"
-                            >
-                                <input
-                                    type="checkbox"
-                                    checked={data.secondary_manager_ids.includes(
-                                        c.id,
-                                    )}
-                                    onChange={(e) =>
-                                        setData(
-                                            'secondary_manager_ids',
-                                            e.target.checked
-                                                ? [
-                                                      ...data.secondary_manager_ids,
-                                                      c.id,
-                                                  ]
-                                                : data.secondary_manager_ids.filter(
-                                                      (id) => id !== c.id,
-                                                  ),
-                                        )
-                                    }
-                                    className="h-4 w-4 accent-violet-500"
-                                />
-                                {c.name}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
-            </div>
-
-            <div className={`${CARD} grid gap-4 sm:grid-cols-2`}>
-                <h2 className="text-lg font-bold text-white sm:col-span-2">
-                    Personal details
-                </h2>
-                {text('personal_email', 'Personal email', 'email')}
-                {text('phone', 'Phone')}
-                {text('date_of_birth', 'Date of birth', 'date')}
-                <div>
-                    <label htmlFor="blood_group" className={LABEL}>
-                        Blood group
-                    </label>
-                    <select
-                        id="blood_group"
-                        value={data.blood_group}
-                        onChange={(e) => setData('blood_group', e.target.value)}
-                        className={INPUT}
-                    >
-                        <option value="">Not given</option>
-                        {bloodGroups.map((group) => (
-                            <option key={group}>{group}</option>
-                        ))}
-                    </select>
-                </div>
-                {text(
-                    'nid',
-                    editing && employee.nid_hint
-                        ? `National ID (saved: ${employee.nid_hint}; leave empty to keep)`
-                        : 'National ID (optional)',
-                    'text',
-                    { autoComplete: 'off' },
-                )}
-                <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
-                    <div>
-                        <label htmlFor="present_address" className={LABEL}>
-                            Present address
-                        </label>
-                        <textarea
-                            id="present_address"
-                            rows={2}
-                            value={data.present_address}
-                            onChange={(e) =>
-                                setData('present_address', e.target.value)
-                            }
-                            className={INPUT}
-                        />
-                    </div>
-                    <div>
-                        <label htmlFor="permanent_address" className={LABEL}>
-                            Permanent address
-                        </label>
-                        <textarea
-                            id="permanent_address"
-                            rows={2}
-                            value={data.permanent_address}
-                            onChange={(e) =>
-                                setData('permanent_address', e.target.value)
-                            }
-                            className={INPUT}
-                        />
-                    </div>
-                </div>
-                {text('emergency_contact_name', 'Emergency contact name')}
-                {text('emergency_contact_phone', 'Emergency contact phone')}
-            </div>
-
-            <div className="flex gap-3">
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="rounded-lg border border-violet-400/30 bg-violet-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                >
-                    {editing ? 'Save employee' : 'Add employee'}
-                </button>
-                <Link
-                    href={adminRoutes.employees.index.url()}
-                    className="rounded-lg border border-white/10 px-5 py-2 text-sm text-zinc-200"
-                >
-                    Back
-                </Link>
-                {employee && (
-                    <Link
-                        href={adminRoutes.employees.offboarding.show.url(
-                            employee.id,
-                        )}
-                        className="ml-auto rounded-lg border border-red-400/30 px-5 py-2 text-sm text-red-300"
-                    >
-                        {employee.status === 'active'
-                            ? 'Leaving the company'
-                            : 'Leaving details'}
-                    </Link>
-                )}
-            </div>
-        </form>
+        </>
     );
 }
 
