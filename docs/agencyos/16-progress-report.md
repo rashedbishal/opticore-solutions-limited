@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (forty-fifth update)
+**Last updated:** 2026-12-10 (forty-sixth update)
 **Overall progress: about 85%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 161.5. Overall: 161.5 / 191 = **85%**.
+Total weight: 191. Points done: 161.9. Overall: 161.9 / 191 = **85%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ Total weight: 191. Points done: 161.5. Overall: 161.5 / 191 = **85%**.
 | M10 | Performance evaluation | 8 | 70% | 5.6 |
 | M11 | Super Admin control centre | 12 | 80% | 9.6 |
 | M12 | Finance and accounting | 12 | 75% | 9.0 |
-| M13 | Notifications and meetings | 8 | 90% | 7.2 |
+| M13 | Notifications and meetings | 8 | 95% | 7.6 |
 | M14 | AI and automation | 12 | 75% | 9.0 |
 | M15 | Security, change history, recovery | 8 | 95% | 7.6 |
 | M16 | Screens and navigation | 8 | 65% | 5.2 |
@@ -238,8 +238,8 @@ Total weight: 191. Points done: 161.5. Overall: 161.5 / 191 = **85%**.
 - **Group calls** (up to four people) and meeting features beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
-- **Smaller items:** editable
-  email wording, previous-editor approval for sensitive edits, restoring a backup from the screen.
+- **Smaller items:** previous-editor approval for sensitive edits, restoring a backup from the screen,
+  editable wording for staff emails (client emails are done).
 
 ## Quality checks
 
@@ -332,3 +332,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 84% | Password-locked payslips by email (needs qpdf on the server; never run with it). |
 | 2026-12-10 | 84% | Revision causes, and a quality measure that counts only our own errors. |
 | 2026-12-10 | 85% | Examples under form choices (uploads, YouTube, Vimeo). |
+| 2026-12-10 | 85% | Editable wording for client emails. |
