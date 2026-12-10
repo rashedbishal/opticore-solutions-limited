@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\AdminPermissions;
+use App\Support\ModuleFlags;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,9 @@ class EnsureAdminHasPermission
         }
 
         $key = explode('.', substr($routeName, strlen('admin.')))[0];
+
+        // A module switched off while unfinished is refused for everyone (ARC-03).
+        abort_if(ModuleFlags::off($key), 404);
 
         // Lead Management is gated by the admin's lead role, never by the
         // section-permission list (so `full_access` can't grant it), and its

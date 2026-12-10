@@ -220,6 +220,10 @@ class AdminSections
      */
     public static function canUseModule(Admin $admin, string $moduleKey): bool
     {
+        if (ModuleFlags::off($moduleKey)) {
+            return false;
+        }
+
         if ($moduleKey === 'dashboard') {
             return true;
         }

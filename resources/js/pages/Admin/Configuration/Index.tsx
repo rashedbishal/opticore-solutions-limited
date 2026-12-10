@@ -209,6 +209,14 @@ export default function ConfigurationIndex({ settings }: Props) {
                 </Link>
                 {isMother && (
                     <Link
+                        href="/admin/configuration/modules"
+                        className="ml-4 text-cyan-300"
+                    >
+                        Module switches →
+                    </Link>
+                )}
+                {isMother && (
+                    <Link
                         href="/admin/configuration/restore"
                         className="ml-4 text-cyan-300"
                     >

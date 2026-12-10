@@ -63,6 +63,7 @@ use App\Http\Controllers\Admin\LoginController as AdminLoginController;
 use App\Http\Controllers\Admin\MealManagementController;
 use App\Http\Controllers\Admin\MealReportController;
 use App\Http\Controllers\Admin\MessageTemplateController as AdminMessageTemplateController;
+use App\Http\Controllers\Admin\ModuleFlagController as AdminModuleFlagController;
 use App\Http\Controllers\Admin\RestoreBackupController as AdminRestoreBackupController;
 use App\Http\Controllers\Admin\RetainerController as AdminRetainerController;
 use App\Http\Controllers\Admin\TermsController as AdminTermsController;
@@ -841,6 +842,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('/configuration/restore', [AdminRestoreBackupController::class, 'store'])->name('configuration.restore.store');
     Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');
     Route::put('/configuration/agency', [AdminAgencySettingsController::class, 'update'])->name('configuration.agency.update');
+    Route::get('/configuration/modules', [AdminModuleFlagController::class, 'index'])->name('configuration.modules.index');
+    Route::put('/configuration/modules/{module}', [AdminModuleFlagController::class, 'update'])->name('configuration.modules.update');
     Route::get('/configuration/terms', [AdminTermsController::class, 'index'])->name('configuration.terms.index');
     Route::post('/configuration/terms', [AdminTermsController::class, 'store'])->name('configuration.terms.store');
     Route::get('/configuration/messages', [AdminMessageTemplateController::class, 'index'])->name('configuration.messages.index');
