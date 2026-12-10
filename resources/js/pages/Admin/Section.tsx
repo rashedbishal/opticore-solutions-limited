@@ -6,18 +6,38 @@ import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface SectionProps {
     section: AdminSection;
+    figures?: { label: string; value: string; url: string }[];
 }
 
 const tileClassName =
     'group flex items-center justify-between rounded-xl border border-violet-500/15 bg-[#060c1a]/80 px-5 py-4 transition-colors hover:border-violet-500/40';
 
-export default function Section({ section }: SectionProps) {
+export default function Section({ section, figures = [] }: SectionProps) {
     return (
         <div>
             <h1 className="text-2xl font-bold text-white">{section.label}</h1>
             <p className="mt-1 mb-6 text-sm text-slate-400">
                 {section.description}
             </p>
+
+            {figures.length > 0 && (
+                <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {figures.map((figure) => (
+                        <Link
+                            key={figure.label}
+                            href={figure.url}
+                            className="rounded-xl border border-violet-500/15 bg-[#060c1a]/80 px-5 py-4 hover:border-violet-500/40"
+                        >
+                            <span className="block text-xs text-slate-400">
+                                {figure.label}
+                            </span>
+                            <span className="text-xl font-bold text-white">
+                                {figure.value}
+                            </span>
+                        </Link>
+                    ))}
+                </div>
+            )}
 
             <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-violet-400/60 uppercase">
                 Modules
@@ -57,9 +77,11 @@ export default function Section({ section }: SectionProps) {
                 )}
             </div>
 
-            <p className="mt-10 mb-3 font-mono text-[10px] tracking-[0.2em] text-slate-500 uppercase">
-                Planned, not built yet
-            </p>
+            {section.planned.length > 0 && (
+                <p className="mt-10 mb-3 font-mono text-[10px] tracking-[0.2em] text-slate-500 uppercase">
+                    Planned, not built yet
+                </p>
+            )}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {section.planned.map((module) => (
                     <div

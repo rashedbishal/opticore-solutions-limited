@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Support\AdminSections;
+use App\Support\Management\SectionFigures;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -47,7 +48,7 @@ class SectionController extends Controller
         ]);
     }
 
-    public function show(string $section): Response
+    public function show(string $section, SectionFigures $figures): Response
     {
         $admin = $this->admin();
 
@@ -58,6 +59,7 @@ class SectionController extends Controller
 
         return Inertia::render('Admin/Section', [
             'section' => $current,
+            'figures' => $figures->for($admin, $section),
         ]);
     }
 

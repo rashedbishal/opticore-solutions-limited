@@ -107,6 +107,7 @@ class Admin extends Authenticatable
             'full_access' => 'boolean',
             'module_permissions' => 'array',
             'section_roles' => 'array',
+            'home_layout' => 'array',
             'lead_role' => LeadRole::class,
             'is_whatsapp_backup_receiver' => 'boolean',
             'disabled_at' => 'datetime',

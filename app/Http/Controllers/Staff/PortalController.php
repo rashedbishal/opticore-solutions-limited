@@ -8,16 +8,18 @@ use App\Models\Announcement;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Models\ProfileChangeRequest;
+use App\Models\ProjectTask;
 use App\Support\AdminSections;
 use App\Support\Announcements\Announcements;
 use App\Support\Attendance\AttendanceClock;
 use App\Support\Staff\ProfileFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The signed-in employee's own home and profile. It only ever shows the
@@ -68,6 +70,16 @@ class PortalController extends Controller
                 'team' => $employee->directReports->where('status', 'active')->map(fn (Employee $e): array => ['name' => $e->full_name])->values()->all(),
             ],
             'today' => $this->today($employee),
+            'tasks' => ProjectTask::query()->with('subProject.project')
+                ->whereIn('id', DB::table('project_task_assignees')->where('employee_id', $employee->id)->select('project_task_id'))
+                ->whereHas('subProject', fn ($q) => $q->where('approval', 'approved'))
+                ->whereHas('status', fn ($q) => $q->where('is_finished', false))
+                ->orderByRaw('due_on asc nulls last')->limit(5)->get()
+                ->map(fn (ProjectTask $t): array => ['id' => $t->id, 'title' => $t->title, 'due_on' => $t->due_on?->toDateString()])->all(),
+            'layout' => [
+                'order' => $admin->getAttribute('home_layout')['order'] ?? [],
+                'hidden' => $admin->getAttribute('home_layout')['hidden'] ?? [],
+            ],
             'announcement' => app(Announcements::class)->forEmployee($employee)->first(fn (Announcement $a): bool => $a->created_at->gt(now()->subDays(7)))?->only(['title']),
             'links' => [
                 'cms' => $this->hasCmsAccess($admin),
@@ -177,6 +189,21 @@ class PortalController extends Controller
         $admin = $request->user('admin');
 
         return Employee::query()->where('admin_id', $admin->getKey())->first();
+    }
+
+    public function saveLayout(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'order' => ['present', 'array', 'max:20'],
+            'order.*' => ['string', 'max:20'],
+            'hidden' => ['present', 'array', 'max:20'],
+            'hidden.*' => ['string', 'max:20'],
+        ]);
+
+        // Saved quietly: an arrangement of boxes is not something to audit.
+        $request->user('admin')->forceFill(['home_layout' => $validated])->saveQuietly();
+
+        return back();
     }
 
     private function hasCmsAccess(Admin $admin): bool

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import Widgets, { type Layout } from '@/components/Staff/Widgets';
 
 interface Props {
     employee: {
@@ -23,6 +24,8 @@ interface Props {
         break?: { minutes: number; on_break: boolean; allowed: number };
     } | null;
     announcement?: { title: string } | null;
+    tasks?: { id: number | string; title: string; due_on: string | null }[];
+    layout?: Layout;
 }
 
 function EndWork({ today }: { today: NonNullable<Props['today']> }) {
@@ -99,6 +102,8 @@ export default function StaffHome({
     links,
     today,
     announcement,
+    tasks = [],
+    layout = { order: [], hidden: [] },
 }: Props) {
     return (
         <>
@@ -120,81 +125,156 @@ export default function StaffHome({
                 {employee.is_team_leader && ' · Team Leader'}
             </p>
 
-            <dl className="neo-panel mt-8 grid gap-4 rounded-2xl p-6 text-sm sm:grid-cols-2">
-                <div>
-                    <dt className="text-xs font-bold text-theme-muted">
-                        Employee ID
-                    </dt>
-                    <dd>{employee.code}</dd>
-                </div>
-                <div>
-                    <dt className="text-xs font-bold text-theme-muted">
-                        Employment
-                    </dt>
-                    <dd>{employee.type}</dd>
-                </div>
-                <div>
-                    <dt className="text-xs font-bold text-theme-muted">
-                        Joined
-                    </dt>
-                    <dd>{employee.joined_on}</dd>
-                </div>
-                <div>
-                    <dt className="text-xs font-bold text-theme-muted">
-                        Reports to
-                    </dt>
-                    <dd>
-                        {employee.manager ?? 'Nobody set yet'}
-                        {employee.secondary_managers.length > 0 &&
-                            ` (also ${employee.secondary_managers.join(', ')})`}
-                    </dd>
-                </div>
-            </dl>
-
-            <p className="mt-4 text-sm">
-                <Link href="/staff/org-chart" className="font-bold text-cyan-500">
-                    Organisation chart →
-                </Link>
-                <Link
-                    href="/staff/activity"
-                    className="ml-4 font-bold text-cyan-500"
-                >
-                    My activity →
-                </Link>
-            </p>
-
-            {today && <EndWork today={today} />}
-
-            {employee.team.length > 0 && (
-                <section className="mt-8">
-                    <h2 className="mb-2 text-lg font-bold">Your team</h2>
-                    <ul className="space-y-1 text-sm">
-                        {employee.team.map((member) => (
-                            <li key={member.name}>{member.name}</li>
-                        ))}
-                    </ul>
-                </section>
-            )}
-
-            {(links.cms || links.meals) && (
-                <section className="mt-8">
-                    <h2 className="mb-2 text-lg font-bold">Your tools</h2>
-                    <ul className="space-y-1 text-sm font-bold text-cyan-500">
-                        {links.cms && (
-                            <li>
-                                <a href="/admin">Open the admin panel</a>
-                            </li>
-                        )}
-                        {links.meals && (
-                            <li>
-                                <a href="/admin/meal-management">
-                                    Office lunch
-                                </a>
-                            </li>
-                        )}
-                    </ul>
-                </section>
-            )}
+            <Widgets
+                layout={layout}
+                widgets={[
+                    ...(today
+                        ? [
+                              {
+                                  key: 'today',
+                                  title: 'Working day',
+                                  body: <EndWork today={today} />,
+                              },
+                          ]
+                        : []),
+                    {
+                        key: 'tasks',
+                        title: 'My tasks',
+                        body: (
+                            <section className="mt-8">
+                                <h2 className="mb-2 text-lg font-bold">
+                                    My tasks
+                                </h2>
+                                <ul className="space-y-1 text-sm">
+                                    {tasks.map((task) => (
+                                        <li key={task.id}>
+                                            {task.title}
+                                            {task.due_on &&
+                                                ` · due ${task.due_on}`}
+                                        </li>
+                                    ))}
+                                    {tasks.length === 0 && (
+                                        <li>Nothing assigned to you.</li>
+                                    )}
+                                </ul>
+                                <Link
+                                    href="/staff/tasks"
+                                    className="text-sm font-bold text-cyan-500"
+                                >
+                                    All tasks →
+                                </Link>
+                            </section>
+                        ),
+                    },
+                    {
+                        key: 'details',
+                        title: 'My details',
+                        body: (
+                            <>
+                                <dl className="neo-panel mt-8 grid gap-4 rounded-2xl p-6 text-sm sm:grid-cols-2">
+                                    <div>
+                                        <dt className="text-xs font-bold text-theme-muted">
+                                            Employee ID
+                                        </dt>
+                                        <dd>{employee.code}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-xs font-bold text-theme-muted">
+                                            Employment
+                                        </dt>
+                                        <dd>{employee.type}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-xs font-bold text-theme-muted">
+                                            Joined
+                                        </dt>
+                                        <dd>{employee.joined_on}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-xs font-bold text-theme-muted">
+                                            Reports to
+                                        </dt>
+                                        <dd>
+                                            {employee.manager ??
+                                                'Nobody set yet'}
+                                            {employee.secondary_managers
+                                                .length > 0 &&
+                                                ` (also ${employee.secondary_managers.join(', ')})`}
+                                        </dd>
+                                    </div>
+                                </dl>
+                                <p className="mt-4 text-sm">
+                                    <Link
+                                        href="/staff/org-chart"
+                                        className="font-bold text-cyan-500"
+                                    >
+                                        Organisation chart →
+                                    </Link>
+                                    <Link
+                                        href="/staff/activity"
+                                        className="ml-4 font-bold text-cyan-500"
+                                    >
+                                        My activity →
+                                    </Link>
+                                </p>
+                            </>
+                        ),
+                    },
+                    ...(employee.team.length > 0
+                        ? [
+                              {
+                                  key: 'team',
+                                  title: 'Your team',
+                                  body: (
+                                      <section className="mt-8">
+                                          <h2 className="mb-2 text-lg font-bold">
+                                              Your team
+                                          </h2>
+                                          <ul className="space-y-1 text-sm">
+                                              {employee.team.map((member) => (
+                                                  <li key={member.name}>
+                                                      {member.name}
+                                                  </li>
+                                              ))}
+                                          </ul>
+                                      </section>
+                                  ),
+                              },
+                          ]
+                        : []),
+                    ...(links.cms || links.meals
+                        ? [
+                              {
+                                  key: 'tools',
+                                  title: 'Your tools',
+                                  body: (
+                                      <section className="mt-8">
+                                          <h2 className="mb-2 text-lg font-bold">
+                                              Your tools
+                                          </h2>
+                                          <ul className="space-y-1 text-sm font-bold text-cyan-500">
+                                              {links.cms && (
+                                                  <li>
+                                                      <a href="/admin">
+                                                          Open the admin panel
+                                                      </a>
+                                                  </li>
+                                              )}
+                                              {links.meals && (
+                                                  <li>
+                                                      <a href="/admin/meal-management">
+                                                          Office lunch
+                                                      </a>
+                                                  </li>
+                                              )}
+                                          </ul>
+                                      </section>
+                                  ),
+                              },
+                          ]
+                        : []),
+                ]}
+            />
         </>
     );
 }
