@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (eighty-first update)
+**Last updated:** 2026-12-10 (eighty-second update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -22,6 +22,10 @@ existing pieces.)
 - Clients can pay invoices online, and an optional AI assistant answers client chat (off by default).
 - **Nothing is live.** The code is merged on the developer's computer only (185 commits ahead of the
   published copy, about 94 new database migrations). It needs a first deploy.
+
+## Cross-check against all 456 decisions
+
+Every decision was marked against the code in `17-decision-check.md`: 325 built, 27 partly built, 8 not built, 9 waiting on others and 87 needing no code. Of the 369 that ask for something to be built, 88% are built and the score with partly built counted as half is 91.7%, which agrees with the module estimate below.
 
 ## How the percentage is worked out
 
@@ -407,3 +411,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Shared dialogs marked up as dialogs for screen readers. |
 | 2026-12-11 | 92% | Shared dialogs close with Escape. |
 | 2026-12-11 | 92% | Theme text contrast measured (passes AA on plain backgrounds). |
+| 2026-12-11 | 92% | All 456 decisions checked one by one (see 17-decision-check.md): 8 not built, 27 partly built. |
