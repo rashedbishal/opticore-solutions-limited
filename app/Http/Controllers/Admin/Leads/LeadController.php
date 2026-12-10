@@ -132,7 +132,23 @@ class LeadController extends Controller
             'priorities' => LeadPriority::options(),
             'currencies' => Currency::query()->orderBy('code')->get(['id', 'code', 'name']),
             'assignableUsers' => $admin->isLeadManager() ? $this->people->assignableOptions() : [],
+            // Only those who may create clients see the conversion (EXI-02).
+            'convertServices' => $admin->canAccess('companies') ? \App\Models\Service::query()->where('is_active', true)->whereHas('formVersions')->orderBy('name')->get(['id', 'name']) : null,
         ]);
+    }
+
+    public function convert(Request $request, string $lead, \App\Leads\Actions\ConvertLead $convert): RedirectResponse
+    {
+        $found = Lead::query()->findOrFail($lead);
+        $admin = $this->admin();
+        abort_unless($this->access->canView($admin, $found) && $admin->canAccess('companies'), 403);
+        $validated = $request->validate(['service_id' => ['nullable', 'string', 'exists:services,id']]);
+
+        $result = $convert->handle($found, $admin, $validated['service_id'] ?? null);
+
+        return $result['quotation'] === null
+            ? redirect()->route('admin.companies.index')->with('success', 'Client added and invited.')
+            : redirect()->route('admin.order-requests.quotations.show', [$result['quotation']->order_request_id, $result['quotation']])->with('success', 'Client added and invited. Finish the draft quotation.');
     }
 
     public function store(Request $request, CreateLead $createLead): RedirectResponse

@@ -905,6 +905,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('{lead}/call', [AdminLeadCallController::class, 'call'])->middleware('throttle:lead-call-actions')->name('call')->whereUlid('lead');
         Route::post('{lead}/call-permission/check', [AdminLeadCallController::class, 'checkPermission'])->middleware('throttle:lead-call-actions')->name('call-permission.check')->whereUlid('lead');
         Route::post('{lead}/call-permission/request', [AdminLeadCallController::class, 'requestPermission'])->middleware('throttle:lead-call-actions')->name('call-permission.request')->whereUlid('lead');
+        Route::post('{lead}/convert', [AdminLeadController::class, 'convert'])->name('convert')->whereUlid('lead');
         Route::get('calls/active', [AdminLeadCallController::class, 'active'])->name('calls.active');
         Route::post('push-subscription', [AdminLeadCallController::class, 'subscribe'])->name('push.subscribe');
         Route::delete('push-subscription', [AdminLeadCallController::class, 'unsubscribe'])->name('push.unsubscribe');
