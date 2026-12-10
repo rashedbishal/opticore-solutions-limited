@@ -68,9 +68,9 @@ class Invoices
     /**
      * Give the invoice its number and due date and make it visible to the client.
      */
-    public function issue(Invoice $invoice, ?CarbonInterface $dueOn = null): Invoice
+    public function issue(Invoice $invoice, ?CarbonInterface $dueOn = null, ?string $exchangeRate = null): Invoice
     {
-        return DB::transaction(function () use ($invoice, $dueOn): Invoice {
+        return DB::transaction(function () use ($invoice, $dueOn, $exchangeRate): Invoice {
             $locked = Invoice::withoutGlobalScopes()->whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== Invoice::DRAFT) {
@@ -83,7 +83,13 @@ class Invoices
                 throw ValidationException::withMessages(['due_on' => 'The due date cannot be in the past.']);
             }
 
+            // Foreign money is counted in BDT at the rate finance gives now, and it stays (QUO-08).
+            if ($locked->currency !== 'BDT' && ($exchangeRate === null || BigDecimal::of($exchangeRate)->isLessThanOrEqualTo(0))) {
+                throw ValidationException::withMessages(['exchange_rate' => "Enter the rate: how many BDT one {$locked->currency} is worth today."]);
+            }
+
             $locked->update([
+                'exchange_rate' => $locked->currency === 'BDT' ? null : $exchangeRate,
                 'reference' => DocumentNumbers::nextInSeries('INV'),
                 'status' => Invoice::ISSUED,
                 'issued_at' => now(),

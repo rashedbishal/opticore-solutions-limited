@@ -54,18 +54,24 @@ class BookKeeping
                 continue;
             }
 
-            if ($invoice->currency !== 'BDT') {
+            $rate = $invoice->currency === 'BDT' ? BigDecimal::one() : BigDecimal::of((string) ($invoice->getAttribute('exchange_rate') ?? '0'));
+
+            // No rate was entered (an invoice from before rates existed): it is entered by hand.
+            if ($rate->isLessThanOrEqualTo(0)) {
                 $foreign++;
 
                 continue;
             }
 
-            $total = BigDecimal::of($payment->amount)->plus($payment->tax_withheld);
+            $bdt = fn (string $amount): string => (string) BigDecimal::of($amount)->multipliedBy($rate)->toScale(2, RoundingMode::HalfUp);
+            $cash = BigDecimal::of($bdt($payment->amount));
+            $held = BigDecimal::of($bdt($payment->tax_withheld));
+            $total = $cash->plus($held);
             $vat = BigDecimal::of($invoice->amount)->isZero() ? BigDecimal::zero() : $total->multipliedBy($invoice->vat_amount)->dividedBy($invoice->amount, 2, RoundingMode::HalfUp);
 
-            $this->ledger->post($payment->received_on, "Payment {$payment->receipt_reference} for {$invoice->reference}", [
-                ['account' => $payment->method === 'cash' ? 'cash' : 'bank', 'debit' => $payment->amount],
-                ['account' => 'tax_withheld', 'debit' => $payment->tax_withheld],
+            $this->ledger->post($payment->received_on, "Payment {$payment->receipt_reference} for {$invoice->reference}".($invoice->currency === 'BDT' ? '' : " ({$payment->amount} {$invoice->currency} at {$rate})"), [
+                ['account' => $payment->method === 'cash' ? 'cash' : 'bank', 'debit' => (string) $cash],
+                ['account' => 'tax_withheld', 'debit' => (string) $held],
                 ['account' => 'vat', 'credit' => (string) $vat],
                 ['account' => 'income', 'credit' => (string) $total->minus($vat)],
             ], "invoice-payment:{$payment->id}");

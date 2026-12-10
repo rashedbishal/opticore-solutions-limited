@@ -32,6 +32,7 @@ interface Props {
         company: { name: string; phone: string | null };
         order: string;
         credited_amount?: string | null;
+        exchange_rate?: string | null;
         disputed_reason?: string | null;
         credit_notes?: {
             id: string;
@@ -172,6 +173,7 @@ export default function InvoiceShow({
     defaultDueDays,
 }: Props) {
     const [dueOn, setDueOn] = useState('');
+    const [rate, setRate] = useState('');
     const pay = useForm<{
         method: string;
         amount: string;
@@ -266,13 +268,30 @@ export default function InvoiceShow({
                             onChange={(e) => setDueOn(e.target.value)}
                             className={`${INPUT} !w-48`}
                         />
+                        {invoice.currency !== 'BDT' && (
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.000001"
+                                aria-label={`BDT for one ${invoice.currency}`}
+                                placeholder={`BDT for 1 ${invoice.currency}`}
+                                value={rate}
+                                onChange={(e) => setRate(e.target.value)}
+                                className={`${INPUT} !w-48`}
+                            />
+                        )}
                         <button
                             type="button"
                             className={PRIMARY}
                             onClick={() =>
                                 router.post(
                                     adminRoutes.invoices.issue.url(invoice.id),
-                                    dueOn ? { due_on: dueOn } : {},
+                                    {
+                                        ...(dueOn ? { due_on: dueOn } : {}),
+                                        ...(rate
+                                            ? { exchange_rate: rate }
+                                            : {}),
+                                    },
                                     { preserveScroll: true },
                                 )
                             }

@@ -77,6 +77,7 @@ class InvoiceController extends Controller
                 'tax_withheld_amount' => $invoice->tax_withheld_amount,
                 'outstanding' => $invoice->outstanding(),
                 'credited_amount' => $invoice->credited_amount,
+                'exchange_rate' => $invoice->getAttribute('exchange_rate'),
                 'disputed_reason' => $invoice->disputed_reason,
                 'credit_notes' => CreditNote::query()->where('invoice_id', $invoice->id)->latest()->get()->map(fn (CreditNote $n): array => ['id' => $n->id, 'reference' => $n->reference, 'amount' => $n->amount, 'reason' => $n->reason, 'status' => $n->status])->all(),
                 'due_on' => $invoice->due_on?->toDateString(),
@@ -103,10 +104,10 @@ class InvoiceController extends Controller
 
     public function issue(Request $request, Invoice $invoice): RedirectResponse
     {
-        $validated = $request->validate(['due_on' => ['nullable', 'date', 'after_or_equal:today']]);
+        $validated = $request->validate(['due_on' => ['nullable', 'date', 'after_or_equal:today'], 'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:100000']]);
 
         try {
-            $this->invoices->issue($invoice, isset($validated['due_on']) ? Carbon::parse($validated['due_on']) : null);
+            $this->invoices->issue($invoice, isset($validated['due_on']) ? Carbon::parse($validated['due_on']) : null, isset($validated['exchange_rate']) ? (string) $validated['exchange_rate'] : null);
         } catch (LogicException $e) {
             return back()->withErrors(['invoice' => $e->getMessage()]);
         }
