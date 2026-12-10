@@ -28,6 +28,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $probation_ends_on
  * @property Carbon|null $contract_ends_on
  * @property int|null $skill_level
+ * @property Carbon|null $last_seen_at
+ * @property string|null $presence_override
  * @property string|null $skills
  * @property string $status active|offboarding|former
  */
@@ -53,6 +55,7 @@ class Employee extends Model
             'joined_on' => 'date',
             'probation_ends_on' => 'date',
             'contract_ends_on' => 'date',
+            'last_seen_at' => 'datetime',
         ];
     }
 
@@ -146,6 +149,19 @@ class Employee extends Model
     public function offboardings(): HasMany
     {
         return $this->hasMany(Offboarding::class)->latest();
+    }
+
+    /**
+     * online, busy, away or offline. Busy and away are the person's own choice
+     * and only count while they are actually there.
+     */
+    public function presence(): string
+    {
+        if ($this->last_seen_at === null || $this->last_seen_at->lt(now()->subMinutes(5))) {
+            return 'offline';
+        }
+
+        return $this->presence_override ?? 'online';
     }
 
     public function isTeamLeader(): bool

@@ -69,6 +69,7 @@ use App\Http\Controllers\Admin\PayrollController as AdminPayrollController;
 use App\Http\Controllers\Admin\PendingPaymentController;
 use App\Http\Controllers\Admin\PettyCashController as AdminPettyCashController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
+use App\Http\Controllers\Admin\PortfolioDetailsController as AdminPortfolioDetailsController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\ProjectTemplateController as AdminProjectTemplateController;
@@ -109,6 +110,8 @@ use App\Http\Controllers\OrderDraftController;
 use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\PortfolioSearchController;
+use App\Http\Middleware\TouchStaffPresence;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectRoomController;
 use App\Http\Controllers\QuotationController;
@@ -189,6 +192,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
 
     // Portfolio public routes
     Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio');
+    Route::get('/portfolio-search', PortfolioSearchController::class)->middleware('throttle:60,1')->name('portfolio.search');
     Route::get('/portfolio/{category}', [PortfolioController::class, 'showCategory'])
         ->where('category', '[a-z0-9-]+')
         ->name('portfolioCategory');
@@ -372,7 +376,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/login', [StaffLoginController::class, 'store'])->middleware('throttle:admin-login');
     });
 
-    Route::middleware(['auth:admin', 'admin.session'])->group(function () {
+    Route::middleware(['auth:admin', 'admin.session', TouchStaffPresence::class])->group(function () {
         Route::get('/', [StaffPortalController::class, 'home'])->name('home');
         Route::get('/profile', [StaffPortalController::class, 'profile'])->name('profile');
         Route::put('/profile', [StaffPortalController::class, 'updateProfile'])->name('profile.update');
@@ -395,6 +399,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
         Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
         Route::post('/chat/direct', [StaffChatController::class, 'direct'])->name('chat.direct');
+        Route::put('/chat/presence', [StaffChatController::class, 'presence'])->name('chat.presence');
         Route::post('/chat/groups', [StaffChatController::class, 'group'])->name('chat.group');
         Route::get('/chat/files/{message}', [StaffChatController::class, 'file'])->name('chat.file');
         Route::post('/chat/{room}', [StaffChatController::class, 'send'])->middleware('throttle:120,1')->whereNumber('room')->name('chat.send');
@@ -440,6 +445,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('/', [AdminSectionController::class, 'home'])->name('home');
     Route::get('sections/{section}', [AdminSectionController::class, 'show'])->name('sections.show');
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('portfolio-details', [AdminPortfolioDetailsController::class, 'index'])->name('portfolios.details.index');
+    Route::put('portfolio-details/{portfolio}', [AdminPortfolioDetailsController::class, 'update'])->name('portfolios.details.update');
     Route::resource('portfolios', AdminPortfolioController::class)->except(['show']);
     Route::resource('categories', AdminCategoryController::class)->except(['show']);
     Route::post('categories/{category}/gallery', [AdminCategoryController::class, 'galleryStore'])->name('categories.gallery.store');

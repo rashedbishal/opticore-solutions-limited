@@ -61,8 +61,18 @@ class ChatController extends Controller
                 'file' => $m->attachment_name,
                 'at' => $m->created_at->timezone('Asia/Dhaka')->format('d M H:i'),
             ])->all(),
-            'colleagues' => Employee::query()->where('status', 'active')->where('id', '!=', $employee->id)->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
+            'colleagues' => Employee::query()->where('status', 'active')->where('id', '!=', $employee->id)->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name, 'presence' => $e->presence()])->all(),
+            'my_status' => $employee->presence_override,
         ]);
+    }
+
+    public function presence(Request $request): RedirectResponse
+    {
+        $validated = $request->validate(['status' => ['nullable', 'in:busy,away']]);
+
+        Employee::query()->whereKey($this->employee($request)->id)->toBase()->update(['presence_override' => $validated['status'] ?? null]);
+
+        return back();
     }
 
     public function direct(Request $request): RedirectResponse

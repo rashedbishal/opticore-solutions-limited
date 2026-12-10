@@ -18,7 +18,8 @@ interface Props {
         file?: string | null;
         at: string;
     }[];
-    colleagues: { id: number; name: string }[];
+    colleagues: { id: number; name: string; presence?: string }[];
+    my_status?: string | null;
 }
 
 const INPUT = 'rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
@@ -37,6 +38,7 @@ export default function StaffChat({
     room,
     messages,
     colleagues,
+    my_status,
 }: Props) {
     const echoReady = useEchoReady();
     const form = useForm<{ body: string; file: File | null }>({
@@ -47,7 +49,7 @@ export default function StaffChat({
     const [members, setMembers] = useState<number[]>([]);
 
     // Fallback for when the real-time server is not reachable.
-    usePoll(20000, { only: ['messages', 'rooms'] });
+    usePoll(20000, { only: ['messages', 'rooms', 'colleagues'] });
 
     const send = () => {
         if (!room || (!form.data.body.trim() && !form.data.file)) {
@@ -69,6 +71,24 @@ export default function StaffChat({
 
             <div className="mt-6 grid gap-6 sm:grid-cols-[14rem_1fr]">
                 <aside className="space-y-3 text-sm">
+                    <label className="flex items-center gap-2">
+                        My status
+                        <select
+                            value={my_status ?? ''}
+                            onChange={(e) =>
+                                router.put(
+                                    '/staff/chat/presence',
+                                    { status: e.target.value || null },
+                                    { preserveScroll: true },
+                                )
+                            }
+                            className={INPUT}
+                        >
+                            <option value="">Automatic</option>
+                            <option value="busy">Busy</option>
+                            <option value="away">Away</option>
+                        </select>
+                    </label>
                     <select
                         aria-label="Message a colleague"
                         value=""
@@ -84,6 +104,9 @@ export default function StaffChat({
                         {colleagues.map((c) => (
                             <option key={c.id} value={c.id}>
                                 {c.name}
+                                {c.presence && c.presence !== 'offline'
+                                    ? ` · ${c.presence}`
+                                    : ''}
                             </option>
                         ))}
                     </select>
