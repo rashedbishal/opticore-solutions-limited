@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-ninth update)
+**Last updated:** 2026-12-10 (sixtieth update)
 **Overall progress: about 89%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 171.4. Overall: 171.4 / 191 = **89%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- The client chat window says whether a counselor is online right now.
 - A Team Leader can refuse extra time and offer another date; the person asking is told.
 - Project closure with checklists, waiting-for-client tracking with reminders, a per-project due-date
   rule, template budgets and Super Admin publishing, an AI translation switch, read receipts for staff,
@@ -365,3 +366,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 89% | Profit breakdowns with a department split. |
 | 2026-12-10 | 89% | Editable staff order emails, AI translation switch, waiting-for-client tracking, per-project due-date rule. |
 | 2026-12-10 | 89% | Refused extensions can carry another date, and the requester is told. |
+| 2026-12-10 | 89% | Chat window shows whether a counselor is online. |
