@@ -1,5 +1,6 @@
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { AlertTriangle, X } from 'lucide-react';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 interface Props {
     messages: string[];
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function CmsErrorDialog({ messages, onClose }: Props) {
+    useEscapeKey(onClose, messages.length > 0);
     return (
         <AnimatePresence>
             {messages.length > 0 && (

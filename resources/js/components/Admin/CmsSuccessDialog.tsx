@@ -1,5 +1,6 @@
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { CheckCircle, X } from 'lucide-react';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 interface Props {
     message: string;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function CmsSuccessDialog({ message, onClose }: Props) {
+    useEscapeKey(onClose, Boolean(message));
     return (
         <AnimatePresence>
             {message && (

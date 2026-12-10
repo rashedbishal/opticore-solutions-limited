@@ -12,6 +12,7 @@ import {
     SELECT,
 } from '@/components/Admin/Leads/ui';
 import leadRoutes from '@/routes/admin/leads';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 interface Props extends LeadDetailOptions {
     open: boolean;
@@ -34,6 +35,7 @@ export default function CreateLeadModal({
     currencies,
     assignableUsers,
 }: Props) {
+    useEscapeKey(onClose, open);
     const blank = () => ({
         name: '',
         phone: '',

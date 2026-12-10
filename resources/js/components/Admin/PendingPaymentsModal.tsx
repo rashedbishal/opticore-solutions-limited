@@ -13,6 +13,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '@/lib/apiFetch';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 interface PendingPayment {
     id: string;
@@ -272,6 +273,7 @@ export default function PendingPaymentsModal({
     userName,
     onClose,
 }: PendingPaymentsModalProps) {
+    useEscapeKey(onClose, true);
     const [payments, setPayments] = useState<PendingPayment[] | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<PendingPayment | null>(

@@ -1,6 +1,7 @@
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { CheckCircle, Mail } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 type SubscriptionModalVariant =
     | 'pending-subscribe'
@@ -43,6 +44,7 @@ export default function SubscriptionModal({
     variant,
     onClose,
 }: SubscriptionModalProps) {
+    useEscapeKey(onClose, true);
     return createPortal(
         <AnimatePresence>
             {variant && (

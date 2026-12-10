@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useLenis } from '@/hooks/useLenis';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 type Accent = 'emerald' | 'red';
 
@@ -76,6 +77,7 @@ export default function Modal({
     accent,
     children,
 }: ModalProps) {
+    useEscapeKey(onClose, open);
     const lenis = useLenis();
 
     const mounted = useSyncExternalStore(

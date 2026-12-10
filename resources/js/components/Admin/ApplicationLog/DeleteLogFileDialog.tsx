@@ -9,6 +9,7 @@ import {
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
 import files from '@/routes/admin/application-log/files';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 type Step = 'warning' | 'first' | 'second';
 
@@ -22,6 +23,7 @@ interface Props {
  * password, then the password again. The server checks both.
  */
 export default function DeleteLogFileDialog({ fileName, onClose }: Props) {
+    useEscapeKey(onClose, true);
     const [step, setStep] = useState<Step>('warning');
     const form = useForm({
         file: fileName,
