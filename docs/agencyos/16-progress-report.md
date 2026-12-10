@@ -238,7 +238,7 @@ Total weight: 191. Points done: 170.3. Overall: 170.3 / 191 = **89%**.
 - **Meeting features** beyond the basics.
 - **Year-end closing** and parts of full accounting that need the accountant's answers.
 - **Roles and permissions package:** waiting for the first deploy.
-- **Smaller items:** editable wording for staff emails (client emails are done).
+- **Smaller items:** editable wording for the remaining staff emails (client emails and staff order emails are done).
 
 ## Quality checks
 
