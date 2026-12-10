@@ -38,6 +38,8 @@ interface VersionData {
     terms: string | null;
     notes: string | null;
     estimated_delivery_days: number | null;
+    delivery_confirmed?: string | null;
+    can_confirm_delivery?: boolean;
     valid_days: number;
     subtotal: string;
     discount_amount: string;
@@ -611,6 +613,37 @@ export default function QuotationEdit({
                     >
                         {quotation ? 'Save draft' : 'Create quotation'}
                     </button>
+                )}
+                {quotation &&
+                    version?.estimated_delivery_days != null &&
+                    !version.delivery_confirmed &&
+                    (quotation.status === 'draft' ||
+                        quotation.status === 'pending_approval') && (
+                        <span className="text-sm text-amber-300">
+                            The delivery time ({version.estimated_delivery_days}{' '}
+                            days) must be confirmed by a Team Leader or project
+                            manager before sending.{' '}
+                            {version.can_confirm_delivery && (
+                                <button
+                                    type="button"
+                                    className={SECONDARY}
+                                    onClick={() =>
+                                        router.post(
+                                            `/admin/order-requests/${orderRequest.id}/quotations/${quotation.id}/confirm-delivery`,
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    Confirm it
+                                </button>
+                            )}
+                        </span>
+                    )}
+                {version?.delivery_confirmed && (
+                    <span className="text-sm text-emerald-400">
+                        Delivery time confirmed {version.delivery_confirmed}.
+                    </span>
                 )}
                 {quotation &&
                     (quotation.status === 'draft' ||

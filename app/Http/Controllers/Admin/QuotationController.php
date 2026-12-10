@@ -98,6 +98,19 @@ class QuotationController extends Controller
         return back()->with('success', 'Draft saved.');
     }
 
+    public function confirmDelivery(Request $request, OrderRequest $orderRequest, Quotation $quotation): RedirectResponse
+    {
+        $this->ensureBelongs($orderRequest, $quotation);
+
+        try {
+            $this->quotations->confirmDelivery($quotation, $request->user('admin'));
+        } catch (LogicException $e) {
+            return back()->withErrors(['quotation' => $e->getMessage()]);
+        }
+
+        return back()->with('success', 'Delivery time confirmed.');
+    }
+
     public function send(Request $request, OrderRequest $orderRequest, Quotation $quotation): RedirectResponse
     {
         $this->ensureBelongs($orderRequest, $quotation);
@@ -239,6 +252,8 @@ class QuotationController extends Controller
             'terms' => $version->terms,
             'notes' => $version->notes,
             'estimated_delivery_days' => $version->estimated_delivery_days,
+            'delivery_confirmed' => $version->getAttribute('delivery_confirmed_at') === null ? null : 'by '.$version->getAttribute('delivery_confirmed_by_name'),
+            'can_confirm_delivery' => auth('admin')->user() !== null && $this->quotations->mayConfirmDelivery(auth('admin')->user()),
             'valid_days' => $version->valid_days,
             'subtotal' => $version->subtotal,
             'discount_amount' => $version->discount_amount,

@@ -777,6 +777,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('order-requests/{order_request}/assign', [AdminOrderRequestController::class, 'assign'])->name('order-requests.assign');
     Route::resource('order-requests.quotations', AdminQuotationController::class)->only(['create', 'store', 'show', 'update']);
     Route::post('order-requests/{order_request}/quotations/{quotation}/send', [AdminQuotationController::class, 'send'])->name('order-requests.quotations.send');
+    Route::post('order-requests/{order_request}/quotations/{quotation}/confirm-delivery', [AdminQuotationController::class, 'confirmDelivery'])->name('order-requests.quotations.confirm-delivery');
     Route::post('order-requests/{order_request}/quotations/{quotation}/revise', [AdminQuotationController::class, 'revise'])->name('order-requests.quotations.revise');
     Route::put('order-requests/{order_request}/quotations/{quotation}/wording', [AdminQuotationController::class, 'wording'])->name('order-requests.quotations.wording');
     Route::post('order-requests/{order_request}/quotations/{quotation}/decide', [AdminQuotationController::class, 'decide'])->name('order-requests.quotations.decide');

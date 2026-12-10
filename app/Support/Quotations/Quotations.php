@@ -89,6 +89,11 @@ class Quotations
 
         $version = $quotation->currentVersion();
 
+        // The promised time must have been confirmed by the people who deliver (QUO-20).
+        if ($version->estimated_delivery_days !== null && $version->getAttribute('delivery_confirmed_at') === null) {
+            throw new LogicException('A Team Leader or project manager must confirm the delivery time before this is sent.');
+        }
+
         if ($quotation->status === Quotation::PENDING_APPROVAL) {
             $approval = ApprovalRequest::find($version->approval_request_id);
 
@@ -266,6 +271,32 @@ class Quotations
         });
 
         return $count;
+    }
+
+    /**
+     * Whether this person may confirm a delivery time: a Team Leader, a
+     * project manager, or a Super Admin.
+     */
+    public function mayConfirmDelivery(Admin $admin): bool
+    {
+        if ($admin->is_super_admin || $admin->full_access) {
+            return true;
+        }
+
+        $employee = \App\Models\Employee::query()->where('admin_id', $admin->getKey())->first();
+
+        return $employee !== null && ($employee->isTeamLeader() || \App\Models\Project::withoutGlobalScopes()->where('pm_employee_id', $employee->id)->exists());
+    }
+
+    public function confirmDelivery(Quotation $quotation, Admin $by): void
+    {
+        $version = $quotation->currentVersion();
+
+        if ($version->estimated_delivery_days === null || ! $this->mayConfirmDelivery($by)) {
+            throw new LogicException('Only a Team Leader or project manager can confirm a delivery time.');
+        }
+
+        $version->update(['delivery_confirmed_at' => now(), 'delivery_confirmed_by_name' => $by->name]);
     }
 
     private function markSent(Quotation $quotation, QuotationVersion $version): string
