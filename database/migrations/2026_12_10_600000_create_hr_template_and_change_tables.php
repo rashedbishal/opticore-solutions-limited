@@ -39,8 +39,8 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // `photo_path` is already on the employees table; only the signature is new.
         Schema::connection('admin')->table('employees', function (Blueprint $table) {
-            $table->string('photo_path')->nullable();
             $table->string('signature_path')->nullable();
         });
     }
@@ -48,7 +48,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::connection('admin')->table('employees', function (Blueprint $table) {
-            $table->dropColumn(['photo_path', 'signature_path']);
+            $table->dropColumn('signature_path');
         });
         Schema::connection('admin')->dropIfExists('profile_change_requests');
         Schema::connection('admin')->dropIfExists('document_templates');
