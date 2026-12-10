@@ -101,6 +101,7 @@ class AdminSections
                     ['key' => 'transactions', 'label' => 'Transactions', 'href' => '/admin/transactions'],
                     ['key' => 'invoices', 'label' => 'Invoices', 'href' => '/admin/invoices'],
                     ['key' => 'users', 'label' => 'Admins', 'href' => '/admin/users'],
+                    ['key' => 'employees', 'label' => 'Employees', 'href' => '/admin/employees'],
                     ['key' => 'configuration', 'label' => 'Configuration', 'href' => '/admin/configuration'],
                     ['key' => 'storage-cleanup', 'label' => 'Storage clean-up', 'href' => '/admin/storage-cleanup'],
                     ['key' => 'application-log', 'label' => 'Application Log', 'href' => '/admin/application-log'],

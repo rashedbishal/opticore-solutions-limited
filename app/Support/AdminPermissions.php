@@ -38,6 +38,7 @@ class AdminPermissions
             ['key' => 'contacts', 'label' => 'Contacts'],
             ['key' => 'brands', 'label' => 'Brands'],
             ['key' => 'users', 'label' => 'Admins'],
+            ['key' => 'employees', 'label' => 'Employees'],
             ['key' => 'clients', 'label' => 'Clients'],
             ['key' => 'tasks', 'label' => 'Client Workflow'],
             ['key' => 'client-reviews', 'label' => 'Review Control'],

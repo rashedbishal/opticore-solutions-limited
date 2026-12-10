@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ConfigurationController as AdminConfigurationCont
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\CustomerConversationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\Admin\MealReportController;
 use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderRequestController as AdminOrderRequestController;
+use App\Http\Controllers\Admin\OrganisationController as AdminOrganisationController;
 use App\Http\Controllers\Admin\PendingPaymentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
@@ -320,6 +322,19 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
+    Route::resource('employees', AdminEmployeeController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::prefix('employee-setup')->name('employees.setup.')->group(function () {
+        Route::get('/', [AdminOrganisationController::class, 'index'])->name('index');
+        Route::post('departments', [AdminOrganisationController::class, 'storeDepartment'])->name('departments.store');
+        Route::put('departments/{department}', [AdminOrganisationController::class, 'updateDepartment'])->name('departments.update');
+        Route::delete('departments/{department}', [AdminOrganisationController::class, 'destroyDepartment'])->name('departments.destroy');
+        Route::post('designations', [AdminOrganisationController::class, 'storeDesignation'])->name('designations.store');
+        Route::put('designations/{designation}', [AdminOrganisationController::class, 'updateDesignation'])->name('designations.update');
+        Route::delete('designations/{designation}', [AdminOrganisationController::class, 'destroyDesignation'])->name('designations.destroy');
+        Route::post('employment-types', [AdminOrganisationController::class, 'storeEmploymentType'])->name('employment-types.store');
+        Route::put('employment-types/{employmentType}', [AdminOrganisationController::class, 'updateEmploymentType'])->name('employment-types.update');
+        Route::delete('employment-types/{employmentType}', [AdminOrganisationController::class, 'destroyEmploymentType'])->name('employment-types.destroy');
+    });
     Route::resource('invoices', AdminInvoiceController::class)->only(['index', 'show']);
     Route::post('invoices/{invoice}/issue', [AdminInvoiceController::class, 'issue'])->name('invoices.issue');
     Route::post('invoices/{invoice}/payments', [AdminInvoiceController::class, 'recordPayment'])->name('invoices.payments.store');

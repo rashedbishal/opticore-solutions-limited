@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\Department;
+use App\Models\Designation;
+use App\Models\Employee;
+use App\Models\EmploymentType;
+use App\Support\Staff\OrgStructure;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * HR: hire employees (a Super Admin or the mother admin creates every staff
+ * account, Tier 2 HR-05), edit their records and set who they report to.
+ * Access is by the `employees` permission key from the route name.
+ */
+class EmployeeController extends Controller
+{
+    private const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+    public function __construct(private readonly OrgStructure $org) {}
+
+    public function index(Request $request): Response
+    {
+        $department = $request->integer('department') ?: null;
+
+        return Inertia::render('Admin/Employee/Index', [
+            'department' => $department,
+            'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
+            'employees' => Employee::query()
+                ->with(['department:id,name', 'designation:id,name', 'employmentType:id,name', 'manager:id,full_name'])
+                ->when($department, fn ($q) => $q->where('department_id', $department))
+                ->orderBy('full_name')
+                ->get()
+                ->map(fn (Employee $e): array => [
+                    'id' => $e->id,
+                    'code' => $e->employee_code,
+                    'name' => $e->full_name,
+                    'department' => $e->department->name,
+                    'designation' => $e->designation->name,
+                    'type' => $e->employmentType->name,
+                    'manager' => $e->manager?->full_name,
+                    'status' => $e->status,
+                    'team_leader' => $e->isTeamLeader(),
+                ]),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Admin/Employee/Form', ['employee' => null] + $this->choices());
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate($this->rules() + [
+            'email' => ['required', 'email', 'max:255', Rule::unique('admin.admins', 'email')],
+            'password' => ['required', Password::defaults()],
+        ]);
+
+        $employee = $this->org->hire($validated['email'], $validated['password'], $this->profile($validated));
+
+        $this->applyManagers($employee, $validated);
+
+        return redirect()->route('admin.employees.edit', $employee)->with('success', "{$employee->full_name} was added. Give them CMS access under Admins if they need it.");
+    }
+
+    public function edit(Employee $employee): Response
+    {
+        $employee->load(['account:id,email', 'secondaryManagers:id']);
+
+        return Inertia::render('Admin/Employee/Form', [
+            'employee' => [
+                'id' => $employee->id,
+                'email' => $employee->account->email,
+                'employee_code' => $employee->employee_code,
+                'full_name' => $employee->full_name,
+                'personal_email' => $employee->personal_email,
+                'phone' => $employee->phone,
+                'present_address' => $employee->present_address,
+                'permanent_address' => $employee->permanent_address,
+                'date_of_birth' => $employee->date_of_birth,
+                // The NID is never sent back: only its last four digits, so it can be replaced but not read here.
+                'nid_hint' => $employee->nid === null ? null : '••••'.substr($employee->nid, -4),
+                'blood_group' => $employee->blood_group,
+                'emergency_contact_name' => $employee->emergency_contact_name,
+                'emergency_contact_phone' => $employee->emergency_contact_phone,
+                'department_id' => $employee->department_id,
+                'designation_id' => $employee->designation_id,
+                'employment_type_id' => $employee->employment_type_id,
+                'reports_to_employee_id' => $employee->reports_to_employee_id,
+                'secondary_manager_ids' => $employee->secondaryManagers->pluck('id')->all(),
+                'joined_on' => $employee->joined_on->toDateString(),
+                'probation_ends_on' => $employee->probation_ends_on?->toDateString(),
+                'status' => $employee->status,
+                'is_team_leader' => $employee->isTeamLeader(),
+            ],
+        ] + $this->choices($employee));
+    }
+
+    public function update(Request $request, Employee $employee): RedirectResponse
+    {
+        $validated = $request->validate($this->rules($employee));
+        $profile = $this->profile($validated);
+
+        // A Team Leader must work in the department they lead.
+        if ($profile['department_id'] !== $employee->department_id && $employee->isTeamLeader()) {
+            throw ValidationException::withMessages(['department_id' => 'This person is a Team Leader. Choose another Team Leader for their department before moving them.']);
+        }
+
+        // Leave the saved NID alone when the field is left empty.
+        if (empty($validated['nid'])) {
+            unset($profile['nid']);
+        }
+
+        $employee->update($profile);
+        $employee->account()->update(['name' => $profile['full_name']]);
+
+        $this->applyManagers($employee->refresh(), $validated);
+
+        return back()->with('success', 'Employee saved.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function rules(?Employee $employee = null): array
+    {
+        return [
+            'employee_code' => ['required', 'string', 'max:32', Rule::unique('admin.employees', 'employee_code')->ignore($employee?->id)],
+            'full_name' => ['required', 'string', 'max:255'],
+            'personal_email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'present_address' => ['nullable', 'string', 'max:1000'],
+            'permanent_address' => ['nullable', 'string', 'max:1000'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'nid' => ['nullable', 'string', 'max:32'],
+            'blood_group' => ['nullable', Rule::in(self::BLOOD_GROUPS)],
+            'emergency_contact_name' => ['nullable', 'string', 'max:255'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:32'],
+            'department_id' => ['required', 'integer', Rule::exists('admin.departments', 'id')->whereNull('deleted_at')],
+            'designation_id' => ['required', 'integer', Rule::exists('admin.designations', 'id')->whereNull('deleted_at')],
+            'employment_type_id' => ['required', 'integer', Rule::exists('admin.employment_types', 'id')->whereNull('deleted_at')],
+            'joined_on' => ['required', 'date'],
+            'probation_ends_on' => ['nullable', 'date', 'after:joined_on'],
+            'reports_to_employee_id' => ['nullable', 'integer', Rule::exists('admin.employees', 'id')->whereNull('deleted_at')],
+            'secondary_manager_ids' => ['nullable', 'array', 'max:10'],
+            'secondary_manager_ids.*' => ['integer', 'distinct', Rule::exists('admin.employees', 'id')->whereNull('deleted_at')],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function profile(array $validated): array
+    {
+        return collect($validated)->except(['email', 'password', 'reports_to_employee_id', 'secondary_manager_ids'])->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function applyManagers(Employee $employee, array $validated): void
+    {
+        $managerId = $validated['reports_to_employee_id'] ?? null;
+        $this->org->setManager($employee, $managerId === null ? null : Employee::findOrFail($managerId));
+
+        $this->org->setSecondaryManagers($employee->refresh(), Employee::query()->whereIn('id', $validated['secondary_manager_ids'] ?? [])->get()->all());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function choices(?Employee $editing = null): array
+    {
+        return [
+            'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'designations' => Designation::query()->orderBy('name')->get(['id', 'name']),
+            'employmentTypes' => EmploymentType::query()->orderBy('name')->get(['id', 'name']),
+            'bloodGroups' => self::BLOOD_GROUPS,
+            'colleagues' => Employee::query()
+                ->when($editing, fn ($q) => $q->whereKeyNot($editing->id))
+                ->where('status', 'active')
+                ->orderBy('full_name')
+                ->get(['id', 'full_name', 'employee_code'])
+                ->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name, 'code' => $e->employee_code]),
+        ];
+    }
+}

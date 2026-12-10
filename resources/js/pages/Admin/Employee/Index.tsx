@@ -1,0 +1,153 @@
+import type { ReactNode } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { Plus, Settings } from 'lucide-react';
+import AdminLayout from '@/components/Layout/AdminLayout';
+import adminRoutes from '@/routes/admin';
+
+interface Row {
+    id: number;
+    code: string;
+    name: string;
+    department: string;
+    designation: string;
+    type: string;
+    manager: string | null;
+    status: string;
+    team_leader: boolean;
+}
+
+const HEAD =
+    'px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase';
+
+export default function EmployeeIndex({
+    employees,
+    departments,
+    department,
+}: {
+    employees: Row[];
+    departments: { id: number; name: string }[];
+    department: number | null;
+}) {
+    return (
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-bold text-white">Employees</h1>
+                <div className="flex gap-3">
+                    <Link
+                        href={adminRoutes.employees.setup.index.url()}
+                        className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-zinc-200"
+                    >
+                        <Settings className="h-4 w-4" /> Departments and titles
+                    </Link>
+                    <Link
+                        href={adminRoutes.employees.create.url()}
+                        className="flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white"
+                    >
+                        <Plus className="h-4 w-4" /> Add employee
+                    </Link>
+                </div>
+            </div>
+
+            <div>
+                <label
+                    htmlFor="department_filter"
+                    className="mr-2 text-sm text-zinc-400"
+                >
+                    Department
+                </label>
+                <select
+                    id="department_filter"
+                    value={department ?? ''}
+                    onChange={(e) =>
+                        router.get(
+                            adminRoutes.employees.index.url(),
+                            e.target.value
+                                ? { department: e.target.value }
+                                : {},
+                        )
+                    }
+                    className="rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-sm text-white"
+                >
+                    <option value="">All</option>
+                    {departments.map((d) => (
+                        <option key={d.id} value={d.id}>
+                            {d.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80">
+                <table className="min-w-full">
+                    <thead>
+                        <tr className="border-b border-violet-500/10 bg-violet-500/5">
+                            <th className={HEAD}>ID</th>
+                            <th className={HEAD}>Name</th>
+                            <th className={HEAD}>Department</th>
+                            <th className={HEAD}>Job title</th>
+                            <th className={HEAD}>Type</th>
+                            <th className={HEAD}>Reports to</th>
+                            <th className={HEAD}>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {employees.length === 0 && (
+                            <tr>
+                                <td
+                                    colSpan={7}
+                                    className="px-6 py-8 text-center text-sm text-zinc-500"
+                                >
+                                    No employees yet.
+                                </td>
+                            </tr>
+                        )}
+                        {employees.map((employee) => (
+                            <tr
+                                key={employee.id}
+                                className="border-b border-white/4 last:border-0 hover:bg-violet-500/5"
+                            >
+                                <td className="px-6 py-2 text-sm text-zinc-400">
+                                    {employee.code}
+                                </td>
+                                <td className="px-6 py-2 text-sm">
+                                    <Link
+                                        href={adminRoutes.employees.edit.url(
+                                            employee.id,
+                                        )}
+                                        className="text-cyan-300 hover:text-cyan-200"
+                                    >
+                                        {employee.name}
+                                    </Link>
+                                    {employee.team_leader && (
+                                        <span className="ml-2 rounded bg-violet-500/20 px-1.5 text-xs text-violet-200">
+                                            Team Leader
+                                        </span>
+                                    )}
+                                </td>
+                                <td className="px-6 py-2 text-sm text-zinc-300">
+                                    {employee.department}
+                                </td>
+                                <td className="px-6 py-2 text-sm text-zinc-300">
+                                    {employee.designation}
+                                </td>
+                                <td className="px-6 py-2 text-sm text-zinc-400">
+                                    {employee.type}
+                                </td>
+                                <td className="px-6 py-2 text-sm text-zinc-400">
+                                    {employee.manager ?? '—'}
+                                </td>
+                                <td className="px-6 py-2 text-sm text-zinc-400 capitalize">
+                                    {employee.status}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+EmployeeIndex.layout = (page: ReactNode) => (
+    <AdminLayout title="Employees">{page}</AdminLayout>
+);

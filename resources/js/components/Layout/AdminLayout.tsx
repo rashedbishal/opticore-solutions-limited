@@ -22,6 +22,7 @@ import {
     Briefcase,
     FolderTree,
     Layers,
+    Contact,
     Inbox,
     Receipt,
     ListChecks,
@@ -109,6 +110,12 @@ const NAV_ITEMS = [
         href: '/admin/services',
         icon: ListChecks,
         key: 'services',
+    },
+    {
+        name: 'Employees',
+        href: '/admin/employees',
+        icon: Contact,
+        key: 'employees',
     },
     {
         name: 'Invoices',
