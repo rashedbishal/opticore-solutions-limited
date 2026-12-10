@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (thirty-sixth update)
-**Overall progress: about 76%** of the full plan is built in code.
+**Last updated:** 2026-12-10 (thirty-seventh update)
+**Overall progress: about 77%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 144.3. Overall: 144.3 / 191 = **76%**.
+Total weight: 191. Points done: 146.7. Overall: 146.7 / 191 = **77%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Total weight: 191. Points done: 144.3. Overall: 144.3 / 191 = **76%**.
 | M8 | Employees and HR | 12 | 90% | 10.8 |
 | M9 | Attendance, leave, overtime | 8 | 85% | 6.8 |
 | M10 | Performance evaluation | 8 | 60% | 4.8 |
-| M11 | Super Admin control centre | 12 | 55% | 6.6 |
+| M11 | Super Admin control centre | 12 | 75% | 9.0 |
 | M12 | Finance and accounting | 12 | 75% | 9.0 |
 | M13 | Notifications and meetings | 8 | 85% | 6.8 |
 | M14 | AI and automation | 12 | 75% | 9.0 |
@@ -326,3 +326,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 74% | Extra profile fields, industry list, view logging, holiday deadline warnings. |
 | 2026-12-10 | 74% | Company merge, self-delete switch (still allowed by default), measured evaluation criteria. |
 | 2026-12-10 | 76% | Task transfer between departments, extra revisions, voice messages. All screens type-check. |
+| 2026-12-10 | 77% | View As (read-only) and choosing overview figures. |
