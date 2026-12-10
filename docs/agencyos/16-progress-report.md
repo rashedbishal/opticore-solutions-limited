@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (fifty-fifth update)
+**Last updated:** 2026-12-10 (fifty-sixth update)
 **Overall progress: about 89%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -28,7 +28,7 @@ added up and divided by the total weight, gives the overall figure. The per-modu
 estimates by the developer, not measurements, so treat the total as accurate to about plus or minus 3
 points.
 
-Total weight: 191. Points done: 169.1. Overall: 169.1 / 191 = **89%**.
+Total weight: 191. Points done: 170.3. Overall: 170.3 / 191 = **89%**.
 
 | Code | Module | Weight | Done | Points |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Total weight: 191. Points done: 169.1. Overall: 169.1 / 191 = **89%**.
 | M9 | Attendance, leave, overtime | 8 | 95% | 7.6 |
 | M10 | Performance evaluation | 8 | 80% | 6.4 |
 | M11 | Super Admin control centre | 12 | 90% | 10.8 |
-| M12 | Finance and accounting | 12 | 75% | 9.0 |
+| M12 | Finance and accounting | 12 | 85% | 10.2 |
 | M13 | Notifications and meetings | 8 | 95% | 7.6 |
 | M14 | AI and automation | 12 | 80% | 9.6 |
 | M15 | Security, change history, recovery | 8 | 100% | 8.0 |
@@ -341,3 +341,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 88% | Group staff calls (up to four). |
 | 2026-12-10 | 88% | Restore from the screen; backups signed. Tried only on a scratch database. |
 | 2026-12-10 | 89% | Warnings and discipline, several departments per person, workload page. |
+| 2026-12-10 | 89% | Profit breakdowns with a department split. |
