@@ -531,6 +531,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::put('services/{service}/estimates', [AdminServiceController::class, 'estimates'])->name('services.estimates');
+    Route::post('services/previews', [AdminServiceController::class, 'preview'])->name('services.previews');
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
     Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
         Route::get('/', [AdminAiAssistantController::class, 'index'])->name('index');

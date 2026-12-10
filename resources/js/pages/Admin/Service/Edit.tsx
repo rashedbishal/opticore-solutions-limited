@@ -11,6 +11,7 @@ import {
     Trash2,
     X,
 } from 'lucide-react';
+import PreviewUpload from '@/components/Catalogue/PreviewUpload';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -552,7 +553,7 @@ export default function ServiceEdit({
                                         {question.options.map((option, o) => (
                                             <div
                                                 key={o}
-                                                className="grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto]"
+                                                className="grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto_auto]"
                                             >
                                                 <input
                                                     type="text"
@@ -620,6 +621,23 @@ export default function ServiceEdit({
                                                     }
                                                     placeholder="Preview link (optional)"
                                                     className={INPUT}
+                                                />
+                                                <PreviewUpload
+                                                    onDone={(url) =>
+                                                        update(index, {
+                                                            options:
+                                                                question.options.map(
+                                                                    (x, i) =>
+                                                                        i === o
+                                                                            ? {
+                                                                                  ...x,
+                                                                                  preview_url:
+                                                                                      url,
+                                                                              }
+                                                                            : x,
+                                                                ),
+                                                        })
+                                                    }
                                                 />
                                                 <button
                                                     type="button"

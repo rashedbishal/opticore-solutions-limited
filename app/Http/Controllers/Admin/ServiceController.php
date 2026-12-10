@@ -10,9 +10,11 @@ use App\Models\Category;
 use App\Models\Service;
 use App\Models\ServiceField;
 use App\Models\ServiceFormVersion;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -56,6 +58,18 @@ class ServiceController extends Controller
         $service = Service::create($request->validated());
 
         return redirect()->route('admin.services.edit', $service)->with('success', 'Service created. Add its questions, then publish the form.');
+    }
+
+    /**
+     * A picture or short video shown beside a form choice (CAT-10).
+     */
+    public function preview(Request $request): JsonResponse
+    {
+        $request->validate(['file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm', 'max:20480']]);
+
+        $path = $request->file('file')->store('service-previews', 'public');
+
+        return response()->json(['url' => Storage::disk('public')->url($path)]);
     }
 
     public function estimates(Request $request, Service $service): RedirectResponse

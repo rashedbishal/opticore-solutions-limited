@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import { api } from '@/lib/apiFetch';
 import orderDrafts from '@/routes/order-drafts';
+import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 
 interface Option {
     value: string;
@@ -296,6 +297,10 @@ export default function OrderDraftShow({
                                         })}
                                     </div>
                                 )}
+
+                            {field.type === 'choice' && (
+                                <OptionPreviews options={field.options} />
+                            )}
 
                             {field.type === 'file' && (
                                 <p className="text-sm text-theme-muted">

@@ -63,7 +63,7 @@ class SecurityHeaders
 
         $frameSrc = $request->routeIs('checkout')
             ? "frame-src 'self' https:"
-            : "frame-src 'self' https://www.google.com https://sandbox.sslcommerz.com https://securepay.sslcommerz.com https://seamless-epay.sslcommerz.com https://pay.sslcommerz.com https://www.googletagmanager.com";
+            : "frame-src 'self' https://www.google.com https://sandbox.sslcommerz.com https://securepay.sslcommerz.com https://seamless-epay.sslcommerz.com https://pay.sslcommerz.com https://www.googletagmanager.com https://www.youtube-nocookie.com https://player.vimeo.com";
 
         // Pulse/Health/Horizon are mother-admin-only ops dashboards (see
         // AdminLayout.tsx, AppServiceProvider's viewPulse/viewHealth gates,
