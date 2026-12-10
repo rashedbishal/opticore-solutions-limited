@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (seventy-sixth update)
+**Last updated:** 2026-12-10 (seventy-seventh update)
 **Overall progress: about 92%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 176.7. Overall: 176.7 / 191 = **92%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- Accessibility: about 160 form fields on the admin and public screens now carry their label name for screen readers (a code pass; nothing was tried with assistive software).
 - Clients can choose one daily summary email instead of one for each update (a switch in their profile); security codes still arrive at once.
 - An instant website purchase also creates an order and a project (no quotation), so it follows the same delivery steps, and (in BDT) gets an invoice that is already paid, so website sales reach the books and profit reports. The payment code was not touched; this is done afterwards and a failure there is logged, never blocking the payment. Not tried against a real payment.
 - After final delivery the client is emailed and can rate the project once, with a comment; staff see it on the project page.
@@ -273,7 +274,7 @@ Total weight: 191. Points done: 176.7. Overall: 176.7 / 191 = **92%**.
 
 ## What is not built yet
 
-- **Screens:** accessibility check (WCAG 2.1 AA) and a polish pass on the client portal.
+- **Screens:** a full accessibility check (WCAG 2.1 AA: contrast, focus and keyboard use, tried with a screen reader) and a polish pass on the client portal.
 - **Meeting features** beyond the basics.
 - **Accountant sign-off** on the year-end lock, the Mushak invoice fields and the chart of accounts.
 - **Roles and permissions package:** waiting for the first deploy.
@@ -400,3 +401,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 92% | Instant purchases become an order and a project. |
 | 2026-12-11 | 92% | Daily summary email choice for clients. |
 | 2026-12-11 | 92% | Instant purchases get a settled invoice and reach the books. Decisions recorded: no call relay server, project reviews stay private. |
+| 2026-12-11 | 92% | Accessibility labels added across the forms. |
