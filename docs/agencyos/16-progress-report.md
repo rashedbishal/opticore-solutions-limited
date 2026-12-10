@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (sixty-fourth update)
+**Last updated:** 2026-12-10 (sixty-fifth update)
 **Overall progress: about 90%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -244,6 +244,7 @@ Total weight: 191. Points done: 173.2. Overall: 173.2 / 191 = **90%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- A delivery time on a quotation has to be confirmed by a Team Leader, a project manager or a Super Admin before the quotation can be sent.
 - Foreign-currency invoices: finance enters the exchange rate when issuing; it is frozen and the payments are posted to the books in BDT at that rate. Invoices issued before this have no rate and are still entered by hand.
 - General terms kept as numbered versions; each quotation carries the version it was sent with, plus any special terms.
 - Monthly retainers: each month a draft invoice is made for review, and a work template can be added to the project.
@@ -375,3 +376,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-10 | 90% | Monthly retainers (draft invoice and work cycle each month). |
 | 2026-12-10 | 90% | Versioned general terms on quotations. |
 | 2026-12-10 | 90% | Exchange rate frozen at issue for foreign invoices; payments post in BDT. |
+| 2026-12-10 | 90% | Delivery time confirmed by delivery staff before a quotation is sent. |
