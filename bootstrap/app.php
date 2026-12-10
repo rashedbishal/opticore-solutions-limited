@@ -22,6 +22,7 @@ use App\Http\Middleware\EnsureAdminHasPermission;
 use App\Http\Middleware\EnsureAdminSessionIsCurrent;
 use App\Http\Middleware\EnsureClientCompanyIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\VerifyMetaWebhookSignature;
 use App\Leads\Console\Commands\CheckMetaTokens;
@@ -93,6 +94,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
+            ScanUploads::class,
             EnforceEmergencyControls::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

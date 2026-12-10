@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Support\Attendance\AttendanceClock;
 use App\Support\Security\TwoFactor;
 use Closure;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +35,15 @@ class EnsureAdminSessionIsCurrent
             if (! TwoFactor::enrolled($admin) && TwoFactor::required()) {
                 return redirect()->route('two-factor.setup');
             }
+        }
+
+        // Passwords are changed every so often (SEC-09).
+        $days = (int) config('security.password_days');
+        $changed = $admin?->getAttribute('password_changed_at');
+
+        if ($admin && $days > 0 && $changed !== null && Carbon::parse($changed)->lt(now()->subDays($days))
+            && ! $request->is('two-factor/*', 'staff/password-expired', 'staff/logout', 'admin/logout')) {
+            return redirect()->route('staff.password.expired');
         }
 
         if (! $admin || $admin->is_super_admin) {

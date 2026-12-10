@@ -55,6 +55,12 @@ export default function Home({ sections }: HomeProps) {
             >
                 Protect your account with two-step sign-in →
             </a>
+            <a
+                href="/admin/locked-accounts"
+                className="text-sm text-zinc-400 hover:text-zinc-200"
+            >
+                Locked accounts
+            </a>
         </div>
     );
 }

@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Process\Process;
+
+/**
+ * Virus scan of every uploaded file (SEC-14), when a scanner is configured.
+ * An infected file never reaches the application.
+ */
+class ScanUploads
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $scanner = config('security.clamav');
+
+        if (blank($scanner) || $request->allFiles() === []) {
+            return $next($request);
+        }
+
+        foreach (Arr::flatten($request->allFiles()) as $file) {
+            if (! $file instanceof UploadedFile || ! $file->isValid()) {
+                continue;
+            }
+
+            $process = new Process([$scanner, '--no-summary', '--fdpass', $file->getRealPath()]);
+            $process->setTimeout(60);
+            $process->run();
+
+            // 0 clean, 1 infected, anything else means it could not be checked.
+            if ($process->getExitCode() === 1) {
+                Log::warning('An infected upload was refused.', ['name' => $file->getClientOriginalName(), 'ip' => $request->ip()]);
+
+                throw ValidationException::withMessages(['file' => 'This file looks infected and was refused.']);
+            }
+
+            if ($process->getExitCode() !== 0) {
+                Log::error('The virus scanner failed.', ['error' => $process->getErrorOutput()]);
+
+                throw ValidationException::withMessages(['file' => 'Files cannot be checked right now. Please try again shortly.']);
+            }
+        }
+
+        return $next($request);
+    }
+}

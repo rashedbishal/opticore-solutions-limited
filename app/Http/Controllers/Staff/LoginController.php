@@ -31,7 +31,7 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::guard('admin')->attempt($credentials + ['disabled_at' => null])) {
+        if (! Auth::guard('admin')->attempt($credentials + ['disabled_at' => null, 'locked_at' => null])) {
             return back()->withErrors([
                 'email' => 'The provided credentials do not match our records.',
             ])->onlyInput('email');

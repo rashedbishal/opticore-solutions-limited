@@ -122,6 +122,7 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
+use App\Http\Controllers\Staff\AccountSecurityController;
 use App\Http\Controllers\Staff\ActivityController as StaffActivityController;
 use App\Http\Controllers\Staff\AlertController as StaffAlertController;
 use App\Http\Controllers\Staff\AnnouncementController as StaffAnnouncementController;
@@ -157,6 +158,21 @@ Route::post('/broadcasting/auth', function (Request $request) {
 
     return Broadcast::auth($request);
 })->middleware(['web', 'auth:web,admin']);
+
+// Staff account recovery. Signed out, so outside the staff portal's session group.
+Route::prefix('staff')->name('staff.')->group(function () {
+    Route::middleware('guest:admin')->group(function () {
+        Route::get('forgot-password', [AccountSecurityController::class, 'forgot'])->name('password.forgot');
+        Route::post('forgot-password', [AccountSecurityController::class, 'sendReset'])->middleware('throttle:password-reset')->name('password.email');
+        Route::get('reset-password/{token}', [AccountSecurityController::class, 'reset'])->name('password.reset');
+        Route::post('reset-password', [AccountSecurityController::class, 'update'])->middleware('throttle:password-reset')->name('password.update');
+    });
+    Route::get('unlock/{admin}', [AccountSecurityController::class, 'unlock'])->whereNumber('admin')->middleware(['signed', 'throttle:10,1'])->name('unlock');
+    Route::middleware('auth:admin')->group(function () {
+        Route::get('password-expired', [AccountSecurityController::class, 'expired'])->name('password.expired');
+        Route::post('password-expired', [AccountSecurityController::class, 'renew'])->middleware('throttle:two-factor')->name('password.renew');
+    });
+});
 
 // Two-step sign-in for staff. Outside `admin.session`, which sends people here.
 Route::middleware('auth:admin')->prefix('two-factor')->name('two-factor.')->group(function () {
@@ -499,6 +515,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('companies/{company}/suspend', [AdminCompanyController::class, 'suspend'])->name('companies.suspend');
     Route::post('companies/{company}/reinstate', [AdminCompanyController::class, 'reinstate'])->name('companies.reinstate');
     Route::get('change-history', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
+    Route::get('locked-accounts', [AccountSecurityController::class, 'locked'])->name('locked-accounts.index');
+    Route::post('locked-accounts/{admin}', [AccountSecurityController::class, 'unlockByAdmin'])->whereNumber('admin')->name('locked-accounts.unlock');
     Route::get('agency-overview', [AdminOverviewController::class, 'index'])->name('agency-overview.index');
     Route::get('staff-chat/{room?}', [AdminStaffChatController::class, 'index'])->name('staff-chat.index');
     Route::get('emergency', [AdminEmergencyController::class, 'index'])->name('emergency.index');

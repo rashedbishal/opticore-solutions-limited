@@ -34,7 +34,7 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::guard('admin')->attempt($credentials + ['disabled_at' => null])) {
+        if (Auth::guard('admin')->attempt($credentials + ['disabled_at' => null, 'locked_at' => null])) {
             $request->session()->regenerate();
 
             if ($message = app(AttendanceClock::class)->onSignIn(Auth::guard('admin')->user(), $request->ip())) {

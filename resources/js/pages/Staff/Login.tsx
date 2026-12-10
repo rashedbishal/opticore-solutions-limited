@@ -74,6 +74,12 @@ export default function StaffLogin() {
                 >
                     {processing ? 'Signing in…' : 'Sign in'}
                 </button>
+                <a
+                    href="/staff/forgot-password"
+                    className="block text-center text-xs text-cyan-500"
+                >
+                    Forgot your password?
+                </a>
             </form>
         </div>
     );
