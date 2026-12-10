@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\SiteSetting;
 use App\Support\AdminSections;
 use App\Models\StaffNotice;
+use App\Support\AgencySettings;
 use App\Support\EmergencyControls;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -67,6 +68,7 @@ class HandleInertiaRequests extends Middleware
             'staffUnread' => fn (): int => $request->is('staff', 'staff/*') && $request->user('admin')
                 ? StaffNotice::query()->where('admin_id', $request->user('admin')->getKey())->whereNull('read_at')->count()
                 : 0,
+            'supportHours' => fn (): string => sprintf('%02d:00 to %02d:00 (Dhaka time)', AgencySettings::int('support.hours_from'), AgencySettings::int('support.hours_to')),
             'clientChatOff' => fn (): bool => EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF),
             'name' => config('app.name'),
             'flash' => [

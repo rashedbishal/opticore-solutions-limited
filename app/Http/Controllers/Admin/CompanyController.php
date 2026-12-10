@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Events\MessageSent;
 use App\Models\Company;
+use App\Models\Conversation;
 use App\Models\User;
 use App\Support\Clients\ClientCompanies;
 use Illuminate\Database\Eloquent\Builder;
@@ -85,7 +87,14 @@ class CompanyController extends Controller
     {
         $validated = $request->validate(['counselor_admin_id' => ['nullable', 'integer', Rule::exists('admin.admins', 'id')]]);
 
-        $this->find($request, $company)->forceFill(['counselor_admin_id' => $validated['counselor_admin_id'] ?? null])->save();
+        $record = $this->find($request, $company);
+        $previous = $record->getAttribute('counselor_admin_id');
+        $chosen = $validated['counselor_admin_id'] ?? null;
+        $record->forceFill(['counselor_admin_id' => $chosen])->save();
+
+        if ($chosen !== null && (int) $chosen !== (int) $previous) {
+            $this->introduce($record, Admin::query()->findOrFail($chosen));
+        }
 
         return back();
     }
@@ -104,6 +113,25 @@ class CompanyController extends Controller
         $this->find($request, $company)->reinstate();
 
         return back()->with('success', 'Active again.');
+    }
+
+    /**
+     * The new counselor says hello in the client's chat (COM-11).
+     */
+    private function introduce(Company $company, Admin $counselor): void
+    {
+        $client = $company->owner;
+
+        if ($client === null) {
+            return;
+        }
+
+        $text = strtr((string) config('support.introduction'), ['{counselor}' => $counselor->name, '{client}' => $client->name]);
+        $conversation = Conversation::query()->firstOrCreate(['user_id' => $client->id]);
+        $message = $conversation->messages()->create(['sender_type' => 'admin', 'sender_id' => $counselor->getKey(), 'message' => $text]);
+        $conversation->update(['last_message' => Str::limit($text, 200), 'last_message_at' => now()]);
+
+        rescue(fn () => broadcast(new MessageSent($message)));
     }
 
     /**

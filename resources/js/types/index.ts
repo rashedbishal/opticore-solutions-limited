@@ -73,6 +73,7 @@ export interface SharedPageProps {
     name: string;
     auth: Auth;
     clientChatOff?: boolean;
+    supportHours?: string;
     flash: FlashProps;
     meta?: SiteMeta;
     categories: Record<string, CategoryConfig>;

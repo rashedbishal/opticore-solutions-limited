@@ -24,6 +24,8 @@ class AgencySettings
         'projects.pm_capacity' => ['projects.pm_capacity', 'Warn when a project manager has this many unfinished projects', 1, 100, 'Project managers'],
         'finance.receipt_required_over' => ['finance.receipt_required_over', 'An expense needs a receipt above this amount (BDT)', 0, 10000000, 'Expenses'],
         'ai.monthly_reply_cap' => ['ai.monthly_reply_cap', 'Most AI replies in one month', 0, 100000, 'AI assistant'],
+        'support.hours_from' => ['support.hours_from', 'Human support starts at (hour, 0 to 23)', 0, 23, 'Client support'],
+        'support.hours_to' => ['support.hours_to', 'Human support ends at (hour, 1 to 24)', 1, 24, 'Client support'],
         'finance.year_starts_month' => ['finance.year_starts_month', 'Month the financial year starts in (1 = January, 7 = July)', 1, 12, 'Expenses'],
         'performance.appeal_window_days' => ['performance.appeal_window_days', 'Days an employee has to appeal a published evaluation', 1, 90, 'Evaluations'],
     ];

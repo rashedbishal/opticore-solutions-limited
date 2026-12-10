@@ -314,7 +314,8 @@ export default function SupportWidget({
     isOpen,
     onOpenChange,
 }: SupportWidgetProps) {
-    const { auth, clientChatOff } = usePage<SharedPageProps>().props;
+    const { auth, clientChatOff, supportHours } =
+        usePage<SharedPageProps>().props;
     const echoReady = useEchoReady();
     const [conversation, setConversation] = useState<Conversation | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
@@ -801,6 +802,12 @@ export default function SupportWidget({
                             >
                                 Messaging is paused for the moment. You can
                                 still read your earlier messages.
+                            </p>
+                        )}
+
+                        {supportHours && !clientChatOff && (
+                            <p className="px-4 py-1 text-center text-[10px] text-theme-muted">
+                                Our team replies {supportHours}
                             </p>
                         )}
 
