@@ -309,7 +309,7 @@ const SHEET_FRAG = `
 precision highp float;
 uniform sampler2D uW, uSoft;
 uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
-uniform float uDpr, uRad, uSlosh, uHover, uPress, uSolid;
+uniform float uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay;
 
 float shape(vec2 p) {
   vec2 q = p - uC;
@@ -347,7 +347,7 @@ void main() {
                * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs));
 
   float waveLit = 0.0;
-  if (d < 40.0) {
+  if (d < 40.0 && uOverlay < 0.5) {
     vec2 nn = normalize(vec2(shape(p + vec2(1.0, 0.0)) - shape(p - vec2(1.0, 0.0)),
                              shape(p + vec2(0.0, 1.0)) - shape(p - vec2(0.0, 1.0))) + 1e-5);
     vec2 tg = vec2(-nn.y, nn.x);
@@ -379,6 +379,31 @@ void main() {
   float edge = 1.0 - smoothstep(0.0, band, depth);
   float curve = edge * edge;
   vec2 q = (p - uC) / uHalf;
+
+  if (uOverlay > 0.5) {
+    // A modal's body is a CSS blur of the page (the page is not a texture), so only the demo's edges are
+    // drawn here, on top: the rim, the gloss bands, the shade under the rim and the light of a touch.
+    vec4 acc = vec4(0.0);
+    vec3 ink = vec3(0.0);
+    float a = 0.0;
+    float shadeA = curve * 0.10 * smoothstep(-0.3, 1.0, n.y);
+    float toward0 = dot(n, normalize(vec2(-0.55, -0.83)));
+    float spec0 = pow(max(toward0, 0.0), 4.0) + 0.75 * pow(max(-toward0, 0.0), 4.0);
+    float rim0 = exp(-pow((depth - 1.1) / 1.3, 2.0));
+    float greyA = rim0 * 0.25 * (1.0 - spec0);
+    float whiteA = rim0 * (0.55 + 0.45 * spec0)
+                 + exp(-pow((depth - 4.0) / 3.0, 2.0)) * (0.08 + 0.30 * spec0) * 0.6
+                 + 0.12 * exp(-pow((depth - band * 0.24) / (band * 0.18), 2.0)) * smoothstep(0.1, 1.0, n.y)
+                 + 0.06 * exp(-pow((depth - 3.5) / 2.5, 2.0)) * smoothstep(0.1, 1.0, -n.y)
+                 + uHover * 0.10 * exp(-dot(m, m) / 1600.0)
+                 + uPress * (0.02 + 0.40 * near);
+    whiteA = clamp(whiteA, 0.0, 1.0);
+    vec3 c = vec3(0.55, 0.56, 0.60) * shadeA + vec3(0.50, 0.51, 0.54) * greyA * (1.0 - whiteA) + vec3(1.0) * whiteA;
+    a = clamp(shadeA + greyA + whiteA, 0.0, 1.0);
+    vec4 edgeOnly = vec4(c * (1.0 - 0.0), a);
+    gl_FragColor = edgeOnly * inside + outside * (1.0 - inside);
+    return;
+  }
 
   float zoom = mix(0.62, 0.86, smoothstep(30.0, 120.0, min(uHalf.x, uHalf.y)));
   vec2 s = uC + (p - uC) * zoom + n * curve * band * 1.15;
@@ -636,6 +661,7 @@ export default class GlassEngine {
             'uHover',
             'uPress',
             'uSolid',
+            'uOverlay',
         ]) {
             su[n] = gl.getUniformLocation(sheetProg, n);
         }
@@ -2122,20 +2148,42 @@ export default class GlassEngine {
                 }
             }
 
-            // touched: a sheet's contents fade into the light near the fingertip only (as in the modal)
+            // touched: a sheet's contents fade into the light near the fingertip only (as in the modal).
+            // A modal pane carries its blurred body itself, so only its contents are faded, never the pane.
             if (sheet) {
                 const press = Math.min(Math.max(S.blur.x, 0), 1);
+                const targets: HTMLElement[] = this.overlay
+                    ? (Array.from(el.children) as HTMLElement[])
+                    : [el];
 
                 if (press > 0.01) {
-                    const fx = S.mouseX.x - dom.tx + w / 2;
-                    const fy = S.mouseY.x - dom.ty + h / 2;
-                    const fade = `radial-gradient(circle 130px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.85).toFixed(3)}) 20%, #000)`;
-                    el.style.setProperty('mask-image', fade);
-                    el.style.setProperty('-webkit-mask-image', fade);
+                    const alpha = (1 - press * 0.85).toFixed(3);
+
+                    for (const t of targets) {
+                        let fx: number;
+                        let fy: number;
+
+                        if (this.overlay) {
+                            const tr = t.getBoundingClientRect();
+                            fx = this.cursor.x - tr.left;
+                            fy = this.cursor.y - tr.top;
+                        } else {
+                            fx = S.mouseX.x - dom.tx + w / 2;
+                            fy = S.mouseY.x - dom.ty + h / 2;
+                        }
+
+                        const fade = `radial-gradient(circle 130px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${alpha}) 20%, #000)`;
+                        t.style.setProperty('mask-image', fade);
+                        t.style.setProperty('-webkit-mask-image', fade);
+                    }
+
                     item.fading = true;
                 } else if (item.fading) {
-                    el.style.removeProperty('mask-image');
-                    el.style.removeProperty('-webkit-mask-image');
+                    for (const t of targets) {
+                        t.style.removeProperty('mask-image');
+                        t.style.removeProperty('-webkit-mask-image');
+                    }
+
                     item.fading = false;
                 }
             }
@@ -2189,7 +2237,7 @@ export default class GlassEngine {
             const half = [w / 2, h / 2];
             const rad = Math.min(item.radius || 0, half[0], half[1]);
 
-            if (sheet && !this.overlay) {
+            if (sheet) {
                 // the demo modal's glass: it sits at the sheet's body position and is scaled by the sheet's own scale
                 bindSheet();
                 const ccx = cx + S.bodyX.x;
@@ -2219,6 +2267,7 @@ export default class GlassEngine {
                 gl.uniform1f(sg.u.uHover, Math.min(Math.max(S.hover.x, 0), 1));
                 gl.uniform1f(sg.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
                 gl.uniform1f(sg.u.uSolid, 1);
+                gl.uniform1f(sg.u.uOverlay, this.overlay ? 1 : 0);
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
                 continue;
