@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 import OrderTabs from '@/components/Orders/OrderTabs';
@@ -360,3 +361,5 @@ export default function OrderDraftShow({
         </div>
     );
 }
+
+OrderDraftShow.layout = clientLayout;

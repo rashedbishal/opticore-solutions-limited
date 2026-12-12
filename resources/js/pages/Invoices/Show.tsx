@@ -1,4 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import invoiceRoutes from '@/routes/invoices';
 
@@ -173,3 +174,5 @@ export default function InvoiceShow({ invoice, payments }: Props) {
         </div>
     );
 }
+
+InvoiceShow.layout = clientLayout;

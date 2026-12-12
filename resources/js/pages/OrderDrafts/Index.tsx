@@ -1,6 +1,7 @@
 import type { FormEventHandler } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import orderDrafts from '@/routes/order-drafts';
@@ -138,3 +139,5 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
         </div>
     );
 }
+
+OrderDraftsIndex.layout = clientLayout;

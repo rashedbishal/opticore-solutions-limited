@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import invoiceRoutes from '@/routes/invoices';
 
@@ -69,3 +70,5 @@ export default function InvoicesIndex({ invoices }: { invoices: Row[] }) {
         </div>
     );
 }
+
+InvoicesIndex.layout = clientLayout;

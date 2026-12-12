@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import orderRequests from '@/routes/order-requests';
 
@@ -54,3 +55,5 @@ export default function OrderRequestShow({ request, summary }: Props) {
         </div>
     );
 }
+
+OrderRequestShow.layout = clientLayout;

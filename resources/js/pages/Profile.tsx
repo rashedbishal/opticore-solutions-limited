@@ -39,6 +39,7 @@ import {
     updatePassword,
     updatePreferences,
 } from '@/actions/App/Http/Controllers/ProfileController';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import { Button } from '@/components/UI/Button';
 import { Input } from '@/components/UI/input';
@@ -1809,3 +1810,5 @@ export default function Profile() {
         </>
     );
 }
+
+Profile.layout = clientLayout;

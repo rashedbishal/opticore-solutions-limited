@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import quotationRoutes from '@/routes/quotations';
 
@@ -242,3 +243,5 @@ export default function QuotationShow({ quotation, version }: Props) {
         </div>
     );
 }
+
+QuotationShow.layout = clientLayout;

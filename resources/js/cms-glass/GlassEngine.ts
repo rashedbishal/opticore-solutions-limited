@@ -218,10 +218,12 @@ export default class GlassEngine {
     private fbo!: WebGLFramebuffer;
     private target2!: WebGLTexture;
     private listeners: Array<() => void> = [];
+    private lastClip = '';
 
     static create(
         canvas: HTMLCanvasElement,
         overlay = false,
+        root: HTMLElement = document.body,
     ): GlassEngine | null {
         const gl = canvas.getContext('webgl', {
             antialias: false,
@@ -233,7 +235,7 @@ export default class GlassEngine {
             return null;
         }
 
-        const engine = new GlassEngine(canvas, gl, overlay);
+        const engine = new GlassEngine(canvas, gl, overlay, root);
 
         return engine.ok ? engine : null;
     }
@@ -244,6 +246,7 @@ export default class GlassEngine {
         private canvas: HTMLCanvasElement,
         gl: WebGLRenderingContext,
         private overlay: boolean,
+        private root: HTMLElement,
     ) {
         this.gl = gl;
         const src = buildWaveSources();
@@ -346,7 +349,7 @@ export default class GlassEngine {
             document.documentElement.classList.add('cms-gl');
         }
 
-        this.observer.observe(document.body, {
+        this.observer.observe(this.root, {
             childList: true,
             subtree: true,
             attributes: true,
@@ -524,7 +527,7 @@ export default class GlassEngine {
     private scan() {
         const found = new Set<HTMLElement>();
         const list: Item[] = [];
-        const nodes = document.querySelectorAll<HTMLElement>(
+        const nodes = this.root.querySelectorAll<HTMLElement>(
             this.overlay
                 ? `${CONTROLS}, ${PANELS}, [role='dialog'], [aria-modal='true']`
                 : `${CONTROLS}, ${PANELS}`,
@@ -591,7 +594,7 @@ export default class GlassEngine {
 
             for (
                 let p = el.parentElement;
-                p && p !== document.body;
+                p && p !== this.root && p !== document.body;
                 p = p.parentElement
             ) {
                 const o = getComputedStyle(p);
@@ -667,6 +670,20 @@ export default class GlassEngine {
 
     private draw(dt: number) {
         const { gl, view } = this;
+
+        // scoped to part of a page (the client portal): the canvas only shows over that part,
+        // so the website's own header and footer are left exactly as they were
+        if (this.root !== document.body) {
+            const rr = this.root.getBoundingClientRect();
+            const clip = `inset(${Math.max(rr.top, 0)}px ${Math.max(view.w - rr.right, 0)}px ${Math.max(view.h - rr.bottom, 0)}px ${Math.max(rr.left, 0)}px)`;
+
+            if (clip !== this.lastClip) {
+                (this.canvas.parentElement ?? this.canvas).style.clipPath =
+                    clip;
+                this.lastClip = clip;
+            }
+        }
+
         const pw = this.canvas.width;
         const ph = this.canvas.height;
 

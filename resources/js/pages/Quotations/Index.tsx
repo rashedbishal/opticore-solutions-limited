@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import quotationRoutes from '@/routes/quotations';
 
@@ -67,3 +68,5 @@ export default function QuotationsIndex({ quotations }: { quotations: Row[] }) {
         </div>
     );
 }
+
+QuotationsIndex.layout = clientLayout;

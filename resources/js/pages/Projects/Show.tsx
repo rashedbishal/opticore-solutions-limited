@@ -2,6 +2,7 @@ import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { SharedPageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import RoomPanel from '@/components/Projects/RoomPanel';
@@ -251,3 +252,5 @@ export default function ProjectShow({ project, deliverables, room }: Props) {
         </div>
     );
 }
+
+ProjectShow.layout = clientLayout;

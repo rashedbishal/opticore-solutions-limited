@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import clientProjects from '@/routes/projects';
 
@@ -55,3 +56,5 @@ export default function ProjectsIndex({ projects }: Props) {
         </div>
     );
 }
+
+ProjectsIndex.layout = clientLayout;

@@ -18,6 +18,7 @@ import {
     CheckCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 
 interface SubCategory {
     id: number;
@@ -608,3 +609,5 @@ export default function UserDashboard({ tasks }: Props) {
         </>
     );
 }
+
+UserDashboard.layout = clientLayout;

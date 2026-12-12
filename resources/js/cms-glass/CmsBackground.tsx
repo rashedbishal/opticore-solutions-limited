@@ -9,7 +9,11 @@ import initWaveBackground from './waveBackground.js';
  * falls back to the plain wave canvas and the CSS glass. A second, transparent canvas above the page
  * draws the edges and light of modals, whose bodies blur the page in CSS.
  */
-export default function CmsBackground() {
+export default function CmsBackground({
+    scoped = false,
+}: {
+    scoped?: boolean;
+}) {
     const canvas = useRef<HTMLCanvasElement>(null);
     const overlay = useRef<HTMLCanvasElement>(null);
     // false while rendering on the server, true in the browser
@@ -26,7 +30,11 @@ export default function CmsBackground() {
             return;
         }
 
-        const engine = GlassEngine.create(el);
+        // scoped: only the page content around this background becomes glass (the website header and footer stay as they are)
+        const root = scoped
+            ? (el.closest('.cms-glass') as HTMLElement | null)
+            : null;
+        const engine = GlassEngine.create(el, false, root ?? document.body);
 
         if (engine) {
             engine.start();
@@ -39,10 +47,10 @@ export default function CmsBackground() {
         el.replaceWith(fresh);
 
         return initWaveBackground(fresh);
-    }, []);
+    }, [scoped]);
 
     useEffect(() => {
-        if (!mounted || !overlay.current) {
+        if (scoped || !mounted || !overlay.current) {
             return;
         }
 
@@ -50,7 +58,7 @@ export default function CmsBackground() {
         top?.start();
 
         return () => top?.destroy();
-    }, [mounted]);
+    }, [mounted, scoped]);
 
     return (
         <>
@@ -58,6 +66,7 @@ export default function CmsBackground() {
                 <canvas ref={canvas} />
             </div>
             {mounted &&
+                !scoped &&
                 createPortal(
                     <canvas
                         ref={overlay}

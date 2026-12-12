@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 
 interface Props {
@@ -82,3 +83,5 @@ export default function Meetings({ meetings }: Props) {
         </div>
     );
 }
+
+Meetings.layout = clientLayout;
