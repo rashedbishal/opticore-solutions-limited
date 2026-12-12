@@ -22,6 +22,7 @@ const MODAL =
     "[role='dialog'], [aria-modal='true'], .fixed.inset-0, .gs-pills, .gs-sheet";
 
 const MAX_ELEMENTS = 260;
+const WAVE_SCALE = 0.6; // the wave pass is drawn at this fraction of the canvas size
 const MARGIN = 34; // room around an element for its shadow
 
 type Item = {
@@ -142,7 +143,7 @@ const GLASS_FRAG = `
 precision highp float;
 uniform sampler2D uW;
 uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
-uniform float uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh;
+uniform float uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform;
 
 float box(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
@@ -167,6 +168,7 @@ vec2 rest(vec2 p) {
   return q / uScale;
 }
 float sdf(vec2 p) {
+  if (uDeform < 0.5) return box(p);   // at rest: the plain rounded box, much cheaper
   vec2 q = rest(p);
   float side = clamp(q.x / uHalf.x, -1.0, 1.0);
   q.y /= 1.0 + uSlosh * side;
@@ -240,7 +242,7 @@ void main() {
 
   // see-through lens: the middle magnifies what is behind, the rim bends it
   float mag = clamp(30.0 / max(uHalf.y, 1.0), 0.0, 1.0);
-  vec2 q0 = rest(p) * uScale;
+  vec2 q0 = uDeform < 0.5 ? p : rest(p) * uScale;
   vec2 view = s - q0 * vec2(0.32, 0.42) * mag + n * bend * h * 1.15;
   vec3 behind = waves(view);
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
@@ -330,6 +332,12 @@ export default class GlassEngine {
     private target2!: WebGLTexture;
     private listeners: Array<() => void> = [];
     private lastClip = '';
+    private waveW = 1;
+    private waveH = 1;
+    private lastActivity = 0;
+    private anyAwake = false;
+    private frame = 0;
+    private hit = { x: -1, y: -1, raw: null as Element | null, at: 0 };
 
     static create(
         canvas: HTMLCanvasElement,
@@ -437,6 +445,7 @@ export default class GlassEngine {
             'uBody',
             'uScale',
             'uSlosh',
+            'uDeform',
         ]) {
             u[n] = gl.getUniformLocation(glassProg, n);
         }
@@ -703,6 +712,7 @@ export default class GlassEngine {
     private onMove(e: PointerEvent) {
         this.cursor.x = e.clientX;
         this.cursor.y = e.clientY;
+        this.lastActivity = performance.now();
 
         if (this.active?.st.down) {
             this.active.st.mx = e.clientX - this.active.base.cx;
@@ -726,8 +736,8 @@ export default class GlassEngine {
         const h = window.innerHeight;
         const dpr = Math.min(
             window.devicePixelRatio || 1,
-            1.5,
-            Math.sqrt(900000 / (w * h || 1)),
+            1.25,
+            Math.sqrt(600000 / (w * h || 1)),
         );
         this.view = { w, h, dpr };
         const pw = Math.max(1, Math.round(w * dpr));
@@ -736,13 +746,16 @@ export default class GlassEngine {
         this.canvas.height = ph;
         this.canvas.style.width = `${w}px`;
         this.canvas.style.height = `${h}px`;
+        // the waves are soft, so they are drawn at a smaller size and stretched: much cheaper per frame
+        this.waveW = Math.max(1, Math.round(pw * WAVE_SCALE));
+        this.waveH = Math.max(1, Math.round(ph * WAVE_SCALE));
         gl.bindTexture(gl.TEXTURE_2D, this.target2);
         gl.texImage2D(
             gl.TEXTURE_2D,
             0,
             gl.RGBA,
-            pw,
-            ph,
+            this.waveW,
+            this.waveH,
             0,
             gl.RGBA,
             gl.UNSIGNED_BYTE,
@@ -773,7 +786,11 @@ export default class GlassEngine {
     // ---- which elements are glass ----
     private queueScan() {
         clearTimeout(this.scanTimer);
-        this.scanTimer = window.setTimeout(() => this.scan(), 60);
+        // not while a card is being held, and never more often than needed: a scan reads every candidate's style
+        this.scanTimer = window.setTimeout(
+            () => (this.active ? this.queueScan() : this.scan()),
+            this.active ? 300 : 150,
+        );
     }
 
     private tag(el: HTMLElement, kind: 'ctl' | 'panel') {
@@ -986,7 +1003,12 @@ export default class GlassEngine {
         this.pointer.s +=
             (this.target.s - this.pointer.s) * (1 - Math.exp(-dt * 2));
 
-        if (!document.hidden) {
+        // idle (nothing touched, nothing moving): the waves are drawn at half the rate, which is
+        // plenty for a slow drift and saves half the work
+        this.frame++;
+        const busy = this.anyAwake || now - this.lastActivity < 800;
+
+        if (!document.hidden && (busy || this.frame % 2 === 0)) {
             this.draw(dt);
         }
 
@@ -1027,7 +1049,7 @@ export default class GlassEngine {
         if (!this.overlay) {
             // 1. waves into the offscreen texture
             gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
-            gl.viewport(0, 0, pw, ph);
+            gl.viewport(0, 0, this.waveW, this.waveH);
             gl.disable(gl.BLEND);
             gl.disable(gl.SCISSOR_TEST);
             gl.useProgram(this.wave.prog);
@@ -1053,7 +1075,7 @@ export default class GlassEngine {
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, this.wave.tex);
             gl.uniform1i(gl.getUniformLocation(this.wave.prog, 'uColors'), 0);
-            gl.uniform2f(this.wave.uRes, pw, ph);
+            gl.uniform2f(this.wave.uRes, this.waveW, this.waveH);
             gl.uniform1f(this.wave.uTime, this.elapsed);
             gl.uniform3f(
                 this.wave.uPointer,
@@ -1095,7 +1117,24 @@ export default class GlassEngine {
         gl.uniform2f(g.u.uView, view.w, view.h);
         gl.uniform1f(g.u.uDpr, view.dpr);
 
-        const rawEl = document.elementFromPoint(this.cursor.x, this.cursor.y);
+        // hit testing is not free: only redo it when the pointer moved, or now and then for scrolling pages
+        const nowHit = performance.now();
+
+        if (
+            this.cursor.x !== this.hit.x ||
+            this.cursor.y !== this.hit.y ||
+            nowHit - this.hit.at > 250
+        ) {
+            this.hit = {
+                x: this.cursor.x,
+                y: this.cursor.y,
+                raw: document.elementFromPoint(this.cursor.x, this.cursor.y),
+                at: nowHit,
+            };
+        }
+
+        const rawEl = this.hit.raw;
+        let sawAwake = false;
         const hoverEl = rawEl?.closest(
             '[data-gl], [data-gl-ov]',
         ) as HTMLElement | null;
@@ -1247,6 +1286,8 @@ export default class GlassEngine {
                 );
 
             if (awake) {
+                sawAwake = true;
+
                 for (let left = dt; left > 0; left -= 1 / 240) {
                     const t = Math.min(left, 1 / 240);
 
@@ -1430,6 +1471,7 @@ export default class GlassEngine {
                         dom.sx = dom.sy = 1;
                         dom.on = false;
                         el.style.removeProperty('z-index');
+                        el.style.removeProperty('will-change');
                     } else {
                         el.style.setProperty(
                             'translate',
@@ -1445,6 +1487,7 @@ export default class GlassEngine {
                         dom.sy = nsy;
                         dom.on = true;
                         el.style.setProperty('z-index', '40');
+                        el.style.setProperty('will-change', 'translate, scale');
                     }
                 }
             }
@@ -1472,8 +1515,14 @@ export default class GlassEngine {
             const dcx = cx + dom.tx;
             const dcy = cy + dom.ty;
             const stretching = drag && (awake || dom.on);
-            const padX = stretching ? h * 5 + MARGIN : MARGIN;
-            const padY = stretching ? h * 3.2 + MARGIN : MARGIN;
+            // room for the stretch: a card only moves a little (it is the same body, not a thin droplet), so it
+            // needs far less than a button does; a huge card must not make a full-screen quad
+            const padX = stretching
+                ? (sheet ? 110 : Math.min(h * 5, 260)) + MARGIN
+                : MARGIN;
+            const padY = stretching
+                ? (sheet ? 90 : Math.min(h * 3.2, 160)) + MARGIN
+                : MARGIN;
 
             // clip to scrolling parents
             let cl = Math.max(dcx - w / 2 - padX, 0);
@@ -1525,11 +1574,13 @@ export default class GlassEngine {
             );
             gl.uniform2f(g.u.uScale, drag ? scaleX : 1, drag ? scaleY : 1);
             gl.uniform1f(g.u.uSlosh, S.slosh.x * 0.9);
+            gl.uniform1f(g.u.uDeform, stretching ? 1 : 0);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
 
         gl.disableVertexAttribArray(aq);
         gl.disable(gl.SCISSOR_TEST);
+        this.anyAwake = sawAwake;
         this.dirty = false;
     }
 }

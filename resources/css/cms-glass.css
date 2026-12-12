@@ -1310,7 +1310,6 @@ html.cms-gl :is(button, a, [role='button'])[data-gl='ctl'],
 :is(button, a, [role='button'])[data-gl-ov='ctl'] {
     transition-property: color, opacity, fill, stroke !important;
     transition-duration: 0.2s !important;
-    will-change: translate, scale;
 }
 :is(button, a, [role='button'])[data-gl-ov='ctl']:is(:hover, :active) {
     transform: none !important;
@@ -1321,7 +1320,6 @@ html.cms-gl :is(button, a, [role='button'])[data-gl='ctl'],
     touch-action: none;
     user-select: none;
     -webkit-user-drag: none;
-    will-change: translate, scale;
 }
 .gs-pill:is(:hover, :active) {
     transform: none !important;
@@ -1411,7 +1409,6 @@ html.cms-glass-root *::after {
 html.cms-gl [data-gl-sheet] {
     user-select: none;
     -webkit-user-drag: none;
-    will-change: translate;
 }
 
 /* the shared layer draws the rim, so the element's own border would show a second outline */
