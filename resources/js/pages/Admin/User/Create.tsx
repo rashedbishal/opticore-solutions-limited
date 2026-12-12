@@ -1,5 +1,6 @@
 import type { LeadRoleValue } from '@/components/Admin/LeadRoleCheckboxGroup';
 import type { SectionOption } from '@/components/Admin/PermissionCheckboxGroup';
+import type { ScopedOption } from '@/components/Admin/PermissionCheckboxGroup';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Loader2 } from 'lucide-react';
@@ -13,6 +14,8 @@ import adminRoutes from '@/routes/admin';
 interface Props {
     permissionOptions: { key: string; label: string }[];
     sectionOptions: SectionOption[];
+    roleOptions: string[];
+    scopedOptions: ScopedOption[];
     leadRoleOptions: { value: LeadRoleValue; label: string }[];
     leadSourceOptions: { id: string; name: string }[];
 }
@@ -20,6 +23,8 @@ interface Props {
 export default function UserCreate({
     permissionOptions,
     sectionOptions,
+    roleOptions,
+    scopedOptions,
     leadRoleOptions,
     leadSourceOptions,
 }: Props) {
@@ -31,6 +36,7 @@ export default function UserCreate({
         full_access: false as boolean,
         permissions: [] as string[],
         section_roles: [] as string[],
+        roles: [] as string[],
         lead_role: null as LeadRoleValue | null,
         unassigned_lead_source_ids: [] as string[],
     });
@@ -120,6 +126,10 @@ export default function UserCreate({
                     </div>
 
                     <PermissionCheckboxGroup
+                        roleOptions={roleOptions}
+                        roles={data.roles}
+                        onRolesChange={(roles) => setData('roles', roles)}
+                        scopedOptions={scopedOptions}
                         options={permissionOptions}
                         sections={sectionOptions}
                         sectionRoles={data.section_roles}

@@ -11,7 +11,20 @@ export interface SectionOption {
     modules: PermissionOption[];
 }
 
+export interface ScopedOption {
+    key: string;
+    label: string;
+    group: string;
+}
+
 interface Props {
+    /** Named roles that can be given to this person. */
+    roleOptions?: string[];
+    roles?: string[];
+    onRolesChange?: (roles: string[]) => void;
+    /** Permissions the roles already give (shown so nobody adds them twice). */
+    viaRoles?: string[];
+    scopedOptions?: ScopedOption[];
     options: PermissionOption[];
     /** When given, modules are grouped under their section role. */
     sections?: SectionOption[];
@@ -24,6 +37,11 @@ interface Props {
 }
 
 export function PermissionCheckboxGroup({
+    roleOptions,
+    roles = [],
+    onRolesChange,
+    viaRoles = [],
+    scopedOptions,
     options,
     sections,
     sectionRoles = [],
@@ -98,6 +116,51 @@ export function PermissionCheckboxGroup({
                     </span>
                 </label>
             </div>
+
+            {roleOptions && roleOptions.length > 0 && (
+                <div
+                    className={`rounded-lg border border-violet-500/15 p-3 ${fullAccess ? 'pointer-events-none opacity-40' : ''}`}
+                >
+                    <p className="mb-2 text-sm font-semibold text-violet-200">
+                        Roles
+                    </p>
+                    <p className="mb-3 text-xs text-zinc-500">
+                        A role is a bundle of permissions. To take one
+                        permission away from this person, give them a different
+                        role instead; the extras below only add.
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {roleOptions.map((name) => (
+                            <label
+                                key={name}
+                                className="flex items-center gap-3 text-sm text-zinc-300"
+                            >
+                                <input
+                                    type="checkbox"
+                                    disabled={fullAccess}
+                                    checked={roles.includes(name)}
+                                    onChange={(e) =>
+                                        onRolesChange?.(
+                                            e.target.checked
+                                                ? [...roles, name]
+                                                : roles.filter(
+                                                      (r) => r !== name,
+                                                  ),
+                                        )
+                                    }
+                                    className="h-4 w-4 rounded border-white/20 bg-white/5 accent-violet-500"
+                                />
+                                {name}
+                            </label>
+                        ))}
+                    </div>
+                    {viaRoles.length > 0 && (
+                        <p className="mt-3 text-xs text-zinc-500">
+                            Given by their roles: {viaRoles.join(', ')}
+                        </p>
+                    )}
+                </div>
+            )}
 
             {sections ? (
                 <div
@@ -190,6 +253,42 @@ export function PermissionCheckboxGroup({
                             </label>
                         </div>
                     ))}
+                </div>
+            )}
+
+            {scopedOptions && scopedOptions.length > 0 && (
+                <div
+                    className={`rounded-lg border border-violet-500/15 p-3 ${fullAccess ? 'pointer-events-none opacity-40' : ''}`}
+                >
+                    <p className="mb-1 text-sm font-semibold text-violet-200">
+                        Scoped permissions
+                    </p>
+                    <p className="mb-3 text-xs text-zinc-500">
+                        How far a permission reaches is part of its name: own
+                        team or everyone.
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {scopedOptions.map((option) => (
+                            <label
+                                key={option.key}
+                                className="flex items-center gap-3 text-sm text-zinc-300"
+                            >
+                                <input
+                                    type="checkbox"
+                                    disabled={fullAccess}
+                                    checked={permissions.includes(option.key)}
+                                    onChange={(e) =>
+                                        togglePermission(
+                                            option.key,
+                                            e.target.checked,
+                                        )
+                                    }
+                                    className="h-4 w-4 rounded border-white/20 bg-white/5 accent-violet-500"
+                                />
+                                {option.label}
+                            </label>
+                        ))}
+                    </div>
                 </div>
             )}
         </div>

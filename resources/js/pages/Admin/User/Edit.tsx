@@ -1,5 +1,6 @@
 import type { LeadRoleValue } from '@/components/Admin/LeadRoleCheckboxGroup';
 import type { SectionOption } from '@/components/Admin/PermissionCheckboxGroup';
+import type { ScopedOption } from '@/components/Admin/PermissionCheckboxGroup';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Loader2 } from 'lucide-react';
@@ -22,6 +23,11 @@ interface Props {
     permissionOptions: { key: string; label: string }[];
     sectionOptions: SectionOption[];
     sectionRoles: string[];
+    roleOptions: string[];
+    roleNames: string[];
+    viaRoles: string[];
+    directPermissions: string[];
+    scopedOptions: ScopedOption[];
     leadRoleOptions: { value: LeadRoleValue; label: string }[];
     leadSourceOptions: { id: string; name: string }[];
     unassignedLeadSourceIds: string[];
@@ -35,6 +41,11 @@ export default function UserEdit({
     permissionOptions,
     sectionOptions,
     sectionRoles,
+    roleOptions,
+    roleNames,
+    viaRoles,
+    directPermissions,
+    scopedOptions,
     leadRoleOptions,
     leadSourceOptions,
     unassignedLeadSourceIds,
@@ -49,7 +60,8 @@ export default function UserEdit({
         email: user.email,
         password: '',
         full_access: user.full_access,
-        permissions: user.permissions ?? ([] as string[]),
+        permissions: directPermissions,
+        roles: roleNames,
         section_roles: sectionRoles,
         lead_role: user.lead_role,
         unassigned_lead_source_ids: unassignedLeadSourceIds,
@@ -171,6 +183,13 @@ export default function UserEdit({
                                 )}
                             </label>
                             <PermissionCheckboxGroup
+                                roleOptions={roleOptions}
+                                roles={data.roles}
+                                onRolesChange={(roles) =>
+                                    setData('roles', roles)
+                                }
+                                viaRoles={viaRoles}
+                                scopedOptions={scopedOptions}
                                 options={permissionOptions}
                                 sections={sectionOptions}
                                 sectionRoles={data.section_roles}

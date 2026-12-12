@@ -38,7 +38,7 @@ class AdminSections
     public const INTELLIGENCE = 'intelligence';
 
     /** Module keys that only the mother admin may see, whatever their permissions. */
-    public const MOTHER_ONLY_KEYS = ['emergency', 'storage-cleanup', 'application-log', 'pulse', 'health', 'horizon'];
+    public const MOTHER_ONLY_KEYS = ['emergency', 'roles', 'storage-cleanup', 'application-log', 'pulse', 'health', 'horizon'];
 
     /** Mother-admin-only modules that are separate non-Inertia pages. */
     public const EXTERNAL_KEYS = ['pulse', 'health', 'horizon'];
@@ -98,6 +98,7 @@ class AdminSections
                 'description' => 'Admin accounts, settings, emergency controls and system health.',
                 'modules' => [
                     ['key' => 'users', 'label' => 'Admins', 'href' => '/admin/users'],
+                    ['key' => 'roles', 'label' => 'Roles', 'href' => '/admin/roles'],
                     ['key' => 'configuration', 'label' => 'Configuration', 'href' => '/admin/configuration'],
                     ['key' => 'emergency', 'label' => 'Emergency controls', 'href' => '/admin/emergency'],
                     ['key' => 'storage-cleanup', 'label' => 'Storage clean-up', 'href' => '/admin/storage-cleanup'],

@@ -9,10 +9,12 @@ use App\Leads\Models\Lead;
 use App\Leads\Models\LeadSource;
 use App\Leads\Services\LeadPeople;
 use App\Models\Admin;
+use App\Models\Role;
 use App\Support\AdminPermissions;
 use App\Support\AdminSections;
 use App\Support\Audit\AuditLogger;
 use App\Support\Orders\OrderNotifications;
+use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -66,6 +68,8 @@ class UserController extends Controller
         return Inertia::render('Admin/User/Create', [
             'permissionOptions' => AdminPermissions::all(),
             'sectionOptions' => AdminSections::grantableOptions(),
+            'roleOptions' => $this->roleOptions(),
+            'scopedOptions' => AdminPermissions::scoped(),
             'leadRoleOptions' => $this->leadRoleOptions(),
             'leadSourceOptions' => $this->leadSourceOptions(),
         ]);
@@ -81,7 +85,9 @@ class UserController extends Controller
             'password' => 'required|string|min:8',
             'full_access' => 'sometimes|boolean',
             'permissions' => 'sometimes|array',
-            'permissions.*' => ['string', Rule::in(AdminPermissions::keys())],
+            'permissions.*' => ['string', Rule::in(AdminPermissions::grantableKeys())],
+            'roles' => ['sometimes', 'array'],
+            'roles.*' => ['string', Rule::in($this->roleOptions())],
             'section_roles' => ['sometimes', 'array'],
             'section_roles.*' => ['string', Rule::in(AdminSections::keys())],
             'lead_role' => ['nullable', Rule::enum(LeadRole::class)],
@@ -104,6 +110,7 @@ class UserController extends Controller
             'lead_role' => $validated['lead_role'] ?? null,
         ]);
 
+        $admin->setCustomRoles($fullAccess ? [] : ($validated['roles'] ?? []));
         $this->syncUnassignedLeadSources($admin, $validated['unassigned_lead_source_ids'] ?? []);
 
         return redirect()->route('admin.users.index')->with('success', 'Admin created.');
@@ -123,6 +130,12 @@ class UserController extends Controller
             'user' => $user,
             'permissionOptions' => AdminPermissions::all(),
             'sectionOptions' => AdminSections::grantableOptions(),
+            'roleOptions' => $this->roleOptions(),
+            'scopedOptions' => AdminPermissions::scoped(),
+            // Extra permissions given to this person directly, the named roles they hold, and what the roles give
+            'directPermissions' => $user->directPermissionNames(),
+            'roleNames' => $user->customRoleNames(),
+            'viaRoles' => array_values(array_diff($user->effectivePermissionNames(), $user->directPermissionNames())),
             // Roles as the form should show them (stored roles plus those
             // implied by modules the admin already holds).
             'sectionRoles' => $user->isMotherAdmin() ? [] : AdminSections::rolesFor($user),
@@ -158,7 +171,9 @@ class UserController extends Controller
         if ($canEditPermissions) {
             $rules['full_access'] = 'sometimes|boolean';
             $rules['permissions'] = 'sometimes|array';
-            $rules['permissions.*'] = ['string', Rule::in(AdminPermissions::keys())];
+            $rules['permissions.*'] = ['string', Rule::in(AdminPermissions::grantableKeys())];
+            $rules['roles'] = ['sometimes', 'array'];
+            $rules['roles.*'] = ['string', Rule::in($this->roleOptions())];
             $rules['section_roles'] = ['sometimes', 'array'];
             $rules['section_roles.*'] = ['string', Rule::in(AdminSections::keys())];
             $rules['lead_role'] = ['nullable', Rule::enum(LeadRole::class)];
@@ -193,9 +208,14 @@ class UserController extends Controller
             $payload['lead_role'] = $validated['lead_role'] ?? null;
 
             // A change of access needs a reason, and the person is told (PRM-09).
+            $newRoles = $fullAccess ? [] : array_values(array_unique($validated['roles'] ?? []));
+            sort($newRoles);
+            $newDirect = $permissions;
+            sort($newDirect);
             $accessChanged = $payload['full_access'] !== (bool) $user->full_access
-                || ($payload['module_permissions'] ?? []) != ($user->module_permissions ?? [])
+                || $newDirect != $user->directPermissionNames()
                 || ($payload['section_roles'] ?? []) != ($user->section_roles ?? [])
+                || $newRoles != $user->customRoleNames()
                 || $payload['lead_role'] !== ($user->lead_role?->value ?? $user->lead_role);
 
             if ($accessChanged && blank($validated['reason'] ?? null)) {
@@ -205,6 +225,10 @@ class UserController extends Controller
 
         $actor = $this->actor();
         $user->update($payload);
+
+        if ($canEditPermissions && ! $user->isMotherAdmin()) {
+            $user->setCustomRoles($newRoles ?? []);
+        }
 
         if (($accessChanged ?? false) === true) {
             app(AuditLogger::class)->record($user, 'updated', [], ['access_changed_by' => $actor->name], $validated['reason']);
@@ -273,6 +297,16 @@ class UserController extends Controller
         ));
 
         return [$sectionRoles, $permissions];
+    }
+
+    /** @return array<int, string> names of the roles that can be given (not the empty section roles) */
+    private function roleOptions(): array
+    {
+        PermissionCatalogue::ensure();
+
+        return Role::query()->orderBy('name')->pluck('name')
+            ->reject(fn (string $name): bool => PermissionCatalogue::isSectionRole($name))
+            ->values()->all();
     }
 
     private function actor(): Admin

@@ -13,6 +13,7 @@ import {
     Image,
     FileText,
     MessageSquare,
+    ShieldCheck,
     Users,
     UserCheck,
     LogOut,
@@ -239,6 +240,7 @@ const NAV_ITEMS = [
     { name: 'Contacts', href: '/admin/contacts', icon: Mail, key: 'contacts' },
     { name: 'Brands', href: '/admin/brands', icon: Briefcase, key: 'brands' },
     { name: 'Admins', href: '/admin/users', icon: Users, key: 'users' },
+    { name: 'Roles', href: '/admin/roles', icon: ShieldCheck, key: 'roles' },
     {
         name: 'Clients',
         href: '/admin/clients',

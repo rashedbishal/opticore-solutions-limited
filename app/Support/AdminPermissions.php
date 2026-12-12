@@ -65,6 +65,45 @@ class AdminPermissions
     }
 
     /**
+     * Permissions whose reach is part of their name (PRM-05): "approve leave: own team" and "approve leave:
+     * everyone" are two separate permissions, so a role holds exactly the scope it should. The part after the
+     * last dot is the scope: `team` or `all`.
+     *
+     * @return array<int, array{key: string, label: string, group: string}>
+     */
+    public static function scoped(): array
+    {
+        return [
+            ['key' => 'leave.approve.team', 'label' => 'Approve leave: own team', 'group' => 'Leave'],
+            ['key' => 'leave.approve.all', 'label' => 'Approve leave: everyone', 'group' => 'Leave'],
+            ['key' => 'attendance.view.team', 'label' => 'See attendance: own team', 'group' => 'Attendance'],
+            ['key' => 'attendance.view.all', 'label' => 'See attendance: everyone', 'group' => 'Attendance'],
+            ['key' => 'evaluations.view.team', 'label' => 'See evaluations: own team', 'group' => 'Evaluations'],
+            ['key' => 'evaluations.view.all', 'label' => 'See evaluations: everyone', 'group' => 'Evaluations'],
+            ['key' => 'expenses.approve.team', 'label' => 'Approve expenses: own team', 'group' => 'Expenses'],
+            ['key' => 'expenses.approve.all', 'label' => 'Approve expenses: everyone', 'group' => 'Expenses'],
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function scopedKeys(): array
+    {
+        return array_column(self::scoped(), 'key');
+    }
+
+    /**
+     * Every permission that can be put in a role or given to a person: the module keys and the scoped ones.
+     *
+     * @return array<int, string>
+     */
+    public static function grantableKeys(): array
+    {
+        return array_merge(self::keys(), self::scopedKeys());
+    }
+
+    /**
      * @return array<int, string>
      */
     public static function keys(): array

@@ -5,6 +5,8 @@ namespace App\Support\Approvals;
 use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\ApprovalStep;
+use App\Models\Expense;
+use App\Models\LeaveRequest;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -137,7 +139,48 @@ class ApprovalEngine
             return true;
         }
 
+        if ($this->scopedPermissionAllows($request, $admin)) {
+            return true;
+        }
+
         return $this->eligibleApprovers($request, $step)->contains(fn (Admin $a): bool => $a->is($admin));
+    }
+
+    /**
+     * A scoped permission (PRM-05) lets a person decide requests of one kind without being in the approval
+     * chain: "approve leave: everyone" for any request, "approve leave: own team" only for people who report to
+     * them or sit in a department they lead.
+     */
+    private function scopedPermissionAllows(ApprovalRequest $request, Admin $admin): bool
+    {
+        $subject = $request->subject;
+        $base = match (true) {
+            $subject instanceof LeaveRequest => 'leave.approve',
+            $subject instanceof Expense => 'expenses.approve',
+            default => null,
+        };
+
+        if ($base === null) {
+            return false;
+        }
+
+        $scope = $admin->scopeFor($base);
+
+        if ($scope === 'all') {
+            return true;
+        }
+
+        if ($scope !== 'team') {
+            return false;
+        }
+
+        $me = $admin->employee;
+        $theirs = $subject->employee;
+
+        return $me !== null && $theirs !== null && $theirs->id !== $me->id
+            && ($theirs->reports_to_employee_id === $me->id
+                || $theirs->secondaryManagers()->whereKey($me->id)->exists()
+                || $theirs->department?->team_leader_employee_id === $me->id);
     }
 
     public function approve(ApprovalRequest $request, Admin $approver, ?string $comment = null): ApprovalRequest

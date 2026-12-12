@@ -24,6 +24,7 @@ class AgencySettings
         'staff.weekly_capacity_hours' => ['projects.weekly_capacity_hours', 'Usual hours of work a person can take on in a week', 1, 80, 'Project managers'],
         'projects.client_reminder_days' => ['projects.client_reminder_days', 'Remind a client who has not replied every (days)', 1, 30, 'Project alerts'],
         'leave.optional_holidays' => ['leave.optional_holidays', 'Optional holidays each person may take in a year', 0, 30, 'Leave'],
+        'accounting.require_signoff' => ['accounting.require_signoff', 'Only close a year once the accountant has signed off the chart of accounts and the statements: 1 = yes, 0 = no', 0, 1, 'Accounting'],
         'invoicing.use_mushak' => ['invoicing.use_mushak', 'Print invoices in the government (Mushak 6.3) layout: 1 = yes, 0 = no', 0, 1, 'Invoices'],
         'privacy.hide_birth' => ['privacy.hide_birth', 'Show date of birth only to Super Admins: 1 = yes, 0 = HR too', 0, 1, 'Privacy'],
         'privacy.hide_home' => ['privacy.hide_home', 'Show phone and home addresses only to Super Admins: 1 = yes, 0 = HR too', 0, 1, 'Privacy'],

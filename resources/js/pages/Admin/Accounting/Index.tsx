@@ -87,6 +87,8 @@ interface Lock {
     }[];
     year_end: string;
     is_mother: boolean;
+    /** The accountant has not signed off the chart and statements yet, and closing needs it. */
+    signoff_blocks?: boolean;
 }
 
 function YearClose({ lock }: { lock?: Lock }) {
@@ -104,16 +106,32 @@ function YearClose({ lock }: { lock?: Lock }) {
             <button
                 type="button"
                 className="text-cyan-300"
-                onClick={() =>
-                    window.confirm(
-                        `Close the books through ${lock.year_end}? Nothing can then be posted on or before that date.`,
-                    ) &&
+                onClick={() => {
+                    if (
+                        !window.confirm(
+                            `Close the books through ${lock.year_end}? Nothing can then be posted on or before that date.`,
+                        )
+                    ) {
+                        return;
+                    }
+
+                    // the accountant has not signed off: only the mother admin can close, with a reason
+                    const override = lock.signoff_blocks
+                        ? window.prompt(
+                              'The accountant has not signed off the chart of accounts and the statements. Why close the year anyway?',
+                          )
+                        : undefined;
+
+                    if (lock.signoff_blocks && !override) {
+                        return;
+                    }
+
                     router.post(
                         '/admin/accounting/close-year',
-                        { through: lock.year_end },
+                        { through: lock.year_end, override_reason: override },
                         { preserveScroll: true },
-                    )
-                }
+                    );
+                }}
             >
                 Close through {lock.year_end}
             </button>
@@ -202,6 +220,9 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
                     Export CSV
                 </a>
                 <YearClose lock={lock} />
+                <Link href="/admin/accounting/review" className="text-cyan-300">
+                    Accountant review →
+                </Link>
                 <Link href="/admin/accounting/profit" className="text-cyan-300">
                     Profit by… →
                 </Link>

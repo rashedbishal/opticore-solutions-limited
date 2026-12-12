@@ -6,14 +6,14 @@
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| Built | 361 | The decision is in the code. |
+| Built | 368 | The decision is in the code. |
 | Partly built | 0 | Built, but something named below is missing. |
 | Not built | 0 | Nothing in the code yet. |
-| Waiting on others | 9 | Needs your accountant, a first deploy, or a deferred job. |
+| Waiting on others | 2 | Needs your accountant, a first deploy, or a deferred job. |
 | No code needed | 86 | A process answer, an answer to keep things as they are, or "not needed". |
 | **Total** | **456** | |
 
-Of the **370** decisions that ask for something to be built, **361 are built (98%)** and none are partly built. Built here still means tried only in the ways listed in the notes: real hardware, real phones and a screen reader have not been used.
+Of the **370** decisions that ask for something to be built, **368 are built (99%)** and none are partly built. The two left (ARC-02 staging site, NFR-03 off-server backup copy) need a server or a storage account. Built here still means tried only in the ways listed in the notes: real hardware, real phones and a screen reader have not been used.
 
 ## How this was checked
 
@@ -30,17 +30,10 @@ None.
 None.
 
 
-## Waiting on others (9)
+## Waiting on others (2)
 
 - **ARC-02** Staging environment: Needs a staging site and deploy (not set up)
-- **FIN-03** Chart of accounts: Needs the accountant to review
-- **FIN-04** Statements, standards and closing: Needs the accountant to review
 - **NFR-03** Backups and recovery: Needs a backup rehearsal and an off-server copy (deferred)
-- **PRM-01** Permission engine: Needs a first deploy and the roles package
-- **PRM-03** How permissions are given: Needs a first deploy and the roles package
-- **PRM-04** Removing one permission from one person: Needs a first deploy and the roles package
-- **PRM-05** Permission scope: Needs a first deploy and the roles package
-- **PRM-12** Existing permission keys and section roles: Needs a first deploy and the roles package
 
 ## All 456
 
@@ -229,8 +222,8 @@ None.
 | EXI-09 | WhatsApp calling app | No code needed | No code: an answer to keep as is, or not needed |
 | FIN-01 | How far finance goes | Built |  |
 | FIN-02 | Where the books live (if full accounting) | Built | Payroll already posts one entry per department |
-| FIN-03 | Chart of accounts | Waiting on others | Needs the accountant to review |
-| FIN-04 | Statements, standards and closing | Waiting on others | Needs the accountant to review |
+| FIN-03 | Chart of accounts | Built | A standard chart of accounts the accountant reviews: download it as a spreadsheet and record the decision on the Accountant review screen. A later change to the chart makes the approval show as out of date |
+| FIN-04 | Statements, standards and closing | Built | The accountant signs off the statements, year-end closing and Mushak invoice fields on the same screen. With the agency setting on, a year can only be closed after the chart and statements are signed off (the mother admin can close it with a written reason, which is logged) |
 | FIN-05 | Financial year | Built |  |
 | FIN-06 | When revenue counts | Built |  |
 | FIN-07 | Employee cost on projects | Built |  |
@@ -389,18 +382,18 @@ None.
 | PRJ-23 | Outsourced tasks | No code needed | No code: an answer to keep as is, or not needed |
 | PRJ-24 | Project file folders | Built |  |
 | PRJ-25 | PM capacity warnings | Built |  |
-| PRM-01 | Permission engine | Waiting on others | Needs a first deploy and the roles package |
+| PRM-01 | Permission engine | Built | The roles and permissions package (spatie/laravel-permission) is installed and stores everything in the admin database |
 | PRM-02 | Do job titles carry permissions? | Built |  |
-| PRM-03 | How permissions are given | Waiting on others | Needs a first deploy and the roles package |
-| PRM-04 | Removing one permission from one person | Waiting on others | Needs a first deploy and the roles package |
-| PRM-05 | Permission scope | Waiting on others | Needs a first deploy and the roles package |
+| PRM-03 | How permissions are given | Built | Roles (named bundles) are made on the Roles screen and given to people, plus extra permissions for one person |
+| PRM-04 | Removing one permission from one person | Built | No removing one permission from one person: the form only adds extras; to take something away give a different role |
+| PRM-05 | Permission scope | Built | Scope is part of the permission name (approve leave: own team / everyone; also attendance, evaluations, expenses). Leave and expense approvals read it |
 | PRM-06 | Who sets permissions | Built |  |
 | PRM-07 | Granting what you don't have | Built |  |
 | PRM-08 | Leader positions and approval powers | Built |  |
 | PRM-09 | Permission changes need a second person | Built |  |
 | PRM-10 | Temporary permissions | Built |  |
 | PRM-11 | Existing Leads role and meal-only access | Built |  |
-| PRM-12 | Existing permission keys and section roles | Waiting on others | Needs a first deploy and the roles package |
+| PRM-12 | Existing permission keys and section roles | Built | Every old module key is now a permission, and the section roles became empty section roles; a migration moved everyone across and dropped the old legacy permissions column |
 | PRM-13 | Hiding sensitive fields | Built |  |
 | PRM-14 | Client user permissions | Built |  |
 | PRM-15 | Who manages client users | Built |  |

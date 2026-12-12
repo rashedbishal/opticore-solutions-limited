@@ -1,20 +1,41 @@
 <?php
 
 use App\Models\Admin;
-use Illuminate\Support\Facades\DB;
+use App\Models\Permission;
+use App\Models\Role;
 
-it('mirrors module_permissions into the legacy permissions column so a rollback stays correct', function () {
+it('keeps a person\'s permissions in the roles package, not in a column', function () {
     $admin = Admin::factory()->regular()->create(['module_permissions' => ['blogs', 'faqs']]);
 
-    $legacy = DB::connection('admin')->table('admins')->where('id', $admin->id)->value('permissions');
-
-    expect(json_decode($legacy, true))->toBe(['blogs', 'faqs']);
+    expect($admin->fresh()->getDirectPermissions()->pluck('name')->sort()->values()->all())->toBe(['blogs', 'faqs']);
 
     $admin->update(['module_permissions' => ['brands']]);
 
-    $legacy = DB::connection('admin')->table('admins')->where('id', $admin->id)->value('permissions');
+    expect($admin->fresh()->getDirectPermissions()->pluck('name')->all())->toBe(['brands']);
+});
 
-    expect(json_decode($legacy, true))->toBe(['brands']);
+it('gives a person what their role holds, plus any extra permissions', function () {
+    $role = Role::create(['name' => 'Content editor', 'guard_name' => 'admin']);
+    $role->syncPermissions(['blogs', 'faqs']);
+
+    $admin = Admin::factory()->regular()->create();
+    $admin->assignRole($role);
+    $admin->givePermissionTo(Permission::findOrCreate('brands', 'admin'));
+    $admin = $admin->fresh();
+
+    expect($admin->canAccess('blogs'))->toBeTrue()
+        ->and($admin->canAccess('brands'))->toBeTrue()
+        ->and($admin->canAccess('payroll'))->toBeFalse();
+});
+
+it('reads how far a scoped permission reaches from its name', function () {
+    $team = Admin::factory()->withPermissions(['leave.approve.team'])->create();
+    $all = Admin::factory()->withPermissions(['leave.approve.all'])->create();
+    $none = Admin::factory()->regular()->create();
+
+    expect($team->scopeFor('leave.approve'))->toBe('team')
+        ->and($all->scopeFor('leave.approve'))->toBe('all')
+        ->and($none->scopeFor('leave.approve'))->toBeNull();
 });
 
 it('still serialises the keys under permissions for the frontend', function () {

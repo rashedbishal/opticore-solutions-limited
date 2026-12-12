@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Models\LedgerAccount;
+use App\Support\Audit\AuditLogger;
+use App\Support\Finance\AccountantSignOff;
 use App\Support\Finance\BookKeeping;
 use App\Support\Finance\BooksLock;
 use App\Support\Finance\Ledger;
@@ -35,15 +37,26 @@ class AccountingController extends Controller
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'report' => $statements->report($from->toDateString(), $to->toDateString()),
-            'lock' => ['through' => BooksLock::lockedThrough()?->toDateString(), 'history' => app(BooksLock::class)->history(), 'year_end' => $statements->yearStart($to)->subDay()->toDateString(), 'is_mother' => $request->user('admin')->isMotherAdmin()],
+            'lock' => ['through' => BooksLock::lockedThrough()?->toDateString(), 'history' => app(BooksLock::class)->history(), 'year_end' => $statements->yearStart($to)->subDay()->toDateString(), 'is_mother' => $request->user('admin')->isMotherAdmin(), 'signoff_blocks' => app(AccountantSignOff::class)->requiredToClose() && ! app(AccountantSignOff::class)->clearedToClose()],
         ]);
     }
 
-    public function closeYear(Request $request, BooksLock $lock): RedirectResponse
+    public function closeYear(Request $request, BooksLock $lock, AccountantSignOff $signOff): RedirectResponse
     {
-        $validated = $request->validate(['through' => ['required', 'date']]);
+        $validated = $request->validate(['through' => ['required', 'date'], 'override_reason' => ['nullable', 'string', 'max:500']]);
+        $admin = $request->user('admin');
 
-        $lock->close(CarbonImmutable::parse($validated['through']), $request->user('admin'));
+        // FIN-04: when it is switched on, a year is closed only after the accountant has signed off the chart
+        // of accounts and the statements. The mother admin can still close it, with a written reason.
+        if ($signOff->requiredToClose() && ! $signOff->clearedToClose()) {
+            if (! $admin->isMotherAdmin() || blank($validated['override_reason'] ?? null)) {
+                return back()->with('error', 'The accountant has not signed off the chart of accounts and the statements yet. '.($admin->isMotherAdmin() ? 'Give a reason to close the year anyway.' : 'Ask the mother admin.'));
+            }
+
+            app(AuditLogger::class)->record($admin, 'updated', [], ['closed_without_accountant_signoff' => $validated['through']], $validated['override_reason']);
+        }
+
+        $lock->close(CarbonImmutable::parse($validated['through']), $admin);
 
         return back()->with('success', 'The books are closed through '.$validated['through'].'.');
     }

@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Leads\Enums\LeadRole;
 use App\Leads\Models\AdminNotification;
+use App\Support\AdminPermissions;
 use App\Support\AdminSections;
+use App\Support\Permissions\PermissionCatalogue;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -13,10 +15,11 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 use NotificationChannels\WebPush\HasPushSubscriptions;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
- * @property array<int, string>|null $module_permissions Module permission keys (see AdminPermissions).
- * @property array<int, string>|null $section_roles Section roles (see AdminSections) granted by the mother admin.
+ * @property array<int, string> $module_permissions Every permission this person holds, through a role or given directly (see AdminPermissions).
+ * @property array<int, string> $section_roles Sections this person was let into (their empty section roles; see AdminSections).
  * @property LeadRole|null $lead_role Lead Management role chosen by the mother admin.
  * @property bool $email_digest
  * @property Carbon|null $locked_at
@@ -27,7 +30,19 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  */
 class Admin extends Authenticatable
 {
-    use HasApiTokens, HasFactory, HasPushSubscriptions, Notifiable;
+    use HasApiTokens, HasFactory, HasPushSubscriptions, HasRoles, Notifiable;
+
+    /** The permission package keeps CMS roles and permissions under this guard. */
+    protected string $guard_name = 'admin';
+
+    /** @var array<int, string>|null permissions to store once the record has an id */
+    private ?array $pendingPermissions = null;
+
+    /** @var array<int, string>|null section keys to store once the record has an id */
+    private ?array $pendingSections = null;
+
+    /** @var array<int, string>|null */
+    private ?array $effectiveNames = null;
 
     /**
      * The connection name for the model.
@@ -59,36 +74,163 @@ class Admin extends Authenticatable
      */
     protected $hidden = [
         'password',
-        'remember_token', 'two_factor_secret', 'two_factor_recovery', 'two_factor_last_step', 'screen_pin',
+        'roles', 'remember_token', 'two_factor_secret', 'two_factor_recovery', 'two_factor_last_step', 'screen_pin',
     ];
 
     protected static function booted(): void
     {
-        // Keeps the legacy `permissions` column in step with `module_permissions`
-        // until the contract migration drops it (see
-        // 2026_12_09_110000_add_module_permissions_to_admins_table), so the
-        // previous release still reads correct access after a deploy rollback.
-        static::saving(function (self $admin): void {
-            if (array_key_exists('module_permissions', $admin->attributes)) {
-                $admin->attributes['permissions'] = $admin->attributes['module_permissions'];
-            }
+        // `module_permissions` and `section_roles` are not columns any more: writing them stores permissions and
+        // section roles in the roles package (PRM-12). They are applied once the record exists.
+        static::saved(function (self $admin): void {
+            $admin->applyPendingAccess();
         });
     }
 
+    /** Whatever is assigned to `module_permissions` becomes this person's own (direct) permissions. */
+    public function setModulePermissionsAttribute(mixed $value): void
+    {
+        $this->pendingPermissions = array_values(array_unique(array_filter((array) ($value ?? []), 'is_string')));
+    }
+
+    /** Whatever is assigned to `section_roles` becomes the matching empty section roles. */
+    public function setSectionRolesAttribute(mixed $value): void
+    {
+        $this->pendingSections = array_values(array_unique(array_filter((array) ($value ?? []), 'is_string')));
+    }
+
     /**
-     * The frontend reads `permissions`; the column is `module_permissions`
-     * (renamed so the roles package can own the `permissions` relation name).
+     * Every permission this person holds (through roles and given directly), module keys and scoped ones.
+     *
+     * @return array<int, string>
+     */
+    public function getModulePermissionsAttribute(): array
+    {
+        return $this->effectivePermissionNames();
+    }
+
+    /**
+     * The sections this person was let into by a section role.
+     *
+     * @return array<int, string>
+     */
+    public function getSectionRolesAttribute(): array
+    {
+        if (! $this->exists) {
+            return $this->pendingSections ?? [];
+        }
+
+        $held = $this->roles->pluck('name')->all();
+
+        return array_values(array_filter(
+            AdminSections::keys(),
+            fn (string $key): bool => in_array(PermissionCatalogue::sectionRoleName($key), $held, true),
+        ));
+    }
+
+    /** @return array<int, string> */
+    public function effectivePermissionNames(): array
+    {
+        if (! $this->exists) {
+            return $this->pendingPermissions ?? [];
+        }
+
+        return $this->effectiveNames ??= $this->getAllPermissions()->pluck('name')->sort()->values()->all();
+    }
+
+    private function applyPendingAccess(): void
+    {
+        if ($this->pendingPermissions === null && $this->pendingSections === null) {
+            return;
+        }
+
+        PermissionCatalogue::ensure();
+
+        if ($this->pendingPermissions !== null) {
+            foreach ($this->pendingPermissions as $name) {
+                Permission::findOrCreate($name, PermissionCatalogue::GUARD);
+            }
+
+            $this->syncPermissions($this->pendingPermissions);
+            $this->pendingPermissions = null;
+        }
+
+        if ($this->pendingSections !== null) {
+            $custom = $this->roles->pluck('name')
+                ->reject(fn (string $name): bool => PermissionCatalogue::isSectionRole($name))
+                ->all();
+            $sections = array_map(
+                fn (string $key): string => PermissionCatalogue::sectionRoleName($key),
+                array_filter($this->pendingSections, fn (string $key): bool => AdminSections::isValidKey($key)),
+            );
+            $this->syncRoles(array_merge($custom, $sections));
+            $this->pendingSections = null;
+        }
+
+        $this->effectiveNames = null;
+        $this->unsetRelation('roles')->unsetRelation('permissions');
+    }
+
+    /**
+     * Permissions given to this person directly (not through a role): the "extras" on top of their roles.
+     *
+     * @return array<int, string>
+     */
+    public function directPermissionNames(): array
+    {
+        return $this->exists ? $this->getDirectPermissions()->pluck('name')->sort()->values()->all() : ($this->pendingPermissions ?? []);
+    }
+
+    /**
+     * The named roles this person holds (the empty section roles are not counted).
+     *
+     * @return array<int, string>
+     */
+    public function customRoleNames(): array
+    {
+        return $this->exists
+            ? $this->roles->pluck('name')->reject(fn (string $n): bool => PermissionCatalogue::isSectionRole($n))->sort()->values()->all()
+            : [];
+    }
+
+    /**
+     * Replaces the named roles this person holds, keeping their section access as it is.
+     *
+     * @param  array<int, string>  $names
+     */
+    public function setCustomRoles(array $names): void
+    {
+        PermissionCatalogue::ensure();
+        $sections = $this->roles->pluck('name')->filter(fn (string $n): bool => PermissionCatalogue::isSectionRole($n))->all();
+        $this->syncRoles(array_merge($sections, array_values(array_unique($names))));
+        $this->effectiveNames = null;
+        $this->unsetRelation('roles')->unsetRelation('permissions');
+    }
+
+    /**
+     * How far a scoped permission reaches for this person (PRM-05): `all`, `team` or null (none). The mother
+     * admin and full-access admins reach everyone.
+     */
+    public function scopeFor(string $base): ?string
+    {
+        if ($this->is_super_admin || $this->full_access) {
+            return 'all';
+        }
+
+        $held = $this->effectivePermissionNames();
+
+        return in_array($base.'.all', $held, true) ? 'all' : (in_array($base.'.team', $held, true) ? 'team' : null);
+    }
+
+    /**
+     * The frontend reads `permissions` (the names this person holds), not the relation the roles package keeps.
      *
      * @return array<string, mixed>
      */
     public function toArray(): array
     {
         $array = parent::toArray();
-
-        if (array_key_exists('module_permissions', $array)) {
-            $array['permissions'] = $array['module_permissions'];
-            unset($array['module_permissions']);
-        }
+        $array['permissions'] = $this->effectivePermissionNames();
+        unset($array['module_permissions']);
 
         return $array;
     }
@@ -105,8 +247,6 @@ class Admin extends Authenticatable
             'password' => 'hashed',
             'is_super_admin' => 'boolean',
             'full_access' => 'boolean',
-            'module_permissions' => 'array',
-            'section_roles' => 'array',
             'home_layout' => 'array',
             'lead_role' => LeadRole::class,
             'is_whatsapp_backup_receiver' => 'boolean',
@@ -164,7 +304,7 @@ class Admin extends Authenticatable
             return true;
         }
 
-        return in_array($key, $this->module_permissions ?? [], true);
+        return in_array($key, $this->effectivePermissionNames(), true);
     }
 
     /**
@@ -180,7 +320,7 @@ class Admin extends Authenticatable
             return false;
         }
 
-        $permissions = $this->module_permissions ?? [];
+        $permissions = array_values(array_intersect($this->effectivePermissionNames(), AdminPermissions::keys()));
 
         return count($permissions) === 1 && $permissions[0] === 'meal-management';
     }
@@ -197,8 +337,15 @@ class Admin extends Authenticatable
             $this->password,
             $this->is_super_admin ? '1' : '0',
             $this->full_access ? '1' : '0',
-            json_encode($this->module_permissions ?? []),
+            json_encode($this->effectivePermissionNames()),
         ];
+
+        // Same pattern for custom roles: only present once someone holds one.
+        $custom = $this->exists ? $this->roles->pluck('name')->reject(fn (string $n): bool => PermissionCatalogue::isSectionRole($n))->sort()->values()->all() : [];
+
+        if ($custom !== []) {
+            $parts[] = 'roles:'.json_encode($custom);
+        }
 
         // Appended only when set, so admins without a lead role keep the
         // exact stamp they had before lead roles existed (no mass logout).

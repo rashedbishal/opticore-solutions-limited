@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountantReviewController as AdminAccountantReviewController;
 use App\Http\Controllers\Admin\AccountingController as AdminAccountingController;
 use App\Http\Controllers\Admin\AgencyCredentialController as AdminAgencyCredentialController;
 use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
@@ -87,6 +88,7 @@ use App\Http\Controllers\Admin\RecordHistoryController as AdminRecordHistoryCont
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\RestoreBackupController as AdminRestoreBackupController;
 use App\Http\Controllers\Admin\RetainerController as AdminRetainerController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\ServiceOrderController as AdminServiceOrderController;
@@ -624,6 +626,9 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::prefix('accounting')->name('accounting.')->group(function () {
         Route::post('close-year', [AdminAccountingController::class, 'closeYear'])->name('close-year');
         Route::post('reopen-books', [AdminAccountingController::class, 'reopenBooks'])->name('reopen-books');
+        Route::get('review', [AdminAccountantReviewController::class, 'index'])->name('review.index');
+        Route::post('review', [AdminAccountantReviewController::class, 'store'])->name('review.store');
+        Route::get('review/chart', [AdminAccountantReviewController::class, 'chart'])->name('review.chart');
         Route::get('profit', [AdminProfitController::class, 'index'])->name('profit.index');
         Route::put('profit/{project}', [AdminProfitController::class, 'split'])->name('profit.split');
         Route::get('/', [AdminAccountingController::class, 'index'])->name('index');
@@ -825,6 +830,10 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::resource('chats', ChatSessionController::class)->only(['index', 'show', 'destroy']);
     Route::resource('contacts', AdminContactController::class)->only(['index', 'destroy']);
     Route::resource('users', UserController::class)->except(['show']);
+    Route::get('/roles', [AdminRoleController::class, 'index'])->name('roles.index');
+    Route::post('/roles', [AdminRoleController::class, 'store'])->name('roles.store');
+    Route::put('/roles/{role}', [AdminRoleController::class, 'update'])->name('roles.update');
+    Route::delete('/roles/{role}', [AdminRoleController::class, 'destroy'])->name('roles.destroy');
     Route::get('clients', [ClientController::class, 'index'])->name('clients.index');
     Route::get('clients/{user}', [ClientController::class, 'show'])->name('clients.show')->withTrashed();
     Route::delete('clients/{user}', [ClientController::class, 'destroy'])->name('clients.destroy')->withTrashed();
