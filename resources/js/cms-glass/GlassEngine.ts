@@ -2127,12 +2127,20 @@ export default class GlassEngine {
             const stretching = drag && (awake || dom.on);
             // room for the stretch: a card only moves a little (it is the same body, not a thin droplet), so it
             // needs far less than a button does; a huge card must not make a full-screen quad
-            const padX = stretching
-                ? (sheet ? 110 : Math.min(h * 5, 260)) + MARGIN
-                : MARGIN;
-            const padY = stretching
-                ? (sheet ? 90 : Math.min(h * 3.2, 160)) + MARGIN
-                : MARGIN;
+            const padX = sheet
+                ? stretching
+                    ? 170
+                    : 150
+                : stretching
+                  ? Math.min(h * 5, 260) + MARGIN
+                  : MARGIN;
+            const padY = sheet
+                ? stretching
+                    ? 190
+                    : 170
+                : stretching
+                  ? Math.min(h * 3.2, 160) + MARGIN
+                  : MARGIN;
 
             // clip to scrolling parents
             let cl = Math.max(dcx - w / 2 - padX, 0);
