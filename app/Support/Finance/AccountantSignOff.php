@@ -125,7 +125,7 @@ class AccountantSignOff
     }
 
     /**
-     * @return Collection<int, array{key: string, label: string, what: string, state: string, latest: array{status: string, reviewer_name: string, reviewer_email: string|null, notes: string|null, reviewed_on: string}|null}>
+     * @return Collection<int, array<string, mixed>>
      */
     public function overview(): Collection
     {
