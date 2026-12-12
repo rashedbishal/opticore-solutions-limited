@@ -17,6 +17,7 @@ import {
     useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import Jelly from './jelly';
 
 /**
  * Drop-in replacement for <select> in the CMS: the field and its options are glass pills that bud out
@@ -303,6 +304,7 @@ function Pills({
     const want = useRef(true); // open (true) or closing (false)
     const n = options.length;
     const [done, setDone] = useState(false);
+    const [jel] = useState(() => Array.from({ length: n }, () => new Jelly()));
     const requestFold = useCallback(
         () => root.current?.dispatchEvent(new Event('gs-fold')),
         [],
@@ -337,7 +339,10 @@ function Pills({
         }
 
         const filter = svg.querySelector('filter') as SVGFilterElement;
-        const shapes = [...svg.querySelectorAll('rect')] as SVGRectElement[];
+        const shapes = [
+            ...svg.querySelectorAll('rect:not(.gs-goo-solo)'),
+        ] as SVGRectElement[];
+        const solo = svg.querySelector('.gs-goo-solo') as SVGRectElement;
         const bodyFlood = filter.querySelector('.gs-goo-body') as SVGElement;
         const E = spring();
         const P = Array.from({ length: n }, () => ({
@@ -536,6 +541,42 @@ function Pills({
                     (b.rx ?? Math.min(b.w, b.h) / 2).toFixed(2),
                 );
             };
+            // the pills are jelly: press, drag like a rubber band, swing free on release
+            let held = -1;
+            P.forEach((p, i) => {
+                const J = jel[i];
+                const b = boxes[i + 1];
+                const el = pillEls.current[i];
+
+                if (!el) {
+                    return;
+                }
+
+                if (b && p.sep > 0.9 && (J.awake || J.displaced)) {
+                    const cxp = b.x + b.w / 2 + J.nx;
+                    const cyp = b.y + b.h / 2 + J.ny;
+                    b.w *= J.scaleX;
+                    b.h *= J.scaleY;
+                    b.x = cxp - b.w / 2;
+                    b.y = cyp - b.h / 2;
+                    el.style.translate = `${J.nx.toFixed(2)}px ${J.ny.toFixed(2)}px`;
+                    el.style.scale = `${J.cScaleX.toFixed(4)} ${J.cScaleY.toFixed(4)}`;
+
+                    // a pill that is held is drawn on its own, so it never merges with its neighbours
+                    if (J.displaced && held < 0) {
+                        held = i;
+                    }
+                } else {
+                    el.style.translate = '';
+                    el.style.scale = '';
+                }
+            });
+            setRect(solo, held >= 0 ? boxes[held + 1] : null);
+
+            if (held >= 0) {
+                boxes[held + 1] = null;
+            }
+
             boxes.forEach((b, i) => setRect(shapes[i], b));
             bridges.forEach((b, i) => setRect(shapes[boxes.length + i], b));
 
@@ -570,6 +611,10 @@ function Pills({
         const loop = (now: number) => {
             const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05);
             last = now;
+
+            const sizeNow = btn.getBoundingClientRect().height;
+            const stamp = performance.now();
+            jel.forEach((j) => j.update(dt, stamp, sizeNow));
 
             for (let left = dt; left > 0; left -= 1 / 240) {
                 const t = Math.min(left, 1 / 240);
@@ -664,7 +709,7 @@ function Pills({
                 }
             });
         };
-    }, [field, n]);
+    }, [field, n, jel]);
 
     void done;
 
@@ -751,6 +796,9 @@ function Pills({
                         <rect key={i} />
                     ))}
                 </g>
+                <g filter={`url(#gsGoo${uid})`}>
+                    <rect className="gs-goo-solo" />
+                </g>
             </svg>
             {options.map((o, i) => (
                 <button
@@ -764,7 +812,63 @@ function Pills({
                     disabled={o.disabled}
                     tabIndex={-1}
                     className={`gs-pill gs-glossy ${o.value === current ? 'gs-chosen' : ''}`}
-                    onClick={() => pick(o)}
+                    onClick={() => {
+                        // a drag that ended well outside the pill cancels its click
+                        if (jel[i].cancelled) {
+                            jel[i].cancelled = false;
+
+                            return;
+                        }
+
+                        pick(o);
+                    }}
+                    onPointerEnter={(e) => {
+                        const J = jel[i];
+                        const el = e.currentTarget;
+                        const r = el.getBoundingClientRect();
+                        J.over = true;
+                        J.mx = e.clientX - (r.left + r.width / 2 - J.nx);
+                        J.my = e.clientY - (r.top + r.height / 2 - J.ny);
+                        J.enter(J.mx);
+                    }}
+                    onPointerLeave={() => {
+                        jel[i].over = false;
+                    }}
+                    onPointerDown={(e) => {
+                        if (e.button !== 0) {
+                            return;
+                        }
+
+                        const J = jel[i];
+                        const el = e.currentTarget;
+                        const r = el.getBoundingClientRect();
+                        J.press(
+                            e.clientX - (r.left + r.width / 2 - J.nx),
+                            e.clientY - (r.top + r.height / 2 - J.ny),
+                            el.offsetWidth,
+                        );
+
+                        try {
+                            el.setPointerCapture(e.pointerId);
+                        } catch {
+                            // the pointer may already be gone
+                        }
+                    }}
+                    onPointerUp={(e) => {
+                        const J = jel[i];
+                        const el = e.currentTarget;
+                        const r = el.getBoundingClientRect();
+                        J.release(
+                            e.clientX - (r.left + r.width / 2 - J.nx),
+                            e.clientY - (r.top + r.height / 2 - J.ny),
+                            el.offsetWidth,
+                            el.offsetHeight,
+                        );
+                    }}
+                    onPointerCancel={(e) => {
+                        const el = e.currentTarget;
+                        jel[i].release(0, 0, el.offsetWidth, el.offsetHeight);
+                    }}
                     onKeyDown={(e) => {
                         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') {
                             return;
@@ -779,6 +883,10 @@ function Pills({
                     }}
                     onPointerMove={(e) => {
                         const r = e.currentTarget.getBoundingClientRect();
+                        jel[i].mx =
+                            e.clientX - (r.left + r.width / 2 - jel[i].nx);
+                        jel[i].my =
+                            e.clientY - (r.top + r.height / 2 - jel[i].ny);
                         e.currentTarget.style.setProperty(
                             '--mx',
                             `${((e.clientX - r.left) / r.width) * 100}%`,

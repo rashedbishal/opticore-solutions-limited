@@ -1664,3 +1664,30 @@ html.cms-gl :is(button, a, [role='button'])[data-gl='ctl'] {
     -webkit-user-drag: none;
     user-select: none;
 }
+
+/* Springs move glass controls every frame. A CSS transition on translate/scale (Tailwind's
+   transition-all, for example) would lag behind them and make the text jump, so it is switched off
+   for those two properties; colours still fade. */
+html.cms-gl :is(button, a, [role='button'])[data-gl='ctl'],
+:is(button, a, [role='button'])[data-gl-ov='ctl'] {
+    transition-property: color, opacity, fill, stroke !important;
+    transition-duration: 0.2s !important;
+    will-change: translate, scale;
+}
+:is(button, a, [role='button'])[data-gl-ov='ctl']:is(:hover, :active) {
+    transform: none !important;
+}
+
+/* dropdown pills are moved by springs, not by hover CSS */
+.gs-pill {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    will-change: translate, scale;
+}
+.gs-pill:is(:hover, :active) {
+    transform: none !important;
+}
+.gs-pill {
+    transition: none;
+}

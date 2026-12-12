@@ -500,7 +500,7 @@ export default class GlassEngine {
                 }
 
                 const el = (e.target as HTMLElement | null)?.closest?.(
-                    '[data-gl]',
+                    '[data-gl], [data-gl-ov]',
                 ) as HTMLElement | null;
                 const item = el && this.lookup.get(el);
 
@@ -534,7 +534,7 @@ export default class GlassEngine {
             'click',
             ((e: MouseEvent) => {
                 const el = (e.target as HTMLElement | null)?.closest?.(
-                    '[data-gl]',
+                    '[data-gl], [data-gl-ov]',
                 ) as HTMLElement | null;
                 const item = el && this.lookup.get(el);
 
@@ -551,7 +551,9 @@ export default class GlassEngine {
         );
         on(window, 'dragstart', ((e: DragEvent) => {
             if (
-                (e.target as HTMLElement | null)?.closest?.('[data-gl="ctl"]')
+                (e.target as HTMLElement | null)?.closest?.(
+                    '[data-gl="ctl"], [data-gl-ov="ctl"]',
+                )
             ) {
                 e.preventDefault();
             }
@@ -710,7 +712,10 @@ export default class GlassEngine {
 
     private tag(el: HTMLElement, kind: 'ctl' | 'panel') {
         if (this.overlay) {
-            return; // modals keep their CSS glass body; only the edges are drawn on top
+            // modals keep their CSS glass body; only the edges are drawn on top, and the control can still be dragged
+            el.setAttribute('data-gl-ov', kind);
+
+            return;
         }
 
         el.setAttribute('data-gl', kind);
@@ -723,6 +728,10 @@ export default class GlassEngine {
 
     private untag(el: HTMLElement) {
         if (this.overlay) {
+            el.removeAttribute('data-gl-ov');
+            el.style.removeProperty('translate');
+            el.style.removeProperty('scale');
+
             return;
         }
 
@@ -989,7 +998,7 @@ export default class GlassEngine {
 
         const hoverEl = document
             .elementFromPoint(this.cursor.x, this.cursor.y)
-            ?.closest('[data-gl]') as HTMLElement | null;
+            ?.closest('[data-gl], [data-gl-ov]') as HTMLElement | null;
         const now = performance.now();
 
         for (const item of this.items) {
