@@ -55,6 +55,7 @@ export default function AuditLogIndex({
                 >
                     <option value="business">Clients, orders and money</option>
                     <option value="staff">Staff records</option>
+                    <option value="meal">Office lunch</option>
                 </select>
                 {(
                     [

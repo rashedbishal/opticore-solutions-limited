@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Events\PromotionalEmailPreferenceUpdated;
+use App\Models\Concerns\Auditable;
 use App\Support\Clients\EmailVerificationCodes;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -24,7 +25,12 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use Auditable, HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+
+    /** Kept out of the history, and a problem writing it never stops the real work. */
+    protected bool $auditSoftFail = true;
+
+    protected array $auditIgnore = ['remember_token', 'last_seen_at', 'last_login_at'];
 
     /**
      * Email a 6-digit code instead of a link (Tier 1 CLI-07). The first code

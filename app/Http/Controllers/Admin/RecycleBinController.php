@@ -13,6 +13,7 @@ use App\Models\OrderRequest;
 use App\Models\Quotation;
 use App\Models\Service;
 use App\Models\ServiceOrder;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -40,6 +41,7 @@ class RecycleBinController extends Controller
         'designation' => [Designation::class, 'Job title', 'name'],
         'employment_type' => [EmploymentType::class, 'Employment type', 'name'],
         'employee' => [Employee::class, 'Employee', 'full_name'],
+        'user' => [User::class, 'Client account', 'name'],
     ];
 
     /** Kinds that may be erased for good. Money and legal records (invoices, orders, quotations, companies) never can. */
@@ -51,7 +53,7 @@ class RecycleBinController extends Controller
         $rows = [];
 
         foreach (self::TYPES as $type => [$model, $label, $column]) {
-            foreach ($this->trashed($model)->latest('deleted_at')->limit(50)->get() as $record) {
+            foreach ($this->trashed($model)->when($model === User::class, fn ($q) => $q->where('email', 'not like', 'anonymised-%'))->latest('deleted_at')->limit(50)->get() as $record) {
                 $rows[] = ['type' => $type, 'id' => (string) $record->getKey(), 'kind' => $label, 'name' => (string) ($record->getAttribute($column) ?? $record->getKey()), 'deleted' => (string) $record->getAttribute('deleted_at'), 'erasable' => in_array($type, self::ERASABLE, true)];
             }
         }
@@ -67,6 +69,11 @@ class RecycleBinController extends Controller
         abort_unless(isset(self::TYPES[$type]), 404);
 
         $record = $this->trashed(self::TYPES[$type][0])->findOrFail($id);
+
+        // A client who deleted their own account has a placeholder email; the real one comes back with them.
+        if ($record instanceof User && filled($record->original_email)) {
+            $record->forceFill(['email' => $record->original_email, 'original_email' => null]);
+        }
 
         try {
             $record->restore();

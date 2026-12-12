@@ -20,30 +20,35 @@ trait Auditable
     public static function bootAuditable(): void
     {
         static::created(function ($model) {
-            $model->writeAudit('created', [], $model->getAttributes());
+            $model->auditSafely(fn () => $model->writeAudit('created', [], $model->getAttributes()));
         });
 
         static::updated(function ($model) {
             $changes = $model->getChanges();
             unset($changes[$model->getUpdatedAtColumn()]);
 
+            // Housekeeping columns that change on every sign-in are not worth a record.
+            foreach (property_exists($model, 'auditIgnore') ? $model->auditIgnore : [] as $ignored) {
+                unset($changes[$ignored]);
+            }
+
             if ($changes === []) {
                 return;
             }
 
             $old = array_intersect_key($model->getOriginal(), $changes);
-            $model->writeAudit('updated', $old, $changes);
+            $model->auditSafely(fn () => $model->writeAudit('updated', $old, $changes));
         });
 
         static::deleted(function ($model) {
             $forced = method_exists($model, 'isForceDeleting') && $model->isForceDeleting();
             $action = $forced ? 'force_deleted' : 'deleted';
-            $model->writeAudit($action, $model->getAttributes(), []);
+            $model->auditSafely(fn () => $model->writeAudit($action, $model->getAttributes(), []));
         });
 
         if (in_array(SoftDeletes::class, class_uses_recursive(static::class), true)) {
             static::registerModelEvent('restored', function ($model) {
-                $model->writeAudit('restored');
+                $model->auditSafely(fn () => $model->writeAudit('restored'));
             });
         }
     }
@@ -67,6 +72,25 @@ trait Auditable
      * @param  array<string, mixed>  $old
      * @param  array<string, mixed>  $new
      */
+    /**
+     * A model that sits in a payment or sign-in path sets `$auditSoftFail = true`,
+     * so a problem writing its history is reported but never stops the real work.
+     */
+    public function auditSafely(\Closure $write): void
+    {
+        if (! (property_exists($this, 'auditSoftFail') && $this->auditSoftFail)) {
+            $write();
+
+            return;
+        }
+
+        try {
+            $write();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public function writeAudit(string $action, array $old = [], array $new = [], ?string $reason = null): AuditLog
     {
         $logger = app(AuditLogger::class);

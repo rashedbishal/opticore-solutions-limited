@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
 class MealSetting extends Model
 {
+    use Auditable;
+
+    /** Kept out of the history, and a problem writing it never stops the real work. */
+    protected bool $auditSoftFail = true;
+
     /**
      * Cache key for the singleton settings row.
      */

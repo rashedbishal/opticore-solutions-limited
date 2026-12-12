@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Support\IdGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,13 @@ use Illuminate\Support\Facades\Cache;
 
 class Transaction extends Model
 {
+    use Auditable;
+
+    /** Kept out of the history, and a problem writing it never stops the real work. */
+    protected bool $auditSoftFail = true;
+
+    protected array $auditExclude = ['card_no', 'val_id', 'verify_sign', 'verify_sign_sha2', 'bank_tran_id', 'card_issuer', 'card_brand'];
+
     protected $fillable = [
         'name',
         'email',

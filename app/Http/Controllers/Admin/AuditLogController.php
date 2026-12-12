@@ -21,7 +21,7 @@ class AuditLogController extends Controller
         abort_unless($admin->isMotherAdmin() || $admin->full_access, 403);
 
         $filters = $request->validate([
-            'area' => ['nullable', 'in:staff,business'],
+            'area' => ['nullable', 'in:staff,business,meal'],
             'who' => ['nullable', 'string', 'max:80'],
             'what' => ['nullable', 'string', 'max:80'],
             'on' => ['nullable', 'date'],
@@ -29,7 +29,7 @@ class AuditLogController extends Controller
         $area = $filters['area'] ?? 'business';
         $like = fn (string $value): string => '%'.addcslashes($value, '%_\\').'%';
 
-        $page = AuditLog::on($area === 'staff' ? 'admin' : 'pgsql')
+        $page = AuditLog::on(['staff' => 'admin', 'meal' => 'meal'][$area] ?? 'pgsql')
             ->when($filters['who'] ?? null, fn ($q, $who) => $q->where('actor_name', 'ilike', $like($who)))
             ->when($filters['what'] ?? null, fn ($q, $what) => $q->where('auditable_type', 'ilike', $like($what)))
             ->when($filters['on'] ?? null, fn ($q, $on) => $q->whereDate('occurred_at', $on))
