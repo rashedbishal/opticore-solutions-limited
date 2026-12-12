@@ -1,29 +1,30 @@
 <?php
 
 use App\Console\Commands\AutoDeclineMealSelections;
+use App\Console\Commands\BillRetainers;
 use App\Console\Commands\CleanStorage;
 use App\Console\Commands\CloseAttendanceDays;
 use App\Console\Commands\ExpireOrderDrafts;
 use App\Console\Commands\ExpireQuotations;
 use App\Console\Commands\PostBooks;
 use App\Console\Commands\PruneOrphanedCheckoutUploads;
-use App\Console\Commands\BillRetainers;
 use App\Console\Commands\RehearseBackupRestore;
 use App\Console\Commands\RemindClientsToReply;
-use App\Console\Commands\RetryDeferredTasks;
 use App\Console\Commands\RemindEditApprovals;
 use App\Console\Commands\RemindPayroll;
+use App\Console\Commands\RetryDeferredTasks;
 use App\Console\Commands\RunAutomation;
 use App\Console\Commands\RunNightlyBackup;
 use App\Console\Commands\SendApprovalReminders;
+use App\Console\Commands\SendClientDigests;
 use App\Console\Commands\SendHrReminders;
 use App\Console\Commands\SendInvoiceReminders;
 use App\Console\Commands\SendMeetingReminders;
 use App\Console\Commands\SendProjectAlerts;
-use App\Console\Commands\SendClientDigests;
 use App\Console\Commands\SendStaffDigests;
 use App\Console\Commands\WarmCache;
 use App\Http\Middleware\AuthenticateCallingAppDevice;
+use App\Http\Middleware\ClientApiUser;
 use App\Http\Middleware\EnforceEmergencyControls;
 use App\Http\Middleware\EnsureAdminHasPermission;
 use App\Http\Middleware\EnsureAdminSessionIsCurrent;
@@ -32,6 +33,7 @@ use App\Http\Middleware\GuardStaffSession;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\StaffApiUser;
 use App\Http\Middleware\VerifyMetaWebhookSignature;
 use App\Leads\Console\Commands\CheckMetaTokens;
 use App\Leads\Console\Commands\CleanupOrphanedLeadAttachments;
@@ -112,8 +114,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
-            'client.api' => \App\Http\Middleware\ClientApiUser::class,
-            'staff.api' => \App\Http\Middleware\StaffApiUser::class,
+            'client.api' => ClientApiUser::class,
+            'staff.api' => StaffApiUser::class,
             'admin.permission' => EnsureAdminHasPermission::class,
             'verify.meta.signature' => VerifyMetaWebhookSignature::class,
             'calling-app.device' => AuthenticateCallingAppDevice::class,

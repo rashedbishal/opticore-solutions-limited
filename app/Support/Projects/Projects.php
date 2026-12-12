@@ -15,10 +15,12 @@ use App\Models\ProjectTask;
 use App\Models\ProjectTemplate;
 use App\Models\ServiceOrder;
 use App\Models\SubProject;
+use App\Models\User;
 use App\Support\AgencySettings;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\DocumentNumbers;
 use App\Support\Invoicing\Restoration;
+use App\Support\Orders\OrderNotifications;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -156,17 +158,17 @@ class Projects
 
         // Asked once, after final delivery (EXI-07).
         $ids = DB::table('project_room_members')->where('project_id', $project->id)->whereNotNull('user_id')->pluck('user_id');
-        $clients = \App\Models\User::query()->whereIn('id', $ids)->get()->whenEmpty(fn ($c) => \App\Models\User::query()->where('company_id', $project->company_id)->limit(1)->get());
+        $clients = User::query()->whereIn('id', $ids)->get()->whenEmpty(fn ($c) => User::query()->where('company_id', $project->company_id)->limit(1)->get());
 
-        $clients->each(fn (\App\Models\User $u) => $this->notifications()->toPerson(
+        $clients->each(fn (User $u) => $this->notifications()->toPerson(
             $u->email, $u->name, "How did we do on {$project->reference}?", 'Your project is delivered',
             ["{$project->name} is delivered. We would value a rating and a few words."], 'Rate the project', route('projects.show', $project->id),
         ));
     }
 
-    private function notifications(): \App\Support\Orders\OrderNotifications
+    private function notifications(): OrderNotifications
     {
-        return app(\App\Support\Orders\OrderNotifications::class);
+        return app(OrderNotifications::class);
     }
 
     public function addSubProject(Project $project, string $name, int $departmentId): SubProject

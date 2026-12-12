@@ -2,6 +2,7 @@
 
 use App\Models\Admin;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\DB;
 
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
@@ -60,7 +61,7 @@ Broadcast::channel('admin.lead-calls.{adminId}', function ($user, $adminId) {
 // Staff chat — only members of the room. Carries only the room id.
 Broadcast::channel('staff.chat.{roomId}', function ($user, $roomId) {
     return $user instanceof Admin
-        && \Illuminate\Support\Facades\DB::connection('admin')->table('staff_chat_members')
+        && DB::connection('admin')->table('staff_chat_members')
             ->join('employees', 'employees.id', '=', 'staff_chat_members.employee_id')
             ->where('staff_chat_members.staff_chat_room_id', (int) $roomId)
             ->where('employees.admin_id', $user->id)

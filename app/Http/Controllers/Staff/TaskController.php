@@ -16,6 +16,7 @@ use App\Support\Projects\Projects;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -152,9 +153,9 @@ class TaskController extends Controller
 
         if ($asker !== null) {
             $outcome = $validated['approve'] ? 'Your extra time was approved' : ($newDate !== null ? 'Your extra time was answered with another date' : 'Your extra time was refused');
-            $line = $validated['approve'] ? "New due date: {$extension->requested_due_on->toDateString()}." : ($newDate !== null ? 'Instead, the new due date is '.\Illuminate\Support\Carbon::parse($newDate)->toDateString().'.' : 'The due date stays.');
+            $line = $validated['approve'] ? "New due date: {$extension->requested_due_on->toDateString()}." : ($newDate !== null ? 'Instead, the new due date is '.Carbon::parse($newDate)->toDateString().'.' : 'The due date stays.');
 
-            app(\App\Support\Orders\OrderNotifications::class)->toStaff($asker, "{$outcome}: {$task->title}", $outcome, array_filter([$line, $validated['answer'] ?? null]), 'Open my tasks', route('staff.tasks'));
+            app(OrderNotifications::class)->toStaff($asker, "{$outcome}: {$task->title}", $outcome, array_filter([$line, $validated['answer'] ?? null]), 'Open my tasks', route('staff.tasks'));
         }
 
         return back();

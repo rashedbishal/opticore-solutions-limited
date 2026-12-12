@@ -8,8 +8,8 @@ import {
     PRIMARY_BUTTON,
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
-import files from '@/routes/admin/application-log/files';
 import useEscapeKey from '@/hooks/useEscapeKey';
+import files from '@/routes/admin/application-log/files';
 
 type Step = 'warning' | 'first' | 'second';
 

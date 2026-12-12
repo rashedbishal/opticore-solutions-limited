@@ -5,8 +5,8 @@ namespace App\Http\Middleware;
 use App\Support\Attendance\AttendanceClock;
 use App\Support\Security\TwoFactor;
 use Closure;
-use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 

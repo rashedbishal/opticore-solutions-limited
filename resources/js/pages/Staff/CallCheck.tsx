@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 

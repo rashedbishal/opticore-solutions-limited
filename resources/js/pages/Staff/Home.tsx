@@ -1,7 +1,8 @@
+import type { Layout } from '@/components/Staff/Widgets';
 import type { ReactNode } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
-import Widgets, { type Layout } from '@/components/Staff/Widgets';
+import Widgets from '@/components/Staff/Widgets';
 
 interface Props {
     employee: {

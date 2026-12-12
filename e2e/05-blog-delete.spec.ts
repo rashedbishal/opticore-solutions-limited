@@ -17,9 +17,7 @@ test.describe('Admin deletes a blog post and it disappears from the public site'
 
         // Create the post (mirrors Journey 2's creation steps)
         await page.goto('/admin/blogs/create');
-        await page
-            .getByPlaceholder('Enter an engaging title...')
-            .fill(title);
+        await page.getByPlaceholder('Enter an engaging title...').fill(title);
         await page
             .getByPlaceholder('<p>Write your amazing content here...</p>')
             .fill('<p>Created by an automated end-to-end test.</p>');

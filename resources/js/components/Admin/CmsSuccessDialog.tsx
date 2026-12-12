@@ -9,6 +9,7 @@ interface Props {
 
 export function CmsSuccessDialog({ message, onClose }: Props) {
     useEscapeKey(onClose, Boolean(message));
+
     return (
         <AnimatePresence>
             {message && (

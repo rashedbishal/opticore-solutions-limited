@@ -22,7 +22,8 @@ class SendPayslipPdf implements ShouldQueue
 
     public int $timeout = 120;
 
-    public function __construct(public int $payslipId) {
+    public function __construct(public int $payslipId)
+    {
         $this->onQueue('low');
     }
 

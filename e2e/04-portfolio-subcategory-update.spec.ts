@@ -35,7 +35,9 @@ test.describe('Admin updates a portfolio sub-category and the change reflects pu
             .getByRole('button', { name: /update sub-category/i })
             .click();
 
-        await page.waitForURL((url) => url.pathname === '/admin/sub-categories');
+        await page.waitForURL(
+            (url) => url.pathname === '/admin/sub-categories',
+        );
         await expect(page.getByText('Sub-category updated.')).toBeVisible();
 
         // The CMS session is redirected away from public pages, so check the
@@ -52,7 +54,9 @@ test.describe('Admin updates a portfolio sub-category and the change reflects pu
         await page
             .getByRole('button', { name: /update sub-category/i })
             .click();
-        await page.waitForURL((url) => url.pathname === '/admin/sub-categories');
+        await page.waitForURL(
+            (url) => url.pathname === '/admin/sub-categories',
+        );
         await expect(page.getByText('Sub-category updated.')).toBeVisible();
     });
 });

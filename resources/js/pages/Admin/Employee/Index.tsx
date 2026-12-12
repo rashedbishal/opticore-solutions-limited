@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { useState } from 'react';
 import { Plus, Settings } from 'lucide-react';
+import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -32,6 +32,7 @@ export default function EmployeeIndex({
 }) {
     const [picked, setPicked] = useState<number[]>([]);
     const [reason, setReason] = useState('');
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">

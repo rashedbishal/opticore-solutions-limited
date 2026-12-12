@@ -10,8 +10,11 @@ use App\Models\ProjectTask;
 use App\Models\StaffNotice;
 use App\Support\Leave\Leaves;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Version 1 of the staff API (ARC-05): an employee's own tasks, alerts, leave
@@ -28,7 +31,7 @@ class StaffApiController extends Controller
     /**
      * Made from the signed-in portal; shown once.
      */
-    public function issue(Request $request): \Illuminate\Http\RedirectResponse
+    public function issue(Request $request): RedirectResponse
     {
         $request->validate(['device' => ['nullable', 'string', 'max:60']]);
 
@@ -89,8 +92,8 @@ class StaffApiController extends Controller
         ]);
 
         try {
-            $leave = $leaves->request($this->employee($request), (int) $validated['leave_type_id'], \Illuminate\Support\Carbon::parse($validated['from']), \Illuminate\Support\Carbon::parse($validated['to']), (bool) ($validated['half_day'] ?? false), $validated['reason'] ?? null);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+            $leave = $leaves->request($this->employee($request), (int) $validated['leave_type_id'], Carbon::parse($validated['from']), Carbon::parse($validated['to']), (bool) ($validated['half_day'] ?? false), $validated['reason'] ?? null);
+        } catch (ValidationException $e) {
             return response()->json(['message' => collect($e->errors())->flatten()->first()], 422);
         }
 

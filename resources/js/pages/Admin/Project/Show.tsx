@@ -1,14 +1,13 @@
+import type { ClosureInfo } from '@/components/Projects/ClosureCard';
+import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import AdminLayout from '@/components/Layout/AdminLayout';
-import ClosureCard, {
-    ClientWaitCard,
-    type ClosureInfo,
-} from '@/components/Projects/ClosureCard';
-import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
-import adminRoutes from '@/routes/admin';
 import HistoryLink from '@/components/Admin/HistoryLink';
+import AdminLayout from '@/components/Layout/AdminLayout';
+import ClosureCard, { ClientWaitCard } from '@/components/Projects/ClosureCard';
+import RoomPanel from '@/components/Projects/RoomPanel';
+import adminRoutes from '@/routes/admin';
 
 const INPUT =
     'rounded-lg border border-white/8 bg-white/4 px-2 py-1.5 text-sm text-white outline-none focus:border-violet-500/50';

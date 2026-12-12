@@ -45,6 +45,7 @@ export default function SubscriptionModal({
     onClose,
 }: SubscriptionModalProps) {
     useEscapeKey(onClose, true);
+
     return createPortal(
         <AnimatePresence>
             {variant && (

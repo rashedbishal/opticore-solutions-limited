@@ -13,7 +13,9 @@ export default function EditApprovals({ requests }: { requests: Item[] }) {
     return (
         <div className="mx-auto max-w-xl px-4 py-16 text-sm text-foreground">
             <Head title="Changes waiting for approval" />
-            <h1 className="text-3xl font-black">Changes waiting for approval</h1>
+            <h1 className="text-3xl font-black">
+                Changes waiting for approval
+            </h1>
             <p className="mt-1 text-theme-muted">
                 A Super Admin needs approval to change something sensitive that
                 another changed last.

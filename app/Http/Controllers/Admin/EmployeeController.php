@@ -8,16 +8,16 @@ use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
 use App\Models\EmploymentType;
+use App\Support\AgencySettings;
+use App\Support\Audit\SensitiveView;
 use App\Support\Staff\OrgStructure;
+use App\Support\Staff\ProfileFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
-use App\Support\Audit\SensitiveView;
-use App\Support\AgencySettings;
-use App\Support\Staff\ProfileFields;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -208,7 +208,6 @@ class EmployeeController extends Controller
                 'probation_ends_on' => $employee->probation_ends_on?->toDateString(),
                 'contract_ends_on' => $employee->contract_ends_on?->toDateString(),
                 'extra_fields' => ProfileFields::for($employee),
-                'department_id' => $employee->department_id,
                 'weekly_off_days' => $employee->weekly_off_days,
                 'joining_template_id' => $employee->employmentType?->getAttribute('joining_template_id'),
                 'other_department_ids' => array_values(array_diff($employee->departmentIds(), [$employee->department_id])),

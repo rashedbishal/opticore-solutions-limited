@@ -18,7 +18,7 @@ class Ledger
 {
     /**
      * @param  array<int, array{account: int|string, debit?: mixed, credit?: mixed, memo?: string|null}>  $lines
-     *                                                                                                             `account` is an account id, or a system key.
+     *                                                                                                            `account` is an account id, or a system key.
      */
     public function post(CarbonInterface|string $date, string $description, array $lines, ?string $sourceKey = null, ?string $by = null, ?int $reverses = null): ?JournalEntry
     {

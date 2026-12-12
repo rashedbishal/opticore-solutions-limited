@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
-import adminRoutes from '@/routes/admin';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import adminRoutes from '@/routes/admin';
 
 interface Props {
     figures: { label: string; value: string; url: string }[];

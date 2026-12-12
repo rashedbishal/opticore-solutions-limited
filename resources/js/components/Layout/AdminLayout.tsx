@@ -56,7 +56,6 @@ import {
 } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import AdminNotificationBell from '@/components/Admin/AdminNotificationBell';
-import IdleLock from '@/components/Security/IdleLock';
 import CallAlertsButton from '@/components/Admin/Calling/CallAlertsButton';
 import Softphone from '@/components/Admin/Calling/Softphone';
 import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
@@ -65,6 +64,7 @@ import LeadNavGroup, {
 } from '@/components/Admin/LeadNavGroup';
 import NotificationListener from '@/components/Admin/NotificationListener';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
+import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
 import { canUseLeads } from '@/lib/leadAccess';
 import adminRoutes from '@/routes/admin';

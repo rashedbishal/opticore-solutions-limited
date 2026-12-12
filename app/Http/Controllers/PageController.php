@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AgencyCredential;
 use App\Models\Category;
 use App\Models\Faq;
 use App\Models\JobListing;
 use App\Models\PortfolioSubCategory;
-use App\Models\AgencyCredential;
 use App\Support\Ai\AiSwitch;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;

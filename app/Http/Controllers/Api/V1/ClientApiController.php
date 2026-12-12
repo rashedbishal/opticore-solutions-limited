@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Version 1 of the client API (ARC-05): the same data as the client portal
@@ -171,7 +172,7 @@ class ClientApiController extends Controller
 
         try {
             $deliverables->clientDecide($v, (bool) $validated['approve'], $validated['note'] ?? null, $request->user());
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return response()->json(['message' => collect($e->errors())->flatten()->first()], 422);
         }
 

@@ -6,19 +6,18 @@ use App\Mail\TaskStatusMail;
 use App\Models\Category;
 use App\Models\CheckoutMetadata;
 use App\Models\Invoice;
+use App\Models\PortfolioSubCategory;
 use App\Models\ServiceOrder;
-use App\Support\AgencySettings;
+use App\Models\Task;
+use App\Models\Transaction;
+use App\Models\User;
 use App\Support\Invoicing\Invoices;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
 use Illuminate\Support\Facades\Log;
-use Throwable;
-use App\Models\PortfolioSubCategory;
-use App\Models\Task;
-use App\Models\Transaction;
-use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Automatically provisions a Client Workflow task when an order's payment

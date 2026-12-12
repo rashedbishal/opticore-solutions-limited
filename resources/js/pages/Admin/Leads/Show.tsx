@@ -4,8 +4,8 @@ import type {
 } from '@/types/leads';
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import LeadDetail from '@/components/Admin/Leads/LeadDetail';
 import LeadsLiveRefresh from '@/components/Admin/Leads/LeadsLiveRefresh';
 import AdminLayout from '@/components/Layout/AdminLayout';

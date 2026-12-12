@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Leads\Actions\AddLeadNote;
 use App\Leads\Actions\AssignLead;
 use App\Leads\Actions\ChangeLeadStatus;
+use App\Leads\Actions\ConvertLead;
 use App\Leads\Actions\CreateLead;
 use App\Leads\Actions\DeleteLead;
 use App\Leads\Actions\ResolveLeadDate;
@@ -24,6 +25,7 @@ use App\Leads\Support\LeadFilters;
 use App\Leads\Support\LeadPresenter;
 use App\Leads\Support\LeadRules;
 use App\Models\Admin;
+use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -133,11 +135,11 @@ class LeadController extends Controller
             'currencies' => Currency::query()->orderBy('code')->get(['id', 'code', 'name']),
             'assignableUsers' => $admin->isLeadManager() ? $this->people->assignableOptions() : [],
             // Only those who may create clients see the conversion (EXI-02).
-            'convertServices' => $admin->canAccess('companies') ? \App\Models\Service::query()->where('is_active', true)->whereHas('formVersions')->orderBy('name')->get(['id', 'name']) : null,
+            'convertServices' => $admin->canAccess('companies') ? Service::query()->where('is_active', true)->whereHas('formVersions')->orderBy('name')->get(['id', 'name']) : null,
         ]);
     }
 
-    public function convert(Request $request, string $lead, \App\Leads\Actions\ConvertLead $convert): RedirectResponse
+    public function convert(Request $request, string $lead, ConvertLead $convert): RedirectResponse
     {
         $found = Lead::query()->findOrFail($lead);
         $admin = $this->admin();

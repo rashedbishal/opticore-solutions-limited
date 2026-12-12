@@ -1,5 +1,6 @@
+import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 // UX-08 and UX-09 on the signed-in screens: the employee portal and the client
 // portal, on a desktop and on a phone, with automatic accessibility checks, no
@@ -9,35 +10,80 @@ const STAFF = process.env.STAFF_EMAIL;
 const CLIENT = process.env.CLIENT_EMAIL;
 const PASSWORD = process.env.PORTAL_PASSWORD;
 
-const STAFF_PAGES = ['/staff', '/staff/attendance', '/staff/leave', '/staff/tasks', '/staff/chat', '/staff/alerts', '/staff/payslips', '/staff/profile', '/staff/documents', '/staff/meetings', '/staff/evaluations', '/staff/announcements', '/staff/rooms', '/staff/expenses', '/staff/org-chart', '/staff/call-check'];
-const CLIENT_PAGES = ['/order-drafts', '/order-requests', '/quotations', '/invoices', '/projects', '/meetings', '/profile'];
+const STAFF_PAGES = [
+    '/staff',
+    '/staff/attendance',
+    '/staff/leave',
+    '/staff/tasks',
+    '/staff/chat',
+    '/staff/alerts',
+    '/staff/payslips',
+    '/staff/profile',
+    '/staff/documents',
+    '/staff/meetings',
+    '/staff/evaluations',
+    '/staff/announcements',
+    '/staff/rooms',
+    '/staff/expenses',
+    '/staff/org-chart',
+    '/staff/call-check',
+];
+const CLIENT_PAGES = [
+    '/order-drafts',
+    '/order-requests',
+    '/quotations',
+    '/invoices',
+    '/projects',
+    '/meetings',
+    '/profile',
+];
 
-async function signIn(page: Page, url: string, selectorEmail: string, email: string) {
+async function signIn(
+    page: Page,
+    url: string,
+    selectorEmail: string,
+    email: string,
+) {
     await page.goto(url);
     await page.fill(selectorEmail, email);
     await page.fill('input[type=password]', PASSWORD as string);
     await page.click('button[type=submit]');
     // Signing in hashes the password, which takes a moment.
-    await page.waitForURL((u) => !u.pathname.includes('login'), { timeout: 30000 });
+    await page.waitForURL((u) => !u.pathname.includes('login'), {
+        timeout: 30000,
+    });
     await page.waitForLoadState('networkidle');
 }
 
 async function check(page: Page, path: string) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    expect(page.url(), `${path} sent us elsewhere`).toContain(path.split('?')[0]);
+    expect(page.url(), `${path} sent us elsewhere`).toContain(
+        path.split('?')[0],
+    );
 
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
     expect(
         results.violations,
-        results.violations.map((v) => `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.length}) e.g. ${v.nodes[0]?.target?.join(' ')}`).join('\n'),
+        results.violations
+            .map(
+                (v) =>
+                    `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.length}) e.g. ${v.nodes[0]?.target?.join(' ')}`,
+            )
+            .join('\n'),
     ).toEqual([]);
 }
 
 async function noSidewaysScroll(page: Page, path: string) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+        () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+    );
     expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(1);
 }
 
@@ -57,14 +103,24 @@ async function tabbing(page: Page, path: string) {
             }
 
             const style = getComputedStyle(el);
-            const shown = (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none' || el.matches(':focus-visible');
+            const shown =
+                (style.outlineStyle !== 'none' &&
+                    parseFloat(style.outlineWidth) > 0) ||
+                style.boxShadow !== 'none' ||
+                el.matches(':focus-visible');
 
-            return { shown, label: `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}` };
+            return {
+                shown,
+                label: `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}`,
+            };
         });
 
         if (stop) {
             stops++;
-            stop.shown || hidden.push(stop.label);
+
+            if (!stop.shown) {
+                hidden.push(stop.label);
+            }
         }
     }
 
@@ -77,7 +133,10 @@ for (const [name, email, loginUrl, selector, pages] of [
     ['client portal', CLIENT, '/login', 'input[name=email]', CLIENT_PAGES],
 ] as const) {
     test.describe(name, () => {
-        test.skip(!email || !PASSWORD, 'Set STAFF_EMAIL, CLIENT_EMAIL and PORTAL_PASSWORD.');
+        test.skip(
+            !email || !PASSWORD,
+            'Set STAFF_EMAIL, CLIENT_EMAIL and PORTAL_PASSWORD.',
+        );
         // One shared sign-in; run in order with --workers=1, and keep going after a failure.
         test.describe.configure({ mode: 'default' });
 

@@ -1,7 +1,8 @@
+import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { ReactNode } from 'react';
 import { Head, Link, usePoll } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
-import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
+import RoomPanel from '@/components/Projects/RoomPanel';
 
 interface Props {
     rooms: { id: string; name: string }[];

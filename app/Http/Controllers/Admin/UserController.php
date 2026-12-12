@@ -11,6 +11,7 @@ use App\Leads\Services\LeadPeople;
 use App\Models\Admin;
 use App\Support\AdminPermissions;
 use App\Support\AdminSections;
+use App\Support\Audit\AuditLogger;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -206,7 +207,7 @@ class UserController extends Controller
         $user->update($payload);
 
         if (($accessChanged ?? false) === true) {
-            app(\App\Support\Audit\AuditLogger::class)->record($user, 'updated', [], ['access_changed_by' => $actor->name], $validated['reason']);
+            app(AuditLogger::class)->record($user, 'updated', [], ['access_changed_by' => $actor->name], $validated['reason']);
             app(OrderNotifications::class)->toStaff($user, 'Your access was changed', 'Your access changed', ["{$actor->name} changed what you can open. Reason: {$validated['reason']}"], 'Open', url('/admin'));
         }
 

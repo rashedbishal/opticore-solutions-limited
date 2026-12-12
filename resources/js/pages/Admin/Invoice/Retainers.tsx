@@ -1,5 +1,5 @@
-import { Link, router, useForm } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Props {

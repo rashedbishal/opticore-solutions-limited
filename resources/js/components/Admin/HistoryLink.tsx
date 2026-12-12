@@ -1,5 +1,5 @@
-import { Link, usePage } from '@inertiajs/react';
 import type { SharedPageProps } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
 
 /** A link to a record's change history, for Super Admins only (AUD-11). */
 export default function HistoryLink({

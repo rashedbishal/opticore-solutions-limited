@@ -46,7 +46,10 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
             )}
             <header className="border-b border-theme">
                 <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-                    <nav aria-label="Staff portal" className="flex flex-wrap gap-2">
+                    <nav
+                        aria-label="Staff portal"
+                        className="flex flex-wrap gap-2"
+                    >
                         {TABS.map((tab) => {
                             const path = url.split('?')[0];
                             const active =
@@ -67,11 +70,12 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                     }`}
                                 >
                                     {tab.label}
-                                    {tab.href === '/staff/alerts' && unread > 0 && (
-                                        <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
-                                            {unread}
-                                        </span>
-                                    )}
+                                    {tab.href === '/staff/alerts' &&
+                                        unread > 0 && (
+                                            <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
+                                                {unread}
+                                            </span>
+                                        )}
                                 </Link>
                             );
                         })}

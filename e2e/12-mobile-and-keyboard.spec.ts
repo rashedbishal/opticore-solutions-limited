@@ -21,7 +21,9 @@ test.describe('On a phone', () => {
                     document.documentElement.scrollWidth -
                     document.documentElement.clientWidth,
             );
-            expect(overflow, 'the page scrolls sideways').toBeLessThanOrEqual(1);
+            expect(overflow, 'the page scrolls sideways').toBeLessThanOrEqual(
+                1,
+            );
 
             const results = await new AxeBuilder({ page }).analyze();
             expect(

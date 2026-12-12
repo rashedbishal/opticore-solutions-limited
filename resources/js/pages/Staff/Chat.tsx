@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import { useState } from 'react';
-import StaffLayout from '@/components/Layout/StaffLayout';
 import { startCall } from '@/components/Calls/CallCenter';
+import StaffLayout from '@/components/Layout/StaffLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 
 interface Props {

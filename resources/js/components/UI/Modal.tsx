@@ -3,8 +3,8 @@ import { AnimatePresence, m as motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { useLenis } from '@/hooks/useLenis';
 import useEscapeKey from '@/hooks/useEscapeKey';
+import { useLenis } from '@/hooks/useLenis';
 
 type Accent = 'emerald' | 'red';
 

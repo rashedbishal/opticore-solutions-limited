@@ -11,8 +11,8 @@ import {
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
-import leadRoutes from '@/routes/admin/leads';
 import useEscapeKey from '@/hooks/useEscapeKey';
+import leadRoutes from '@/routes/admin/leads';
 
 interface Props extends LeadDetailOptions {
     open: boolean;

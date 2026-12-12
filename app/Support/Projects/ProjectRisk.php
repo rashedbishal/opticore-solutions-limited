@@ -3,9 +3,9 @@
 namespace App\Support\Projects;
 
 use App\Models\Invoice;
+use App\Models\Project;
 use App\Support\Ai\AiProvider;
 use App\Support\Ai\AiSwitch;
-use App\Models\Project;
 use App\Support\Finance\Budgets;
 use Illuminate\Support\Facades\DB;
 

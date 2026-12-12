@@ -4,11 +4,14 @@ namespace App\Http\Middleware;
 
 use App\Models\Admin;
 use App\Models\Category;
+use App\Models\Employee;
 use App\Models\SiteSetting;
-use App\Support\AdminSections;
 use App\Models\StaffNotice;
+use App\Support\AdminSections;
 use App\Support\AgencySettings;
+use App\Support\Clients\ClientFeatures;
 use App\Support\EmergencyControls;
+use App\Support\Orders\OrderRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
@@ -78,12 +81,12 @@ class HandleInertiaRequests extends Middleware
             'supportHours' => fn (): string => sprintf('%02d:00 to %02d:00 (Dhaka time)', AgencySettings::int('support.hours_from'), AgencySettings::int('support.hours_to')),
             // Whether a counselor is online right now (COM-08); worked out at most once a minute.
             'counselorOnline' => fn (): ?bool => $request->user() === null ? null : Cache::remember('counselor-online', 60, function (): bool {
-                $ids = app(\App\Support\Orders\OrderRequests::class)->counselors()->pluck('id');
+                $ids = app(OrderRequests::class)->counselors()->pluck('id');
 
-                return \App\Models\Employee::query()->whereIn('admin_id', $ids)->get()->contains(fn (\App\Models\Employee $e): bool => $e->presence() === 'online');
+                return Employee::query()->whereIn('admin_id', $ids)->get()->contains(fn (Employee $e): bool => $e->presence() === 'online');
             }),
             // True when this client's company has "Remove Ads" switched on (CLI-20).
-            'hidePromotions' => fn (): bool => \App\Support\Clients\ClientFeatures::off($request->user('web')?->company_id, 'promotions'),
+            'hidePromotions' => fn (): bool => ClientFeatures::off($request->user('web')?->company_id, 'promotions'),
             'clientChatOff' => fn (): bool => EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF),
             'name' => config('app.name'),
             'flash' => [

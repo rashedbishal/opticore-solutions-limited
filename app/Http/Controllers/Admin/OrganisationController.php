@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Designation;
+use App\Models\DocumentTemplate;
 use App\Models\Employee;
 use App\Models\EmploymentType;
 use App\Models\OffboardingTemplate;
@@ -40,7 +41,7 @@ class OrganisationController extends Controller
                 ]),
             'designations' => Designation::query()->withCount('employees')->orderBy('name')->get(['id', 'name']),
             'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days', 'festival_bonus_percent', 'festival_bonus_after_months', 'joining_template_id', 'records_extra_hours']),
-            'letterTemplates' => \App\Models\DocumentTemplate::query()->orderBy('title')->get(['id', 'title as name']),
+            'letterTemplates' => DocumentTemplate::query()->orderBy('title')->get(['id', 'title as name']),
             'checklist' => OffboardingTemplate::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'title', 'is_active']),
         ]);
     }

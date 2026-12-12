@@ -1,10 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { PushState } from '@/components/Admin/Calling/push';
+import type { ReactNode } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import {
-    enablePush,
-    pushState,
-    type PushState,
-} from '@/components/Admin/Calling/push';
+import { useEffect, useState } from 'react';
+import { enablePush, pushState } from '@/components/Admin/Calling/push';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {

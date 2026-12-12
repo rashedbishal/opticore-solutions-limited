@@ -1,9 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import { api } from '@/lib/apiFetch';
 import orderDrafts from '@/routes/order-drafts';
-import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 
 interface Option {
     value: string;

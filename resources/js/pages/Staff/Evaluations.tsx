@@ -1,5 +1,6 @@
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Result {

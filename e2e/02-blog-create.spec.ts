@@ -16,9 +16,7 @@ test.describe('Admin creates a blog post that appears publicly', () => {
         await loginAsAdmin(page);
 
         await page.goto('/admin/blogs/create');
-        await page
-            .getByPlaceholder('Enter an engaging title...')
-            .fill(title);
+        await page.getByPlaceholder('Enter an engaging title...').fill(title);
         await page
             .getByPlaceholder('<p>Write your amazing content here...</p>')
             .fill('<p>Created by an automated end-to-end test.</p>');

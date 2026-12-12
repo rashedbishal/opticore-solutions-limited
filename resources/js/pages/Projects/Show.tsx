@@ -1,8 +1,9 @@
+import type { RoomMessage } from '@/components/Projects/RoomPanel';
+import type { SharedPageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import type { SharedPageProps } from '@/types';
 import OrderTabs from '@/components/Orders/OrderTabs';
-import RoomPanel, { type RoomMessage } from '@/components/Projects/RoomPanel';
+import RoomPanel from '@/components/Projects/RoomPanel';
 import clientProjects from '@/routes/projects';
 
 interface Version {
@@ -162,6 +163,7 @@ function ReviewBox({ project }: { project: Props['project'] }) {
 export default function ProjectShow({ project, deliverables, room }: Props) {
     const whatsappLink =
         usePage<SharedPageProps>().props.siteSettings?.whatsappLink;
+
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={project.name} />

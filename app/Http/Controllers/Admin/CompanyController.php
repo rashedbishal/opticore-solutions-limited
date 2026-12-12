@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\MessageSent;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
-use App\Events\MessageSent;
 use App\Models\Company;
 use App\Models\Conversation;
 use App\Models\Industry;

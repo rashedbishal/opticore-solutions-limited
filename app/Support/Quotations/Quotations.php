@@ -4,14 +4,18 @@ namespace App\Support\Quotations;
 
 use App\Models\Admin;
 use App\Models\ApprovalRequest;
+use App\Models\Employee;
 use App\Models\OrderRequest;
+use App\Models\Project;
 use App\Models\Quotation;
 use App\Models\QuotationVersion;
 use App\Models\ServiceOrder;
+use App\Models\TermsVersion;
 use App\Models\User;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\DocumentNumbers;
 use App\Support\Invoicing\Invoices;
+use App\Support\Orders\OrderNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -80,7 +84,7 @@ class Quotations
 
             if ($version->estimated_delivery_days !== null) {
                 Admin::query()->whereNull('disabled_at')->where(fn ($q) => $q->where('is_super_admin', true)->orWhere('full_access', true))->get()
-                    ->each(fn (Admin $a) => app(\App\Support\Orders\OrderNotifications::class)->toStaff($a, "Delivery time to confirm: {$quotation->reference}", 'A delivery time is waiting', ["{$quotation->created_by_name} proposed {$version->estimated_delivery_days} days on {$quotation->reference}. A Team Leader, project manager or Super Admin must confirm it before it is sent."], 'Open the quotation', route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation])));
+                    ->each(fn (Admin $a) => app(OrderNotifications::class)->toStaff($a, "Delivery time to confirm: {$quotation->reference}", 'A delivery time is waiting', ["{$quotation->created_by_name} proposed {$version->estimated_delivery_days} days on {$quotation->reference}. A Team Leader, project manager or Super Admin must confirm it before it is sent."], 'Open the quotation', route('admin.order-requests.quotations.show', [$quotation->order_request_id, $quotation])));
             }
         }
 
@@ -294,9 +298,9 @@ class Quotations
             return true;
         }
 
-        $employee = \App\Models\Employee::query()->where('admin_id', $admin->getKey())->first();
+        $employee = Employee::query()->where('admin_id', $admin->getKey())->first();
 
-        return $employee !== null && ($employee->isTeamLeader() || \App\Models\Project::withoutGlobalScopes()->where('pm_employee_id', $employee->id)->exists());
+        return $employee !== null && ($employee->isTeamLeader() || Project::withoutGlobalScopes()->where('pm_employee_id', $employee->id)->exists());
     }
 
     public function confirmDelivery(Quotation $quotation, Admin $by): void
@@ -314,7 +318,7 @@ class Quotations
     {
         $version->update([
             // The general terms current today stay with this quotation (QUO-19).
-            'terms_version_id' => \App\Models\TermsVersion::query()->orderByDesc('version')->value('id'),
+            'terms_version_id' => TermsVersion::query()->orderByDesc('version')->value('id'),
             'sent_at' => now(),
             'valid_until' => now()->addDays($version->valid_days)->toDateString(),
         ]);

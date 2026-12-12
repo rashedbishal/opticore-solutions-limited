@@ -14,13 +14,9 @@ test.describe('Admin login and logout', () => {
 
         await page.locator('#email').fill(ADMIN_EMAIL!);
         await page.locator('#password').fill(ADMIN_PASSWORD!);
-        await page
-            .getByRole('button', { name: /initialize session/i })
-            .click();
+        await page.getByRole('button', { name: /initialize session/i }).click();
 
-        await expect(
-            page.getByText('Authentication Successful'),
-        ).toBeVisible();
+        await expect(page.getByText('Authentication Successful')).toBeVisible();
         await page.getByRole('button', { name: 'Proceed' }).click();
 
         await page.waitForURL((url) => url.pathname === '/admin');

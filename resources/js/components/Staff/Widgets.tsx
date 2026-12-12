@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 
 export interface Layout {
     order: string[];

@@ -23,9 +23,7 @@ test.describe('Admin creates a testimonial that appears on the homepage', () => 
             .getByPlaceholder('What the client said...')
             .fill('Automated end-to-end testing kept this launch on track.');
 
-        await page
-            .getByRole('button', { name: /save testimonial/i })
-            .click();
+        await page.getByRole('button', { name: /save testimonial/i }).click();
 
         await page.waitForURL((url) => url.pathname === '/admin/testimonials');
         await expect(page.getByText('Testimonial created.')).toBeVisible();
