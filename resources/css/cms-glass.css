@@ -1366,8 +1366,6 @@
         textarea
     ) {
     min-height: 44px;
-    padding-left: 20px;
-    padding-right: 20px;
     border: 0 !important;
     border-radius: 999px;
     color: #151a28 !important;
@@ -1465,4 +1463,44 @@
     .cms-glass [role='dialog'] {
         border-radius: 28px;
     }
+}
+
+/* ---------- Shared WebGL layer: the canvas draws the glass, so these parts drop their own ---------- */
+[data-gl]::before,
+[data-gl]::after {
+    display: none !important;
+}
+
+/* the pill gets room at the ends unless the field already reserves it (for example for an icon) */
+.cms-glass
+    :is(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file'],
+            [type='hidden'],
+            [type='color'],
+            [type='submit'],
+            [type='button']
+        ),
+        textarea
+    ):not([class*='pl-']) {
+    padding-left: 20px;
+}
+.cms-glass
+    :is(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file'],
+            [type='hidden'],
+            [type='color'],
+            [type='submit'],
+            [type='button']
+        ),
+        textarea
+    ):not([class*='pr-']) {
+    padding-right: 20px;
 }
