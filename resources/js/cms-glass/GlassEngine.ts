@@ -56,7 +56,7 @@ const GLASS_FRAG = `
 precision highp float;
 uniform sampler2D uW;
 uniform vec2 uView, uCenter, uHalf, uMouse;
-uniform float uRad, uDpr, uHover, uPress, uNest, uKind;
+uniform float uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay;
 
 float sdf(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
@@ -93,7 +93,7 @@ void main() {
   float lit = 0.0;
   vec2 e2 = vec2(0.8, 0.0);
   vec2 nn = normalize(vec2(sdf(p + e2.xy) - sdf(p - e2.xy), sdf(p + e2.yx) - sdf(p - e2.yx)) + 1e-5);
-  if (d < h * 1.2) {
+  if (d < h * 1.2 && uOverlay < 0.5) {
     vec2 tg = vec2(-nn.y, nn.x);
     vec2 far = s + nn * h * 3.2;
     float base = dot(waves(far) + waves(far + tg * h * 1.6) + waves(far - tg * h * 1.6), vec3(0.111));
@@ -132,10 +132,10 @@ void main() {
   float mag = clamp(30.0 / max(uHalf.y, 1.0), 0.0, 1.0);
   vec2 view = s - p * vec2(0.32, 0.42) * mag + n * bend * h * 1.15;
   vec3 behind = waves(view);
-  over(behind, mix(1.0, 0.3, uNest));
+  if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
   float top = clamp(0.5 - c0.y / (h * 2.0), 0.0, 1.0);
-  over(vec3(1.0), 0.06 + 0.05 * top);
+  if (uOverlay < 0.5) over(vec3(1.0), 0.06 + 0.05 * top);
 
   over(vec3(1.0), lit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / (h * 0.25))));
   over(vec3(0.55, 0.56, 0.60), bend * 0.10 * smoothstep(-0.3, 1.0, n.y));
@@ -147,8 +147,9 @@ void main() {
   over(vec3(0.50, 0.51, 0.54), rim * 0.25 * (1.0 - spec));
   over(vec3(1.0), rim * (0.55 + 0.45 * spec));
   over(vec3(1.0), exp(-pow((depth - h * 0.12) / (h * 0.09), 2.0)) * (0.08 + 0.30 * spec));
-  over(vec3(1.0), 0.24 * exp(-pow((depth - h * 0.16) / (h * 0.11), 2.0)) * smoothstep(0.1, 1.0, n.y));
-  over(vec3(1.0), 0.12 * exp(-pow((depth - h * 0.07) / (h * 0.05), 2.0)) * smoothstep(0.1, 1.0, -n.y));
+  float gl2 = 1.0 - 0.55 * uOverlay;
+  over(vec3(1.0), gl2 * 0.24 * exp(-pow((depth - h * 0.16) / (h * 0.11), 2.0)) * smoothstep(0.1, 1.0, n.y));
+  over(vec3(1.0), gl2 * 0.12 * exp(-pow((depth - h * 0.07) / (h * 0.05), 2.0)) * smoothstep(0.1, 1.0, -n.y));
 
   float gd = dot(f / vec2(h * 1.1, h * 0.82), f / vec2(h * 1.1, h * 0.82));
   float glow = uHover / ((1.0 + gd * 1.3) * (1.0 + gd * 1.3));
@@ -218,10 +219,13 @@ export default class GlassEngine {
     private target2!: WebGLTexture;
     private listeners: Array<() => void> = [];
 
-    static create(canvas: HTMLCanvasElement): GlassEngine | null {
+    static create(
+        canvas: HTMLCanvasElement,
+        overlay = false,
+    ): GlassEngine | null {
         const gl = canvas.getContext('webgl', {
             antialias: false,
-            alpha: false,
+            alpha: overlay,
             premultipliedAlpha: true,
         }) as WebGLRenderingContext | null;
 
@@ -229,7 +233,7 @@ export default class GlassEngine {
             return null;
         }
 
-        const engine = new GlassEngine(canvas, gl);
+        const engine = new GlassEngine(canvas, gl, overlay);
 
         return engine.ok ? engine : null;
     }
@@ -239,6 +243,7 @@ export default class GlassEngine {
     private constructor(
         private canvas: HTMLCanvasElement,
         gl: WebGLRenderingContext,
+        private overlay: boolean,
     ) {
         this.gl = gl;
         const src = buildWaveSources();
@@ -312,6 +317,7 @@ export default class GlassEngine {
             'uPress',
             'uNest',
             'uKind',
+            'uOverlay',
         ]) {
             u[n] = gl.getUniformLocation(glassProg, n);
         }
@@ -335,7 +341,11 @@ export default class GlassEngine {
     start() {
         this.resize();
         this.scan();
-        document.documentElement.classList.add('cms-gl');
+
+        if (!this.overlay) {
+            document.documentElement.classList.add('cms-gl');
+        }
+
         this.observer.observe(document.body, {
             childList: true,
             subtree: true,
@@ -405,7 +415,10 @@ export default class GlassEngine {
         this.items.forEach((i) => this.untag(i.el));
         this.items = [];
         this.lookup.clear();
-        document.documentElement.classList.remove('cms-gl');
+
+        if (!this.overlay) {
+            document.documentElement.classList.remove('cms-gl');
+        }
     }
 
     private onMove(e: PointerEvent) {
@@ -479,6 +492,10 @@ export default class GlassEngine {
     }
 
     private tag(el: HTMLElement, kind: 'ctl' | 'panel') {
+        if (this.overlay) {
+            return; // modals keep their CSS glass body; only the edges are drawn on top
+        }
+
         el.setAttribute('data-gl', kind);
         // the canvas shows through; inline !important beats every stylesheet rule
         el.style.setProperty('background', 'transparent', 'important');
@@ -488,6 +505,10 @@ export default class GlassEngine {
     }
 
     private untag(el: HTMLElement) {
+        if (this.overlay) {
+            return;
+        }
+
         el.removeAttribute('data-gl');
 
         for (const prop of [
@@ -504,7 +525,9 @@ export default class GlassEngine {
         const found = new Set<HTMLElement>();
         const list: Item[] = [];
         const nodes = document.querySelectorAll<HTMLElement>(
-            `${CONTROLS}, ${PANELS}`,
+            this.overlay
+                ? `${CONTROLS}, ${PANELS}, [role='dialog'], [aria-modal='true']`
+                : `${CONTROLS}, ${PANELS}`,
         );
 
         for (const el of nodes) {
@@ -526,11 +549,16 @@ export default class GlassEngine {
                 continue;
             }
 
+            const inModal = !!el.closest(MODAL);
+
             if (
                 el.matches(SKIP) ||
-                el.closest(MODAL) ||
+                inModal !== this.overlay ||
                 el.closest('.cms-wave-bg') ||
-                el.closest('svg')
+                el.closest('svg') ||
+                (this.overlay &&
+                    (el.matches('.fixed.inset-0') ||
+                        el.closest('.gs-pills, .gs-sheet')))
             ) {
                 continue;
             }
@@ -544,6 +572,15 @@ export default class GlassEngine {
             const cs = getComputedStyle(el);
 
             if (cs.display === 'none' || cs.visibility === 'hidden') {
+                continue;
+            }
+
+            // (a backdrop that covers the whole screen is not a glass pane)
+            if (
+                this.overlay &&
+                r.width > this.view.w * 0.95 &&
+                r.height > this.view.h * 0.95
+            ) {
                 continue;
             }
 
@@ -633,44 +670,72 @@ export default class GlassEngine {
         const pw = this.canvas.width;
         const ph = this.canvas.height;
 
-        // 1. waves into the offscreen texture
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
-        gl.viewport(0, 0, pw, ph);
-        gl.disable(gl.BLEND);
-        gl.disable(gl.SCISSOR_TEST);
-        gl.useProgram(this.wave.prog);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.wave.buf);
-        gl.enableVertexAttribArray(this.wave.locs[0]);
-        gl.vertexAttribPointer(this.wave.locs[0], 2, gl.FLOAT, false, 24, 0);
-        gl.enableVertexAttribArray(this.wave.locs[1]);
-        gl.vertexAttribPointer(this.wave.locs[1], 4, gl.FLOAT, false, 24, 8);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, this.wave.tex);
-        gl.uniform1i(gl.getUniformLocation(this.wave.prog, 'uColors'), 0);
-        gl.uniform2f(this.wave.uRes, pw, ph);
-        gl.uniform1f(this.wave.uTime, this.elapsed);
-        gl.uniform3f(
-            this.wave.uPointer,
-            this.pointer.x,
-            this.pointer.y,
-            this.pointer.s,
-        );
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, this.wave.count);
-        gl.disableVertexAttribArray(this.wave.locs[1]);
+        if (this.overlay) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, pw, ph);
+            gl.disable(gl.SCISSOR_TEST);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
 
-        // 2. the waves to the screen
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, pw, ph);
-        gl.useProgram(this.blit.prog);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
-        const aBlit = gl.getAttribLocation(this.blit.prog, 'a');
-        gl.enableVertexAttribArray(aBlit);
-        gl.vertexAttribPointer(aBlit, 2, gl.FLOAT, false, 0, 0);
-        gl.bindTexture(gl.TEXTURE_2D, this.target2);
-        gl.uniform1i(this.blit.uW, 0);
-        gl.uniform2f(this.blit.uSize, pw, ph);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        gl.disableVertexAttribArray(aBlit);
+            if (this.items.length === 0) {
+                return;
+            }
+        }
+
+        if (!this.overlay) {
+            // 1. waves into the offscreen texture
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+            gl.viewport(0, 0, pw, ph);
+            gl.disable(gl.BLEND);
+            gl.disable(gl.SCISSOR_TEST);
+            gl.useProgram(this.wave.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.wave.buf);
+            gl.enableVertexAttribArray(this.wave.locs[0]);
+            gl.vertexAttribPointer(
+                this.wave.locs[0],
+                2,
+                gl.FLOAT,
+                false,
+                24,
+                0,
+            );
+            gl.enableVertexAttribArray(this.wave.locs[1]);
+            gl.vertexAttribPointer(
+                this.wave.locs[1],
+                4,
+                gl.FLOAT,
+                false,
+                24,
+                8,
+            );
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.wave.tex);
+            gl.uniform1i(gl.getUniformLocation(this.wave.prog, 'uColors'), 0);
+            gl.uniform2f(this.wave.uRes, pw, ph);
+            gl.uniform1f(this.wave.uTime, this.elapsed);
+            gl.uniform3f(
+                this.wave.uPointer,
+                this.pointer.x,
+                this.pointer.y,
+                this.pointer.s,
+            );
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, this.wave.count);
+            gl.disableVertexAttribArray(this.wave.locs[1]);
+
+            // 2. the waves to the screen
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, pw, ph);
+            gl.useProgram(this.blit.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
+            const aBlit = gl.getAttribLocation(this.blit.prog, 'a');
+            gl.enableVertexAttribArray(aBlit);
+            gl.vertexAttribPointer(aBlit, 2, gl.FLOAT, false, 0, 0);
+            gl.bindTexture(gl.TEXTURE_2D, this.target2);
+            gl.uniform1i(this.blit.uW, 0);
+            gl.uniform2f(this.blit.uSize, pw, ph);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.disableVertexAttribArray(aBlit);
+        }
 
         // 3. glass elements, parents before children
         const g = this.glass;
@@ -684,6 +749,7 @@ export default class GlassEngine {
         gl.vertexAttribPointer(aq, 2, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, this.target2);
         gl.uniform1i(g.u.uW, 0);
+        gl.uniform1f(g.u.uOverlay, this.overlay ? 1 : 0);
         gl.uniform2f(g.u.uView, view.w, view.h);
         gl.uniform1f(g.u.uDpr, view.dpr);
 
