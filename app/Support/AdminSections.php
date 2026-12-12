@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\Admin;
 
 /**
- * Registry of the CMS sections (the blueprint's seven navigation groups,
+ * Registry of the CMS sections (the blueprint's seven navigation groups plus the Website section,
  * decision SA-21) and which module belongs to which. It only GROUPS modules: module access is still
  * decided by AdminPermissions keys, the lead role and the mother-admin
  * gates, exactly as before.
@@ -30,6 +30,8 @@ class AdminSections
     public const GOVERNANCE = 'governance';
 
     public const COMMUNICATION = 'communication';
+
+    public const WEBSITE = 'website';
 
     public const OPERATIONS = 'operations-control';
 
@@ -78,7 +80,7 @@ class AdminSections
                 'key' => self::PRODUCTION,
                 'label' => 'Production',
                 'role' => 'Production role',
-                'description' => 'Clients, orders, projects and the services sold.',
+                'description' => 'Clients, orders and projects.',
                 'modules' => [
                     ['key' => 'clients', 'label' => 'Clients', 'href' => '/admin/clients'],
                     ['key' => 'companies', 'label' => 'Client companies', 'href' => '/admin/companies'],
@@ -86,10 +88,6 @@ class AdminSections
                     ['key' => 'orders', 'label' => 'Website orders (older)', 'href' => '/admin/orders'],
                     ['key' => 'projects', 'label' => 'Projects', 'href' => '/admin/projects'],
                     ['key' => 'tasks', 'label' => 'Client Workflow (older)', 'href' => '/admin/tasks'],
-                    ['key' => 'services', 'label' => 'Services', 'href' => '/admin/services'],
-                    ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],
-                    ['key' => 'sub-categories', 'label' => 'Sub Categories', 'href' => '/admin/sub-categories'],
-                    ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
                 ],
                 'planned' => [],
             ],
@@ -114,7 +112,7 @@ class AdminSections
                 'key' => self::COMMUNICATION,
                 'label' => 'Communication',
                 'role' => 'Communication role',
-                'description' => 'Leads, client messages, announcements and the public website.',
+                'description' => 'Leads, client messages and announcements.',
                 'modules' => [
                     ['key' => 'customer-conversations', 'label' => 'Customer Support', 'href' => '/admin/customer-conversations'],
                     ['key' => 'leads', 'label' => 'Leads', 'href' => '/admin/leads'],
@@ -122,11 +120,25 @@ class AdminSections
                     ['key' => 'chats', 'label' => 'Chat Archive', 'href' => '/admin/chats'],
                     ['key' => 'announcements', 'label' => 'Announcements', 'href' => '/admin/announcements'],
                     ['key' => 'subscriptions', 'label' => 'Subscriptions', 'href' => '/admin/subscriptions'],
+                ],
+                'planned' => [],
+            ],
+            [
+                'key' => self::WEBSITE,
+                'label' => 'Website',
+                'role' => 'Website role',
+                'description' => 'Everything visitors see on the public website: blog, services, portfolio, FAQs, brands, reviews and contact details.',
+                'modules' => [
                     ['key' => 'blogs', 'label' => 'Blogs', 'href' => '/admin/blogs'],
                     ['key' => 'faqs', 'label' => 'FAQs', 'href' => '/admin/faqs'],
                     ['key' => 'brands', 'label' => 'Brands', 'href' => '/admin/brands'],
                     ['key' => 'testimonials', 'label' => 'Testimonials', 'href' => '/admin/testimonials'],
                     ['key' => 'client-reviews', 'label' => 'Review Control', 'href' => '/admin/client-reviews'],
+                    ['key' => 'services', 'label' => 'Services', 'href' => '/admin/services'],
+                    ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],
+                    ['key' => 'sub-categories', 'label' => 'Sub Categories', 'href' => '/admin/sub-categories'],
+                    ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
+                    ['key' => 'website-settings', 'label' => 'Website settings', 'href' => '/admin/website-settings'],
                 ],
                 'planned' => [],
             ],

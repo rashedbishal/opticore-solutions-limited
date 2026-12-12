@@ -102,6 +102,7 @@ use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Admin\ViewAsController;
+use App\Http\Controllers\Admin\WebsiteSettingsController as AdminWebsiteSettingsController;
 use App\Http\Controllers\Admin\WorkloadController as AdminWorkloadController;
 use App\Http\Controllers\Api\V1\StaffApiController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -861,7 +862,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
 
     // Site Configuration
     Route::get('/configuration', [AdminConfigurationController::class, 'index'])->name('configuration.index');
-    Route::put('/configuration', [AdminConfigurationController::class, 'update'])->name('configuration.update');
+    Route::get('/website-settings', [AdminWebsiteSettingsController::class, 'index'])->name('website-settings.index');
+    Route::put('/website-settings', [AdminWebsiteSettingsController::class, 'update'])->name('website-settings.update');
     Route::get('/configuration/restore', [AdminRestoreBackupController::class, 'index'])->name('configuration.restore.index');
     Route::post('/configuration/restore', [AdminRestoreBackupController::class, 'store'])->name('configuration.restore.store');
     Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');

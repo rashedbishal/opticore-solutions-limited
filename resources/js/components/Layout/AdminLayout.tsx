@@ -28,6 +28,7 @@ import {
     Clock,
     BookOpen,
     Gauge,
+    Globe,
     Workflow,
     Bot,
     Building2,
@@ -279,6 +280,12 @@ const NAV_ITEMS = [
         href: '/admin/configuration',
         icon: Settings,
         key: 'configuration',
+    },
+    {
+        name: 'Website settings',
+        href: '/admin/website-settings',
+        icon: Globe,
+        key: 'website-settings',
     },
     {
         name: 'Subscriptions',

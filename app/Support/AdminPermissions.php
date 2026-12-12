@@ -58,6 +58,7 @@ class AdminPermissions
             ['key' => 'transactions', 'label' => 'Website payments'],
             ['key' => 'invoices', 'label' => 'Invoices'],
             ['key' => 'configuration', 'label' => 'Configuration'],
+            ['key' => 'website-settings', 'label' => 'Website settings'],
             ['key' => 'subscriptions', 'label' => 'Subscriptions'],
             ['key' => 'meal-management', 'label' => 'Meal Management'],
         ];

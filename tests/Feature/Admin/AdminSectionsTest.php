@@ -16,7 +16,7 @@ it('places every grantable permission key in exactly one section', function () {
     expect($placed->duplicates()->all())->toBe([]);
 });
 
-it('shows the mother admin a card for each of the seven blueprint groups on /admin', function () {
+it('shows the mother admin a card for each of the eight groups on /admin', function () {
     $mother = Admin::factory()->create();
 
     $this->actingAs($mother, 'admin')
@@ -24,7 +24,7 @@ it('shows the mother admin a card for each of the seven blueprint groups on /adm
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Home')
-            ->where('sections', fn ($sections) => collect($sections)->pluck('key')->all() === ['overview', 'people-structure', 'production', 'governance', 'communication', 'operations-control', 'intelligence'])
+            ->where('sections', fn ($sections) => collect($sections)->pluck('key')->all() === ['overview', 'people-structure', 'production', 'governance', 'communication', 'website', 'operations-control', 'intelligence'])
         );
 });
 

@@ -154,7 +154,7 @@ it('deletes a service into the recycle bin and records the actor', function () {
         ->and($log->actor_id)->toBe($this->editor->id);
 });
 
-it('lists the services module in the production section for staff with the permission', function () {
-    $this->actingAs($this->editor, 'admin')->get('/admin/sections/production')
+it('lists the services module in the website section for staff with the permission', function () {
+    $this->actingAs($this->editor, 'admin')->get('/admin/sections/website')
         ->assertInertia(fn (Assert $page) => $page->where('section.modules', fn ($modules) => collect($modules)->contains('key', 'services')));
 });

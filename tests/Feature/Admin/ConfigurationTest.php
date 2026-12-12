@@ -15,12 +15,12 @@ beforeEach(function () {
     SiteSetting::forgetCache();
 });
 
-it('renders the configuration page with the current settings', function () {
+it('renders the website settings page with the current settings', function () {
     $this->actingAs($this->admin, 'admin')
-        ->get(route('admin.configuration.index'))
+        ->get(route('admin.website-settings.index'))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Configuration/Index')
+            ->component('Admin/WebsiteSettings/Index')
             ->where('settings.contact_email', SiteSetting::defaults()['contact_email'])
             ->where('settings.social_facebook', SiteSetting::defaults()['social_facebook'])
         );
@@ -28,7 +28,7 @@ it('renders the configuration page with the current settings', function () {
 
 it('updates the site configuration and refreshes the cached singleton', function () {
     $this->actingAs($this->admin, 'admin')
-        ->put(route('admin.configuration.update'), [
+        ->put(route('admin.website-settings.update'), [
             'contact_email' => 'new-contact@example.com',
             'phone_usa' => '+1 (555) 111-2222',
             'phone_bangladesh' => '+88-01700000000',
@@ -45,7 +45,7 @@ it('updates the site configuration and refreshes the cached singleton', function
             'social_pinterest' => '',
             'social_tiktok' => '',
         ])
-        ->assertRedirect(route('admin.configuration.index'));
+        ->assertRedirect(route('admin.website-settings.index'));
 
     $this->assertDatabaseHas('site_settings', [
         'contact_email' => 'new-contact@example.com',
@@ -70,7 +70,7 @@ it('updates the site configuration and refreshes the cached singleton', function
 
 it('rejects invalid email and url values', function () {
     $this->actingAs($this->admin, 'admin')
-        ->put(route('admin.configuration.update'), [
+        ->put(route('admin.website-settings.update'), [
             'contact_email' => 'not-an-email',
             'social_facebook' => 'not-a-url',
             'address_usa_map_url' => 'not-a-url',
@@ -86,29 +86,33 @@ it('blocks a regular admin without the configuration permission', function () {
         ->assertForbidden();
 
     $this->actingAs($admin, 'admin')
-        ->put(route('admin.configuration.update'), [])
+        ->get(route('admin.website-settings.index'))
+        ->assertForbidden();
+
+    $this->actingAs($admin, 'admin')
+        ->put(route('admin.website-settings.update'), [])
         ->assertForbidden();
 });
 
 it('allows a regular admin granted the configuration permission', function () {
-    $admin = Admin::factory()->withPermissions(['configuration'])->create();
+    $admin = Admin::factory()->withPermissions(['configuration', 'website-settings'])->create();
 
     $this->actingAs($admin, 'admin')
         ->get(route('admin.configuration.index'))
         ->assertSuccessful();
 
     $this->actingAs($admin, 'admin')
-        ->put(route('admin.configuration.update'), [
+        ->put(route('admin.website-settings.update'), [
             'contact_email' => 'allowed@example.com',
         ])
-        ->assertRedirect(route('admin.configuration.index'));
+        ->assertRedirect(route('admin.website-settings.index'));
 
     expect(SiteSetting::current()->contact_email)->toBe('allowed@example.com');
 });
 
 it('blocks guests from configuration routes', function () {
     $this->get(route('admin.configuration.index'))->assertRedirect(route('admin.login'));
-    $this->put(route('admin.configuration.update'), [])->assertRedirect(route('admin.login'));
+    $this->put(route('admin.website-settings.update'), [])->assertRedirect(route('admin.login'));
 });
 
 it('shares site settings with the homepage and contact page', function () {
