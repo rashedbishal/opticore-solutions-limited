@@ -210,6 +210,7 @@ class EmployeeController extends Controller
                 'extra_fields' => ProfileFields::for($employee),
                 'department_id' => $employee->department_id,
                 'weekly_off_days' => $employee->weekly_off_days,
+                'joining_template_id' => $employee->employmentType?->getAttribute('joining_template_id'),
                 'other_department_ids' => array_values(array_diff($employee->departmentIds(), [$employee->department_id])),
                 'timeline' => $employee->events()->get()->map(fn ($e): array => ['id' => $e->id, 'on' => $e->happened_on->toDateString(), 'detail' => $e->detail])->all(),
                 'status' => $employee->status,

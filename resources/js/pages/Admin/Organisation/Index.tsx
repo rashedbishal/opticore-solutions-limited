@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -29,6 +29,8 @@ interface Counted {
     notice_period_days?: number;
     festival_bonus_percent?: number;
     festival_bonus_after_months?: number;
+    joining_template_id?: number | null;
+    records_extra_hours?: boolean;
 }
 
 interface Step {
@@ -56,6 +58,15 @@ function NameRow({
     const [bonus, setBonus] = useState(
         String(item.festival_bonus_percent ?? ''),
     );
+    const [letter, setLetter] = useState(
+        String(item.joining_template_id ?? ''),
+    );
+    const [recordsHours, setRecordsHours] = useState(
+        item.records_extra_hours ?? true,
+    );
+    const letterTemplates =
+        (usePage().props.letterTemplates as { id: number; name: string }[]) ??
+        [];
     const [bonusMonths, setBonusMonths] = useState(
         String(item.festival_bonus_after_months ?? ''),
     );
@@ -95,6 +106,29 @@ function NameRow({
                         />
                     </label>
                     <label className="flex items-center gap-2 text-sm text-zinc-400">
+                        Joining letter
+                        <select
+                            value={letter}
+                            onChange={(e) => setLetter(e.target.value)}
+                            className={INPUT}
+                        >
+                            <option value="">None</option>
+                            {letterTemplates.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                    {t.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-zinc-400">
+                        <input
+                            type="checkbox"
+                            checked={recordsHours}
+                            onChange={(e) => setRecordsHours(e.target.checked)}
+                        />
+                        Records extra hours
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-zinc-400">
                         after months
                         <input
                             type="number"
@@ -126,6 +160,11 @@ function NameRow({
                                                 Number(bonus),
                                             festival_bonus_after_months:
                                                 Number(bonusMonths),
+                                            joining_template_id:
+                                                letter === ''
+                                                    ? null
+                                                    : Number(letter),
+                                            records_extra_hours: recordsHours,
                                         }),
                               },
                     )

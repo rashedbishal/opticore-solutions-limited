@@ -43,6 +43,7 @@ interface Props {
         extra_fields?: { id: number; label: string; value: string }[];
         other_department_ids?: number[];
         weekly_off_days?: number[] | null;
+        joining_template_id?: number | null;
         status: string;
         is_team_leader: boolean;
     } | null;
@@ -581,6 +582,24 @@ export default function EmployeeForm({
                     chosen={employee.other_department_ids ?? []}
                     departments={departments}
                 />
+            )}
+
+            {employee?.joining_template_id && (
+                <p className="mx-auto mt-6 max-w-4xl text-sm">
+                    <button
+                        type="button"
+                        className="font-bold text-cyan-300"
+                        onClick={() =>
+                            router.post(
+                                `/admin/employees/paperwork/templates/${employee.joining_template_id}/generate`,
+                                { employee_id: employee.id },
+                                { preserveScroll: true },
+                            )
+                        }
+                    >
+                        Make this person's joining letter
+                    </button>
+                </p>
             )}
 
             {employee && (

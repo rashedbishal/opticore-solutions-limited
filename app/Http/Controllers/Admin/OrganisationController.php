@@ -39,7 +39,8 @@ class OrganisationController extends Controller
                         ->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
                 ]),
             'designations' => Designation::query()->withCount('employees')->orderBy('name')->get(['id', 'name']),
-            'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days', 'festival_bonus_percent', 'festival_bonus_after_months']),
+            'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days', 'festival_bonus_percent', 'festival_bonus_after_months', 'joining_template_id', 'records_extra_hours']),
+            'letterTemplates' => \App\Models\DocumentTemplate::query()->orderBy('title')->get(['id', 'title as name']),
             'checklist' => OffboardingTemplate::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'title', 'is_active']),
         ]);
     }
@@ -108,6 +109,8 @@ class OrganisationController extends Controller
             'notice_period_days' => ['sometimes', 'integer', 'min:0', 'max:365'],
             'festival_bonus_percent' => ['sometimes', 'integer', 'min:0', 'max:100'],
             'festival_bonus_after_months' => ['sometimes', 'integer', 'min:0', 'max:120'],
+            'joining_template_id' => ['sometimes', 'nullable', 'integer', 'exists:admin.document_templates,id'],
+            'records_extra_hours' => ['sometimes', 'boolean'],
         ]));
 
         return back()->with('success', 'Employment type saved.');

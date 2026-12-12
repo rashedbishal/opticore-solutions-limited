@@ -92,7 +92,13 @@ class AttendanceController extends Controller
             'hours' => ['required', 'numeric', 'between:0.25,16'],
             'note' => ['required', 'string', 'max:255'],
         ]);
-        $employee = Employee::query()->where('admin_id', $request->user('admin')->getKey())->firstOrFail();
+        $employee = Employee::query()->where('admin_id', $request->user('admin')->getKey())->with('employmentType')->firstOrFail();
+
+        // Whether extra hours are recorded at all depends on the employment type (ORG-20).
+        if (! $employee->employmentType->getAttribute('records_extra_hours')) {
+            return back()->withErrors(['hours' => 'Extra hours are not recorded for your employment type.']);
+        }
+
         $entry = OvertimeEntry::query()->where('employee_id', $employee->id)->whereDate('work_date', $validated['work_date'])->first()
             ?? new OvertimeEntry(['employee_id' => $employee->id, 'work_date' => $validated['work_date']]);
 
