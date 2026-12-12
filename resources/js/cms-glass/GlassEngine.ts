@@ -738,10 +738,7 @@ export default class GlassEngine {
                     return;
                 }
 
-                const el = (e.target as HTMLElement | null)?.closest?.(
-                    '[data-gl], [data-gl-ov]',
-                ) as HTMLElement | null;
-                const item = el && this.lookup.get(el);
+                const item = this.itemAt(e.target as HTMLElement | null);
 
                 // as in the modal: pressing a control inside the sheet does not drag the sheet, and neither
                 // does grabbing its scrollbar
@@ -841,10 +838,7 @@ export default class GlassEngine {
             window,
             'click',
             ((e: MouseEvent) => {
-                const el = (e.target as HTMLElement | null)?.closest?.(
-                    '[data-gl], [data-gl-ov]',
-                ) as HTMLElement | null;
-                const item = el && this.lookup.get(el);
+                const item = this.itemAt(e.target as HTMLElement | null);
 
                 if (item?.st.cancelled && e.detail !== 0) {
                     e.preventDefault();
@@ -897,6 +891,25 @@ export default class GlassEngine {
     }
 
     private active: Item | null = null;
+
+    /**
+     * The control or sheet a press belongs to: the nearest glass ancestor that is a control or a card. Small
+     * glass parts inside a card (chips, rows, cells) do not take the press, so a table or card is always
+     * handled as the one sheet it is.
+     */
+    private itemAt(target: HTMLElement | null): Item | undefined {
+        for (let n = target; n; n = n.parentElement) {
+            if (n.hasAttribute('data-gl') || n.hasAttribute('data-gl-ov')) {
+                const item = this.lookup.get(n);
+
+                if (item && (item.kind === 'ctl' || item.sheet)) {
+                    return item;
+                }
+            }
+        }
+
+        return undefined;
+    }
     /** the control that was pressed last: a modal that opens soon after blooms out of it */
     private trigger: {
         cx: number;
@@ -1244,6 +1257,13 @@ export default class GlassEngine {
 
             if (getComputedStyle(el).position === 'sticky') {
                 el.setAttribute('data-gl-keep', '');
+                continue;
+            }
+
+            // the parts of a table (rows, cells) are not glass of their own: the table's panel is the sheet
+            if (
+                /^(TR|TD|TH|THEAD|TBODY|TFOOT|TABLE|CAPTION)$/.test(el.tagName)
+            ) {
                 continue;
             }
 
