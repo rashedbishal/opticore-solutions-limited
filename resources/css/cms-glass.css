@@ -1406,3 +1406,15 @@ html.cms-glass-root *::after {
         Arial,
         sans-serif !important;
 }
+
+/* a card that behaves like the demo's sheet: dragging it must not select its text */
+html.cms-gl [data-gl-sheet] {
+    user-select: none;
+    -webkit-user-drag: none;
+    will-change: translate;
+}
+
+/* the shared layer draws the rim, so the element's own border would show a second outline */
+html.cms-gl [data-gl] {
+    border-color: transparent !important;
+}

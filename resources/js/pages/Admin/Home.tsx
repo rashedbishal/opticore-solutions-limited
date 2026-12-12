@@ -19,6 +19,7 @@ export default function Home({ sections }: HomeProps) {
             {sections.map((section, index) => (
                 <motion.div
                     key={section.key}
+                    data-gl-sheet=""
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: index * 0.08 }}

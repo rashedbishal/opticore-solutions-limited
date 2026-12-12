@@ -28,6 +28,9 @@ type Item = {
     nested: boolean;
     clips: HTMLElement[];
     draggable: boolean;
+    /** a whole card that behaves like the demo's modal sheet: press anywhere, drag, jelly release */
+    sheet: boolean;
+    fading?: boolean;
     S: Springs;
     st: PointerState;
     base: { cx: number; cy: number; w: number; h: number };
@@ -504,7 +507,16 @@ export default class GlassEngine {
                 ) as HTMLElement | null;
                 const item = el && this.lookup.get(el);
 
-                if (item) {
+                // as in the modal: pressing a control inside the sheet does not drag the sheet
+                if (
+                    item &&
+                    !(
+                        item.sheet &&
+                        (e.target as HTMLElement).closest(
+                            "button, a, input, textarea, select, [role='button']",
+                        )
+                    )
+                ) {
                     this.press(item, e);
                 }
             }) as never,
@@ -840,8 +852,11 @@ export default class GlassEngine {
                 nested: false,
                 clips,
                 // buttons and links can be pressed and dragged like the demo's droplet; fields and panels only light up
+                sheet: el.hasAttribute('data-gl-sheet'),
                 draggable:
-                    kind === 'ctl' && el.matches("button, a, [role='button']"),
+                    el.hasAttribute('data-gl-sheet') ||
+                    (kind === 'ctl' &&
+                        el.matches("button, a, [role='button']")),
                 S: newSprings(),
                 st: newState(),
                 base: { cx: 0, cy: 0, w: 1, h: 1 },
@@ -996,12 +1011,19 @@ export default class GlassEngine {
         gl.uniform2f(g.u.uView, view.w, view.h);
         gl.uniform1f(g.u.uDpr, view.dpr);
 
-        const hoverEl = document
-            .elementFromPoint(this.cursor.x, this.cursor.y)
-            ?.closest('[data-gl], [data-gl-ov]') as HTMLElement | null;
+        const rawEl = document.elementFromPoint(this.cursor.x, this.cursor.y);
+        const hoverEl = rawEl?.closest(
+            '[data-gl], [data-gl-ov]',
+        ) as HTMLElement | null;
         const now = performance.now();
 
-        for (const item of this.items) {
+        // whatever is being held or is still swinging is drawn last, so it stays on top of its neighbours
+        const ordered = [
+            ...this.items.filter((i) => !i.dom.on),
+            ...this.items.filter((i) => i.dom.on),
+        ];
+
+        for (const item of ordered) {
             const el = item.el;
 
             if (!el.isConnected) {
@@ -1031,21 +1053,23 @@ export default class GlassEngine {
 
             const over =
                 hoverEl === el ||
-                (!!hoverEl && el.contains(hoverEl) && item.kind === 'ctl');
+                (!!hoverEl && el.contains(hoverEl) && item.kind === 'ctl') ||
+                (item.sheet && !!rawEl && el.contains(rawEl));
 
             if (over && !st.over && !item.st.down) {
                 // the pointer arrives: a little squash and slosh
-                S.squash.v += item.draggable ? 1.25 : 0;
-                S.slosh.v += item.draggable
-                    ? Math.sign(this.cursor.x - cx) * 0.8
-                    : 0;
+                S.squash.v += item.draggable && !item.sheet ? 1.25 : 0;
+                S.slosh.v +=
+                    item.draggable && !item.sheet
+                        ? Math.sign(this.cursor.x - cx) * 0.8
+                        : 0;
             } else if (
                 !over &&
                 st.over &&
                 !st.down &&
                 now - st.wobbleFrom > 1200
             ) {
-                S.squash.v -= item.draggable ? 0.5 : 0;
+                S.squash.v -= item.draggable && !item.sheet ? 0.5 : 0;
             }
 
             st.over = over;
@@ -1077,7 +1101,24 @@ export default class GlassEngine {
             let stretchX = 0;
             let stretchY = 0;
 
-            if (drag && st.down) {
+            const sheet = item.sheet;
+
+            if (sheet && st.down) {
+                // the modal sheet: the whole card follows the finger, held back like a rubber band
+                const dx = st.mx - st.sx;
+                const dy = st.my - st.sy;
+                const dist = Math.hypot(dx, dy) || 1;
+                const give = dist / (dist + 190);
+                bx = band(dx, 90);
+                by = band(dy, 62);
+                tx = (dx / dist) * give * 20;
+                ty = (dy / dist) * give * 24;
+                stretchX = (Math.abs(dx) / dist) * give * 0.35;
+                stretchY = (Math.abs(dy) / dist) * give * 0.35;
+            } else if (sheet && st.over) {
+                tx = st.mx * 0.012;
+                ty = st.my * 0.016;
+            } else if (drag && st.down) {
                 const dx = st.mx - st.sx;
                 const dy = st.my - st.sy;
                 const dist = Math.hypot(dx, dy) || 1;
@@ -1088,17 +1129,20 @@ export default class GlassEngine {
                 ty = (dy / dist) * give * h * 0.35;
                 stretchX = (Math.abs(dx) / dist) * give * 0.6;
                 stretchY = (Math.abs(dy) / dist) * give * 0.6;
-            } else if (drag && st.over) {
+            } else if (drag && st.over && !sheet) {
                 tx = st.mx * 0.03;
                 ty = st.my * 0.13;
             }
 
             const since = (now - st.wobbleFrom) / 1000;
-            const free = !st.down && since < 3;
-            const settle = Math.min(Math.max((since - 1.7) / 1.3, 0), 1);
+            const free = !st.down && since < (sheet ? 2.2 : 3);
+            const settle = sheet
+                ? Math.min(Math.max(since - 1.2, 0), 1)
+                : Math.min(Math.max((since - 1.7) / 1.3, 0), 1);
             const ease = settle * settle * (3 - 2 * settle);
+            const lo = sheet ? 5.4 : 8.6;
             const damp = (held: number) =>
-                free ? 8.6 + (held - 8.6) * ease : held;
+                free ? lo + (held - lo) * ease : held;
             const tune = (k: number) => (free ? 170 + (k - 170) * ease : k);
 
             const awake =
@@ -1113,7 +1157,41 @@ export default class GlassEngine {
                 for (let left = dt; left > 0; left -= 1 / 240) {
                     const t = Math.min(left, 1 / 240);
 
-                    if (drag) {
+                    if (sheet) {
+                        // the modal sheet's own springs
+                        stepSpring(S.pullX, tx, tune(190), damp(22), t);
+                        stepSpring(S.pullY, ty, tune(190), damp(22), t);
+                        stepSpring(
+                            S.bodyX,
+                            bx,
+                            st.down ? 260 : 300,
+                            st.down ? 26 : 15,
+                            t,
+                        );
+                        stepSpring(
+                            S.bodyY,
+                            by,
+                            st.down ? 260 : 300,
+                            st.down ? 26 : 15,
+                            t,
+                        );
+                        stepSpring(S.longX, stretchX, tune(210), damp(18), t);
+                        stepSpring(S.longY, stretchY, tune(210), damp(18), t);
+                        stepSpring(
+                            S.jiggle,
+                            free ? 1.4 * (1 - ease) : 0,
+                            260,
+                            32,
+                            t,
+                        );
+                        stepSpring(
+                            S.swell,
+                            pressed ? 0.07 : 0,
+                            330,
+                            pressed ? 24 : 21,
+                            t,
+                        );
+                    } else if (drag) {
                         stepSpring(
                             S.pullX,
                             tx,
@@ -1211,27 +1289,37 @@ export default class GlassEngine {
             // squash and stretch, roughly keeping the droplet's area constant
             const wide = 1 + S.jiggle.x;
             const tall = (S.longY.x - S.longX.x) * S.jiggle.x;
-            const scaleX =
-                (1 + S.swell.x * 0.8) *
-                (1 + S.grow.x) *
-                (1 + S.squash.x * 0.6) *
-                (1 + (S.longX.x * 0.14 - S.longY.x * 0.09) * wide) *
-                (1 - tall * 0.05);
-            const scaleY =
-                (((1 + S.swell.x * 1.5) * (1 + S.grow.x)) / (1 + S.squash.x)) *
-                (1 + (S.longY.x * 0.04 - S.longX.x * 0.08) * wide) *
-                (1 + tall * 0.07);
+            const scaleX = sheet
+                ? (1 + S.swell.x) *
+                  (1 + (S.longX.x * 0.07 - S.longY.x * 0.045) * wide) *
+                  (1 - tall * 0.03)
+                : (1 + S.swell.x * 0.8) *
+                  (1 + S.grow.x) *
+                  (1 + S.squash.x * 0.6) *
+                  (1 + (S.longX.x * 0.14 - S.longY.x * 0.09) * wide) *
+                  (1 - tall * 0.05);
+            const scaleY = sheet
+                ? (1 + S.swell.x) *
+                  (1 + (S.longY.x * 0.06 - S.longX.x * 0.045) * wide) *
+                  (1 + tall * 0.04)
+                : (((1 + S.swell.x * 1.5) * (1 + S.grow.x)) /
+                      (1 + S.squash.x)) *
+                  (1 + (S.longY.x * 0.04 - S.longX.x * 0.08) * wide) *
+                  (1 + tall * 0.07);
 
             // the control's own contents float inside the glass, a little behind its surface
             if (drag) {
                 const nx =
                     S.pullX.x * 0.3 +
                     S.bodyX.x +
-                    S.mouseX.x * 0.012 * S.hover.x;
+                    (sheet ? 0 : S.mouseX.x * 0.012 * S.hover.x);
                 const ny =
-                    S.pullY.x * 0.3 + S.bodyY.x + S.mouseY.x * 0.04 * S.hover.x;
-                const nsx = 1 + (scaleX - 1) * 0.7;
-                const nsy = 1 + (scaleY - 1) * 0.7;
+                    S.pullY.x * 0.3 +
+                    S.bodyY.x +
+                    (sheet ? 0 : S.mouseY.x * 0.04 * S.hover.x);
+                // a sheet's contents are not scaled, only moved with it
+                const nsx = sheet ? 1 : 1 + (scaleX - 1) * 0.7;
+                const nsy = sheet ? 1 : 1 + (scaleY - 1) * 0.7;
                 const moving = awake || dom.on;
 
                 if (moving) {
@@ -1248,6 +1336,7 @@ export default class GlassEngine {
                         dom.tx = dom.ty = 0;
                         dom.sx = dom.sy = 1;
                         dom.on = false;
+                        el.style.removeProperty('z-index');
                     } else {
                         el.style.setProperty(
                             'translate',
@@ -1262,7 +1351,26 @@ export default class GlassEngine {
                         dom.sx = nsx;
                         dom.sy = nsy;
                         dom.on = true;
+                        el.style.setProperty('z-index', '40');
                     }
+                }
+            }
+
+            // touched: a sheet's contents fade into the light near the fingertip only (as in the modal)
+            if (sheet) {
+                const press = Math.min(Math.max(S.blur.x, 0), 1);
+
+                if (press > 0.01) {
+                    const fx = S.mouseX.x - dom.tx + w / 2;
+                    const fy = S.mouseY.x - dom.ty + h / 2;
+                    const fade = `radial-gradient(circle 130px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.85).toFixed(3)}) 20%, #000)`;
+                    el.style.setProperty('mask-image', fade);
+                    el.style.setProperty('-webkit-mask-image', fade);
+                    item.fading = true;
+                } else if (item.fading) {
+                    el.style.removeProperty('mask-image');
+                    el.style.removeProperty('-webkit-mask-image');
+                    item.fading = false;
                 }
             }
 
