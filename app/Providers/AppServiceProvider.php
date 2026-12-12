@@ -36,6 +36,7 @@ use Spatie\Health\Checks\Checks\DebugModeCheck;
 use Spatie\Health\Checks\Checks\OptimizedAppCheck;
 use Spatie\Health\Checks\Checks\ScheduleCheck;
 use Spatie\Health\Checks\Checks\UsedDiskSpaceCheck;
+use App\Support\Health\VirusScannerCheck;
 use Spatie\Health\Facades\Health;
 
 class AppServiceProvider extends ServiceProvider
@@ -135,6 +136,7 @@ class AppServiceProvider extends ServiceProvider
             ScheduleCheck::new(),
             DebugModeCheck::new(),
             OptimizedAppCheck::new(),
+            VirusScannerCheck::new()->name('Virus scanner'),
         ]);
     }
 

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * Two-factor sign-in for staff. Optional until the mother admin requires it.
+ * Two-factor sign-in for staff. Required for everyone by default (SEC-01); the mother admin can switch the requirement off.
  */
 class TwoFactor
 {
@@ -20,7 +20,8 @@ class TwoFactor
 
     public static function required(): bool
     {
-        return (AgencySettings::all()[self::REQUIRED_KEY] ?? '0') === '1';
+        // Mandatory for all staff unless the mother admin has switched it off (SEC-01).
+        return (AgencySettings::all()[self::REQUIRED_KEY] ?? (config('security.two_factor_default') ? '1' : '0')) === '1';
     }
 
     public static function setRequired(bool $required): void

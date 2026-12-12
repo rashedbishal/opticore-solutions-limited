@@ -36,7 +36,9 @@ class ScanUploads
 
             // 0 clean, 1 infected, anything else means it could not be checked.
             if ($process->getExitCode() === 1) {
-                Log::warning('An infected upload was refused.', ['name' => $file->getClientOriginalName(), 'ip' => $request->ip()]);
+                // Kept apart, never opened, so it can be looked at and then removed (SEC-14).
+                $held = $file->storeAs('quarantine', now()->format('Ymd-His').'-'.bin2hex(random_bytes(4)).'.held', 'local');
+                Log::warning('An infected upload was refused and quarantined.', ['name' => $file->getClientOriginalName(), 'ip' => $request->ip(), 'held_as' => $held]);
 
                 throw ValidationException::withMessages(['file' => 'This file looks infected and was refused.']);
             }

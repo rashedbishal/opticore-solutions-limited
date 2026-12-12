@@ -7,6 +7,9 @@ return [
     // SEC-09: days before a staff password must be changed (0 = never).
     'password_days' => (int) env('ADMIN_PASSWORD_DAYS', 90),
 
+    // SEC-01: staff must use two-step sign-in unless the mother admin switches the rule off.
+    'two_factor_default' => (bool) env('TWO_FACTOR_DEFAULT', true),
+
     // SEC-14: path of the ClamAV scanner, e.g. /usr/bin/clamdscan. Empty = uploads are not scanned.
     'clamav' => env('CLAMAV_PATH'),
 
