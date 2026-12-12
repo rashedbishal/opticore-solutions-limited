@@ -17,6 +17,7 @@ use App\Models\Salary;
 use App\Models\SalaryAdvance;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Attendance\AttendanceClock;
+use App\Support\AgencySettings;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -159,6 +160,20 @@ class Payroll
             $bonus = BigDecimal::of($salary->gross)->multipliedBy($percent)->dividedBy(100, 2, RoundingMode::HalfUp);
             $allow = $allow->plus($bonus);
             $lines[] = ['label' => "Festival bonus ({$percent}% of salary)", 'amount' => (string) $bonus->toScale(2)];
+        }
+
+        // Days worked on an off day or holiday, paid as the admin set (ATT-13). 0 = only recorded.
+        $offPercent = AgencySettings::int('attendance.off_day_pay_percent');
+
+        if ($offPercent > 0) {
+            $worked = AttendanceRecord::query()->where('employee_id', $employee->id)->where('is_off_day', true)->whereBetween('work_date', [$month, $end])->count();
+
+            if ($worked > 0) {
+                $perDay = BigDecimal::of($salary->gross)->dividedBy($daysInMonth, 4, RoundingMode::HalfUp);
+                $extra = $perDay->multipliedBy($worked)->multipliedBy($offPercent)->dividedBy(100, 2, RoundingMode::HalfUp);
+                $allow = $allow->plus($extra);
+                $lines[] = ['label' => "Worked {$worked} off day(s) at {$offPercent}%", 'amount' => (string) $extra->toScale(2)];
+            }
         }
 
         // One-off changes an admin made for this month.
