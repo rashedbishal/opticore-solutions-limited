@@ -1167,6 +1167,15 @@ export default class GlassEngine {
                 st.my = 0;
             }
 
+            // a card being dragged must not leave its text highlighted
+            if (
+                item.sheet &&
+                st.down &&
+                Math.hypot(st.mx - st.sx, st.my - st.sy) > 3
+            ) {
+                window.getSelection()?.removeAllRanges();
+            }
+
             const pressed = st.down || now < st.tapUntil;
             const drag = item.draggable;
 
