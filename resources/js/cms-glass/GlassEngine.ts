@@ -1667,10 +1667,14 @@ export default class GlassEngine {
                     (sheet ? 0 : S.mouseY.x * 0.04 * S.hover.x) +
                     (en ? en.y.x : 0);
                 // a sheet's contents are not scaled, only moved with it (except while it blooms)
+                // In the demo's modal the contents grow and stretch together with the sheet (the field is wider while the
+                // sheet is held), so a sheet's contents take its whole scale; a button's label takes 70% of it.
                 const nsx =
-                    (sheet ? 1 : 1 + (scaleX - 1) * 0.7) * (en ? en.w.x : 1);
+                    (sheet ? scaleX : 1 + (scaleX - 1) * 0.7) *
+                    (en ? en.w.x : 1);
                 const nsy =
-                    (sheet ? 1 : 1 + (scaleY - 1) * 0.7) * (en ? en.h.x : 1);
+                    (sheet ? scaleY : 1 + (scaleY - 1) * 0.7) *
+                    (en ? en.h.x : 1);
                 const moving = awake || dom.on;
 
                 if (moving) {
