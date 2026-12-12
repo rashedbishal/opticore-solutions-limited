@@ -507,15 +507,11 @@ export default class GlassEngine {
                 ) as HTMLElement | null;
                 const item = el && this.lookup.get(el);
 
-                // as in the modal: pressing a control inside the sheet does not drag the sheet
+                // as in the modal: pressing a control inside the sheet does not drag the sheet, and neither
+                // does grabbing its scrollbar
                 if (
                     item &&
-                    !(
-                        item.sheet &&
-                        (e.target as HTMLElement).closest(
-                            "button, a, input, textarea, select, [role='button']",
-                        )
-                    )
+                    !(item.sheet && this.isControlOrScrollbar(item, e))
                 ) {
                     this.press(item, e);
                 }
@@ -540,6 +536,18 @@ export default class GlassEngine {
             }) as never,
             { passive: true },
         );
+        // dragging a card must not also select its text (a plain press and double-click still can)
+        on(document, 'selectstart', ((e: Event) => {
+            const a = this.active;
+
+            if (
+                a?.st.down &&
+                a.sheet &&
+                Math.hypot(a.st.mx - a.st.sx, a.st.my - a.st.sy) > 2
+            ) {
+                e.preventDefault();
+            }
+        }) as never);
         // a drag that ended well outside the control cancels its click, as on iOS
         on(
             window,
@@ -600,6 +608,29 @@ export default class GlassEngine {
 
     private active: Item | null = null;
 
+    private isControlOrScrollbar(item: Item, e: PointerEvent) {
+        const target = e.target as HTMLElement;
+
+        if (
+            target.closest(
+                "button, a, input, textarea, select, label, summary, [role='button'], [contenteditable='true']",
+            )
+        ) {
+            return true;
+        }
+
+        // grabbing a scrollbar of the card must scroll, not drag
+        const el = item.el;
+        const r = el.getBoundingClientRect();
+
+        return (
+            (el.scrollHeight > el.clientHeight + 1 &&
+                e.clientX > r.left + el.clientLeft + el.clientWidth) ||
+            (el.scrollWidth > el.clientWidth + 1 &&
+                e.clientY > r.top + el.clientTop + el.clientHeight)
+        );
+    }
+
     private press(item: Item, e: PointerEvent) {
         const { st, S, base } = item;
         st.down = true;
@@ -655,6 +686,12 @@ export default class GlassEngine {
     private onMove(e: PointerEvent) {
         this.cursor.x = e.clientX;
         this.cursor.y = e.clientY;
+
+        if (this.active?.st.down) {
+            this.active.st.mx = e.clientX - this.active.base.cx;
+            this.active.st.my = e.clientY - this.active.base.cy;
+        }
+
         const sc = Math.max(this.view.w / 1600, this.view.h / 900);
         this.target.x = (e.clientX - (this.view.w - 1600 * sc) / 2) / sc;
         this.target.y = (e.clientY - (this.view.h - 900 * sc) / 2) / sc;
@@ -865,6 +902,26 @@ export default class GlassEngine {
             item.kind = kind;
             item.radius = radius;
             item.clips = clips;
+            // Cards, table panels and modals behave like the demo's modal sheet. Page-level wrappers, bars that
+            // stay in place (sidebar, top bar) and small chips do not.
+            const explicit = el.hasAttribute('data-gl-sheet');
+            const bigEnough = r.width >= 140 && r.height >= 64;
+            const wholePage =
+                r.width > this.view.w * 0.92 && r.height > this.view.h * 0.7;
+            const pinned = cs.position === 'fixed' || cs.position === 'sticky';
+            const modalPane = this.overlay
+                ? el.matches("[role='dialog'], [aria-modal='true']") ||
+                  (kind === 'panel' && r.width >= 260 && r.height >= 120)
+                : false;
+            item.sheet =
+                explicit ||
+                (kind === 'panel' &&
+                    (this.overlay
+                        ? modalPane
+                        : bigEnough && !wholePage && !pinned));
+            item.draggable =
+                item.sheet ||
+                (kind === 'ctl' && el.matches("button, a, [role='button']"));
             list.push(item);
             found.add(el);
 
