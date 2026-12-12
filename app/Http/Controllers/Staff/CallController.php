@@ -93,7 +93,15 @@ class CallController extends Controller
 
         // Taken from the request rather than the validated list, which drops
         // the other fields a browser needs on a connection candidate.
-        $this->send(Employee::query()->findOrFail($validated['to']), $call, $validated['type'], $me, $request->input('data'));
+        $data = $request->input('data');
+
+        // A session description must end with a line break, and the request middleware trims
+        // trailing whitespace from every string, so it is put back (found by a real call test).
+        if (isset($data['sdp']) && is_string($data['sdp'])) {
+            $data['sdp'] = rtrim($data['sdp'])."\r\n";
+        }
+
+        $this->send(Employee::query()->findOrFail($validated['to']), $call, $validated['type'], $me, $data);
 
         return response()->json(['ok' => true]);
     }
