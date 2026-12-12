@@ -3,12 +3,18 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Deliverable;
+use App\Models\DeliverableVersion;
 use App\Models\Invoice;
 use App\Models\OrderRequest;
 use App\Models\Project;
 use App\Models\Quotation;
 use App\Models\User;
+use App\Support\Orders\OrderNotifications;
+use App\Support\Projects\Deliverables;
+use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
+use App\Support\Quotations\Quotations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -77,5 +83,98 @@ class ClientApiController extends Controller
     {
         return response()->json(['data' => Project::query()->with('status:id,name')->latest()->limit(100)->get()
             ->map(fn (Project $p): array => ['id' => $p->id, 'reference' => $p->reference, 'name' => $p->name, 'status' => $p->status->name, 'progress' => $projects->progress($p), 'due_on' => $p->due_on?->toDateString()])->all()]);
+    }
+
+    private const VISIBLE_QUOTATIONS = [Quotation::SENT, Quotation::APPROVED, Quotation::REJECTED, Quotation::EXPIRED];
+
+    private function quotation(string $reference): Quotation
+    {
+        return Quotation::query()->where('reference', $reference)->whereIn('status', self::VISIBLE_QUOTATIONS)->firstOrFail();
+    }
+
+    public function quotation_show(string $reference): JsonResponse
+    {
+        $q = $this->quotation($reference);
+        $v = $q->currentVersion();
+
+        return response()->json(['data' => [
+            'reference' => $q->reference, 'status' => $q->status, 'currency' => $v->currency, 'total' => $v->total, 'subtotal' => $v->subtotal,
+            'vat_amount' => $v->vat_amount, 'discount_amount' => $v->discount_amount, 'lines' => $v->lines, 'payment_terms' => $v->payment_terms,
+            'terms' => $v->fullTerms(), 'valid_until' => $v->valid_until?->toDateString(),
+        ]]);
+    }
+
+    public function quotation_approve(Request $request, string $reference, Quotations $quotations, OrderNotifications $notifications): JsonResponse
+    {
+        $q = $this->quotation($reference);
+
+        try {
+            $order = $quotations->approve($q, $request->user(), $request->ip(), $request->userAgent());
+        } catch (\LogicException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        $notifications->quotationApproved($q->refresh(), $order);
+
+        return response()->json(['data' => ['order' => $order->reference]]);
+    }
+
+    public function quotation_reject(Request $request, string $reference, Quotations $quotations, OrderNotifications $notifications): JsonResponse
+    {
+        $q = $this->quotation($reference);
+        $validated = $request->validate(['reason' => ['nullable', 'string', 'max:2000']]);
+
+        try {
+            $quotations->reject($q, $request->user(), $validated['reason'] ?? null, $request->ip(), $request->userAgent());
+        } catch (\LogicException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        $notifications->quotationRejected($q->refresh());
+
+        return response()->json(['data' => ['status' => 'rejected']]);
+    }
+
+    public function project_show(Request $request, string $id, ProjectRoom $room): JsonResponse
+    {
+        $project = Project::query()->with('status:id,name')->findOrFail($id);
+        $member = $room->isClientMember($project->id, $request->user()->id);
+
+        return response()->json(['data' => [
+            'reference' => $project->reference, 'name' => $project->name, 'status' => $project->status->name, 'due_on' => $project->due_on?->toDateString(),
+            'deliverables' => Deliverable::where('project_id', $project->id)->with('versions')->get()->map(fn (Deliverable $d): array => [
+                'name' => $d->name,
+                'versions' => $d->versions->filter(fn (DeliverableVersion $v): bool => $v->released_at !== null)->map(fn (DeliverableVersion $v): array => ['id' => $v->id, 'version' => $v->version, 'file' => $v->original_name, 'decision' => $v->client_decision, 'can_decide' => $v->client_decision === null && $v->id === $d->versions->first()?->id])->values()->all(),
+            ])->filter(fn (array $d): bool => $d['versions'] !== [])->values()->all(),
+            // Staff-only notes never reach this: the room filters them out for a client.
+            'messages' => $member ? $room->messages($project->id, true) : null,
+        ]]);
+    }
+
+    public function project_message(Request $request, string $id, ProjectRoom $room): JsonResponse
+    {
+        $project = Project::query()->findOrFail($id);
+        abort_unless($room->isClientMember($project->id, $request->user()->id), 403);
+        $validated = $request->validate(['body' => ['required', 'string', 'max:5000']]);
+
+        $room->post($project, $request->user()->name, $validated['body'], true, false, null, null);
+
+        return response()->json(['data' => ['ok' => true]], 201);
+    }
+
+    public function deliverable_decide(Request $request, string $version, Deliverables $deliverables): JsonResponse
+    {
+        $v = DeliverableVersion::query()->findOrFail($version);
+        // Released versions of this client's own projects only; anything else is not found.
+        abort_unless($v->released_at !== null && Project::query()->whereKey($v->deliverable->project_id)->exists(), 404);
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'note' => ['nullable', 'string', 'max:2000']]);
+
+        try {
+            $deliverables->clientDecide($v, (bool) $validated['approve'], $validated['note'] ?? null, $request->user());
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['message' => collect($e->errors())->flatten()->first()], 422);
+        }
+
+        return response()->json(['data' => ['decision' => $v->refresh()->client_decision]]);
     }
 }

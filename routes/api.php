@@ -73,6 +73,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('quotations', [ClientApiController::class, 'quotations'])->name('quotations');
         Route::get('invoices', [ClientApiController::class, 'invoices'])->name('invoices');
         Route::get('projects', [ClientApiController::class, 'projects'])->name('projects');
+        Route::get('quotations/{reference}', [ClientApiController::class, 'quotation_show'])->name('quotations.show');
+        Route::post('quotations/{reference}/approve', [ClientApiController::class, 'quotation_approve'])->middleware('throttle:10,1')->name('quotations.approve');
+        Route::post('quotations/{reference}/reject', [ClientApiController::class, 'quotation_reject'])->middleware('throttle:10,1')->name('quotations.reject');
+        Route::get('projects/{id}', [ClientApiController::class, 'project_show'])->name('projects.show');
+        Route::post('projects/{id}/messages', [ClientApiController::class, 'project_message'])->middleware('throttle:30,1')->name('projects.messages');
+        Route::post('deliverable-versions/{version}/decision', [ClientApiController::class, 'deliverable_decide'])->middleware('throttle:20,1')->name('deliverables.decide');
     });
 
     // Staff: read only, own data only. The token is made inside the staff portal.
@@ -82,5 +88,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('alerts', [StaffApiController::class, 'alerts'])->name('alerts');
         Route::get('leave', [StaffApiController::class, 'leave'])->name('leave');
         Route::get('payslips', [StaffApiController::class, 'payslips'])->name('payslips');
+        Route::post('leave-requests', [StaffApiController::class, 'requestLeave'])->middleware('throttle:10,1')->name('leave.request');
+        Route::post('alerts/read', [StaffApiController::class, 'readAlerts'])->name('alerts.read');
     });
 });

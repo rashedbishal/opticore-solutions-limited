@@ -74,4 +74,33 @@ class StaffApiController extends Controller
             ->sortByDesc(fn (Payslip $p) => $p->run->period)->values()
             ->map(fn (Payslip $p): array => ['period' => $p->run->period, 'net' => $p->net, 'pay_method' => $p->pay_method])->all()]);
     }
+
+    /**
+     * Ask for leave, exactly as the portal does: the same rules and the same approvers.
+     */
+    public function requestLeave(Request $request, Leaves $leaves): JsonResponse
+    {
+        $validated = $request->validate([
+            'leave_type_id' => ['required', 'integer', 'exists:admin.leave_types,id'],
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+            'half_day' => ['sometimes', 'boolean'],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $leave = $leaves->request($this->employee($request), (int) $validated['leave_type_id'], \Illuminate\Support\Carbon::parse($validated['from']), \Illuminate\Support\Carbon::parse($validated['to']), (bool) ($validated['half_day'] ?? false), $validated['reason'] ?? null);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['message' => collect($e->errors())->flatten()->first()], 422);
+        }
+
+        return response()->json(['data' => ['id' => $leave->id, 'status' => $leave->status]], 201);
+    }
+
+    public function readAlerts(Request $request): JsonResponse
+    {
+        StaffNotice::query()->where('admin_id', $request->user()->getKey())->whereNull('read_at')->update(['read_at' => now()]);
+
+        return response()->json(['data' => ['ok' => true]]);
+    }
 }
