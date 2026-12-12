@@ -12,6 +12,9 @@ const CONTROLS =
     "button, a[class*='rounded'][class*='px-'][class*='py-'], [role='button'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='submit'], [type='button']), textarea";
 const PANELS =
     "[class*='bg-[#0'], [class*='bg-[#1'], [class*='bg-white/'], [class*='bg-black/'], [class*='bg-zinc-8'], [class*='bg-zinc-9']";
+// Card-shaped areas that carry no background class of their own: rounded and bordered, or the portal panels.
+const GENERIC =
+    "[class*='rounded-xl'][class*='border'], [class*='rounded-2xl'][class*='border'], [class*='rounded-3xl'][class*='border'], [class*='rounded-[2rem]'][class*='border'], [class*='rounded-lg'][class*='border'], .neo-panel, .neo-panel-elevated";
 const SKIP =
     "[role='switch'], [role='checkbox'], [role='option'], [data-plain], .gs-option, .gs-pill, .gs-goo-on, [data-gl-skip]";
 // Anything inside a modal keeps the CSS glass (it sits above the page and must blur it).
@@ -570,9 +573,11 @@ export default class GlassEngine {
             { capture: true },
         );
         on(window, 'dragstart', ((e: DragEvent) => {
+            // never the browser's own link/image drag while a glass control or card is being held
             if (
+                this.active?.st.down ||
                 (e.target as HTMLElement | null)?.closest?.(
-                    '[data-gl="ctl"], [data-gl-ov="ctl"]',
+                    '[data-gl="ctl"], [data-gl-ov="ctl"], [data-gl-sheet]',
                 )
             ) {
                 e.preventDefault();
@@ -611,12 +616,19 @@ export default class GlassEngine {
     private isControlOrScrollbar(item: Item, e: PointerEvent) {
         const target = e.target as HTMLElement;
 
-        if (
-            target.closest(
-                "button, a, input, textarea, select, label, summary, [role='button'], [contenteditable='true']",
-            )
+        // an interactive element INSIDE the card; a card that is itself a link or button still drags
+        for (
+            let n: HTMLElement | null = target;
+            n && n !== item.el;
+            n = n.parentElement
         ) {
-            return true;
+            if (
+                n.matches(
+                    "button, a, input, textarea, select, label, summary, [role='button'], [contenteditable='true']",
+                )
+            ) {
+                return true;
+            }
         }
 
         // grabbing a scrollbar of the card must scroll, not drag
@@ -667,6 +679,11 @@ export default class GlassEngine {
         st.cancelled =
             Math.abs(st.mx) > base.w / 2 + 20 ||
             Math.abs(st.my) > base.h / 2 + 20;
+
+        if (item.sheet && Math.hypot(st.mx - st.sx, st.my - st.sy) > 12) {
+            st.cancelled = true; // a drag only plays with the card; it is not a click
+        }
+
         st.down = false;
         st.id = null;
         const h = base.h;
@@ -801,8 +818,8 @@ export default class GlassEngine {
         const list: Item[] = [];
         const nodes = this.root.querySelectorAll<HTMLElement>(
             this.overlay
-                ? `${CONTROLS}, ${PANELS}, [role='dialog'], [aria-modal='true']`
-                : `${CONTROLS}, ${PANELS}`,
+                ? `${CONTROLS}, ${PANELS}, ${GENERIC}, [role='dialog'], [aria-modal='true']`
+                : `${CONTROLS}, ${PANELS}, ${GENERIC}`,
         );
 
         for (const el of nodes) {
@@ -841,6 +858,16 @@ export default class GlassEngine {
             const r = el.getBoundingClientRect();
 
             if (r.width < 6 || r.height < 6) {
+                continue;
+            }
+
+            // a generic bordered shape only counts as a card when it is card-sized (not a chip or badge)
+            if (
+                !el.matches(CONTROLS) &&
+                !el.matches(PANELS) &&
+                !el.matches("[role='dialog'], [aria-modal='true']") &&
+                (r.width < 140 || r.height < 64)
+            ) {
                 continue;
             }
 
