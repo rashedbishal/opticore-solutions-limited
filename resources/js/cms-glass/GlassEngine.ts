@@ -1050,12 +1050,13 @@ export default class GlassEngine {
 
             st.over = over;
 
-            if (!st.down) {
+            if (st.down || over) {
                 st.mx = this.cursor.x - cx;
                 st.my = this.cursor.y - cy;
-            } else if (this.active === item) {
-                st.mx = this.cursor.x - cx;
-                st.my = this.cursor.y - cy;
+            } else {
+                // not touched: the light settles back to the centre, so an idle control can fall asleep
+                st.mx = 0;
+                st.my = 0;
             }
 
             const pressed = st.down || now < st.tapUntil;
@@ -1265,15 +1266,19 @@ export default class GlassEngine {
                 }
             }
 
+            // The glass is drawn around the control as it will be shown (its own translate and scale), so the
+            // text can never leave it; only the droplet stretch toward the pointer is added by the shader.
+            const dcx = cx + dom.tx;
+            const dcy = cy + dom.ty;
             const stretching = drag && (awake || dom.on);
             const padX = stretching ? h * 5 + MARGIN : MARGIN;
             const padY = stretching ? h * 3.2 + MARGIN : MARGIN;
 
             // clip to scrolling parents
-            let cl = Math.max(cx - w / 2 - padX, 0);
-            let ct = Math.max(cy - h / 2 - padY, 0);
-            let cr = Math.min(cx + w / 2 + padX, view.w);
-            let cb = Math.min(cy + h / 2 + padY, view.h);
+            let cl = Math.max(dcx - w / 2 - padX, 0);
+            let ct = Math.max(dcy - h / 2 - padY, 0);
+            let cr = Math.min(dcx + w / 2 + padX, view.w);
+            let cb = Math.min(dcy + h / 2 + padY, view.h);
 
             for (const c of item.clips) {
                 const cr2 = c.getBoundingClientRect();
@@ -1295,19 +1300,28 @@ export default class GlassEngine {
             );
             const half = [w / 2, h / 2];
             const rad = Math.min(item.radius || 0, half[0], half[1]);
-            gl.uniform2f(g.u.uBox0, cx - half[0] - padX, cy - half[1] - padY);
-            gl.uniform2f(g.u.uBox1, cx + half[0] + padX, cy + half[1] + padY);
-            gl.uniform2f(g.u.uCenter, cx, cy);
+            gl.uniform2f(g.u.uBox0, dcx - half[0] - padX, dcy - half[1] - padY);
+            gl.uniform2f(g.u.uBox1, dcx + half[0] + padX, dcy + half[1] + padY);
+            gl.uniform2f(g.u.uCenter, dcx, dcy);
             gl.uniform2f(g.u.uHalf, half[0], half[1]);
-            gl.uniform2f(g.u.uMouse, S.mouseX.x, S.mouseY.x);
+            gl.uniform2f(g.u.uMouse, S.mouseX.x - dom.tx, S.mouseY.x - dom.ty);
             gl.uniform1f(g.u.uRad, rad);
             gl.uniform1f(g.u.uHover, Math.max(S.hover.x, 0));
             gl.uniform1f(g.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
             gl.uniform1f(g.u.uNest, item.nested ? 1 : 0);
             gl.uniform1f(g.u.uKind, item.kind === 'panel' ? 1 : 0);
             gl.uniform2f(g.u.uPull, S.pullX.x, S.pullY.x);
-            gl.uniform2f(g.u.uGrab, S.grabX.x, S.grabY.x);
-            gl.uniform2f(g.u.uBody, S.bodyX.x, S.bodyY.x);
+            gl.uniform2f(g.u.uGrab, S.grabX.x - dom.tx, S.grabY.x - dom.ty);
+            // the control itself carries the movement; the shader's own small-pull shift is cancelled so the
+            // glass stays centred on the text and only stretches toward the pointer
+            const pullLen = Math.hypot(S.pullX.x, S.pullY.x);
+            const tearAmt = Math.min(Math.max(pullLen / (half[1] * 0.7), 0), 1);
+            const tearEase = tearAmt * tearAmt * (3 - 2 * tearAmt);
+            gl.uniform2f(
+                g.u.uBody,
+                -S.pullX.x * 0.62 * (1 - tearEase),
+                -S.pullY.x * 0.62 * (1 - tearEase),
+            );
             gl.uniform2f(g.u.uScale, drag ? scaleX : 1, drag ? scaleY : 1);
             gl.uniform1f(g.u.uSlosh, S.slosh.x * 0.9);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
