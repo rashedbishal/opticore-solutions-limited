@@ -14,7 +14,7 @@ const PANELS =
     "[class*='bg-[#0'], [class*='bg-[#1'], [class*='bg-white/'], [class*='bg-black/'], [class*='bg-zinc-8'], [class*='bg-zinc-9']";
 // Card-shaped areas that carry no background class of their own: rounded and bordered, or the portal panels.
 const GENERIC =
-    "[class*='rounded-xl'][class*='border'], [class*='rounded-2xl'][class*='border'], [class*='rounded-3xl'][class*='border'], [class*='rounded-[2rem]'][class*='border'], [class*='rounded-lg'][class*='border'], .neo-panel, .neo-panel-elevated";
+    "[data-gl-sheet], [class*='rounded-xl'][class*='border'], [class*='rounded-2xl'][class*='border'], [class*='rounded-3xl'][class*='border'], [class*='rounded-[2rem]'][class*='border'], [class*='rounded-lg'][class*='border'], .neo-panel, .neo-panel-elevated";
 const SKIP =
     "[role='switch'], [role='checkbox'], [role='option'], [data-plain], .gs-option, .gs-pill, .gs-goo-on, [data-gl-skip]";
 // Anything inside a modal keeps the CSS glass (it sits above the page and must blur it).
@@ -74,6 +74,9 @@ type Springs = Record<
     | 'bodyX'
     | 'bodyY'
     | 'slosh'
+    | 'gx'
+    | 'gy'
+    | 'wob'
     | 'grabX'
     | 'grabY'
     | 'longX'
@@ -101,6 +104,9 @@ type PointerState = {
 };
 
 const newSprings = (): Springs => ({
+    gx: sp(),
+    gy: sp(),
+    wob: sp(),
     pullX: sp(),
     pullY: sp(),
     squash: sp(),
@@ -297,6 +303,121 @@ void main() {
 }
 `;
 
+// The demo modal's own glass (initServiceModal, the "lens" style), ported line for line: used by every
+// card, table panel and modal sheet. uSoft is a well blurred copy of the waves, as in the demo.
+const SHEET_FRAG = `
+precision highp float;
+uniform sampler2D uW, uSoft;
+uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
+uniform float uDpr, uRad, uSlosh, uHover, uPress, uSolid;
+
+float shape(vec2 p) {
+  vec2 q = p - uC;
+  float len = length(uPull);
+  vec2 dir = uPull / max(len, 0.001);
+  float ext = max(length(uHalf * dir), 1.0);
+  float t = 1.2 * smoothstep(0.0, 1.7, dot(q, dir) / ext * 0.5 + 0.5);
+  vec2 g = q - uGrab;
+  g -= dir * dot(g, dir);
+  float reach = min(uHalf.x, uHalf.y) + 1.0;
+  float near = exp(-dot(g, g) / (reach * reach * 1.6));
+  float tear = smoothstep(0.0, 46.0, len);
+  q -= uPull * mix(0.62, t * near, tear);
+  q /= uScale;
+  q.y /= 1.0 + uSlosh * clamp(q.x / uHalf.x, -1.0, 1.0);
+  float r = min(uRad, min(uHalf.x, uHalf.y));
+  vec2 d = abs(q) - uHalf + r;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+}
+vec2 uvp(vec2 p) { vec2 t = clamp(p / uView, 0.001, 0.999); return vec2(t.x, 1.0 - t.y); }
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x / uDpr, uView.y - gl_FragCoord.y / uDpr);
+  float d = shape(p);
+  float inside = 1.0 - smoothstep(-0.7, 0.7, d);
+
+  float hs = clamp(min(uHalf.x, uHalf.y), 8.0, 60.0);
+  float lift = clamp(uHover * 0.6 + uPress, 0.0, 1.6);
+  float sd = max(shape(p - vec2(0.0, hs * (0.30 + 0.16 * lift))), 0.0);
+  float spread = hs * (0.62 + 0.22 * lift);
+  float cd = max(shape(p - vec2(0.0, hs * 0.08)), 0.0);
+  float below = smoothstep(uHalf.y * 0.2, uHalf.y + hs * 0.15, p.y - uC.y);
+  float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
+                + 0.05 * exp(-cd * cd / (hs * hs * 0.02))) * below * (1.0 - inside)
+               * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs));
+
+  float waveLit = 0.0;
+  if (d < 40.0) {
+    vec2 nn = normalize(vec2(shape(p + vec2(1.0, 0.0)) - shape(p - vec2(1.0, 0.0)),
+                             shape(p + vec2(0.0, 1.0)) - shape(p - vec2(0.0, 1.0))) + 1e-5);
+    vec2 tg = vec2(-nn.y, nn.x);
+    vec2 far = p + nn * 95.0;
+    float base = dot(texture2D(uW, uvp(far)).rgb + texture2D(uW, uvp(far + tg * 48.0)).rgb
+                   + texture2D(uW, uvp(far - tg * 48.0)).rgb, vec3(0.111));
+    float sum = 0.0, wsum = 0.0;
+    for (int k = 0; k < 6; k++) {
+      float dist = 3.0 + 12.5 * float(k);
+      float w = exp(-dist / 26.0);
+      for (int j = -1; j <= 1; j++) {
+        vec2 q = p + nn * (dist + max(-d, 0.0)) + tg * float(j) * 16.0;
+        sum += max(dot(texture2D(uW, uvp(q)).rgb, vec3(0.333)) - base, 0.0) * w;
+        wsum += w;
+      }
+    }
+    waveLit = clamp(sum / wsum * 30.0, 0.0, 1.0);
+  }
+  float halo = waveLit * 0.3 * exp(-max(d, 0.0) / 3.5) * (1.0 - inside);
+  vec2 m = p - uC - uMouse;
+  float near = 1.0 - smoothstep(26.0, 130.0, length(m));
+  float spill = uPress * 0.3 * near * exp(-max(d, 0.0) / 18.0) * (1.0 - inside);
+  vec4 outside = vec4(vec3(0.10, 0.10, 0.12) * shadow + spill + halo, shadow + spill + halo);
+  if (inside <= 0.0) { gl_FragColor = outside; return; }
+
+  vec2 n = normalize(vec2(shape(p + vec2(1.0, 0.0)) - d, shape(p + vec2(0.0, 1.0)) - d) + 1e-5);
+  float depth = max(-d, 0.0);
+  float band = clamp(min(uHalf.x, uHalf.y) * 0.55, 14.0, 52.0);
+  float edge = 1.0 - smoothstep(0.0, band, depth);
+  float curve = edge * edge;
+  vec2 q = (p - uC) / uHalf;
+
+  float zoom = mix(0.62, 0.86, smoothstep(30.0, 120.0, min(uHalf.x, uHalf.y)));
+  vec2 s = uC + (p - uC) * zoom + n * curve * band * 1.15;
+  vec3 col = texture2D(uSoft, uvp(s)).rgb;
+  col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
+  col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid - 0.02 * q.y);
+  col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 8.0)));
+  col = mix(col, vec3(0.55, 0.56, 0.60), curve * 0.10 * smoothstep(-0.3, 1.0, n.y));
+
+  float toward = dot(n, normalize(vec2(-0.55, -0.83)));
+  float spec = pow(max(toward, 0.0), 4.0) + 0.75 * pow(max(-toward, 0.0), 4.0);
+  float rim = exp(-pow((depth - 1.1) / 1.3, 2.0));
+  col = mix(col, vec3(0.50, 0.51, 0.54), rim * 0.25 * (1.0 - spec));
+  col = mix(col, vec3(1.0), rim * (0.55 + 0.45 * spec));
+  col = mix(col, vec3(1.0), exp(-pow((depth - 4.0) / 3.0, 2.0)) * (0.08 + 0.30 * spec));
+  col = mix(col, vec3(1.0), 0.24 * exp(-pow((depth - band * 0.24) / (band * 0.18), 2.0)) * smoothstep(0.1, 1.0, n.y));
+  col = mix(col, vec3(1.0), 0.12 * exp(-pow((depth - 3.5) / 2.5, 2.0)) * smoothstep(0.1, 1.0, -n.y));
+
+  col = mix(col, vec3(1.0), uHover * 0.22 * exp(-dot(m, m) / 1600.0));
+  col = mix(col, vec3(1.0), uPress * (0.04 + 0.86 * near));
+
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0) * inside + outside * (1.0 - inside);
+}
+`;
+
+const SOFT_FRAG = `
+precision mediump float;
+uniform sampler2D uSrc;
+uniform vec2 uTexel, uSize;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uSize;
+  vec3 c = texture2D(uSrc, uv + uTexel * vec2(-1.0, -1.0)).rgb
+         + texture2D(uSrc, uv + uTexel * vec2( 1.0, -1.0)).rgb
+         + texture2D(uSrc, uv + uTexel * vec2(-1.0,  1.0)).rgb
+         + texture2D(uSrc, uv + uTexel * vec2( 1.0,  1.0)).rgb;
+  gl_FragColor = vec4(c * 0.25, 1.0);
+}
+`;
+
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
     const sh = gl.createShader(type) as WebGLShader;
     gl.shaderSource(sh, src);
@@ -351,6 +472,24 @@ export default class GlassEngine {
         prog: WebGLProgram;
         u: Record<string, WebGLUniformLocation | null>;
     };
+    private sheetGl!: {
+        prog: WebGLProgram;
+        u: Record<string, WebGLUniformLocation | null>;
+    };
+    private soft!: {
+        prog: WebGLProgram;
+        uSrc: WebGLUniformLocation | null;
+        uTexel: WebGLUniformLocation | null;
+        uSize: WebGLUniformLocation | null;
+        texA: WebGLTexture;
+        fboA: WebGLFramebuffer;
+        texB: WebGLTexture;
+        fboB: WebGLFramebuffer;
+        wA: number;
+        hA: number;
+        wB: number;
+        hB: number;
+    };
     private quad!: WebGLBuffer;
     private fbo!: WebGLFramebuffer;
     private target2!: WebGLTexture;
@@ -396,8 +535,10 @@ export default class GlassEngine {
         const waveProg = program(gl, src.vertexSrc, src.fragmentSrc);
         const blitProg = program(gl, VERT, BLIT);
         const glassProg = program(gl, GLASS_VERT, GLASS_FRAG);
+        const sheetProg = program(gl, GLASS_VERT, SHEET_FRAG);
+        const softProg = program(gl, VERT, SOFT_FRAG);
 
-        if (!waveProg || !blitProg || !glassProg) {
+        if (!waveProg || !blitProg || !glassProg || !sheetProg || !softProg) {
             return;
         }
 
@@ -475,6 +616,45 @@ export default class GlassEngine {
         }
 
         this.glass = { prog: glassProg, u };
+        const su: Record<string, WebGLUniformLocation | null> = {};
+
+        for (const n of [
+            'uW',
+            'uSoft',
+            'uView',
+            'uBox0',
+            'uBox1',
+            'uC',
+            'uHalf',
+            'uPull',
+            'uGrab',
+            'uScale',
+            'uMouse',
+            'uDpr',
+            'uRad',
+            'uSlosh',
+            'uHover',
+            'uPress',
+            'uSolid',
+        ]) {
+            su[n] = gl.getUniformLocation(sheetProg, n);
+        }
+
+        this.sheetGl = { prog: sheetProg, u: su };
+        this.soft = {
+            prog: softProg,
+            uSrc: gl.getUniformLocation(softProg, 'uSrc'),
+            uTexel: gl.getUniformLocation(softProg, 'uTexel'),
+            uSize: gl.getUniformLocation(softProg, 'uSize'),
+            texA: gl.createTexture() as WebGLTexture,
+            fboA: gl.createFramebuffer() as WebGLFramebuffer,
+            texB: gl.createTexture() as WebGLTexture,
+            fboB: gl.createFramebuffer() as WebGLFramebuffer,
+            wA: 1,
+            hA: 1,
+            wB: 1,
+            hB: 1,
+        };
         this.quad = gl.createBuffer() as WebGLBuffer;
         gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
         gl.bufferData(
@@ -945,6 +1125,49 @@ export default class GlassEngine {
             this.target2,
             0,
         );
+        // the blurred copies of the waves the sheet glass looks through (each a quarter of the one before)
+        const so = this.soft;
+        so.wA = Math.max(2, Math.round(this.waveW / 4));
+        so.hA = Math.max(2, Math.round(this.waveH / 4));
+        so.wB = Math.max(2, Math.round(so.wA / 4));
+        so.hB = Math.max(2, Math.round(so.hA / 4));
+
+        for (const [tex, fbo, tw, th] of [
+            [so.texA, so.fboA, so.wA, so.hA],
+            [so.texB, so.fboB, so.wB, so.hB],
+        ] as const) {
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                tw,
+                th,
+                0,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                null,
+            );
+
+            for (const [k, v] of [
+                [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+                [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+                [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+                [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+            ]) {
+                gl.texParameteri(gl.TEXTURE_2D, k, v);
+            }
+
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+            gl.framebufferTexture2D(
+                gl.FRAMEBUFFER,
+                gl.COLOR_ATTACHMENT0,
+                gl.TEXTURE_2D,
+                tex,
+                0,
+            );
+        }
+
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         this.dirty = true;
     }
@@ -1294,6 +1517,36 @@ export default class GlassEngine {
             gl.disableVertexAttribArray(aBlit);
         }
 
+        // the blurred waves the sheet glass looks through (only when a sheet is on the page)
+        if (!this.overlay && this.items.some((i) => i.sheet)) {
+            const so = this.soft;
+            gl.disable(gl.SCISSOR_TEST);
+            gl.disable(gl.BLEND);
+            gl.useProgram(so.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
+            const asoft = gl.getAttribLocation(so.prog, 'a');
+            gl.enableVertexAttribArray(asoft);
+            gl.vertexAttribPointer(asoft, 2, gl.FLOAT, false, 0, 0);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.uniform1i(so.uSrc, 0);
+
+            for (const [from, fbo, tw, th, sw, sh] of [
+                [this.target2, so.fboA, so.wA, so.hA, this.waveW, this.waveH],
+                [so.texA, so.fboB, so.wB, so.hB, so.wA, so.hA],
+            ] as const) {
+                gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+                gl.viewport(0, 0, tw, th);
+                gl.bindTexture(gl.TEXTURE_2D, from);
+                gl.uniform2f(so.uTexel, 1 / sw, 1 / sh);
+                gl.uniform2f(so.uSize, tw, th);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            }
+
+            gl.disableVertexAttribArray(asoft);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, pw, ph);
+        }
+
         // 3. glass elements, parents before children
         const g = this.glass;
         gl.useProgram(g.prog);
@@ -1309,6 +1562,48 @@ export default class GlassEngine {
         gl.uniform1f(g.u.uOverlay, this.overlay ? 1 : 0);
         gl.uniform2f(g.u.uView, view.w, view.h);
         gl.uniform1f(g.u.uDpr, view.dpr);
+
+        // two glass programs: the button's lens, and the demo modal's lens for cards, tables and sheets
+        let usingSheet = false;
+        const sg = this.sheetGl;
+        const bindGlass = () => {
+            if (!usingSheet) {
+                return;
+            }
+
+            usingSheet = false;
+            gl.useProgram(g.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
+            gl.enableVertexAttribArray(aq);
+            gl.vertexAttribPointer(aq, 2, gl.FLOAT, false, 0, 0);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.target2);
+            gl.uniform1i(g.u.uW, 0);
+            gl.uniform1f(g.u.uOverlay, this.overlay ? 1 : 0);
+            gl.uniform2f(g.u.uView, view.w, view.h);
+            gl.uniform1f(g.u.uDpr, view.dpr);
+        };
+        const bindSheet = () => {
+            if (usingSheet) {
+                return;
+            }
+
+            usingSheet = true;
+            gl.useProgram(sg.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
+            const asheet = gl.getAttribLocation(sg.prog, 'a');
+            gl.enableVertexAttribArray(asheet);
+            gl.vertexAttribPointer(asheet, 2, gl.FLOAT, false, 0, 0);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.target2);
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, this.soft.texB);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.uniform1i(sg.u.uW, 0);
+            gl.uniform1i(sg.u.uSoft, 1);
+            gl.uniform2f(sg.u.uView, view.w, view.h);
+            gl.uniform1f(sg.u.uDpr, view.dpr);
+        };
 
         // hit testing is not free: only redo it when the pointer moved, or now and then for scrolling pages
         const nowHit = performance.now();
@@ -1500,11 +1795,12 @@ export default class GlassEngine {
                             // it lands: one push, then it rings down on its own
                             E.kicked = true;
                             S.pullY.v += 190;
+                            S.wob.v += 1.15;
                         }
                     }
 
                     if (sheet) {
-                        // the modal sheet's own springs
+                        // the demo modal's springs, number for number
                         stepSpring(S.pullX, tx, tune(190), damp(22), t);
                         stepSpring(S.pullY, ty, tune(190), damp(22), t);
                         stepSpring(
@@ -1523,6 +1819,7 @@ export default class GlassEngine {
                         );
                         stepSpring(S.longX, stretchX, tune(210), damp(18), t);
                         stepSpring(S.longY, stretchY, tune(210), damp(18), t);
+                        stepSpring(S.wob, 0, 175, 4.8, t);
                         stepSpring(
                             S.jiggle,
                             free ? 1.4 * (1 - ease) : 0,
@@ -1537,6 +1834,9 @@ export default class GlassEngine {
                             pressed ? 24 : 21,
                             t,
                         );
+                        // where the glass is held: the press point while down, the pointer otherwise
+                        stepSpring(S.gx, st.down ? st.sx : st.mx, 130, 20, t);
+                        stepSpring(S.gy, st.down ? st.sy : st.my, 130, 20, t);
                     } else if (drag) {
                         stepSpring(
                             S.pullX,
@@ -1638,7 +1938,8 @@ export default class GlassEngine {
             const scaleX = sheet
                 ? (1 + S.swell.x) *
                   (1 + (S.longX.x * 0.07 - S.longY.x * 0.045) * wide) *
-                  (1 - tall * 0.03)
+                  (1 - tall * 0.03) *
+                  (1 + S.wob.x)
                 : (1 + S.swell.x * 0.8) *
                   (1 + S.grow.x) *
                   (1 + S.squash.x * 0.6) *
@@ -1647,7 +1948,8 @@ export default class GlassEngine {
             const scaleY = sheet
                 ? (1 + S.swell.x) *
                   (1 + (S.longY.x * 0.06 - S.longX.x * 0.045) * wide) *
-                  (1 + tall * 0.04)
+                  (1 + tall * 0.04) *
+                  (1 - S.wob.x * 0.9)
                 : (((1 + S.swell.x * 1.5) * (1 + S.grow.x)) /
                       (1 + S.squash.x)) *
                   (1 + (S.longY.x * 0.04 - S.longX.x * 0.08) * wide) *
@@ -1659,12 +1961,16 @@ export default class GlassEngine {
                 const nx =
                     S.pullX.x * 0.3 +
                     S.bodyX.x +
-                    (sheet ? 0 : S.mouseX.x * 0.012 * S.hover.x) +
+                    (sheet
+                        ? S.mouseX.x * 0.006 * S.hover.x
+                        : S.mouseX.x * 0.012 * S.hover.x) +
                     (en ? en.x.x : 0);
                 const ny =
                     S.pullY.x * 0.3 +
                     S.bodyY.x +
-                    (sheet ? 0 : S.mouseY.x * 0.04 * S.hover.x) +
+                    (sheet
+                        ? S.mouseY.x * 0.008 * S.hover.x
+                        : S.mouseY.x * 0.04 * S.hover.x) +
                     (en ? en.y.x : 0);
                 // a sheet's contents are not scaled, only moved with it (except while it blooms)
                 // In the demo's modal the contents grow and stretch together with the sheet (the field is wider while the
@@ -1854,6 +2160,43 @@ export default class GlassEngine {
             );
             const half = [w / 2, h / 2];
             const rad = Math.min(item.radius || 0, half[0], half[1]);
+
+            if (sheet && !this.overlay) {
+                // the demo modal's glass: it sits at the sheet's body position and is scaled by the sheet's own scale
+                bindSheet();
+                const ccx = cx + S.bodyX.x;
+                const ccy = cy + S.bodyY.x;
+                const reachX = half[0] * scaleX + padX;
+                const reachY = half[1] * scaleY + padY;
+                gl.uniform2f(sg.u.uBox0, ccx - reachX, ccy - reachY);
+                gl.uniform2f(sg.u.uBox1, ccx + reachX, ccy + reachY);
+                gl.uniform2f(sg.u.uC, ccx, ccy);
+                gl.uniform2f(sg.u.uHalf, half[0], half[1]);
+                gl.uniform1f(sg.u.uRad, rad);
+                gl.uniform2f(sg.u.uPull, S.pullX.x, S.pullY.x);
+                gl.uniform2f(sg.u.uGrab, S.gx.x, S.gy.x);
+                gl.uniform2f(sg.u.uScale, scaleX, scaleY);
+                gl.uniform1f(
+                    sg.u.uSlosh,
+                    Math.min(
+                        Math.max(S.pullX.v / 2600 + S.wob.v * 0.035, -0.06),
+                        0.06,
+                    ),
+                );
+                gl.uniform2f(
+                    sg.u.uMouse,
+                    S.mouseX.x - S.bodyX.x,
+                    S.mouseY.x - S.bodyY.x,
+                );
+                gl.uniform1f(sg.u.uHover, Math.min(Math.max(S.hover.x, 0), 1));
+                gl.uniform1f(sg.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
+                gl.uniform1f(sg.u.uSolid, 1);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+                continue;
+            }
+
+            bindGlass();
             gl.uniform2f(g.u.uBox0, dcx - half[0] - padX, dcy - half[1] - padY);
             gl.uniform2f(g.u.uBox1, dcx + half[0] + padX, dcy + half[1] + padY);
             gl.uniform2f(g.u.uCenter, dcx, dcy);
@@ -1884,6 +2227,7 @@ export default class GlassEngine {
 
         gl.disableVertexAttribArray(aq);
         gl.disable(gl.SCISSOR_TEST);
+        gl.activeTexture(gl.TEXTURE0);
         this.anyAwake = sawAwake;
         this.dirty = false;
     }

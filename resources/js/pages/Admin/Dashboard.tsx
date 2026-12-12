@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
-import { m as motion } from 'framer-motion';
 import {
     ArrowRight,
     CheckCircle2,
@@ -14,6 +13,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
+import SheetCard from '@/components/Admin/SheetCard';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 
@@ -181,87 +181,50 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                    {workflowCards.map((card, index) => (
-                        <motion.div
-                            key={card.name}
-                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            transition={{
-                                duration: 0.4,
-                                delay: index * 0.1,
-                                ease: 'easeOut',
-                            }}
-                            className={`group relative flex flex-col overflow-hidden rounded-xl border ${card.border} bg-[#060c1a]/80 p-6 backdrop-blur-sm transition-all ${card.hoverBorder} ${card.glow}`}
-                        >
-                            <div
-                                className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent ${card.accent} to-transparent`}
-                            />
-                            <div
-                                className={`pointer-events-none absolute -top-8 -right-8 h-32 w-32 rounded-full ${card.bg} opacity-50 blur-3xl transition-opacity duration-500 group-hover:opacity-100`}
-                            ></div>
-
-                            <div className="relative z-10 mb-4 flex items-start justify-between">
+                    {workflowCards.map((card) => (
+                        <SheetCard key={card.name} className="overflow-hidden">
+                            <div className="mb-4 flex items-start justify-between">
                                 <div
-                                    className={`rounded-2xl border border-white/5 ${card.bg} p-3 shadow-inner`}
+                                    className={`rounded-2xl border border-white/5 ${card.bg} p-3`}
                                 >
                                     <card.icon
                                         className={`h-6 w-6 ${card.color} ${card.spin ? 'animate-spin' : ''}`}
                                     />
                                 </div>
-                                <motion.span
-                                    animate={{ opacity: [1, 0.3, 1] }}
-                                    transition={{
-                                        duration: 1.8,
-                                        repeat: Infinity,
-                                    }}
-                                    className={`h-2 w-2 rounded-full ${card.dot}`}
+                                <span
+                                    className={`h-2 w-2 animate-pulse rounded-full ${card.dot}`}
                                     style={{ boxShadow: card.dotShadow }}
                                 />
                             </div>
 
-                            <div className="relative z-10 flex-1">
+                            <div className="flex-1">
                                 <h3 className="text-sm font-medium tracking-wide text-zinc-400">
                                     {card.name}
                                 </h3>
-                                <div className="mt-1 flex items-baseline gap-2">
-                                    <p className="text-5xl font-bold tracking-tight text-white">
-                                        {card.count}
-                                    </p>
-                                </div>
+                                <p className="mt-1 text-5xl font-bold tracking-tight text-white">
+                                    {card.count}
+                                </p>
                                 <p
                                     className={`mt-2 font-mono text-[10px] tracking-[0.15em] uppercase ${card.subtitleColor}`}
                                 >
                                     {card.subtitle}
                                 </p>
                             </div>
-                        </motion.div>
+                        </SheetCard>
                     ))}
                 </div>
             </div>
 
             {/* ── Stat cards ── */}
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {cards.map((card, index) => (
-                    <motion.div
+                {cards.map((card) => (
+                    <SheetCard
                         key={card.name}
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        transition={{
-                            duration: 0.4,
-                            delay: 0.3 + index * 0.1,
-                            ease: 'easeOut',
-                        }}
-                        className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm transition-all hover:border-violet-500/30 ${card.glow}`}
+                        className="justify-between overflow-hidden"
                     >
-                        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
-
-                        <div
-                            className={`absolute -top-8 -right-8 h-32 w-32 rounded-full ${card.bg} pointer-events-none opacity-50 blur-3xl transition-opacity duration-500 group-hover:opacity-100`}
-                        ></div>
-
-                        <div className="relative z-10 mb-4 flex items-start justify-between">
+                        <div className="mb-4 flex items-start justify-between">
                             <div
-                                className={`rounded-2xl p-3 ${card.bg} border border-white/5 shadow-inner`}
+                                className={`rounded-2xl border border-white/5 p-3 ${card.bg}`}
                             >
                                 <card.icon
                                     className={`h-6 w-6 ${card.color}`}
@@ -269,29 +232,27 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
                             </div>
                         </div>
 
-                        <div className="relative z-10">
+                        <div>
                             <h3 className="text-sm font-medium tracking-wide text-zinc-400">
                                 {card.name}
                             </h3>
-                            <div className="mt-1 flex items-baseline gap-2">
-                                <p className="text-4xl font-bold tracking-tight text-white">
-                                    {card.format === 'currency'
-                                        ? `৳ ${card.count.toLocaleString()}`
-                                        : card.count}
-                                </p>
-                            </div>
+                            <p className="mt-1 text-4xl font-bold tracking-tight text-white">
+                                {card.format === 'currency'
+                                    ? `৳ ${card.count.toLocaleString()}`
+                                    : card.count}
+                            </p>
                         </div>
 
-                        <div className="relative z-10 mt-6 flex items-center justify-between border-t border-violet-500/10 pt-5">
+                        <div className="mt-6 flex items-center justify-between border-t border-violet-500/10 pt-5">
                             <Link
                                 href={card.href}
-                                className="group/link flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/60 transition-colors hover:text-cyan-300"
+                                className="flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/60"
                             >
                                 View Details
-                                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-1" />
+                                <ArrowRight className="h-4 w-4" />
                             </Link>
                         </div>
-                    </motion.div>
+                    </SheetCard>
                 ))}
             </div>
         </div>
