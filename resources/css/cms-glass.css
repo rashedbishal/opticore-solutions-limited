@@ -1329,3 +1329,80 @@ html.cms-gl :is(button, a, [role='button'])[data-gl='ctl'],
 .gs-pill {
     transition: none;
 }
+
+/* ---------- SF Pro Display: the only font in the CMS ---------- */
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/sf-pro/regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/sf-pro/medium.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: normal;
+    font-weight: 600 900;
+    font-display: swap;
+    src: url('/fonts/sf-pro/bold.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: italic;
+    font-weight: 100;
+    font-display: swap;
+    src: url('/fonts/sf-pro/thinitalic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: italic;
+    font-weight: 200;
+    font-display: swap;
+    src: url('/fonts/sf-pro/ultralightitalic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: italic;
+    font-weight: 300;
+    font-display: swap;
+    src: url('/fonts/sf-pro/lightitalic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/sf-pro/semibolditalic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: italic;
+    font-weight: 800;
+    font-display: swap;
+    src: url('/fonts/sf-pro/heavyitalic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: italic;
+    font-weight: 900;
+    font-display: swap;
+    src: url('/fonts/sf-pro/blackitalic.woff2') format('woff2');
+}
+html.cms-glass-root,
+html.cms-glass-root *,
+html.cms-glass-root *::before,
+html.cms-glass-root *::after {
+    font-family:
+        'SF Pro Display',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Helvetica Neue',
+        Arial,
+        sans-serif !important;
+}
