@@ -6,7 +6,6 @@ use App\Models\AccountantReview;
 use App\Models\Admin;
 use App\Models\LedgerAccount;
 use App\Support\AgencySettings;
-use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
 /**
@@ -125,9 +124,9 @@ class AccountantSignOff
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return array<int, array<string, mixed>>
      */
-    public function overview(): Collection
+    public function overview(): array
     {
         return collect(self::ITEMS)->map(function (array $meta, string $key): array {
             $latest = $this->latest($key);
@@ -145,7 +144,7 @@ class AccountantSignOff
                     'reviewed_on' => $latest->reviewed_on->toDateString(),
                 ],
             ];
-        })->values();
+        })->values()->all();
     }
 
     private function assertItem(string $item): void
