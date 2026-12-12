@@ -1063,3 +1063,371 @@
         animation: none;
     }
 }
+
+/* ---------- Glass buttons (the demo's pill): every button and button-like link in the CMS ---------- */
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):not(
+        [role='switch'],
+        [role='checkbox'],
+        [role='option'],
+        [data-plain],
+        .gs-glossy,
+        .gs-option
+    ),
+.gs-btn {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    isolation: isolate;
+    border: 0 !important;
+    border-radius: 999px;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.26),
+        rgba(255, 255, 255, 0.1) 55%,
+        rgba(255, 255, 255, 0.18)
+    ) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow:
+        inset 0 -8px 12px -9px rgba(30, 30, 36, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6),
+        0 10px 22px -10px rgba(20, 20, 26, 0.22),
+        0 2px 5px rgba(20, 20, 26, 0.07) !important;
+    color: #151a28;
+    transition:
+        transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1),
+        box-shadow 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+/* the hairline rim */
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):not(
+        [role='switch'],
+        [role='checkbox'],
+        [role='option'],
+        [data-plain],
+        .gs-glossy,
+        .gs-option
+    )::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 0.5px;
+    pointer-events: none;
+    opacity: 0.75;
+    background: linear-gradient(
+        135deg,
+        #fff 0%,
+        rgba(255, 255, 255, 0.45) 28%,
+        rgba(150, 150, 158, 0.35) 52%,
+        rgba(255, 255, 255, 0.45) 74%,
+        #fff 100%
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+}
+/* soft light that follows the pointer */
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):not(
+        [role='switch'],
+        [role='checkbox'],
+        [role='option'],
+        [data-plain],
+        .gs-glossy,
+        .gs-option
+    )::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.8),
+        rgba(255, 255, 255, 0) 28%
+    );
+    transition: opacity 0.35s ease;
+}
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):not(
+        [role='switch'],
+        [role='checkbox'],
+        [role='option'],
+        [data-plain],
+        .gs-glossy,
+        .gs-option,
+        :disabled
+    ):hover {
+    transform: scale(1.022);
+}
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):not(
+        [role='switch'],
+        [role='checkbox'],
+        [role='option'],
+        [data-plain],
+        .gs-glossy,
+        .gs-option,
+        :disabled
+    ):hover::after {
+    opacity: 0.85;
+}
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):not(
+        [role='switch'],
+        [role='checkbox'],
+        [role='option'],
+        [data-plain],
+        .gs-glossy,
+        .gs-option,
+        :disabled
+    ):active {
+    transform: scale(0.965, 0.91);
+}
+.cms-glass button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.cms-glass :is(button, a, [role='button']):not(.gs-glossy):focus-visible {
+    outline: 3px solid rgba(0, 113, 227, 0.75);
+    outline-offset: 2px;
+}
+/* danger actions: a little red glow on hover */
+.cms-glass
+    :is(button, a[class*='rounded'][class*='px-'][class*='py-']):is(
+        [class*='red-'],
+        [class*='rose-']
+    ):not(:disabled):hover {
+    box-shadow:
+        inset 0 -8px 12px -9px rgba(30, 30, 36, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6),
+        0 0 0 1px rgba(239, 68, 68, 0.28),
+        0 0 22px 2px rgba(239, 68, 68, 0.38),
+        0 10px 22px -10px rgba(20, 20, 26, 0.22) !important;
+}
+.cms-glass
+    :is(button, a[class*='rounded'][class*='px-'][class*='py-']):is(
+        [class*='red-'],
+        [class*='rose-']
+    ) {
+    color: var(--color-red-700);
+}
+
+/* very pale text (used on dark tinted backgrounds) -> deep tone */
+.cms-glass [class*='text-cyan-50'] {
+    color: var(--color-cyan-800);
+}
+.cms-glass [class*='text-cyan-100'] {
+    color: var(--color-cyan-800);
+}
+.cms-glass [class*='text-violet-50'] {
+    color: var(--color-violet-800);
+}
+.cms-glass [class*='text-violet-100'] {
+    color: var(--color-violet-800);
+}
+.cms-glass [class*='text-emerald-50'] {
+    color: var(--color-emerald-800);
+}
+.cms-glass [class*='text-emerald-100'] {
+    color: var(--color-emerald-800);
+}
+.cms-glass [class*='text-amber-50'] {
+    color: var(--color-amber-800);
+}
+.cms-glass [class*='text-amber-100'] {
+    color: var(--color-amber-800);
+}
+.cms-glass [class*='text-rose-50'] {
+    color: var(--color-rose-800);
+}
+.cms-glass [class*='text-rose-100'] {
+    color: var(--color-rose-800);
+}
+.cms-glass [class*='text-red-50'] {
+    color: var(--color-red-800);
+}
+.cms-glass [class*='text-red-100'] {
+    color: var(--color-red-800);
+}
+.cms-glass [class*='text-blue-50'] {
+    color: var(--color-blue-800);
+}
+.cms-glass [class*='text-blue-100'] {
+    color: var(--color-blue-800);
+}
+.cms-glass [class*='text-indigo-50'] {
+    color: var(--color-indigo-800);
+}
+.cms-glass [class*='text-indigo-100'] {
+    color: var(--color-indigo-800);
+}
+.cms-glass [class*='text-purple-50'] {
+    color: var(--color-purple-800);
+}
+.cms-glass [class*='text-purple-100'] {
+    color: var(--color-purple-800);
+}
+.cms-glass [class*='text-orange-50'] {
+    color: var(--color-orange-800);
+}
+.cms-glass [class*='text-orange-100'] {
+    color: var(--color-orange-800);
+}
+.cms-glass [class*='text-teal-50'] {
+    color: var(--color-teal-800);
+}
+.cms-glass [class*='text-teal-100'] {
+    color: var(--color-teal-800);
+}
+.cms-glass [class*='text-fuchsia-50'] {
+    color: var(--color-fuchsia-800);
+}
+.cms-glass [class*='text-fuchsia-100'] {
+    color: var(--color-fuchsia-800);
+}
+.cms-glass [class*='text-sky-50'] {
+    color: var(--color-sky-800);
+}
+.cms-glass [class*='text-sky-100'] {
+    color: var(--color-sky-800);
+}
+.cms-glass [class*='text-yellow-50'] {
+    color: var(--color-yellow-800);
+}
+.cms-glass [class*='text-yellow-100'] {
+    color: var(--color-yellow-800);
+}
+.cms-glass [class*='text-green-50'] {
+    color: var(--color-green-800);
+}
+.cms-glass [class*='text-green-100'] {
+    color: var(--color-green-800);
+}
+.cms-glass [class*='text-pink-50'] {
+    color: var(--color-pink-800);
+}
+.cms-glass [class*='text-pink-100'] {
+    color: var(--color-pink-800);
+}
+.cms-glass [class*='text-lime-50'] {
+    color: var(--color-lime-800);
+}
+.cms-glass [class*='text-lime-100'] {
+    color: var(--color-lime-800);
+}
+
+/* ---------- Glass fields: text inputs, date inputs and text areas ---------- */
+.cms-glass
+    :is(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file'],
+            [type='hidden'],
+            [type='color'],
+            [type='submit'],
+            [type='button']
+        ),
+        textarea
+    ) {
+    min-height: 44px;
+    padding-left: 20px;
+    padding-right: 20px;
+    border: 0 !important;
+    border-radius: 999px;
+    color: #151a28 !important;
+    font-size: 15px;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.26),
+        rgba(255, 255, 255, 0.1) 55%,
+        rgba(255, 255, 255, 0.18)
+    ) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow:
+        inset 0 -8px 12px -9px rgba(30, 30, 36, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6),
+        0 0 0 0.5px rgba(255, 255, 255, 0.9),
+        0 10px 22px -10px rgba(20, 20, 26, 0.22),
+        0 2px 5px rgba(20, 20, 26, 0.07) !important;
+    transition:
+        transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1),
+        box-shadow 0.3s ease;
+}
+.cms-glass textarea {
+    border-radius: 24px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+.cms-glass
+    :is(
+        input:not([type='checkbox'], [type='radio'], [type='range']),
+        textarea
+    )::placeholder {
+    color: #565773;
+}
+.cms-glass
+    :is(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file']
+        ),
+        textarea
+    ):hover:not(:disabled) {
+    transform: scale(1.012);
+}
+.cms-glass
+    :is(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file']
+        ),
+        textarea
+    ):focus-visible {
+    outline: 3px solid rgba(0, 113, 227, 0.75);
+    outline-offset: 2px;
+}
+.cms-glass :is(input, textarea):disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

@@ -11,7 +11,28 @@ export default function useCmsLight() {
         root.classList.remove('dark');
         root.classList.add('cms-glass-root');
 
+        // the soft light under the pointer on glass buttons (the demo's --mx / --my)
+        const move = (e: PointerEvent) => {
+            const el = (e.target as HTMLElement | null)?.closest?.(
+                'button, a, [role="button"]',
+            ) as HTMLElement | null;
+
+            if (el) {
+                const r = el.getBoundingClientRect();
+                el.style.setProperty(
+                    '--mx',
+                    `${((e.clientX - r.left) / Math.max(r.width, 1)) * 100}%`,
+                );
+                el.style.setProperty(
+                    '--my',
+                    `${((e.clientY - r.top) / Math.max(r.height, 1)) * 100}%`,
+                );
+            }
+        };
+        document.addEventListener('pointermove', move, { passive: true });
+
         return () => {
+            document.removeEventListener('pointermove', move);
             root.classList.remove('cms-glass-root');
 
             if (wasDark) {
