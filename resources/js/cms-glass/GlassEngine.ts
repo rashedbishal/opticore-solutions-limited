@@ -1085,7 +1085,12 @@ export default class GlassEngine {
         const py = (S.pullY.x + S.bodyY.x * 2) / h;
 
         // after a drag the springs swing free from where it was held; a plain tap keeps its small bounce
-        if (Math.hypot(px, py) > 0.08) {
+        if (item.sheet) {
+            // the modal: it swings free once it has been pulled more than a few pixels
+            if (Math.hypot(S.pullX.x + S.bodyX.x, S.pullY.x + S.bodyY.x) > 6) {
+                st.wobbleFrom = performance.now();
+            }
+        } else if (Math.hypot(px, py) > 0.08) {
             st.wobbleFrom = performance.now();
         } else {
             S.squash.v -= 0.5;
@@ -1749,7 +1754,9 @@ export default class GlassEngine {
                 window.getSelection()?.removeAllRanges();
             }
 
-            const pressed = st.down || now < st.tapUntil;
+            // a button shows a press for at least a quarter second even on a quick tap; the modal sheet only
+            // while the pointer is actually down
+            const pressed = st.down || (!item.sheet && now < st.tapUntil);
             const drag = item.draggable;
 
             // Drag: the glass follows the finger like a rubber band, keeping its shape with a hint of
