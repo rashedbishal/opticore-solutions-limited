@@ -27,11 +27,91 @@ type Item = {
     radius: number;
     nested: boolean;
     clips: HTMLElement[];
-    hover: number;
-    press: number;
+    draggable: boolean;
+    S: Springs;
+    st: PointerState;
+    base: { cx: number; cy: number; w: number; h: number };
+    dom: { tx: number; ty: number; sx: number; sy: number; on: boolean };
+};
+
+type Spring = { x: number; v: number };
+const sp = (): Spring => ({ x: 0, v: 0 });
+const stepSpring = (
+    s: Spring,
+    target: number,
+    k: number,
+    c: number,
+    dt: number,
+) => {
+    s.v += ((target - s.x) * k - s.v * c) * dt;
+    s.x += s.v * dt;
+};
+
+type Springs = Record<
+    | 'pullX'
+    | 'pullY'
+    | 'squash'
+    | 'swell'
+    | 'bodyX'
+    | 'bodyY'
+    | 'slosh'
+    | 'grabX'
+    | 'grabY'
+    | 'longX'
+    | 'longY'
+    | 'jiggle'
+    | 'hover'
+    | 'blur'
+    | 'mouseX'
+    | 'mouseY'
+    | 'grow',
+    Spring
+>;
+
+type PointerState = {
+    over: boolean;
+    down: boolean;
+    id: number | null;
+    sx: number;
+    sy: number;
     mx: number;
     my: number;
+    cancelled: boolean;
+    tapUntil: number;
+    wobbleFrom: number;
 };
+
+const newSprings = (): Springs => ({
+    pullX: sp(),
+    pullY: sp(),
+    squash: sp(),
+    swell: sp(),
+    bodyX: sp(),
+    bodyY: sp(),
+    slosh: sp(),
+    grabX: sp(),
+    grabY: sp(),
+    longX: sp(),
+    longY: sp(),
+    jiggle: sp(),
+    hover: sp(),
+    blur: sp(),
+    mouseX: sp(),
+    mouseY: sp(),
+    grow: sp(),
+});
+const newState = (): PointerState => ({
+    over: false,
+    down: false,
+    id: null,
+    sx: 0,
+    sy: 0,
+    mx: 0,
+    my: 0,
+    cancelled: false,
+    tapUntil: 0,
+    wobbleFrom: -1e9,
+});
 
 const VERT =
     'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }';
@@ -55,12 +135,36 @@ void main(){
 const GLASS_FRAG = `
 precision highp float;
 uniform sampler2D uW;
-uniform vec2 uView, uCenter, uHalf, uMouse;
-uniform float uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay;
+uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
+uniform float uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh;
 
-float sdf(vec2 p) {
+float box(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRad;
+}
+
+// Droplet outline (from the demo): the side facing the pull draws out into a soft teardrop.
+// rest() maps a point back to where it sits on the unstretched control.
+vec2 rest(vec2 p) {
+  float len = length(uPull);
+  vec2 dir = uPull / max(len, 0.001);
+  float ext = max(length(uHalf * dir), len * 0.62);
+  float t = 1.25 * smoothstep(0.0, 1.7, dot(p, dir) / ext * 0.5 + 0.5);
+  vec2 g = p - uGrab;
+  g -= dir * dot(g, dir);
+  float near = exp(-dot(g, g) / (uHalf.y * uHalf.y * 7.0));
+  float tear = smoothstep(0.0, uHalf.y * 0.7, len);
+  vec2 q = p - uPull * mix(0.62, t * near, tear) - uBody;
+  vec2 across = q - dir * dot(q, dir);
+  float k = len / uHalf.y;
+  q += across * k * tear * (0.3 * t - 0.06) * dir.x * dir.x;
+  return q / uScale;
+}
+float sdf(vec2 p) {
+  vec2 q = rest(p);
+  float side = clamp(q.x / uHalf.x, -1.0, 1.0);
+  q.y /= 1.0 + uSlosh * side;
+  return box(q);
 }
 vec3 waves(vec2 s) {
   vec2 uv = clamp(s / uView, 0.001, 0.999);
@@ -125,12 +229,13 @@ void main() {
   float depth = max(-d, 0.0);
   float edge = 1.0 - smoothstep(0.0, h * 0.55, depth);
   float bend = edge * edge;
-  vec2 c0 = p;
+  vec2 c0 = p - uBody;
   vec2 f = p - uMouse;
 
   // see-through lens: the middle magnifies what is behind, the rim bends it
   float mag = clamp(30.0 / max(uHalf.y, 1.0), 0.0, 1.0);
-  vec2 view = s - p * vec2(0.32, 0.42) * mag + n * bend * h * 1.15;
+  vec2 q0 = rest(p) * uScale;
+  vec2 view = s - q0 * vec2(0.32, 0.42) * mag + n * bend * h * 1.15;
   vec3 behind = waves(view);
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
@@ -321,6 +426,11 @@ export default class GlassEngine {
             'uNest',
             'uKind',
             'uOverlay',
+            'uPull',
+            'uGrab',
+            'uBody',
+            'uScale',
+            'uSlosh',
         ]) {
             u[n] = gl.getUniformLocation(glassProg, n);
         }
@@ -384,18 +494,68 @@ export default class GlassEngine {
             ((e: PointerEvent) => {
                 this.onMove(e);
                 this.cursor.down = true;
+
+                if (e.button !== 0) {
+                    return;
+                }
+
+                const el = (e.target as HTMLElement | null)?.closest?.(
+                    '[data-gl]',
+                ) as HTMLElement | null;
+                const item = el && this.lookup.get(el);
+
+                if (item) {
+                    this.press(item, e);
+                }
             }) as never,
-            { passive: true },
+            { passive: true, capture: true },
         );
-        on(window, 'pointerup', (() => (this.cursor.down = false)) as never, {
-            passive: true,
-        });
+        on(
+            window,
+            'pointerup',
+            ((e: PointerEvent) => {
+                this.cursor.down = false;
+                this.release(e);
+            }) as never,
+            { passive: true, capture: true },
+        );
         on(
             window,
             'pointercancel',
-            (() => (this.cursor.down = false)) as never,
+            ((e: PointerEvent) => {
+                this.cursor.down = false;
+                this.release(e);
+            }) as never,
             { passive: true },
         );
+        // a drag that ended well outside the control cancels its click, as on iOS
+        on(
+            window,
+            'click',
+            ((e: MouseEvent) => {
+                const el = (e.target as HTMLElement | null)?.closest?.(
+                    '[data-gl]',
+                ) as HTMLElement | null;
+                const item = el && this.lookup.get(el);
+
+                if (item?.st.cancelled && e.detail !== 0) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                }
+
+                if (item) {
+                    item.st.cancelled = false;
+                }
+            }) as never,
+            { capture: true },
+        );
+        on(window, 'dragstart', ((e: DragEvent) => {
+            if (
+                (e.target as HTMLElement | null)?.closest?.('[data-gl="ctl"]')
+            ) {
+                e.preventDefault();
+            }
+        }) as never);
         on(document.documentElement, 'pointerleave', (() => {
             this.target.s = 0;
             this.cursor.x = this.cursor.y = -9999;
@@ -422,6 +582,60 @@ export default class GlassEngine {
         if (!this.overlay) {
             document.documentElement.classList.remove('cms-gl');
         }
+    }
+
+    private active: Item | null = null;
+
+    private press(item: Item, e: PointerEvent) {
+        const { st, S, base } = item;
+        st.down = true;
+        st.id = e.pointerId;
+        st.mx = e.clientX - base.cx;
+        st.my = e.clientY - base.cy;
+        st.sx = st.mx;
+        st.sy = st.my;
+        st.tapUntil = performance.now() + 260; // even a quick tap shows the full response
+        st.cancelled = false;
+        S.squash.v += 0.5;
+        S.slosh.v += (st.sx / Math.max(base.w, 1)) * 1.4;
+        this.active = item;
+
+        if (item.draggable && e.pointerType !== 'touch') {
+            try {
+                item.el.setPointerCapture(e.pointerId);
+            } catch {
+                // the pointer may already be gone
+            }
+        }
+    }
+
+    private release(e: PointerEvent) {
+        const item = this.active;
+
+        if (!item || !item.st.down) {
+            return;
+        }
+
+        const { st, S, base } = item;
+        st.mx = e.clientX - base.cx;
+        st.my = e.clientY - base.cy;
+        st.cancelled =
+            Math.abs(st.mx) > base.w / 2 + 20 ||
+            Math.abs(st.my) > base.h / 2 + 20;
+        st.down = false;
+        st.id = null;
+        const h = base.h;
+        const px = (S.pullX.x + S.bodyX.x) / h;
+        const py = (S.pullY.x + S.bodyY.x * 2) / h;
+
+        // after a drag the springs swing free from where it was held; a plain tap keeps its small bounce
+        if (Math.hypot(px, py) > 0.08) {
+            st.wobbleFrom = performance.now();
+        } else {
+            S.squash.v -= 0.5;
+        }
+
+        this.active = null;
     }
 
     private onMove(e: PointerEvent) {
@@ -616,10 +830,13 @@ export default class GlassEngine {
                 radius,
                 nested: false,
                 clips,
-                hover: 0,
-                press: 0,
-                mx: 0,
-                my: 0,
+                // buttons and links can be pressed and dragged like the demo's droplet; fields and panels only light up
+                draggable:
+                    kind === 'ctl' && el.matches("button, a, [role='button']"),
+                S: newSprings(),
+                st: newState(),
+                base: { cx: 0, cy: 0, w: 1, h: 1 },
+                dom: { tx: 0, ty: 0, sx: 1, sy: 1, on: false },
             };
             item.kind = kind;
             item.radius = radius;
@@ -773,7 +990,7 @@ export default class GlassEngine {
         const hoverEl = document
             .elementFromPoint(this.cursor.x, this.cursor.y)
             ?.closest('[data-gl]') as HTMLElement | null;
-        const k = 1 - Math.exp(-dt * 12);
+        const now = performance.now();
 
         for (const item of this.items) {
             const el = item.el;
@@ -787,19 +1004,267 @@ export default class GlassEngine {
             if (
                 r.width < 4 ||
                 r.height < 4 ||
-                r.bottom < 0 ||
-                r.top > view.h ||
-                r.right < 0 ||
-                r.left > view.w
+                r.bottom < -400 ||
+                r.top > view.h + 400 ||
+                r.right < -400 ||
+                r.left > view.w + 400
             ) {
                 continue;
             }
 
+            const { S, st, dom } = item;
+            // where the control sits when nothing is pulling it (the page may have moved it by translate/scale)
+            const w = r.width / dom.sx;
+            const h = r.height / dom.sy;
+            const cx = r.left + r.width / 2 - dom.tx;
+            const cy = r.top + r.height / 2 - dom.ty;
+            item.base = { cx, cy, w, h };
+
+            const over =
+                hoverEl === el ||
+                (!!hoverEl && el.contains(hoverEl) && item.kind === 'ctl');
+
+            if (over && !st.over && !item.st.down) {
+                // the pointer arrives: a little squash and slosh
+                S.squash.v += item.draggable ? 1.25 : 0;
+                S.slosh.v += item.draggable
+                    ? Math.sign(this.cursor.x - cx) * 0.8
+                    : 0;
+            } else if (
+                !over &&
+                st.over &&
+                !st.down &&
+                now - st.wobbleFrom > 1200
+            ) {
+                S.squash.v -= item.draggable ? 0.5 : 0;
+            }
+
+            st.over = over;
+
+            if (!st.down) {
+                st.mx = this.cursor.x - cx;
+                st.my = this.cursor.y - cy;
+            } else if (this.active === item) {
+                st.mx = this.cursor.x - cx;
+                st.my = this.cursor.y - cy;
+            }
+
+            const pressed = st.down || now < st.tapUntil;
+            const drag = item.draggable;
+
+            // Drag: the glass follows the finger like a rubber band, keeping its shape with a hint of
+            // liquid stretch; on release it springs home (the demo's own numbers).
+            const FOLLOW_X = 2.0;
+            const FOLLOW_Y = 1.4;
+            const band = (d: number, limit: number) =>
+                Math.sign(d) *
+                limit *
+                (1 - 1 / ((Math.abs(d) * 0.55) / limit + 1));
+            let tx = 0;
+            let ty = 0;
+            let bx = 0;
+            let by = 0;
+            let stretchX = 0;
+            let stretchY = 0;
+
+            if (drag && st.down) {
+                const dx = st.mx - st.sx;
+                const dy = st.my - st.sy;
+                const dist = Math.hypot(dx, dy) || 1;
+                const give = dist / (dist + h * 1.35);
+                bx = band(dx, h * FOLLOW_X);
+                by = band(dy, h * FOLLOW_Y);
+                tx = (dx / dist) * give * h * 0.22;
+                ty = (dy / dist) * give * h * 0.35;
+                stretchX = (Math.abs(dx) / dist) * give * 0.6;
+                stretchY = (Math.abs(dy) / dist) * give * 0.6;
+            } else if (drag && st.over) {
+                tx = st.mx * 0.03;
+                ty = st.my * 0.13;
+            }
+
+            const since = (now - st.wobbleFrom) / 1000;
+            const free = !st.down && since < 3;
+            const settle = Math.min(Math.max((since - 1.7) / 1.3, 0), 1);
+            const ease = settle * settle * (3 - 2 * settle);
+            const damp = (held: number) =>
+                free ? 8.6 + (held - 8.6) * ease : held;
+            const tune = (k: number) => (free ? 170 + (k - 170) * ease : k);
+
+            const awake =
+                st.over ||
+                st.down ||
+                now < st.tapUntil ||
+                Object.values(S).some(
+                    (x) => Math.abs(x.x) > 0.002 || Math.abs(x.v) > 0.01,
+                );
+
+            if (awake) {
+                for (let left = dt; left > 0; left -= 1 / 240) {
+                    const t = Math.min(left, 1 / 240);
+
+                    if (drag) {
+                        stepSpring(
+                            S.pullX,
+                            tx,
+                            tune(st.down ? 105 : 190),
+                            damp(st.down ? 10 : 12),
+                            t,
+                        );
+                        stepSpring(
+                            S.pullY,
+                            ty,
+                            tune(st.down ? 105 : 190),
+                            damp(st.down ? 10 : 12),
+                            t,
+                        );
+                        stepSpring(
+                            S.bodyX,
+                            bx,
+                            st.down ? 260 : 300,
+                            st.down ? 26 : 15,
+                            t,
+                        );
+                        stepSpring(
+                            S.bodyY,
+                            by,
+                            st.down ? 260 : 300,
+                            st.down ? 26 : 15,
+                            t,
+                        );
+                        stepSpring(
+                            S.grabX,
+                            st.down ? st.sx + (st.mx - st.sx) * 0.42 : st.mx,
+                            st.down ? 85 : 130,
+                            st.down ? 12 : 20,
+                            t,
+                        );
+                        stepSpring(
+                            S.grabY,
+                            st.down ? st.sy + (st.my - st.sy) * 0.42 : st.my,
+                            st.down ? 85 : 130,
+                            st.down ? 12 : 20,
+                            t,
+                        );
+                        stepSpring(S.squash, 0, 190, 12, t);
+                        stepSpring(S.slosh, 0, 105, 8.5, t);
+                        stepSpring(
+                            S.swell,
+                            pressed || st.over ? 0.07 : 0,
+                            320,
+                            17,
+                            t,
+                        );
+                        stepSpring(
+                            S.grow,
+                            pressed ? 0.17 : 0,
+                            330,
+                            pressed ? 24 : 21,
+                            t,
+                        );
+                        stepSpring(
+                            S.longX,
+                            stretchX,
+                            tune(st.down ? 115 : 210),
+                            damp(st.down ? 8 : 18),
+                            t,
+                        );
+                        stepSpring(
+                            S.longY,
+                            stretchY,
+                            tune(st.down ? 115 : 210),
+                            damp(st.down ? 8 : 18),
+                            t,
+                        );
+                        stepSpring(
+                            S.jiggle,
+                            free ? 0.65 * (1 - ease) : 0,
+                            260,
+                            32,
+                            t,
+                        );
+                    }
+
+                    stepSpring(S.hover, st.over || st.down ? 1 : 0, 120, 22, t);
+                    stepSpring(
+                        S.blur,
+                        pressed ? 1 : 0,
+                        pressed ? 300 : 75,
+                        pressed ? 33 : 17.5,
+                        t,
+                    );
+                    stepSpring(S.mouseX, st.mx, 240, 31, t);
+                    stepSpring(S.mouseY, st.my, 240, 31, t);
+                }
+            }
+
+            // squash and stretch, roughly keeping the droplet's area constant
+            const wide = 1 + S.jiggle.x;
+            const tall = (S.longY.x - S.longX.x) * S.jiggle.x;
+            const scaleX =
+                (1 + S.swell.x * 0.8) *
+                (1 + S.grow.x) *
+                (1 + S.squash.x * 0.6) *
+                (1 + (S.longX.x * 0.14 - S.longY.x * 0.09) * wide) *
+                (1 - tall * 0.05);
+            const scaleY =
+                (((1 + S.swell.x * 1.5) * (1 + S.grow.x)) / (1 + S.squash.x)) *
+                (1 + (S.longY.x * 0.04 - S.longX.x * 0.08) * wide) *
+                (1 + tall * 0.07);
+
+            // the control's own contents float inside the glass, a little behind its surface
+            if (drag) {
+                const nx =
+                    S.pullX.x * 0.3 +
+                    S.bodyX.x +
+                    S.mouseX.x * 0.012 * S.hover.x;
+                const ny =
+                    S.pullY.x * 0.3 + S.bodyY.x + S.mouseY.x * 0.04 * S.hover.x;
+                const nsx = 1 + (scaleX - 1) * 0.7;
+                const nsy = 1 + (scaleY - 1) * 0.7;
+                const moving = awake || dom.on;
+
+                if (moving) {
+                    const rest =
+                        !awake &&
+                        Math.abs(nx) < 0.05 &&
+                        Math.abs(ny) < 0.05 &&
+                        Math.abs(nsx - 1) < 0.001 &&
+                        Math.abs(nsy - 1) < 0.001;
+
+                    if (rest) {
+                        el.style.removeProperty('translate');
+                        el.style.removeProperty('scale');
+                        dom.tx = dom.ty = 0;
+                        dom.sx = dom.sy = 1;
+                        dom.on = false;
+                    } else {
+                        el.style.setProperty(
+                            'translate',
+                            `${nx.toFixed(2)}px ${ny.toFixed(2)}px`,
+                        );
+                        el.style.setProperty(
+                            'scale',
+                            `${nsx.toFixed(4)} ${nsy.toFixed(4)}`,
+                        );
+                        dom.tx = nx;
+                        dom.ty = ny;
+                        dom.sx = nsx;
+                        dom.sy = nsy;
+                        dom.on = true;
+                    }
+                }
+            }
+
+            const stretching = drag && (awake || dom.on);
+            const padX = stretching ? h * 5 + MARGIN : MARGIN;
+            const padY = stretching ? h * 3.2 + MARGIN : MARGIN;
+
             // clip to scrolling parents
-            let cl = Math.max(r.left - MARGIN, 0);
-            let ct = Math.max(r.top - MARGIN, 0);
-            let cr = Math.min(r.right + MARGIN, view.w);
-            let cb = Math.min(r.bottom + MARGIN, view.h);
+            let cl = Math.max(cx - w / 2 - padX, 0);
+            let ct = Math.max(cy - h / 2 - padY, 0);
+            let cr = Math.min(cx + w / 2 + padX, view.w);
+            let cb = Math.min(cy + h / 2 + padY, view.h);
 
             for (const c of item.clips) {
                 const cr2 = c.getBoundingClientRect();
@@ -813,34 +1278,29 @@ export default class GlassEngine {
                 continue;
             }
 
-            const over =
-                hoverEl === el ||
-                (hoverEl && el.contains(hoverEl) && item.kind === 'ctl');
-            item.hover += ((over ? 1 : 0) - item.hover) * k;
-            item.press +=
-                ((over && this.cursor.down ? 1 : 0) - item.press) *
-                (1 - Math.exp(-dt * 16));
-            item.mx = this.cursor.x - (r.left + r.width / 2);
-            item.my = this.cursor.y - (r.top + r.height / 2);
-
             gl.scissor(
                 Math.floor(cl * view.dpr),
                 Math.floor((view.h - cb) * view.dpr),
                 Math.ceil((cr - cl) * view.dpr),
                 Math.ceil((cb - ct) * view.dpr),
             );
-            const half = [r.width / 2, r.height / 2];
+            const half = [w / 2, h / 2];
             const rad = Math.min(item.radius || 0, half[0], half[1]);
-            gl.uniform2f(g.u.uBox0, r.left - MARGIN, r.top - MARGIN);
-            gl.uniform2f(g.u.uBox1, r.right + MARGIN, r.bottom + MARGIN);
-            gl.uniform2f(g.u.uCenter, r.left + half[0], r.top + half[1]);
+            gl.uniform2f(g.u.uBox0, cx - half[0] - padX, cy - half[1] - padY);
+            gl.uniform2f(g.u.uBox1, cx + half[0] + padX, cy + half[1] + padY);
+            gl.uniform2f(g.u.uCenter, cx, cy);
             gl.uniform2f(g.u.uHalf, half[0], half[1]);
-            gl.uniform2f(g.u.uMouse, item.mx, item.my);
+            gl.uniform2f(g.u.uMouse, S.mouseX.x, S.mouseY.x);
             gl.uniform1f(g.u.uRad, rad);
-            gl.uniform1f(g.u.uHover, item.hover);
-            gl.uniform1f(g.u.uPress, item.press);
+            gl.uniform1f(g.u.uHover, Math.max(S.hover.x, 0));
+            gl.uniform1f(g.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
             gl.uniform1f(g.u.uNest, item.nested ? 1 : 0);
             gl.uniform1f(g.u.uKind, item.kind === 'panel' ? 1 : 0);
+            gl.uniform2f(g.u.uPull, S.pullX.x, S.pullY.x);
+            gl.uniform2f(g.u.uGrab, S.grabX.x, S.grabY.x);
+            gl.uniform2f(g.u.uBody, S.bodyX.x, S.bodyY.x);
+            gl.uniform2f(g.u.uScale, drag ? scaleX : 1, drag ? scaleY : 1);
+            gl.uniform1f(g.u.uSlosh, S.slosh.x * 0.9);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
 

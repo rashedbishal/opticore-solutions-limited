@@ -1654,3 +1654,13 @@ html.dark .gs-option.gs-active {
 .client-glass .min-h-screen {
     min-height: 0;
 }
+
+/* glass controls are moved by the shared layer's springs (translate / scale), not by hover CSS */
+html.cms-gl [data-gl='ctl']:is(:hover, :active) {
+    transform: none !important;
+}
+html.cms-gl :is(button, a, [role='button'])[data-gl='ctl'] {
+    touch-action: manipulation;
+    -webkit-user-drag: none;
+    user-select: none;
+}
