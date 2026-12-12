@@ -485,6 +485,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
         Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
         Route::post('/chat/direct', [StaffChatController::class, 'direct'])->name('chat.direct');
+        Route::get('/call-check', fn () => \Inertia\Inertia::render('Staff/CallCheck'))->name('call-check');
         Route::post('/calls', [StaffCallController::class, 'store'])->middleware('throttle:20,1')->name('calls.store');
         Route::post('/calls/{call}/join', [StaffCallController::class, 'join'])->name('calls.join');
         Route::post('/calls/{call}/signal', [StaffCallController::class, 'signal'])->name('calls.signal');

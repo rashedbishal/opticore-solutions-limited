@@ -262,6 +262,12 @@ export default function StaffChat({
                             </div>
                         </details>
                     )}
+                    <Link
+                        href="/staff/call-check"
+                        className="text-xs font-bold text-cyan-500"
+                    >
+                        Check my computer for calls
+                    </Link>
                     {calls.length > 0 && (
                         <details>
                             <summary className="cursor-pointer font-bold">
