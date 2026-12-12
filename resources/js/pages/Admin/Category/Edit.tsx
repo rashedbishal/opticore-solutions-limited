@@ -12,6 +12,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -470,7 +471,7 @@ export default function CategoryEdit({
                                         (hero icon + Hire Us tab)
                                     </span>
                                 </label>
-                                <select
+                                <GlassSelect
                                     value={data.icon}
                                     onChange={(e) =>
                                         setData('icon', e.target.value)
@@ -482,7 +483,7 @@ export default function CategoryEdit({
                                             {icon}
                                         </option>
                                     ))}
-                                </select>
+                                </GlassSelect>
                             </div>
                             <div>
                                 <label className={LABEL}>
@@ -496,7 +497,7 @@ export default function CategoryEdit({
                                         className={`inline-block h-9 w-9 shrink-0 rounded-lg border border-white/10 ${CATEGORY_COLOR_MAP[data.color]?.swatch ?? ''}`}
                                         aria-hidden="true"
                                     />
-                                    <select
+                                    <GlassSelect
                                         value={data.color}
                                         onChange={(e) =>
                                             setData('color', e.target.value)
@@ -508,7 +509,7 @@ export default function CategoryEdit({
                                                 {color}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 </div>
                             </div>
                         </div>

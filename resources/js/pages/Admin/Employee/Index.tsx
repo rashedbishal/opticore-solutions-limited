@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { Plus, Settings } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -90,7 +91,7 @@ export default function EmployeeIndex({
                 >
                     Department
                 </label>
-                <select
+                <GlassSelect
                     id="department_filter"
                     value={department ?? ''}
                     onChange={(e) =>
@@ -109,7 +110,7 @@ export default function EmployeeIndex({
                             {d.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             </div>
 
             {picked.length > 0 && (

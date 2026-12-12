@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -75,7 +76,7 @@ function TemplateCard({
                 </span>
                 <label className="ml-auto flex items-center gap-2 text-sm text-zinc-300">
                     Fills in automatically for
-                    <select
+                    <GlassSelect
                         value={template.service_id ?? ''}
                         onChange={(e) =>
                             save({ service_id: e.target.value || null })
@@ -88,7 +89,7 @@ function TemplateCard({
                                 {s.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <label className="flex items-center gap-2 text-sm text-zinc-300">
                     <input
@@ -207,7 +208,7 @@ function TemplateCard({
                     onChange={(e) => setOffset(e.target.value)}
                     className={`${INPUT} w-24`}
                 />
-                <select
+                <GlassSelect
                     aria-label="Waits for task number"
                     value={after}
                     onChange={(e) => setAfter(e.target.value)}
@@ -219,8 +220,8 @@ function TemplateCard({
                             After #{row.position}
                         </option>
                     ))}
-                </select>
-                <select
+                </GlassSelect>
+                <GlassSelect
                     aria-label="Default assignee"
                     value={assignee}
                     onChange={(e) => setAssignee(e.target.value)}
@@ -232,7 +233,7 @@ function TemplateCard({
                             {e.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <label className="flex items-center gap-1 text-xs text-zinc-300">
                     <input
                         type="checkbox"
@@ -242,7 +243,7 @@ function TemplateCard({
                     Pick the least busy
                 </label>
                 {auto && (
-                    <select
+                    <GlassSelect
                         aria-label="Lowest level"
                         value={minLevel}
                         onChange={(e) => setMinLevel(e.target.value)}
@@ -254,7 +255,7 @@ function TemplateCard({
                                 Level {n} or higher
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 )}
                 <button
                     type="button"
@@ -339,7 +340,7 @@ export default function Templates({
                 </label>
                 <label className="text-sm text-zinc-300">
                     Department
-                    <select
+                    <GlassSelect
                         value={form.data.department_id}
                         onChange={(e) =>
                             form.setData('department_id', e.target.value)
@@ -352,7 +353,7 @@ export default function Templates({
                                 {d.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <button
                     type="submit"

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -75,7 +76,7 @@ function BillRow({ bill }: { bill: Bill }) {
                             onChange={(e) => setAmount(e.target.value)}
                             className={`${INPUT} w-24`}
                         />
-                        <select
+                        <GlassSelect
                             aria-label="Paid by"
                             value={method}
                             onChange={(e) => setMethod(e.target.value)}
@@ -84,7 +85,7 @@ function BillRow({ bill }: { bill: Bill }) {
                             <option value="bank_transfer">Bank</option>
                             <option value="cash">Cash</option>
                             <option value="other">Other</option>
-                        </select>
+                        </GlassSelect>
                         <button
                             type="button"
                             className={BUTTON}
@@ -204,7 +205,7 @@ export default function Vendors({ projects, vendors, bills }: Props) {
                 <h2 className="w-full text-lg font-bold text-white">
                     Record a bill
                 </h2>
-                <select
+                <GlassSelect
                     aria-label="Vendor"
                     value={form.data.vendor_id}
                     onChange={(e) => form.setData('vendor_id', e.target.value)}
@@ -218,8 +219,8 @@ export default function Vendors({ projects, vendors, bills }: Props) {
                                 {v.name}
                             </option>
                         ))}
-                </select>
-                <select
+                </GlassSelect>
+                <GlassSelect
                     aria-label="Project"
                     value={form.data.project_id}
                     onChange={(e) => form.setData('project_id', e.target.value)}
@@ -231,7 +232,7 @@ export default function Vendors({ projects, vendors, bills }: Props) {
                             {p.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <input
                     aria-label="Bill number"
                     placeholder="Their bill number"

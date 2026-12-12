@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -43,7 +44,7 @@ export default function AuditLogIndex({
                 }}
                 className="flex flex-wrap gap-2"
             >
-                <select
+                <GlassSelect
                     aria-label="Area"
                     value={form.area}
                     onChange={(e) => {
@@ -56,7 +57,7 @@ export default function AuditLogIndex({
                     <option value="business">Clients, orders and money</option>
                     <option value="staff">Staff records</option>
                     <option value="meal">Office lunch</option>
-                </select>
+                </GlassSelect>
                 {(
                     [
                         ['who', 'text', 'Who'],

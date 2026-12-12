@@ -13,6 +13,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -346,7 +347,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="w-28">
                             <label className={labelClasses}>Status</label>
-                            <select
+                            <GlassSelect
                                 aria-label="Status"
                                 value={filterForm.status}
                                 onChange={(e) =>
@@ -369,7 +370,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                         {status}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
 
                         <div className="w-32">
@@ -536,7 +537,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
 
                             <div>
                                 <label className={labelClasses}>Category</label>
-                                <select
+                                <GlassSelect
                                     aria-label="Category"
                                     value={filterForm.category}
                                     onChange={(e) =>
@@ -558,14 +559,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                             </option>
                                         ),
                                     )}
-                                </select>
+                                </GlassSelect>
                             </div>
 
                             <div>
                                 <label className={labelClasses}>
                                     Subcategory
                                 </label>
-                                <select
+                                <GlassSelect
                                     aria-label="Subcategory"
                                     value={filterForm.subcategory_id}
                                     onChange={(e) =>
@@ -620,7 +621,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                                   </optgroup>
                                               ),
                                           )}
-                                </select>
+                                </GlassSelect>
                             </div>
 
                             <div>

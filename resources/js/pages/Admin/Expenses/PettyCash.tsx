@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -44,7 +45,7 @@ export default function PettyCash({ balance, entries }: Props) {
                 }}
                 className={`${CARD} flex flex-wrap items-center gap-2`}
             >
-                <select
+                <GlassSelect
                     aria-label="In or out"
                     value={form.data.kind}
                     onChange={(e) => form.setData('kind', e.target.value)}
@@ -52,7 +53,7 @@ export default function PettyCash({ balance, entries }: Props) {
                 >
                     <option value="spend">Money spent</option>
                     <option value="topup">Money put in</option>
-                </select>
+                </GlassSelect>
                 <input
                     aria-label="Amount"
                     type="number"

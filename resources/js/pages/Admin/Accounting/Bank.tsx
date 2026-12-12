@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -111,7 +112,7 @@ export default function Bank({ unmatched, matched, books }: Props) {
                             <span className="w-28 text-right">
                                 {row.amount}
                             </span>
-                            <select
+                            <GlassSelect
                                 aria-label={`Match ${row.description}`}
                                 value=""
                                 disabled={options.length === 0}
@@ -134,7 +135,7 @@ export default function Bank({ unmatched, matched, books }: Props) {
                                         {b.description}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
                     );
                 })}

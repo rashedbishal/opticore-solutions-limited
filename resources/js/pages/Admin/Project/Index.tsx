@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -194,7 +195,7 @@ export default function ProjectIndex({
                             <label htmlFor="order" className={LABEL}>
                                 Order
                             </label>
-                            <select
+                            <GlassSelect
                                 id="order"
                                 value={form.data.service_order_id}
                                 onChange={(e) =>
@@ -211,7 +212,7 @@ export default function ProjectIndex({
                                         {o.reference}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
                         <div>
                             <label htmlFor="name" className={LABEL}>
@@ -230,7 +231,7 @@ export default function ProjectIndex({
                             <label htmlFor="pm" className={LABEL}>
                                 Project manager
                             </label>
-                            <select
+                            <GlassSelect
                                 id="pm"
                                 value={form.data.pm_employee_id}
                                 onChange={(e) =>
@@ -247,7 +248,7 @@ export default function ProjectIndex({
                                         {e.name}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
                     </div>
                 )}

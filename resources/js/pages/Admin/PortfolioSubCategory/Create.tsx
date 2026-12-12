@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -91,7 +92,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Parent Category
                         </label>
-                        <select
+                        <GlassSelect
                             aria-label="Parent Category"
                             value={data.category_slug}
                             onChange={(e) =>
@@ -104,7 +105,7 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                                     {label}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
 
                     {/* Name */}

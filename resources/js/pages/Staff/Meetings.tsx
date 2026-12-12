@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Row {
@@ -131,7 +132,7 @@ export default function StaffMeetings({
                     <label htmlFor="repeat" className="text-xs font-bold">
                         Repeats
                     </label>
-                    <select
+                    <GlassSelect
                         id="repeat"
                         value={form.data.repeat}
                         onChange={(e) => form.setData('repeat', e.target.value)}
@@ -141,7 +142,7 @@ export default function StaffMeetings({
                         <option value="weekly">Every week</option>
                         <option value="fortnightly">Every two weeks</option>
                         <option value="monthly">Every month</option>
-                    </select>
+                    </GlassSelect>
                     {form.data.repeat && (
                         <label>
                             <input
@@ -205,7 +206,7 @@ export default function StaffMeetings({
                         >
                             About a project? (needed to invite the client)
                         </label>
-                        <select
+                        <GlassSelect
                             id="project"
                             value={form.data.project_id}
                             onChange={(e) =>
@@ -223,7 +224,7 @@ export default function StaffMeetings({
                                     {p.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                         <div className="mt-2 flex flex-wrap gap-4 text-sm">
                             {clients.map((c) => (
                                 <label

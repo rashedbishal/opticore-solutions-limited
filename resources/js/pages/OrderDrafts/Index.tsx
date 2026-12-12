@@ -1,6 +1,7 @@
 import type { FormEventHandler } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import orderDrafts from '@/routes/order-drafts';
 
@@ -59,7 +60,7 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
                         No services can be ordered online yet.
                     </p>
                 ) : (
-                    <select
+                    <GlassSelect
                         id="service_id"
                         value={data.service_id}
                         onChange={(e) => setData('service_id', e.target.value)}
@@ -72,7 +73,7 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
                                     : service.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 )}
                 {errors.service_id && (
                     <p className="text-sm text-red-500">{errors.service_id}</p>

@@ -3,6 +3,7 @@ import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import ClosureCard, { ClientWaitCard } from '@/components/Projects/ClosureCard';
@@ -125,7 +126,7 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                         {v.client_decision === 'changes_requested' && (
                             <label className="block text-xs">
                                 Why was it sent back?{' '}
-                                <select
+                                <GlassSelect
                                     value={v.revision_cause ?? ''}
                                     onChange={(e) =>
                                         router.put(
@@ -143,7 +144,7 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                                     <option value="client_change">
                                         Client changed their mind
                                     </option>
-                                </select>
+                                </GlassSelect>
                             </label>
                         )}
                         {v.can_review && (
@@ -177,7 +178,7 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                 <label className="mt-2 block text-xs text-amber-300">
                     More revisions than the {item.included_revisions ?? 2}{' '}
                     included. Extra ones are{' '}
-                    <select
+                    <GlassSelect
                         value={item.extra_revisions ?? ''}
                         onChange={(e) =>
                             router.put(
@@ -197,7 +198,7 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                         <option value="paid">
                             paid (add a quotation for them)
                         </option>
-                    </select>
+                    </GlassSelect>
                 </label>
             )}
             {canUpload && (
@@ -464,7 +465,7 @@ function TaskRow({
                     {task.due_on && ` · due ${task.due_on}`}
                 </span>
             </span>
-            <select
+            <GlassSelect
                 aria-label={`Status of ${task.title}`}
                 value={task.status_id}
                 onChange={(e) =>
@@ -481,8 +482,8 @@ function TaskRow({
                         {s.name}
                     </option>
                 ))}
-            </select>
-            <select
+            </GlassSelect>
+            <GlassSelect
                 aria-label={`Add someone to ${task.title}`}
                 value=""
                 onChange={(e) =>
@@ -503,7 +504,7 @@ function TaskRow({
                             {e.name}
                         </option>
                     ))}
-            </select>
+            </GlassSelect>
             {task.assignees.map((a) => (
                 <button
                     key={a.id}
@@ -521,7 +522,7 @@ function TaskRow({
                     {a.name} ×
                 </button>
             ))}
-            <select
+            <GlassSelect
                 aria-label={`Make ${task.title} wait for another task`}
                 value=""
                 onChange={(e) =>
@@ -549,8 +550,8 @@ function TaskRow({
                             {o.title}
                         </option>
                     ))}
-            </select>
-            <select
+            </GlassSelect>
+            <GlassSelect
                 aria-label="Kind of wait"
                 value={depType}
                 onChange={(e) => setDepType(e.target.value)}
@@ -561,7 +562,7 @@ function TaskRow({
                         {label}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             {task.dependencies.map((d) => (
                 <button
                     key={d.id}
@@ -809,7 +810,7 @@ export default function ProjectShow({
             >
                 <label className="flex items-center gap-2">
                     Status
-                    <select
+                    <GlassSelect
                         value={project.status_id}
                         onChange={(e) =>
                             save({ status_id: Number(e.target.value) })
@@ -821,11 +822,11 @@ export default function ProjectShow({
                                 {s.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <label className="flex items-center gap-2">
                     Project manager
-                    <select
+                    <GlassSelect
                         value={project.pm_employee_id ?? ''}
                         onChange={(e) =>
                             save({ pm_employee_id: e.target.value || null })
@@ -838,7 +839,7 @@ export default function ProjectShow({
                                 {e.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <label className="flex items-center gap-2">
                     Due
@@ -854,7 +855,7 @@ export default function ProjectShow({
             {money && <BudgetCard projectId={project.id} money={money} />}
             <label className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
                 Who can change the due date
-                <select
+                <GlassSelect
                     value={deadlineRule ?? 'anyone'}
                     onChange={(e) =>
                         router.put(
@@ -868,7 +869,7 @@ export default function ProjectShow({
                     <option value="anyone">Anyone with access</option>
                     <option value="pm">Project manager or Super Admin</option>
                     <option value="super_admin">Super Admin only</option>
-                </select>
+                </GlassSelect>
             </label>
             {risk && risk.reasons.length > 0 && (
                 <RiskNote projectId={project.id} risk={risk} />
@@ -1000,7 +1001,7 @@ export default function ProjectShow({
                 >
                     <label className="flex items-center gap-2">
                         Add work from a template
-                        <select
+                        <GlassSelect
                             value=""
                             onChange={(e) =>
                                 e.target.value &&
@@ -1018,7 +1019,7 @@ export default function ProjectShow({
                                     {t.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </label>
                 </div>
             )}
@@ -1043,7 +1044,7 @@ export default function ProjectShow({
                 </label>
                 <label className="text-sm text-zinc-300">
                     Department
-                    <select
+                    <GlassSelect
                         value={sub.data.department_id}
                         onChange={(e) =>
                             sub.setData('department_id', e.target.value)
@@ -1056,7 +1057,7 @@ export default function ProjectShow({
                                 {d.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <button
                     type="submit"
@@ -1099,7 +1100,7 @@ export default function ProjectShow({
                 </label>
                 <label className="text-sm text-zinc-300">
                     Belongs to
-                    <select
+                    <GlassSelect
                         value={newFile.data.sub_project_id}
                         onChange={(e) =>
                             newFile.setData('sub_project_id', e.target.value)
@@ -1112,7 +1113,7 @@ export default function ProjectShow({
                                 {s.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <button
                     type="submit"
@@ -1174,7 +1175,7 @@ export default function ProjectShow({
                                 {m.name} ×
                             </button>
                         ))}
-                        <select
+                        <GlassSelect
                             aria-label="Add to the room"
                             value=""
                             onChange={(e) => {
@@ -1209,7 +1210,7 @@ export default function ProjectShow({
                                     {c.name} (client)
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                     {presales && (
                         <a href={presales} className="text-sm text-cyan-300">

@@ -1,6 +1,7 @@
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { SELECT } from '@/components/Admin/Leads/ui';
 
 interface Props {
@@ -58,7 +59,7 @@ export default function LeadTransferDeleteDialog({
                             {admin.owned_leads_count === 1 ? 'it' : 'them'}.
                             This cannot be undone.
                         </p>
-                        <select
+                        <GlassSelect
                             aria-label="Give the leads to"
                             className={`${SELECT} mt-4`}
                             value={receiverId}
@@ -70,7 +71,7 @@ export default function LeadTransferDeleteDialog({
                                     {r.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                         {options.length === 0 && (
                             <p className="mt-2 text-xs text-amber-300">
                                 Nobody else has a lead role yet. Give someone a

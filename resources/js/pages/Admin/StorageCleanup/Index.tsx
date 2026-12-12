@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { FileText, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import {
     CARD,
@@ -263,7 +264,7 @@ export default function StorageCleanup({
                 ) : (
                     <>
                         <div className="mb-3 flex flex-wrap items-center gap-2">
-                            <select
+                            <GlassSelect
                                 value={folder}
                                 onChange={(e) => setFolder(e.target.value)}
                                 className="rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white [color-scheme:dark] [&_option]:bg-[#0b1024]"
@@ -274,7 +275,7 @@ export default function StorageCleanup({
                                         {folderLabel(f)}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                             <button
                                 type="button"
                                 className={SECONDARY_BUTTON}

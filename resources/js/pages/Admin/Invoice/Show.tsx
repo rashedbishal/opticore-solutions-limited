@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -329,7 +330,7 @@ export default function InvoiceShow({
                             <label htmlFor="pay_method" className={LABEL}>
                                 How it was paid
                             </label>
-                            <select
+                            <GlassSelect
                                 id="pay_method"
                                 value={pay.data.method}
                                 onChange={(e) =>
@@ -342,7 +343,7 @@ export default function InvoiceShow({
                                 </option>
                                 <option value="cash">Cash</option>
                                 <option value="online">Online</option>
-                            </select>
+                            </GlassSelect>
                             {errors.method && (
                                 <p className="mt-1 text-xs text-red-400">
                                     {errors.method}

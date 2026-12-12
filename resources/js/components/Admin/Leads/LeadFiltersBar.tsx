@@ -7,6 +7,7 @@ import type {
 import { router } from '@inertiajs/react';
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { INPUT, SELECT } from '@/components/Admin/Leads/ui';
 
 interface Props {
@@ -75,7 +76,7 @@ export default function LeadFiltersBar({
                 />
             </div>
             {showStatus && (
-                <select
+                <GlassSelect
                     aria-label="Status"
                     className={`${SELECT} xl:w-40`}
                     value={filters.status}
@@ -87,9 +88,9 @@ export default function LeadFiltersBar({
                             {s.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             )}
-            <select
+            <GlassSelect
                 aria-label="Priority"
                 className={`${SELECT} xl:w-36`}
                 value={filters.priority}
@@ -101,9 +102,9 @@ export default function LeadFiltersBar({
                         {p.label}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             {showOwner && (
-                <select
+                <GlassSelect
                     aria-label="Assigned to"
                     className={`${SELECT} xl:w-44`}
                     value={filters.assigned_to}
@@ -116,7 +117,7 @@ export default function LeadFiltersBar({
                             {u.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             )}
             <input
                 type="date"

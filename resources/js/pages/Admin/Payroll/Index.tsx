@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -62,7 +63,7 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                     onChange={(ev) => setGross(ev.target.value)}
                     className={`${INPUT} w-28`}
                 />
-                <select
+                <GlassSelect
                     aria-label="Pay method"
                     value={method}
                     onChange={(ev) => setMethod(ev.target.value)}
@@ -71,7 +72,7 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                     <option value="bank">Bank</option>
                     <option value="cash">Cash</option>
                     <option value="both">Both</option>
-                </select>
+                </GlassSelect>
                 <input
                     aria-label="Effective from"
                     type="date"
@@ -238,7 +239,7 @@ export default function PayrollIndex({
                     ))}
                 </ul>
                 <div className="flex flex-wrap gap-2">
-                    <select
+                    <GlassSelect
                         aria-label="Employee for advance"
                         value={adv.employee_id}
                         onChange={(e) =>
@@ -252,7 +253,7 @@ export default function PayrollIndex({
                                 {e.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <input
                         aria-label="Advance amount"
                         placeholder="Amount"
@@ -330,7 +331,7 @@ export default function PayrollIndex({
                     ))}
                 </ul>
                 <div className="flex flex-wrap gap-2">
-                    <select
+                    <GlassSelect
                         aria-label="Employee"
                         value={item.employee_id}
                         onChange={(e) =>
@@ -344,7 +345,7 @@ export default function PayrollIndex({
                                 {e.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <input
                         aria-label="Item name"
                         placeholder="Name (for example Transport)"
@@ -354,7 +355,7 @@ export default function PayrollIndex({
                         }
                         className={INPUT}
                     />
-                    <select
+                    <GlassSelect
                         aria-label="Kind"
                         value={item.kind}
                         onChange={(e) =>
@@ -364,7 +365,7 @@ export default function PayrollIndex({
                     >
                         <option value="allowance">Allowance (added)</option>
                         <option value="deduction">Deduction (taken)</option>
-                    </select>
+                    </GlassSelect>
                     <input
                         aria-label="Amount"
                         type="number"

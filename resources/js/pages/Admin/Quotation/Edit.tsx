@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -334,7 +335,7 @@ export default function QuotationEdit({
             <div className={`${CARD} space-y-4`}>
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold text-white">Price</h2>
-                    <select
+                    <GlassSelect
                         value={data.currency}
                         disabled={!editable}
                         onChange={(e) => setData('currency', e.target.value)}
@@ -344,7 +345,7 @@ export default function QuotationEdit({
                         {defaults.currencies.map((currency) => (
                             <option key={currency}>{currency}</option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </div>
 
                 {data.lines.map((line, index) => (

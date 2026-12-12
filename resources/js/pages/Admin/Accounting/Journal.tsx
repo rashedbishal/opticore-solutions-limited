@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -105,7 +106,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                 </div>
                 {form.data.lines.map((line, index) => (
                     <div key={index} className="flex gap-2">
-                        <select
+                        <GlassSelect
                             aria-label={`Account ${index + 1}`}
                             value={line.account}
                             onChange={(e) =>
@@ -121,7 +122,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                                         {a.code} {a.name}
                                     </option>
                                 ))}
-                        </select>
+                        </GlassSelect>
                         {(['debit', 'credit'] as const).map((side) => (
                             <input
                                 key={side}
@@ -243,7 +244,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                     }
                     className={INPUT}
                 />
-                <select
+                <GlassSelect
                     aria-label="Account type"
                     value={account.type}
                     onChange={(e) =>
@@ -256,7 +257,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                             {t}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <button
                     type="button"
                     className={BUTTON}

@@ -2,6 +2,7 @@ import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { SharedPageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import RoomPanel from '@/components/Projects/RoomPanel';
 import clientProjects from '@/routes/projects';
@@ -123,7 +124,7 @@ function ReviewBox({ project }: { project: Props['project'] }) {
     return (
         <div className="neo-panel mb-6 space-y-2 rounded-2xl p-5 text-sm">
             <p className="font-bold">How did we do?</p>
-            <select
+            <GlassSelect
                 aria-label="Rating"
                 value={rating}
                 onChange={(e) => setRating(Number(e.target.value))}
@@ -134,7 +135,7 @@ function ReviewBox({ project }: { project: Props['project'] }) {
                         {n} of 5
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             <textarea
                 aria-label="Your comments"
                 rows={3}

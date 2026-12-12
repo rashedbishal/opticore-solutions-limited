@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -146,7 +147,7 @@ export default function Leave({
                     </button>
                     <label className="ml-auto flex items-center gap-2">
                         Smallest leave
-                        <select
+                        <GlassSelect
                             value={min_unit}
                             onChange={(e) =>
                                 router.put(
@@ -159,7 +160,7 @@ export default function Leave({
                         >
                             <option value="0.5">Half a day</option>
                             <option value="1">One day</option>
-                        </select>
+                        </GlassSelect>
                     </label>
                 </div>
             </div>

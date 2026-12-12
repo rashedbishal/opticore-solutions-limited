@@ -16,6 +16,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -213,7 +214,7 @@ export default function TaskIndex({ tasks, filters }: Props) {
                         <label className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
                             Status
                         </label>
-                        <select
+                        <GlassSelect
                             aria-label="Status"
                             value={stateFilter}
                             onChange={(e) => setStateFilter(e.target.value)}
@@ -223,7 +224,7 @@ export default function TaskIndex({ tasks, filters }: Props) {
                             <option value="pending">Pending</option>
                             <option value="in progress">In Progress</option>
                             <option value="delivered">Delivered</option>
-                        </select>
+                        </GlassSelect>
                     </div>
 
                     <div className="min-w-48 flex-1">
@@ -336,7 +337,7 @@ export default function TaskIndex({ tasks, filters }: Props) {
                                     {task.date}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
-                                    <select
+                                    <GlassSelect
                                         value={task.state}
                                         onChange={(e) =>
                                             handleStateChange(
@@ -370,7 +371,7 @@ export default function TaskIndex({ tasks, filters }: Props) {
                                         >
                                             Delivered
                                         </option>
-                                    </select>
+                                    </GlassSelect>
                                 </td>
                                 <td className="px-6 py-4 text-right text-sm whitespace-nowrap">
                                     <div className="flex items-center justify-end gap-3">

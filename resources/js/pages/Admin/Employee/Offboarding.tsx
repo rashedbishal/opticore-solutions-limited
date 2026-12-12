@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -203,7 +204,7 @@ export default function Offboarding({
                             <label htmlFor="type" className={LABEL}>
                                 Why they are leaving
                             </label>
-                            <select
+                            <GlassSelect
                                 id="type"
                                 value={start.data.type}
                                 onChange={(e) =>
@@ -216,7 +217,7 @@ export default function Offboarding({
                                         {TYPE_LABELS[type] ?? type}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
                         <div>
                             <label htmlFor="notice_given_on" className={LABEL}>

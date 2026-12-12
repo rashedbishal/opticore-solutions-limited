@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Save, X, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -154,7 +155,7 @@ export default function BlogCreate({ categories }: Props) {
                                     <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                                         Category
                                     </label>
-                                    <select
+                                    <GlassSelect
                                         aria-label="Category"
                                         value={data.category}
                                         onChange={(e) =>
@@ -170,7 +171,7 @@ export default function BlogCreate({ categories }: Props) {
                                                 {category}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 </div>
 
                                 <div>

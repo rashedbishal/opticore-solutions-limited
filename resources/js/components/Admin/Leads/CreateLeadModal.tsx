@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { Loader2, X } from 'lucide-react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { MoneyInput, TextInput } from '@/components/Admin/Leads/LeadDetail';
 import {
     INPUT,
@@ -168,7 +169,7 @@ export default function CreateLeadModal({
                             <Section title="Pipeline">
                                 <label className="block">
                                     <span className={LABEL}>Status</span>
-                                    <select
+                                    <GlassSelect
                                         className={SELECT}
                                         value={form.data.status_id}
                                         onChange={(e) =>
@@ -183,11 +184,11 @@ export default function CreateLeadModal({
                                                 {s.name}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 </label>
                                 <label className="block">
                                     <span className={LABEL}>Priority</span>
-                                    <select
+                                    <GlassSelect
                                         className={SELECT}
                                         value={form.data.priority}
                                         onChange={(e) =>
@@ -205,12 +206,12 @@ export default function CreateLeadModal({
                                                 {p.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 </label>
                                 {canAssign && (
                                     <label className="block">
                                         <span className={LABEL}>Assign to</span>
-                                        <select
+                                        <GlassSelect
                                             className={SELECT}
                                             value={form.data.assigned_to}
                                             onChange={(e) =>
@@ -226,7 +227,7 @@ export default function CreateLeadModal({
                                                     {u.name}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </GlassSelect>
                                     </label>
                                 )}
                                 <TextInput

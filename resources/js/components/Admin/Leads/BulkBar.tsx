@@ -7,6 +7,7 @@ import type {
 import { router } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import {
     PRIMARY_BUTTON,
@@ -120,7 +121,7 @@ export default function BulkBar({
                     (at most {MAX} at once)
                 </span>
             )}
-            <select
+            <GlassSelect
                 aria-label="Action"
                 className={`${SELECT} w-auto py-1.5 text-sm`}
                 value={action}
@@ -134,9 +135,9 @@ export default function BulkBar({
                         {a.label}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             {choices && (
-                <select
+                <GlassSelect
                     aria-label="Value"
                     className={`${SELECT} w-auto py-1.5 text-sm`}
                     value={value}
@@ -148,7 +149,7 @@ export default function BulkBar({
                             {c.label}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             )}
             <button
                 type="button"

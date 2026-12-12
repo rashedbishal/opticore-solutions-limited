@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -147,7 +148,7 @@ function Markers({
             ))}
             {open && (
                 <div className="mt-1 flex flex-wrap items-center gap-1">
-                    <select
+                    <GlassSelect
                         aria-label="Who else marks"
                         value={who}
                         onChange={(e) => setWho(e.target.value)}
@@ -164,7 +165,7 @@ function Markers({
                                     {p.name}
                                 </option>
                             ))}
-                    </select>
+                    </GlassSelect>
                     <input
                         aria-label="Share in percent"
                         type="number"
@@ -371,7 +372,7 @@ export default function EvaluationsIndex({
                         onChange={(e) => setWeight(e.target.value)}
                         className={`${INPUT} w-20`}
                     />
-                    <select
+                    <GlassSelect
                         aria-label="Department"
                         value={dept}
                         onChange={(e) => setDept(e.target.value)}
@@ -383,8 +384,8 @@ export default function EvaluationsIndex({
                                 {d.name}
                             </option>
                         ))}
-                    </select>
-                    <select
+                    </GlassSelect>
+                    <GlassSelect
                         aria-label="How it is scored"
                         value={source}
                         onChange={(e) => setSource(e.target.value)}
@@ -395,7 +396,7 @@ export default function EvaluationsIndex({
                                 {label}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <button
                         type="button"
                         disabled={!name}

@@ -1,5 +1,6 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -75,7 +76,7 @@ export default function OrderRequestShow({
                         : 'Nobody has taken this request yet.'}
                 </p>
                 <div className="flex gap-3">
-                    <select
+                    <GlassSelect
                         value={data.admin_id}
                         onChange={(e) =>
                             setData('admin_id', Number(e.target.value))
@@ -87,7 +88,7 @@ export default function OrderRequestShow({
                                 {counselor.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <button
                         type="submit"
                         disabled={processing || counselors.length === 0}

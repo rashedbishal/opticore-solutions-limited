@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Loader2, Save, X } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -99,7 +100,7 @@ export default function TestimonialEdit({ testimonial }: Props) {
                         </div>
                         <div>
                             <label className={LABEL}>Rating (1–5)</label>
-                            <select
+                            <GlassSelect
                                 aria-label="Rating (1–5)"
                                 value={data.rating}
                                 onChange={(e) =>
@@ -112,7 +113,7 @@ export default function TestimonialEdit({ testimonial }: Props) {
                                         {r} star{r !== 1 ? 's' : ''}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
                         <div className="sm:col-span-2">
                             <label className={LABEL}>Comment</label>

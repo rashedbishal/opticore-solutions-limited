@@ -19,6 +19,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import {
     CARD,
@@ -109,7 +110,7 @@ export function TagsCard({
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <Title icon={<Tag className="h-3.5 w-3.5" />}>Tags</Title>
                 {canUpdate && available.length > 0 && (
-                    <select
+                    <GlassSelect
                         aria-label="Add a tag"
                         className={`${SELECT} w-auto py-1.5 text-xs`}
                         value=""
@@ -131,7 +132,7 @@ export function TagsCard({
                                 {t.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 )}
             </div>
             {lead.tags.length === 0 ? (
@@ -385,7 +386,7 @@ function DealForm({
             <label className="block">
                 <span className={LABEL}>Value</span>
                 <div className="flex gap-2">
-                    <select
+                    <GlassSelect
                         aria-label="Currency"
                         className={`${SELECT} w-24`}
                         value={form.data.currency_id}
@@ -398,7 +399,7 @@ function DealForm({
                                 {c.code}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <input
                         inputMode="decimal"
                         className={INPUT}
@@ -699,7 +700,7 @@ function TaskForm({
             </label>
             <label className="block">
                 <span className={LABEL}>Priority</span>
-                <select
+                <GlassSelect
                     className={SELECT}
                     value={form.data.priority}
                     onChange={(e) => form.setData('priority', e.target.value)}
@@ -709,7 +710,7 @@ function TaskForm({
                             {p.label}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             </label>
             <label className="block">
                 <span className={LABEL}>Assigned to</span>
@@ -731,7 +732,7 @@ function TaskForm({
             {lead.pipeline.deals.length > 0 && (
                 <label className="block sm:col-span-2">
                     <span className={LABEL}>For deal (optional)</span>
-                    <select
+                    <GlassSelect
                         className={SELECT}
                         value={form.data.deal_id}
                         onChange={(e) =>
@@ -744,7 +745,7 @@ function TaskForm({
                                 {d.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
             )}
             <label className="block sm:col-span-2">
@@ -845,7 +846,7 @@ export function CustomFieldsCard({
                                     {field.is_required && ' *'}
                                 </span>
                                 {field.type === 'select' ? (
-                                    <select
+                                    <GlassSelect
                                         className={SELECT}
                                         value={value}
                                         onChange={(e) => set(e.target.value)}
@@ -856,7 +857,7 @@ export function CustomFieldsCard({
                                                 {o}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 ) : (
                                     <input
                                         type={
@@ -912,7 +913,7 @@ function PeopleSelect({
     empty: string;
 }) {
     return (
-        <select
+        <GlassSelect
             className={SELECT}
             value={value}
             onChange={(e) => onChange(e.target.value)}
@@ -928,7 +929,7 @@ function PeopleSelect({
                     {p.name}
                 </option>
             ))}
-        </select>
+        </GlassSelect>
     );
 }
 

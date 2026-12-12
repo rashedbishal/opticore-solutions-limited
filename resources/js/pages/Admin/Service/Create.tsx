@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Loader2, Save, X } from 'lucide-react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -31,7 +32,7 @@ export default function ServiceCreate({
             <div className="grid gap-6 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8">
                 <div>
                     <label className={LABEL}>Category</label>
-                    <select
+                    <GlassSelect
                         aria-label="Category"
                         value={data.category_id}
                         onChange={(e) =>
@@ -44,7 +45,7 @@ export default function ServiceCreate({
                                 {category.label}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     {errors.category_id && (
                         <p className="mt-1 text-xs text-red-400">
                             {errors.category_id}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -155,7 +156,7 @@ export default function Automation({
                     onChange={(e) => form.setData('name', e.target.value)}
                     className={INPUT}
                 />
-                <select
+                <GlassSelect
                     aria-label="When"
                     value={form.data.trigger}
                     onChange={(e) => form.setData('trigger', e.target.value)}
@@ -166,7 +167,7 @@ export default function Automation({
                             {t.label}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <label className="flex items-center gap-1">
                     <input
                         type="number"
@@ -179,7 +180,7 @@ export default function Automation({
                     />
                     {unit}
                 </label>
-                <select
+                <GlassSelect
                     aria-label="Tell"
                     value={form.data.notify}
                     onChange={(e) => form.setData('notify', e.target.value)}
@@ -190,7 +191,7 @@ export default function Automation({
                             Tell {t.label}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <button
                     type="submit"
                     className={BUTTON}

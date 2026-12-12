@@ -1,4 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 
 interface Props {
     enrolled: boolean;
@@ -159,7 +160,7 @@ export default function TwoFactor({
                 <p>
                     Lock the screen when you leave it, and open it with a PIN.
                 </p>
-                <select
+                <GlassSelect
                     aria-label="Lock after"
                     value={lock.data.minutes}
                     onChange={(e) => lock.setData('minutes', e.target.value)}
@@ -171,7 +172,7 @@ export default function TwoFactor({
                             After {m} minute{m > 1 ? 's' : ''}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 {(['pin', 'password'] as const).map((field) => (
                     <input
                         key={field}

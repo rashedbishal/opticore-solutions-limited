@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
@@ -285,7 +286,7 @@ export default function Reports({
                 >
                     <label className="block sm:col-span-2">
                         <span className={LABEL}>Source</span>
-                        <select
+                        <GlassSelect
                             className={SELECT}
                             value={spendForm.data.lead_source_id}
                             onChange={(e) =>
@@ -300,7 +301,7 @@ export default function Reports({
                                     {s.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </label>
                     <label className="block">
                         <span className={LABEL}>Month</span>
@@ -316,7 +317,7 @@ export default function Reports({
                     <label className="block">
                         <span className={LABEL}>Spent</span>
                         <div className="flex gap-2">
-                            <select
+                            <GlassSelect
                                 aria-label="Currency"
                                 className={`${SELECT} w-24`}
                                 value={spendForm.data.currency_id}
@@ -332,7 +333,7 @@ export default function Reports({
                                         {c.code}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                             <input
                                 inputMode="decimal"
                                 className={INPUT}

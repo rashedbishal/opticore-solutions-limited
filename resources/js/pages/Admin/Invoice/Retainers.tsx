@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Props {
@@ -51,7 +52,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
                 <h2 className="text-lg font-bold text-white sm:col-span-2">
                     New monthly retainer
                 </h2>
-                <select
+                <GlassSelect
                     aria-label="Order"
                     value={form.data.service_order_id}
                     onChange={(e) =>
@@ -65,7 +66,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
                             {o.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <input
                     aria-label="What it is for"
                     placeholder="What it is for (e.g. Monthly social media)"
@@ -115,7 +116,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
                         className={`${FIELD} ml-2`}
                     />
                 </label>
-                <select
+                <GlassSelect
                     aria-label="Work template each month"
                     value={form.data.project_template_id}
                     onChange={(e) =>
@@ -129,7 +130,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
                             Each month, add: {t.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 {Object.values(form.errors).map((m) => (
                     <p key={m} className="text-xs text-red-400">
                         {m}

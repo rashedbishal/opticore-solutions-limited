@@ -11,6 +11,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import PreviewUpload from '@/components/Catalogue/PreviewUpload';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -266,7 +267,7 @@ export default function ServiceEdit({
                 <div className={`${CARD} grid gap-5 sm:grid-cols-2`}>
                     <div>
                         <label className={LABEL}>Category</label>
-                        <select
+                        <GlassSelect
                             aria-label="Category"
                             value={data.category_id}
                             onChange={(e) =>
@@ -279,7 +280,7 @@ export default function ServiceEdit({
                                     {category.label}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                     <div>
                         <label className={LABEL}>Service name</label>
@@ -429,7 +430,7 @@ export default function ServiceEdit({
                                         <label className={LABEL}>
                                             Answer type
                                         </label>
-                                        <select
+                                        <GlassSelect
                                             aria-label="Answer type"
                                             value={question.type}
                                             onChange={(e) =>
@@ -444,7 +445,7 @@ export default function ServiceEdit({
                                                     {TYPE_LABELS[type] ?? type}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </GlassSelect>
                                     </div>
                                     <div className="sm:col-span-2">
                                         <label className={LABEL}>
@@ -693,7 +694,7 @@ export default function ServiceEdit({
                                             <label className={LABEL}>
                                                 Show this question only if…
                                             </label>
-                                            <select
+                                            <GlassSelect
                                                 aria-label="Show this question only if…"
                                                 value={question.show_if_field}
                                                 onChange={(e) =>
@@ -716,7 +717,7 @@ export default function ServiceEdit({
                                                         {q.label || q.key}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </GlassSelect>
                                         </div>
                                         {question.show_if_field && (
                                             <div>
@@ -724,7 +725,7 @@ export default function ServiceEdit({
                                                     …is answered
                                                 </label>
                                                 {parent?.type === 'choice' ? (
-                                                    <select
+                                                    <GlassSelect
                                                         value={
                                                             question.show_if_equals
                                                         }
@@ -755,7 +756,7 @@ export default function ServiceEdit({
                                                                 </option>
                                                             ),
                                                         )}
-                                                    </select>
+                                                    </GlassSelect>
                                                 ) : (
                                                     <input
                                                         type="text"

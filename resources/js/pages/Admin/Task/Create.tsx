@@ -8,6 +8,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import UserSearchCombobox from '@/components/Admin/UserSearchCombobox';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -202,7 +203,7 @@ export default function CreateTask({
                             <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                                 Category
                             </label>
-                            <select
+                            <GlassSelect
                                 aria-label="Category"
                                 name="category"
                                 value={data.category}
@@ -226,14 +227,14 @@ export default function CreateTask({
                                         </option>
                                     ),
                                 )}
-                            </select>
+                            </GlassSelect>
                         </div>
 
                         <div>
                             <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                                 Sub-Category
                             </label>
-                            <select
+                            <GlassSelect
                                 aria-label="Sub-Category"
                                 name="sub_category_id"
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5 disabled:opacity-50"
@@ -258,7 +259,7 @@ export default function CreateTask({
                                             {sub.name}
                                         </option>
                                     ))}
-                            </select>
+                            </GlassSelect>
                         </div>
 
                         <div>
@@ -308,7 +309,7 @@ export default function CreateTask({
                             <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                                 State
                             </label>
-                            <select
+                            <GlassSelect
                                 aria-label="State"
                                 name="state"
                                 value={data.state}
@@ -335,7 +336,7 @@ export default function CreateTask({
                                 >
                                     Delivered
                                 </option>
-                            </select>
+                            </GlassSelect>
                         </div>
                     </div>
 

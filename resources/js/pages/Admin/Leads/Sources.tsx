@@ -16,6 +16,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
@@ -546,7 +547,7 @@ function SourceForm({
                             {!source && (
                                 <label className="block">
                                     <span className={LABEL}>Channel</span>
-                                    <select
+                                    <GlassSelect
                                         className={SELECT}
                                         value={form.data.type}
                                         onChange={(e) =>
@@ -568,7 +569,7 @@ function SourceForm({
                                                 {t.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 </label>
                             )}
                             <label className="block">
@@ -595,7 +596,7 @@ function SourceForm({
                                             {field.label}
                                         </span>
                                         {field.type === 'select' ? (
-                                            <select
+                                            <GlassSelect
                                                 className={SELECT}
                                                 value={
                                                     form.data.config[
@@ -619,7 +620,7 @@ function SourceForm({
                                                         {label}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </GlassSelect>
                                         ) : (
                                             <div className="relative">
                                                 {field.sensitive && (

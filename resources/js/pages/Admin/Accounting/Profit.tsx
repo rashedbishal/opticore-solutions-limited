@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Row {
@@ -58,7 +59,7 @@ function SplitForm({
             <h2 className="text-lg font-bold text-white">
                 Share a project between departments
             </h2>
-            <select
+            <GlassSelect
                 aria-label="Project"
                 value={id}
                 onChange={(e) => pick(e.target.value)}
@@ -73,7 +74,7 @@ function SplitForm({
                             : ''}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             {id && (
                 <>
                     {departments.map((d) => (

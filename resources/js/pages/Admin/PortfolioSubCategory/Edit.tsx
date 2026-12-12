@@ -10,6 +10,7 @@ import {
     Loader2,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -296,7 +297,7 @@ export default function PortfolioSubCategoryEdit({
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Parent Category
                         </label>
-                        <select
+                        <GlassSelect
                             aria-label="Parent Category"
                             value={data.category_slug}
                             onChange={(e) =>
@@ -309,7 +310,7 @@ export default function PortfolioSubCategoryEdit({
                                     {label}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
 
                     {/* Name */}
@@ -741,7 +742,7 @@ export default function PortfolioSubCategoryEdit({
                                     <label className="mb-1 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
                                         Icon
                                     </label>
-                                    <select
+                                    <GlassSelect
                                         aria-label="Icon"
                                         value={point.icon}
                                         onChange={(e) =>
@@ -758,7 +759,7 @@ export default function PortfolioSubCategoryEdit({
                                                 {icon}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 </div>
 
                                 <div>

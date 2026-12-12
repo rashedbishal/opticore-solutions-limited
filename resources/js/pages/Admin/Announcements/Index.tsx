@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -80,7 +81,7 @@ export default function AnnouncementsIndex({
                 <div className="flex flex-wrap items-center gap-4 text-sm text-zinc-300">
                     <label>
                         To{' '}
-                        <select
+                        <GlassSelect
                             value={form.data.audience}
                             onChange={(e) =>
                                 form.setData('audience', e.target.value)
@@ -89,10 +90,10 @@ export default function AnnouncementsIndex({
                         >
                             <option value="all">Everyone</option>
                             <option value="department">One department</option>
-                        </select>
+                        </GlassSelect>
                     </label>
                     {form.data.audience === 'department' && (
-                        <select
+                        <GlassSelect
                             aria-label="Department"
                             value={form.data.department_id}
                             onChange={(e) =>
@@ -106,7 +107,7 @@ export default function AnnouncementsIndex({
                                     {d.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     )}
                     <label className="flex items-center gap-2">
                         <input

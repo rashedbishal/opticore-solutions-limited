@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -126,7 +127,7 @@ function CompanyRow({
                     Duplicate? Merge into another company
                 </summary>
                 <div className="mt-2 flex flex-wrap gap-2">
-                    <select
+                    <GlassSelect
                         aria-label={`Keep which company instead of ${company.name}`}
                         value={into}
                         onChange={(e) => setInto(e.target.value)}
@@ -138,7 +139,7 @@ function CompanyRow({
                                 {o.name} ({o.contact})
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <input
                         aria-label="Type this company's name to confirm"
                         placeholder={`Type: ${company.name}`}
@@ -165,7 +166,7 @@ function CompanyRow({
                     </button>
                 </div>
             </details>
-            <select
+            <GlassSelect
                 aria-label={`Who looks after ${company.name}`}
                 value={company.counselor_id ?? ''}
                 onChange={(e) =>
@@ -183,7 +184,7 @@ function CompanyRow({
                         {s.name}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             {company.status === 'suspended' ? (
                 <button
                     type="button"

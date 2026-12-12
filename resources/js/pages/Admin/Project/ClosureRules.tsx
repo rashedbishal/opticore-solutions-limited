@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Rule {
@@ -51,7 +52,7 @@ function Editor({
             </label>
             <label className="block">
                 Who closes it
-                <select
+                <GlassSelect
                     value={form.data.authority}
                     onChange={(e) => form.setData('authority', e.target.value)}
                     className={FIELD}
@@ -61,7 +62,7 @@ function Editor({
                             {label}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             </label>
             <button
                 type="submit"

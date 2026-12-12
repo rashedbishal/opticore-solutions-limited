@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -103,7 +104,7 @@ function OrderCard({ order }: { order: Order }) {
                                     onChange={(e) => setAmount(e.target.value)}
                                     className={`${INPUT} w-36`}
                                 />
-                                <select
+                                <GlassSelect
                                     aria-label="Refunded by"
                                     value={method}
                                     onChange={(e) => setMethod(e.target.value)}
@@ -112,7 +113,7 @@ function OrderCard({ order }: { order: Order }) {
                                     <option value="bank_transfer">Bank</option>
                                     <option value="cash">Cash</option>
                                     <option value="online">Online</option>
-                                </select>
+                                </GlassSelect>
                                 <button
                                     type="button"
                                     className={BUTTON}

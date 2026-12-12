@@ -26,6 +26,7 @@ import {
 import { useMemo, useState } from 'react';
 import MealManagementController from '@/actions/App/Http/Controllers/Admin/MealManagementController';
 import MealReportController from '@/actions/App/Http/Controllers/Admin/MealReportController';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
@@ -653,7 +654,7 @@ export default function MealManagementOverview({
                         </div>
                         <div>
                             <label className={LABEL}>Weekly Holiday</label>
-                            <select
+                            <GlassSelect
                                 aria-label="Weekly Holiday"
                                 value={settingsForm.data.weekly_holiday_day}
                                 onChange={(e) =>
@@ -669,7 +670,7 @@ export default function MealManagementOverview({
                                         {day}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
                         {(settingsForm.errors.accept_start_time ||
                             settingsForm.errors.lock_time) && (
@@ -922,7 +923,7 @@ export default function MealManagementOverview({
                     Report
                 </h2>
                 <div className="flex flex-col gap-3 sm:flex-row">
-                    <select
+                    <GlassSelect
                         value={month}
                         onChange={(e) => setMonth(e.target.value)}
                         className={INPUT + ' sm:max-w-xs'}
@@ -932,7 +933,7 @@ export default function MealManagementOverview({
                                 {m.label}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <button
                         type="button"
                         disabled={exporting}

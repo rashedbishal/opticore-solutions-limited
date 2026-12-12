@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -107,7 +108,7 @@ function NameRow({
                     </label>
                     <label className="flex items-center gap-2 text-sm text-zinc-400">
                         Joining letter
-                        <select
+                        <GlassSelect
                             value={letter}
                             onChange={(e) => setLetter(e.target.value)}
                             className={INPUT}
@@ -118,7 +119,7 @@ function NameRow({
                                     {t.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </label>
                     <label className="flex items-center gap-2 text-sm text-zinc-400">
                         <input
@@ -252,7 +253,7 @@ function DepartmentRow({ department }: { department: Department }) {
                 >
                     Team Leader
                 </label>
-                <select
+                <GlassSelect
                     id={`leader_${department.id}`}
                     value={leader}
                     onChange={(e) => setLeader(e.target.value)}
@@ -268,7 +269,7 @@ function DepartmentRow({ department }: { department: Department }) {
                             {c.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <button
                     type="button"
                     className={BUTTON}

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -76,7 +77,7 @@ export default function Paperwork({
                     className={`${CARD} flex flex-wrap items-center gap-3`}
                 >
                     <strong className="flex-1 text-white">{t.title}</strong>
-                    <select
+                    <GlassSelect
                         aria-label={`Make ${t.title} for`}
                         value=""
                         onChange={(e) =>
@@ -95,7 +96,7 @@ export default function Paperwork({
                                 {e.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <button
                         type="button"
                         className="text-xs text-red-300"

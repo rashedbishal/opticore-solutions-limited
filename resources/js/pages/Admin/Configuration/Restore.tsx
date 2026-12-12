@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Backup {
@@ -36,7 +37,7 @@ export default function Restore({ backups }: { backups: Backup[] }) {
             </p>
             <label className="block">
                 A backup on this server
-                <select
+                <GlassSelect
                     value={form.data.name}
                     onChange={(e) => form.setData('name', e.target.value)}
                     className={FIELD}
@@ -47,7 +48,7 @@ export default function Restore({ backups }: { backups: Backup[] }) {
                             {b.name} ({b.megabytes} MB)
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             </label>
             <label className="block">
                 Or upload one made by this site

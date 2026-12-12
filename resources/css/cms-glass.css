@@ -834,3 +834,232 @@
 .cms-glass [class*='text-lime-500'] {
     color: var(--color-lime-700);
 }
+
+/* ---------- Glass dropdown (GlassSelect): the demo's field + pills ---------- */
+.gs-field {
+    position: relative;
+    display: inline-block;
+    min-width: 0;
+    vertical-align: middle;
+}
+.gs-field.w-full,
+.gs-field[class*='w-'] {
+    display: block;
+}
+.gs-glossy,
+.gs-sheet {
+    --mx: 50%;
+    --my: 0%;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.26),
+        rgba(255, 255, 255, 0.1) 55%,
+        rgba(255, 255, 255, 0.18)
+    );
+    box-shadow:
+        inset 0 -8px 12px -9px rgba(30, 30, 36, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6),
+        0 10px 22px -10px rgba(20, 20, 26, 0.22),
+        0 2px 5px rgba(20, 20, 26, 0.07);
+}
+.gs-glossy::before,
+.gs-sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 0.5px;
+    pointer-events: none;
+    opacity: 0.75;
+    background: linear-gradient(
+        135deg,
+        #fff 0%,
+        rgba(255, 255, 255, 0.45) 28%,
+        rgba(150, 150, 158, 0.35) 52%,
+        rgba(255, 255, 255, 0.45) 74%,
+        #fff 100%
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+}
+.gs-glossy {
+    position: relative;
+    isolation: isolate;
+    border-radius: 999px;
+    border: 0;
+    font: inherit;
+    color: #151a28;
+    cursor: pointer;
+    transition: transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+    -webkit-tap-highlight-color: transparent;
+}
+.gs-glossy::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.8),
+        rgba(255, 255, 255, 0) 28%
+    );
+    transition: opacity 0.35s ease;
+}
+.gs-glossy:hover:not(:disabled) {
+    transform: scale(1.022);
+}
+.gs-glossy:hover:not(:disabled)::after {
+    opacity: 0.85;
+}
+.gs-glossy:active:not(:disabled) {
+    transform: scale(0.965, 0.91);
+}
+.gs-glossy:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.gs-glossy:focus-visible {
+    outline: 3px solid rgba(0, 113, 227, 0.75);
+    outline-offset: 2px;
+}
+.gs-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 15px;
+    text-align: left;
+}
+.gs-select.gs-empty .gs-value {
+    color: #565773;
+}
+.gs-value {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.gs-chevron {
+    flex: none;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.gs-select.gs-open .gs-chevron {
+    transform: rotate(180deg);
+}
+.gs-select.gs-goo-on,
+.gs-select.gs-goo-on:hover {
+    background: none;
+    box-shadow: none;
+}
+.gs-select.gs-goo-on::before {
+    opacity: 0;
+}
+.gs-pills {
+    position: fixed;
+    z-index: 2147483000;
+    pointer-events: none;
+}
+.gs-goo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+}
+.gs-pill {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    font-size: 15px;
+    visibility: hidden;
+    pointer-events: none;
+    background: none;
+    box-shadow: none;
+}
+.gs-pill::before {
+    display: none;
+}
+.gs-pill.gs-chosen {
+    font-weight: 600;
+}
+.gs-pill-label {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.gs-sheet {
+    position: fixed;
+    z-index: 2147483000;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 28px;
+    outline: none;
+    color: #151a28;
+    -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    backdrop-filter: blur(22px) saturate(1.1);
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.5),
+        rgba(255, 255, 255, 0.32) 50%,
+        rgba(255, 255, 255, 0.42)
+    );
+    animation: gs-sheet-in 0.32s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+@keyframes gs-sheet-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96, 0.9);
+    }
+}
+.gs-option {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    font-size: 15px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition:
+        background-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+.gs-option.gs-active {
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow:
+        inset 0 1px 1px #fff,
+        0 6px 14px -8px rgba(20, 20, 26, 0.28);
+}
+.gs-option.gs-chosen {
+    font-weight: 600;
+}
+.gs-option[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+    .gs-sheet {
+        animation: none;
+    }
+}

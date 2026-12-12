@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { EyeOff, FileText, Loader2, RotateCcw, Send } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import {
     MessageStatusIcon,
@@ -239,7 +240,7 @@ function TemplateForm({
         >
             <label className="block">
                 <span className={LABEL}>Send a template</span>
-                <select
+                <GlassSelect
                     className={SELECT}
                     value={form.data.template_id}
                     onChange={(e) => {
@@ -261,7 +262,7 @@ function TemplateForm({
                             {t.name} ({t.language})
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             </label>
             {selected?.body_text && (
                 <p className="rounded-md bg-black/30 px-3 py-2 text-xs whitespace-pre-wrap text-zinc-400">

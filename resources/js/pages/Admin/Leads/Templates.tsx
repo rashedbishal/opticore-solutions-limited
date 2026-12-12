@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Loader2, Plus, Power, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
@@ -143,7 +144,7 @@ export default function Templates({
                     >
                         <label className="block sm:col-span-1">
                             <span className={LABEL}>Number</span>
-                            <select
+                            <GlassSelect
                                 className={SELECT}
                                 value={whatsapp.data.source_id}
                                 onChange={(e) =>
@@ -158,7 +159,7 @@ export default function Templates({
                                         {s.name}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </label>
                         <label className="block sm:col-span-2">
                             <span className={LABEL}>Template name</span>
@@ -249,7 +250,7 @@ export default function Templates({
                     >
                         <label className="block">
                             <span className={LABEL}>Page</span>
-                            <select
+                            <GlassSelect
                                 className={SELECT}
                                 value={messenger.data.source_id}
                                 onChange={(e) =>
@@ -264,7 +265,7 @@ export default function Templates({
                                         {s.name}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </label>
                         <label className="block sm:col-span-2">
                             <span className={LABEL}>Template name</span>

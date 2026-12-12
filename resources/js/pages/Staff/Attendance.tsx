@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Request {
@@ -157,7 +158,7 @@ export default function StaffAttendance({
                         >
                             What
                         </label>
-                        <select
+                        <GlassSelect
                             id="kind"
                             value={form.data.kind}
                             onChange={(e) =>
@@ -167,7 +168,7 @@ export default function StaffAttendance({
                         >
                             <option value="correction">Fix my times</option>
                             <option value="field">I was on field work</option>
-                        </select>
+                        </GlassSelect>
                     </div>
                     <div>
                         <label

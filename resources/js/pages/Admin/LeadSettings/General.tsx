@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
     CARD,
@@ -130,7 +131,7 @@ export default function LeadGeneralSettings({
                 {form.data.distribution_mode === 'automatic' && (
                     <label className="mt-4 block">
                         <span className={LABEL}>How to share them out</span>
-                        <select
+                        <GlassSelect
                             className={SELECT}
                             value={form.data.auto_distribution_method}
                             onChange={(e) =>
@@ -145,7 +146,7 @@ export default function LeadGeneralSettings({
                                     {m.label}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </label>
                 )}
             </section>

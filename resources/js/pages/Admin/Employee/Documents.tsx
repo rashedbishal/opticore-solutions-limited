@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -66,7 +67,7 @@ export default function Documents({ employees, documents, policies }: Props) {
                     ))}
                 </ul>
                 <div className="flex flex-wrap items-center gap-2">
-                    <select
+                    <GlassSelect
                         aria-label="Employee"
                         value={employee}
                         onChange={(e) => setEmployee(e.target.value)}
@@ -78,7 +79,7 @@ export default function Documents({ employees, documents, policies }: Props) {
                                 {e.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <input
                         aria-label="Document title"
                         placeholder="Title (for example Contract)"

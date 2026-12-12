@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Expense {
@@ -129,7 +130,7 @@ export default function StaffExpenses({
                         >
                             What for
                         </label>
-                        <select
+                        <GlassSelect
                             id="cat"
                             value={form.data.expense_category_id}
                             onChange={(e) =>
@@ -145,7 +146,7 @@ export default function StaffExpenses({
                                     {c.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                     <div>
                         <label
@@ -212,7 +213,7 @@ export default function StaffExpenses({
                         >
                             For a project? (optional)
                         </label>
-                        <select
+                        <GlassSelect
                             id="project"
                             value={form.data.project_id}
                             onChange={(e) =>
@@ -226,7 +227,7 @@ export default function StaffExpenses({
                                     {p.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                 )}
                 <div>

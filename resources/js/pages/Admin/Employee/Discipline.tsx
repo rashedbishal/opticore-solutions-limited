@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Row {
@@ -101,7 +102,7 @@ export default function Discipline({
                 }}
                 className={`${CARD} grid gap-3 sm:grid-cols-2`}
             >
-                <select
+                <GlassSelect
                     aria-label="Employee"
                     value={form.data.employee_id}
                     onChange={(e) =>
@@ -115,8 +116,8 @@ export default function Discipline({
                             {e.name}
                         </option>
                     ))}
-                </select>
-                <select
+                </GlassSelect>
+                <GlassSelect
                     aria-label="Kind"
                     value={form.data.kind}
                     onChange={(e) => form.setData('kind', e.target.value)}
@@ -127,7 +128,7 @@ export default function Discipline({
                             {label}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <input
                     aria-label="Subject"
                     placeholder="Subject"

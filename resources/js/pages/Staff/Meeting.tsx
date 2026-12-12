@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Props {
@@ -199,7 +200,7 @@ export default function StaffMeeting({
                         {is_organizer &&
                             !a.is_task &&
                             sub_projects.length > 0 && (
-                                <select
+                                <GlassSelect
                                     aria-label={`Make ${a.title} a project task`}
                                     value=""
                                     onChange={(e) =>
@@ -216,7 +217,7 @@ export default function StaffMeeting({
                                             {s.name}
                                         </option>
                                     ))}
-                                </select>
+                                </GlassSelect>
                             )}
                     </li>
                 ))}
@@ -233,7 +234,7 @@ export default function StaffMeeting({
                         onChange={(e) => setTitle(e.target.value)}
                         className={`${INPUT} flex-1`}
                     />
-                    <select
+                    <GlassSelect
                         aria-label="Who does it"
                         value={assignee}
                         onChange={(e) => setAssignee(e.target.value)}
@@ -245,7 +246,7 @@ export default function StaffMeeting({
                                 {p.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <input
                         aria-label="Due date"
                         type="date"

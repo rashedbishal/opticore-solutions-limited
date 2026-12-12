@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import VoiceButton from '@/components/Projects/VoiceButton';
 
 export interface RoomMessage {
@@ -87,7 +88,7 @@ export default function RoomPanel({
                         </button>
                     ))}
                 {threads.length > 0 && (
-                    <select
+                    <GlassSelect
                         aria-label="Part of the project"
                         value={thread}
                         onChange={(e) => setThread(e.target.value)}
@@ -99,7 +100,7 @@ export default function RoomPanel({
                                 {t.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 )}
             </div>
 

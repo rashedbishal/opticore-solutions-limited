@@ -19,6 +19,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import CallLeadCard from '@/components/Admin/Leads/CallLeadCard';
@@ -231,7 +232,7 @@ export default function LeadDetail({
                         <label className={LABEL} htmlFor={`status-${lead.id}`}>
                             Status
                         </label>
-                        <select
+                        <GlassSelect
                             id={`status-${lead.id}`}
                             className={SELECT}
                             value={lead.status_id}
@@ -247,7 +248,7 @@ export default function LeadDetail({
                                     {s.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                     <div>
                         <label
@@ -256,7 +257,7 @@ export default function LeadDetail({
                         >
                             Priority
                         </label>
-                        <select
+                        <GlassSelect
                             id={`priority-${lead.id}`}
                             className={SELECT}
                             value={lead.priority}
@@ -272,14 +273,14 @@ export default function LeadDetail({
                                     {p.label}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                     <div>
                         <label className={LABEL} htmlFor={`owner-${lead.id}`}>
                             Assigned to
                         </label>
                         {lead.can.assign ? (
-                            <select
+                            <GlassSelect
                                 id={`owner-${lead.id}`}
                                 className={SELECT}
                                 value={lead.assigned_to ?? ''}
@@ -310,7 +311,7 @@ export default function LeadDetail({
                                         {u.name}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         ) : (
                             <p className="py-2 text-sm text-zinc-300">
                                 {lead.assigned_to_name ?? 'Unassigned'}
@@ -1060,7 +1061,7 @@ export function MoneyInput({
         <div>
             <span className={LABEL}>{label}</span>
             <div className="flex gap-2">
-                <select
+                <GlassSelect
                     aria-label={`${label} currency`}
                     value={currencyId}
                     onChange={(e) => onCurrency(e.target.value)}
@@ -1072,7 +1073,7 @@ export function MoneyInput({
                             {c.code}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
                 <input
                     type="number"
                     min="0"

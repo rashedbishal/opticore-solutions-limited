@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Lock, Pencil, Plus, Power, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
@@ -115,7 +116,7 @@ export default function CustomFields({ fields, typeOptions }: Props) {
                 </label>
                 <label className="block">
                     <span className={LABEL}>Type</span>
-                    <select
+                    <GlassSelect
                         className={SELECT}
                         value={form.data.type}
                         disabled={locked}
@@ -126,7 +127,7 @@ export default function CustomFields({ fields, typeOptions }: Props) {
                                 {t.label}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 {form.data.type === 'select' && (
                     <label className="block sm:col-span-2">

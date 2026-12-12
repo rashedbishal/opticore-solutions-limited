@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { startCall } from '@/components/Calls/CallCenter';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -151,7 +152,7 @@ export default function StaffChat({
                 <aside className="space-y-3 text-sm">
                     <label className="flex items-center gap-2">
                         My status
-                        <select
+                        <GlassSelect
                             value={my_status ?? ''}
                             onChange={(e) =>
                                 router.put(
@@ -165,9 +166,9 @@ export default function StaffChat({
                             <option value="">Automatic</option>
                             <option value="busy">Busy</option>
                             <option value="away">Away</option>
-                        </select>
+                        </GlassSelect>
                     </label>
-                    <select
+                    <GlassSelect
                         aria-label="Message a colleague"
                         value=""
                         onChange={(e) =>
@@ -187,7 +188,7 @@ export default function StaffChat({
                                     : ''}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                     <ul className="space-y-1">
                         {rooms.map((r) => (
                             <li key={r.id}>
@@ -309,7 +310,7 @@ export default function StaffChat({
                             {room.is_group && (
                                 <div className="mb-2 flex flex-wrap items-center gap-3 text-xs">
                                     {is_team_leader && (
-                                        <select
+                                        <GlassSelect
                                             aria-label="Add a colleague to this group"
                                             value=""
                                             onChange={(e) =>
@@ -343,7 +344,7 @@ export default function StaffChat({
                                                         {c.name}
                                                     </option>
                                                 ))}
-                                        </select>
+                                        </GlassSelect>
                                     )}
                                     <button
                                         type="button"

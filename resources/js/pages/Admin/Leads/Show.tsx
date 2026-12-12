@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import LeadDetail from '@/components/Admin/Leads/LeadDetail';
 import LeadsLiveRefresh from '@/components/Admin/Leads/LeadsLiveRefresh';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -32,7 +33,7 @@ function ConvertCard({
             <span className="font-bold text-white">
                 Make this lead a client
             </span>
-            <select
+            <GlassSelect
                 aria-label="Service for a draft quotation"
                 value={service}
                 onChange={(e) => setService(e.target.value)}
@@ -44,7 +45,7 @@ function ConvertCard({
                         Draft a quotation for {s.name}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             <button
                 type="button"
                 className="rounded-lg border border-white/10 px-3 py-1.5"

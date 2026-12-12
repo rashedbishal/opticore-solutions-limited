@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Row {
@@ -169,7 +170,7 @@ export default function StaffLeave({
                         >
                             Kind of leave
                         </label>
-                        <select
+                        <GlassSelect
                             id="leave_type"
                             value={form.data.leave_type_id}
                             onChange={(e) =>
@@ -182,7 +183,7 @@ export default function StaffLeave({
                                     {b.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                         {errors.leave_type_id && (
                             <p className="mt-1 text-xs text-red-500">
                                 {errors.leave_type_id}

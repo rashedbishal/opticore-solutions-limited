@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Loader2, Film, PlayCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -159,7 +160,7 @@ export default function PortfolioEdit({
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Category
                         </label>
-                        <select
+                        <GlassSelect
                             aria-label="Category"
                             value={selectedCategory}
                             onChange={(e) =>
@@ -172,7 +173,7 @@ export default function PortfolioEdit({
                                     {label}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
 
                     {/* Sub-Category Selection (Actual field sent to server) */}
@@ -180,7 +181,7 @@ export default function PortfolioEdit({
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Sub-Category
                         </label>
-                        <select
+                        <GlassSelect
                             aria-label="Sub-Category"
                             value={data.sub_category_id}
                             onChange={(e) =>
@@ -194,7 +195,7 @@ export default function PortfolioEdit({
                                     {sub.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                         {currentSubCategories.length === 0 && (
                             <p className="mt-1 text-xs text-amber-400">
                                 No sub-categories found for this category.

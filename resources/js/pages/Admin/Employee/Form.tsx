@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm, router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -305,7 +306,7 @@ export default function EmployeeForm({
             <label htmlFor={id} className={LABEL}>
                 {label}
             </label>
-            <select
+            <GlassSelect
                 id={id}
                 value={String(data[id] ?? '')}
                 onChange={(e) =>
@@ -324,7 +325,7 @@ export default function EmployeeForm({
                         {option.name}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
         </div>
     );
 
@@ -407,7 +408,7 @@ export default function EmployeeForm({
                         >
                             Reports to (approves leave)
                         </label>
-                        <select
+                        <GlassSelect
                             id="reports_to_employee_id"
                             value={String(data.reports_to_employee_id)}
                             onChange={(e) =>
@@ -426,7 +427,7 @@ export default function EmployeeForm({
                                     {c.name} ({c.code})
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                     <fieldset className="sm:col-span-2">
                         <legend className={LABEL}>
@@ -476,7 +477,7 @@ export default function EmployeeForm({
                         <label htmlFor="blood_group" className={LABEL}>
                             Blood group
                         </label>
-                        <select
+                        <GlassSelect
                             id="blood_group"
                             value={data.blood_group}
                             onChange={(e) =>
@@ -488,7 +489,7 @@ export default function EmployeeForm({
                             {bloodGroups.map((group) => (
                                 <option key={group}>{group}</option>
                             ))}
-                        </select>
+                        </GlassSelect>
                     </div>
                     {text(
                         'nid',

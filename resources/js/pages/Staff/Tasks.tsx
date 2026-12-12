@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Task {
@@ -85,7 +86,7 @@ function TaskCard({
                         {task.due_on && ` · due ${task.due_on}`}
                     </span>
                 </span>
-                <select
+                <GlassSelect
                     aria-label={`Status of ${task.title}`}
                     value={task.status_id}
                     onChange={(e) =>
@@ -102,7 +103,7 @@ function TaskCard({
                             {s.name}
                         </option>
                     ))}
-                </select>
+                </GlassSelect>
             </div>
 
             {leader && (
@@ -110,7 +111,7 @@ function TaskCard({
                     <span className="text-xs">
                         {task.assignees.join(', ') || 'Nobody yet'}
                     </span>
-                    <select
+                    <GlassSelect
                         aria-label={`Assign ${task.title}`}
                         value=""
                         onChange={(e) => {
@@ -135,7 +136,7 @@ function TaskCard({
                                 {m.name}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </div>
             )}
 
@@ -145,7 +146,7 @@ function TaskCard({
                         Offer to another department
                     </summary>
                     <div className="mt-1 flex flex-wrap gap-2">
-                        <select
+                        <GlassSelect
                             aria-label="Department to offer to"
                             value={target}
                             onChange={(e) => setTarget(e.target.value)}
@@ -157,7 +158,7 @@ function TaskCard({
                                     {d.name}
                                 </option>
                             ))}
-                        </select>
+                        </GlassSelect>
                         <input
                             aria-label="Why move it"
                             placeholder="Why"
@@ -320,7 +321,7 @@ function Member({ member }: { member: Props['members'][number] }) {
     return (
         <li className="flex flex-wrap items-center gap-2">
             <span className="w-40">{member.name}</span>
-            <select
+            <GlassSelect
                 aria-label={`Level of ${member.name}`}
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
@@ -332,7 +333,7 @@ function Member({ member }: { member: Props['members'][number] }) {
                         {n}
                     </option>
                 ))}
-            </select>
+            </GlassSelect>
             <input
                 aria-label={`Skills of ${member.name}`}
                 placeholder="Skills"

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { downloadInvoice } from '@/actions/App/Http/Controllers/Admin/TransactionController';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -392,7 +393,7 @@ export default function TransactionIndex({
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="w-28">
                             <label className={labelClasses}>Status</label>
-                            <select
+                            <GlassSelect
                                 aria-label="Status"
                                 value={filterForm.status}
                                 onChange={(e) =>
@@ -415,7 +416,7 @@ export default function TransactionIndex({
                                         {status}
                                     </option>
                                 ))}
-                            </select>
+                            </GlassSelect>
                         </div>
 
                         <div className="w-32">
@@ -637,7 +638,7 @@ export default function TransactionIndex({
                                 <label className={labelClasses}>
                                     Card Type
                                 </label>
-                                <select
+                                <GlassSelect
                                     aria-label="Card Type"
                                     value={filterForm.card_type}
                                     onChange={(e) =>
@@ -660,12 +661,12 @@ export default function TransactionIndex({
                                             {option}
                                         </option>
                                     ))}
-                                </select>
+                                </GlassSelect>
                             </div>
 
                             <div>
                                 <label className={labelClasses}>Issuer</label>
-                                <select
+                                <GlassSelect
                                     aria-label="Issuer"
                                     value={filterForm.card_issuer}
                                     onChange={(e) =>
@@ -688,12 +689,12 @@ export default function TransactionIndex({
                                             {option}
                                         </option>
                                     ))}
-                                </select>
+                                </GlassSelect>
                             </div>
 
                             <div>
                                 <label className={labelClasses}>Country</label>
-                                <select
+                                <GlassSelect
                                     aria-label="Country"
                                     value={filterForm.card_issuer_country}
                                     onChange={(e) =>
@@ -718,14 +719,14 @@ export default function TransactionIndex({
                                             </option>
                                         ),
                                     )}
-                                </select>
+                                </GlassSelect>
                             </div>
 
                             <div>
                                 <label className={labelClasses}>
                                     Currency Type
                                 </label>
-                                <select
+                                <GlassSelect
                                     aria-label="Currency Type"
                                     value={filterForm.currency_type}
                                     onChange={(e) =>
@@ -750,12 +751,12 @@ export default function TransactionIndex({
                                             </option>
                                         ),
                                     )}
-                                </select>
+                                </GlassSelect>
                             </div>
 
                             <div>
                                 <label className={labelClasses}>Risk</label>
-                                <select
+                                <GlassSelect
                                     aria-label="Risk"
                                     value={filterForm.risk_title}
                                     onChange={(e) =>
@@ -778,7 +779,7 @@ export default function TransactionIndex({
                                             {option}
                                         </option>
                                     ))}
-                                </select>
+                                </GlassSelect>
                             </div>
 
                             <div>

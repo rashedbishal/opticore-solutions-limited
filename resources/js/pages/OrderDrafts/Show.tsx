@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import { api } from '@/lib/apiFetch';
@@ -237,7 +238,7 @@ export default function OrderDraftShow({
 
                             {field.type === 'choice' &&
                                 !field.config.multiple && (
-                                    <select
+                                    <GlassSelect
                                         id={id}
                                         value={asString(value) ?? ''}
                                         onChange={(e) =>
@@ -254,7 +255,7 @@ export default function OrderDraftShow({
                                                 {option.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </GlassSelect>
                                 )}
 
                             {field.type === 'choice' &&

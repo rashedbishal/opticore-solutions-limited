@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Pencil, Plus, Power, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
@@ -179,7 +180,7 @@ export default function ScoringRules({ rules, fields }: Props) {
                 </label>
                 <label className="block">
                     <span className={LABEL}>If</span>
-                    <select
+                    <GlassSelect
                         className={SELECT}
                         value={form.data.field}
                         onChange={(e) => changeField(e.target.value)}
@@ -189,11 +190,11 @@ export default function ScoringRules({ rules, fields }: Props) {
                                 {f.label}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <label className="block">
                     <span className={LABEL}>Comparison</span>
-                    <select
+                    <GlassSelect
                         className={SELECT}
                         value={form.data.operator}
                         onChange={(e) => changeOperator(e.target.value)}
@@ -203,7 +204,7 @@ export default function ScoringRules({ rules, fields }: Props) {
                                 {o.label}
                             </option>
                         ))}
-                    </select>
+                    </GlassSelect>
                 </label>
                 <div className="block sm:col-span-2">
                     <span className={LABEL}>Value</span>
@@ -236,7 +237,7 @@ export default function ScoringRules({ rules, fields }: Props) {
                             )}
                         </div>
                     ) : field?.options ? (
-                        <select
+                        <GlassSelect
                             className={SELECT}
                             value={
                                 typeof form.data.value === 'string'
@@ -255,7 +256,7 @@ export default function ScoringRules({ rules, fields }: Props) {
                                     </option>
                                 ),
                             )}
-                        </select>
+                        </GlassSelect>
                     ) : (
                         <input
                             inputMode="decimal"
