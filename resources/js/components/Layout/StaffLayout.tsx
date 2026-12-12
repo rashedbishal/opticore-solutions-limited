@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
+import CmsBackground from '@/cms-glass/CmsBackground';
+import useCmsLight from '@/cms-glass/useCmsLight';
 import CallCenter from '@/components/Calls/CallCenter';
 import IdleLock from '@/components/Security/IdleLock';
 
@@ -22,12 +24,15 @@ const TABS = [
 ];
 
 /** Plain shell for the employee portal: name, two pages and sign out. */
+
 export default function StaffLayout({ children }: { children: ReactNode }) {
+    useCmsLight();
     const { url, props } = usePage();
     const unread = Number(props.staffUnread ?? 0);
 
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="cms-glass min-h-screen">
+            <CmsBackground />
             <IdleLock />
             <CallCenter />
             {typeof props.viewingAs === 'string' && (

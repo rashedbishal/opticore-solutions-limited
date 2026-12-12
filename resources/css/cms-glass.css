@@ -1,0 +1,836 @@
+/*
+ * CMS glass look (from the OSL demo). Everything here is scoped to .cms-glass so the
+ * public website is never affected.
+ */
+
+.cms-wave-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    /* still fallback when WebGL is unavailable */
+    background: linear-gradient(
+        165deg,
+        #efeef2 0%,
+        #e4e6ee 40%,
+        #d6d9e5 75%,
+        #d3d6e2 100%
+    );
+}
+
+.cms-wave-bg canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cms-glass {
+    position: relative;
+    isolation: isolate;
+    color: #1b1d2a;
+    font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+}
+
+.cms-glass-root body {
+    background: #e2e3eb;
+}
+
+/* ---------- Light ink: the old dark-screen colours mapped onto the glass look ---------- */
+.cms-glass {
+    --glass-ink: #1b1d2a;
+    --glass-ink-2: #3c4054;
+    --glass-ink-3: #5b6076;
+    --glass-ink-4: #7a7f95;
+    --glass-fill: rgba(255, 255, 255, 0.34);
+    --glass-fill-hover: rgba(255, 255, 255, 0.5);
+    --glass-rim: rgba(255, 255, 255, 0.78);
+    --glass-shadow:
+        0 10px 30px rgba(110, 116, 145, 0.2),
+        0 2px 6px rgba(110, 116, 145, 0.12);
+}
+
+.cms-glass .text-white {
+    color: var(--glass-ink);
+}
+.cms-glass .text-zinc-100 {
+    color: var(--glass-ink);
+}
+.cms-glass .text-zinc-200 {
+    color: var(--glass-ink);
+}
+.cms-glass .text-zinc-300 {
+    color: var(--glass-ink-2);
+}
+.cms-glass .text-zinc-400 {
+    color: var(--glass-ink-3);
+}
+.cms-glass .text-zinc-500 {
+    color: var(--glass-ink-3);
+}
+.cms-glass .text-zinc-600 {
+    color: var(--glass-ink-4);
+}
+.cms-glass .text-zinc-700 {
+    color: var(--glass-ink-4);
+}
+.cms-glass .text-slate-200 {
+    color: var(--glass-ink);
+}
+.cms-glass .text-slate-300 {
+    color: var(--glass-ink-2);
+}
+.cms-glass .text-slate-400 {
+    color: var(--glass-ink-3);
+}
+.cms-glass .text-slate-500 {
+    color: var(--glass-ink-3);
+}
+.cms-glass .text-slate-600 {
+    color: var(--glass-ink-4);
+}
+.cms-glass .text-white\/55 {
+    color: var(--glass-ink-3);
+}
+.cms-glass .text-white\/65 {
+    color: var(--glass-ink-3);
+}
+.cms-glass .text-white\/40 {
+    color: var(--glass-ink-4);
+}
+.cms-glass .text-white\/30 {
+    color: var(--glass-ink-4);
+}
+.cms-glass .text-white\/25 {
+    color: var(--glass-ink-4);
+}
+.cms-glass .text-white\/18 {
+    color: var(--glass-ink-4);
+}
+.cms-glass .hover\:text-white:hover {
+    color: var(--glass-ink);
+}
+.cms-glass .hover\:text-zinc-200:hover {
+    color: var(--glass-ink);
+}
+.cms-glass .hover\:text-zinc-300:hover {
+    color: var(--glass-ink);
+}
+.cms-glass .hover\:text-slate-200:hover {
+    color: var(--glass-ink);
+}
+.cms-glass .hover\:text-slate-300:hover {
+    color: var(--glass-ink);
+}
+.cms-glass .group:hover .group-hover\:text-slate-400 {
+    color: var(--glass-ink);
+}
+.cms-glass .placeholder-white\/20::placeholder,
+.cms-glass .placeholder\:text-slate-500::placeholder {
+    color: var(--glass-ink-4);
+}
+.cms-glass .text-cyan-200 {
+    color: var(--color-cyan-700);
+}
+.cms-glass .hover\:text-cyan-200:hover {
+    color: var(--color-cyan-800);
+}
+.cms-glass .text-cyan-300 {
+    color: var(--color-cyan-700);
+}
+.cms-glass .hover\:text-cyan-300:hover {
+    color: var(--color-cyan-800);
+}
+.cms-glass .text-cyan-400 {
+    color: var(--color-cyan-700);
+}
+.cms-glass .hover\:text-cyan-400:hover {
+    color: var(--color-cyan-800);
+}
+.cms-glass .text-violet-200 {
+    color: var(--color-violet-700);
+}
+.cms-glass .hover\:text-violet-200:hover {
+    color: var(--color-violet-800);
+}
+.cms-glass .text-violet-300 {
+    color: var(--color-violet-700);
+}
+.cms-glass .hover\:text-violet-300:hover {
+    color: var(--color-violet-800);
+}
+.cms-glass .text-violet-400 {
+    color: var(--color-violet-700);
+}
+.cms-glass .hover\:text-violet-400:hover {
+    color: var(--color-violet-800);
+}
+.cms-glass .text-emerald-200 {
+    color: var(--color-emerald-700);
+}
+.cms-glass .hover\:text-emerald-200:hover {
+    color: var(--color-emerald-800);
+}
+.cms-glass .text-emerald-300 {
+    color: var(--color-emerald-700);
+}
+.cms-glass .hover\:text-emerald-300:hover {
+    color: var(--color-emerald-800);
+}
+.cms-glass .text-emerald-400 {
+    color: var(--color-emerald-700);
+}
+.cms-glass .hover\:text-emerald-400:hover {
+    color: var(--color-emerald-800);
+}
+.cms-glass .text-amber-200 {
+    color: var(--color-amber-700);
+}
+.cms-glass .hover\:text-amber-200:hover {
+    color: var(--color-amber-800);
+}
+.cms-glass .text-amber-300 {
+    color: var(--color-amber-700);
+}
+.cms-glass .hover\:text-amber-300:hover {
+    color: var(--color-amber-800);
+}
+.cms-glass .text-amber-400 {
+    color: var(--color-amber-700);
+}
+.cms-glass .hover\:text-amber-400:hover {
+    color: var(--color-amber-800);
+}
+.cms-glass .text-rose-200 {
+    color: var(--color-rose-700);
+}
+.cms-glass .hover\:text-rose-200:hover {
+    color: var(--color-rose-800);
+}
+.cms-glass .text-rose-300 {
+    color: var(--color-rose-700);
+}
+.cms-glass .hover\:text-rose-300:hover {
+    color: var(--color-rose-800);
+}
+.cms-glass .text-rose-400 {
+    color: var(--color-rose-700);
+}
+.cms-glass .hover\:text-rose-400:hover {
+    color: var(--color-rose-800);
+}
+.cms-glass .text-red-200 {
+    color: var(--color-red-700);
+}
+.cms-glass .hover\:text-red-200:hover {
+    color: var(--color-red-800);
+}
+.cms-glass .text-red-300 {
+    color: var(--color-red-700);
+}
+.cms-glass .hover\:text-red-300:hover {
+    color: var(--color-red-800);
+}
+.cms-glass .text-red-400 {
+    color: var(--color-red-700);
+}
+.cms-glass .hover\:text-red-400:hover {
+    color: var(--color-red-800);
+}
+.cms-glass .text-blue-200 {
+    color: var(--color-blue-700);
+}
+.cms-glass .hover\:text-blue-200:hover {
+    color: var(--color-blue-800);
+}
+.cms-glass .text-blue-300 {
+    color: var(--color-blue-700);
+}
+.cms-glass .hover\:text-blue-300:hover {
+    color: var(--color-blue-800);
+}
+.cms-glass .text-blue-400 {
+    color: var(--color-blue-700);
+}
+.cms-glass .hover\:text-blue-400:hover {
+    color: var(--color-blue-800);
+}
+.cms-glass .text-indigo-200 {
+    color: var(--color-indigo-700);
+}
+.cms-glass .hover\:text-indigo-200:hover {
+    color: var(--color-indigo-800);
+}
+.cms-glass .text-indigo-300 {
+    color: var(--color-indigo-700);
+}
+.cms-glass .hover\:text-indigo-300:hover {
+    color: var(--color-indigo-800);
+}
+.cms-glass .text-indigo-400 {
+    color: var(--color-indigo-700);
+}
+.cms-glass .hover\:text-indigo-400:hover {
+    color: var(--color-indigo-800);
+}
+.cms-glass .text-purple-200 {
+    color: var(--color-purple-700);
+}
+.cms-glass .hover\:text-purple-200:hover {
+    color: var(--color-purple-800);
+}
+.cms-glass .text-purple-300 {
+    color: var(--color-purple-700);
+}
+.cms-glass .hover\:text-purple-300:hover {
+    color: var(--color-purple-800);
+}
+.cms-glass .text-purple-400 {
+    color: var(--color-purple-700);
+}
+.cms-glass .hover\:text-purple-400:hover {
+    color: var(--color-purple-800);
+}
+.cms-glass .text-orange-200 {
+    color: var(--color-orange-700);
+}
+.cms-glass .hover\:text-orange-200:hover {
+    color: var(--color-orange-800);
+}
+.cms-glass .text-orange-300 {
+    color: var(--color-orange-700);
+}
+.cms-glass .hover\:text-orange-300:hover {
+    color: var(--color-orange-800);
+}
+.cms-glass .text-orange-400 {
+    color: var(--color-orange-700);
+}
+.cms-glass .hover\:text-orange-400:hover {
+    color: var(--color-orange-800);
+}
+.cms-glass .text-teal-200 {
+    color: var(--color-teal-700);
+}
+.cms-glass .hover\:text-teal-200:hover {
+    color: var(--color-teal-800);
+}
+.cms-glass .text-teal-300 {
+    color: var(--color-teal-700);
+}
+.cms-glass .hover\:text-teal-300:hover {
+    color: var(--color-teal-800);
+}
+.cms-glass .text-teal-400 {
+    color: var(--color-teal-700);
+}
+.cms-glass .hover\:text-teal-400:hover {
+    color: var(--color-teal-800);
+}
+.cms-glass .text-fuchsia-200 {
+    color: var(--color-fuchsia-700);
+}
+.cms-glass .hover\:text-fuchsia-200:hover {
+    color: var(--color-fuchsia-800);
+}
+.cms-glass .text-fuchsia-300 {
+    color: var(--color-fuchsia-700);
+}
+.cms-glass .hover\:text-fuchsia-300:hover {
+    color: var(--color-fuchsia-800);
+}
+.cms-glass .text-fuchsia-400 {
+    color: var(--color-fuchsia-700);
+}
+.cms-glass .hover\:text-fuchsia-400:hover {
+    color: var(--color-fuchsia-800);
+}
+.cms-glass .text-sky-200 {
+    color: var(--color-sky-700);
+}
+.cms-glass .hover\:text-sky-200:hover {
+    color: var(--color-sky-800);
+}
+.cms-glass .text-sky-300 {
+    color: var(--color-sky-700);
+}
+.cms-glass .hover\:text-sky-300:hover {
+    color: var(--color-sky-800);
+}
+.cms-glass .text-sky-400 {
+    color: var(--color-sky-700);
+}
+.cms-glass .hover\:text-sky-400:hover {
+    color: var(--color-sky-800);
+}
+.cms-glass .text-yellow-200 {
+    color: var(--color-yellow-700);
+}
+.cms-glass .hover\:text-yellow-200:hover {
+    color: var(--color-yellow-800);
+}
+.cms-glass .text-yellow-300 {
+    color: var(--color-yellow-700);
+}
+.cms-glass .hover\:text-yellow-300:hover {
+    color: var(--color-yellow-800);
+}
+.cms-glass .text-yellow-400 {
+    color: var(--color-yellow-700);
+}
+.cms-glass .hover\:text-yellow-400:hover {
+    color: var(--color-yellow-800);
+}
+.cms-glass .text-green-200 {
+    color: var(--color-green-700);
+}
+.cms-glass .hover\:text-green-200:hover {
+    color: var(--color-green-800);
+}
+.cms-glass .text-green-300 {
+    color: var(--color-green-700);
+}
+.cms-glass .hover\:text-green-300:hover {
+    color: var(--color-green-800);
+}
+.cms-glass .text-green-400 {
+    color: var(--color-green-700);
+}
+.cms-glass .hover\:text-green-400:hover {
+    color: var(--color-green-800);
+}
+.cms-glass .text-pink-200 {
+    color: var(--color-pink-700);
+}
+.cms-glass .hover\:text-pink-200:hover {
+    color: var(--color-pink-800);
+}
+.cms-glass .text-pink-300 {
+    color: var(--color-pink-700);
+}
+.cms-glass .hover\:text-pink-300:hover {
+    color: var(--color-pink-800);
+}
+.cms-glass .text-pink-400 {
+    color: var(--color-pink-700);
+}
+.cms-glass .hover\:text-pink-400:hover {
+    color: var(--color-pink-800);
+}
+.cms-glass .text-lime-200 {
+    color: var(--color-lime-700);
+}
+.cms-glass .hover\:text-lime-200:hover {
+    color: var(--color-lime-800);
+}
+.cms-glass .text-lime-300 {
+    color: var(--color-lime-700);
+}
+.cms-glass .hover\:text-lime-300:hover {
+    color: var(--color-lime-800);
+}
+.cms-glass .text-lime-400 {
+    color: var(--color-lime-700);
+}
+.cms-glass .hover\:text-lime-400:hover {
+    color: var(--color-lime-800);
+}
+.cms-glass .bg-\[\#060c1a\] {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-\[\#0a1224\] {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-\[\#0b1024\] {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-\[\#0a1024\] {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-\[\#070b18\] {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-\[\#03050d\] {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-white\/2 {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-white\/4 {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-white\/5 {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-white\/10 {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-zinc-900 {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-zinc-800 {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .bg-zinc-800\/50 {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass .hover\:bg-white\/4:hover {
+    background: var(--glass-fill-hover);
+}
+.cms-glass .hover\:bg-white\/5:hover {
+    background: var(--glass-fill-hover);
+}
+.cms-glass .hover\:bg-white\/8:hover {
+    background: var(--glass-fill-hover);
+}
+.cms-glass .hover\:bg-white\/10:hover {
+    background: var(--glass-fill-hover);
+}
+.cms-glass .hover\:bg-white:hover {
+    background: var(--glass-fill-hover);
+}
+.cms-glass .bg-black\/20 {
+    background: rgba(226, 227, 235, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.cms-glass .bg-black\/40 {
+    background: rgba(226, 227, 235, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.cms-glass .bg-black\/55 {
+    background: rgba(226, 227, 235, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.cms-glass .bg-black\/60 {
+    background: rgba(226, 227, 235, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.cms-glass .bg-black\/70 {
+    background: rgba(226, 227, 235, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.cms-glass .hover\:bg-black\/40:hover {
+    background: var(--glass-fill-hover);
+}
+.cms-glass .border-white\/4 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-white\/5 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-white\/8 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-white\/10 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-white\/15 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-white\/20 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-zinc-700 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-zinc-500\/20 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-zinc-500\/35 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-zinc-400\/30 {
+    border-color: var(--glass-rim);
+}
+.cms-glass .border-\[\#060c1a\] {
+    border-color: var(--glass-rim);
+}
+.cms-glass .hover\:border-white\/5:hover {
+    border-color: #fff;
+}
+.cms-glass .hover\:border-white\/15:hover {
+    border-color: #fff;
+}
+.cms-glass .hover\:border-white\/20:hover {
+    border-color: #fff;
+}
+.cms-glass .divide-white\/4 > :not(:last-child) {
+    border-color: rgba(255, 255, 255, 0.7);
+}
+.cms-glass .divide-white\/5 > :not(:last-child) {
+    border-color: rgba(255, 255, 255, 0.7);
+}
+.cms-glass .via-white\/10,
+.cms-glass .via-white\/15,
+.cms-glass .via-white\/20 {
+    --tw-gradient-via: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Same mapping for any opacity / arbitrary value (attribute matches) ---------- */
+.cms-glass [class*='bg-[#0'] {
+    background: var(--glass-fill) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass [class*='bg-[#1'] {
+    background: var(--glass-fill) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+}
+.cms-glass [class*='text-white/'] {
+    color: var(--glass-ink-3);
+}
+.cms-glass [class*='bg-white/'],
+.cms-glass [class*='bg-black/'] {
+    background: var(--glass-fill);
+}
+.cms-glass [class*='border-violet-'],
+.cms-glass [class*='border-cyan-'],
+.cms-glass [class*='border-white/'] {
+    border-color: var(--glass-rim);
+}
+.cms-glass [class*='text-cyan-200'] {
+    color: var(--color-cyan-700);
+}
+.cms-glass [class*='text-cyan-300'] {
+    color: var(--color-cyan-700);
+}
+.cms-glass [class*='text-cyan-400'] {
+    color: var(--color-cyan-700);
+}
+.cms-glass [class*='text-cyan-500'] {
+    color: var(--color-cyan-700);
+}
+.cms-glass [class*='text-violet-200'] {
+    color: var(--color-violet-700);
+}
+.cms-glass [class*='text-violet-300'] {
+    color: var(--color-violet-700);
+}
+.cms-glass [class*='text-violet-400'] {
+    color: var(--color-violet-700);
+}
+.cms-glass [class*='text-violet-500'] {
+    color: var(--color-violet-700);
+}
+.cms-glass [class*='text-emerald-200'] {
+    color: var(--color-emerald-700);
+}
+.cms-glass [class*='text-emerald-300'] {
+    color: var(--color-emerald-700);
+}
+.cms-glass [class*='text-emerald-400'] {
+    color: var(--color-emerald-700);
+}
+.cms-glass [class*='text-emerald-500'] {
+    color: var(--color-emerald-700);
+}
+.cms-glass [class*='text-amber-200'] {
+    color: var(--color-amber-700);
+}
+.cms-glass [class*='text-amber-300'] {
+    color: var(--color-amber-700);
+}
+.cms-glass [class*='text-amber-400'] {
+    color: var(--color-amber-700);
+}
+.cms-glass [class*='text-amber-500'] {
+    color: var(--color-amber-700);
+}
+.cms-glass [class*='text-rose-200'] {
+    color: var(--color-rose-700);
+}
+.cms-glass [class*='text-rose-300'] {
+    color: var(--color-rose-700);
+}
+.cms-glass [class*='text-rose-400'] {
+    color: var(--color-rose-700);
+}
+.cms-glass [class*='text-rose-500'] {
+    color: var(--color-rose-700);
+}
+.cms-glass [class*='text-red-200'] {
+    color: var(--color-red-700);
+}
+.cms-glass [class*='text-red-300'] {
+    color: var(--color-red-700);
+}
+.cms-glass [class*='text-red-400'] {
+    color: var(--color-red-700);
+}
+.cms-glass [class*='text-red-500'] {
+    color: var(--color-red-700);
+}
+.cms-glass [class*='text-blue-200'] {
+    color: var(--color-blue-700);
+}
+.cms-glass [class*='text-blue-300'] {
+    color: var(--color-blue-700);
+}
+.cms-glass [class*='text-blue-400'] {
+    color: var(--color-blue-700);
+}
+.cms-glass [class*='text-blue-500'] {
+    color: var(--color-blue-700);
+}
+.cms-glass [class*='text-indigo-200'] {
+    color: var(--color-indigo-700);
+}
+.cms-glass [class*='text-indigo-300'] {
+    color: var(--color-indigo-700);
+}
+.cms-glass [class*='text-indigo-400'] {
+    color: var(--color-indigo-700);
+}
+.cms-glass [class*='text-indigo-500'] {
+    color: var(--color-indigo-700);
+}
+.cms-glass [class*='text-purple-200'] {
+    color: var(--color-purple-700);
+}
+.cms-glass [class*='text-purple-300'] {
+    color: var(--color-purple-700);
+}
+.cms-glass [class*='text-purple-400'] {
+    color: var(--color-purple-700);
+}
+.cms-glass [class*='text-purple-500'] {
+    color: var(--color-purple-700);
+}
+.cms-glass [class*='text-orange-200'] {
+    color: var(--color-orange-700);
+}
+.cms-glass [class*='text-orange-300'] {
+    color: var(--color-orange-700);
+}
+.cms-glass [class*='text-orange-400'] {
+    color: var(--color-orange-700);
+}
+.cms-glass [class*='text-orange-500'] {
+    color: var(--color-orange-700);
+}
+.cms-glass [class*='text-teal-200'] {
+    color: var(--color-teal-700);
+}
+.cms-glass [class*='text-teal-300'] {
+    color: var(--color-teal-700);
+}
+.cms-glass [class*='text-teal-400'] {
+    color: var(--color-teal-700);
+}
+.cms-glass [class*='text-teal-500'] {
+    color: var(--color-teal-700);
+}
+.cms-glass [class*='text-fuchsia-200'] {
+    color: var(--color-fuchsia-700);
+}
+.cms-glass [class*='text-fuchsia-300'] {
+    color: var(--color-fuchsia-700);
+}
+.cms-glass [class*='text-fuchsia-400'] {
+    color: var(--color-fuchsia-700);
+}
+.cms-glass [class*='text-fuchsia-500'] {
+    color: var(--color-fuchsia-700);
+}
+.cms-glass [class*='text-sky-200'] {
+    color: var(--color-sky-700);
+}
+.cms-glass [class*='text-sky-300'] {
+    color: var(--color-sky-700);
+}
+.cms-glass [class*='text-sky-400'] {
+    color: var(--color-sky-700);
+}
+.cms-glass [class*='text-sky-500'] {
+    color: var(--color-sky-700);
+}
+.cms-glass [class*='text-yellow-200'] {
+    color: var(--color-yellow-700);
+}
+.cms-glass [class*='text-yellow-300'] {
+    color: var(--color-yellow-700);
+}
+.cms-glass [class*='text-yellow-400'] {
+    color: var(--color-yellow-700);
+}
+.cms-glass [class*='text-yellow-500'] {
+    color: var(--color-yellow-700);
+}
+.cms-glass [class*='text-green-200'] {
+    color: var(--color-green-700);
+}
+.cms-glass [class*='text-green-300'] {
+    color: var(--color-green-700);
+}
+.cms-glass [class*='text-green-400'] {
+    color: var(--color-green-700);
+}
+.cms-glass [class*='text-green-500'] {
+    color: var(--color-green-700);
+}
+.cms-glass [class*='text-pink-200'] {
+    color: var(--color-pink-700);
+}
+.cms-glass [class*='text-pink-300'] {
+    color: var(--color-pink-700);
+}
+.cms-glass [class*='text-pink-400'] {
+    color: var(--color-pink-700);
+}
+.cms-glass [class*='text-pink-500'] {
+    color: var(--color-pink-700);
+}
+.cms-glass [class*='text-lime-200'] {
+    color: var(--color-lime-700);
+}
+.cms-glass [class*='text-lime-300'] {
+    color: var(--color-lime-700);
+}
+.cms-glass [class*='text-lime-400'] {
+    color: var(--color-lime-700);
+}
+.cms-glass [class*='text-lime-500'] {
+    color: var(--color-lime-700);
+}

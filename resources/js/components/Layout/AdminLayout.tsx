@@ -55,6 +55,8 @@ import {
     ScrollText,
 } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import CmsBackground from '@/cms-glass/CmsBackground';
+import useCmsLight from '@/cms-glass/useCmsLight';
 import AdminNotificationBell from '@/components/Admin/AdminNotificationBell';
 import CallAlertsButton from '@/components/Admin/Calling/CallAlertsButton';
 import Softphone from '@/components/Admin/Calling/Softphone';
@@ -437,6 +439,7 @@ export default function AdminLayout({
     fullWidth,
     hideSidebar = false,
 }: AdminLayoutProps) {
+    useCmsLight();
     const page = usePage<SharedPageProps>();
     const { auth, flash } = page.props;
     const visibleNavItems = NAV_ITEMS.filter(
@@ -574,24 +577,11 @@ export default function AdminLayout({
 
     return (
         <LazyMotion features={domMax}>
-            <div className="relative min-h-screen overflow-x-hidden bg-[#03050d] font-sans text-slate-200 selection:bg-violet-500/30">
+            <div className="cms-glass relative min-h-screen overflow-x-hidden font-sans selection:bg-violet-500/30">
+                <CmsBackground />
                 {title && <Head title={`${title} — CMS`} />}
 
                 <CmsLoadingOverlay />
-
-                {/* ── Global ambient background ── */}
-                <div className="pointer-events-none fixed inset-0 z-0">
-                    <div
-                        className="absolute inset-0 opacity-[0.035]"
-                        style={{
-                            backgroundImage:
-                                'linear-gradient(rgba(139,92,246,1) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,1) 1px, transparent 1px)',
-                            backgroundSize: '64px 64px',
-                        }}
-                    />
-                    <div className="absolute -top-60 -left-60 h-[640px] w-[640px] rounded-full bg-violet-700/12 blur-[180px]" />
-                    <div className="absolute -right-60 -bottom-60 h-[520px] w-[520px] rounded-full bg-cyan-700/8 blur-[160px]" />
-                </div>
 
                 {/* ── Echo / notification listener ── */}
                 {echoReady && (
