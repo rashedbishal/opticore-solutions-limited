@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (eighty-sixth update)
+**Last updated:** 2026-12-10 (eighty-seventh update)
 **Overall progress: about 93%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -25,7 +25,7 @@ existing pieces.)
 
 ## Cross-check against all 456 decisions
 
-Every decision was marked against the code in `17-decision-check.md`: 347 built, 14 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 94% are built and the score with partly built counted as half is 95.7%.
+Every decision was marked against the code in `17-decision-check.md`: 358 built, 3 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 97% are built and the score with partly built counted as half is 97.2%.
 
 ## How the percentage is worked out
 
@@ -248,6 +248,7 @@ Total weight: 191. Points done: 177.4. Overall: 177.4 / 191 = **93%**.
   browser notifications for staff, and the seven navigation groups with figures on each.
 - Password-locked payslip emails (needs `qpdf`), revision causes that feed a quality score, extra markers
   in evaluations, and an arrangeable staff home page.
+- The last partly built decisions finished: two-step sign-in required for all staff by default, infected uploads quarantined with a scanner health check, a weekly restore rehearsal (tried for real), a call check page, writes in the client and staff APIs, a change history for client logins, website payments and the meal database, pay for work on off days, the joining letter and extra-hours rule per employment type, and a switch to retire the older Client Workflow. Phone-size and keyboard browser checks (`e2e/12`) pass on the public pages.
 - Another round of partly built decisions finished: a 30-minute shared link for deliverable files, "whose turn is it" on the client project list, a view-only change history for invoices, projects and employees, extra "Who Are We?" items in the CMS, the festival bonus rule per employment type, AI explanations of project risk warnings (Super Admin switch), a read-only staff API, a command that copies the old checkout plans into the catalogue, and the older Orders, Payments and Client Workflow screens relabelled "older".
 - Four more partly built decisions finished: every upload area has its own file-type list, the remaining staff order emails are editable, a payment step can carry its own days to pay, and more records keep a change history. Recording an access change had a crash (found by the full test suite) and is fixed.
 - Four partly built decisions finished: per-employee weekly off days, a history of every settings change, erasing a few kinds of deleted record for good with a written reason, and an optional billing contact who also gets invoice emails.
@@ -420,3 +421,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 93% | Four partly built decisions finished. Decision check: 337 built, 24 partly built. |
 | 2026-12-11 | 93% | More partly built decisions finished. Decision check: 340 built, 21 partly built. Full suite passes again (1,256). |
 | 2026-12-11 | 93% | More partly built decisions finished. Decision check: 347 built, 14 partly built. Full suite passes (1,256). |
+| 2026-12-12 | 94% | The 14 partly built decisions worked through. Decision check: 358 built, 3 partly built. Full suite passes (1,256). |

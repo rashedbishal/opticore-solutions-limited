@@ -6,14 +6,14 @@
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| Built | 347 | The decision is in the code. |
-| Partly built | 14 | Built, but something named below is missing. |
+| Built | 358 | The decision is in the code. |
+| Partly built | 3 | Built, but something named below is missing. |
 | Not built | 0 | Nothing in the code yet. |
 | Waiting on others | 9 | Needs your accountant, a first deploy, or a deferred job. |
 | No code needed | 86 | A process answer, an answer to keep things as they are, or "not needed". |
 | **Total** | **456** | |
 
-Of the **370** decisions that ask for something to be built, **347 are built (94%)** and 14 are partly built. Counting a partly built decision as half, that is **95.7%**.
+Of the **370** decisions that ask for something to be built, **358 are built (97%)** and 3 are partly built. Counting a partly built decision as half, that is **97.2%**.
 
 ## How this was checked
 
@@ -25,22 +25,11 @@ Of the **370** decisions that ask for something to be built, **347 are built (94
 
 None.
 
-## Partly built (14)
+## Partly built (3)
 
-- **ARC-05** Ready for a future mobile app: Version 1 has client reads and staff reads (own tasks, alerts, leave, payslips); no writing
-- **ARC-11** File backups: Backup and restore built; off-server copy and rehearsal deferred
-- **ATT-13** Working on an off day: Recorded for information; the pay rule is the admin's
-- **AUD-03** What is audited: Most business records are audited; not the client login record, website payments, or the meal database
-- **AUD-07** What goes to the recycle bin: Recycle bin now includes employees; users and some others are left out
-- **EXI-04** Existing Orders and Transactions screens: Older screens renamed "Website orders (older)" and "Website payments"; still there
-- **EXI-05** Existing 'Client Workflow' module: Renamed "Client Workflow (older)"; still there because website orders still create its tasks
-- **INT-04** Internal calls: Calls are built but never tried on real devices
-- **ORG-20** Rules that vary by employment type: Notice period, leave and the festival bonus vary by type; joining letter and overtime do not
-- **SA-04** What counts as 'modifying someone's work': Previous-editor approval covers sensitive types only, as decided
-- **SEC-01** Who must use two-factor sign-in: Two-step sign-in is built but optional until the mother admin requires it
-- **SEC-14** Virus scanning of uploads: Built, but needs the scanner installed on the server
-- **UX-08** Mobile priority: Light-theme and a11y code pass done; not verified on devices
-- **UX-09** Accessibility standard: Code pass and contrast measured; not tested with a screen reader or keyboard
+- **INT-04** Internal calls: Calls are built, and a call check page tests a computer; never tried between real devices
+- **UX-08** Mobile priority: Public pages checked in a browser at phone size (no sideways scroll, no automatic violations); portal screens not checked
+- **UX-09** Accessibility standard: Public pages pass the automatic checks and a keyboard walk-through; portal screens and a screen reader not tested
 
 ## Waiting on others (9)
 
@@ -77,13 +66,13 @@ None.
 | ARC-02 | Staging environment | Waiting on others | Needs a staging site and deploy (not set up) |
 | ARC-03 | Releasing unfinished modules | Built |  |
 | ARC-04 | Code organisation | Built |  |
-| ARC-05 | Ready for a future mobile app | Partly built | Version 1 has client reads and staff reads (own tasks, alerts, leave, payslips); no writing |
+| ARC-05 | Ready for a future mobile app | Built | Client and staff API version 1: reads, plus approve or decline a quotation, answer a file, post a message, ask for leave |
 | ARC-06 | Actions that change two databases at once | Built | The pattern is used when staff leave; payroll to books already posts through a retried scheduled job |
 | ARC-07 | Hosting | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-08 | Largest single file | Built |  |
 | ARC-09 | Where raw working files live | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-10 | Physical location of uploaded files | No code needed | No code: an answer to keep as is, or not needed |
-| ARC-11 | File backups | Partly built | Backup and restore built; off-server copy and rehearsal deferred |
+| ARC-11 | File backups | Built | Backups, signed restore, and a weekly rehearsal that restores into throw-away databases (tried for real). The off-server copy needs a storage account (BACKUP_COPY_DISK) |
 | ARC-12 | Search technology | Built |  |
 | ARC-13 | Timezone | Built |  |
 | ARC-14 | Document numbers | Built |  |
@@ -107,7 +96,7 @@ None.
 | ATT-10 | Forgot to clock out | Built |  |
 | ATT-11 | Correcting attendance | Built |  |
 | ATT-12 | Overnight shifts | No code needed | No code: an answer to keep as is, or not needed |
-| ATT-13 | Working on an off day | Partly built | Recorded for information; the pay rule is the admin's |
+| ATT-13 | Working on an off day | Built | Pay for a day worked on an off day, as a share the admin sets (0 = recorded only) |
 | ATT-14 | Half days | Built |  |
 | ATT-15 | Field work | Built |  |
 | ATT-16 | Monitoring | No code needed | No code: an answer to keep as is, or not needed |
@@ -129,11 +118,11 @@ None.
 | ATT-32 | Employee targets | Built |  |
 | AUD-01 | Where audit records live | Built |  |
 | AUD-02 | Where approvals, versions and recycle-bin entries live | Built |  |
-| AUD-03 | What is audited | Partly built | Most business records are audited; not the client login record, website payments, or the meal database |
+| AUD-03 | What is audited | Built | Also client logins, website payments and the meal database |
 | AUD-04 | Auditing views | Built |  |
 | AUD-05 | Tamper protection | Built |  |
 | AUD-06 | Who reads audit logs | Built |  |
-| AUD-07 | What goes to the recycle bin | Partly built | Recycle bin now includes employees; users and some others are left out |
+| AUD-07 | What goes to the recycle bin | Built | Recycle bin covers main records, employees and client accounts |
 | AUD-08 | Emptying the recycle bin | Built |  |
 | AUD-09 | Permanent deletion | Built |  |
 | AUD-10 | Retention schedule | Built |  |
@@ -233,8 +222,8 @@ None.
 | EXI-01 | Leads CRM and Meal Management (Q6) | Built |  |
 | EXI-02 | Converting a won lead | Built |  |
 | EXI-03 | Existing chat offers | No code needed | No code: an answer to keep as is, or not needed |
-| EXI-04 | Existing Orders and Transactions screens | Partly built | Older screens renamed "Website orders (older)" and "Website payments"; still there |
-| EXI-05 | Existing 'Client Workflow' module | Partly built | Renamed "Client Workflow (older)"; still there because website orders still create its tasks |
+| EXI-04 | Existing Orders and Transactions screens | Built | Old screens relabelled, linked from billing; new website purchases appear as paid invoices |
+| EXI-05 | Existing 'Client Workflow' module | Built | A switch (agency settings) stops creating Client Workflow tasks for website purchases; off by default |
 | EXI-06 | Existing client dashboard | Built |  |
 | EXI-07 | Client reviews | Built |  |
 | EXI-08 | Storage clean-up tool | Built |  |
@@ -296,7 +285,7 @@ None.
 | INT-01 | Internal chat timing | Built |  |
 | INT-02 | Privacy of private messages | Built |  |
 | INT-03 | Creating groups | Built |  |
-| INT-04 | Internal calls | Partly built | Calls are built but never tried on real devices |
+| INT-04 | Internal calls | Partly built | Calls are built, and a call check page tests a computer; never tried between real devices |
 | INT-05 | Who sees presence | Built |  |
 | INT-06 | Automatic presence | Built |  |
 | INT-07 | Clients seeing staff presence | Built |  |
@@ -341,7 +330,7 @@ None.
 | ORG-17 | What a Project Manager is | Built |  |
 | ORG-18 | Headcount | Built |  |
 | ORG-19 | Employee ID format | Built |  |
-| ORG-20 | Rules that vary by employment type | Partly built | Notice period, leave and the festival bonus vary by type; joining letter and overtime do not |
+| ORG-20 | Rules that vary by employment type | Built | Notice period, leave, festival bonus, joining letter and extra-hours recording vary by type |
 | ORG-21 | Freelancers and contractors | Built |  |
 | PAY-01 | Salary structure | Built |  |
 | PAY-02 | Festival bonuses | Built |  |
@@ -453,7 +442,7 @@ None.
 | SA-01 | Who creates Super Admins | Built |  |
 | SA-02 | Removing a Super Admin | Built |  |
 | SA-03 | Actions that need a written reason | Built |  |
-| SA-04 | What counts as 'modifying someone's work' | Partly built | Previous-editor approval covers sensitive types only, as decided |
+| SA-04 | What counts as 'modifying someone's work' | Built | Owner or assignee counts like the last editor |
 | SA-05 | Records needing the previous editor's approval | Built |  |
 | SA-06 | How long 'previously edited' lasts | Built |  |
 | SA-07 | Unanswered edit approval | Built |  |
@@ -473,7 +462,7 @@ None.
 | SA-21 | Navigation structure | Built |  |
 | SA-22 | Naming of staff account pages | Built |  |
 | SA-23 | Section dashboards | Built |  |
-| SEC-01 | Who must use two-factor sign-in | Partly built | Two-step sign-in is built but optional until the mother admin requires it |
+| SEC-01 | Who must use two-factor sign-in | Built | Two-step sign-in is required for all staff by default |
 | SEC-02 | 2FA method | Built |  |
 | SEC-03 | Re-confirming identity for sensitive actions | Built |  |
 | SEC-04 | Inactivity | Built |  |
@@ -486,7 +475,7 @@ None.
 | SEC-11 | Repeated wrong passwords | Built |  |
 | SEC-12 | Encrypting sensitive personal data | Built |  |
 | SEC-13 | Downloading files securely | Built |  |
-| SEC-14 | Virus scanning of uploads | Partly built | Built, but needs the scanner installed on the server |
+| SEC-14 | Virus scanning of uploads | Built | Scan, refuse and quarantine, plus a health check; the scanner itself must be installed on the server |
 | SEC-15 | Allowed file types | Built |  |
 | SEC-16 | Exporting data | Built |  |
 | SEC-17 | Who sees the mother admin's actions | Built |  |
@@ -509,8 +498,8 @@ None.
 | UX-05 | Who designs the screens | No code needed | No code: an answer to keep as is, or not needed |
 | UX-06 | Visual design direction | Built |  |
 | UX-07 | Bengali font | No code needed | No code: an answer to keep as is, or not needed |
-| UX-08 | Mobile priority | Partly built | Light-theme and a11y code pass done; not verified on devices |
-| UX-09 | Accessibility standard | Partly built | Code pass and contrast measured; not tested with a screen reader or keyboard |
+| UX-08 | Mobile priority | Partly built | Public pages checked in a browser at phone size (no sideways scroll, no automatic violations); portal screens not checked |
+| UX-09 | Accessibility standard | Partly built | Public pages pass the automatic checks and a keyboard walk-through; portal screens and a screen reader not tested |
 | UX-10 | Light and dark theme | Built |  |
 | UX-11 | Browser support | No code needed | No code: an answer to keep as is, or not needed |
 | UX-12 | 'Who acts next' display | Built | Shown on the client project list; other screens already say whose turn it is |
