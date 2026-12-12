@@ -1,5 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { securityLayout } from '@/cms-glass/securityLayout';
 
 interface Props {
     enrolled: boolean;
@@ -215,3 +216,5 @@ export default function TwoFactor({
         </div>
     );
 }
+
+TwoFactor.layout = securityLayout;

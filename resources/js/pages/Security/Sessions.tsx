@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { securityLayout } from '@/cms-glass/securityLayout';
 
 interface Props {
     sessions: {
@@ -57,3 +58,5 @@ export default function Sessions({ sessions }: Props) {
         </div>
     );
 }
+
+Sessions.layout = securityLayout;

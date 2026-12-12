@@ -1,4 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
+import { securityLayout } from '@/cms-glass/securityLayout';
 
 export default function Reason({ action }: { action: string }) {
     const form = useForm({ reason: '' });
@@ -40,3 +41,5 @@ export default function Reason({ action }: { action: string }) {
         </div>
     );
 }
+
+Reason.layout = securityLayout;

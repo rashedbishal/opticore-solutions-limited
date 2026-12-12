@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { securityLayout } from '@/cms-glass/securityLayout';
 
 interface Props {
     records: {
@@ -77,3 +78,5 @@ export default function RecycleBin({ records }: Props) {
         </div>
     );
 }
+
+RecycleBin.layout = securityLayout;

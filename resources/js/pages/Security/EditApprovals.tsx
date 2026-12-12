@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { securityLayout } from '@/cms-glass/securityLayout';
 
 interface Item {
     id: number;
@@ -59,3 +60,5 @@ export default function EditApprovals({ requests }: { requests: Item[] }) {
         </div>
     );
 }
+
+EditApprovals.layout = securityLayout;

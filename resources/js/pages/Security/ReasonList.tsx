@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { securityLayout } from '@/cms-glass/securityLayout';
 
 export default function ReasonList({
     actions,
@@ -47,3 +48,5 @@ export default function ReasonList({
         </div>
     );
 }
+
+ReasonList.layout = securityLayout;

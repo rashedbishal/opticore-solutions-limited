@@ -120,6 +120,17 @@ class HandleInertiaRequests extends Middleware
                     $request->route('section'),
                 )
                 : null,
+            // Which frame the shared security screens (devices, two-step, recycle bin...) sit in:
+            // the admin sidebar for people who can use the CMS, the employee portal for the rest.
+            'cmsFrame' => function () {
+                $admin = auth('admin')->user();
+
+                if (! $admin instanceof Admin) {
+                    return null;
+                }
+
+                return AdminSections::forAdmin($admin) !== [] ? 'admin' : 'staff';
+            },
             'categories' => fn () => Category::configShape(),
             'footerServices' => fn () => Category::servicePageLinks(),
             'siteSettings' => fn () => SiteSetting::current()->toPublicArray(),
