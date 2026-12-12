@@ -91,7 +91,7 @@ export default function Alerts({ alerts, digest, pushKey }: Props) {
                         <button
                             type="button"
                             onClick={allowPush}
-                            className="font-bold text-cyan-500"
+                            className="font-bold text-cyan-700 dark:text-cyan-400"
                         >
                             {push === 'on'
                                 ? 'Notifications are on for this browser. Press to refresh.'
@@ -113,7 +113,7 @@ export default function Alerts({ alerts, digest, pushKey }: Props) {
                             <p className="font-bold">
                                 {a.title}
                                 {a.new && (
-                                    <span className="ml-2 text-xs text-cyan-500">
+                                    <span className="ml-2 text-xs text-cyan-700 dark:text-cyan-400">
                                         new
                                     </span>
                                 )}
@@ -124,7 +124,7 @@ export default function Alerts({ alerts, digest, pushKey }: Props) {
                                 {a.url && (
                                     <a
                                         href={a.url}
-                                        className="ml-3 font-bold text-cyan-500"
+                                        className="ml-3 font-bold text-cyan-700 dark:text-cyan-400"
                                     >
                                         Open
                                     </a>

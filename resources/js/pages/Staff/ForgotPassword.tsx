@@ -40,7 +40,10 @@ export default function ForgotPassword() {
                 >
                     Email me a link
                 </button>
-                <a href="/staff/login" className="block text-xs text-cyan-500">
+                <a
+                    href="/staff/login"
+                    className="block text-xs text-cyan-700 dark:text-cyan-400"
+                >
                     ← Back to sign in
                 </a>
             </form>

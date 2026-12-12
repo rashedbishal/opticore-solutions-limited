@@ -80,7 +80,7 @@ export default function StaffLeave({
                                             { preserveScroll: true },
                                         )
                                     }
-                                    className="font-bold text-cyan-500"
+                                    className="font-bold text-cyan-700 dark:text-cyan-400"
                                 >
                                     {h.taken ? 'Give back' : 'Take it'}
                                 </button>

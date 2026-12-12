@@ -50,7 +50,7 @@ export default function Widgets({
             <button
                 type="button"
                 onClick={() => setArranging(!arranging)}
-                className="mt-6 text-xs font-bold text-cyan-500"
+                className="mt-6 text-xs font-bold text-cyan-700 dark:text-cyan-400"
             >
                 {arranging ? 'Done arranging' : 'Arrange this page'}
             </button>

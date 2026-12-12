@@ -76,7 +76,7 @@ export default function StaffLogin() {
                 </button>
                 <a
                     href="/staff/forgot-password"
-                    className="block text-center text-xs text-cyan-500"
+                    className="block text-center text-xs text-cyan-700 dark:text-cyan-400"
                 >
                     Forgot your password?
                 </a>

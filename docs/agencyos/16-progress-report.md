@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (eighty-seventh update)
+**Last updated:** 2026-12-10 (eighty-eighth update)
 **Overall progress: about 93%** of the full plan is built in code.
 **Live for real users: 0%.** Nothing has been deployed yet.
 
@@ -422,3 +422,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-11 | 93% | More partly built decisions finished. Decision check: 340 built, 21 partly built. Full suite passes again (1,256). |
 | 2026-12-11 | 93% | More partly built decisions finished. Decision check: 347 built, 14 partly built. Full suite passes (1,256). |
 | 2026-12-12 | 94% | The 14 partly built decisions worked through. Decision check: 358 built, 3 partly built. Full suite passes (1,256). |
+| 2026-12-12 | 95% | The last three partly built decisions finished: real two-browser voice, video, screen-share and three-person calls (a bug that stopped every call connecting was found and fixed), and accessibility, phone-size and keyboard checks on the employee and client portals (contrast and list fixes). Full suite passes (1,256). |

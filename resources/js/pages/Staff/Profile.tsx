@@ -150,7 +150,7 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                 For the mobile app or your own scripts:{' '}
                 <button
                     type="button"
-                    className="font-bold text-cyan-500"
+                    className="font-bold text-cyan-700 dark:text-cyan-400"
                     onClick={() =>
                         window.confirm(
                             'Make a personal API token? It is shown once. Anyone with it can read your tasks, alerts, leave and payslips.',
@@ -177,10 +177,10 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                         <dd>{value}</dd>
                     </div>
                 ))}
-                <p className="text-xs text-theme-muted sm:col-span-2">
-                    To change these, ask HR.
-                </p>
             </dl>
+            <p className="mt-2 text-xs text-theme-muted">
+                To change these, ask HR.
+            </p>
 
             <form onSubmit={submit} className="mt-8 space-y-4">
                 <h2 className="text-lg font-bold">Your contact details</h2>
@@ -216,7 +216,7 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
             <ProtectedDetails />
             <a
                 href="/two-factor/setup"
-                className="mt-8 block text-sm font-bold text-cyan-500"
+                className="mt-8 block text-sm font-bold text-cyan-700 dark:text-cyan-400"
             >
                 Two-step sign-in →
             </a>

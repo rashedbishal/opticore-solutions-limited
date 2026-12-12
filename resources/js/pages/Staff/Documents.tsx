@@ -48,7 +48,7 @@ function WarningCard({ item }: { item: Warning }) {
                                 { preserveScroll: true },
                             )
                         }
-                        className="font-bold text-cyan-500 disabled:opacity-40"
+                        className="font-bold text-cyan-700 disabled:opacity-40 dark:text-cyan-400"
                     >
                         Send
                     </button>
@@ -141,7 +141,7 @@ export default function StaffDocuments({
                             <li key={d.id}>
                                 <a
                                     href={`/staff/documents/${d.id}/download`}
-                                    className="font-bold text-cyan-500"
+                                    className="font-bold text-cyan-700 dark:text-cyan-400"
                                 >
                                     {d.title}
                                 </a>{' '}

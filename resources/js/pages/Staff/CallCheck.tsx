@@ -125,7 +125,7 @@ export default function CallCheck() {
             </ul>
             <Link
                 href="/staff/chat"
-                className="mt-6 inline-block text-sm font-bold text-cyan-500"
+                className="mt-6 inline-block text-sm font-bold text-cyan-700 dark:text-cyan-400"
             >
                 ← Back to chat
             </Link>

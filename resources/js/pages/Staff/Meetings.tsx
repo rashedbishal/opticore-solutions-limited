@@ -37,7 +37,7 @@ function List({ title, rows }: { title: string; rows: Row[] }) {
                         <li key={m.id}>
                             <Link
                                 href={`/staff/meetings/${m.id}`}
-                                className="font-bold text-cyan-500"
+                                className="font-bold text-cyan-700 dark:text-cyan-400"
                             >
                                 {m.title}
                             </Link>{' '}
@@ -122,11 +122,7 @@ export default function StaffMeetings({
                 <h2 className="text-lg font-bold">Set up a meeting</h2>
                 {text('title', 'Title')}
                 <div className="grid gap-3 sm:grid-cols-2">
-                    {text(
-                        'starts_at',
-                        'When (Dhaka time)',
-                        'datetime-local',
-                    )}
+                    {text('starts_at', 'When (Dhaka time)', 'datetime-local')}
                     {text('duration_minutes', 'Minutes', 'number')}
                     {text('location', 'Place (optional)')}
                     {text('link', 'Video link (optional)', 'url')}
@@ -163,7 +159,10 @@ export default function StaffMeetings({
                     )}
                 </div>
                 <div>
-                    <label htmlFor="agenda" className="mb-1 block text-xs font-bold">
+                    <label
+                        htmlFor="agenda"
+                        className="mb-1 block text-xs font-bold"
+                    >
                         What it is about
                     </label>
                     <textarea
@@ -175,14 +174,23 @@ export default function StaffMeetings({
                     />
                 </div>
                 <fieldset>
-                    <legend className="mb-1 text-xs font-bold">Invite colleagues</legend>
+                    <legend className="mb-1 text-xs font-bold">
+                        Invite colleagues
+                    </legend>
                     <div className="flex max-h-40 flex-wrap gap-x-4 gap-y-1 overflow-y-auto text-sm">
                         {employees.map((p) => (
-                            <label key={p.id} className="flex items-center gap-1">
+                            <label
+                                key={p.id}
+                                className="flex items-center gap-1"
+                            >
                                 <input
                                     type="checkbox"
-                                    checked={form.data.employee_ids.includes(p.id)}
-                                    onChange={() => toggle('employee_ids', p.id)}
+                                    checked={form.data.employee_ids.includes(
+                                        p.id,
+                                    )}
+                                    onChange={() =>
+                                        toggle('employee_ids', p.id)
+                                    }
                                 />
                                 {p.name}
                             </label>
@@ -191,7 +199,10 @@ export default function StaffMeetings({
                 </fieldset>
                 {projects.length > 0 && (
                     <div>
-                        <label htmlFor="project" className="mb-1 block text-xs font-bold">
+                        <label
+                            htmlFor="project"
+                            className="mb-1 block text-xs font-bold"
+                        >
                             About a project? (needed to invite the client)
                         </label>
                         <select
@@ -215,11 +226,18 @@ export default function StaffMeetings({
                         </select>
                         <div className="mt-2 flex flex-wrap gap-4 text-sm">
                             {clients.map((c) => (
-                                <label key={c.id} className="flex items-center gap-1">
+                                <label
+                                    key={c.id}
+                                    className="flex items-center gap-1"
+                                >
                                     <input
                                         type="checkbox"
-                                        checked={form.data.user_ids.includes(c.id)}
-                                        onChange={() => toggle('user_ids', c.id)}
+                                        checked={form.data.user_ids.includes(
+                                            c.id,
+                                        )}
+                                        onChange={() =>
+                                            toggle('user_ids', c.id)
+                                        }
                                     />
                                     {c.name} (client)
                                 </label>
@@ -229,7 +247,11 @@ export default function StaffMeetings({
                 )}
                 <button
                     type="submit"
-                    disabled={form.processing || !form.data.title || !form.data.starts_at}
+                    disabled={
+                        form.processing ||
+                        !form.data.title ||
+                        !form.data.starts_at
+                    }
                     className="rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
                 >
                     Send invitations

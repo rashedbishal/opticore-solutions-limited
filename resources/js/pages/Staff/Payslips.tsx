@@ -59,7 +59,7 @@ function EmailPassword({ hasPassword }: { hasPassword: boolean }) {
                 <button
                     type="button"
                     onClick={() => send('')}
-                    className="ml-3 text-xs font-bold text-cyan-500"
+                    className="ml-3 text-xs font-bold text-cyan-700 dark:text-cyan-400"
                 >
                     Stop emailing them
                 </button>
@@ -83,7 +83,7 @@ export default function Payslips({
                         <a
                             key={year}
                             href={`/staff/payslips/statement/${year}`}
-                            className="font-bold text-cyan-500"
+                            className="font-bold text-cyan-700 dark:text-cyan-400"
                         >
                             {year} yearly statement
                         </a>
@@ -114,7 +114,7 @@ export default function Payslips({
                             </ul>
                             <a
                                 href={`/staff/payslips/${p.id}/pdf`}
-                                className="mt-2 inline-block font-bold text-cyan-500"
+                                className="mt-2 inline-block font-bold text-cyan-700 dark:text-cyan-400"
                             >
                                 Download PDF
                             </a>

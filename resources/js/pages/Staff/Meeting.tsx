@@ -32,7 +32,8 @@ interface Props {
     sub_projects: { id: string; name: string }[];
 }
 
-const INPUT = 'rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
+const INPUT =
+    'rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
 const BUTTON = 'rounded-lg border border-theme px-3 py-1 text-xs font-bold';
 
 export default function StaffMeeting({
@@ -67,13 +68,15 @@ export default function StaffMeeting({
                     href={meeting.link}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm font-bold text-cyan-500"
+                    className="text-sm font-bold text-cyan-700 dark:text-cyan-400"
                 >
                     Join link
                 </a>
             )}
             {meeting.agenda && (
-                <p className="mt-3 text-sm whitespace-pre-line">{meeting.agenda}</p>
+                <p className="mt-3 text-sm whitespace-pre-line">
+                    {meeting.agenda}
+                </p>
             )}
             {meeting.status === 'cancelled' && (
                 <p className="mt-3 font-bold text-red-500">
@@ -90,7 +93,9 @@ export default function StaffMeeting({
                             type="button"
                             aria-pressed={my_response === response}
                             className={`${BUTTON} ${my_response === response ? 'bg-foreground text-background' : ''}`}
-                            onClick={() => post(`${base}/response`, { response })}
+                            onClick={() =>
+                                post(`${base}/response`, { response })
+                            }
                         >
                             {response === 'yes' ? 'Yes' : 'No'}
                         </button>
@@ -171,12 +176,17 @@ export default function StaffMeeting({
             <h2 className="mt-8 mb-1 text-lg font-bold">Action items</h2>
             <ul className="space-y-2 text-sm">
                 {actions.map((a) => (
-                    <li key={a.id} className="flex flex-wrap items-center gap-2">
+                    <li
+                        key={a.id}
+                        className="flex flex-wrap items-center gap-2"
+                    >
                         <input
                             type="checkbox"
                             aria-label={`${a.title} done`}
                             checked={a.done}
-                            onChange={() => post(`${base}/actions/${a.id}/toggle`)}
+                            onChange={() =>
+                                post(`${base}/actions/${a.id}/toggle`)
+                            }
                         />
                         <span className={a.done ? 'line-through' : undefined}>
                             {a.title}
@@ -186,26 +196,28 @@ export default function StaffMeeting({
                             {a.due_on && ` · due ${a.due_on}`}
                             {a.is_task && ' · on the project'}
                         </span>
-                        {is_organizer && !a.is_task && sub_projects.length > 0 && (
-                            <select
-                                aria-label={`Make ${a.title} a project task`}
-                                value=""
-                                onChange={(e) =>
-                                    e.target.value &&
-                                    post(`${base}/actions/${a.id}/task`, {
-                                        sub_project_id: e.target.value,
-                                    })
-                                }
-                                className={INPUT}
-                            >
-                                <option value="">Make it a task in…</option>
-                                {sub_projects.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                        {s.name}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
+                        {is_organizer &&
+                            !a.is_task &&
+                            sub_projects.length > 0 && (
+                                <select
+                                    aria-label={`Make ${a.title} a project task`}
+                                    value=""
+                                    onChange={(e) =>
+                                        e.target.value &&
+                                        post(`${base}/actions/${a.id}/task`, {
+                                            sub_project_id: e.target.value,
+                                        })
+                                    }
+                                    className={INPUT}
+                                >
+                                    <option value="">Make it a task in…</option>
+                                    {sub_projects.map((s) => (
+                                        <option key={s.id} value={s.id}>
+                                            {s.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            )}
                     </li>
                 ))}
             </ul>

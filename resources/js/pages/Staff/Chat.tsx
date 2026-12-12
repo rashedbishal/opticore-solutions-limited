@@ -83,7 +83,7 @@ function CallButtons({ people }: { people: { id: number; name: string }[] }) {
                     ))}
                 </details>
             )}
-            <div className="flex gap-3 font-bold text-cyan-500">
+            <div className="flex gap-3 font-bold text-cyan-700 dark:text-cyan-400">
                 {[false, true].map((video) => (
                     <button
                         key={String(video)}
@@ -264,7 +264,7 @@ export default function StaffChat({
                     )}
                     <Link
                         href="/staff/call-check"
-                        className="text-xs font-bold text-cyan-500"
+                        className="text-xs font-bold text-cyan-700 dark:text-cyan-400"
                     >
                         Check my computer for calls
                     </Link>
@@ -376,7 +376,7 @@ export default function StaffChat({
                                         {m.file && (
                                             <a
                                                 href={`/staff/chat/files/${m.id}`}
-                                                className="font-bold text-cyan-500"
+                                                className="font-bold text-cyan-700 dark:text-cyan-400"
                                             >
                                                 {m.file}
                                             </a>

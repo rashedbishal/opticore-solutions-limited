@@ -113,7 +113,7 @@ export default function StaffHome({
                     New announcement:{' '}
                     <Link
                         href="/staff/announcements"
-                        className="font-bold text-cyan-500"
+                        className="font-bold text-cyan-700 dark:text-cyan-400"
                     >
                         {announcement.title}
                     </Link>
@@ -159,7 +159,7 @@ export default function StaffHome({
                                 </ul>
                                 <Link
                                     href="/staff/tasks"
-                                    className="text-sm font-bold text-cyan-500"
+                                    className="text-sm font-bold text-cyan-700 dark:text-cyan-400"
                                 >
                                     All tasks →
                                 </Link>
@@ -206,13 +206,13 @@ export default function StaffHome({
                                 <p className="mt-4 text-sm">
                                     <Link
                                         href="/staff/org-chart"
-                                        className="font-bold text-cyan-500"
+                                        className="font-bold text-cyan-700 dark:text-cyan-400"
                                     >
                                         Organisation chart →
                                     </Link>
                                     <Link
                                         href="/staff/activity"
-                                        className="ml-4 font-bold text-cyan-500"
+                                        className="ml-4 font-bold text-cyan-700 dark:text-cyan-400"
                                     >
                                         My activity →
                                     </Link>
@@ -252,7 +252,7 @@ export default function StaffHome({
                                           <h2 className="mb-2 text-lg font-bold">
                                               Your tools
                                           </h2>
-                                          <ul className="space-y-1 text-sm font-bold text-cyan-500">
+                                          <ul className="space-y-1 text-sm font-bold text-cyan-700 dark:text-cyan-400">
                                               {links.cms && (
                                                   <li>
                                                       <a href="/admin">

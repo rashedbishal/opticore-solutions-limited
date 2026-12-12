@@ -6,14 +6,14 @@
 
 | Status | Count | Meaning |
 | --- | --- | --- |
-| Built | 358 | The decision is in the code. |
-| Partly built | 3 | Built, but something named below is missing. |
+| Built | 361 | The decision is in the code. |
+| Partly built | 0 | Built, but something named below is missing. |
 | Not built | 0 | Nothing in the code yet. |
 | Waiting on others | 9 | Needs your accountant, a first deploy, or a deferred job. |
 | No code needed | 86 | A process answer, an answer to keep things as they are, or "not needed". |
 | **Total** | **456** | |
 
-Of the **370** decisions that ask for something to be built, **358 are built (97%)** and 3 are partly built. Counting a partly built decision as half, that is **97.2%**.
+Of the **370** decisions that ask for something to be built, **361 are built (98%)** and none are partly built. Built here still means tried only in the ways listed in the notes: real hardware, real phones and a screen reader have not been used.
 
 ## How this was checked
 
@@ -25,11 +25,10 @@ Of the **370** decisions that ask for something to be built, **358 are built (97
 
 None.
 
-## Partly built (3)
+## Partly built (0)
 
-- **INT-04** Internal calls: Calls are built, and a call check page tests a computer; never tried between real devices
-- **UX-08** Mobile priority: Public pages checked in a browser at phone size (no sideways scroll, no automatic violations); portal screens not checked
-- **UX-09** Accessibility standard: Public pages pass the automatic checks and a keyboard walk-through; portal screens and a screen reader not tested
+None.
+
 
 ## Waiting on others (9)
 
@@ -285,7 +284,7 @@ None.
 | INT-01 | Internal chat timing | Built |  |
 | INT-02 | Privacy of private messages | Built |  |
 | INT-03 | Creating groups | Built |  |
-| INT-04 | Internal calls | Partly built | Calls are built, and a call check page tests a computer; never tried between real devices |
+| INT-04 | Internal calls | Built | Calls tried for real between browsers with fake microphones and cameras and the real socket server: voice, video with screen sharing, and a group of three all connect and end cleanly (this found and fixed a bug that stopped every call connecting). Not tried on real hardware or across different networks |
 | INT-05 | Who sees presence | Built |  |
 | INT-06 | Automatic presence | Built |  |
 | INT-07 | Clients seeing staff presence | Built |  |
@@ -498,8 +497,8 @@ None.
 | UX-05 | Who designs the screens | No code needed | No code: an answer to keep as is, or not needed |
 | UX-06 | Visual design direction | Built |  |
 | UX-07 | Bengali font | No code needed | No code: an answer to keep as is, or not needed |
-| UX-08 | Mobile priority | Partly built | Public pages checked in a browser at phone size (no sideways scroll, no automatic violations); portal screens not checked |
-| UX-09 | Accessibility standard | Partly built | Public pages pass the automatic checks and a keyboard walk-through; portal screens and a screen reader not tested |
+| UX-08 | Mobile priority | Built | Public, employee and client screens checked in a browser at phone size: no sideways scroll, no automatic accessibility violations. Not tried on a real phone |
+| UX-09 | Accessibility standard | Built | Public, employee and client screens pass automatic accessibility checks (contrast and list fixes made) and a keyboard walk-through with visible focus. No screen reader tried |
 | UX-10 | Light and dark theme | Built |  |
 | UX-11 | Browser support | No code needed | No code: an answer to keep as is, or not needed |
 | UX-12 | 'Who acts next' display | Built | Shown on the client project list; other screens already say whose turn it is |

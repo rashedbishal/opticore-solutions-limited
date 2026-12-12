@@ -69,7 +69,7 @@ export default function StaffExpenses({
                                 {e.has_receipt && (
                                     <a
                                         href={`/staff/expenses/${e.id}/receipt`}
-                                        className="ml-2 font-bold text-cyan-500"
+                                        className="ml-2 font-bold text-cyan-700 dark:text-cyan-400"
                                     >
                                         Receipt
                                     </a>

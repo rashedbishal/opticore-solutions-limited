@@ -129,7 +129,7 @@ function MarkRow({ item }: { item: Asked }) {
                                 { preserveScroll: true },
                             )
                         }
-                        className="font-bold text-cyan-500 disabled:opacity-40"
+                        className="font-bold text-cyan-700 disabled:opacity-40 dark:text-cyan-400"
                     >
                         Save
                     </button>
@@ -176,7 +176,7 @@ export default function StaffEvaluations({
                             <li key={m.id}>
                                 <Link
                                     href={`/staff/evaluations/team/${m.id}?period=${period}`}
-                                    className="font-bold text-cyan-500"
+                                    className="font-bold text-cyan-700 dark:text-cyan-400"
                                 >
                                     {m.name}
                                 </Link>{' '}
