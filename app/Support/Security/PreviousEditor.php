@@ -98,6 +98,9 @@ class PreviousEditor
 
         $id = $subject->auditLogs()->where('actor_type', 'admin')->whereIn('action', ['created', 'updated'])->latest('occurred_at')->latest('id')->value('actor_id');
 
-        return $id === null ? null : Admin::find($id);
+        // Someone who owns the record, or is assigned to it, counts the same as its last editor (SA-04).
+        $owner = $subject->getAttribute('counselor_admin_id') ?? $subject->getAttribute('created_by_admin_id');
+
+        return Admin::find($id ?? $owner);
     }
 }

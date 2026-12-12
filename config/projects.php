@@ -5,6 +5,9 @@
 | Admin sets the timings; alerts then go out automatically).
 */
 return [
+    // EXI-05: 1 retires the older Client Workflow for new website purchases.
+    'workflow_retired' => (int) env('WORKFLOW_RETIRED', 0),
+
     // PRJ-11: how often a client we are waiting on is reminded.
     'client_reminder_days' => (int) env('PROJECT_CLIENT_REMINDER_DAYS', 3),
 

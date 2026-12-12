@@ -4,9 +4,12 @@ namespace App\Support;
 
 use App\Mail\TaskStatusMail;
 use App\Models\Category;
+use App\Models\CheckoutMetadata;
 use App\Models\Invoice;
 use App\Models\ServiceOrder;
+use App\Support\AgencySettings;
 use App\Support\Invoicing\Invoices;
+use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -43,6 +46,13 @@ class TaskGenerator
             return null;
         }
 
+        // Once the older Client Workflow is retired, the order and project are all a purchase makes (EXI-05).
+        if (AgencySettings::int('workflow.retired') === 1) {
+            self::createOrderAndProject($transaction, $user, null);
+
+            return null;
+        }
+
         $task = Task::create([
             'client_name' => $transaction->name,
             'user_id' => $user->id,
@@ -68,12 +78,14 @@ class TaskGenerator
      * the same delivery pipeline as a quoted one (CLI-14, PRJ-07). The payment is
      * already safe by now, so a failure here must never undo or hide it.
      */
-    private static function createOrderAndProject(Transaction $transaction, User $user, Task $task): void
+    private static function createOrderAndProject(Transaction $transaction, User $user, ?Task $task): void
     {
         try {
             if ($user->company_id === null || ServiceOrder::withoutGlobalScopes()->where('transaction_id', $transaction->transaction_id)->exists()) {
                 return;
             }
+
+            $name = $task?->task_name ?? self::taskName((string) $transaction->category, $transaction->subcategory_id);
 
             /** @var ServiceOrder $order */
             $order = DocumentNumbers::create(ServiceOrder::class, 'SO', [
@@ -96,7 +108,7 @@ class TaskGenerator
                     'company_id' => $order->company_id,
                     'service_order_id' => $order->id,
                     'position' => 1,
-                    'label' => $task->task_name,
+                    'label' => $name,
                     'currency' => 'BDT',
                     'percent' => 100,
                     'amount' => $order->total,
@@ -107,7 +119,17 @@ class TaskGenerator
                 $invoices->recordPayment($invoice->refresh(), ['method' => 'online', 'amount' => $order->total, 'note' => "Website checkout {$transaction->transaction_id}"]);
             }
 
-            app(Projects::class)->createFromOrder($order, $task->task_name, null);
+            $project = app(Projects::class)->createFromOrder($order, $name, null);
+
+            // The buyer can open their own project room straight away.
+            app(ProjectRoom::class)->addClient($project, $user->id);
+
+            // With no task to carry them, the buyer's notes become the first message in the project room.
+            $notes = $task === null ? CheckoutMetadata::query()->where('transaction_id', $transaction->transaction_id)->value('notes') : null;
+
+            if (filled($notes)) {
+                app(ProjectRoom::class)->post($project, $user->name, (string) $notes, true, false, null, null);
+            }
         } catch (Throwable $e) {
             Log::error('Instant order could not be turned into an order and project.', ['transaction' => $transaction->transaction_id, 'message' => $e->getMessage()]);
         }

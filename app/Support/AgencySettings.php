@@ -29,6 +29,7 @@ class AgencySettings
         'privacy.hide_home' => ['privacy.hide_home', 'Show phone and home addresses only to Super Admins: 1 = yes, 0 = HR too', 0, 1, 'Privacy'],
         'privacy.hide_personal' => ['privacy.hide_personal', 'Show personal email and emergency contact only to Super Admins: 1 = yes, 0 = HR too', 0, 1, 'Privacy'],
         'attendance.off_day_pay_percent' => ['attendance.off_day_pay_percent', 'Pay for a day worked on an off day or holiday, as a share of a normal day (0 = recorded only, 100 = a full extra day)', 0, 300, 'Attendance'],
+        'workflow.retired' => ['projects.workflow_retired', 'Stop creating Client Workflow tasks for website purchases (the order and project are made instead): 1 = stop, 0 = keep both', 0, 1, 'Orders'],
         'projects.pm_capacity' => ['projects.pm_capacity', 'Warn when a project manager has this many unfinished projects', 1, 100, 'Project managers'],
         'finance.receipt_required_over' => ['finance.receipt_required_over', 'An expense needs a receipt above this amount (BDT)', 0, 10000000, 'Expenses'],
         'ai.monthly_reply_cap' => ['ai.monthly_reply_cap', 'Most AI replies in one month', 0, 100000, 'AI assistant'],

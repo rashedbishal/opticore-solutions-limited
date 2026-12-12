@@ -40,6 +40,17 @@ export default function InvoiceIndex({
     return (
         <div className="space-y-6">
             <h1 className="text-2xl font-bold text-white">Invoices</h1>
+            <p className="text-xs text-zinc-500">
+                Older website sales are in{' '}
+                <a href="/admin/transactions" className="text-cyan-300">
+                    Website payments
+                </a>{' '}
+                and{' '}
+                <a href="/admin/orders" className="text-cyan-300">
+                    Website orders
+                </a>
+                . New website purchases appear here as paid invoices.
+            </p>
             <p className="text-sm">
                 <Link
                     href={adminRoutes.invoices.orders.index.url()}
