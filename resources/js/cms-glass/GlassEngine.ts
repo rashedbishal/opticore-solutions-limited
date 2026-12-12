@@ -35,6 +35,18 @@ type Item = {
     /** a whole card that behaves like the demo's modal sheet: press anywhere, drag, jelly release */
     sheet: boolean;
     fading?: boolean;
+    /** label effects currently applied (motion blur, skew, fingertip fade) */
+    fx?: boolean;
+    /** the modal's bloom out of the control that opened it, then its contents swim into focus */
+    enter?: {
+        x: Spring;
+        y: Spring;
+        w: Spring;
+        h: Spring;
+        show: Spring;
+        since: number;
+        kicked: boolean;
+    };
     S: Springs;
     st: PointerState;
     base: { cx: number; cy: number; w: number; h: number };
@@ -245,6 +257,18 @@ void main() {
   vec2 q0 = uDeform < 0.5 ? p : rest(p) * uScale;
   vec2 view = s - q0 * vec2(0.32, 0.42) * mag + n * bend * h * 1.15;
   vec3 behind = waves(view);
+  if (uKind < 0.5 && uOverlay < 0.5) {
+    // a light frosted blur, a little stronger toward the rim (the demo's 'frosted' view, fewer taps)
+    float fr = h * (0.09 + 0.10 * bend);
+    vec3 sum = behind * 2.0;
+    for (int i = 0; i < 6; i++) {
+      float fi = float(i);
+      float a = fi * 2.39996;
+      float rr = fr * sqrt((fi + 0.5) / 6.0);
+      sum += waves(view + vec2(cos(a), sin(a)) * rr);
+    }
+    behind = sum / 8.0;
+  }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
   float top = clamp(0.5 - c0.y / (h * 2.0), 0.0, 1.0);
@@ -462,7 +486,27 @@ export default class GlassEngine {
         // offscreen target for the waves
         this.target2 = gl.createTexture() as WebGLTexture;
         this.fbo = gl.createFramebuffer() as WebGLFramebuffer;
-        this.observer = new MutationObserver(() => this.queueScan());
+        this.observer = new MutationObserver((mutations) => {
+            // a modal that has just been added is picked up at once, before it is first painted, so it can
+            // start as a small bead and bloom instead of flashing at full size
+            if (
+                this.overlay &&
+                mutations.some((m) =>
+                    [...m.addedNodes].some(
+                        (n) =>
+                            n instanceof HTMLElement &&
+                            (n.matches(MODAL) || !!n.querySelector(MODAL)),
+                    ),
+                )
+            ) {
+                clearTimeout(this.scanTimer);
+                this.scan();
+
+                return;
+            }
+
+            this.queueScan();
+        });
         this.ok = true;
     }
 
@@ -548,6 +592,58 @@ export default class GlassEngine {
             }) as never,
             { passive: true },
         );
+        // the last control pressed is where a modal that opens next blooms from
+        on(
+            window,
+            'pointerdown',
+            ((e: PointerEvent) => this.rememberTrigger(e)) as never,
+            { capture: true, passive: true },
+        );
+        on(
+            window,
+            'keydown',
+            ((e: KeyboardEvent) => {
+                if (e.key !== ' ' && e.key !== 'Enter') {
+                    return;
+                }
+
+                this.rememberTrigger(e);
+
+                if (e.repeat) {
+                    return;
+                }
+
+                // Space and Enter press a glass control just as a pointer does (as in the demo)
+                const el = (e.target as HTMLElement | null)?.closest?.(
+                    '[data-gl="ctl"], [data-gl-ov="ctl"]',
+                ) as HTMLElement | null;
+                const item = el && this.lookup.get(el);
+
+                if (item?.draggable) {
+                    this.pressKey(item);
+                }
+            }) as never,
+            { capture: true },
+        );
+        on(
+            window,
+            'keyup',
+            ((e: KeyboardEvent) => {
+                const a = this.active;
+
+                if (
+                    (e.key === ' ' || e.key === 'Enter') &&
+                    a?.st.down &&
+                    a.st.sx === 0 &&
+                    a.st.sy === 0
+                ) {
+                    a.st.down = false;
+                    a.S.squash.v -= 0.5;
+                    this.active = null;
+                }
+            }) as never,
+            { capture: true },
+        );
         // dragging a card must not also select its text (a plain press and double-click still can)
         on(document, 'selectstart', ((e: Event) => {
             const a = this.active;
@@ -621,6 +717,76 @@ export default class GlassEngine {
     }
 
     private active: Item | null = null;
+    /** the control that was pressed last: a modal that opens soon after blooms out of it */
+    private trigger: {
+        cx: number;
+        cy: number;
+        w: number;
+        h: number;
+        at: number;
+    } | null = null;
+
+    private rememberTrigger(e: Event) {
+        const t = (e.target as HTMLElement | null)?.closest?.(
+            "button, a, [role='button']",
+        ) as HTMLElement | null;
+
+        if (t) {
+            const r = t.getBoundingClientRect();
+            this.trigger = {
+                cx: r.left + r.width / 2,
+                cy: r.top + r.height / 2,
+                w: r.width,
+                h: r.height,
+                at: performance.now(),
+            };
+        }
+    }
+
+    private beginEnter(item: Item, r: DOMRect) {
+        const t = this.trigger;
+        const recent = t && performance.now() - t.at < 1500;
+        const fromX = recent ? t.cx - (r.left + r.width / 2) : 0;
+        const fromY = recent ? t.cy - (r.top + r.height / 2) : 0;
+        const fromW = recent ? Math.max(t.w / r.width, 0.06) : 0.92;
+        const fromH = recent ? Math.max(t.h / r.height, 0.06) : 0.92;
+        item.enter = {
+            x: { x: fromX, v: 0 },
+            y: { x: fromY, v: 0 },
+            w: { x: fromW, v: 0 },
+            h: { x: fromH, v: 0 },
+            show: { x: 0, v: 0 },
+            since: 0,
+            kicked: false,
+        };
+        // shown from the first frame as the small bead, so nothing flashes at its final size
+        const el = item.el;
+        el.style.setProperty(
+            'translate',
+            `${fromX.toFixed(1)}px ${fromY.toFixed(1)}px`,
+        );
+        el.style.setProperty(
+            'scale',
+            `${fromW.toFixed(3)} ${fromH.toFixed(3)}`,
+        );
+        el.style.setProperty('opacity', '0');
+        el.style.setProperty('filter', 'blur(6px)');
+        item.dom.tx = fromX;
+        item.dom.ty = fromY;
+        item.dom.sx = fromW;
+        item.dom.sy = fromH;
+        item.dom.on = true;
+    }
+
+    private pressKey(item: Item) {
+        const { st, S } = item;
+        st.down = true;
+        st.mx = st.my = st.sx = st.sy = 0;
+        st.tapUntil = performance.now() + 260;
+        st.cancelled = false;
+        S.squash.v += 0.5;
+        this.active = item;
+    }
 
     private isControlOrScrollbar(item: Item, e: PointerEvent) {
         const target = e.target as HTMLElement;
@@ -835,8 +1001,8 @@ export default class GlassEngine {
         const list: Item[] = [];
         const nodes = this.root.querySelectorAll<HTMLElement>(
             this.overlay
-                ? `${CONTROLS}, ${PANELS}, ${GENERIC}, [role='dialog'], [aria-modal='true']`
-                : `${CONTROLS}, ${PANELS}, ${GENERIC}`,
+                ? `${CONTROLS}, ${PANELS}, ${GENERIC}, a[href], [role='dialog'], [aria-modal='true']`
+                : `${CONTROLS}, ${PANELS}, ${GENERIC}, a[href]`,
         );
 
         for (const el of nodes) {
@@ -880,6 +1046,7 @@ export default class GlassEngine {
 
             // a generic bordered shape only counts as a card when it is card-sized (not a chip or badge)
             if (
+                el.matches(GENERIC) &&
                 !el.matches(CONTROLS) &&
                 !el.matches(PANELS) &&
                 !el.matches("[role='dialog'], [aria-modal='true']") &&
@@ -889,6 +1056,17 @@ export default class GlassEngine {
             }
 
             const cs = getComputedStyle(el);
+
+            // a plain link is only a control when it stands on its own (not a word inside a sentence)
+            if (
+                el.tagName === 'A' &&
+                !el.matches(CONTROLS) &&
+                !el.matches(PANELS) &&
+                !el.matches(GENERIC) &&
+                (cs.display === 'inline' || r.width < 24 || r.height < 20)
+            ) {
+                continue;
+            }
 
             if (cs.display === 'none' || cs.visibility === 'hidden') {
                 continue;
@@ -903,9 +1081,15 @@ export default class GlassEngine {
                 continue;
             }
 
-            const kind: 'ctl' | 'panel' = el.matches(CONTROLS)
-                ? 'ctl'
-                : 'panel';
+            // any link that stands on its own (not a word inside a sentence) is a control like a button
+            const linkControl =
+                el.tagName === 'A' &&
+                !el.matches(PANELS) &&
+                !el.matches(GENERIC) &&
+                cs.display !== 'inline' &&
+                r.height < 64;
+            const kind: 'ctl' | 'panel' =
+                el.matches(CONTROLS) || linkControl ? 'ctl' : 'panel';
             const clips: HTMLElement[] = [];
 
             for (
@@ -968,6 +1152,15 @@ export default class GlassEngine {
                 (kind === 'ctl' && el.matches("button, a, [role='button']"));
             list.push(item);
             found.add(el);
+
+            if (
+                this.overlay &&
+                !prev &&
+                item.sheet &&
+                !el.parentElement?.closest('[data-gl-ov]')
+            ) {
+                this.beginEnter(item, r);
+            }
 
             if (!prev) {
                 this.lookup.set(el, item);
@@ -1278,6 +1471,7 @@ export default class GlassEngine {
             const tune = (k: number) => (free ? 170 + (k - 170) * ease : k);
 
             const awake =
+                !!item.enter ||
                 st.over ||
                 st.down ||
                 now < st.tapUntil ||
@@ -1290,6 +1484,24 @@ export default class GlassEngine {
 
                 for (let left = dt; left > 0; left -= 1 / 240) {
                     const t = Math.min(left, 1 / 240);
+
+                    const E = item.enter;
+
+                    if (E) {
+                        // the demo's bloom: the sheet grows out of the control that opened it
+                        stepSpring(E.x, 0, 240, 23, t);
+                        stepSpring(E.y, 0, 240, 23, t);
+                        stepSpring(E.w, 1, 260, 25, t);
+                        stepSpring(E.h, 1, 230, 21, t);
+                        stepSpring(E.show, 1, 120, 22, t);
+                        E.since += t;
+
+                        if (!E.kicked && E.since > 0.17) {
+                            // it lands: one push, then it rings down on its own
+                            E.kicked = true;
+                            S.pullY.v += 190;
+                        }
+                    }
 
                     if (sheet) {
                         // the modal sheet's own springs
@@ -1443,17 +1655,22 @@ export default class GlassEngine {
 
             // the control's own contents float inside the glass, a little behind its surface
             if (drag) {
+                const en = item.enter;
                 const nx =
                     S.pullX.x * 0.3 +
                     S.bodyX.x +
-                    (sheet ? 0 : S.mouseX.x * 0.012 * S.hover.x);
+                    (sheet ? 0 : S.mouseX.x * 0.012 * S.hover.x) +
+                    (en ? en.x.x : 0);
                 const ny =
                     S.pullY.x * 0.3 +
                     S.bodyY.x +
-                    (sheet ? 0 : S.mouseY.x * 0.04 * S.hover.x);
-                // a sheet's contents are not scaled, only moved with it
-                const nsx = sheet ? 1 : 1 + (scaleX - 1) * 0.7;
-                const nsy = sheet ? 1 : 1 + (scaleY - 1) * 0.7;
+                    (sheet ? 0 : S.mouseY.x * 0.04 * S.hover.x) +
+                    (en ? en.y.x : 0);
+                // a sheet's contents are not scaled, only moved with it (except while it blooms)
+                const nsx =
+                    (sheet ? 1 : 1 + (scaleX - 1) * 0.7) * (en ? en.w.x : 1);
+                const nsy =
+                    (sheet ? 1 : 1 + (scaleY - 1) * 0.7) * (en ? en.h.x : 1);
                 const moving = awake || dom.on;
 
                 if (moving) {
@@ -1489,6 +1706,89 @@ export default class GlassEngine {
                         el.style.setProperty('z-index', '40');
                         el.style.setProperty('will-change', 'translate, scale');
                     }
+                }
+            }
+
+            // a modal that has bloomed out of its control: the contents swim into focus, then it is left alone
+            const entering = item.enter;
+
+            if (entering) {
+                const show = Math.min(Math.max(entering.show.x, 0), 1);
+                el.style.setProperty('opacity', show.toFixed(3));
+                el.style.setProperty(
+                    'filter',
+                    `blur(${((1 - show) * 6).toFixed(2)}px)`,
+                );
+
+                if (
+                    entering.since > 0.5 &&
+                    Math.abs(entering.x.x) + Math.abs(entering.y.x) < 0.3 &&
+                    Math.abs(entering.w.x - 1) < 0.002 &&
+                    Math.abs(entering.h.x - 1) < 0.002 &&
+                    show > 0.995
+                ) {
+                    item.enter = undefined;
+                    el.style.removeProperty('opacity');
+                    el.style.removeProperty('filter');
+                }
+            }
+
+            // The button's label, as in the demo: it blurs a little while it moves fast, leans with the
+            // droplet, and the part under the fingertip sinks into the light.
+            if (drag && !sheet && !entering) {
+                if (awake || dom.on) {
+                    const speed =
+                        Math.min(
+                            Math.hypot(S.pullX.v, S.pullY.v) / (h * 14),
+                            1,
+                        ) * 1.2;
+                    const skew =
+                        -S.pullX.x * S.pullY.x * 0.008 - S.slosh.x * 14;
+
+                    if (speed > 0.08) {
+                        el.style.setProperty(
+                            'filter',
+                            `blur(${speed.toFixed(2)}px)`,
+                        );
+                    } else {
+                        el.style.removeProperty('filter');
+                    }
+
+                    if (Math.abs(skew) > 0.05) {
+                        el.style.setProperty(
+                            'transform',
+                            `skewX(${skew.toFixed(2)}deg)`,
+                            'important',
+                        );
+                    } else {
+                        el.style.removeProperty('transform');
+                    }
+
+                    const press = Math.min(Math.max(S.blur.x, 0), 1);
+
+                    if (press > 0.01) {
+                        const fx = S.mouseX.x - dom.tx + w / 2;
+                        const fy = S.mouseY.x - dom.ty + h / 2;
+                        const fade = `radial-gradient(circle 85px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.85).toFixed(3)}) 20%, #000)`;
+                        el.style.setProperty('mask-image', fade);
+                        el.style.setProperty('-webkit-mask-image', fade);
+                    } else {
+                        el.style.removeProperty('mask-image');
+                        el.style.removeProperty('-webkit-mask-image');
+                    }
+
+                    item.fx = true;
+                } else if (item.fx) {
+                    for (const prop of [
+                        'filter',
+                        'transform',
+                        'mask-image',
+                        '-webkit-mask-image',
+                    ]) {
+                        el.style.removeProperty(prop);
+                    }
+
+                    item.fx = false;
                 }
             }
 

@@ -1415,3 +1415,18 @@ html.cms-gl [data-gl-sheet] {
 html.cms-gl [data-gl] {
     border-color: transparent !important;
 }
+
+/* Modals: the demo's backdrop is only a catcher for outside clicks, with no dimming or blur of its own.
+   The pane itself blurs what is behind it, like the demo's lens. */
+.cms-glass .fixed.inset-0[class*='bg-black'],
+.cms-glass .fixed.inset-0[class*='bg-[#'] {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+/* the demo's keyboard focus ring on glass controls */
+html.cms-gl [data-gl='ctl']:focus-visible,
+[data-gl-ov='ctl']:focus-visible {
+    outline: 3px solid rgba(0, 113, 227, 0.75) !important;
+    outline-offset: 4px;
+}
