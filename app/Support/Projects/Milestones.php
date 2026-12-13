@@ -37,7 +37,7 @@ class Milestones
             'owner_employee_id' => $ownerId,
             'client_facing' => $clientFacing,
             'sort_order' => (int) ProjectMilestone::query()->where('project_id', $project->id)->max('sort_order') + 1,
-        ]);
+        ])->refresh();
     }
 
     /**

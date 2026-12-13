@@ -69,7 +69,7 @@ class Leaves
             throw ValidationException::withMessages(['half_day' => 'Half days are only possible for a single day, and only if the office allows them.']);
         }
 
-        if ($from->startOfDay()->lt(now(config('app.timezone'))->startOfDay()->subDays(30))) {
+        if ($from->copy()->startOfDay()->lt(now(config('app.timezone'))->startOfDay()->subDays(30))) {
             throw ValidationException::withMessages(['from_date' => 'That date is too far in the past.']);
         }
 
