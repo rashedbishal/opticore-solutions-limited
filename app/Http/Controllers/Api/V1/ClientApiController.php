@@ -17,6 +17,7 @@ use App\Support\Projects\Projects;
 use App\Support\Quotations\Quotations;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -159,6 +160,20 @@ class ClientApiController extends Controller
         $validated = $request->validate(['body' => ['required', 'string', 'max:5000']]);
 
         $room->post($project, $request->user()->name, $validated['body'], true, false, null, null);
+
+        return response()->json(['data' => ['ok' => true]], 201);
+    }
+
+    /**
+     * One review once the project is delivered, as on the website.
+     */
+    public function project_review(Request $request, string $id, ProjectRoom $room): JsonResponse
+    {
+        $project = Project::query()->findOrFail($id);
+        abort_unless($project->delivered_at !== null && $room->isClientMember($project->id, $request->user()->id), 403);
+        $validated = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:2000']]);
+
+        DB::table('project_reviews')->insertOrIgnore(['project_id' => $project->id, 'user_id' => $request->user()->id, 'rating' => $validated['rating'], 'comment' => $validated['comment'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
 
         return response()->json(['data' => ['ok' => true]], 201);
     }

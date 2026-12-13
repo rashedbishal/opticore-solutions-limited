@@ -33,6 +33,8 @@ existing pieces.)
 
 - **Announcements** can now go to several departments, chosen people or all Team Leaders (Super Admins only); client announcements are not built.
 
+- **Mobile API** now covers staff attendance, tasks, announcements, leave, expenses and meetings, and client project reviews. Everything the blueprint asked that can be built without outside accounts is now built; what remains is ARC-02 (staging site), NFR-03 (off-server backup copy) and the open decisions.
+
 ## Cross-check against all 456 decisions
 
 Every decision was marked against the code in `17-decision-check.md`: 358 built, 3 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 97% are built and the score with partly built counted as half is 97.2%.

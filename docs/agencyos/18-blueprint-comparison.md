@@ -29,17 +29,18 @@ Where the blueprint and a later decision of yours differ, the decision wins (the
 - **Wider announcement audiences (§14), staff side.** Besides everyone and one department, a Super Admin can send to several departments, to named people, or to all Team Leaders. HR keeps "all staff" and a Team Leader keeps their own department (SA-12 unchanged); only Super Admins use the new targets. Staff see them on their announcements page and by email like any other.
 - **Not built: announcements to clients** (all / selected). You chose the staff-side audiences only. If wanted later: email plus a notice on the client dashboard, Super Admins only, was the agreed shape.
 
+- **Mobile JSON API (ARC-05).** Staff API v1 now also covers: attendance (today and last month, start day, break on/off, end day), task statuses and moving a task (same rule as the portal), announcements, leave requests (list, cancel), expenses (list, submit with a receipt), meetings. Client API v1 adds the delivered-project review. They call the same services as the screens, so the rules match. Not in the API on purpose: payments (SSLCommerz is not touched), ordering drafts, staff chat and calls, documents. Native push stays with the "later" mobile app.
+
 ## Not developed or only partly developed
 | Blueprint item | State |
 |---|---|
-| Salary cycles weekly / project-based (§15) | **Not confirmed.** Single gross salary (PAY-01) is built; other cycles not found. |
-| Mobile app / push (§16) | **Partial.** Browser push for staff; a versioned JSON API was decided (ARC-05) but coverage is thin. |
 | Staging site (ARC-02), off-server backup copy (NFR-03) | **Waiting on you** (server / storage account). |
 
 ## Correction (2026-12-14)
 The first version of this report listed the client price estimate and delivery estimate as missing. They are built as you decided: each service has a price range and a days range (BDT), shown to signed-in clients on the order draft as estimates (QUO-02, CAT-16, CAT-17). The blueprint's formula-based pricing and capacity-based delivery engine were replaced by those decisions (fixed packages and counselor-typed custom prices, no automatic formulas), so they are not gaps.
 
 ## Changed by decision (blueprint item deliberately not built as written)
+- Salary cycles: one monthly payroll for everyone, nobody paid per project (PAY-04, PAY-07).
 - Phone OTP before human chat: no verification, details collected only (COM-01).
 - Employee reference code and self-registration: replaced by admin-created accounts (HR-05).
 - Bengali and other languages: English only for now (AI-07, UX-01..03).

@@ -78,6 +78,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('quotations/{reference}/reject', [ClientApiController::class, 'quotation_reject'])->middleware('throttle:10,1')->name('quotations.reject');
         Route::get('projects/{id}', [ClientApiController::class, 'project_show'])->name('projects.show');
         Route::post('projects/{id}/messages', [ClientApiController::class, 'project_message'])->middleware('throttle:30,1')->name('projects.messages');
+        Route::post('projects/{id}/review', [ClientApiController::class, 'project_review'])->middleware('throttle:10,1,client-review')->name('projects.review');
         Route::post('deliverable-versions/{version}/decision', [ClientApiController::class, 'deliverable_decide'])->middleware('throttle:20,1')->name('deliverables.decide');
     });
 
@@ -90,5 +91,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('payslips', [StaffApiController::class, 'payslips'])->name('payslips');
         Route::post('leave-requests', [StaffApiController::class, 'requestLeave'])->middleware('throttle:10,1')->name('leave.request');
         Route::post('alerts/read', [StaffApiController::class, 'readAlerts'])->name('alerts.read');
+        Route::get('attendance', [StaffApiController::class, 'attendance'])->name('attendance');
+        Route::post('attendance/start', [StaffApiController::class, 'attendanceStart'])->middleware('throttle:20,1,staff-clock')->name('attendance.start');
+        Route::post('attendance/break', [StaffApiController::class, 'attendanceBreak'])->middleware('throttle:30,1,staff-clock')->name('attendance.break');
+        Route::post('attendance/end', [StaffApiController::class, 'attendanceEnd'])->middleware('throttle:20,1,staff-clock')->name('attendance.end');
+        Route::get('task-statuses', [StaffApiController::class, 'statuses'])->name('task-statuses');
+        Route::post('tasks/{task}/status', [StaffApiController::class, 'taskStatus'])->middleware('throttle:60,1,staff-task')->name('tasks.status');
+        Route::get('announcements', [StaffApiController::class, 'announcements'])->name('announcements');
+        Route::get('leave-requests', [StaffApiController::class, 'leaveRequests'])->name('leave.requests');
+        Route::post('leave-requests/{leave}/cancel', [StaffApiController::class, 'cancelLeave'])->middleware('throttle:10,1,staff-leave-cancel')->name('leave.cancel');
+        Route::get('expenses', [StaffApiController::class, 'expenses'])->name('expenses');
+        Route::post('expenses', [StaffApiController::class, 'submitExpense'])->middleware('throttle:20,1,staff-expense')->name('expenses.submit');
+        Route::get('meetings', [StaffApiController::class, 'meetings'])->name('meetings');
     });
 });
