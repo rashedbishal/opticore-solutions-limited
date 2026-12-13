@@ -205,26 +205,12 @@ export default function LeadNavGroup({ admin, currentPath }: Props) {
         return (
             <Link
                 key={link.href}
+                data-plain
                 href={link.href}
-                className={`group relative flex items-center rounded-lg py-2 pr-3 pl-9 text-xs font-medium transition-all duration-200 ${
-                    active
-                        ? 'border border-violet-500/30 bg-violet-500/20 text-violet-100'
-                        : 'border border-transparent text-slate-500 hover:border-white/5 hover:bg-white/4 hover:text-slate-200'
-                }`}
+                className={`cms-nav-link cms-nav-sub ${active ? 'is-active' : ''}`}
             >
-                {active && (
-                    <div className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-violet-400 to-cyan-400" />
-                )}
-                <link.icon
-                    className={`mr-3 h-3.5 w-3.5 shrink-0 transition-colors ${
-                        active
-                            ? 'text-violet-400'
-                            : 'text-slate-600 group-hover:text-slate-400'
-                    }`}
-                />
-                <span className="truncate font-mono text-xs tracking-[0.04em]">
-                    {link.name}
-                </span>
+                <link.icon className="cms-nav-icon" />
+                <span className="cms-nav-text">{link.name}</span>
             </Link>
         );
     };
@@ -233,24 +219,13 @@ export default function LeadNavGroup({ admin, currentPath }: Props) {
         <div>
             <button
                 type="button"
+                data-plain
                 onClick={toggle}
                 aria-expanded={open}
-                className={`group relative flex w-full items-center rounded-lg border px-3 py-2.5 text-xs font-medium transition-all duration-200 ${
-                    groupActive && !open
-                        ? 'border-violet-500/30 bg-violet-500/20 text-violet-100'
-                        : 'border-transparent text-slate-500 hover:border-white/5 hover:bg-white/4 hover:text-slate-200'
-                }`}
+                className={`cms-nav-link w-full ${groupActive && !open ? 'is-active' : ''}`}
             >
-                <Target
-                    className={`mr-3 h-4 w-4 shrink-0 transition-colors ${
-                        groupActive
-                            ? 'text-violet-400'
-                            : 'text-slate-600 group-hover:text-slate-400'
-                    }`}
-                />
-                <span className="truncate font-mono text-xs tracking-[0.04em]">
-                    Leads
-                </span>
+                <Target className="cms-nav-icon" />
+                <span className="cms-nav-text">Leads</span>
                 <ChevronDown
                     className={`ml-auto h-3.5 w-3.5 shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
                 />
@@ -269,7 +244,7 @@ export default function LeadNavGroup({ admin, currentPath }: Props) {
                             {leadLinks.map(renderLink)}
                             {settingsLinks.length > 0 && (
                                 <>
-                                    <p className="px-9 pt-2 pb-1 font-mono text-[9px] font-semibold tracking-[0.24em] text-violet-400/40 uppercase">
+                                    <p className="cms-side-label px-9 pt-2 pb-1">
                                         Settings
                                     </p>
                                     {settingsLinks.map(renderLink)}

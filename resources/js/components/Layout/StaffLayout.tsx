@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
 import CallCenter from '@/components/Calls/CallCenter';
+import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
 
 const TABS = [
@@ -34,6 +35,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
         <div className="cms-glass min-h-screen">
             <CmsBackground />
             <IdleLock />
+            <ResponsiveTables />
             <CallCenter />
             {typeof props.viewingAs === 'string' && (
                 <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">

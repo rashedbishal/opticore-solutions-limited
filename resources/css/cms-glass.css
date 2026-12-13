@@ -1438,3 +1438,423 @@ html.cms-gl [data-gl],
     transition-property: color, border-color, fill, stroke !important;
     transition-duration: 0.2s !important;
 }
+
+/* ======================================================================================
+   CMS shell and responsive layout
+   - dark navy glass sidebar
+   - one shared page-header pattern (title left, actions right, wrapping on small screens)
+   - phone: table rows become cards, forms stack, nothing sticks out sideways
+   ====================================================================================== */
+
+/* ---------- Sidebar: deep navy glass with light text ---------- */
+.cms-sidebar {
+    color: #e6eaff;
+    background:
+        radial-gradient(
+            120% 60% at 0% 0%,
+            rgba(124, 92, 255, 0.28),
+            transparent 60%
+        ),
+        radial-gradient(
+            90% 50% at 100% 100%,
+            rgba(37, 99, 235, 0.3),
+            transparent 65%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(13, 20, 56, 0.94),
+            rgba(9, 14, 40, 0.96) 55%,
+            rgba(14, 12, 52, 0.95)
+        );
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    backdrop-filter: blur(26px) saturate(1.5);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+        inset -1px 0 0 rgba(255, 255, 255, 0.05),
+        12px 0 40px -12px rgba(8, 12, 40, 0.45);
+}
+.cms-side-brand {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cms-side-name {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: #fff;
+}
+.cms-side-sub {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(167, 176, 255, 0.75);
+}
+.cms-side-ring {
+    border: 1px dashed rgba(167, 139, 250, 0.55);
+}
+.cms-side-logo {
+    background: linear-gradient(
+        135deg,
+        rgba(124, 92, 255, 0.45),
+        rgba(34, 211, 238, 0.25)
+    );
+}
+.cms-side-close {
+    color: rgba(230, 234, 255, 0.7);
+    padding: 6px;
+    border-radius: 10px;
+}
+.cms-side-close:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+.cms-side-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.cms-side-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(167, 176, 255, 0.6);
+}
+a.cms-side-label:hover {
+    color: #fff;
+}
+.cms-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(224, 229, 255, 0.78);
+    border: 1px solid transparent;
+    background: transparent;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+.cms-nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+.cms-nav-link.is-active {
+    color: #fff;
+    border-color: rgba(167, 139, 250, 0.45);
+    background: linear-gradient(
+        135deg,
+        rgba(124, 92, 255, 0.85),
+        rgba(79, 70, 229, 0.8)
+    );
+    box-shadow:
+        0 8px 20px -8px rgba(99, 76, 255, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.cms-nav-link:focus-visible,
+.cms-side-signout:focus-visible {
+    outline: 2px solid rgba(147, 197, 253, 0.9);
+    outline-offset: 2px;
+}
+.cms-nav-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: rgba(167, 176, 255, 0.85);
+}
+.cms-nav-link:hover .cms-nav-icon,
+.cms-nav-link.is-active .cms-nav-icon {
+    color: #fff;
+}
+.cms-nav-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cms-nav-sub {
+    margin-left: 14px;
+    min-height: 36px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+    font-size: 12.5px;
+}
+.cms-nav-sub .cms-nav-icon {
+    width: 16px;
+    height: 16px;
+}
+.cms-side-foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cms-side-online {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(110, 231, 183, 0.9);
+}
+.cms-side-user {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cms-side-user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+}
+.cms-side-user-role {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(167, 176, 255, 0.75);
+}
+.cms-side-signout {
+    min-height: 40px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #fecaca;
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    background: rgba(239, 68, 68, 0.12);
+    transition: background-color 0.2s ease;
+}
+.cms-side-signout:hover {
+    background: rgba(239, 68, 68, 0.26);
+    color: #fff;
+}
+
+/* ---------- Page header: one pattern for the ~110 pages that start with a title row ---------- */
+.cms-glass main h1 {
+    font-size: clamp(1.4rem, 1.05rem + 1.1vw, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    font-weight: 700;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.cms-glass
+    main
+    div:has(> h1:first-child + :is(div[class*='flex'], a, button, span)):not(
+        :has(> :nth-child(4))
+    ) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+}
+.cms-glass
+    main
+    div:has(> h1:first-child + :is(div[class*='flex'], a, button, span)):not(
+        :has(> :nth-child(4))
+    )
+    > :not(h1) {
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+}
+.cms-glass
+    main
+    div:has(> h1:first-child + :is(div[class*='flex'], a, button, span)):not(
+        :has(> :nth-child(4))
+    )
+    > div {
+    display: flex;
+    gap: 0.5rem 0.75rem;
+}
+/* buttons and button links keep their label on one line; the group wraps instead */
+.cms-glass
+    main
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):not([role='switch'], [role='checkbox'], [role='option'], .gs-option) {
+    white-space: nowrap;
+}
+.cms-glass
+    main
+    :is(button, a[class*='rounded'][class*='px-'][class*='py-']):not(
+        [data-plain],
+        .gs-glossy
+    ) {
+    min-height: 40px;
+    justify-content: center;
+}
+
+/* ---------- Long text and wide content never push the page sideways ---------- */
+.cms-glass main {
+    min-width: 0;
+}
+.cms-glass main :is(p, li, dd, td, th, label, span) {
+    overflow-wrap: break-word;
+}
+.cms-glass main :is(img, video, canvas, svg):not([class*='absolute']) {
+    max-width: 100%;
+}
+.cms-glass main :is(pre, code) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* ---------- Tablet: tables scroll inside their glass card instead of being clipped ---------- */
+@media (max-width: 1023px) {
+    .cms-glass main :is([class*='overflow-x-auto'], [class*='overflow-auto']) {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 767px) {
+    .cms-glass main {
+        padding-top: 1rem;
+    }
+    .cms-glass
+        main
+        div:has(
+            > h1:first-child + :is(div[class*='flex'], a, button, span)
+        ):not(:has(> :nth-child(4))) {
+        align-items: flex-start;
+    }
+    .cms-glass
+        main
+        div:has(> h1:first-child + div[class*='flex']):not(
+            :has(> :nth-child(4))
+        )
+        > div {
+        width: 100%;
+    }
+    .cms-glass
+        main
+        div:has(> h1:first-child + div[class*='flex']):not(
+            :has(> :nth-child(4))
+        )
+        > div
+        > :is(a, button) {
+        flex: 1 1 auto;
+    }
+
+    /* rows of controls wrap instead of squeezing */
+    .cms-glass
+        main
+        .flex:not(
+            [class*='flex-col'],
+            [class*='flex-nowrap'],
+            [class*='overflow-']
+        ) {
+        flex-wrap: wrap;
+    }
+
+    /* forms: one field per row */
+    .cms-glass
+        main
+        :is(
+            .grid[class*='grid-cols-2'],
+            .grid[class*='grid-cols-3'],
+            .grid[class*='grid-cols-4']
+        ):not([class*='grid-cols-1']):not([data-keep-cols]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .cms-glass
+        main
+        :is(input, select, textarea):not([type='checkbox'], [type='radio']) {
+        max-width: 100%;
+    }
+    .cms-glass
+        main
+        :is(
+            input:not([type='checkbox'], [type='radio'], [type='hidden']),
+            textarea
+        )[class*='w-'] {
+        max-width: 100%;
+    }
+
+    /* tables: every row is a small card */
+    .cms-glass table[data-cards='on'] {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+    }
+    .cms-glass table[data-cards='on'] thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .cms-glass table[data-cards='on'] tbody {
+        display: grid;
+        gap: 10px;
+        padding: 10px;
+    }
+    .cms-glass table[data-cards='on'] tr {
+        display: block;
+        padding: 6px 14px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.45);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.7),
+            0 8px 20px -12px rgba(60, 64, 100, 0.35);
+    }
+    .cms-glass table[data-cards='on'] td {
+        display: block;
+        padding: 9px 0 !important;
+        border: 0 !important;
+        text-align: left;
+        white-space: normal !important;
+        min-width: 0;
+    }
+    .cms-glass table[data-cards='on'] td + td {
+        border-top: 1px solid rgba(60, 64, 100, 0.1) !important;
+    }
+    .cms-glass table[data-cards='on'] td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--glass-ink-4);
+    }
+    .cms-glass table[data-cards='on'] td[data-label='']::before {
+        display: none;
+    }
+    .cms-glass table[data-cards='on'] td[data-label=''] {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .cms-glass table[data-cards='on'] td[data-wide] {
+        display: block;
+        text-align: center;
+    }
+    .cms-glass table[data-cards='on'] td[data-wide]::before {
+        display: none;
+    }
+}
+
+/* plain links in a page header get a proper pill instead of a cramped box */
+.cms-glass
+    main
+    div:has(> h1:first-child + div[class*='flex'])
+    > div
+    > a:not([class*='px-']) {
+    padding: 9px 16px;
+    border-radius: 999px;
+}
+
+/* a text area is a rounded box, never a pill (it is taller than a field) */
+.cms-glass textarea:not(.x):not(.y) {
+    border-radius: 22px;
+}

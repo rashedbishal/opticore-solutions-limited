@@ -68,6 +68,7 @@ import LeadNavGroup, {
 } from '@/components/Admin/LeadNavGroup';
 import NotificationListener from '@/components/Admin/NotificationListener';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
+import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
 import { canUseLeads } from '@/lib/leadAccess';
@@ -831,24 +832,13 @@ export default function AdminLayout({
 
                 {/* ── Sidebar ── */}
                 <div
-                    className={`fixed inset-y-0 left-0 z-50 flex w-64 transform flex-col border-r border-violet-500/10 bg-[#03050d]/98 backdrop-blur-xl transition-transform duration-300 ease-in-out ${
+                    data-gl-skip
+                    className={`cms-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[86vw] transform flex-col transition-transform duration-300 ease-in-out lg:w-64 ${
                         sidebarVisible ? 'translate-x-0' : '-translate-x-full'
                     }`}
                 >
-                    {/* Sidebar inner grid */}
-                    <div
-                        className="pointer-events-none absolute inset-0 opacity-[0.03]"
-                        style={{
-                            backgroundImage:
-                                'linear-gradient(rgba(139,92,246,1) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,1) 1px, transparent 1px)',
-                            backgroundSize: '32px 32px',
-                        }}
-                    />
-                    {/* Sidebar top glow */}
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/60 to-transparent" />
-
                     {/* Logo */}
-                    <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-violet-500/10 px-5">
+                    <div className="cms-side-brand relative flex h-16 shrink-0 items-center justify-between px-5">
                         <div className="flex items-center gap-3">
                             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
                                 <motion.div
@@ -858,9 +848,9 @@ export default function AdminLayout({
                                         repeat: Infinity,
                                         ease: 'linear',
                                     }}
-                                    className="absolute inset-0 rounded-lg border border-dashed border-violet-500/40"
+                                    className="cms-side-ring absolute inset-0 rounded-lg"
                                 />
-                                <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-violet-600/30 to-cyan-600/20" />
+                                <div className="cms-side-logo absolute inset-0 rounded-lg" />
                                 <img
                                     src="/favicon.ico"
                                     alt="Opticore"
@@ -871,40 +861,38 @@ export default function AdminLayout({
                                 />
                             </div>
                             <div>
-                                <p className="text-[11px] leading-tight font-bold tracking-[0.08em] text-white uppercase">
+                                <p className="cms-side-name">
                                     Opticore Solutions
                                 </p>
-                                <p className="font-mono text-[9px] tracking-[0.22em] text-violet-400/60 uppercase">
-                                    Limited
-                                </p>
+                                <p className="cms-side-sub">Limited</p>
                             </div>
                         </div>
                         <button
                             aria-label="Close"
+                            data-plain
                             onClick={() => setSidebarOpen(false)}
-                            className="text-slate-500 transition-colors hover:text-slate-200 lg:hidden"
+                            className="cms-side-close lg:hidden"
                         >
                             <X className="h-5 w-5" />
                         </button>
                     </div>
 
                     {/* Navigation */}
-                    <div className="relative flex-1 overflow-y-auto px-3 py-4">
-                        <p className="mb-3 px-3 font-mono text-[9px] font-semibold tracking-[0.28em] text-violet-400/40 uppercase">
-                            Navigation
-                        </p>
-                        <nav className="space-y-0.5">
+                    <div className="cms-side-scroll relative flex-1 overflow-y-auto px-3 py-4">
+                        <p className="cms-side-label mb-2 px-3">Navigation</p>
+                        <nav className="space-y-1">
                             <Link
                                 href="/admin"
-                                className={`group relative flex items-center rounded-lg border px-3 py-2.5 text-xs font-medium transition-all duration-200 ${
+                                data-plain
+                                className={`cms-nav-link ${
                                     page.url.split('?')[0] === '/admin' ||
                                     page.url.startsWith('/admin/sections')
-                                        ? 'border-violet-500/30 bg-violet-500/20 text-violet-100'
-                                        : 'border-transparent text-slate-500 hover:border-white/5 hover:bg-white/4 hover:text-slate-200'
+                                        ? 'is-active'
+                                        : ''
                                 }`}
                             >
-                                <LayoutGrid className="mr-3 h-4 w-4 shrink-0 text-slate-600 group-hover:text-slate-400" />
-                                <span className="truncate font-mono text-xs tracking-[0.04em]">
+                                <LayoutGrid className="cms-nav-icon" />
+                                <span className="cms-nav-text">
                                     Back to sections
                                 </span>
                             </Link>
@@ -912,7 +900,8 @@ export default function AdminLayout({
                                 <div key={group.section.key} className="pt-3">
                                     <Link
                                         href={`/admin/sections/${group.section.key}`}
-                                        className="mb-1 block px-3 font-mono text-[9px] font-semibold tracking-[0.22em] text-violet-400/50 uppercase transition-colors hover:text-violet-300"
+                                        data-plain
+                                        className="cms-side-label mb-1 block px-3"
                                     >
                                         {group.section.label}
                                     </Link>
@@ -939,24 +928,11 @@ export default function AdminLayout({
                                                 ) &&
                                                 (item.href !== '/admin' ||
                                                     currentPath === '/admin');
-                                            const linkClassName = `group relative flex items-center rounded-lg px-3 py-2.5 text-xs font-medium transition-all duration-200 ${
-                                                active
-                                                    ? 'border border-violet-500/30 bg-violet-500/20 text-violet-100'
-                                                    : 'border border-transparent text-slate-500 hover:border-white/5 hover:bg-white/4 hover:text-slate-200'
-                                            }`;
+                                            const linkClassName = `cms-nav-link ${active ? 'is-active' : ''}`;
                                             const linkContent = (
                                                 <>
-                                                    {active && (
-                                                        <div className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-violet-400 to-cyan-400" />
-                                                    )}
-                                                    <item.icon
-                                                        className={`mr-3 h-4 w-4 shrink-0 transition-colors ${
-                                                            active
-                                                                ? 'text-violet-400'
-                                                                : 'text-slate-600 group-hover:text-slate-400'
-                                                        }`}
-                                                    />
-                                                    <span className="truncate font-mono text-xs tracking-[0.04em]">
+                                                    <item.icon className="cms-nav-icon" />
+                                                    <span className="cms-nav-text">
                                                         {item.name}
                                                     </span>
                                                     {item.href ===
@@ -993,6 +969,7 @@ export default function AdminLayout({
                                                 return (
                                                     <a
                                                         key={item.name}
+                                                        data-plain
                                                         href={item.href}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
@@ -1008,6 +985,7 @@ export default function AdminLayout({
                                             return (
                                                 <Link
                                                     key={item.name}
+                                                    data-plain
                                                     href={item.href}
                                                     className={linkClassName}
                                                 >
@@ -1022,7 +1000,7 @@ export default function AdminLayout({
                     </div>
 
                     {/* Sidebar footer */}
-                    <div className="relative shrink-0 border-t border-violet-500/10 p-4">
+                    <div className="cms-side-foot relative shrink-0 p-4">
                         {/* System status */}
                         <div className="mb-3 flex items-center gap-2 px-1">
                             <motion.div
@@ -1030,22 +1008,22 @@ export default function AdminLayout({
                                 transition={{ duration: 1.8, repeat: Infinity }}
                                 className="h-1.5 w-1.5 rounded-full bg-green-400"
                             />
-                            <span className="font-mono text-[9px] tracking-[0.2em] text-green-400/70 uppercase">
+                            <span className="cms-side-online">
                                 System Online
                             </span>
                         </div>
 
                         {/* User info */}
-                        <div className="mb-2 flex items-center gap-3 rounded-lg border border-white/5 bg-white/4 px-3 py-2.5">
+                        <div className="cms-side-user mb-2 flex items-center gap-3">
                             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-600 text-xs font-bold text-white">
                                 {auth.user?.name?.charAt(0)?.toUpperCase() ||
                                     'A'}
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-semibold text-white">
+                                <p className="cms-side-user-name truncate">
                                     {auth.user?.name || 'Admin User'}
                                 </p>
-                                <p className="font-mono text-[9px] tracking-wide text-violet-400/60 uppercase">
+                                <p className="cms-side-user-role">
                                     Administrator
                                 </p>
                             </div>
@@ -1055,7 +1033,8 @@ export default function AdminLayout({
                             href={adminRoutes.logout.url()}
                             method="post"
                             as="button"
-                            className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-500/10 bg-red-500/5 py-2 text-xs font-medium text-red-400/70 transition-all hover:border-red-500/25 hover:bg-red-500/10 hover:text-red-400"
+                            data-plain
+                            className="cms-side-signout flex w-full items-center justify-center gap-2"
                         >
                             <LogOut className="h-3.5 w-3.5" />
                             Sign Out
@@ -1083,23 +1062,23 @@ export default function AdminLayout({
                         )}
 
                         {/* Breadcrumb / page indicator */}
-                        <div className="hidden items-center gap-2 lg:flex">
-                            <span className="font-mono text-[10px] tracking-[0.2em] text-violet-400/40 uppercase">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <span className="hidden font-mono text-[10px] tracking-[0.2em] text-violet-400/40 uppercase sm:inline">
                                 CMS
                             </span>
                             {title && (
                                 <>
-                                    <span className="text-violet-500/30">
+                                    <span className="hidden text-violet-500/30 sm:inline">
                                         ›
                                     </span>
-                                    <span className="font-mono text-[10px] tracking-[0.15em] text-violet-400/60 uppercase">
+                                    <span className="cms-crumb truncate font-mono text-[10px] tracking-[0.15em] text-violet-400/60 uppercase">
                                         {title}
                                     </span>
                                 </>
                             )}
                         </div>
 
-                        <div className="flex flex-1 items-center justify-end gap-4">
+                        <div className="flex flex-1 items-center justify-end gap-2 sm:gap-4">
                             {canUseLeads(auth.user) && <CallAlertsButton />}
                             <AdminNotificationBell
                                 adminId={auth.user.id}
@@ -1131,6 +1110,7 @@ export default function AdminLayout({
 
                     {/* Page content */}
                     <IdleLock />
+                    <ResponsiveTables />
                     <main className="flex-1 py-6 md:py-8">
                         <div
                             className={`mx-auto px-4 sm:px-6 lg:px-8 ${fullWidth ? 'max-w-full' : 'max-w-7xl'}`}
