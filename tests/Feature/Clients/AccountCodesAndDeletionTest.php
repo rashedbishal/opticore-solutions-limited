@@ -21,7 +21,7 @@ beforeEach(function () {
 afterEach(fn () => Carbon::setTestNow());
 
 /** The code just emailed, read from the queued mail. */
-function sentCode(): string
+function emailedCode(): string
 {
     $code = null;
     Mail::assertQueued(VerificationCodeMail::class, function (VerificationCodeMail $mail) use (&$code): bool {
@@ -37,7 +37,7 @@ describe('email codes', function () {
     it('sends a code of the set length, and keeps only a hash of it', function () {
         expect($this->codes->send($this->user))->toBe(0);
 
-        $code = sentCode();
+        $code = emailedCode();
 
         expect($code)->toMatch('/^\d{'.config('email_verification.length').'}$/')->and(EmailVerificationCode::query()->value('code_hash'))->not->toContain($code);
     });
@@ -56,7 +56,7 @@ describe('email codes', function () {
 
     it('verifies the right code once, and then it is gone', function () {
         $this->codes->send($this->user);
-        $code = sentCode();
+        $code = emailedCode();
 
         expect($this->codes->verify($this->user, " {$code} "))->toBe(EmailVerificationCodes::VERIFIED)
             ->and($this->user->refresh()->email_verified_at)->not->toBeNull()
@@ -65,7 +65,7 @@ describe('email codes', function () {
 
     it('counts wrong tries and locks after the limit, even for the right code', function () {
         $this->codes->send($this->user);
-        $code = sentCode();
+        $code = emailedCode();
         $limit = (int) config('email_verification.max_attempts');
         $wrong = $code === '000000' ? '111111' : '000000';
 
@@ -78,7 +78,7 @@ describe('email codes', function () {
 
     it('expires after the set minutes', function () {
         $this->codes->send($this->user);
-        $code = sentCode();
+        $code = emailedCode();
 
         Carbon::setTestNow(now()->addMinutes((int) config('email_verification.ttl_minutes') + 1));
 
