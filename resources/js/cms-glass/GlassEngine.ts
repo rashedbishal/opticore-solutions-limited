@@ -1251,22 +1251,22 @@ export default class GlassEngine {
             el.style.setProperty('transition', 'background-color .25s ease');
             el.style.setProperty(
                 'box-shadow',
-                'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.6), inset 0 -10px 18px -12px rgba(40,44,80,0.22), 0 26px 40px -22px rgba(30,34,70,0.45)',
+                'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.6), inset 0 -10px 18px -12px rgba(40,44,80,0.22)',
                 'important',
             );
             el.style.setProperty(
                 'backdrop-filter',
-                'blur(6px) saturate(1.25)',
+                'blur(22px) saturate(1.25)',
                 'important',
             );
             el.style.setProperty(
                 '-webkit-backdrop-filter',
-                'blur(6px) saturate(1.25)',
+                'blur(22px) saturate(1.25)',
                 'important',
             );
             el.style.setProperty(
                 'background',
-                'linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06))',
+                'linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04))',
                 'important',
             );
         } else if (on && lift < 3) {
