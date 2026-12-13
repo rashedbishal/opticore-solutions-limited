@@ -1226,6 +1226,69 @@ export default class GlassEngine {
         );
     }
 
+    /**
+     * A card or control that is held and moved over another one. The glass is drawn on the canvas under the
+     * page, so whatever the lower card holds (its text and fields) would stay sharp on top of it. While lifted
+     * the element frosts what is behind it, as Apple's glass does: the lower content blurs and softens, and
+     * the element sits above its neighbours even when it has no position of its own.
+     */
+    private frost(el: HTMLElement, lift: number) {
+        if (this.overlay) {
+            return;
+        }
+
+        const on = el.hasAttribute('data-gl-lift');
+
+        if (!on && lift > 10) {
+            el.setAttribute('data-gl-lift', '');
+
+            // z-index only counts on a positioned element
+            if (getComputedStyle(el).position === 'static') {
+                el.style.setProperty('position', 'relative');
+                el.setAttribute('data-gl-lift-pos', '');
+            }
+
+            el.style.setProperty('transition', 'background-color .25s ease');
+            el.style.setProperty(
+                'box-shadow',
+                'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.6), inset 0 -10px 18px -12px rgba(40,44,80,0.22), 0 26px 40px -22px rgba(30,34,70,0.45)',
+                'important',
+            );
+            el.style.setProperty(
+                'backdrop-filter',
+                'blur(18px) saturate(1.4)',
+                'important',
+            );
+            el.style.setProperty(
+                '-webkit-backdrop-filter',
+                'blur(18px) saturate(1.4)',
+                'important',
+            );
+            el.style.setProperty(
+                'background',
+                'linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.2))',
+                'important',
+            );
+        } else if (on && lift < 3) {
+            el.removeAttribute('data-gl-lift');
+
+            if (el.hasAttribute('data-gl-lift-pos')) {
+                el.style.removeProperty('position');
+                el.removeAttribute('data-gl-lift-pos');
+            }
+
+            el.style.removeProperty('transition');
+            el.style.setProperty('backdrop-filter', 'none', 'important');
+            el.style.setProperty(
+                '-webkit-backdrop-filter',
+                'none',
+                'important',
+            );
+            el.style.setProperty('background', 'transparent', 'important');
+            el.style.setProperty('box-shadow', 'none', 'important');
+        }
+    }
+
     private tag(el: HTMLElement, kind: 'ctl' | 'panel') {
         if (this.overlay) {
             // modals keep their CSS glass body; only the edges are drawn on top, and the control can still be dragged
@@ -2052,6 +2115,7 @@ export default class GlassEngine {
                         dom.on = false;
                         el.style.removeProperty('z-index');
                         el.style.removeProperty('will-change');
+                        this.frost(el, 0);
                     } else {
                         el.style.setProperty(
                             'translate',
@@ -2068,6 +2132,15 @@ export default class GlassEngine {
                         dom.on = true;
                         el.style.setProperty('z-index', '40');
                         el.style.setProperty('will-change', 'translate, scale');
+                        this.frost(
+                            el,
+                            Math.hypot(
+                                S.pullX.x,
+                                S.pullY.x,
+                                S.bodyX.x,
+                                S.bodyY.x,
+                            ),
+                        );
                     }
                 }
             }
