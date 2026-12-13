@@ -1,6 +1,6 @@
 # AgencyOS decision check: all 456 decisions
 
-**Checked:** 2026-12-11, updated after the last eight were built. Every decision in the four answer sheets (`12` to `15`) was marked against the code.
+**Checked:** 2026-12-11, updated after the last eight were built. Still true on 2026-12-14: the later blueprint work added features beyond these decisions (and built the decision-covered "Remove Ads", retention and rejected-extension answers as decided) without changing the counts. Every decision in the four answer sheets (`12` to `15`) was marked against the code.
 
 ## Result
 

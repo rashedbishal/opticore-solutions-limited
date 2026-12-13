@@ -49,3 +49,29 @@ reminders, staff digests, book posting, automation rules and the nightly backup.
 ## Locked out by two-step sign-in
 
 `php artisan admin:reset-two-factor someone@example.com` (add `--stop-requiring` if it was being demanded of everyone).
+
+## Added 2026-12-13 to 2026-12-14
+
+| Module | Screens | Code |
+| --- | --- | --- |
+| Roles and permissions | `/admin/roles` (mother admin) | `spatie/laravel-permission` on the admin database; `Permissions/PermissionCatalogue`, `AdminPermissions::scoped()` |
+| Accountant sign-off | Accounting → Review | `Finance/AccountantSignOff`, year-close gate (`accounting.require_signoff`) |
+| Project milestones | Project page, template editor, client project page | `Projects/Milestones`, `project_milestones`, `project_template_milestones` |
+| Date history | Project page, staff task list | `Projects/Deadlines`, `deadline_changes` (every move of a project or task date) |
+| Reassignment history | Project page | `Projects/Assignments`, `assignment_changes` (tasks and Project Manager) |
+| Recovery plans | Project page | `Projects/RecoveryPlans`, approval type `project_recovery` |
+| Task priority | Project page, staff tasks | `project_tasks.priority`; extra timings in `config/projects.php` and Agency settings |
+| Revenue shares | Project page (accounting access) | `Finance/RevenueAllocations`, versioned; used by `ProfitBreakdown` |
+| Hourly leave | Admin leave settings, staff leave | `leave_hour_step`, `leave_hours_per_day`; `Leave/Leaves::hourlyDays()` |
+| Announcements | Admin announcements, staff page, client dashboard | `Announcements`: all, department, several departments, people, Team Leaders, clients |
+| Several services per order | Client draft page; Agency settings → Ordering | `orders.multi_service`, `order_drafts.parent_draft_id`, `order_request_items` |
+| Quotation sections | Quotation editor, client page, PDF | scope, assumptions, exclusions, deliverables, revisions on `quotation_versions` |
+| Pauses | Emergency controls | `EmergencyControls::REGISTRATION_PAUSED`, `ORDERS_PAUSED` (web and API) |
+| Year-end winners | Evaluations page | `department_year_winners` |
+| Automation triggers | Automation | four more in `Automation::TRIGGERS` |
+| Message search | Project room, staff chat, chat archive | `room_q` and `chat_q` query strings |
+| Trade licence | Registration, client profile, companies list | `Company::trade_licence_path`, private disk |
+| HR profile sections | Staff profile, employee form | qualifications, software skills, portfolio links (changes approved by HR) |
+| Letter versions | HR paperwork | `employee_documents.version`, `document_template_id` |
+| Mobile JSON API v1 | `routes/api.php` | staff: attendance, tasks, announcements, leave, expenses, meetings, chat, documents; client: ordering drafts, project review |
+

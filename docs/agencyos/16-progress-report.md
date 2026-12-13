@@ -1,7 +1,7 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-10 (eighty-eighth update)
-**Overall progress: about 93%** of the full plan is built in code.
+**Last updated:** 2026-12-14 (after the blueprint audit, its 13 gap fixes and the test pass)
+**Overall progress: about 97%** of the full plan is built in code (every item of the blueprint that needs no outside account or decision, plus the 456 planning decisions).
 **Live for real users: 0%.** Nothing has been deployed yet.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
@@ -301,20 +301,33 @@ Total weight: 191. Points done: 177.4. Overall: 177.4 / 191 = **93%**.
 ## What is not built yet
 
 - **Screens:** a full accessibility check (WCAG 2.1 AA: contrast, focus and keyboard use, tried with a screen reader) and a polish pass on the client portal.
-- **Meeting features** beyond the basics.
-- **Accountant sign-off** on the year-end lock, the Mushak invoice fields and the chart of accounts.
-- **Roles and permissions package:** waiting for the first deploy.
+- **Staging site (ARC-02) and an off-server backup copy (NFR-03):** both need a server or storage account.
+- **A native mobile app and its push notifications:** the JSON API is ready; the app is not started.
+- **Calls in the mobile API, payments in the mobile API:** left out on purpose (calls need the native app; the
+  payment code is not touched).
+- **Open decisions:** client-portal font, hosting and vendors (email/SMS, payments, AI), the real price list,
+  and the lawyer check on overtime and leave expiry.
 - **Smaller items:** editable wording for the remaining staff emails (client emails and staff order emails are done).
 
 ## Quality checks
 
-- About 1,256 server tests pass (one is skipped). They mostly cover work from before this fast stretch.
-- **Most features built since meetings have no automated tests**, by choice: tests come after a module is
-  done. Several were checked once with a temporary test that was then removed.
-- The screens type-check. Formatting, static analysis, lint and the screen tests have **not** been run on
-  the newer work.
-- Voice and video calls, voice messages, online invoice payment, the AI assistant, the nightly backup and
-  two-step sign-in have never been tried against the real service or device.
+- **1,913 server tests pass** (one is skipped), plus **116 screen tests** (`npm run test`). PHPStan, Pint, ESLint,
+  Prettier and the type check are clean.
+- Since the roles package, tests were written for the new work (milestones, date history, recovery plans,
+  hourly leave, announcements, the mobile API, the 13 audit gaps, quotation sections, revenue shares, roles,
+  accountant sign-off) and for older modules that had none (two-factor and sign-in security, project core and
+  deliverables, attendance, leave, payroll, evaluations, offboarding, expenses and budgets, ledger and
+  statements, bank reconciliation, credit notes and refunds, retainers, client features, data deletion, staff
+  chat, calls, meetings). Meals already had their own tests. The shared builders are at the bottom of
+  `tests/Pest.php`.
+- The tests found real bugs, now fixed: a leave request changed the caller's date; a forgotten end of day was
+  stored six hours late; the bank import accepted impossible dates; deleting a client's personal data failed
+  (it used `bcrypt()`, which the argon2-only setting refuses); a draft with extra services could not be deleted;
+  the profile payment pop-up forgot it was closed.
+- **Not tried for real:** screens in a browser or on a phone (the newest ones have never been seen rendered),
+  voice and video calls on real networks, online payment, the AI assistant, the nightly backup, emailed
+  payslips with a real `qpdf`, and the glass look on a real graphics card. Not covered by tests either:
+  letters made with the real PDF engine (a fake is used), and the browser end-to-end specs.
 - No change has been made to the SSLCommerz library or its payment controller.
 
 ## Risks and decisions waiting
@@ -336,9 +349,12 @@ Total weight: 191. Points done: 177.4. Overall: 177.4 / 191 = **93%**.
 
 ## What comes next
 
-1. Run all the checks and fix what they find.
-2. Click through the main flows, then do a first deploy.
-3. Install the roles package.
+1. A real click-through in a browser and on a phone: milestones, recovery plans, date history, announcements,
+   revenue shares, several-service orders and the 13 audit-gap screens have only been tested by code.
+2. Answer the open decisions above, and provide a server for the staging site and the off-server backup.
+3. Run the migrations and do a first deploy (the roles package is already installed; it cannot be rolled back
+   once the old permission column is dropped; staff whose access changed are signed out once; 2FA is required
+   for all staff by default).
 
 ## How this report is kept up to date
 
@@ -441,3 +457,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-12 | 95% | The last three partly built decisions finished: real two-browser voice, video, screen-share and three-person calls (a bug that stopped every call connecting was found and fixed), and accessibility, phone-size and keyboard checks on the employee and client portals (contrast and list fixes). Full suite passes (1,256). |
 | 2026-12-13 | 95% | A separate Website section was added to the CMS: blogs, FAQs, brands, testimonials, review control, services, categories, sub categories and portfolios moved into it, with a new Website settings screen (contact details, addresses, social links) taken out of Configuration. Existing people keep their access through a migration. |
 | 2026-12-13 | 96% | Roles and permissions package adopted (roles, extra permissions, scoped permissions, old keys moved over) and the accountant review screen with the year-close gate built. Waiting on others: only the staging site and the off-server backup copy. |
+| 2026-12-14 | 97% | Blueprint comparison and a section-by-section audit against the PDF. Built: project milestones, original-deadline history, recovery plans, hourly leave, wider announcement audiences (staff and clients), the fuller mobile API, and the 13 audit gaps (several services per order behind a Super Admin switch, trade licence, task priority, reassignment history, template duplicate, quotation sections and prefilled lines, year-end winner, registration and order pauses, revenue shares by version, automation triggers, message search, always-instant alerts and on-break presence, HR profile sections and letter versions). 11 failing screen tests fixed. About 650 server tests added for new and older modules; six real bugs fixed. Server tests 1,913, screen tests 116. |

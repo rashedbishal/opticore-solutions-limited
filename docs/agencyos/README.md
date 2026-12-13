@@ -6,9 +6,7 @@
 
 ## Current phase
 
-**Phase 0 (Decisions).** Still open: Q6, five owner decisions (#1, #2, #4, #8, #10), the ERD and the permission matrix. See [05-roadmap.md](05-roadmap.md) and [06-decisions-and-risks.md](06-decisions-and-risks.md). A deep review (2026-11-29) found 32 problems and 456 open questions, collected in a workbook for management and the development team leads to decide together: see [09-plan-review.md](09-plan-review.md) and [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx). Nothing in it is decided yet. Tier 0 answers come before the ERD.
-
-**2026-12-07:** the draft proposals in the workbook were reset; all tiers are to be answered with management. The draft [ERD](10-erd-draft.md) and [permission matrix](11-permission-matrix-draft.md) are based on the old proposals and are outdated.
+**Built, not deployed (2026-12-14).** All 456 planning questions are answered (sheets `12` to `15`), the blueprint PDF was compared with the code and then audited section by section, and everything buildable without an outside account or a decision is built. Left: a staging site and off-server backup (need a server), a native mobile app, a few open decisions, a real click-through, and the first deploy. See [16-progress-report.md](16-progress-report.md).
 
 ## Documents
 
@@ -27,5 +25,9 @@
 | [09-phase0-decision-workbook.xlsx](09-phase0-decision-workbook.xlsx) | 9. Decision workbook: all 456 open questions with options and examples, problems, previously recorded decisions, glossary (Tiers 0–3 to be filled in) |
 | [10-erd-draft.md](10-erd-draft.md) | 10. **Draft** ERD: tables per database, key fields, cross-database references, design choices to review |
 | [11-permission-matrix-draft.md](11-permission-matrix-draft.md) | 11. **Draft** permission matrix: roles × actions × scope, approval chains, migration of today's access, open questions |
+| [16-progress-report.md](16-progress-report.md) | What is built, quality checks, risks and the history of updates |
+| [17-decision-check.md](17-decision-check.md) | All 456 decisions marked against the code |
+| [18-blueprint-comparison.md](18-blueprint-comparison.md) | The blueprint PDF against the code: built, changed by your decision, still open |
+| [19-blueprint-audit.md](19-blueprint-audit.md) | Section-by-section audit of the PDF, the 13 gaps it found and how each was fixed |
 
 Section numbers are kept from the original single document so earlier references (for example "section 7") still match.

@@ -31,7 +31,7 @@ Where the blueprint and a later decision of yours differ, the decision wins (the
 
 - **Mobile JSON API (ARC-05).** Staff API v1 now also covers: attendance (today and last month, start day, break on/off, end day), task statuses and moving a task (same rule as the portal), announcements, leave requests (list, cancel), expenses (list, submit with a receipt), meetings. Client API v1 adds the delivered-project review. They call the same services as the screens, so the rules match. Also added: staff chat (rooms, messages, send with a file) and own documents (list, download); client ordering (services, drafts: list, create, read, autosave, submit with Quick Response, delete). Not in the API on purpose: payments (SSLCommerz is not touched) and calls (WebRTC needs the native app). Native push stays with the "later" mobile app.
 
-## Not developed or only partly developed
+## Not developed or only partly developed (as first reported; most are now built, see the list above)
 | Blueprint item | State |
 |---|---|
 | Staging site (ARC-02), off-server backup copy (NFR-03) | **Waiting on you** (server / storage account). |
@@ -52,7 +52,5 @@ The first version of this report listed the client price estimate and delivery e
 ## Still open in the blueprint (§22), not code
 Task-extension rejection outcome (kept configurable), Remove Ads meaning, hosting, OTP/payment/AI vendors, retention schedule, pricing catalogue, final visual design.
 
-## Suggested next steps (your call)
-1. Project milestones (largest real gap against the blueprint).
-2. Original-deadline history and a client-facing estimate engine.
-3. Recovery plans, hourly leave and carry-forward, wider announcement audiences.
+## Status (2026-12-14, end of session)
+Everything in this report that could be built without an outside account or a decision from you is built (see `19-blueprint-audit.md` for the 13 further gaps found by the line-by-line audit, all built since). What is left is not code I can write: the staging site and off-server backup (ARC-02, NFR-03), a native mobile app, the open decisions above, and a real click-through, owner acceptance test and security review before deployment.
