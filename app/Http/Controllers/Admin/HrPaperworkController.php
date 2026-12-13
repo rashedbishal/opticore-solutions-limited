@@ -92,7 +92,7 @@ class HrPaperworkController extends Controller
             'version' => $version,
             'file_path' => $path,
             'original_name' => Str::slug($template->title).($version > 1 ? "-v{$version}" : '').'.pdf',
-            'size' => Storage::disk('local')->size($path),
+            'size' => Storage::disk('local')->exists($path) ? Storage::disk('local')->size($path) : 0,
             'uploaded_by_name' => $request->user('admin')->name,
         ]);
 
