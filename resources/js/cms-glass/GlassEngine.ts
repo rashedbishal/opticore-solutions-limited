@@ -58,6 +58,42 @@ function alphaOf(c: string): number {
     return 1;
 }
 
+const colourProbe =
+    typeof document !== 'undefined'
+        ? (() => {
+              const c = document.createElement('canvas');
+              c.width = c.height = 1;
+
+              return c.getContext('2d', { willReadFrequently: true });
+          })()
+        : null;
+const chromaCache = new Map<string, number>();
+
+/** How colourful a CSS colour is, 0 (grey) to 1 (fully saturated). */
+function chromaOf(c: string): number {
+    const hit = chromaCache.get(c);
+
+    if (hit !== undefined) {
+        return hit;
+    }
+
+    let chroma = 0;
+
+    if (colourProbe) {
+        colourProbe.clearRect(0, 0, 1, 1);
+        colourProbe.fillStyle = '#000';
+        colourProbe.fillStyle = c;
+        colourProbe.fillRect(0, 0, 1, 1);
+        const d = colourProbe.getImageData(0, 0, 1, 1).data;
+        chroma =
+            (Math.max(d[0], d[1], d[2]) - Math.min(d[0], d[1], d[2])) / 255;
+    }
+
+    chromaCache.set(c, chroma);
+
+    return chroma;
+}
+
 type Item = {
     el: HTMLElement;
     kind: 'ctl' | 'panel';
@@ -192,6 +228,31 @@ void main(){
 }
 `;
 
+// What sits next to a glass piece, as its rim sees it: looking outward from the edge it picks up the most
+// colourful thing within reach (an icon tile, a badge, coloured text), not the plain glass in between.
+// Returns the colour to tint the rim with, and how much.
+const REFLECT_GLSL = `
+vec4 reflectNear(vec2 s, vec2 n, float depth) {
+  vec3 csum = vec3(0.0);
+  float wsum = 0.0, chromaMax = 0.0;
+  for (int k = 0; k < 4; k++) {
+    float fk = float(k);
+    vec4 t = texture2D(uP, (s + n * (5.0 + fk * 11.0 + depth * 2.0)) / uView);
+    vec3 c = t.a > 0.01 ? t.rgb / t.a : vec3(1.0);
+    float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+    float w = t.a * (0.05 + chroma * 5.0) * exp(-fk * 0.3);
+    csum += c * w;
+    wsum += w;
+    chromaMax = max(chromaMax, t.a * chroma);
+  }
+  vec3 rc = wsum > 0.0 ? csum / wsum : vec3(1.0);
+  float tint = clamp(chromaMax * 3.5, 0.0, 1.0);
+  float line = exp(-depth / 4.0) * (0.2 + 0.7 * tint);
+  float glow = exp(-depth / 14.0) * 0.32 * tint;
+  return vec4(rc, clamp(line + glow, 0.0, 0.92));
+}
+`;
+
 // The demo's button glass (lens, rim, gloss, lit border, shadow), for a rounded box.
 const GLASS_FRAG = `
 precision highp float;
@@ -232,6 +293,7 @@ vec3 waves(vec2 s) {
   vec2 uv = clamp(s / uView, 0.001, 0.999);
   return texture2D(uW, vec2(uv.x, 1.0 - uv.y)).rgb;
 }
+${REFLECT_GLSL}
 vec4 acc = vec4(0.0);
 void over(vec3 c, float alpha) {
   alpha = clamp(alpha, 0.0, 1.0);
@@ -314,9 +376,8 @@ void main() {
   }
   if (uOverlay < 0.5) {
     // the rim shows a bent copy of what sits next to it: the colours of the nearest pieces
-    vec4 rf = texture2D(uP, (s + n * (6.0 + depth * 2.0)) / uView);
-    float rm = exp(-depth / 3.0) * 0.8;   // only a thin line at the very rim
-    behind = behind * (1.0 - rm * rf.a) + rf.rgb * rm;
+    vec4 rf = reflectNear(s, n, depth);
+    behind = mix(behind, rf.rgb, rf.a);
   }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
@@ -373,7 +434,7 @@ float shape(vec2 p) {
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
 }
 vec2 uvp(vec2 p) { vec2 t = clamp(p / uView, 0.001, 0.999); return vec2(t.x, 1.0 - t.y); }
-
+${REFLECT_GLSL}
 void main() {
   vec2 p = vec2(gl_FragCoord.x / uDpr, uView.y - gl_FragCoord.y / uDpr);
   float d = shape(p);
@@ -455,13 +516,9 @@ void main() {
   vec3 col = texture2D(uSoft, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
   {
-    // the rim shows a bent copy of what sits next to it: the colours and shapes of the nearest pieces
-    vec2 tg2 = vec2(-n.y, n.x);
-    vec2 ps = p + n * (5.0 + depth * 2.0);
-    vec4 rf = (texture2D(uP, ps / uView) * 2.0 + texture2D(uP, (ps + tg2 * 10.0) / uView)
-             + texture2D(uP, (ps - tg2 * 10.0) / uView)) * 0.25;
-    float rm = clamp(exp(-depth / 3.5) * 0.85, 0.0, 1.0);   // only a thin line at the very rim
-    col = col * (1.0 - rm * rf.a) + rf.rgb * rm;
+    // the rim picks up the colours of the nearest pieces
+    vec4 rf = reflectNear(p, n, depth);
+    col = mix(col, rf.rgb, rf.a);
   }
   col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid - 0.02 * q.y);
   col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 8.0)));
@@ -1350,19 +1407,24 @@ export default class GlassEngine {
             let a = 0;
             let rect = { x: nr.left, y: nr.top, w: nr.width, h: nr.height };
 
-            if (alphaOf(bg) > 0.12) {
+            if (alphaOf(bg) > 0.1 && chromaOf(bg) > 0.12) {
+                // a pastel tile still reflects as a clear colour
                 c = bg;
-                a = Math.min(1, alphaOf(bg)) * 0.9;
-            } else if (n.tagName.toLowerCase() === 'svg') {
-                c = cs.color;
-                a = 0.7;
+                a = Math.min(0.95, alphaOf(bg) * 4);
             } else if (
+                n.tagName.toLowerCase() === 'svg' &&
+                chromaOf(cs.color) > 0.12
+            ) {
+                c = cs.color;
+                a = 0.8;
+            } else if (
+                chromaOf(cs.color) > 0.12 &&
                 [...n.childNodes].some(
                     (t) => t.nodeType === 3 && (t.textContent ?? '').trim(),
                 )
             ) {
                 c = cs.color;
-                a = 0.55;
+                a = 0.8;
                 // text reads as a thin bar through the middle of its line
                 const bar = Math.min(nr.height, 14) * 0.6;
                 rect = {
@@ -1447,8 +1509,23 @@ export default class GlassEngine {
             ctx.fill();
 
             for (const sp of item.spots) {
-                ctx.globalAlpha = sp.a;
                 ctx.fillStyle = sp.c;
+
+                // a soft halo, so the colour reaches a little way out from its source
+                for (const [grow, k] of [
+                    [10, 0.22],
+                    [4, 0.4],
+                ] as const) {
+                    ctx.globalAlpha = sp.a * k;
+                    ctx.fillRect(
+                        r.left + sp.fx * r.width - grow,
+                        r.top + sp.fy * r.height - grow,
+                        sp.fw * r.width + grow * 2,
+                        sp.fh * r.height + grow * 2,
+                    );
+                }
+
+                ctx.globalAlpha = sp.a;
                 ctx.fillRect(
                     r.left + sp.fx * r.width,
                     r.top + sp.fy * r.height,
