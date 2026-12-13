@@ -89,6 +89,8 @@ interface Props {
         decisions: { by: string; status: string; comment: string | null }[];
     } | null;
     defaults: {
+        /** One line per requested service, prefilled for a new quotation. */
+        lines?: Line[];
         currencies: string[];
         vat_rate: number;
         prices_include_vat: boolean;
@@ -120,9 +122,10 @@ export default function QuotationEdit({
 
     const { data, setData, post, put, processing, errors, isDirty } = useForm({
         currency: version?.currency ?? defaults.currencies[0],
-        lines: (version?.lines ?? [
-            { description: '', quantity: 1, unit_price: 0 },
-        ]) as Line[],
+        lines: (version?.lines ??
+            (defaults.lines?.length
+                ? defaults.lines
+                : [{ description: '', quantity: 1, unit_price: 0 }])) as Line[],
         discount_percent: version?.discount_percent ?? '0',
         vat_rate: version?.vat_rate ?? String(defaults.vat_rate),
         prices_include_vat:

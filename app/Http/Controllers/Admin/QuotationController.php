@@ -33,13 +33,18 @@ class QuotationController extends Controller
 
     public function create(OrderRequest $orderRequest): Response
     {
+        // One line for each service in the request, named after it; the counselor types the prices.
+        $orderRequest->loadMissing('service:id,name');
+        $names = collect([$orderRequest->service->name])->concat($orderRequest->items()->with('service:id,name')->get()->map(fn ($item): string => $item->service->name));
+        $lines = $names->map(fn (string $name): array => ['description' => $name, 'quantity' => 1, 'unit_price' => 0])->values()->all();
+
         return Inertia::render('Admin/Quotation/Edit', [
             'orderRequest' => $this->requestSummary($orderRequest),
             'quotation' => null,
             'version' => null,
             'versions' => [],
             'approval' => null,
-            'defaults' => $this->defaults(),
+            'defaults' => $this->defaults() + ['lines' => $lines],
         ]);
     }
 

@@ -170,7 +170,7 @@ The full list of notification events (§16), every field of every form, and the 
 ## Fixed after this audit (2026-12-14)
 All 13 gaps were built after you answered the design questions; where an item turned out to exist already, only the missing part was added.
 
-1. **Several services in one order.** A Super Admin switches "Let clients put several services in one order" on (Agency settings, group Ordering; off by default). When on, the client adds services from the draft page; each keeps its own form and autosave; the main draft sends them all together. The request keeps the extra services; staff see them on the request; the project gets the templates of every service. Not yet in the mobile API drafts, and quotation lines are still typed by the counselor.
+1. **Several services in one order.** A Super Admin switches "Let clients put several services in one order" on (Agency settings, group Ordering; off by default). When on, the client adds services from the draft page; each keeps its own form and autosave; the main draft sends them all together. The request keeps the extra services; staff see them on the request; the project gets the templates of every service. A new quotation now starts with one line per requested service (named after the service, quantity 1, price 0 for the counselor to type). Several-service orders are not yet in the mobile API drafts.
 2. **Trade licence**: optional upload at registration and on the client's profile (with company phone and address); staff can download it from the companies screen. (Company phone was already copied from the account phone at registration.)
 3. **Task priority** Critical, High, Medium (usual), Low: shown and editable on the project page, shown to staff, sorts staff task lists, and Critical and High tasks use their own earlier reminder and escalation days (settings under Project alerts).
 4. **Reassignment and Project Manager history**: old and new people, who, when and why are kept; a reason is required once someone already had it; the old person, new person and Team Leader (or the departments' Team Leaders for a Project Manager change) are told.
@@ -186,5 +186,5 @@ All 13 gaps were built after you answered the design questions; where an item tu
 
 ### Not covered
 - Master-project approval as its own trigger (only sub-project approvals are timestamped).
-- Several-service orders are not in the mobile API and are not pre-filled into quotation lines.
+- Several-service orders are not in the mobile API.
 - The JavaScript unit tests (`npm run test`) had 11 failures from before this work; all are fixed (116 pass). Most tests still looked for native dropdowns after the glass redesign; they now use `__tests__/helpers/glassSelect.ts`. One was a real bug: the profile payment-success modal no longer remembered being closed, so it could reopen after a page change. That is fixed in the page.
