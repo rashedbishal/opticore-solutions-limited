@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Project;
 use App\Models\ProjectTemplate;
+use App\Models\ProjectTemplateMilestone;
 use App\Models\ProjectTemplateTask;
 use App\Models\Service;
 use App\Support\Orders\OrderNotifications;
@@ -29,7 +30,7 @@ class ProjectTemplateController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Project/Templates', [
-            'templates' => ProjectTemplate::query()->with('tasks')->orderBy('name')->get()->map(fn (ProjectTemplate $t): array => [
+            'templates' => ProjectTemplate::query()->with(['tasks', 'milestones'])->orderBy('name')->get()->map(fn (ProjectTemplate $t): array => [
                 'id' => $t->id,
                 'name' => $t->name,
                 'department_id' => $t->department_id,
@@ -37,6 +38,7 @@ class ProjectTemplateController extends Controller
                 'is_active' => $t->is_active,
                 'default_budget' => $t->getAttribute('default_budget'),
                 'versions' => DB::table('project_template_versions')->where('project_template_id', $t->id)->orderByDesc('version')->get(['version', 'published_by_name', 'created_at'])->map(fn ($v): string => "v{$v->version} ".substr((string) $v->created_at, 0, 10)." by {$v->published_by_name}")->all(),
+                'milestones' => $t->milestones->map(fn ($m): array => ['id' => $m->id, 'name' => $m->name, 'due_offset_days' => $m->due_offset_days, 'client_facing' => $m->client_facing])->all(),
                 'tasks' => $t->tasks->map(fn (ProjectTemplateTask $row): array => [
                     'id' => $row->id,
                     'position' => $row->position,
@@ -125,6 +127,30 @@ class ProjectTemplateController extends Controller
         return $notice === null ? back() : back()->with('success', $notice);
     }
 
+    public function storeMilestone(Request $request, ProjectTemplate $template): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'due_offset_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
+            'client_facing' => ['boolean'],
+        ]);
+
+        $template->milestones()->create($validated + ['position' => (int) $template->milestones()->max('position') + 1]);
+        $notice = $this->backToDraft($request, $template);
+
+        return $notice === null ? back() : back()->with('success', $notice);
+    }
+
+    public function destroyMilestone(Request $request, ProjectTemplate $template, ProjectTemplateMilestone $milestone): RedirectResponse
+    {
+        abort_unless($milestone->project_template_id === $template->id, 404);
+
+        $milestone->delete();
+        $notice = $this->backToDraft($request, $template);
+
+        return $notice === null ? back() : back()->with('success', $notice);
+    }
+
     public function destroyTask(Request $request, ProjectTemplate $template, ProjectTemplateTask $task): RedirectResponse
     {
         abort_unless($task->project_template_id === $template->id, 404);
@@ -167,12 +193,12 @@ class ProjectTemplateController extends Controller
      */
     private function freeze(ProjectTemplate $template, string $by): void
     {
-        $template->load('tasks');
+        $template->load(['tasks', 'milestones']);
 
         DB::table('project_template_versions')->insert([
             'project_template_id' => $template->id,
             'version' => (int) DB::table('project_template_versions')->where('project_template_id', $template->id)->max('version') + 1,
-            'snapshot' => json_encode(['name' => $template->name, 'default_budget' => $template->getAttribute('default_budget'), 'tasks' => $template->tasks->map(fn ($t): array => $t->only(['position', 'title', 'estimated_hours', 'due_offset_days', 'default_assignee_employee_id', 'depends_on_position']))->all()]),
+            'snapshot' => json_encode(['name' => $template->name, 'default_budget' => $template->getAttribute('default_budget'), 'tasks' => $template->tasks->map(fn ($t): array => $t->only(['position', 'title', 'estimated_hours', 'due_offset_days', 'default_assignee_employee_id', 'depends_on_position']))->all(), 'milestones' => $template->milestones->map(fn ($m): array => $m->only(['position', 'name', 'due_offset_days', 'client_facing']))->all()]),
             'published_by_name' => $by,
             'created_at' => now(),
             'updated_at' => now(),

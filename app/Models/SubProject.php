@@ -51,4 +51,12 @@ class SubProject extends Model
     {
         return $this->approval === 'approved';
     }
+
+    /**
+     * @return HasMany<ProjectMilestone, $this>
+     */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(ProjectMilestone::class)->orderBy('sort_order')->orderBy('created_at');
+    }
 }

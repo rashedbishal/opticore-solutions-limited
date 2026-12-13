@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Project;
+use App\Models\ProjectMilestone;
 use App\Support\Projects\Deliverables;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
@@ -77,6 +78,13 @@ class ClientProjectController extends Controller
                 'delivered_on' => $project->delivered_at?->toDateString(),
                 'review' => DB::table('project_reviews')->where('project_id', $project->id)->first(['rating', 'comment']),
             ],
+            // Only milestones marked for the client, with no owner, notes or date history.
+            'milestones' => ProjectMilestone::query()->where('project_id', $project->id)->where('client_facing', true)->orderBy('sort_order')->orderBy('created_at')->get()->map(fn (ProjectMilestone $m): array => [
+                'id' => $m->id,
+                'name' => $m->name,
+                'due_on' => $m->due_on?->toDateString(),
+                'done' => $m->status === 'done',
+            ])->all(),
             'room' => $inRoom ? $room->messages($project->id, true) : null,
             'deliverables' => $deliverables->map(fn (Deliverable $d): array => [
                 'id' => $d->id,

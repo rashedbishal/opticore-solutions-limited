@@ -32,6 +32,12 @@ interface Template {
     is_active: boolean;
     default_budget?: string | null;
     versions?: string[];
+    milestones: {
+        id: number;
+        name: string;
+        due_offset_days: number | null;
+        client_facing: boolean;
+    }[];
     tasks: Row[];
 }
 interface Props {
@@ -55,6 +61,9 @@ function TemplateCard({
     employees: Named[];
 }) {
     const [title, setTitle] = useState('');
+    const [msName, setMsName] = useState('');
+    const [msOffset, setMsOffset] = useState('');
+    const [msClient, setMsClient] = useState(false);
     const [hours, setHours] = useState('4');
     const [offset, setOffset] = useState('');
     const [assignee, setAssignee] = useState('');
@@ -281,6 +290,84 @@ function TemplateCard({
                     }
                 >
                     Add task
+                </button>
+            </div>
+
+            <h3 className="mt-5 text-xs tracking-wide text-zinc-400 uppercase">
+                Milestones
+            </h3>
+            <ul className="mt-1 space-y-1 text-sm text-zinc-300">
+                {template.milestones.map((m) => (
+                    <li key={m.id} className="flex flex-wrap gap-2">
+                        <span className="min-w-40 flex-1">{m.name}</span>
+                        <span className="text-xs text-zinc-500">
+                            {m.due_offset_days !== null &&
+                                `due +${m.due_offset_days}d`}
+                            {m.client_facing && ' · client sees this'}
+                        </span>
+                        <button
+                            type="button"
+                            className="text-xs text-red-300"
+                            onClick={() =>
+                                router.delete(
+                                    routes.milestones.destroy.url({
+                                        template: template.id,
+                                        milestone: m.id,
+                                    }),
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            Remove
+                        </button>
+                    </li>
+                ))}
+            </ul>
+            <div className="mt-2 flex flex-wrap items-end gap-2">
+                <input
+                    aria-label={`New milestone in ${template.name}`}
+                    placeholder="Milestone"
+                    value={msName}
+                    onChange={(e) => setMsName(e.target.value)}
+                    className={`${INPUT} min-w-40 flex-1`}
+                />
+                <input
+                    aria-label="Due after days"
+                    type="number"
+                    min="0"
+                    placeholder="Due +days"
+                    value={msOffset}
+                    onChange={(e) => setMsOffset(e.target.value)}
+                    className={`${INPUT} w-28`}
+                />
+                <label className="flex items-center gap-1 text-sm text-zinc-300">
+                    <input
+                        type="checkbox"
+                        checked={msClient}
+                        onChange={(e) => setMsClient(e.target.checked)}
+                    />
+                    Client sees this
+                </label>
+                <button
+                    type="button"
+                    className={BUTTON}
+                    disabled={!msName}
+                    onClick={() =>
+                        router.post(
+                            routes.milestones.store.url(template.id),
+                            {
+                                name: msName,
+                                due_offset_days: msOffset || null,
+                                client_facing: msClient,
+                            },
+                            {
+                                preserveScroll: true,
+                                onSuccess: () => setMsName(''),
+                            },
+                        )
+                    }
+                >
+                    Add milestone
                 </button>
             </div>
         </div>

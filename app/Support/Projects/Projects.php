@@ -109,6 +109,8 @@ class Projects
                 }
             }
 
+            app(Milestones::class)->fromTemplate($project, $sub, $template);
+
             return $sub;
         });
     }
@@ -331,6 +333,7 @@ class Projects
             ])->save();
 
             if ($days > 0) {
+                app(Milestones::class)->shiftAll($project->id, $days);
                 DB::table('project_tasks')->whereIn('sub_project_id', SubProject::query()->where('project_id', $project->id)->select('id'))
                     ->whereNotNull('due_on')->update(['due_on' => DB::raw("due_on + interval '{$days} days'"), 'updated_at' => now()]);
             }
@@ -358,6 +361,7 @@ class Projects
             ]);
 
             if ($days > 0) {
+                app(Milestones::class)->shiftAll($project->id, $days);
                 DB::table('project_tasks')
                     ->whereIn('sub_project_id', SubProject::query()->where('project_id', $project->id)->select('id'))
                     ->whereNotNull('due_on')

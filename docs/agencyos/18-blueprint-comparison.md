@@ -1,0 +1,52 @@
+# Blueprint vs. code (AgencyOS Complete Developer Blueprint, 24 sections)
+
+Compared 2026-12-13. Method: read the whole PDF, then checked models, migrations, support classes, routes and pages, and your recorded decisions (`12…15-*-answers.md`). "Built" means code exists and automated tests pass; nothing has been run on real hardware, real providers or production.
+
+Where the blueprint and a later decision of yours differ, the decision wins (the blueprint itself says answers made after 23 Nov override it). Those items are listed as **Changed by decision**, not as missing.
+
+## Developed (built)
+- Foundation (§20/§21 phase 1): auth, 2FA, sessions, server-side permissions, roles and scoped permissions, audit log, versioning, recycle bin, file storage, tenant isolation by company.
+- Super Admin centre (§14): last-admin protection, sensitive-action reasons, previous-editor approval, View As (read-only), emergency controls, announcements, personal dashboard layout, grouped navigation.
+- Organisation and HR (§11): departments, hierarchy, designations, employment types, profile fields, documents/templates with e-signature image, policy acknowledgment, renewal reminders (60/30/15), probation, offboarding checklist.
+- Attendance and leave (§12): login/break/logout, capacity, leave types and balances, approval chain, half-day leave, overtime recorded.
+- Performance (§13): criteria, TL/DM weighting, department ranking, evaluations, appeals.
+- Catalogue and orders (§7): services, dynamic forms with conditional logic and versions, drafts with expiry reminders, Quick Response path, delivery-time estimate on quotations.
+- Quotations (§8): versions, validity, revision allowance, client approval, order creation gate.
+- Projects (§9/§10): master project, sub-projects with separate approval, tasks, four dependency types, templates with versions and validation, auto-assignment rules, task flags, extension requests, holds, client-wait tracking, risk detection, project room, deliverables.
+- Finance (§15): budgets, expenses with duplicate warning and receipts, ledger, statements, bank reconciliation, invoices, instalments, credit notes, online payment, overdue enforcement, closure rules, payroll and payslips, accountant sign-off and year-close gate.
+- Communication (§16/§17): notifications, meetings, presence, staff chat and calls, automation rules, AI switch and knowledge base.
+
+## Built after this report (2026-12-14)
+- **Project milestones (§9).** On the whole project and on each sub-project. Added from the project page or copied from a template (templates carry milestones; later template edits never touch existing projects). Each has a due date, an owner and an internal / client-facing flag, and can be renamed, reordered and removed. Moving a date needs a reason; the first date and every move are kept; the owner is emailed. Holds and client waits move open milestones by the days lost. Only the department's Team Leader (sub-project) or the Project Manager (whole project), or a Super Admin, can mark one done, never automatically. Clients see only client-facing milestones (name, date, done). Checked: full suite 1258 passing, PHPStan, types, Prettier; a throw-away test of the date and permission rules passed and was removed (no new test files, per your rule).
+- Not done on purpose: client approval when a client-facing date moves (PRJ-14 is "configurable per project", so it needs your rule); milestone-to-milestone dependencies and task links (not chosen).
+
+## Not developed or only partly developed
+| Blueprint item | State |
+|---|---|
+| Original deadline preserved on deadline/extension change (§9, §10) | **Not confirmed.** Extension table stores only the requested date; no original-deadline field found. |
+| Separate price-estimate engine shown to the client while ordering (§7/§8) | **Not found.** Pricing sits on quotations; no per-service rate/estimate engine. |
+| Delivery estimate from capacity, holidays, workload (§8) | **Partial.** Estimate is a number on the quotation, not computed from capacity. |
+| Recovery plan for at-risk projects (§17) | **Missing** (risk detection exists, recovery plan does not). |
+| Intervention authority per risk category (§17) | **Partial.** Basic only. |
+| Hourly leave; carry-forward and encashment at year end (§12) | **Missing.** Leave supports 0.5/1 day units only. |
+| Announcements to selected employees, clients, managers (§14) | **Partial.** Audiences are "all" and "department" only. |
+| Salary cycles weekly / project-based (§15) | **Not confirmed.** Single gross salary (PAY-01) is built; other cycles not found. |
+| Mobile app / push (§16) | **Partial.** Browser push for staff; a versioned JSON API was decided (ARC-05) but coverage is thin. |
+| Staging site (ARC-02), off-server backup copy (NFR-03) | **Waiting on you** (server / storage account). |
+
+## Changed by decision (blueprint item deliberately not built as written)
+- Phone OTP before human chat: no verification, details collected only (COM-01).
+- Employee reference code and self-registration: replaced by admin-created accounts (HR-05).
+- Bengali and other languages: English only for now (AI-07, UX-01..03).
+- AI voice and transcription: deferred; voice messages are recording and upload with no transcript (COM-04/05).
+- AI template recommendation: later phase (TPL-11).
+- Overtime pay and rates: nobody is paid overtime; hours recorded only (ATT-26/27).
+- Training stays outside the platform; discipline was brought in (HR-24).
+
+## Still open in the blueprint (§22), not code
+Task-extension rejection outcome (kept configurable), Remove Ads meaning, hosting, OTP/payment/AI vendors, retention schedule, pricing catalogue, final visual design.
+
+## Suggested next steps (your call)
+1. Project milestones (largest real gap against the blueprint).
+2. Original-deadline history and a client-facing estimate engine.
+3. Recovery plans, hourly leave and carry-forward, wider announcement audiences.

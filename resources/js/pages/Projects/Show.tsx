@@ -30,6 +30,12 @@ interface Props {
         review?: { rating: number; comment: string | null } | null;
     };
     room?: RoomMessage[] | null;
+    milestones: {
+        id: string;
+        name: string;
+        due_on: string | null;
+        done: boolean;
+    }[];
     deliverables: {
         id: string;
         name: string;
@@ -162,7 +168,12 @@ function ReviewBox({ project }: { project: Props['project'] }) {
     );
 }
 
-export default function ProjectShow({ project, deliverables, room }: Props) {
+export default function ProjectShow({
+    project,
+    deliverables,
+    milestones,
+    room,
+}: Props) {
     const whatsappLink =
         usePage<SharedPageProps>().props.siteSettings?.whatsappLink;
 
@@ -187,6 +198,33 @@ export default function ProjectShow({ project, deliverables, room }: Props) {
                 </p>
             )}
             {project.delivered_on && <ReviewBox project={project} />}
+
+            {milestones.length > 0 && (
+                <>
+                    <h2 className="mb-2 text-lg font-bold text-foreground">
+                        Milestones
+                    </h2>
+                    <ul className="mb-6 space-y-1 text-sm text-theme">
+                        {milestones.map((m) => (
+                            <li key={m.id} className="flex flex-wrap gap-2">
+                                <span aria-hidden>{m.done ? '✓' : '○'}</span>
+                                <span
+                                    className={
+                                        m.done ? 'line-through opacity-70' : ''
+                                    }
+                                >
+                                    {m.name}
+                                </span>
+                                {m.due_on && (
+                                    <span className="text-theme-muted">
+                                        {m.done ? 'was due' : 'due'} {m.due_on}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
 
             <h2 className="mb-2 text-lg font-bold text-foreground">
                 Your files

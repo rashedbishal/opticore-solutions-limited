@@ -14,6 +14,7 @@ use App\Models\Employee;
 use App\Models\Project;
 use App\Models\ProjectBudgetRequest;
 use App\Models\ProjectHold;
+use App\Models\ProjectMilestone;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
 use App\Models\ProjectTemplate;
@@ -24,12 +25,14 @@ use App\Support\Ai\AiSwitch;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Finance\Budgets;
 use App\Support\Projects\Closure;
+use App\Support\Projects\Milestones;
 use App\Support\Projects\ProjectRisk;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -161,6 +164,7 @@ class ProjectController extends Controller
                     'assignees' => collect($t->assigneeIds())->map(fn (int $id): array => ['id' => $id, 'name' => $employees[$id] ?? '?'])->all(),
                 ])->all(),
             ])->all(),
+            'milestones' => $this->milestoneProps($project, $admin, $employees),
             'hold' => $this->holdProps($project, $admin),
             'review' => DB::table('project_reviews')->where('project_id', $project->id)->first(['rating', 'comment']),
             'risk' => app(ProjectRisk::class)->for($project) + ['can_explain' => AiSwitch::explanationsOn()],
@@ -194,6 +198,33 @@ class ProjectController extends Controller
             'employees' => $this->employees(),
             'statuses' => ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_finished']),
         ]);
+    }
+
+    /**
+     * @param  Collection<int|string, string>  $employees
+     * @return array<int, array<string, mixed>>
+     */
+    private function milestoneProps(Project $project, ?Admin $admin, $employees): array
+    {
+        $service = app(Milestones::class);
+        $changes = DB::table('project_milestone_changes')->whereIn('project_milestone_id', ProjectMilestone::query()->where('project_id', $project->id)->select('id'))
+            ->orderBy('id')->get()->groupBy('project_milestone_id');
+
+        return ProjectMilestone::query()->where('project_id', $project->id)->orderBy('sort_order')->orderBy('created_at')->get()->map(fn (ProjectMilestone $m): array => [
+            'id' => $m->id,
+            'sub_project_id' => $m->sub_project_id,
+            'name' => $m->name,
+            'due_on' => $m->due_on?->toDateString(),
+            'original_due_on' => $m->original_due_on?->toDateString(),
+            'owner_employee_id' => $m->owner_employee_id,
+            'owner' => $m->owner_employee_id === null ? null : ($employees[$m->owner_employee_id] ?? null),
+            'client_facing' => $m->client_facing,
+            'status' => $m->status,
+            'overdue' => $m->status === 'open' && $m->due_on !== null && $m->due_on->isPast() && ! $m->due_on->isToday(),
+            'completed' => $m->completed_at === null ? null : "{$m->completed_at->toDateString()} by {$m->getAttribute('completed_by_name')}",
+            'can_complete' => $admin !== null && $service->mayComplete($m, $admin),
+            'changes' => ($changes[$m->id] ?? collect())->map(fn ($c): string => "{$c->from_due_on} → {$c->to_due_on}: {$c->reason} ({$c->changed_by_name})")->values()->all(),
+        ])->all();
     }
 
     public function update(Request $request, Project $project): RedirectResponse

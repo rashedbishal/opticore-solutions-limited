@@ -33,4 +33,12 @@ class ProjectTemplate extends Model
     {
         return $this->hasMany(ProjectTemplateTask::class)->orderBy('position');
     }
+
+    /**
+     * @return HasMany<ProjectTemplateMilestone, $this>
+     */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(ProjectTemplateMilestone::class)->orderBy('position');
+    }
 }

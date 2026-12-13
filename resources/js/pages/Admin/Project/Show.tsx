@@ -1,4 +1,5 @@
 import type { ClosureInfo } from '@/components/Projects/ClosureCard';
+import type { Milestone } from '@/components/Projects/MilestonesPanel';
 import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
@@ -7,6 +8,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import ClosureCard, { ClientWaitCard } from '@/components/Projects/ClosureCard';
+import MilestonesPanel from '@/components/Projects/MilestonesPanel';
 import RoomPanel from '@/components/Projects/RoomPanel';
 import adminRoutes from '@/routes/admin';
 
@@ -414,6 +416,7 @@ interface Props {
     money: Money | null;
     templates: { id: number; name: string }[];
     hold: Hold | null;
+    milestones: Milestone[];
     project: {
         id: string;
         reference: string;
@@ -761,6 +764,7 @@ export default function ProjectShow({
     money,
     templates,
     hold,
+    milestones,
     project,
     subProjects,
     deliverables,
@@ -994,6 +998,13 @@ export default function ProjectShow({
                     others={subProjects.flatMap((x) => x.tasks)}
                 />
             ))}
+
+            <MilestonesPanel
+                projectId={project.id}
+                milestones={milestones}
+                subProjects={subProjects}
+                employees={employees}
+            />
 
             {templates.length > 0 && (
                 <div
