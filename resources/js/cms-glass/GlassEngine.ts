@@ -210,7 +210,7 @@ void main() {
   float inside = 1.0 - smoothstep(-0.7, 0.7, d);
 
   vec3 shade = vec3(0.10, 0.10, 0.12);
-  float lift = clamp(uHover * 0.6 + uPress, 0.0, 1.6);
+  float lift = 0.0;   // hovering or holding never grows the shadow, so it cannot fall on the pieces around it
   float sd = max(sdf(p - vec2(0.0, h * (0.30 + 0.16 * lift))), 0.0);
   float spread = h * (0.62 + 0.22 * lift);
   float cd = max(sdf(p - vec2(0.0, h * 0.08)), 0.0);
@@ -218,7 +218,7 @@ void main() {
   float kindScale = uKind > 0.5 ? 0.55 : 1.0;       // panels cast a gentler shadow
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale
-               * (1.0 - 0.92 * clamp(uPress, 0.0, 1.0));   // a held piece casts a lighter shadow
+               * (1.0 - clamp(uPress * 1.6, 0.0, 1.0));   // a held piece casts no shadow at all
 
   // the waves are light: where one runs near the border it lights up
   float lit = 0.0;
@@ -345,8 +345,7 @@ void main() {
   float below = smoothstep(uHalf.y * 0.2, uHalf.y + hs * 0.15, p.y - uC.y);
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (hs * hs * 0.02))) * below * (1.0 - inside)
-               * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs))
-               * (1.0 - 0.92 * clamp(uPress, 0.0, 1.0));
+               * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs));
 
   float waveLit = 0.0;
   if (d < 40.0 && uOverlay < 0.5) {
