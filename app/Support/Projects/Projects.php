@@ -230,6 +230,7 @@ class Projects
             'title' => $title,
             'estimated_hours' => $hours,
             'due_on' => $dueOn,
+            'original_due_on' => $dueOn,
             'status_id' => $first->id,
             'sort_order' => (int) $sub->tasks()->max('sort_order') + 1,
         ]);
@@ -333,6 +334,7 @@ class Projects
             ])->save();
 
             if ($days > 0) {
+                app(Deadlines::class)->logShift($project, $days, 'client_wait', "Waiting on the client for {$days} day(s)");
                 app(Milestones::class)->shiftAll($project->id, $days);
                 DB::table('project_tasks')->whereIn('sub_project_id', SubProject::query()->where('project_id', $project->id)->select('id'))
                     ->whereNotNull('due_on')->update(['due_on' => DB::raw("due_on + interval '{$days} days'"), 'updated_at' => now()]);
@@ -361,6 +363,7 @@ class Projects
             ]);
 
             if ($days > 0) {
+                app(Deadlines::class)->logShift($project, $days, 'hold', "On hold for {$days} day(s)");
                 app(Milestones::class)->shiftAll($project->id, $days);
                 DB::table('project_tasks')
                     ->whereIn('sub_project_id', SubProject::query()->where('project_id', $project->id)->select('id'))

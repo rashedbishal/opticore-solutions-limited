@@ -25,6 +25,7 @@ use App\Support\Ai\AiSwitch;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Finance\Budgets;
 use App\Support\Projects\Closure;
+use App\Support\Projects\Deadlines;
 use App\Support\Projects\Milestones;
 use App\Support\Projects\ProjectRisk;
 use App\Support\Projects\ProjectRoom;
@@ -119,6 +120,10 @@ class ProjectController extends Controller
         $admin = auth('admin')->user();
         $employees = Employee::query()->pluck('full_name', 'id');
 
+        $deadlines = app(Deadlines::class);
+        $taskMoves = $deadlines->history('task', $project->subProjects->flatMap->tasks->pluck('id'));
+        $projectMoves = $deadlines->history('project', [$project->id])[$project->id] ?? [];
+
         $me = $admin === null ? null : Employee::query()->where('admin_id', $admin->getKey())->value('id');
         app(ProjectRoom::class)->markRead($project->id, $me === null ? null : (int) $me, null);
 
@@ -134,6 +139,8 @@ class ProjectController extends Controller
                 'status_id' => $project->status_id,
                 'pm_employee_id' => $project->pm_employee_id,
                 'due_on' => $project->due_on?->toDateString(),
+                'original_due_on' => $project->getAttribute('original_due_on'),
+                'due_moves' => $projectMoves,
                 'progress' => $this->projects->progress($project),
                 'delivered' => $project->delivered_at === null ? null : "{$project->delivered_at->toDateString()} by {$project->delivered_by_name}",
             ],
@@ -158,6 +165,8 @@ class ProjectController extends Controller
                     'status_id' => $t->status_id,
                     'estimated_hours' => $t->estimated_hours,
                     'due_on' => $t->due_on?->toDateString(),
+                    'original_due_on' => $t->getAttribute('original_due_on'),
+                    'due_moves' => $taskMoves[$t->id] ?? [],
                     'dependencies' => DB::table('project_task_dependencies')->join('project_tasks', 'project_tasks.id', '=', 'project_task_dependencies.depends_on_task_id')
                         ->where('project_task_dependencies.project_task_id', $t->id)->get(['project_tasks.id', 'project_tasks.title', 'project_task_dependencies.type'])
                         ->map(fn ($d): array => ['id' => $d->id, 'title' => $d->title, 'type' => $d->type])->all(),
@@ -235,6 +244,7 @@ class ProjectController extends Controller
             'pm_employee_id' => ['nullable', 'integer'],
             'due_on' => ['nullable', 'date'],
             'deadline_rule' => ['sometimes', 'in:anyone,pm,super_admin'],
+            'reason' => ['nullable', 'string', 'max:500'],
         ]);
         $admin = $request->user('admin');
         $isSuper = $admin->is_super_admin || $admin->full_access;
@@ -254,6 +264,14 @@ class ProjectController extends Controller
             if (! $allowed) {
                 return back()->withErrors(['due_on' => 'On this project, only '.($project->getAttribute('deadline_rule') === 'pm' ? 'the project manager or a Super Admin' : 'a Super Admin').' can change the due date.']);
             }
+        }
+
+        $reason = $validated['reason'] ?? null;
+        unset($validated['reason']);
+
+        if (array_key_exists('due_on', $validated)) {
+            app(Deadlines::class)->change($project, $validated['due_on'], $reason, $admin->name);
+            unset($validated['due_on']);
         }
 
         $project->update($validated);
@@ -305,6 +323,7 @@ class ProjectController extends Controller
             'assignees.*' => ['integer'],
             'estimated_hours' => ['sometimes', 'numeric', 'min:0.25', 'max:1000'],
             'due_on' => ['nullable', 'date'],
+            'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         if (isset($validated['status_id'])) {
@@ -323,7 +342,11 @@ class ProjectController extends Controller
             $this->projects->assign($task, $validated['assignees']);
         }
 
-        $task->update(collect($validated)->only(['estimated_hours', 'due_on'])->all());
+        $task->update(collect($validated)->only(['estimated_hours'])->all());
+
+        if (array_key_exists('due_on', $validated)) {
+            app(Deadlines::class)->change($task, $validated['due_on'], $validated['reason'] ?? null, $request->user('admin')->name);
+        }
 
         return back();
     }

@@ -33,6 +33,8 @@ interface Task {
     status_id: number;
     estimated_hours: string;
     due_on: string | null;
+    original_due_on: string | null;
+    due_moves: string[];
     assignees: Person[];
     dependencies: { id: string; title: string; type: string }[];
 }
@@ -425,6 +427,8 @@ interface Props {
         status_id: number;
         pm_employee_id: number | null;
         due_on: string | null;
+        original_due_on: string | null;
+        due_moves: string[];
         progress: number;
         delivered?: string | null;
     };
@@ -466,7 +470,19 @@ function TaskRow({
                 <span className="text-xs text-zinc-500">
                     {task.estimated_hours}h
                     {task.due_on && ` · due ${task.due_on}`}
+                    {task.original_due_on &&
+                        task.original_due_on !== task.due_on &&
+                        ` (first date ${task.original_due_on})`}
                 </span>
+                {task.due_moves.length > 0 && (
+                    <span className="block text-xs text-zinc-500">
+                        {task.due_moves.map((m) => (
+                            <span key={m} className="block">
+                                Moved {m}
+                            </span>
+                        ))}
+                    </span>
+                )}
             </span>
             <GlassSelect
                 aria-label={`Status of ${task.title}`}
@@ -783,6 +799,8 @@ export default function ProjectShow({
     const sub = useForm({ name: '', department_id: '' });
     const newFile = useForm({ name: '', sub_project_id: '' });
     const errors = usePage().props.errors as Record<string, string | undefined>;
+    const [due, setDue] = useState(project.due_on ?? '');
+    const [reason, setReason] = useState('');
     const save = (data: Record<string, string | number | null>) =>
         router.put(routes.update.url(project.id), data, {
             preserveScroll: true,
@@ -849,12 +867,49 @@ export default function ProjectShow({
                     Due
                     <input
                         type="date"
-                        defaultValue={project.due_on ?? ''}
-                        onBlur={(e) => save({ due_on: e.target.value || null })}
+                        value={due}
+                        onChange={(e) => setDue(e.target.value)}
                         className={INPUT}
                     />
                 </label>
+                {due !== (project.due_on ?? '') && (
+                    <span className="flex flex-wrap items-center gap-2">
+                        {project.due_on && (
+                            <input
+                                className={`${INPUT} min-w-56`}
+                                placeholder="Why is the date moving?"
+                                value={reason}
+                                onChange={(e) => setReason(e.target.value)}
+                            />
+                        )}
+                        <button
+                            type="button"
+                            className={BUTTON}
+                            disabled={!!project.due_on && reason.trim() === ''}
+                            onClick={() => {
+                                save({ due_on: due || null, reason });
+                                setReason('');
+                            }}
+                        >
+                            Save date
+                        </button>
+                    </span>
+                )}
+                {project.original_due_on &&
+                    project.original_due_on !== project.due_on && (
+                        <span className="text-xs text-zinc-400">
+                            First date {project.original_due_on}
+                        </span>
+                    )}
             </div>
+
+            {project.due_moves.length > 0 && (
+                <ul className="text-xs text-zinc-400">
+                    {project.due_moves.map((m) => (
+                        <li key={m}>Project date moved {m}</li>
+                    ))}
+                </ul>
+            )}
 
             {money && <BudgetCard projectId={project.id} money={money} />}
             <label className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">

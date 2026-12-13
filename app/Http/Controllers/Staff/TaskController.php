@@ -12,6 +12,7 @@ use App\Models\SubProject;
 use App\Models\TaskExtensionRequest;
 use App\Models\TaskTransfer;
 use App\Support\Orders\OrderNotifications;
+use App\Support\Projects\Deadlines;
 use App\Support\Projects\Projects;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -46,6 +47,7 @@ class TaskController extends Controller
             'project' => "{$t->subProject->project->reference} · {$t->subProject->name}",
             'status_id' => $t->status_id,
             'due_on' => $t->due_on?->toDateString(),
+            'first_due_on' => $t->getAttribute('original_due_on') !== null && substr((string) $t->getAttribute('original_due_on'), 0, 10) !== $t->due_on?->toDateString() ? substr((string) $t->getAttribute('original_due_on'), 0, 10) : null,
             'assignee_ids' => $t->assigneeIds(),
             'assignees' => collect($t->assigneeIds())->map(fn (int $id): string => $names[$id] ?? '?')->all(),
             'extension' => TaskExtensionRequest::query()->where('project_task_id', $t->id)->where('status', 'pending')->get()->map(fn (TaskExtensionRequest $x): array => ['id' => $x->id, 'by' => $x->employee_name, 'date' => $x->requested_due_on->toDateString(), 'reason' => $x->reason])->first(),
@@ -146,7 +148,7 @@ class TaskController extends Controller
         $newDate = $validated['approve'] ? $extension->requested_due_on : ($validated['counter_due_on'] ?? null);
 
         if ($newDate !== null) {
-            $task->update(['due_on' => $newDate]);
+            app(Deadlines::class)->change($task, Carbon::parse($newDate)->toDateString(), $validated['approve'] ? 'Extra time asked: '.$extension->reason : 'Another date offered: '.($validated['answer'] ?? 'no note'), $employee->full_name, 'extension');
         }
 
         $asker = Employee::query()->find($extension->employee_id)?->account;

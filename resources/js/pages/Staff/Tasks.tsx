@@ -10,6 +10,7 @@ interface Task {
     project: string;
     status_id: number;
     due_on: string | null;
+    first_due_on?: string | null;
     assignee_ids: number[];
     assignees: string[];
     flags: { id: number; by: string; reason: string }[];
@@ -84,6 +85,8 @@ function TaskCard({
                     <span className="block text-xs text-theme-muted">
                         {task.project}
                         {task.due_on && ` · due ${task.due_on}`}
+                        {task.first_due_on &&
+                            ` (first date ${task.first_due_on})`}
                     </span>
                 </span>
                 <GlassSelect

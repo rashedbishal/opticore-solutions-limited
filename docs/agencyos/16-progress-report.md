@@ -25,6 +25,8 @@ existing pieces.)
 
 - **Project milestones** (blueprint §9) are built: on the whole project and each sub-project, from templates or by hand, with kept date history, Team Leader / Project Manager sign-off and a client-visible list. See `18-blueprint-comparison.md`.
 
+- **Original-deadline history** is built: projects and tasks keep their first due date, and every move is logged with a reason, who and why (manual, extension request, hold, client wait).
+
 ## Cross-check against all 456 decisions
 
 Every decision was marked against the code in `17-decision-check.md`: 358 built, 3 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 97% are built and the score with partly built counted as half is 97.2%.

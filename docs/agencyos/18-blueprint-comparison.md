@@ -20,10 +20,11 @@ Where the blueprint and a later decision of yours differ, the decision wins (the
 - **Project milestones (§9).** On the whole project and on each sub-project. Added from the project page or copied from a template (templates carry milestones; later template edits never touch existing projects). Each has a due date, an owner and an internal / client-facing flag, and can be renamed, reordered and removed. Moving a date needs a reason; the first date and every move are kept; the owner is emailed. Holds and client waits move open milestones by the days lost. Only the department's Team Leader (sub-project) or the Project Manager (whole project), or a Super Admin, can mark one done, never automatically. Clients see only client-facing milestones (name, date, done). Checked: full suite 1258 passing, PHPStan, types, Prettier; a throw-away test of the date and permission rules passed and was removed (no new test files, per your rule).
 - Not done on purpose: client approval when a client-facing date moves (PRJ-14 is "configurable per project", so it needs your rule); milestone-to-milestone dependencies and task links (not chosen).
 
+- **Original-deadline history (§9, §10).** Projects and tasks keep their first due date for good. Every move (by hand, by an approved extension request or a Team Leader's counter-date, or by a hold or a wait on the client ending) is logged with the old and new date, the reason, who and where it came from. Moving a date by hand needs a reason. Shown on the admin project page (project and each task) and on the staff task list. Clients are not shown it. Not done: client approval when a client-facing date moves (needs your rule, PRJ-14).
+
 ## Not developed or only partly developed
 | Blueprint item | State |
 |---|---|
-| Original deadline preserved on deadline/extension change (§9, §10) | **Not confirmed.** Extension table stores only the requested date; no original-deadline field found. |
 | Separate price-estimate engine shown to the client while ordering (§7/§8) | **Not found.** Pricing sits on quotations; no per-service rate/estimate engine. |
 | Delivery estimate from capacity, holidays, workload (§8) | **Partial.** Estimate is a number on the quotation, not computed from capacity. |
 | Recovery plan for at-risk projects (§17) | **Missing** (risk detection exists, recovery plan does not). |
