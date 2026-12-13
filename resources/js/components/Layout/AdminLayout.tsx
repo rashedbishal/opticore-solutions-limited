@@ -68,6 +68,7 @@ import LeadNavGroup, {
 } from '@/components/Admin/LeadNavGroup';
 import NotificationListener from '@/components/Admin/NotificationListener';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
+import PageIntro from '@/components/Layout/PageIntro';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -1115,6 +1116,7 @@ export default function AdminLayout({
                         <div
                             className={`mx-auto px-4 sm:px-6 lg:px-8 ${fullWidth ? 'max-w-full' : 'max-w-7xl'}`}
                         >
+                            <PageIntro />
                             {children}
                         </div>
                     </main>

@@ -1881,3 +1881,12 @@ a.cms-side-label:hover {
 .cms-glass textarea:not(.x):not(.y) {
     border-radius: 22px;
 }
+
+/* the icon tile + one-line description above a page title */
+.cms-intro-icon {
+    color: #fff;
+    background: linear-gradient(135deg, #7c5cff, #4f46e5);
+    box-shadow:
+        0 8px 18px -8px rgba(99, 76, 255, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
