@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\User;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -53,7 +54,7 @@ class DataDeletion
                 'avatar' => null,
                 'google_id' => null,
                 'facebook_id' => null,
-                'password' => bcrypt(Str::random(40)),
+                'password' => Hash::make(Str::random(40)),
                 'remember_token' => null,
             ])->save();
 
