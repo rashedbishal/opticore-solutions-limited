@@ -16,6 +16,8 @@ interface Props {
     employmentTypes: { id: number; name: string }[];
     entitlements: Record<string, string>;
     min_unit: string;
+    hour_step: string;
+    hours_per_day: string;
     requests: {
         id: number;
         employee: string;
@@ -23,6 +25,7 @@ interface Props {
         from: string;
         to: string;
         days: string;
+        hours?: string | null;
         status: string;
         can_decide: boolean;
     }[];
@@ -72,6 +75,8 @@ export default function Leave({
     employmentTypes,
     entitlements,
     min_unit,
+    hour_step,
+    hours_per_day,
     requests,
 }: Props) {
     const [name, setName] = useState('');
@@ -162,6 +167,44 @@ export default function Leave({
                             <option value="1">One day</option>
                         </GlassSelect>
                     </label>
+                    <label className="flex items-center gap-2">
+                        Hourly leave
+                        <GlassSelect
+                            value={hour_step}
+                            onChange={(e) =>
+                                router.put(
+                                    routes.unit.url(),
+                                    { leave_hour_step: e.target.value || null },
+                                    { preserveScroll: true },
+                                )
+                            }
+                            className={INPUT}
+                        >
+                            <option value="">Off</option>
+                            <option value="1">Steps of 1 hour</option>
+                            <option value="0.5">Steps of 30 minutes</option>
+                        </GlassSelect>
+                    </label>
+                    <label className="flex items-center gap-2">
+                        Hours in one leave day
+                        <input
+                            type="number"
+                            min="1"
+                            max="24"
+                            step="0.5"
+                            defaultValue={hours_per_day}
+                            className={`${INPUT} w-20`}
+                            onBlur={(e) =>
+                                e.target.value &&
+                                e.target.value !== hours_per_day &&
+                                router.put(
+                                    routes.unit.url(),
+                                    { leave_hours_per_day: e.target.value },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        />
+                    </label>
                 </div>
             </div>
 
@@ -170,8 +213,11 @@ export default function Leave({
                 <ul className="space-y-2 text-sm text-zinc-300">
                     {requests.map((r) => (
                         <li key={r.id}>
-                            {r.employee}: {r.type}, {r.from} to {r.to} ({r.days}{' '}
-                            days) ·{' '}
+                            {r.employee}: {r.type}, {r.from} to {r.to} (
+                            {r.hours
+                                ? `${Number(r.hours)} hours`
+                                : `${r.days} days`}
+                            ) ·{' '}
                             <span className="text-zinc-500">
                                 {r.status.replace('_', ' ')}
                             </span>

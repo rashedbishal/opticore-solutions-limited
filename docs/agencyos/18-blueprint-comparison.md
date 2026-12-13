@@ -24,10 +24,11 @@ Where the blueprint and a later decision of yours differ, the decision wins (the
 
 - **Recovery plans (§17).** On a project page a Team Leader of one of its departments (or a Super Admin) writes a plan: cause, actions with owner and date, new target date, extra cost, extra hours. A new date or extra cost goes to a Super Admin; a plan that only moves work goes to another Team Leader on the project (Super Admins if there is none). Approving changes nothing by itself: the Project Manager (or a Super Admin) then applies the new date, which is logged in the date history with the first date kept. Action owners tick actions off. Extra cost and hours are recorded only; they do not change the budget (financial changes keep their own approval). Not limited to medium/high-risk projects, since you did not choose that condition.
 
+- **Hourly leave (§12).** Off by default. An admin turns it on (steps of 1 hour or 30 minutes) and sets how many hours make one leave day. Staff (portal and mobile API) enter a number of hours for one day, shorter than a whole leave day; the balance goes down by hours ÷ hours-per-day (kept to 4 decimals) and it follows the normal leave approval. It does not change attendance for that day. One request per day, so hourly leave cannot sit beside other leave on the same date.
+
 ## Not developed or only partly developed
 | Blueprint item | State |
 |---|---|
-| Hourly leave; carry-forward and encashment at year end (§12) | **Missing.** Leave supports 0.5/1 day units only. |
 | Announcements to selected employees, clients, managers (§14) | **Partial.** Audiences are "all" and "department" only. |
 | Salary cycles weekly / project-based (§15) | **Not confirmed.** Single gross salary (PAY-01) is built; other cycles not found. |
 | Mobile app / push (§16) | **Partial.** Browser push for staff; a versioned JSON API was decided (ARC-05) but coverage is thin. |

@@ -88,11 +88,12 @@ class StaffApiController extends Controller
             'from' => ['required', 'date'],
             'to' => ['required', 'date', 'after_or_equal:from'],
             'half_day' => ['sometimes', 'boolean'],
+            'hours' => ['nullable', 'numeric', 'min:0.5'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
-            $leave = $leaves->request($this->employee($request), (int) $validated['leave_type_id'], Carbon::parse($validated['from']), Carbon::parse($validated['to']), (bool) ($validated['half_day'] ?? false), $validated['reason'] ?? null);
+            $leave = $leaves->request($this->employee($request), (int) $validated['leave_type_id'], Carbon::parse($validated['from']), Carbon::parse($validated['to']), (bool) ($validated['half_day'] ?? false), $validated['reason'] ?? null, isset($validated['hours']) ? (string) $validated['hours'] : null);
         } catch (ValidationException $e) {
             return response()->json(['message' => collect($e->errors())->flatten()->first()], 422);
         }

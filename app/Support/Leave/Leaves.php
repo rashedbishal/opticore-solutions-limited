@@ -12,6 +12,7 @@ use App\Support\Approvals\ApprovalEngine;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Staff\OrgStructure;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -44,12 +45,17 @@ class Leaves
 
     public function balance(Employee $employee, int $leaveTypeId, int $year): string
     {
-        return (string) BigDecimal::of($this->entitled($employee, $leaveTypeId))->minus($this->used($employee, $leaveTypeId, $year))->toScale(1);
+        $left = (string) BigDecimal::of($this->entitled($employee, $leaveTypeId))->minus($this->used($employee, $leaveTypeId, $year))->toScale(4, RoundingMode::HalfUp);
+        $left = rtrim($left, '0');
+
+        // At least one decimal ("10.0"), more only when hourly leave needs them.
+        return str_ends_with($left, '.') ? $left.'0' : $left;
     }
 
-    public function request(Employee $employee, int $leaveTypeId, Carbon $from, Carbon $to, bool $halfDay, ?string $reason): LeaveRequest
+    public function request(Employee $employee, int $leaveTypeId, Carbon $from, Carbon $to, bool $halfDay, ?string $reason, ?string $hours = null): LeaveRequest
     {
-        $unit = (float) AttendanceSetting::current()->leave_min_unit;
+        $setting = AttendanceSetting::current();
+        $unit = (float) $setting->leave_min_unit;
 
         if ($to->lt($from)) {
             throw ValidationException::withMessages(['to_date' => 'The last day cannot be before the first day.']);
@@ -69,6 +75,10 @@ class Leaves
 
         $days = $halfDay ? '0.5' : (string) ($from->diffInDays($to) + 1);
 
+        if ($hours !== null) {
+            $days = $this->hourlyDays($setting, $hours, $halfDay, $from, $to);
+        }
+
         if (! DB::connection('admin')->table('leave_types')->where('id', $leaveTypeId)->where('is_active', true)->exists()) {
             throw ValidationException::withMessages(['leave_type_id' => 'Choose a leave type.']);
         }
@@ -78,7 +88,7 @@ class Leaves
             throw ValidationException::withMessages(['from_date' => 'You already have leave on some of those days.']);
         }
 
-        return DB::connection('admin')->transaction(function () use ($employee, $leaveTypeId, $from, $to, $halfDay, $reason, $days): LeaveRequest {
+        return DB::connection('admin')->transaction(function () use ($employee, $leaveTypeId, $from, $to, $halfDay, $reason, $days, $hours): LeaveRequest {
             if (BigDecimal::of($this->balance($employee, $leaveTypeId, $from->year))->isLessThan($days)) {
                 throw ValidationException::withMessages(['leave_type_id' => 'You do not have enough days left of this leave this year.']);
             }
@@ -90,6 +100,7 @@ class Leaves
                 'to_date' => $to->toDateString(),
                 'days' => $days,
                 'half_day' => $halfDay,
+                'hours' => $hours,
                 'reason' => $reason,
                 'status' => 'pending',
             ]);
@@ -100,12 +111,42 @@ class Leaves
                 'leave',
                 $employee->account,
                 [$approver !== null ? 'admin:'.$approver->getKey() : 'super_admin'],
-                "{$employee->full_name}: {$days} day(s) from {$from->toDateString()}",
+                $hours === null ? "{$employee->full_name}: {$days} day(s) from {$from->toDateString()}" : "{$employee->full_name}: {$hours} hour(s) on {$from->toDateString()}",
             );
             $leave->update(['approval_request_id' => $approval->id]);
 
             return $leave;
         });
+    }
+
+    /**
+     * Hourly leave is one day, in the office's step, and shorter than a whole
+     * leave day (otherwise ask for the day). Returns the days it comes to.
+     */
+    private function hourlyDays(AttendanceSetting $setting, string $hours, bool $halfDay, Carbon $from, Carbon $to): string
+    {
+        $step = $setting->leave_hour_step;
+        $perDay = BigDecimal::of((string) $setting->leave_hours_per_day);
+
+        if ($step === null) {
+            throw ValidationException::withMessages(['hours' => 'Hourly leave is not switched on.']);
+        }
+
+        if ($halfDay || ! $from->isSameDay($to)) {
+            throw ValidationException::withMessages(['hours' => 'Hourly leave is for one day, and cannot be a half day too.']);
+        }
+
+        $amount = BigDecimal::of($hours);
+
+        if (! $amount->isGreaterThan(0) || $amount->isGreaterThanOrEqualTo($perDay)) {
+            throw ValidationException::withMessages(['hours' => "Ask for less than {$perDay} hours, or take a full day."]);
+        }
+
+        if (! $amount->remainder(BigDecimal::of((string) $step))->isZero()) {
+            throw ValidationException::withMessages(['hours' => "Hours must be in steps of {$step}."]);
+        }
+
+        return (string) $amount->dividedBy($perDay, 4, RoundingMode::HalfUp);
     }
 
     public function decide(LeaveRequest $leave, bool $approve, ?string $comment, Admin $by): LeaveRequest

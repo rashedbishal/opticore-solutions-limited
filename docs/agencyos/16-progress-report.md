@@ -29,6 +29,8 @@ existing pieces.)
 
 - **Recovery plans** are built: a Team Leader writes one for a slipping project, approval by impact, and the Project Manager applies the new date afterwards (logged, first date kept).
 
+- **Hourly leave** is built (off until an admin switches it on and sets the hours in a leave day).
+
 ## Cross-check against all 456 decisions
 
 Every decision was marked against the code in `17-decision-check.md`: 358 built, 3 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 97% are built and the score with partly built counted as half is 97.2%.

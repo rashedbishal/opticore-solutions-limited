@@ -10,6 +10,7 @@ interface Row {
     from: string;
     to: string;
     days: string;
+    hours?: string | null;
     reason: string | null;
     status: string;
 }
@@ -17,6 +18,8 @@ interface Row {
 interface Props {
     year: number;
     allow_half_day: boolean;
+    hour_step: string | null;
+    hours_per_day: string;
     balances: { id: number; name: string; entitled: string; left: string }[];
     optional?: {
         allowed: number;
@@ -37,9 +40,14 @@ const STATUS: Record<string, string> = {
     cancel_requested: 'Cancellation waiting for HR',
 };
 
+const length = (l: { days: string; hours?: string | null }) =>
+    l.hours ? `${Number(l.hours)} hours` : `${l.days} days`;
+
 export default function StaffLeave({
     year,
     allow_half_day,
+    hour_step,
+    hours_per_day,
     balances,
     optional,
     mine,
@@ -50,6 +58,7 @@ export default function StaffLeave({
         from_date: '',
         to_date: '',
         half_day: false,
+        hours: '',
         reason: '',
     });
     const errors = usePage().props.errors as Record<string, string | undefined>;
@@ -118,7 +127,7 @@ export default function StaffLeave({
                                 className="neo-panel rounded-2xl p-4"
                             >
                                 <strong>{l.employee}</strong>: {l.type},{' '}
-                                {l.from} to {l.to} ({l.days} days){' '}
+                                {l.from} to {l.to} ({length(l)}){' '}
                                 {l.status === 'cancel_requested' &&
                                     '(wants to cancel) '}
                                 {l.reason && `— ${l.reason}`}
@@ -247,6 +256,33 @@ export default function StaffLeave({
                         Half day (one day only)
                     </label>
                 )}
+                {hour_step && (
+                    <div>
+                        <label
+                            htmlFor="hours"
+                            className="mb-1 block text-xs font-bold"
+                        >
+                            Or only some hours of one day (steps of {hour_step},
+                            less than {Number(hours_per_day)})
+                        </label>
+                        <input
+                            id="hours"
+                            type="number"
+                            min={hour_step}
+                            step={hour_step}
+                            value={form.data.hours}
+                            onChange={(e) =>
+                                form.setData('hours', e.target.value)
+                            }
+                            className={INPUT}
+                        />
+                        {errors.hours && (
+                            <p className="mt-1 text-xs text-red-500">
+                                {errors.hours}
+                            </p>
+                        )}
+                    </div>
+                )}
                 {errors.half_day && (
                     <p className="text-xs text-red-500">{errors.half_day}</p>
                 )}
@@ -289,7 +325,7 @@ export default function StaffLeave({
                                 className="flex flex-wrap items-center gap-2"
                             >
                                 <span>
-                                    {l.type}: {l.from} to {l.to} ({l.days} days)
+                                    {l.type}: {l.from} to {l.to} ({length(l)})
                                 </span>
                                 <span className="text-xs text-theme-muted">
                                     {STATUS[l.status] ?? l.status}

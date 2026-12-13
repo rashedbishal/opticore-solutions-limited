@@ -73,6 +73,7 @@ class LeaveController extends Controller
             'from' => $l->from_date->toDateString(),
             'to' => $l->to_date->toDateString(),
             'days' => $l->days,
+            'hours' => $l->getAttribute('hours'),
             'reason' => $l->reason,
             'status' => $l->status,
         ];
@@ -89,6 +90,8 @@ class LeaveController extends Controller
                 ])->all(),
             ],
             'allow_half_day' => (float) AttendanceSetting::current()->leave_min_unit <= 0.5,
+            'hour_step' => AttendanceSetting::current()->leave_hour_step,
+            'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
             'balances' => LeaveType::query()->where('is_active', true)->orderBy('id')->get()->map(fn (LeaveType $t): array => [
                 'id' => $t->id,
                 'name' => $t->name,
@@ -108,6 +111,7 @@ class LeaveController extends Controller
             'from_date' => ['required', 'date'],
             'to_date' => ['required', 'date'],
             'half_day' => ['boolean'],
+            'hours' => ['nullable', 'numeric', 'min:0.5'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -118,6 +122,7 @@ class LeaveController extends Controller
             Carbon::parse($validated['to_date']),
             (bool) ($validated['half_day'] ?? false),
             $validated['reason'] ?? null,
+            isset($validated['hours']) ? (string) $validated['hours'] : null,
         );
 
         return back()->with('success', 'Leave requested. Your manager has been asked to approve it.');

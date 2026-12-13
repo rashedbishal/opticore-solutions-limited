@@ -33,6 +33,8 @@ class LeaveController extends Controller
             'employmentTypes' => EmploymentType::query()->orderBy('name')->get(['id', 'name']),
             'entitlements' => $entitlements,
             'min_unit' => (string) AttendanceSetting::current()->leave_min_unit,
+            'hour_step' => AttendanceSetting::current()->leave_hour_step === null ? '' : (string) AttendanceSetting::current()->leave_hour_step,
+            'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
             'requests' => LeaveRequest::query()->with(['employee', 'type'])->latest()->limit(50)->get()->map(fn (LeaveRequest $l): array => [
                 'id' => $l->id,
                 'employee' => $l->employee->full_name,
@@ -40,6 +42,7 @@ class LeaveController extends Controller
                 'from' => $l->from_date->toDateString(),
                 'to' => $l->to_date->toDateString(),
                 'days' => $l->days,
+                'hours' => $l->getAttribute('hours'),
                 'status' => $l->status,
                 'can_decide' => $l->status === 'cancel_requested' && $this->leaves->mayDecide($l, $admin),
             ])->all(),
@@ -71,7 +74,11 @@ class LeaveController extends Controller
 
     public function setUnit(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['leave_min_unit' => ['required', 'in:0.5,1']]);
+        $validated = $request->validate([
+            'leave_min_unit' => ['sometimes', 'in:0.5,1'],
+            'leave_hour_step' => ['sometimes', 'nullable', 'in:0.5,1'],
+            'leave_hours_per_day' => ['sometimes', 'numeric', 'min:1', 'max:24'],
+        ]);
 
         AttendanceSetting::current()->update($validated);
 
