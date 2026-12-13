@@ -10,6 +10,8 @@ const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
 
 interface Props {
     departments: { id: number; name: string }[];
+    employees: { id: number; name: string }[];
+    can_target: boolean;
     announcements: {
         id: number;
         title: string;
@@ -24,6 +26,8 @@ interface Props {
 
 export default function AnnouncementsIndex({
     departments,
+    employees,
+    can_target,
     announcements,
 }: Props) {
     const form = useForm({
@@ -31,6 +35,7 @@ export default function AnnouncementsIndex({
         body: '',
         audience: 'all',
         department_id: '',
+        target_ids: [] as number[],
         track_reads: true,
     });
     const errors = usePage().props.errors as Record<string, string | undefined>;
@@ -44,7 +49,8 @@ export default function AnnouncementsIndex({
                     e.preventDefault();
                     form.post(adminRoutes.announcements.store.url(), {
                         preserveScroll: true,
-                        onSuccess: () => form.reset('title', 'body'),
+                        onSuccess: () =>
+                            form.reset('title', 'body', 'target_ids'),
                     });
                 }}
                 className={`${CARD} space-y-3`}
@@ -90,6 +96,19 @@ export default function AnnouncementsIndex({
                         >
                             <option value="all">Everyone</option>
                             <option value="department">One department</option>
+                            {can_target && (
+                                <>
+                                    <option value="departments">
+                                        Several departments
+                                    </option>
+                                    <option value="people">
+                                        Chosen people
+                                    </option>
+                                    <option value="team_leaders">
+                                        All Team Leaders
+                                    </option>
+                                </>
+                            )}
                         </GlassSelect>
                     </label>
                     {form.data.audience === 'department' && (
@@ -108,6 +127,47 @@ export default function AnnouncementsIndex({
                                 </option>
                             ))}
                         </GlassSelect>
+                    )}
+                    {(form.data.audience === 'departments' ||
+                        form.data.audience === 'people') && (
+                        <fieldset className="max-h-48 w-full overflow-y-auto rounded-lg border border-white/8 p-2">
+                            <legend className="px-1 text-xs text-zinc-400">
+                                {form.data.audience === 'departments'
+                                    ? 'Pick departments'
+                                    : 'Pick people'}
+                            </legend>
+                            {(form.data.audience === 'departments'
+                                ? departments
+                                : employees
+                            ).map((o) => (
+                                <label
+                                    key={o.id}
+                                    className="flex items-center gap-2 py-0.5"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={form.data.target_ids.includes(
+                                            o.id,
+                                        )}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'target_ids',
+                                                e.target.checked
+                                                    ? [
+                                                          ...form.data
+                                                              .target_ids,
+                                                          o.id,
+                                                      ]
+                                                    : form.data.target_ids.filter(
+                                                          (id) => id !== o.id,
+                                                      ),
+                                            )
+                                        }
+                                    />
+                                    {o.name}
+                                </label>
+                            ))}
+                        </fieldset>
                     )}
                     <label className="flex items-center gap-2">
                         <input

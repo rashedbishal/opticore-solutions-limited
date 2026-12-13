@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $title
  * @property string $body
- * @property string $audience all|department
+ * @property string $audience all|department|departments|people|team_leaders
+ * @property array<int, int>|null $target_ids
  * @property int|null $department_id
  * @property bool $track_reads
  * @property string $sender_name
@@ -25,6 +26,6 @@ class Announcement extends Model
 
     protected function casts(): array
     {
-        return ['track_reads' => 'boolean'];
+        return ['track_reads' => 'boolean', 'target_ids' => 'array'];
     }
 }

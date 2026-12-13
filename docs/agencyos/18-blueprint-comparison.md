@@ -26,10 +26,12 @@ Where the blueprint and a later decision of yours differ, the decision wins (the
 
 - **Hourly leave (§12).** Off by default. An admin turns it on (steps of 1 hour or 30 minutes) and sets how many hours make one leave day. Staff (portal and mobile API) enter a number of hours for one day, shorter than a whole leave day; the balance goes down by hours ÷ hours-per-day (kept to 4 decimals) and it follows the normal leave approval. It does not change attendance for that day. One request per day, so hourly leave cannot sit beside other leave on the same date.
 
+- **Wider announcement audiences (§14), staff side.** Besides everyone and one department, a Super Admin can send to several departments, to named people, or to all Team Leaders. HR keeps "all staff" and a Team Leader keeps their own department (SA-12 unchanged); only Super Admins use the new targets. Staff see them on their announcements page and by email like any other.
+- **Not built: announcements to clients** (all / selected). You chose the staff-side audiences only. If wanted later: email plus a notice on the client dashboard, Super Admins only, was the agreed shape.
+
 ## Not developed or only partly developed
 | Blueprint item | State |
 |---|---|
-| Announcements to selected employees, clients, managers (§14) | **Partial.** Audiences are "all" and "department" only. |
 | Salary cycles weekly / project-based (§15) | **Not confirmed.** Single gross salary (PAY-01) is built; other cycles not found. |
 | Mobile app / push (§16) | **Partial.** Browser push for staff; a versioned JSON API was decided (ARC-05) but coverage is thin. |
 | Staging site (ARC-02), off-server backup copy (NFR-03) | **Waiting on you** (server / storage account). |

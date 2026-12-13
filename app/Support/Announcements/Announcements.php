@@ -4,6 +4,7 @@ namespace App\Support\Announcements;
 
 use App\Models\Admin;
 use App\Models\Announcement;
+use App\Models\Department;
 use App\Models\Employee;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,16 +14,23 @@ use Illuminate\Validation\ValidationException;
 /**
  * Announcements to staff. Who may write to whom: a Super Admin (or the mother
  * admin) to anyone; someone holding the `announcements` permission (HR) to all
- * employees; a Team Leader to their own department only.
+ * employees; a Team Leader to their own department only. Only a Super Admin
+ * picks several departments, named people, or every Team Leader.
  */
 class Announcements
 {
     public function __construct(private readonly OrderNotifications $notifications) {}
 
+    public const WIDE = ['departments', 'people', 'team_leaders'];
+
     public function mayPost(Admin $admin, string $audience, ?int $departmentId): bool
     {
         if ($admin->is_super_admin || $admin->full_access) {
             return true;
+        }
+
+        if (in_array($audience, self::WIDE, true)) {
+            return false;
         }
 
         if ($audience === 'all') {
@@ -40,9 +48,16 @@ class Announcements
             || Employee::query()->where('admin_id', $admin->getKey())->get()->contains(fn (Employee $e): bool => $e->isTeamLeader());
     }
 
-    public function post(Admin $by, string $title, string $body, string $audience, ?int $departmentId, bool $track): Announcement
+    /**
+     * @param  array<int, int>  $targetIds  department ids ("departments") or employee ids ("people")
+     */
+    public function post(Admin $by, string $title, string $body, string $audience, ?int $departmentId, bool $track, array $targetIds = []): Announcement
     {
-        if (! in_array($audience, ['all', 'department'], true) || ($audience === 'department' && $departmentId === null)) {
+        $targetIds = array_values(array_unique(array_map('intval', $targetIds)));
+
+        if (! in_array($audience, ['all', 'department', ...self::WIDE], true)
+            || ($audience === 'department' && $departmentId === null)
+            || (in_array($audience, ['departments', 'people'], true) && $targetIds === [])) {
             throw ValidationException::withMessages(['audience' => 'Choose who should get this.']);
         }
 
@@ -50,13 +65,19 @@ class Announcements
             throw ValidationException::withMessages(['audience' => 'You cannot send to that group.']);
         }
 
-        $recipients = Employee::query()->where('status', 'active')->when($audience === 'department', fn ($q) => $q->inDepartments([$departmentId]))->with('account')->get();
+        $recipients = Employee::query()->where('status', 'active')
+            ->when($audience === 'department', fn ($q) => $q->inDepartments([$departmentId]))
+            ->when($audience === 'departments', fn ($q) => $q->inDepartments($targetIds))
+            ->when($audience === 'people', fn ($q) => $q->whereIn('employees.id', $targetIds))
+            ->when($audience === 'team_leaders', fn ($q) => $q->whereIn('employees.id', Department::query()->whereNotNull('team_leader_employee_id')->pluck('team_leader_employee_id')))
+            ->with('account')->get();
 
         $announcement = Announcement::create([
             'title' => $title,
             'body' => $body,
             'audience' => $audience,
             'department_id' => $audience === 'department' ? $departmentId : null,
+            'target_ids' => in_array($audience, ['departments', 'people'], true) ? $targetIds : null,
             'track_reads' => $track,
             'sender_admin_id' => $by->getKey(),
             'sender_name' => $by->name,
@@ -79,10 +100,20 @@ class Announcements
      */
     public function forEmployee(Employee $employee): Collection
     {
+        $mine = $employee->departmentIds();
+        $leads = $employee->isTeamLeader();
+
         return Announcement::query()
-            ->where(fn ($q) => $q->where('audience', 'all')->orWhereIn('department_id', $employee->departmentIds()))
             ->where('created_at', '>=', $employee->created_at ?? now()->subYears(10))
-            ->latest()->limit(50)->get();
+            ->latest()->limit(300)->get()
+            ->filter(fn (Announcement $a): bool => match ($a->audience) {
+                'all' => true,
+                'department' => in_array($a->department_id, $mine, true),
+                'departments' => array_intersect($a->target_ids ?? [], $mine) !== [],
+                'people' => in_array($employee->id, $a->target_ids ?? [], true),
+                'team_leaders' => $leads,
+                default => false,
+            })->take(50)->values();
     }
 
     public function markRead(Announcement $announcement, Employee $employee): void

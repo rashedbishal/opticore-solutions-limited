@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Department;
+use App\Models\Employee;
 use App\Support\Announcements\Announcements;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,11 +23,13 @@ class AnnouncementController extends Controller
     {
         return Inertia::render('Admin/Announcements/Index', [
             'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'employees' => Employee::query()->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name as name']),
+            'can_target' => (bool) (auth('admin')->user()?->is_super_admin || auth('admin')->user()?->full_access),
             'announcements' => Announcement::query()->latest()->limit(30)->get()->map(fn (Announcement $a): array => [
                 'id' => $a->id,
                 'title' => $a->title,
                 'body' => $a->body,
-                'audience' => $a->audience === 'all' ? 'Everyone' : (Department::query()->whereKey($a->department_id)->value('name') ?? 'A department'),
+                'audience' => $this->audienceLabel($a),
                 'sender' => $a->sender_name,
                 'sent' => $a->created_at->toDateString(),
                 'recipients' => $a->recipient_count,
@@ -35,17 +38,30 @@ class AnnouncementController extends Controller
         ]);
     }
 
+    private function audienceLabel(Announcement $a): string
+    {
+        return match ($a->audience) {
+            'all' => 'Everyone',
+            'team_leaders' => 'All Team Leaders',
+            'departments' => 'Departments: '.Department::query()->whereIn('id', $a->target_ids ?? [])->pluck('name')->implode(', '),
+            'people' => count($a->target_ids ?? []).' chosen people',
+            default => Department::query()->whereKey($a->department_id)->value('name') ?? 'A department',
+        };
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'body' => ['required', 'string', 'max:5000'],
-            'audience' => ['required', 'in:all,department'],
+            'audience' => ['required', 'in:all,department,departments,people,team_leaders'],
             'department_id' => ['nullable', 'integer'],
+            'target_ids' => ['nullable', 'array', 'max:500'],
+            'target_ids.*' => ['integer'],
             'track_reads' => ['boolean'],
         ]);
 
-        $sent = $this->announcements->post($request->user('admin'), $validated['title'], $validated['body'], $validated['audience'], $validated['department_id'] ?? null, (bool) ($validated['track_reads'] ?? false));
+        $sent = $this->announcements->post($request->user('admin'), $validated['title'], $validated['body'], $validated['audience'], $validated['department_id'] ?? null, (bool) ($validated['track_reads'] ?? false), $validated['target_ids'] ?? []);
 
         return back()->with('success', "Sent to {$sent->recipient_count} people.");
     }
