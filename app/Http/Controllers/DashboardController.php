@@ -3,17 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
+use App\Support\Announcements\Announcements;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    public function dismissNotice(Request $request, int $announcement): RedirectResponse
+    {
+        app(Announcements::class)->dismiss($request->user(), $announcement);
+
+        return back();
+    }
+
     public function index(): Response
     {
         $user = Auth::user();
 
         return Inertia::render('Dashboard/Index', [
+            'notices' => app(Announcements::class)->noticesFor($user),
             'tasks' => Inertia::defer(fn () => Task::with(['subCategory', 'review'])
                 ->select(['id', 'task_name', 'category', 'sub_category_id', 'state', 'date', 'review_eligible_until'])
                 ->where('user_id', $user->id)

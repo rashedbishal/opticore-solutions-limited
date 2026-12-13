@@ -7,6 +7,7 @@ use App\Models\Announcement;
 use App\Models\AttendanceRecord;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeDocument;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\LeaveRequest;
@@ -15,10 +16,13 @@ use App\Models\Meeting;
 use App\Models\Payslip;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
+use App\Models\StaffChatMessage;
+use App\Models\StaffChatRoom;
 use App\Models\StaffNotice;
 use App\Support\AgencySettings;
 use App\Support\Announcements\Announcements;
 use App\Support\Attendance\AttendanceClock;
+use App\Support\Chat\StaffChat;
 use App\Support\Finance\Expenses;
 use App\Support\Leave\Leaves;
 use App\Support\Projects\Projects;
@@ -27,7 +31,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Version 1 of the staff API (ARC-05): an employee's own tasks, alerts, leave
@@ -285,6 +291,58 @@ class StaffApiController extends Controller
         return response()->json(['data' => Meeting::query()->whereHas('attendees', fn ($q) => $q->where('employee_id', $e->id))
             ->where('starts_at', '>=', now()->subHours(2))->orderBy('starts_at')->limit(50)->get()
             ->map(fn (Meeting $m): array => ['id' => $m->id, 'title' => $m->title, 'starts_at' => $m->starts_at->toIso8601String(), 'organizer' => $m->organizer_name, 'status' => $m->status])->all()]);
+    }
+
+    public function chatRooms(Request $request): JsonResponse
+    {
+        $e = $this->employee($request);
+        $read = DB::connection('admin')->table('staff_chat_members')->where('employee_id', $e->id)->pluck('last_read_message_id', 'staff_chat_room_id');
+
+        return response()->json(['data' => StaffChatRoom::query()->with('members')->whereHas('members', fn ($q) => $q->where('employees.id', $e->id))
+            ->orderByRaw('last_message_at desc nulls last')->orderByDesc('id')->get()
+            ->map(fn (StaffChatRoom $r): array => ['id' => $r->id, 'title' => $r->titleFor($e->id), 'is_group' => $r->is_group, 'unread' => $r->messages()->where('id', '>', $read[$r->id] ?? 0)->count()])->all()]);
+    }
+
+    public function chatMessages(Request $request, string $room, StaffChat $chat): JsonResponse
+    {
+        $e = $this->employee($request);
+        $model = StaffChatRoom::query()->findOrFail($room);
+        abort_unless($chat->isMember($model, $e), 404);
+
+        $messages = $model->messages()->latest('id')->limit(100)->get()->reverse()->values();
+        $messages->isNotEmpty() && $chat->markRead($model, $e, $messages->last()->id);
+
+        return response()->json(['data' => $messages->map(fn (StaffChatMessage $m): array => [
+            'id' => $m->id, 'mine' => $m->employee_id === $e->id, 'sender' => $m->sender_name, 'body' => $m->body, 'file' => $m->attachment_name, 'at' => $m->created_at->toIso8601String(),
+        ])->all()]);
+    }
+
+    public function chatSend(Request $request, string $room, StaffChat $chat): JsonResponse
+    {
+        $e = $this->employee($request);
+        $model = StaffChatRoom::query()->findOrFail($room);
+        abort_unless($chat->isMember($model, $e), 404);
+        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'extensions:'.implode(',', config('uploads.chat.extensions')), 'max:'.config('uploads.chat.max_kb')]]);
+
+        $message = $chat->send($model, $e, (string) ($validated['body'] ?? ''), $request->file('file'));
+
+        return response()->json(['data' => ['id' => $message->id]], 201);
+    }
+
+    public function documents(Request $request): JsonResponse
+    {
+        $e = $this->employee($request);
+
+        return response()->json(['data' => EmployeeDocument::query()->where('employee_id', $e->id)->latest()->get()
+            ->map(fn (EmployeeDocument $d): array => ['id' => $d->id, 'title' => $d->title, 'file' => $d->original_name, 'added' => $d->created_at->toDateString()])->all()]);
+    }
+
+    public function document(Request $request, string $document): StreamedResponse
+    {
+        $model = EmployeeDocument::query()->where('employee_id', $this->employee($request)->id)->findOrFail($document);
+        abort_unless(Storage::disk('local')->exists($model->file_path), 404);
+
+        return Storage::disk('local')->download($model->file_path, $model->original_name);
     }
 
     public function readAlerts(Request $request): JsonResponse

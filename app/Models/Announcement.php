@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $title
  * @property string $body
- * @property string $audience all|department|departments|people|team_leaders
+ * @property string $audience all|department|departments|people|team_leaders|clients|client_list
  * @property array<int, int>|null $target_ids
  * @property int|null $department_id
  * @property bool $track_reads

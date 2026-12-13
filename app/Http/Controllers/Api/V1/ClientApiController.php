@@ -6,11 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Invoice;
+use App\Models\OrderDraft;
 use App\Models\OrderRequest;
 use App\Models\Project;
 use App\Models\Quotation;
+use App\Models\Service;
 use App\Models\User;
+use App\Support\Orders\OrderDrafts;
 use App\Support\Orders\OrderNotifications;
+use App\Support\Orders\OrderRequests;
 use App\Support\Projects\Deliverables;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
@@ -162,6 +166,91 @@ class ClientApiController extends Controller
         $room->post($project, $request->user()->name, $validated['body'], true, false, null, null);
 
         return response()->json(['data' => ['ok' => true]], 201);
+    }
+
+    /**
+     * Services a client can start an order for.
+     */
+    public function services(): JsonResponse
+    {
+        return response()->json(['data' => Service::query()->where('is_active', true)->whereHas('formVersions')->with('category:id,label')->orderBy('name')->get()
+            ->map(fn (Service $x): array => ['id' => $x->id, 'name' => $x->name, 'category' => $x->category?->label])->all()]);
+    }
+
+    public function drafts(): JsonResponse
+    {
+        return response()->json(['data' => OrderDraft::query()->with('service:id,name')->latest('last_saved_at')->get()
+            ->map(fn (OrderDraft $d): array => ['id' => $d->id, 'service' => $d->service->name, 'last_saved_at' => $d->last_saved_at->toIso8601String(), 'expires_at' => $d->expires_at->toIso8601String()])->all()]);
+    }
+
+    public function draft_store(Request $request, OrderDrafts $drafts): JsonResponse
+    {
+        $validated = $request->validate(['service_id' => ['required', 'string']]);
+        $service = Service::query()->where('is_active', true)->find($validated['service_id']);
+        $company = $request->user()->company;
+
+        if ($service === null || $company === null) {
+            return response()->json(['message' => $service === null ? 'That service is not available.' : 'Your account has no company profile yet.'], 422);
+        }
+
+        try {
+            $draft = $drafts->create($company, $service);
+        } catch (\LogicException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['data' => ['id' => $draft->id]], 201);
+    }
+
+    public function draft_show(string $draft, OrderDrafts $drafts): JsonResponse
+    {
+        $d = OrderDraft::query()->findOrFail($draft);
+        $dropped = $drafts->syncToLatestForm($d);
+
+        return response()->json(['data' => [
+            'id' => $d->id, 'service' => $d->service->name, 'answers' => (object) ($d->answers ?? []),
+            'form' => $d->formVersion->form()->toArray(),
+            'estimate' => ['price_from' => $d->service->getAttribute('price_from'), 'price_to' => $d->service->getAttribute('price_to'), 'days_from' => $d->service->getAttribute('days_from'), 'days_to' => $d->service->getAttribute('days_to')],
+            'dropped_answers' => $dropped, 'last_saved_at' => $d->last_saved_at->toIso8601String(), 'expires_at' => $d->expires_at->toIso8601String(),
+        ]]);
+    }
+
+    public function draft_save(Request $request, string $draft, OrderDrafts $drafts): JsonResponse
+    {
+        $d = OrderDraft::query()->findOrFail($draft);
+        $validated = $request->validate(['answers' => ['present', 'array']]);
+        $errors = $drafts->save($d, $validated['answers']);
+
+        if ($errors !== []) {
+            return response()->json(['saved' => false, 'errors' => $errors], 422);
+        }
+
+        return response()->json(['data' => ['saved' => true, 'last_saved_at' => $d->last_saved_at->toIso8601String(), 'expires_at' => $d->expires_at->toIso8601String()]]);
+    }
+
+    public function draft_submit(Request $request, string $draft, OrderRequests $requests, OrderNotifications $notifications): JsonResponse
+    {
+        $d = OrderDraft::query()->findOrFail($draft);
+        $validated = $request->validate(['quick_response' => ['sometimes', 'boolean']]);
+
+        try {
+            $orderRequest = $requests->submit($d, $request->user(), (bool) ($validated['quick_response'] ?? false));
+        } catch (ValidationException $e) {
+            return response()->json(['message' => collect($e->errors())->flatten()->first(), 'errors' => $e->errors()], 422);
+        } catch (\LogicException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        $notifications->requestSubmitted($orderRequest);
+
+        return response()->json(['data' => ['reference' => $orderRequest->reference]], 201);
+    }
+
+    public function draft_destroy(string $draft): JsonResponse
+    {
+        OrderDraft::query()->findOrFail($draft)->delete();
+
+        return response()->json(['data' => ['ok' => true]]);
     }
 
     /**

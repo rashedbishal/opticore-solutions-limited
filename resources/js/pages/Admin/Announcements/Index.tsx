@@ -11,6 +11,7 @@ const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
 interface Props {
     departments: { id: number; name: string }[];
     employees: { id: number; name: string }[];
+    clients: { id: number; name: string }[];
     can_target: boolean;
     announcements: {
         id: number;
@@ -27,6 +28,7 @@ interface Props {
 export default function AnnouncementsIndex({
     departments,
     employees,
+    clients,
     can_target,
     announcements,
 }: Props) {
@@ -107,6 +109,10 @@ export default function AnnouncementsIndex({
                                     <option value="team_leaders">
                                         All Team Leaders
                                     </option>
+                                    <option value="clients">All clients</option>
+                                    <option value="client_list">
+                                        Chosen clients
+                                    </option>
                                 </>
                             )}
                         </GlassSelect>
@@ -129,16 +135,21 @@ export default function AnnouncementsIndex({
                         </GlassSelect>
                     )}
                     {(form.data.audience === 'departments' ||
-                        form.data.audience === 'people') && (
+                        form.data.audience === 'people' ||
+                        form.data.audience === 'client_list') && (
                         <fieldset className="max-h-48 w-full overflow-y-auto rounded-lg border border-white/8 p-2">
                             <legend className="px-1 text-xs text-zinc-400">
                                 {form.data.audience === 'departments'
                                     ? 'Pick departments'
-                                    : 'Pick people'}
+                                    : form.data.audience === 'client_list'
+                                      ? 'Pick clients'
+                                      : 'Pick people'}
                             </legend>
                             {(form.data.audience === 'departments'
                                 ? departments
-                                : employees
+                                : form.data.audience === 'client_list'
+                                  ? clients
+                                  : employees
                             ).map((o) => (
                                 <label
                                     key={o.id}

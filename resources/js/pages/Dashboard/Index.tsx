@@ -1,5 +1,5 @@
 import type { FormEventHandler } from 'react';
-import { Deferred, Head, Link, useForm } from '@inertiajs/react';
+import { Deferred, Head, Link, router, useForm } from '@inertiajs/react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import {
     Package,
@@ -41,6 +41,7 @@ interface Task {
 
 interface Props {
     tasks?: Task[];
+    notices?: { id: number; title: string; body: string; sent: string }[];
 }
 
 const STATE_LABELS: Record<string, string> = {
@@ -522,7 +523,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
     );
 }
 
-export default function UserDashboard({ tasks }: Props) {
+export default function UserDashboard({ tasks, notices = [] }: Props) {
     return (
         <>
             <Head>
@@ -532,6 +533,37 @@ export default function UserDashboard({ tasks }: Props) {
 
             <div className="min-h-screen bg-black px-4 pt-32 pb-24">
                 <div className="mx-auto max-w-7xl">
+                    {notices.map((n) => (
+                        <div
+                            key={n.id}
+                            role="status"
+                            className="mb-6 flex items-start gap-4 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 text-sm text-sky-100"
+                        >
+                            <div className="flex-1">
+                                <p className="font-bold">{n.title}</p>
+                                <p className="mt-1 whitespace-pre-line opacity-90">
+                                    {n.body}
+                                </p>
+                                <p className="mt-1 text-xs opacity-60">
+                                    {n.sent}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                aria-label={`Close notice: ${n.title}`}
+                                className="rounded-lg border border-white/15 px-2 py-1 text-xs"
+                                onClick={() =>
+                                    router.post(
+                                        `/dashboard/notices/${n.id}/dismiss`,
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                Close
+                            </button>
+                        </div>
+                    ))}
                     <div className="mb-12 flex flex-col justify-between gap-8 md:flex-row md:items-center">
                         <div>
                             <h1 className="mb-2 text-4xl font-black tracking-tighter text-white uppercase">

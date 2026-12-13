@@ -73,6 +73,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('quotations', [ClientApiController::class, 'quotations'])->name('quotations');
         Route::get('invoices', [ClientApiController::class, 'invoices'])->name('invoices');
         Route::get('projects', [ClientApiController::class, 'projects'])->name('projects');
+        Route::get('services', [ClientApiController::class, 'services'])->name('services');
+        Route::get('order-drafts', [ClientApiController::class, 'drafts'])->name('drafts');
+        Route::post('order-drafts', [ClientApiController::class, 'draft_store'])->middleware('throttle:10,1,client-draft')->name('drafts.store');
+        Route::get('order-drafts/{draft}', [ClientApiController::class, 'draft_show'])->name('drafts.show');
+        Route::put('order-drafts/{draft}', [ClientApiController::class, 'draft_save'])->middleware('throttle:120,1,client-draft-save')->name('drafts.save');
+        Route::post('order-drafts/{draft}/submit', [ClientApiController::class, 'draft_submit'])->middleware('throttle:10,1,client-draft-submit')->name('drafts.submit');
+        Route::delete('order-drafts/{draft}', [ClientApiController::class, 'draft_destroy'])->name('drafts.destroy');
         Route::get('quotations/{reference}', [ClientApiController::class, 'quotation_show'])->name('quotations.show');
         Route::post('quotations/{reference}/approve', [ClientApiController::class, 'quotation_approve'])->middleware('throttle:10,1')->name('quotations.approve');
         Route::post('quotations/{reference}/reject', [ClientApiController::class, 'quotation_reject'])->middleware('throttle:10,1')->name('quotations.reject');
@@ -103,5 +110,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('expenses', [StaffApiController::class, 'expenses'])->name('expenses');
         Route::post('expenses', [StaffApiController::class, 'submitExpense'])->middleware('throttle:20,1,staff-expense')->name('expenses.submit');
         Route::get('meetings', [StaffApiController::class, 'meetings'])->name('meetings');
+        Route::get('chat/rooms', [StaffApiController::class, 'chatRooms'])->name('chat.rooms');
+        Route::get('chat/rooms/{room}/messages', [StaffApiController::class, 'chatMessages'])->name('chat.messages');
+        Route::post('chat/rooms/{room}/messages', [StaffApiController::class, 'chatSend'])->middleware('throttle:60,1,staff-chat')->name('chat.send');
+        Route::get('documents', [StaffApiController::class, 'documents'])->name('documents');
+        Route::get('documents/{document}', [StaffApiController::class, 'document'])->name('documents.download');
     });
 });

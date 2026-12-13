@@ -315,6 +315,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
 
         // User Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::post('/dashboard/notices/{announcement}/dismiss', [DashboardController::class, 'dismissNotice'])->whereNumber('announcement')->name('dashboard.notices.dismiss');
 
         // Profile
         Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
