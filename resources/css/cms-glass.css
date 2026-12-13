@@ -1753,6 +1753,22 @@ a.cms-side-label:hover {
         flex-wrap: wrap;
     }
 
+    /* tiles that only show a number and a label sit two to a row */
+    .cms-glass
+        main
+        .grid:is(
+            [class*='grid-cols-3'],
+            [class*='grid-cols-4'],
+            [class*='grid-cols-5'],
+            [class*='grid-cols-6']
+        ):not(
+            [class*='grid-cols-1'],
+            [data-keep-cols],
+            :has(input, textarea, select, button, table, .gs-select)
+        ) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     /* forms: one field per row */
     .cms-glass
         main
@@ -1760,7 +1776,14 @@ a.cms-side-label:hover {
             .grid[class*='grid-cols-2'],
             .grid[class*='grid-cols-3'],
             .grid[class*='grid-cols-4']
-        ):not([class*='grid-cols-1']):not([data-keep-cols]) {
+        ):not([class*='grid-cols-1']):not([data-keep-cols]):has(
+            input,
+            textarea,
+            select,
+            button,
+            table,
+            .gs-select
+        ) {
         grid-template-columns: minmax(0, 1fr);
     }
     .cms-glass

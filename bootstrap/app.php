@@ -140,10 +140,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
             if ($exception instanceof HttpExceptionInterface && in_array($exception->getStatusCode(), [403, 404, 429, 500, 503])) {
-                return Inertia::render('Error', [
+                $cms = $request->is('admin', 'admin/*', 'staff', 'staff/*');
+
+                return Inertia::render($cms ? 'CmsError' : 'Error', [
                     'status' => $exception->getStatusCode(),
                     'message' => $exception->getMessage() ?: null,
-                ])
+                ] + ($cms ? ['home' => $request->is('staff', 'staff/*') ? '/staff' : '/admin'] : []))
                     ->toResponse($request)
                     ->setStatusCode($exception->getStatusCode());
             }

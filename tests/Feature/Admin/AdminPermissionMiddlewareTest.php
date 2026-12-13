@@ -22,7 +22,7 @@ it('allows a regular admin to access only the sections they are granted', functi
         ->get(route('admin.portfolios.index'))
         ->assertForbidden()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Error')
+            ->component('CmsError')
             ->where('status', 403)
         );
 });
