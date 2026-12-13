@@ -151,7 +151,8 @@ class AttendanceClock
                 return;
             }
 
-            $record->update(['ended_at' => $end->greaterThan($record->started_at) ? $end : $record->started_at, 'ended_by' => 'system']);
+            // Times are stored in UTC; the office end time is a Dhaka clock time.
+            $record->update(['ended_at' => $end->greaterThan($record->started_at) ? $end->copy()->utc() : $record->started_at, 'ended_by' => 'system']);
             $closed++;
         });
 

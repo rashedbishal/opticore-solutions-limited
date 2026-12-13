@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Admin;
+use App\Models\Company;
 use App\Models\Employee;
 use App\Models\Project;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -115,11 +116,12 @@ function projectWithTask(?int $departmentId = null, array $project = [], float|s
 {
     DB::statement('SET session_replication_role = replica');
 
+    $company = $project['company_id'] ?? Company::factory()->create()->id;
     $status = DB::table('project_statuses')->value('id') ?? DB::table('project_statuses')->insertGetId(['name' => 'New', 'sort_order' => 1, 'is_finished' => false, 'created_at' => now(), 'updated_at' => now()]);
     $order = (string) Str::ulid();
-    DB::table('service_orders')->insert(['id' => $order, 'reference' => 'SO-'.random_int(1000, 99999), 'company_id' => (string) Str::ulid(), 'quotation_id' => (string) Str::ulid(), 'quotation_version_id' => (string) Str::ulid(), 'currency' => 'BDT', 'total' => $orderTotal, 'payment_terms' => '[]', 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('service_orders')->insert(['id' => $order, 'reference' => 'SO-'.random_int(1000, 99999), 'company_id' => $company, 'quotation_id' => (string) Str::ulid(), 'quotation_version_id' => (string) Str::ulid(), 'currency' => 'BDT', 'total' => $orderTotal, 'payment_terms' => '[]', 'created_at' => now(), 'updated_at' => now()]);
     $projectId = (string) Str::ulid();
-    DB::table('projects')->insert($project + ['id' => $projectId, 'reference' => 'PRJ-'.random_int(1000, 99999), 'company_id' => (string) Str::ulid(), 'service_order_id' => $order, 'name' => 'Test project', 'status_id' => $status, 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('projects')->insert($project + ['id' => $projectId, 'reference' => 'PRJ-'.random_int(1000, 99999), 'company_id' => $company, 'service_order_id' => $order, 'name' => 'Test project', 'status_id' => $status, 'created_at' => now(), 'updated_at' => now()]);
     $sub = (string) Str::ulid();
     DB::table('sub_projects')->insert(['id' => $sub, 'project_id' => $projectId, 'name' => 'Sub', 'department_id' => $departmentId ?? insertRow('departments'), 'approval' => 'approved', 'created_at' => now(), 'updated_at' => now()]);
     $task = (string) Str::ulid();
