@@ -218,7 +218,7 @@ void main() {
   float kindScale = uKind > 0.5 ? 0.55 : 1.0;       // panels cast a gentler shadow
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale
-               * (1.0 - 0.7 * clamp(uPress, 0.0, 1.0));   // a held piece casts a lighter shadow
+               * (1.0 - 0.92 * clamp(uPress, 0.0, 1.0));   // a held piece casts a lighter shadow
 
   // the waves are light: where one runs near the border it lights up
   float lit = 0.0;
@@ -346,7 +346,7 @@ void main() {
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (hs * hs * 0.02))) * below * (1.0 - inside)
                * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs))
-               * (1.0 - 0.7 * clamp(uPress, 0.0, 1.0));
+               * (1.0 - 0.92 * clamp(uPress, 0.0, 1.0));
 
   float waveLit = 0.0;
   if (d < 40.0 && uOverlay < 0.5) {
