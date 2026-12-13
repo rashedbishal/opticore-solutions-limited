@@ -1256,17 +1256,17 @@ export default class GlassEngine {
             );
             el.style.setProperty(
                 'backdrop-filter',
-                'blur(18px) saturate(1.4)',
+                'blur(6px) saturate(1.25)',
                 'important',
             );
             el.style.setProperty(
                 '-webkit-backdrop-filter',
-                'blur(18px) saturate(1.4)',
+                'blur(6px) saturate(1.25)',
                 'important',
             );
             el.style.setProperty(
                 'background',
-                'linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.2))',
+                'linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06))',
                 'important',
             );
         } else if (on && lift < 3) {
