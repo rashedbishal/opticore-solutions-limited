@@ -29,6 +29,12 @@ vi.mock('@/components/UI/Modal', () => ({
         onClose: () => void;
         children?: React.ReactNode;
     }) => (open ? <div role="dialog">{children}</div> : null),
+    ModalBody: ({ children }: { children?: React.ReactNode }) => (
+        <div>{children}</div>
+    ),
+    ModalFooter: ({ children }: { children?: React.ReactNode }) => (
+        <div>{children}</div>
+    ),
 }));
 
 const careerPageProps = {

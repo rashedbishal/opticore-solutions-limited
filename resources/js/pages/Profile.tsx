@@ -480,6 +480,16 @@ export default function Profile() {
             !!flash?.payment_success &&
             !paymentModalDismissed(flash.payment_success.tran_id),
     );
+    // Remember the dismissal by transaction, so a stale flash prop cannot reopen it.
+    const dismissPaymentModal = () => {
+        const tranId = flash?.payment_success?.tran_id;
+
+        if (tranId) {
+            sessionStorage.setItem(`payment-success-dismissed:${tranId}`, '1');
+        }
+
+        setPaymentModalOpen(false);
+    };
     const animatedAmount = useCountUp(
         flash?.payment_success ? parseFloat(flash.payment_success.amount) : 0,
         !!flash?.payment_success && paymentModalOpen,
@@ -611,9 +621,7 @@ export default function Profile() {
                                         accent="emerald"
                                         open={paymentModalOpen}
                                         title="Payment Successful"
-                                        onClose={() =>
-                                            setPaymentModalOpen(false)
-                                        }
+                                        onClose={dismissPaymentModal}
                                     >
                                         <ModalBody className="space-y-7">
                                             <div className="flex flex-col items-center gap-5 text-center">
@@ -801,9 +809,7 @@ export default function Profile() {
                                         <ModalFooter>
                                             <Button
                                                 className="neo-btn-primary flex-1"
-                                                onClick={() =>
-                                                    setPaymentModalOpen(false)
-                                                }
+                                                onClick={dismissPaymentModal}
                                             >
                                                 Done
                                             </Button>

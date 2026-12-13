@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import EmployeeForm from '@/pages/Admin/Employee/Form';
 import OrganisationIndex from '@/pages/Admin/Organisation/Index';
+import { chooseGlassOption } from '../../../helpers/glassSelect';
 
 const put = vi.fn();
 
@@ -125,9 +126,10 @@ describe('Departments and job titles', () => {
         const user = userEvent.setup();
         render(<OrganisationIndex {...props} />);
 
-        await user.selectOptions(
+        await chooseGlassOption(
+            user,
             screen.getByLabelText('Team Leader', { selector: '#leader_1' }),
-            '7',
+            'Karim',
         );
         await user.click(screen.getAllByRole('button', { name: 'Save' })[0]);
 

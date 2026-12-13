@@ -102,7 +102,9 @@ describe('Staff profile', () => {
         render(<StaffProfile profile={profile} />);
 
         expect(screen.getByText('••••0123')).toBeInTheDocument();
-        expect(screen.getByText(/ask HR/i)).toBeInTheDocument();
+        expect(
+            screen.getByText('To change these, ask HR.'),
+        ).toBeInTheDocument();
         expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
 
         const phone = screen.getByLabelText('Phone');

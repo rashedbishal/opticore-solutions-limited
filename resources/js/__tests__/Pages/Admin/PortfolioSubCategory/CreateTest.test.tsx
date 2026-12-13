@@ -37,11 +37,16 @@ describe('Admin PortfolioSubCategory Create', () => {
         const priceInput = screen.getByPlaceholderText('e.g. 500 BDT');
 
         await user.type(nameInput, 'Logo & Identity');
-        await user.type(slugInput, 'logo-identity');
+
+        // The slug follows the name until someone edits it.
+        expect(slugInput).toHaveValue('logo-identity');
+
+        await user.clear(slugInput);
+        await user.type(slugInput, 'brand-marks');
         await user.type(priceInput, '500 BDT');
 
         expect(nameInput).toHaveValue('Logo & Identity');
-        expect(slugInput).toHaveValue('logo-identity');
+        expect(slugInput).toHaveValue('brand-marks');
         expect(priceInput).toHaveValue('500 BDT');
     });
 

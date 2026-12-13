@@ -9,7 +9,17 @@ export function useFormMock<T extends FormDataShape>(initialData: T) {
     const [errors, setErrors] = useState<FormErrors>({});
     const [processing] = useState(false);
 
-    const setData = (keyOrData: keyof T | Partial<T>, maybeValue?: unknown) => {
+    const setData = (
+        keyOrData: keyof T | Partial<T> | ((current: T) => T),
+        maybeValue?: unknown,
+    ) => {
+        // Inertia also accepts an updater that gets the current data and returns the new data.
+        if (typeof keyOrData === 'function') {
+            setDataState((current) => keyOrData(current));
+
+            return;
+        }
+
         if (typeof keyOrData === 'object') {
             setDataState((current) => ({ ...current, ...keyOrData }));
 

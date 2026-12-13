@@ -187,4 +187,4 @@ All 13 gaps were built after you answered the design questions; where an item tu
 ### Not covered
 - Master-project approval as its own trigger (only sub-project approvals are timestamped).
 - Several-service orders are not in the mobile API and are not pre-filled into quotation lines.
-- The JavaScript unit tests (`npm run test`) have 11 failures that were already there before this work (Career, Order draft page, Profile, Staff profile, Employee form, Service edit, Task index, sub-category create); they come from the earlier glass redesign. The PHP suite passes.
+- The JavaScript unit tests (`npm run test`) had 11 failures from before this work; all are fixed (116 pass). Most tests still looked for native dropdowns after the glass redesign; they now use `__tests__/helpers/glassSelect.ts`. One was a real bug: the profile payment-success modal no longer remembered being closed, so it could reopen after a page change. That is fixed in the page.

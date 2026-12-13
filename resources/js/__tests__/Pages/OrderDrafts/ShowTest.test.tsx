@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import OrderDraftShow from '@/pages/OrderDrafts/Show';
+import { chooseGlassOption } from '../../helpers/glassSelect';
 
 const put = vi.fn();
 
@@ -65,7 +66,11 @@ describe('Order draft page', () => {
         expect(screen.getByLabelText(/Platform/)).toBeInTheDocument();
         expect(screen.queryByLabelText(/Aspect/)).not.toBeInTheDocument();
 
-        await user.selectOptions(screen.getByLabelText(/Platform/), 'ig');
+        await chooseGlassOption(
+            user,
+            screen.getByLabelText(/Platform/),
+            'Instagram',
+        );
 
         expect(screen.getByLabelText(/Aspect/)).toBeInTheDocument();
     });
@@ -77,7 +82,11 @@ describe('Order draft page', () => {
         });
         render(<OrderDraftShow {...props} />);
 
-        await user.selectOptions(screen.getByLabelText(/Platform/), 'yt');
+        await chooseGlassOption(
+            user,
+            screen.getByLabelText(/Platform/),
+            'YouTube',
+        );
         expect(put).not.toHaveBeenCalled();
 
         await act(async () => {

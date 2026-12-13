@@ -98,16 +98,24 @@ describe('Admin Service Edit', () => {
         expect(screen.queryByText('Question 2')).not.toBeInTheDocument();
     });
 
-    it('lets a question depend only on earlier questions', () => {
+    it('lets a question depend only on earlier questions', async () => {
+        const user = userEvent.setup();
         render(<ServiceEdit {...props} />);
 
         // Only the second question can be conditional, and only on the first.
         expect(screen.getAllByText('Show this question only if…')).toHaveLength(
             1,
         );
-        expect(
-            screen.getByRole('option', { name: 'Platform' }),
-        ).toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Show this question only if…' }),
+        );
+        const offered = screen
+            .getAllByRole('option', { hidden: true })
+            .map((o) => o.textContent);
+
+        expect(offered).toContain('Platform');
+        expect(offered).not.toContain('Aspect');
     });
 
     it('keeps publishing available only for a saved draft', () => {

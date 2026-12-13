@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import TaskIndex from '@/pages/Admin/Task/Index';
+import { glassSelects } from '../../../helpers/glassSelect';
 
 vi.mock('@inertiajs/react', async () => {
     const { inertiaMock, useFormMock } =
@@ -69,15 +70,14 @@ describe('Admin Task Index', () => {
     it('displays the correct status option selected for each task state', () => {
         render(<TaskIndex tasks={tasks} filters={defaultFilters} />);
 
-        // The filter bar adds one state filter combobox before the per-row selects
-        const statusSelects = screen.getAllByRole('combobox');
+        // The filter bar adds one state filter before the per-row dropdowns
+        const statusSelects = glassSelects();
 
         expect(statusSelects).toHaveLength(4);
-        // First combobox is the filter bar's state filter (empty = all states)
-        expect(statusSelects[0]).toHaveValue('');
-        expect(statusSelects[1]).toHaveValue('pending');
-        expect(statusSelects[2]).toHaveValue('in progress');
-        expect(statusSelects[3]).toHaveValue('delivered');
+        // First is the filter bar's state filter (empty = all states)
+        expect(statusSelects[1]).toHaveTextContent(/pending/i);
+        expect(statusSelects[2]).toHaveTextContent(/in progress/i);
+        expect(statusSelects[3]).toHaveTextContent(/delivered/i);
     });
 
     it('shows an empty state message when there are no tasks', () => {
