@@ -315,7 +315,7 @@ void main() {
   if (uOverlay < 0.5) {
     // the rim shows a bent copy of what sits next to it: the colours of the nearest pieces
     vec4 rf = texture2D(uP, (s + n * (6.0 + depth * 2.0)) / uView);
-    float rm = bend * 0.8;
+    float rm = exp(-depth / 3.0) * 0.8;   // only a thin line at the very rim
     behind = behind * (1.0 - rm * rf.a) + rf.rgb * rm;
   }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
@@ -457,10 +457,10 @@ void main() {
   {
     // the rim shows a bent copy of what sits next to it: the colours and shapes of the nearest pieces
     vec2 tg2 = vec2(-n.y, n.x);
-    vec2 ps = p + n * (8.0 + depth * 2.0);
+    vec2 ps = p + n * (5.0 + depth * 2.0);
     vec4 rf = (texture2D(uP, ps / uView) * 2.0 + texture2D(uP, (ps + tg2 * 10.0) / uView)
              + texture2D(uP, (ps - tg2 * 10.0) / uView)) * 0.25;
-    float rm = clamp(curve * 1.3, 0.0, 1.0);
+    float rm = clamp(exp(-depth / 3.5) * 0.85, 0.0, 1.0);   // only a thin line at the very rim
     col = col * (1.0 - rm * rf.a) + rf.rgb * rm;
   }
   col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid - 0.02 * q.y);
