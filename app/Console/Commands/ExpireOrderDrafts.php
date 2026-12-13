@@ -29,6 +29,7 @@ class ExpireOrderDrafts extends Command
             OrderDraft::query()
                 ->with(['company.owner', 'service'])
                 ->whereNull($column)
+                ->whereNull('parent_draft_id')
                 ->where('expires_at', '>', now())
                 ->where('last_saved_at', '<=', now()->subDays($day))
                 ->each(function (OrderDraft $draft) use ($column, &$reminded): void {

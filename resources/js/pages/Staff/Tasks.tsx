@@ -9,6 +9,7 @@ interface Task {
     title: string;
     project: string;
     status_id: number;
+    priority?: string;
     due_on: string | null;
     first_due_on?: string | null;
     assignee_ids: number[];
@@ -73,7 +74,15 @@ function TaskCard({
     const assign = (assignees: number[]) =>
         router.put(
             `/staff/tasks/${task.id}/assignees`,
-            { assignees },
+            {
+                assignees,
+                reason:
+                    task.assignee_ids.length > 0
+                        ? (window.prompt(
+                              'Why is this changing? (the people involved are told)',
+                          ) ?? undefined)
+                        : undefined,
+            },
             { preserveScroll: true },
         );
 
@@ -82,6 +91,11 @@ function TaskCard({
             <div className="flex flex-wrap items-center gap-2">
                 <span className="flex-1">
                     <strong>{task.title}</strong>
+                    {task.priority && task.priority !== 'medium' && (
+                        <span className="ml-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-600 capitalize">
+                            {task.priority}
+                        </span>
+                    )}
                     <span className="block text-xs text-theme-muted">
                         {task.project}
                         {task.due_on && ` · due ${task.due_on}`}

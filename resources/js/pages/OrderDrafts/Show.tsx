@@ -47,6 +47,10 @@ interface Props {
     };
     form: { fields: Field[] };
     droppedAnswers: string[];
+    parentId?: string | null;
+    multi?: boolean;
+    companions?: { id: string; service: string }[];
+    otherServices?: { id: string; name: string }[];
 }
 
 const INPUT =
@@ -78,7 +82,12 @@ export default function OrderDraftShow({
     draft,
     form,
     droppedAnswers,
+    parentId = null,
+    multi = false,
+    companions = [],
+    otherServices = [],
 }: Props) {
+    const [more, setMore] = useState(otherServices[0]?.id ?? '');
     const [answers, setAnswers] = useState<Answers>({ ...draft.answers });
     const [status, setStatus] = useState<'saved' | 'saving' | 'error'>('saved');
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -321,31 +330,98 @@ export default function OrderDraftShow({
                 })}
             </div>
 
-            <div className="mt-10 space-y-3 border-t border-theme pt-6">
-                <label className="flex items-center gap-3 text-sm text-theme">
-                    <input
-                        type="checkbox"
-                        checked={quick}
-                        onChange={(e) => setQuick(e.target.checked)}
-                    />
-                    I need this urgently (quick response)
-                </label>
-                <button
-                    type="button"
-                    disabled={status === 'saving' || sending}
-                    onClick={sendRequest}
-                    className="rounded-xl bg-foreground px-6 py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
-                >
-                    {sending ? 'Sending…' : 'Send my request'}
-                </button>
-                {submitErrors.length > 0 && (
-                    <ul className="text-sm text-red-500">
-                        {submitErrors.map((message) => (
-                            <li key={message}>{message}</li>
-                        ))}
-                    </ul>
-                )}
-            </div>
+            {parentId !== null && (
+                <div className="mt-10 border-t border-theme pt-6">
+                    <p className="mb-3 text-sm text-theme-muted">
+                        This is one service of a larger order. Finish it, then
+                        go back to the main order to send everything together.
+                    </p>
+                    <Link
+                        href={orderDrafts.show.url(parentId)}
+                        className="rounded-xl bg-foreground px-6 py-3 text-xs font-black tracking-widest text-background uppercase"
+                    >
+                        Back to the main order
+                    </Link>
+                </div>
+            )}
+
+            {multi && (
+                <div className="mt-10 space-y-3 border-t border-theme pt-6">
+                    <h2 className="text-sm font-bold text-theme">
+                        Other services in this order
+                    </h2>
+                    {companions.length > 0 && (
+                        <ul className="space-y-1 text-sm text-theme">
+                            {companions.map((c) => (
+                                <li key={c.id}>
+                                    <Link
+                                        href={orderDrafts.show.url(c.id)}
+                                        className="underline"
+                                    >
+                                        {c.service}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {otherServices.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <GlassSelect
+                                aria-label="Another service"
+                                value={more}
+                                onChange={(e) => setMore(e.target.value)}
+                                className="rounded-xl border border-theme bg-theme-surface px-4 py-2 text-sm text-theme"
+                            >
+                                {otherServices.map((o) => (
+                                    <option key={o.id} value={o.id}>
+                                        {o.name}
+                                    </option>
+                                ))}
+                            </GlassSelect>
+                            <button
+                                type="button"
+                                className="rounded-xl border border-theme px-4 py-2 text-sm"
+                                onClick={() =>
+                                    router.post(orderDrafts.store.url(), {
+                                        service_id: more,
+                                        parent_draft_id: draft.id,
+                                    })
+                                }
+                            >
+                                + Add this service
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {parentId === null && (
+                <div className="mt-10 space-y-3 border-t border-theme pt-6">
+                    <label className="flex items-center gap-3 text-sm text-theme">
+                        <input
+                            type="checkbox"
+                            checked={quick}
+                            onChange={(e) => setQuick(e.target.checked)}
+                        />
+                        I need this urgently (quick response)
+                    </label>
+                    <button
+                        type="button"
+                        disabled={status === 'saving' || sending}
+                        onClick={sendRequest}
+                        className="rounded-xl bg-foreground px-6 py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                    >
+                        {sending ? 'Sending…' : 'Send my request'}
+                    </button>
+                    {submitErrors.length > 0 && (
+                        <ul className="text-sm text-red-500">
+                            {submitErrors.map((message) => (
+                                <li key={message}>{message}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            )}
 
             <p className="mt-10 text-xs text-theme-muted">
                 This draft is kept until{' '}

@@ -38,6 +38,7 @@ class ProfitBreakdown
         $employees = Employee::query()->withTrashed()->pluck('full_name', 'id');
         $departments = Department::query()->pluck('name', 'id');
         $splits = DB::table('revenue_splits')->get()->groupBy('project_id');
+        $subDepartments = DB::table('sub_projects')->pluck('department_id', 'id');
 
         $totals = ['service' => [], 'client' => [], 'manager' => [], 'month' => [], 'department' => []];
         $add = function (string $view, string $name, BigDecimal $income, BigDecimal $cost) use (&$totals): void {
@@ -57,8 +58,19 @@ class ProfitBreakdown
             $add('month', $event['month'], $income, $cost);
 
             $left = [$income, $cost];
+            $allocation = $project === null ? null : app(RevenueAllocations::class)->current($project->id);
+            $orderTotal = BigDecimal::of((string) ($order->total ?? 0));
 
-            foreach ($splits->get($project?->id) ?? [] as $split) {
+            // A saved sub-project allocation wins over the older department percentages.
+            if ($allocation !== null && $orderTotal->isPositive()) {
+                foreach ($allocation['lines'] as $line) {
+                    $share = fn (BigDecimal $amount): BigDecimal => $amount->multipliedBy((string) $line->amount)->dividedBy($orderTotal, 2, RoundingMode::Down);
+                    $add('department', (string) ($departments[$subDepartments[$line->sub_project_id] ?? 0] ?? '?'), $share($income), $share($cost));
+                    $left = [$left[0]->minus($share($income)), $left[1]->minus($share($cost))];
+                }
+            }
+
+            foreach ($allocation !== null ? [] : ($splits->get($project?->id) ?? []) as $split) {
                 $part = fn (BigDecimal $amount): BigDecimal => $amount->multipliedBy((int) $split->percent)->dividedBy(100, 2, RoundingMode::Down);
                 $add('department', (string) ($departments[$split->department_id] ?? '?'), $part($income), $part($cost));
                 $left = [$left[0]->minus($part($income)), $left[1]->minus($part($cost))];

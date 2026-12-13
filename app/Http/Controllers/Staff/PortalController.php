@@ -111,6 +111,9 @@ class PortalController extends Controller
                 'emergency_contact_name' => $employee->emergency_contact_name,
                 'emergency_contact_phone' => $employee->emergency_contact_phone,
                 'nid_hint' => $employee->nid === null ? null : '••••'.substr($employee->nid, -4),
+                'qualifications' => $employee->getAttribute('qualifications'),
+                'software_skills' => $employee->getAttribute('software_skills'),
+                'portfolio_links' => $employee->getAttribute('portfolio_links'),
             ],
         ]);
     }
@@ -120,7 +123,7 @@ class PortalController extends Controller
      * name, ID, NID, job and department are HR's to change (Tier 2 HR-02 A).
      */
     /**
-     * Name, NID and bank details need HR's approval.
+     * Name, NID, bank details and the qualifications, software and portfolio sections need HR's approval.
      */
     public function requestChange(Request $request): RedirectResponse
     {
@@ -130,6 +133,9 @@ class PortalController extends Controller
             'nid' => ['nullable', 'string', 'max:30'],
             'bank_name' => ['nullable', 'string', 'max:120'],
             'bank_account_number' => ['nullable', 'string', 'max:60'],
+            'qualifications' => ['nullable', 'string', 'max:3000'],
+            'software_skills' => ['nullable', 'string', 'max:3000'],
+            'portfolio_links' => ['nullable', 'string', 'max:3000'],
         ]), 'filled');
 
         if ($changes === []) {

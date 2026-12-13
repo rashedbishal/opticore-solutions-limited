@@ -12,6 +12,10 @@ class EmergencyControls
 
     public const CLIENT_CHAT_OFF = 'emergency.client_chat_off';
 
+    public const REGISTRATION_PAUSED = 'emergency.registration_paused';
+
+    public const ORDERS_PAUSED = 'emergency.orders_paused';
+
     public static function on(string $key): bool
     {
         return (AgencySettings::all()[$key] ?? '0') === '1';

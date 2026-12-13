@@ -191,7 +191,7 @@ class Employee extends Model
     }
 
     /**
-     * online, busy, away or offline. Busy and away are the person's own choice
+     * online, on break (from the attendance clock), busy, away or offline. Busy and away are the person's own choice
      * and only count while they are actually there.
      */
     public function presence(): string
@@ -200,7 +200,15 @@ class Employee extends Model
             return 'offline';
         }
 
-        return $this->presence_override ?? 'online';
+        if ($this->presence_override !== null) {
+            return $this->presence_override;
+        }
+
+        // Out on a break from the attendance clock: shown instead of "online".
+        $onBreak = AttendanceBreak::query()->whereNull('ended_at')
+            ->whereIn('attendance_record_id', AttendanceRecord::query()->where('employee_id', $this->id)->whereNull('ended_at')->select('id'))->exists();
+
+        return $onBreak ? 'on break' : 'online';
     }
 
     public function isTeamLeader(): bool

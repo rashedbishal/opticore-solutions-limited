@@ -106,7 +106,7 @@ class ClientApiController extends Controller
         return response()->json(['data' => [
             'reference' => $q->reference, 'status' => $q->status, 'currency' => $v->currency, 'total' => $v->total, 'subtotal' => $v->subtotal,
             'vat_amount' => $v->vat_amount, 'discount_amount' => $v->discount_amount, 'lines' => $v->lines, 'payment_terms' => $v->payment_terms,
-            'terms' => $v->fullTerms(), 'valid_until' => $v->valid_until?->toDateString(),
+            'terms' => $v->fullTerms(), 'scope' => $v->getAttribute('scope'), 'assumptions' => $v->getAttribute('assumptions'), 'exclusions' => $v->getAttribute('exclusions'), 'deliverables_text' => $v->getAttribute('deliverables_text'), 'revisions_included' => $v->getAttribute('revisions_included'), 'valid_until' => $v->valid_until?->toDateString(),
         ]]);
     }
 

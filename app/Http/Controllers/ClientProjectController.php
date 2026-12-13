@@ -85,7 +85,7 @@ class ClientProjectController extends Controller
                 'due_on' => $m->due_on?->toDateString(),
                 'done' => $m->status === 'done',
             ])->all(),
-            'room' => $inRoom ? $room->messages($project->id, true) : null,
+            'room' => $inRoom ? $room->messages($project->id, true, $request->query('room_q')) : null,
             'deliverables' => $deliverables->map(fn (Deliverable $d): array => [
                 'id' => $d->id,
                 'name' => $d->name,

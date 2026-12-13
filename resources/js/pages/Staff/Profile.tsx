@@ -17,6 +17,9 @@ interface Props {
         emergency_contact_name: string | null;
         emergency_contact_phone: string | null;
         nid_hint: string | null;
+        qualifications?: string | null;
+        software_skills?: string | null;
+        portfolio_links?: string | null;
     };
 }
 
@@ -29,6 +32,9 @@ function ProtectedDetails() {
         nid: '',
         bank_name: '',
         bank_account_number: '',
+        qualifications: '',
+        software_skills: '',
+        portfolio_links: '',
     });
     const upload = (kind: string, file: File | undefined) =>
         file &&
@@ -57,6 +63,9 @@ function ProtectedDetails() {
                         ['nid', 'National ID'],
                         ['bank_name', 'Bank'],
                         ['bank_account_number', 'Account number'],
+                        ['qualifications', 'Qualifications and experience'],
+                        ['software_skills', 'Software proficiency'],
+                        ['portfolio_links', 'Portfolio links'],
                     ] as const
                 ).map(([field, label]) => (
                     <input
@@ -169,6 +178,18 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                     ['Job title', profile.designation],
                     ['Department', profile.department],
                     ['National ID', profile.nid_hint ?? 'Not on file'],
+                    [
+                        'Qualifications and experience',
+                        profile.qualifications || 'Not on file',
+                    ],
+                    [
+                        'Software proficiency',
+                        profile.software_skills || 'Not on file',
+                    ],
+                    [
+                        'Portfolio links',
+                        profile.portfolio_links || 'Not on file',
+                    ],
                 ].map(([label, value]) => (
                     <div key={label}>
                         <dt className="text-xs font-bold text-theme-muted">

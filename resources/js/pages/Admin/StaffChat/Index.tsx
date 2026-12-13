@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import MessageSearch from '@/components/MessageSearch';
 import adminRoutes from '@/routes/admin';
 
 interface Props {
@@ -35,6 +36,7 @@ export default function StaffChatArchive({ rooms, messages, selected }: Props) {
                         </li>
                     ))}
                 </ul>
+                {selected !== null && <MessageSearch param="chat_q" />}
                 <ul className="space-y-2 text-sm text-zinc-300">
                     {messages.map((m) => (
                         <li key={m.id}>

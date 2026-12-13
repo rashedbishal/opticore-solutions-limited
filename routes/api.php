@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CallingAppController;
 use App\Http\Controllers\Api\LeadWebhookController;
 use App\Http\Controllers\Api\V1\ClientApiController;
 use App\Http\Controllers\Api\V1\StaffApiController;
+use App\Http\Middleware\EnforceEmergencyControls;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -66,7 +67,7 @@ Route::prefix('calling-app')->name('api.calling-app.')->group(function () {
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::post('token', [ClientApiController::class, 'token'])->middleware('throttle:10,1')->name('token');
 
-    Route::middleware(['auth:sanctum', 'client.api', 'throttle:120,1'])->group(function () {
+    Route::middleware(['auth:sanctum', 'client.api', EnforceEmergencyControls::class, 'throttle:120,1'])->group(function () {
         Route::delete('token', [ClientApiController::class, 'revoke'])->name('token.revoke');
         Route::get('me', [ClientApiController::class, 'me'])->name('me');
         Route::get('order-requests', [ClientApiController::class, 'orderRequests'])->name('order-requests');

@@ -331,6 +331,15 @@ class OrderNotifications
     }
 
     /**
+     * Alerts a person cannot choose to delay: security, an approval waiting for
+     * them, and payroll.
+     */
+    public static function alwaysInstant(string $subject): bool
+    {
+        return preg_match('/(sign-?in|log-?in|password|two-?factor|2fa|security|new device|session)|(waiting for (you|your)|needs your approval|approval is waiting|approval needed|still waiting)|(payroll|payslip|salar(y|ies))/i', $subject) === 1;
+    }
+
+    /**
      * @param  array<int, string>  $lines
      * @return bool true when the email should wait for the daily summary
      */
@@ -342,7 +351,8 @@ class OrderNotifications
             return false;
         }
 
-        $held = (bool) $admin->email_digest;
+        // Security, approvals waiting for the person, and payroll are never held for the daily summary.
+        $held = (bool) $admin->email_digest && ! self::alwaysInstant($subject);
 
         // On their device too, if they have allowed it. A push problem must not stop the email.
         rescue(function () use ($admin, $subject, $url): void {

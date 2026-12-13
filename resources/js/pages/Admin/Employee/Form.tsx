@@ -30,6 +30,9 @@ interface Props {
         date_of_birth: string | null;
         nid_hint: string | null;
         blood_group: string | null;
+        qualifications?: string | null;
+        software_skills?: string | null;
+        portfolio_links?: string | null;
         emergency_contact_name: string | null;
         emergency_contact_phone: string | null;
         department_id: number;
@@ -248,6 +251,9 @@ export default function EmployeeForm({
         date_of_birth: employee?.date_of_birth ?? '',
         nid: '',
         blood_group: employee?.blood_group ?? '',
+        qualifications: employee?.qualifications ?? '',
+        software_skills: employee?.software_skills ?? '',
+        portfolio_links: employee?.portfolio_links ?? '',
         emergency_contact_name: employee?.emergency_contact_name ?? '',
         emergency_contact_phone: employee?.emergency_contact_phone ?? '',
         department_id: employee?.department_id ?? departments[0]?.id ?? 0,
@@ -471,6 +477,9 @@ export default function EmployeeForm({
                         Personal details
                     </h2>
                     {text('personal_email', 'Personal email', 'email')}
+                    {text('qualifications', 'Qualifications and experience')}
+                    {text('software_skills', 'Software proficiency')}
+                    {text('portfolio_links', 'Portfolio links')}
                     {text('phone', 'Phone')}
                     {text('date_of_birth', 'Date of birth', 'date')}
                     <div>

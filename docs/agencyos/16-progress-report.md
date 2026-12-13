@@ -37,6 +37,8 @@ existing pieces.)
 
 - **Client announcements** (email plus a closable dashboard notice) and the **rest of the mobile API** (staff chat, documents, client ordering drafts) are built.
 
+- **Blueprint audit gaps** (13 items: several services per order behind a Super Admin switch, trade licence, task priority, reassignment history, template duplicate, quotation sections, year-end winner, pause switches, revenue allocation versions, more automation triggers, message search, always-instant alerts and "on break" presence, HR profile sections and letter versions) are built. See `19-blueprint-audit.md`.
+
 ## Cross-check against all 456 decisions
 
 Every decision was marked against the code in `17-decision-check.md`: 358 built, 3 partly built, none not built, 9 waiting on others and 86 needing no code. Of the 370 that ask for something to be built, 97% are built and the score with partly built counted as half is 97.2%.

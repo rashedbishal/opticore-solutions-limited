@@ -1,7 +1,9 @@
+import type { Winners } from '@/components/Evaluations/WinnersCard';
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import WinnersCard from '@/components/Evaluations/WinnersCard';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -46,6 +48,7 @@ interface Props {
     }[];
     sources?: Record<string, string>;
     departments: { id: number; name: string }[];
+    winners?: Winners;
 }
 
 const routes = adminRoutes.evaluations;
@@ -209,6 +212,7 @@ export default function EvaluationsIndex({
     criteria,
     departments,
     sources = {},
+    winners,
 }: Props) {
     const [source, setSource] = useState('manual');
     const [name, setName] = useState('');
@@ -242,6 +246,10 @@ export default function EvaluationsIndex({
                     />
                 </label>
             </div>
+
+            {winners && (
+                <WinnersCard winners={winners} departments={departments} />
+            )}
 
             {Object.values(usePage().props.errors).map((message) => (
                 <p key={String(message)} className="text-sm text-red-400">

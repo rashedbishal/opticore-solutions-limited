@@ -33,8 +33,11 @@ class ChatController extends Controller
         $messages = collect();
 
         if ($room !== null) {
-            $messages = $room->messages()->latest('id')->limit(100)->get()->reverse()->values();
-            $messages->isNotEmpty() && $this->chat->markRead($room, $employee, $messages->last()->id);
+            $q = trim((string) $request->query('chat_q', ''));
+            $messages = $room->messages()
+                ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('body', 'ilike', '%'.addcslashes($q, '%_\\').'%')->orWhere('attachment_name', 'ilike', '%'.addcslashes($q, '%_\\').'%')))
+                ->latest('id')->limit(100)->get()->reverse()->values();
+            $q === '' && $messages->isNotEmpty() && $this->chat->markRead($room, $employee, $messages->last()->id);
         }
 
         $rooms = StaffChatRoom::query()->with('members')->whereHas('members', fn ($q) => $q->where('employees.id', $employee->id))

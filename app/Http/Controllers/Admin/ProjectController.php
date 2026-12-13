@@ -26,6 +26,8 @@ use App\Models\User;
 use App\Support\Ai\AiSwitch;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Finance\Budgets;
+use App\Support\Finance\RevenueAllocations;
+use App\Support\Projects\Assignments;
 use App\Support\Projects\Closure;
 use App\Support\Projects\Deadlines;
 use App\Support\Projects\Milestones;
@@ -126,6 +128,9 @@ class ProjectController extends Controller
         $deadlines = app(Deadlines::class);
         $taskMoves = $deadlines->history('task', $project->subProjects->flatMap->tasks->pluck('id'));
         $projectMoves = $deadlines->history('project', [$project->id])[$project->id] ?? [];
+        $assignments = app(Assignments::class);
+        $assignMoves = $assignments->history('task', $project->subProjects->flatMap->tasks->pluck('id'));
+        $pmMoves = $assignments->history('project_pm', [$project->id])[$project->id] ?? [];
 
         $me = $admin === null ? null : Employee::query()->where('admin_id', $admin->getKey())->value('id');
         app(ProjectRoom::class)->markRead($project->id, $me === null ? null : (int) $me, null);
@@ -144,11 +149,12 @@ class ProjectController extends Controller
                 'due_on' => $project->due_on?->toDateString(),
                 'original_due_on' => $project->getAttribute('original_due_on'),
                 'due_moves' => $projectMoves,
+                'pm_moves' => $pmMoves,
                 'progress' => $this->projects->progress($project),
                 'delivered' => $project->delivered_at === null ? null : "{$project->delivered_at->toDateString()} by {$project->delivered_by_name}",
             ],
             'room' => [
-                'messages' => app(ProjectRoom::class)->messages($project->id, false),
+                'messages' => app(ProjectRoom::class)->messages($project->id, false, request()->query('room_q')),
                 'members' => DB::table('project_room_members')->where('project_id', $project->id)->get()->map(fn ($m): array => [
                     'id' => $m->id,
                     'name' => $m->employee_id !== null ? ($employees[$m->employee_id] ?? '?') : (User::query()->whereKey($m->user_id)->value('name').' (client)'),
@@ -167,15 +173,18 @@ class ProjectController extends Controller
                     'title' => $t->title,
                     'status_id' => $t->status_id,
                     'estimated_hours' => $t->estimated_hours,
+                    'priority' => $t->getAttribute('priority'),
                     'due_on' => $t->due_on?->toDateString(),
                     'original_due_on' => $t->getAttribute('original_due_on'),
                     'due_moves' => $taskMoves[$t->id] ?? [],
+                    'assign_moves' => $assignMoves[$t->id] ?? [],
                     'dependencies' => DB::table('project_task_dependencies')->join('project_tasks', 'project_tasks.id', '=', 'project_task_dependencies.depends_on_task_id')
                         ->where('project_task_dependencies.project_task_id', $t->id)->get(['project_tasks.id', 'project_tasks.title', 'project_task_dependencies.type'])
                         ->map(fn ($d): array => ['id' => $d->id, 'title' => $d->title, 'type' => $d->type])->all(),
                     'assignees' => collect($t->assigneeIds())->map(fn (int $id): array => ['id' => $id, 'name' => $employees[$id] ?? '?'])->all(),
                 ])->all(),
             ])->all(),
+            'allocation' => $this->allocationProps($project, $admin),
             'recovery' => $this->recoveryProps($project, $admin, $employees),
             'milestones' => $this->milestoneProps($project, $admin, $employees),
             'hold' => $this->holdProps($project, $admin),
@@ -211,6 +220,42 @@ class ProjectController extends Controller
             'employees' => $this->employees(),
             'statuses' => ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_finished']),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function allocationProps(Project $project, ?Admin $admin): ?array
+    {
+        $service = app(RevenueAllocations::class);
+
+        if ($admin === null || ! $service->mayEdit($admin)) {
+            return null;
+        }
+
+        $current = $service->current($project->id);
+
+        return [
+            'total' => (string) ($service->total($project) ?? ''),
+            'version' => $current['version'] ?? null,
+            'lines' => collect($current['lines'] ?? [])->map(fn ($l): array => ['sub_project_id' => $l->sub_project_id, 'mode' => $l->mode, 'value' => rtrim(rtrim((string) $l->value, '0'), '.'), 'amount' => $l->amount])->all(),
+            'history' => $service->history($project->id),
+        ];
+    }
+
+    public function saveAllocation(Request $request, Project $project): RedirectResponse
+    {
+        $validated = $request->validate([
+            'lines' => ['required', 'array', 'min:1', 'max:50'],
+            'lines.*.sub_project_id' => ['required', 'string'],
+            'lines.*.mode' => ['required', 'in:percent,amount'],
+            'lines.*.value' => ['required', 'numeric', 'min:0', 'max:1000000000'],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $version = app(RevenueAllocations::class)->save($project, $validated['lines'], $validated['reason'] ?? null, $request->user('admin'));
+
+        return back()->with('success', "Revenue shares saved as version {$version}.");
     }
 
     /**
@@ -315,9 +360,14 @@ class ProjectController extends Controller
             unset($validated['due_on']);
         }
 
+        if (array_key_exists('pm_employee_id', $validated)) {
+            app(Assignments::class)->changePm($project, $validated['pm_employee_id'] === null ? null : (int) $validated['pm_employee_id'], $reason, $admin->name);
+            unset($validated['pm_employee_id']);
+        }
+
         $project->update($validated);
 
-        $warning = array_key_exists('pm_employee_id', $validated) ? $this->projects->capacityWarning($project->pm_employee_id, $project->id) : null;
+        $warning = $request->has('pm_employee_id') ? $this->projects->capacityWarning($project->pm_employee_id, $project->id) : null;
 
         return back()->with('success', trim('Project saved. '.$warning));
     }
@@ -364,6 +414,7 @@ class ProjectController extends Controller
             'assignees.*' => ['integer'],
             'estimated_hours' => ['sometimes', 'numeric', 'min:0.25', 'max:1000'],
             'due_on' => ['nullable', 'date'],
+            'priority' => ['sometimes', 'in:critical,high,medium,low'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -380,10 +431,10 @@ class ProjectController extends Controller
         }
 
         if (isset($validated['assignees'])) {
-            $this->projects->assign($task, $validated['assignees']);
+            app(Assignments::class)->changeTask($task, $validated['assignees'], $validated['reason'] ?? null, $request->user('admin')->name);
         }
 
-        $task->update(collect($validated)->only(['estimated_hours'])->all());
+        $task->update(collect($validated)->only(['estimated_hours', 'priority'])->all());
 
         if (array_key_exists('due_on', $validated)) {
             app(Deadlines::class)->change($task, $validated['due_on'], $validated['reason'] ?? null, $request->user('admin')->name);

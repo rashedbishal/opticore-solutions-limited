@@ -24,7 +24,7 @@ use Spatie\LaravelPdf\Facades\Pdf;
  */
 class HrPaperworkController extends Controller
 {
-    private const LABELS = ['full_name' => 'Name', 'nid' => 'National ID', 'bank_name' => 'Bank', 'bank_account_number' => 'Account number'];
+    private const LABELS = ['full_name' => 'Name', 'nid' => 'National ID', 'bank_name' => 'Bank', 'bank_account_number' => 'Account number', 'qualifications' => 'Qualifications and experience', 'software_skills' => 'Software proficiency', 'portfolio_links' => 'Portfolio links'];
 
     public function index(): Response
     {
@@ -80,20 +80,23 @@ class HrPaperworkController extends Controller
 
         $body = preg_replace_callback('/\{\{\s*(\w+)\s*\}\}/', fn (array $m): string => $values[$m[1]] ?? $m[0], $template->body);
 
+        $version = (int) EmployeeDocument::query()->where('employee_id', $employee->id)->where('document_template_id', $template->id)->max('version') + 1;
         $path = "employee-documents/{$employee->id}/".Str::uuid().'.pdf';
         Storage::disk('local')->makeDirectory(dirname($path));
         Pdf::view('pdf.letter', ['title' => $template->title, 'body' => $body])->format('a4')->save(Storage::disk('local')->path($path));
 
         EmployeeDocument::create([
             'employee_id' => $employee->id,
-            'title' => $template->title,
+            'title' => $template->title.($version > 1 ? " (v{$version})" : ''),
+            'document_template_id' => $template->id,
+            'version' => $version,
             'file_path' => $path,
-            'original_name' => Str::slug($template->title).'.pdf',
+            'original_name' => Str::slug($template->title).($version > 1 ? "-v{$version}" : '').'.pdf',
             'size' => Storage::disk('local')->size($path),
             'uploaded_by_name' => $request->user('admin')->name,
         ]);
 
-        return back()->with('success', "Letter made and added to {$employee->full_name}'s documents.");
+        return back()->with('success', "Letter made and added to {$employee->full_name}'s documents".($version > 1 ? " as version {$version}; the earlier version stays." : '.'));
     }
 
     public function decideChange(Request $request, ProfileChangeRequest $change): RedirectResponse

@@ -380,6 +380,11 @@ class Quotations
             'payment_terms.*.due_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'terms' => ['nullable', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'scope' => ['nullable', 'string', 'max:5000'],
+            'assumptions' => ['nullable', 'string', 'max:5000'],
+            'exclusions' => ['nullable', 'string', 'max:5000'],
+            'deliverables_text' => ['nullable', 'string', 'max:5000'],
+            'revisions_included' => ['nullable', 'integer', 'between:0,50'],
             'estimated_delivery_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'valid_days' => ['nullable', 'integer', 'min:1', 'max:365'],
         ]);
@@ -423,6 +428,11 @@ class Quotations
             'payment_terms' => array_values($validated['payment_terms']),
             'terms' => $validated['terms'] ?? config('quotations.terms'),
             'notes' => $validated['notes'] ?? null,
+            'scope' => $validated['scope'] ?? null,
+            'assumptions' => $validated['assumptions'] ?? null,
+            'exclusions' => $validated['exclusions'] ?? null,
+            'deliverables_text' => $validated['deliverables_text'] ?? null,
+            'revisions_included' => $validated['revisions_included'] ?? null,
             'estimated_delivery_days' => $validated['estimated_delivery_days'] ?? null,
             'valid_days' => $validated['valid_days'] ?? config('quotations.valid_days'),
         ];

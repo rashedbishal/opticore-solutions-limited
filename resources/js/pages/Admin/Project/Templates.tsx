@@ -139,6 +139,19 @@ function TemplateCard({
                 </Link>
                 <button
                     type="button"
+                    className="text-xs text-cyan-300"
+                    onClick={() =>
+                        router.post(
+                            routes.duplicate.url(template.id),
+                            {},
+                            { preserveScroll: true },
+                        )
+                    }
+                >
+                    Duplicate
+                </button>
+                <button
+                    type="button"
                     className="text-xs text-red-300"
                     onClick={() =>
                         router.delete(routes.destroy.url(template.id), {

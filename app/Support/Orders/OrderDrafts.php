@@ -5,6 +5,7 @@ namespace App\Support\Orders;
 use App\Models\Company;
 use App\Models\OrderDraft;
 use App\Models\Service;
+use App\Support\AgencySettings;
 use Carbon\CarbonInterface;
 use LogicException;
 
@@ -38,6 +39,48 @@ class OrderDrafts
             'answers' => [],
             'last_saved_at' => now(),
             'expires_at' => $this->expiryFromNow(),
+        ]);
+    }
+
+    /**
+     * Whether a client may put several services in one order (a Super Admin's setting).
+     */
+    public static function multiServiceOn(): bool
+    {
+        return AgencySettings::int('orders.multi_service') === 1;
+    }
+
+    /**
+     * Another service in the same order: its own form, kept under the main draft.
+     */
+    public function createCompanion(OrderDraft $main, Service $service): OrderDraft
+    {
+        if (! self::multiServiceOn()) {
+            throw new LogicException('Ordering several services together is switched off.');
+        }
+
+        if ($main->parent_draft_id !== null) {
+            throw new LogicException('Add services to the main draft.');
+        }
+
+        if (! $service->is_active || $service->latestFormVersion() === null) {
+            throw new LogicException('This service cannot be ordered yet.');
+        }
+
+        $count = OrderDraft::withoutGlobalScopes()->where('parent_draft_id', $main->id)->count() + 1;
+
+        if ($count >= (int) config('orders.max_services_per_order')) {
+            throw new LogicException('That is the most services one order can hold.');
+        }
+
+        return OrderDraft::withoutGlobalScopes()->create([
+            'company_id' => $main->company_id,
+            'parent_draft_id' => $main->id,
+            'service_id' => $service->id,
+            'service_form_version_id' => $service->latestFormVersion()->id,
+            'answers' => [],
+            'last_saved_at' => now(),
+            'expires_at' => $main->expires_at,
         ]);
     }
 

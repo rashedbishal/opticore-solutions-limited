@@ -5,6 +5,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { startCall } from '@/components/Calls/CallCenter';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import MessageSearch from '@/components/MessageSearch';
 import useEchoReady from '@/hooks/useEchoReady';
 
 interface Props {
@@ -362,6 +363,7 @@ export default function StaffChat({
                                     </button>
                                 </div>
                             )}
+                            <MessageSearch param="chat_q" />
                             <ul className="neo-panel flex max-h-[28rem] flex-col-reverse gap-2 overflow-y-auto rounded-2xl p-4 text-sm">
                                 {[...messages].reverse().map((m) => (
                                     <li

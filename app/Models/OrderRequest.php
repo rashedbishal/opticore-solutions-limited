@@ -78,6 +78,16 @@ class OrderRequest extends Model
     /**
      * @return HasMany<Quotation, $this>
      */
+    /**
+     * The extra services when the order holds several (the first stays on the request itself).
+     *
+     * @return HasMany<OrderRequestItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderRequestItem::class);
+    }
+
     public function quotations(): HasMany
     {
         return $this->hasMany(Quotation::class)->oldest();

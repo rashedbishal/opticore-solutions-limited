@@ -15,7 +15,12 @@ use Inertia\Response;
  */
 class EmergencyController extends Controller
 {
-    private const SWITCHES = ['client_portal' => EmergencyControls::CLIENT_PORTAL_OFF, 'client_chat' => EmergencyControls::CLIENT_CHAT_OFF];
+    private const SWITCHES = [
+        'client_portal' => EmergencyControls::CLIENT_PORTAL_OFF,
+        'client_chat' => EmergencyControls::CLIENT_CHAT_OFF,
+        'registration' => EmergencyControls::REGISTRATION_PAUSED,
+        'orders' => EmergencyControls::ORDERS_PAUSED,
+    ];
 
     public function index(Request $request): Response
     {
@@ -35,11 +40,11 @@ class EmergencyController extends Controller
     public function toggle(Request $request): RedirectResponse
     {
         $this->onlyMotherAdmin($request);
-        $validated = $request->validate(['switch' => ['required', 'in:client_portal,client_chat'], 'on' => ['required', 'boolean']]);
+        $validated = $request->validate(['switch' => ['required', 'in:client_portal,client_chat,registration,orders'], 'on' => ['required', 'boolean']]);
 
         EmergencyControls::set(self::SWITCHES[$validated['switch']], (bool) $validated['on']);
 
-        return back()->with('success', $validated['on'] ? 'Switched off for clients. It stays off until you turn it back on.' : 'Back on.');
+        return back()->with('success', $validated['on'] ? 'Switched on. It stays on until you turn it off again.' : 'Back on.');
     }
 
     public function suspend(Request $request): RedirectResponse

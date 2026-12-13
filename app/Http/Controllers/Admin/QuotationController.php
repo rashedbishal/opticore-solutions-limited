@@ -210,7 +210,7 @@ class QuotationController extends Controller
     {
         return $request->only([
             'currency', 'lines', 'discount_percent', 'vat_rate', 'prices_include_vat',
-            'payment_terms', 'terms', 'notes', 'estimated_delivery_days', 'valid_days',
+            'payment_terms', 'terms', 'notes', 'scope', 'assumptions', 'exclusions', 'deliverables_text', 'revisions_included', 'estimated_delivery_days', 'valid_days',
         ]);
     }
 
@@ -251,6 +251,11 @@ class QuotationController extends Controller
             'payment_terms' => $version->payment_terms,
             'terms' => $version->terms,
             'notes' => $version->notes,
+            'scope' => $version->getAttribute('scope'),
+            'assumptions' => $version->getAttribute('assumptions'),
+            'exclusions' => $version->getAttribute('exclusions'),
+            'deliverables_text' => $version->getAttribute('deliverables_text'),
+            'revisions_included' => $version->getAttribute('revisions_included'),
             'estimated_delivery_days' => $version->estimated_delivery_days,
             'delivery_confirmed' => $version->getAttribute('delivery_confirmed_at') === null ? null : 'by '.$version->getAttribute('delivery_confirmed_by_name'),
             'can_confirm_delivery' => auth('admin')->user() !== null && $this->quotations->mayConfirmDelivery(auth('admin')->user()),

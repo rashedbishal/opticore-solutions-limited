@@ -115,13 +115,17 @@ class ProjectRoom
     /**
      * @return array<int, array<string, mixed>> oldest first
      */
-    public function messages(string $projectId, bool $forClient): array
+    public function messages(string $projectId, bool $forClient, ?string $search = null): array
     {
         // Who has read what is for staff only.
         $readers = $forClient ? [] : $this->readers($projectId);
 
         return ProjectMessage::query()->where('project_id', $projectId)
             ->when($forClient, fn ($q) => $q->where('internal', false))
+            ->when($search !== null && trim($search) !== '', function ($q) use ($search): void {
+                $like = '%'.addcslashes(trim((string) $search), '%_\\').'%';
+                $q->where(fn ($w) => $w->where('body', 'ilike', $like)->orWhere('sender_name', 'ilike', $like)->orWhere('attachment_name', 'ilike', $like));
+            })
             ->latest('id')->limit(200)->get()->reverse()->values()
             ->map(fn (ProjectMessage $m): array => [
                 'id' => $m->id,

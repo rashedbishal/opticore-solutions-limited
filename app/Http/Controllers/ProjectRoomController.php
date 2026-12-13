@@ -57,7 +57,7 @@ class ProjectRoomController extends Controller
         return Inertia::render('Staff/Rooms', [
             'rooms' => Project::withoutGlobalScopes()->whereIn('id', $mine)->orderByDesc('reference')->get()->map(fn (Project $p): array => ['id' => $p->id, 'name' => "{$p->reference} {$p->name}"])->all(),
             'selected' => $project,
-            'messages' => $project === null ? [] : $this->room->messages($project, false),
+            'messages' => $project === null ? [] : $this->room->messages($project, false, $request->query('room_q')),
             'sub_projects' => $project === null ? [] : DB::table('sub_projects')->where('project_id', $project)->get(['id', 'name']),
         ]);
     }

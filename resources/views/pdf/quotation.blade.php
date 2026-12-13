@@ -49,6 +49,10 @@
     @if($version->estimated_delivery_days)
         <p class="box"><strong>Estimated delivery:</strong> {{ $version->estimated_delivery_days }} working days after the first payment and all material are received.</p>
     @endif
+    @foreach(['scope' => 'Scope', 'deliverables_text' => 'Deliverables', 'assumptions' => 'Assumptions', 'exclusions' => 'Exclusions'] as $key => $label)
+        @if($version->getAttribute($key))<p class="box"><strong>{{ $label }}</strong>{{ "\n" }}{{ $version->getAttribute($key) }}</p>@endif
+    @endforeach
+    @if($version->revisions_included !== null)<p class="box"><strong>Revisions included:</strong> {{ $version->revisions_included }}</p>@endif
     @if($version->notes)<p class="box"><strong>Notes</strong>{{ "\n" }}{{ $version->notes }}</p>@endif
     @if($version->fullTerms())<p class="box"><strong>Terms</strong>{{ "\n" }}{{ $version->fullTerms() }}</p>@endif
 </body>

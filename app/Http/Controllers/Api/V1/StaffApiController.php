@@ -71,7 +71,7 @@ class StaffApiController extends Controller
         return response()->json(['data' => ProjectTask::query()->with('subProject.project')
             ->whereIn('id', DB::table('project_task_assignees')->where('employee_id', $e->id)->select('project_task_id'))
             ->whereHas('status', fn ($q) => $q->where('is_finished', false))->orderByRaw('due_on asc nulls last')->limit(100)->get()
-            ->map(fn (ProjectTask $t): array => ['id' => $t->id, 'title' => $t->title, 'project' => $t->subProject->project->reference, 'due_on' => $t->due_on?->toDateString()])->all()]);
+            ->map(fn (ProjectTask $t): array => ['id' => $t->id, 'title' => $t->title, 'project' => $t->subProject->project->reference, 'priority' => $t->getAttribute('priority'), 'due_on' => $t->due_on?->toDateString()])->all()]);
     }
 
     public function alerts(Request $request): JsonResponse

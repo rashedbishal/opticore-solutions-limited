@@ -23,6 +23,10 @@ interface Props {
         submitted_by: { name: string; email: string } | null;
     };
     summary: { label: string; answer: string }[];
+    extras?: {
+        service: string;
+        summary: { label: string; answer: string }[];
+    }[];
     counselors: { id: number; name: string }[];
     quotations: {
         id: string;
@@ -37,6 +41,7 @@ const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
 export default function OrderRequestShow({
     request,
     summary,
+    extras = [],
     counselors,
     quotations,
 }: Props) {
@@ -168,6 +173,26 @@ export default function OrderRequestShow({
                     ))}
                 </dl>
             </div>
+
+            {extras.map((extra) => (
+                <div key={extra.service} className={CARD}>
+                    <h2 className="mb-3 text-lg font-bold text-white">
+                        Also in this order: {extra.service}
+                    </h2>
+                    <dl className="space-y-3">
+                        {extra.summary.map((row) => (
+                            <div key={row.label}>
+                                <dt className="text-xs text-zinc-500">
+                                    {row.label}
+                                </dt>
+                                <dd className="text-sm whitespace-pre-line text-zinc-200">
+                                    {row.answer}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            ))}
 
             <Link
                 href={adminRoutes.orderRequests.index.url()}

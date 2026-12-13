@@ -18,10 +18,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
@@ -31,6 +33,14 @@ use Throwable;
  */
 class CompanyController extends Controller
 {
+    public function tradeLicence(Request $request, Company $company): StreamedResponse
+    {
+        abort_unless($this->visible($request->user('admin'))->whereKey($company->id)->exists() && $company->trade_licence_path !== null && Storage::disk('local')->exists($company->trade_licence_path), 404);
+
+        // Always a download, never shown in the page.
+        return Storage::disk('local')->download($company->trade_licence_path, 'trade-licence-'.Str::slug($company->name).'.'.pathinfo($company->trade_licence_path, PATHINFO_EXTENSION));
+    }
+
     public function index(Request $request): Response
     {
         $search = (string) ($request->validate(['search' => ['nullable', 'string', 'max:80']])['search'] ?? '');
@@ -53,6 +63,7 @@ class CompanyController extends Controller
                     'contact' => $c->owner === null ? null : "{$c->owner->name} · {$c->owner->email}",
                     'counselor_id' => $c->getAttribute('counselor_admin_id'),
                     'disabled_features' => ClientFeatures::disabled($c->id),
+                    'has_licence' => $c->trade_licence_path !== null,
                     'billing_name' => $c->getAttribute('billing_name'),
                     'billing_email' => $c->getAttribute('billing_email'),
                 ])->all(),

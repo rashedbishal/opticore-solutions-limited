@@ -27,7 +27,7 @@ class OrderDraftController extends Controller
     public function index(): Response
     {
         return Inertia::render('OrderDrafts/Index', [
-            'drafts' => OrderDraft::query()->with('service:id,name')->latest('last_saved_at')->get()
+            'drafts' => OrderDraft::query()->with('service:id,name')->whereNull('parent_draft_id')->latest('last_saved_at')->get()
                 ->map(fn (OrderDraft $draft): array => [
                     'id' => $draft->id,
                     'service' => $draft->service->name,
@@ -51,7 +51,7 @@ class OrderDraftController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['service_id' => ['required', 'string']]);
+        $validated = $request->validate(['service_id' => ['required', 'string'], 'parent_draft_id' => ['nullable', 'string']]);
         $service = Service::query()->whereKey($validated['service_id'])->first();
 
         if ($service === null) {
@@ -66,6 +66,13 @@ class OrderDraftController extends Controller
         }
 
         try {
+            if (isset($validated['parent_draft_id'])) {
+                $main = OrderDraft::query()->findOrFail($validated['parent_draft_id']);
+                $draft = $this->drafts->createCompanion($main, $service);
+
+                return redirect()->route('order-drafts.show', $draft);
+            }
+
             $draft = $this->drafts->create($user->company, $service);
         } catch (LogicException $e) {
             return back()->withErrors(['service_id' => $e->getMessage()]);
@@ -94,6 +101,13 @@ class OrderDraftController extends Controller
                 'days_to' => $draft->service->getAttribute('days_to'),
             ],
             'droppedAnswers' => $dropped,
+            'parentId' => $draft->parent_draft_id,
+            'multi' => OrderDrafts::multiServiceOn() && $draft->parent_draft_id === null,
+            'companions' => OrderDraft::query()->with('service:id,name')->where('parent_draft_id', $draft->id)->orderBy('created_at')->get()
+                ->map(fn (OrderDraft $c): array => ['id' => $c->id, 'service' => $c->service->name])->all(),
+            'otherServices' => OrderDrafts::multiServiceOn() && $draft->parent_draft_id === null
+                ? Service::query()->where('is_active', true)->whereHas('formVersions')->orderBy('name')->get(['id', 'name'])->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name])->all()
+                : [],
         ]);
     }
 
@@ -129,6 +143,8 @@ class OrderDraftController extends Controller
 
     public function destroy(OrderDraft $draft): RedirectResponse
     {
+        // The other services of the same order go with it.
+        OrderDraft::query()->where('parent_draft_id', $draft->id)->get()->each->delete();
         $draft->delete();
 
         return redirect()->route('order-drafts.index')->with('success', 'Draft deleted.');

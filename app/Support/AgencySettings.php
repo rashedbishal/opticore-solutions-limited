@@ -17,8 +17,13 @@ class AgencySettings
      * @var array<string, array{0: string, 1: string, 2: int, 3: int, 4: string}>
      */
     public const FIELDS = [
+        'orders.multi_service' => ['orders.multi_service', 'Let clients put several services in one order (1 = yes, 0 = no)', 0, 1, 'Ordering'],
         'projects.alerts.due_soon_days' => ['projects.alerts.due_soon_days', 'Remind assignees this many days before a task is due', 0, 30, 'Project alerts'],
         'projects.alerts.overdue_escalate_after_days' => ['projects.alerts.overdue_escalate_after_days', 'Tell the project manager and Super Admins when a task is still late after (days)', 0, 60, 'Project alerts'],
+        'projects.alerts.due_soon_days_high' => ['projects.alerts.due_soon_days_high', 'Remind assignees of HIGH priority tasks this many days before they are due', 0, 30, 'Project alerts'],
+        'projects.alerts.due_soon_days_critical' => ['projects.alerts.due_soon_days_critical', 'Remind assignees of CRITICAL priority tasks this many days before they are due', 0, 30, 'Project alerts'],
+        'projects.alerts.overdue_escalate_after_days_high' => ['projects.alerts.overdue_escalate_after_days_high', 'Tell the project manager and Super Admins when a HIGH priority task is still late after (days)', 0, 60, 'Project alerts'],
+        'projects.alerts.overdue_escalate_after_days_critical' => ['projects.alerts.overdue_escalate_after_days_critical', 'Tell the project manager and Super Admins when a CRITICAL priority task is still late after (days)', 0, 60, 'Project alerts'],
         'projects.alerts.approval_reminder_days' => ['projects.alerts.approval_reminder_days', 'Nudge a Team Leader after a sub-project waits (days)', 0, 60, 'Project alerts'],
         'projects.alerts.approval_escalate_days' => ['projects.alerts.approval_escalate_days', 'Tell the Super Admins after a sub-project waits (days)', 0, 90, 'Project alerts'],
         'staff.weekly_capacity_hours' => ['projects.weekly_capacity_hours', 'Usual hours of work a person can take on in a week', 1, 80, 'Project managers'],

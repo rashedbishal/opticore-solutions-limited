@@ -60,10 +60,13 @@ class Projects
         ]);
 
         // Templates linked to the ordered service fill the project in. No template: the PM builds it by hand.
-        $serviceId = OrderRequest::withoutGlobalScopes()->whereKey($order->quotation?->order_request_id)->value('service_id');
+        $requestId = $order->quotation?->order_request_id;
+        $serviceId = OrderRequest::withoutGlobalScopes()->whereKey($requestId)->value('service_id');
+        // An order with several services gets the templates of each of them.
+        $serviceIds = array_values(array_filter(array_unique([$serviceId, ...DB::table('order_request_items')->where('order_request_id', $requestId)->pluck('service_id')->all()])));
 
-        if ($serviceId !== null) {
-            $templates = ProjectTemplate::query()->where('service_id', $serviceId)->where('is_active', true)->orderBy('id')->get();
+        if ($serviceIds !== []) {
+            $templates = ProjectTemplate::query()->whereIn('service_id', $serviceIds)->where('is_active', true)->orderBy('id')->get();
             // Several templates on one service: their budgets add up.
             $budget = $templates->sum(fn (ProjectTemplate $t): float => (float) $t->getAttribute('default_budget'));
 

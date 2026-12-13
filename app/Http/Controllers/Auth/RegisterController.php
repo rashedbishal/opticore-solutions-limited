@@ -65,6 +65,7 @@ class RegisterController extends Controller
             'established_year' => ['nullable', 'integer', 'min:1800', 'max:'.now()->year],
             'company_address' => ['nullable', 'string', 'max:1000'],
             'company_description' => ['nullable', 'string', 'max:2000'],
+            'trade_licence' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
         $type = filled($request->input('company_name')) && $request->input('account_type') !== Company::TYPE_INDIVIDUAL
@@ -80,9 +81,14 @@ class RegisterController extends Controller
                 'password' => $request->password,
             ]);
 
-            ClientCompanies::createFor($user, $type, $request->only([
+            $company = ClientCompanies::createFor($user, $type, $request->only([
                 'company_name', 'industry', 'established_year', 'company_address', 'company_description',
             ]), $request->phone_number);
+
+            // Optional: kept as given, never shown to other clients (CLI-04, CLI-05).
+            if ($type === Company::TYPE_COMPANY && $request->hasFile('trade_licence')) {
+                $company->update(['trade_licence_path' => $request->file('trade_licence')->store('trade-licences', 'local')]);
+            }
 
             return $user;
         });

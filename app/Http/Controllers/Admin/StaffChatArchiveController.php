@@ -25,13 +25,14 @@ class StaffChatArchiveController extends Controller
                 'id' => $r->id,
                 'title' => $r->name ?? $r->members->pluck('full_name')->join(' and '),
             ])->all(),
-            'messages' => $room === null ? [] : $room->messages()->latest('id')->limit(300)->get()->reverse()->values()->map(fn (StaffChatMessage $m): array => [
+            'messages' => $room === null ? [] : $room->messages()->when(trim((string) $request->query('chat_q', '')) !== '', fn ($w) => $w->where(fn ($x) => $x->where('body', 'ilike', '%'.addcslashes(trim((string) $request->query('chat_q')), '%_\\').'%')->orWhere('sender_name', 'ilike', '%'.addcslashes(trim((string) $request->query('chat_q')), '%_\\').'%')))->latest('id')->limit(300)->get()->reverse()->values()->map(fn (StaffChatMessage $m): array => [
                 'id' => $m->id,
                 'sender' => $m->sender_name,
                 'body' => trim($m->body.($m->attachment_name ? " [file: {$m->attachment_name}]" : '')),
                 'at' => $m->created_at->timezone('Asia/Dhaka')->format('d M Y H:i'),
             ])->all(),
             'selected' => $room?->id,
+            'q' => (string) $request->query('chat_q', ''),
         ]);
     }
 }

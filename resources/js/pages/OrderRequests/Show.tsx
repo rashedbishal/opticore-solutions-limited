@@ -13,9 +13,17 @@ interface Props {
         counselor: string | null;
     };
     summary: { label: string; answer: string }[];
+    extras?: {
+        service: string;
+        summary: { label: string; answer: string }[];
+    }[];
 }
 
-export default function OrderRequestShow({ request, summary }: Props) {
+export default function OrderRequestShow({
+    request,
+    summary,
+    extras = [],
+}: Props) {
     return (
         <div className="mx-auto max-w-2xl px-4 py-24">
             <Head title={`Request ${request.reference}`} />
@@ -45,6 +53,26 @@ export default function OrderRequestShow({ request, summary }: Props) {
                     </div>
                 ))}
             </dl>
+
+            {extras.map((extra) => (
+                <div key={extra.service} className="mt-6">
+                    <h2 className="mb-2 text-sm font-bold text-theme">
+                        Also in this order: {extra.service}
+                    </h2>
+                    <dl className="neo-panel space-y-4 rounded-2xl p-6">
+                        {extra.summary.map((row) => (
+                            <div key={row.label}>
+                                <dt className="text-xs font-bold text-theme-muted">
+                                    {row.label}
+                                </dt>
+                                <dd className="text-sm whitespace-pre-line text-theme">
+                                    {row.answer}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            ))}
 
             <Link
                 href={orderRequests.index.url()}

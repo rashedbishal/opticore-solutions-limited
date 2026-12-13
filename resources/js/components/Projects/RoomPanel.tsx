@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import MessageSearch from '@/components/MessageSearch';
 import VoiceButton from '@/components/Projects/VoiceButton';
 
 export interface RoomMessage {
@@ -72,6 +73,7 @@ export default function RoomPanel({
 
     return (
         <div className="space-y-3 text-sm">
+            <MessageSearch param="room_q" label="Search this room" />
             <div className="flex flex-wrap items-center gap-2">
                 {staff &&
                     (['client', 'internal'] as const).map((t) => (

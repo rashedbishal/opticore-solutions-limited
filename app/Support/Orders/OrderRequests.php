@@ -33,13 +33,33 @@ class OrderRequests
         $this->drafts->syncToLatestForm($draft);
         $draft->load('formVersion');
 
+        if ($draft->parent_draft_id !== null) {
+            throw ValidationException::withMessages(['draft' => 'Send the main draft: it carries the other services with it.']);
+        }
+
         $result = $draft->formVersion->form()->validate($draft->answers ?? []);
 
         if ($result['errors'] !== []) {
             throw ValidationException::withMessages(array_map(fn (string $message): array => [$message], $result['errors']));
         }
 
-        return DB::transaction(function () use ($draft, $user, $quickResponse, $result): OrderRequest {
+        // The other services of the same order, each checked on its own form.
+        $companions = OrderDraft::withoutGlobalScopes()->with('service')->where('parent_draft_id', $draft->id)->get();
+        $extras = [];
+
+        foreach ($companions as $companion) {
+            $this->drafts->syncToLatestForm($companion);
+            $companion->load('formVersion');
+            $check = $companion->formVersion->form()->validate($companion->answers ?? []);
+
+            if ($check['errors'] !== []) {
+                throw ValidationException::withMessages(array_map(fn (string $message): array => ["{$companion->service->name}: {$message}"], $check['errors']));
+            }
+
+            $extras[] = ['draft' => $companion, 'answers' => $check['answers']];
+        }
+
+        return DB::transaction(function () use ($draft, $user, $quickResponse, $result, $extras): OrderRequest {
             /** @var OrderRequest $request */
             $request = DocumentNumbers::create(OrderRequest::class, 'REQ', [
                 'company_id' => $draft->company_id,
@@ -51,6 +71,15 @@ class OrderRequests
                 'submitted_by_user_id' => $user->id,
                 'submitted_at' => now(),
             ]);
+
+            foreach ($extras as $extra) {
+                $request->items()->create([
+                    'service_id' => $extra['draft']->service_id,
+                    'service_form_version_id' => $extra['draft']->service_form_version_id,
+                    'answers' => $extra['answers'],
+                ]);
+                $extra['draft']->delete();
+            }
 
             $draft->delete();
 

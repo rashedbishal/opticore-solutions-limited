@@ -1,3 +1,4 @@
+import type { Allocation } from '@/components/Projects/AllocationPanel';
 import type { ClosureInfo } from '@/components/Projects/ClosureCard';
 import type { Milestone } from '@/components/Projects/MilestonesPanel';
 import type { RecoveryPlan } from '@/components/Projects/RecoveryPanel';
@@ -8,6 +9,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import AllocationPanel from '@/components/Projects/AllocationPanel';
 import ClosureCard, { ClientWaitCard } from '@/components/Projects/ClosureCard';
 import MilestonesPanel from '@/components/Projects/MilestonesPanel';
 import RecoveryPanel from '@/components/Projects/RecoveryPanel';
@@ -35,8 +37,10 @@ interface Task {
     status_id: number;
     estimated_hours: string;
     due_on: string | null;
+    priority: string;
     original_due_on: string | null;
     due_moves: string[];
+    assign_moves: string[];
     assignees: Person[];
     dependencies: { id: string; title: string; type: string }[];
 }
@@ -421,6 +425,7 @@ interface Props {
     templates: { id: number; name: string }[];
     hold: Hold | null;
     milestones: Milestone[];
+    allocation: Allocation | null;
     recovery: { can_write: boolean; plans: RecoveryPlan[] };
     project: {
         id: string;
@@ -432,6 +437,7 @@ interface Props {
         due_on: string | null;
         original_due_on: string | null;
         due_moves: string[];
+        pm_moves: string[];
         progress: number;
         delivered?: string | null;
     };
@@ -477,6 +483,15 @@ function TaskRow({
                         task.original_due_on !== task.due_on &&
                         ` (first date ${task.original_due_on})`}
                 </span>
+                {task.assign_moves.length > 0 && (
+                    <span className="block text-xs text-zinc-500">
+                        {task.assign_moves.map((m) => (
+                            <span key={m} className="block">
+                                Reassigned {m}
+                            </span>
+                        ))}
+                    </span>
+                )}
                 {task.due_moves.length > 0 && (
                     <span className="block text-xs text-zinc-500">
                         {task.due_moves.map((m) => (
@@ -487,6 +502,23 @@ function TaskRow({
                     </span>
                 )}
             </span>
+            <GlassSelect
+                aria-label={`Priority of ${task.title}`}
+                value={task.priority}
+                onChange={(e) =>
+                    router.put(
+                        routes.tasks.update.url(task.id),
+                        { priority: e.target.value },
+                        { preserveScroll: true },
+                    )
+                }
+                className={INPUT}
+            >
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </GlassSelect>
             <GlassSelect
                 aria-label={`Status of ${task.title}`}
                 value={task.status_id}
@@ -512,7 +544,10 @@ function TaskRow({
                     e.target.value &&
                     router.put(
                         routes.tasks.update.url(task.id),
-                        { assignees: [...mine, Number(e.target.value)] },
+                        {
+                            assignees: [...mine, Number(e.target.value)],
+                            reason: mine.length > 0 ? askWhy() : undefined,
+                        },
                         { preserveScroll: true },
                     )
                 }
@@ -536,7 +571,10 @@ function TaskRow({
                     onClick={() =>
                         router.put(
                             routes.tasks.update.url(task.id),
-                            { assignees: mine.filter((id) => id !== a.id) },
+                            {
+                                assignees: mine.filter((id) => id !== a.id),
+                                reason: askWhy(),
+                            },
                             { preserveScroll: true },
                         )
                     }
@@ -618,6 +656,11 @@ function TaskRow({
         </li>
     );
 }
+
+const askWhy = () =>
+    window.prompt(
+        'Why is this changing? (needed when someone already has it)',
+    ) ?? undefined;
 
 function SubProjectCard({
     sub,
@@ -784,6 +827,7 @@ export default function ProjectShow({
     templates,
     hold,
     milestones,
+    allocation,
     recovery,
     project,
     subProjects,
@@ -855,7 +899,12 @@ export default function ProjectShow({
                     <GlassSelect
                         value={project.pm_employee_id ?? ''}
                         onChange={(e) =>
-                            save({ pm_employee_id: e.target.value || null })
+                            save({
+                                pm_employee_id: e.target.value || null,
+                                reason: project.pm_employee_id
+                                    ? (askWhy() ?? null)
+                                    : null,
+                            })
                         }
                         className={INPUT}
                     >
@@ -907,6 +956,13 @@ export default function ProjectShow({
                     )}
             </div>
 
+            {project.pm_moves.length > 0 && (
+                <ul className="text-xs text-zinc-400">
+                    {project.pm_moves.map((m) => (
+                        <li key={m}>Project manager changed {m}</li>
+                    ))}
+                </ul>
+            )}
             {project.due_moves.length > 0 && (
                 <ul className="text-xs text-zinc-400">
                     {project.due_moves.map((m) => (
@@ -1057,6 +1113,14 @@ export default function ProjectShow({
                     others={subProjects.flatMap((x) => x.tasks)}
                 />
             ))}
+
+            {allocation && (
+                <AllocationPanel
+                    projectId={project.id}
+                    allocation={allocation}
+                    subProjects={subProjects}
+                />
+            )}
 
             <RecoveryPanel
                 projectId={project.id}

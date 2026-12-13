@@ -22,6 +22,11 @@ return [
         'due_soon_days' => (int) env('PROJECT_ALERT_DUE_SOON_DAYS', 1),
         // Tell the PM and Super Admins when a task is still late after this many days.
         'overdue_escalate_after_days' => (int) env('PROJECT_ALERT_OVERDUE_ESCALATE_DAYS', 3),
+        // Higher priority, earlier warnings and quicker escalation (a Super Admin can change these).
+        'due_soon_days_high' => (int) env('PROJECT_ALERT_DUE_SOON_DAYS_HIGH', 2),
+        'due_soon_days_critical' => (int) env('PROJECT_ALERT_DUE_SOON_DAYS_CRITICAL', 3),
+        'overdue_escalate_after_days_high' => (int) env('PROJECT_ALERT_OVERDUE_ESCALATE_DAYS_HIGH', 1),
+        'overdue_escalate_after_days_critical' => (int) env('PROJECT_ALERT_OVERDUE_ESCALATE_DAYS_CRITICAL', 0),
         // Nudge the Team Leader when a sub-project has waited this many days for approval...
         'approval_reminder_days' => (int) env('PROJECT_ALERT_APPROVAL_REMINDER_DAYS', 2),
         // ...and tell the Super Admins after this many.

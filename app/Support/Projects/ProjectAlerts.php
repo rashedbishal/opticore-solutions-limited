@@ -29,15 +29,41 @@ class ProjectAlerts
         return $this->dueSoon() + $this->overdue() + $this->waitingApproval() + $this->projectsOverdue();
     }
 
+    /**
+     * Critical and high priority tasks get their own, earlier timings; the rest
+     * (medium, low) use the usual ones.
+     *
+     * @return array<string, array{0: callable(Builder): mixed, 1: string}>
+     */
+    private function groups(string $base): array
+    {
+        $only = fn (string $priority) => fn ($q) => $q->where('project_tasks.priority', $priority);
+
+        return [
+            'critical' => [$only('critical'), "{$base}_critical"],
+            'high' => [$only('high'), "{$base}_high"],
+            'normal' => [fn ($q) => $q->whereNotIn('project_tasks.priority', ['critical', 'high']), $base],
+        ];
+    }
+
     private function dueSoon(): int
     {
-        $limit = now()->addDays(AgencySettings::int('projects.alerts.due_soon_days'))->toDateString();
+        $sent = 0;
 
-        return $this->eachTask(fn ($q) => $q->whereBetween('project_tasks.due_on', [now()->toDateString(), $limit]), 'task_due_soon', function ($task): int {
-            $to = $this->assignees($task->id);
+        foreach ($this->groups('projects.alerts.due_soon_days') as [$filter, $setting]) {
+            $limit = now()->addDays(AgencySettings::int($setting))->toDateString();
 
-            return $this->notify($to, "Task due soon: {$task->title}", 'A task is due soon', ["\"{$task->title}\" in {$task->project_reference} is due on {$task->due_on}."], $task->project_id);
-        });
+            $sent += $this->eachTask(function ($q) use ($filter, $limit): void {
+                $q->whereBetween('project_tasks.due_on', [now()->toDateString(), $limit]);
+                $filter($q);
+            }, 'task_due_soon', function ($task): int {
+                $to = $this->assignees($task->id);
+
+                return $this->notify($to, "Task due soon: {$task->title}", 'A task is due soon', ["\"{$task->title}\" in {$task->project_reference} is due on {$task->due_on}."], $task->project_id);
+            });
+        }
+
+        return $sent;
     }
 
     private function overdue(): int
@@ -48,13 +74,20 @@ class ProjectAlerts
             return $this->notify($to, "Task overdue: {$task->title}", 'A task is overdue', ["\"{$task->title}\" in {$task->project_reference} was due on {$task->due_on}."], $task->project_id);
         });
 
-        $cutoff = now()->subDays(AgencySettings::int('projects.alerts.overdue_escalate_after_days'))->toDateString();
+        foreach ($this->groups('projects.alerts.overdue_escalate_after_days') as [$filter, $setting]) {
+            $cutoff = now()->subDays(AgencySettings::int($setting))->toDateString();
 
-        return $sent + $this->eachTask(fn ($q) => $q->where('project_tasks.due_on', '<=', $cutoff), 'task_overdue_escalated', function ($task): int {
-            $to = $this->projectManager($task->pm_employee_id)->merge($this->superAdmins());
+            $sent += $this->eachTask(function ($q) use ($filter, $cutoff): void {
+                $q->where('project_tasks.due_on', '<=', $cutoff);
+                $filter($q);
+            }, 'task_overdue_escalated', function ($task): int {
+                $to = $this->projectManager($task->pm_employee_id)->merge($this->superAdmins());
 
-            return $this->notify($to, "Still late: {$task->title}", 'A task is still late', ["\"{$task->title}\" in {$task->project_reference} was due on {$task->due_on} and is still not finished."], $task->project_id);
-        });
+                return $this->notify($to, "Still late: {$task->title}", 'A task is still late', ["\"{$task->title}\" in {$task->project_reference} was due on {$task->due_on} and is still not finished."], $task->project_id);
+            });
+        }
+
+        return $sent;
     }
 
     private function waitingApproval(): int

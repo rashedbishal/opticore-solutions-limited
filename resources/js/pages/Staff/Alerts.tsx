@@ -80,6 +80,10 @@ export default function Alerts({ alerts, digest, pushKey }: Props) {
                 Send me one summary email a day instead of an email for each
                 alert
             </label>
+            <p className="mt-1 text-xs text-theme-muted">
+                Security alerts, approvals waiting for you and payroll always
+                come straight away, whichever you choose.
+            </p>
 
             {pushKey && push && push !== 'unsupported' && (
                 <p className="mt-3 text-sm">

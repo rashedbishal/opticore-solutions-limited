@@ -21,6 +21,18 @@ class EnforceEmergencyControls
             abort(503, 'The client portal is switched off for the moment. Please try again later.');
         }
 
+        if ($request->isMethod('post') && $request->is('register') && EmergencyControls::on(EmergencyControls::REGISTRATION_PAUSED)) {
+            abort(503, 'New registrations are paused for the moment. Please try again later.');
+        }
+
+        // New orders: starting a draft and sending it in. Drafts already saved stay as they are.
+        if ($request->isMethod('post') && $request->is('order-drafts', 'order-drafts/*/submit', 'api/v1/order-drafts', 'api/v1/order-drafts/*/submit')
+            && EmergencyControls::on(EmergencyControls::ORDERS_PAUSED)) {
+            return $request->expectsJson() || $request->is('api/*')
+                ? response()->json(['message' => 'New orders are paused for the moment. Your saved drafts are safe.'], 423)
+                : abort(503, 'New orders are paused for the moment. Your saved drafts are safe; please try again later.');
+        }
+
         $company = $request->user('web')?->company_id;
 
         if ($company !== null) {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\SecurityAlertMail;
 use App\Models\User;
 use App\Support\Clients\ClientCompanies;
+use App\Support\EmergencyControls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -114,6 +115,10 @@ class SocialController extends Controller
 
             $user->update($updates);
         } else {
+            if (EmergencyControls::on(EmergencyControls::REGISTRATION_PAUSED)) {
+                return redirect()->route('login')->with('error', 'New registrations are paused for the moment. Please try again later.');
+            }
+
             $user = User::create([
                 'name' => $socialUser->getName(),
                 'email' => $email,

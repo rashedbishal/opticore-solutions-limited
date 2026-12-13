@@ -33,6 +33,7 @@ export default function Register({
         established_year: '',
         company_address: '',
         company_description: '',
+        trade_licence: null as File | null,
         password: '',
         password_confirmation: '',
     });
@@ -310,6 +311,32 @@ export default function Register({
                                     )}
                                 </div>
                             ))}
+                            <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
+                                <label
+                                    htmlFor="trade_licence"
+                                    className="mb-1 ml-3 block text-[10px] text-theme-muted"
+                                >
+                                    Trade licence (optional, PDF or image)
+                                </label>
+                                <input
+                                    id="trade_licence"
+                                    type="file"
+                                    name="trade_licence"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={(e) =>
+                                        setData(
+                                            'trade_licence',
+                                            e.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                    className="w-full text-xs text-foreground"
+                                />
+                                {errors.trade_licence && (
+                                    <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                        {errors.trade_licence}
+                                    </p>
+                                )}
+                            </div>
                             <datalist id="industry-list">
                                 {industries.map((name) => (
                                     <option key={name} value={name} />

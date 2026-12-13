@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Project;
+use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Http\UploadedFile;
@@ -27,7 +28,10 @@ class Deliverables
             throw ValidationException::withMessages(['sub_project_id' => 'Choose a sub-project of this project.']);
         }
 
-        return Deliverable::create(['project_id' => $project->id, 'sub_project_id' => $subProjectId, 'name' => $name]);
+        // The quotation the client approved says how many revisions are included.
+        $included = DB::table('quotation_versions')->where('id', ServiceOrder::withoutGlobalScopes()->whereKey($project->service_order_id)->value('quotation_version_id'))->value('revisions_included');
+
+        return Deliverable::create(['project_id' => $project->id, 'sub_project_id' => $subProjectId, 'name' => $name] + ($included === null ? [] : ['included_revisions' => (int) $included]));
     }
 
     public function upload(Deliverable $deliverable, UploadedFile $file, Admin $by): DeliverableVersion

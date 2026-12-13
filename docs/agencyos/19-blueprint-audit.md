@@ -165,3 +165,26 @@ The full list of notification events (§16), every field of every form, and the 
 11. Search in the project room and staff chat.
 12. Mandatory alerts, staff digest choice, richer presence states.
 13. Standard HR profile sections and a version chain for letters.
+
+
+## Fixed after this audit (2026-12-14)
+All 13 gaps were built after you answered the design questions; where an item turned out to exist already, only the missing part was added.
+
+1. **Several services in one order.** A Super Admin switches "Let clients put several services in one order" on (Agency settings, group Ordering; off by default). When on, the client adds services from the draft page; each keeps its own form and autosave; the main draft sends them all together. The request keeps the extra services; staff see them on the request; the project gets the templates of every service. Not yet in the mobile API drafts, and quotation lines are still typed by the counselor.
+2. **Trade licence**: optional upload at registration and on the client's profile (with company phone and address); staff can download it from the companies screen. (Company phone was already copied from the account phone at registration.)
+3. **Task priority** Critical, High, Medium (usual), Low: shown and editable on the project page, shown to staff, sorts staff task lists, and Critical and High tasks use their own earlier reminder and escalation days (settings under Project alerts).
+4. **Reassignment and Project Manager history**: old and new people, who, when and why are kept; a reason is required once someone already had it; the old person, new person and Team Leader (or the departments' Team Leaders for a Project Manager change) are told.
+5. **Duplicate a template** as a draft copy ("Copy of ...") with tasks, milestones and budget, not linked to a service.
+6. **Quotation sections**: Scope, Deliverables, Assumptions, Exclusions and "revisions included" on every quotation version (client page, PDF, API); changing them is a new version. Revisions included becomes the default for new deliverables.
+7. **Year-end winner**: HR picks one winner per department per year (anyone in the department, with a note); earlier years stay on record. No automatic proposal.
+8. **Emergency**: two more mother-admin switches, pause client registration (form and social sign-in) and pause new orders (starting and sending a draft; web and API). Saved drafts stay.
+9. **Revenue allocation** per sub-project (percent or fixed amount), must add up to the order total, every change a new version with a reason; profit by department uses the latest allocation, falling back to the older department percentages. (The older per-department percentage split already existed; the audit missed it.)
+10. **Automation triggers** added: quotation approved, sub-project approved, task finished, file waiting for the client's decision.
+11. **Search** inside the project room (staff and client), staff chat, and the Super Admin chat archive.
+12. **Alerts and presence**: the staff daily-digest choice already existed (the audit missed it). Added: security, approvals waiting for the person, and payroll alerts always come straight away. Presence now shows "on break" from the attendance clock.
+13. **HR profile**: qualifications and experience, software proficiency, portfolio links (employee asks, HR approves; HR can edit directly). Letters made again from a template become v2, v3, with the earlier ones kept.
+
+### Not covered
+- Master-project approval as its own trigger (only sub-project approvals are timestamped).
+- Several-service orders are not in the mobile API and are not pre-filled into quotation lines.
+- The JavaScript unit tests (`npm run test`) have 11 failures that were already there before this work (Career, Order draft page, Profile, Staff profile, Employee form, Service edit, Task index, sub-category create); they come from the earlier glass redesign. The PHP suite passes.

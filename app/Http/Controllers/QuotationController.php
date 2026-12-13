@@ -157,6 +157,11 @@ class QuotationController extends Controller
             ])->all(),
             'terms' => $version->fullTerms(),
             'notes' => $version->notes,
+            'scope' => $version->getAttribute('scope'),
+            'assumptions' => $version->getAttribute('assumptions'),
+            'exclusions' => $version->getAttribute('exclusions'),
+            'deliverables_text' => $version->getAttribute('deliverables_text'),
+            'revisions_included' => $version->getAttribute('revisions_included'),
             'estimated_delivery_days' => $version->estimated_delivery_days,
             'valid_until' => $version->valid_until?->toDateString(),
         ];

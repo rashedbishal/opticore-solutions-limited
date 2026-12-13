@@ -32,6 +32,11 @@ interface Props {
         payment_terms: { label: string; percent: number; amount: string }[];
         terms: string | null;
         notes: string | null;
+        scope?: string | null;
+        assumptions?: string | null;
+        exclusions?: string | null;
+        deliverables_text?: string | null;
+        revisions_included?: number | null;
         estimated_delivery_days: number | null;
         valid_until: string | null;
     };
@@ -168,6 +173,30 @@ export default function QuotationShow({ quotation, version }: Props) {
                     received.
                 </p>
             )}
+            {(
+                [
+                    ['scope', 'Scope'],
+                    ['deliverables_text', 'Deliverables'],
+                    ['assumptions', 'Assumptions'],
+                    ['exclusions', 'Exclusions'],
+                ] as const
+            ).map(
+                ([field, label]) =>
+                    version[field] && (
+                        <div key={field} className="mt-4 text-sm text-theme">
+                            <p className="font-bold text-foreground">{label}</p>
+                            <p className="whitespace-pre-line">
+                                {version[field]}
+                            </p>
+                        </div>
+                    ),
+            )}
+            {version.revisions_included !== null &&
+                version.revisions_included !== undefined && (
+                    <p className="mt-4 text-sm text-theme">
+                        Revisions included: {version.revisions_included}
+                    </p>
+                )}
             {version.notes && (
                 <p className="mt-4 text-sm whitespace-pre-line text-theme">
                     {version.notes}

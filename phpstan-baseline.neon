@@ -163,6 +163,12 @@ parameters:
 			path: app/Http/Controllers/Admin/DeliverableController.php
 
 		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: string, reference\: string, status\: string, version\: int\}, Closure\(App\\Models\\Quotation\)\: array\{id\: string, reference\: string, status\: string, version\: int\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Admin/OrderRequestController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\Conversation\:\:\$user\.$#'
 			identifier: property.notFound
 			count: 1
@@ -631,7 +637,7 @@ parameters:
 			path: app/Http/Controllers/SslCommerzPaymentController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: string, title\: string, project\: non\-falsy\-string, status_id\: int, due_on\: string\|null, first_due_on\: string\|null, assignee_ids\: array\<int, int\>, assignees\: array\<int, string\>, extension\: array\{id\: int, by\: string, date\: string, reason\: string\}\|null, flags\: array\<int, array\{id\: int, by\: string, reason\: string\}\>\}, Closure\(App\\Models\\ProjectTask\)\: array\{id\: string, title\: string, project\: non\-falsy\-string, status_id\: int, due_on\: string\|null, first_due_on\: string\|null, assignee_ids\: array\<int, int\>, assignees\: array\<int, string\>, extension\: array\{id\: int, by\: string, date\: string, reason\: string\}\|null, flags\: array\<int, array\{id\: int, by\: string, reason\: string\}\>\} given\.$#'
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: string, title\: string, project\: non\-falsy\-string, status_id\: int, priority\: mixed, due_on\: string\|null, first_due_on\: string\|null, assignee_ids\: array\<int, int\>, assignees\: array\<int, string\>, extension\: array\{id\: int, by\: string, date\: string, reason\: string\}\|null, flags\: array\<int, array\{id\: int, by\: string, reason\: string\}\>\}, Closure\(App\\Models\\ProjectTask\)\: array\{id\: string, title\: string, project\: non\-falsy\-string, status_id\: int, priority\: mixed, due_on\: string\|null, first_due_on\: string\|null, assignee_ids\: array\<int, int\>, assignees\: array\<int, string\>, extension\: array\{id\: int, by\: string, date\: string, reason\: string\}\|null, flags\: array\<int, array\{id\: int, by\: string, reason\: string\}\>\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Staff/TaskController.php

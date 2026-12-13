@@ -72,6 +72,7 @@ class OrderRequestController extends Controller
                 'submitted_by' => $orderRequest->submittedBy?->only(['name', 'email']),
             ],
             'summary' => $orderRequest->answerSummary(),
+            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['service' => $item->service->name, 'summary' => $item->answerSummary()])->all(),
             'quotations' => $orderRequest->quotations()->get()->map(fn (Quotation $quotation): array => [
                 'id' => $quotation->id,
                 'reference' => $quotation->reference,

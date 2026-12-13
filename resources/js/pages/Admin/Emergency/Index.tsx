@@ -9,7 +9,12 @@ const BUTTON =
     'rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-200 disabled:opacity-50';
 
 interface Props {
-    switches: { client_portal: boolean; client_chat: boolean };
+    switches: {
+        client_portal: boolean;
+        client_chat: boolean;
+        registration: boolean;
+        orders: boolean;
+    };
     employees: {
         id: number;
         name: string;
@@ -28,6 +33,16 @@ const SWITCHES = [
         key: 'client_chat',
         label: 'Client messaging',
         help: 'Earlier messages stay readable. Nobody can send new ones.',
+    },
+    {
+        key: 'registration',
+        label: 'Client registration',
+        help: 'Nobody can register a new account, by form or social sign-in. Existing clients sign in as usual.',
+    },
+    {
+        key: 'orders',
+        label: 'New orders',
+        help: 'Clients cannot start or send in a new order. Saved drafts and existing orders keep working.',
     },
 ] as const;
 

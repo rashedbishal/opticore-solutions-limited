@@ -39,6 +39,11 @@ interface VersionData {
     payment_terms: Term[];
     terms: string | null;
     notes: string | null;
+    scope?: string | null;
+    assumptions?: string | null;
+    exclusions?: string | null;
+    deliverables_text?: string | null;
+    revisions_included?: number | null;
     estimated_delivery_days: number | null;
     delivery_confirmed?: string | null;
     can_confirm_delivery?: boolean;
@@ -127,6 +132,15 @@ export default function QuotationEdit({
         ]) as Term[],
         terms: version?.terms ?? defaults.terms,
         notes: version?.notes ?? '',
+        scope: version?.scope ?? '',
+        assumptions: version?.assumptions ?? '',
+        exclusions: version?.exclusions ?? '',
+        deliverables_text: version?.deliverables_text ?? '',
+        revisions_included:
+            version?.revisions_included === null ||
+            version?.revisions_included === undefined
+                ? ''
+                : String(version.revisions_included),
         estimated_delivery_days:
             version?.estimated_delivery_days === null ||
             version?.estimated_delivery_days === undefined
@@ -607,6 +621,44 @@ export default function QuotationEdit({
                         value={data.terms}
                         disabled={!editable}
                         onChange={(e) => setData('terms', e.target.value)}
+                        className={INPUT}
+                    />
+                </div>
+                {(
+                    [
+                        ['scope', 'Scope: what we will do'],
+                        [
+                            'deliverables_text',
+                            'Deliverables, formats and quantities',
+                        ],
+                        ['assumptions', 'Assumptions'],
+                        ['exclusions', 'Exclusions: what is not included'],
+                    ] as const
+                ).map(([field, label]) => (
+                    <div key={field} className="sm:col-span-2">
+                        <label className={LABEL}>{label}</label>
+                        <textarea
+                            aria-label={label}
+                            rows={3}
+                            value={data[field]}
+                            disabled={!editable}
+                            onChange={(e) => setData(field, e.target.value)}
+                            className={INPUT}
+                        />
+                    </div>
+                ))}
+                <div>
+                    <label className={LABEL}>Revisions included</label>
+                    <input
+                        aria-label="Revisions included"
+                        type="number"
+                        min="0"
+                        max="50"
+                        value={data.revisions_included}
+                        disabled={!editable}
+                        onChange={(e) =>
+                            setData('revisions_included', e.target.value)
+                        }
                         className={INPUT}
                     />
                 </div>

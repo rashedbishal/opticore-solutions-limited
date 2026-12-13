@@ -20,6 +20,7 @@ interface Company {
     contact: string | null;
     counselor_id: number | null;
     disabled_features?: string[];
+    has_licence?: boolean;
     billing_name?: string | null;
     billing_email?: string | null;
 }
@@ -60,6 +61,14 @@ function CompanyRow({
                 <strong className="text-white">{company.name}</strong>{' '}
                 <span className="text-xs text-zinc-500">{company.type}</span>
                 <span className="block text-xs">{company.contact}</span>
+                {company.has_licence && (
+                    <a
+                        href={`/admin/companies/${company.id}/trade-licence`}
+                        className="block text-xs text-cyan-300"
+                    >
+                        Download trade licence
+                    </a>
+                )}
                 {company.status === 'suspended' && (
                     <span className="block text-xs text-red-400">
                         Suspended: {company.reason}

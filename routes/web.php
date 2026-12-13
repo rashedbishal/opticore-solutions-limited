@@ -320,6 +320,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         // Profile
         Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::post('/profile/company', [ProfileController::class, 'updateCompany'])->middleware('throttle:20,1')->name('profile.company');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
         Route::patch('/profile/preferences', [ProfileController::class, 'updatePreferences'])->name('profile.preferences');
         Route::delete('/profile', [ProfileController::class, 'deleteAccount'])->name('profile.delete');
@@ -592,6 +593,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     });
     Route::get('companies', [AdminCompanyController::class, 'index'])->name('companies.index');
     Route::post('companies', [AdminCompanyController::class, 'store'])->name('companies.store');
+    Route::get('companies/{company}/trade-licence', [AdminCompanyController::class, 'tradeLicence'])->name('companies.licence');
     Route::put('companies/{company}/counselor', [AdminCompanyController::class, 'assign'])->name('companies.assign');
     Route::post('companies/industries', [AdminCompanyController::class, 'storeIndustry'])->name('companies.industries.store');
     Route::delete('companies/industries/{industry}', [AdminCompanyController::class, 'destroyIndustry'])->name('companies.industries.destroy');
@@ -670,6 +672,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('ranking', [AdminEvaluationController::class, 'ranking'])->name('ranking.index');
         Route::post('ranking', [AdminEvaluationController::class, 'scoreDepartment'])->name('ranking.score');
         Route::post('ranking/tie', [AdminEvaluationController::class, 'settleTie'])->name('ranking.tie');
+        Route::post('winners', [AdminEvaluationController::class, 'pickWinner'])->name('winners.pick');
         Route::post('criteria', [AdminEvaluationController::class, 'storeCriterion'])->name('criteria.store');
         Route::put('criteria/{criterion}', [AdminEvaluationController::class, 'updateCriterion'])->name('criteria.update');
         Route::post('appeals/{appeal}', [AdminEvaluationController::class, 'resolveAppeal'])->name('appeals.resolve');
@@ -717,6 +720,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('templates/{template}/tasks', [AdminProjectTemplateController::class, 'storeTask'])->name('templates.tasks.store');
         Route::delete('templates/{template}/tasks/{task}', [AdminProjectTemplateController::class, 'destroyTask'])->name('templates.tasks.destroy');
         Route::post('{project}/apply-template', [AdminProjectTemplateController::class, 'apply'])->name('templates.apply');
+        Route::put('{project}/revenue-allocation', [AdminProjectController::class, 'saveAllocation'])->name('allocation.save');
         Route::post('{project}/recovery-plans', [AdminProjectRecoveryController::class, 'store'])->name('recovery.store');
         Route::post('recovery-plans/{plan}/decide', [AdminProjectRecoveryController::class, 'decide'])->name('recovery.decide');
         Route::post('recovery-plans/{plan}/apply', [AdminProjectRecoveryController::class, 'apply'])->name('recovery.apply');
@@ -726,6 +730,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('milestones/{milestone}/complete', [AdminProjectMilestoneController::class, 'complete'])->name('milestones.complete');
         Route::post('milestones/{milestone}/move', [AdminProjectMilestoneController::class, 'move'])->name('milestones.move');
         Route::delete('milestones/{milestone}', [AdminProjectMilestoneController::class, 'destroy'])->name('milestones.destroy');
+        Route::post('templates/{template}/duplicate', [AdminProjectTemplateController::class, 'duplicate'])->name('templates.duplicate');
         Route::post('templates/{template}/milestones', [AdminProjectTemplateController::class, 'storeMilestone'])->name('templates.milestones.store');
         Route::delete('templates/{template}/milestones/{milestone}', [AdminProjectTemplateController::class, 'destroyMilestone'])->name('templates.milestones.destroy');
         Route::get('{project}', [AdminProjectController::class, 'show'])->name('show');

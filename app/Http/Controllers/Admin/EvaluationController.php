@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Models\DepartmentYearWinner;
 use App\Models\Employee;
 use App\Models\Evaluation;
 use App\Models\EvaluationAppeal;
@@ -54,8 +55,37 @@ class EvaluationController extends Controller
             ])->all(),
             'criteria' => EvaluationCriterion::query()->orderBy('department_id')->orderBy('id')->get(['id', 'department_id', 'name', 'weight', 'is_active', 'source']),
             'sources' => Measured::SOURCES,
+            'winners' => [
+                'year' => (int) substr($period, 0, 4),
+                'rows' => DepartmentYearWinner::query()->where('year', (int) substr($period, 0, 4))->get()->map(fn (DepartmentYearWinner $w): array => ['department_id' => $w->department_id, 'employee_id' => $w->employee_id, 'note' => $w->note, 'by' => $w->chosen_by_name])->all(),
+                'people' => Employee::query()->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name as name', 'department_id'])->all(),
+                'past' => DepartmentYearWinner::query()->where('year', '<', (int) substr($period, 0, 4))->orderByDesc('year')->limit(60)->get()->map(fn (DepartmentYearWinner $w): string => "{$w->year}: ".($names[$w->employee_id] ?? '?'))->all(),
+            ],
             'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    /**
+     * HR picks one winner per department for a year. Anyone in that department
+     * can be chosen; there is no automatic proposal.
+     */
+    public function pickWinner(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'year' => ['required', 'integer', 'between:2020,2100'],
+            'department_id' => ['required', 'integer'],
+            'employee_id' => ['required', 'integer'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $employee = Employee::query()->inDepartments([$validated['department_id']])->findOrFail($validated['employee_id']);
+
+        DepartmentYearWinner::query()->updateOrCreate(
+            ['year' => $validated['year'], 'department_id' => $validated['department_id']],
+            ['employee_id' => $employee->id, 'note' => $validated['note'] ?? null, 'chosen_by_name' => $request->user('admin')->name],
+        );
+
+        return back()->with('success', 'Winner saved.');
     }
 
     public function ranking(Request $request, DepartmentRanking $ranking): Response

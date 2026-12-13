@@ -127,6 +127,37 @@ class ProjectTemplateController extends Controller
         return $notice === null ? back() : back()->with('success', $notice);
     }
 
+    /**
+     * A copy as a draft: same tasks, milestones and budget. It is not linked to a
+     * service, so it cannot fill projects in until a Super Admin publishes it.
+     */
+    public function duplicate(Request $request, ProjectTemplate $template): RedirectResponse
+    {
+        $template->load(['tasks', 'milestones']);
+
+        DB::transaction(function () use ($template, $request): void {
+            $copy = ProjectTemplate::create([
+                'name' => 'Copy of '.$template->name,
+                'department_id' => $template->department_id,
+                'service_id' => null,
+                'default_budget' => $template->getAttribute('default_budget'),
+                'is_active' => false,
+            ]);
+
+            foreach ($template->tasks as $row) {
+                $copy->tasks()->create($row->only(['position', 'title', 'estimated_hours', 'due_offset_days', 'default_assignee_employee_id', 'depends_on_position', 'auto_assign', 'min_level']));
+            }
+
+            foreach ($template->milestones as $row) {
+                $copy->milestones()->create($row->only(['position', 'name', 'due_offset_days', 'client_facing']));
+            }
+
+            $this->askToPublish($request, $copy);
+        });
+
+        return back()->with('success', 'Copied as a draft. Change it, then ask a Super Admin to publish it.');
+    }
+
     public function storeMilestone(Request $request, ProjectTemplate $template): RedirectResponse
     {
         $validated = $request->validate([

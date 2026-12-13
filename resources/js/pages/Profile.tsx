@@ -1,3 +1,4 @@
+import type { CompanyInfo } from '@/components/Profile/CompanyCard';
 import type { SharedPageProps } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { m as motion } from 'framer-motion';
@@ -41,6 +42,7 @@ import {
 } from '@/actions/App/Http/Controllers/ProfileController';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
+import CompanyCard from '@/components/Profile/CompanyCard';
 import { Button } from '@/components/UI/Button';
 import { Input } from '@/components/UI/input';
 import { Label } from '@/components/UI/label';
@@ -101,6 +103,7 @@ interface Props {
     notifySecurityAlerts: boolean;
     notifyPromotionalEmails: boolean;
     isSocialAccount: boolean;
+    company?: CompanyInfo | null;
 }
 
 const TASK_STATE_STYLES: Record<
@@ -457,6 +460,7 @@ export default function Profile() {
         notifySecurityAlerts = true,
         notifyPromotionalEmails = false,
         isSocialAccount = false,
+        company = null,
         canSelfDelete = true,
     } = usePage<SharedPageProps & Props>().props;
 
@@ -1289,6 +1293,7 @@ export default function Profile() {
                                         </Button>
                                     </div>
                                 </motion.form>
+                                {company && <CompanyCard company={company} />}
                             </TabsContent>
 
                             {/* Security Tab — not rendered for social-login accounts, which have no known password to change */}

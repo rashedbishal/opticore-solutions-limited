@@ -39,6 +39,7 @@ class OrderRequestController extends Controller
                 'counselor' => $orderRequest->counselor_name,
             ],
             'summary' => $orderRequest->answerSummary(),
+            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['service' => $item->service->name, 'summary' => $item->answerSummary()])->all(),
         ]);
     }
 }

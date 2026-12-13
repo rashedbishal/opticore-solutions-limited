@@ -11,6 +11,12 @@ return [
     // A draft expires this many days after it was last saved.
     'draft_expiry_days' => (int) env('ORDER_DRAFT_EXPIRY_DAYS', 30),
 
+    // Whether a client may put several services in one order (a Super Admin switches it, 1 = yes).
+    'multi_service' => (int) env('ORDER_MULTI_SERVICE', 0),
+
+    // Most services in one order.
+    'max_services_per_order' => (int) env('ORDER_MAX_SERVICES', 5),
+
     // Days after the last save on which the client is reminded.
     'draft_reminder_days' => [23, 29],
 ];

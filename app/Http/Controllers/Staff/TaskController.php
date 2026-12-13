@@ -12,6 +12,7 @@ use App\Models\SubProject;
 use App\Models\TaskExtensionRequest;
 use App\Models\TaskTransfer;
 use App\Support\Orders\OrderNotifications;
+use App\Support\Projects\Assignments;
 use App\Support\Projects\Deadlines;
 use App\Support\Projects\Projects;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +47,7 @@ class TaskController extends Controller
             'title' => $t->title,
             'project' => "{$t->subProject->project->reference} · {$t->subProject->name}",
             'status_id' => $t->status_id,
+            'priority' => $t->getAttribute('priority'),
             'due_on' => $t->due_on?->toDateString(),
             'first_due_on' => $t->getAttribute('original_due_on') !== null && substr((string) $t->getAttribute('original_due_on'), 0, 10) !== $t->due_on?->toDateString() ? substr((string) $t->getAttribute('original_due_on'), 0, 10) : null,
             'assignee_ids' => $t->assigneeIds(),
@@ -53,7 +55,7 @@ class TaskController extends Controller
             'extension' => TaskExtensionRequest::query()->where('project_task_id', $t->id)->where('status', 'pending')->get()->map(fn (TaskExtensionRequest $x): array => ['id' => $x->id, 'by' => $x->employee_name, 'date' => $x->requested_due_on->toDateString(), 'reason' => $x->reason])->first(),
             'flags' => ProjectTaskFlag::query()->where('project_task_id', $t->id)->whereNull('resolved_at')->get()->map(fn (ProjectTaskFlag $f): array => ['id' => $f->id, 'by' => $f->employee_name, 'reason' => $f->reason])->all(),
         ];
-        $open = fn (Builder $q): Builder => $q->with(['subProject.project'])->whereHas('status', fn ($s) => $s->where('is_finished', false))->orderByRaw('due_on asc nulls last');
+        $open = fn (Builder $q): Builder => $q->with(['subProject.project'])->whereHas('status', fn ($s) => $s->where('is_finished', false))->orderByRaw("case priority when 'critical' then 0 when 'high' then 1 when 'medium' then 2 else 3 end")->orderByRaw('due_on asc nulls last');
 
         $mine = $open(ProjectTask::query()
             ->whereIn('id', DB::table('project_task_assignees')->where('employee_id', $employee->id)->select('project_task_id'))
@@ -234,7 +236,7 @@ class TaskController extends Controller
 
     public function assign(Request $request, ProjectTask $task): RedirectResponse
     {
-        $validated = $request->validate(['assignees' => ['present', 'array'], 'assignees.*' => ['integer']]);
+        $validated = $request->validate(['assignees' => ['present', 'array'], 'assignees.*' => ['integer'], 'reason' => ['nullable', 'string', 'max:500']]);
         $employee = $this->employee($request);
 
         abort_unless($employee !== null && $this->leadsTask($employee, $task), 404);
@@ -249,7 +251,7 @@ class TaskController extends Controller
             throw ValidationException::withMessages(['assignees' => 'You can only assign people in your own department.']);
         }
 
-        $this->projects->assign($task, array_values(array_unique([...array_intersect($chosen, $team), ...$outsiders])));
+        app(Assignments::class)->changeTask($task, array_values(array_unique([...array_intersect($chosen, $team), ...$outsiders])), $validated['reason'] ?? null, $employee->full_name);
 
         return back();
     }

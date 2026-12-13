@@ -4,10 +4,14 @@ namespace App\Support\Automation;
 
 use App\Models\Admin;
 use App\Models\AutomationRule;
+use App\Models\DeliverableVersion;
 use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\OrderRequest;
 use App\Models\Project;
+use App\Models\ProjectTask;
+use App\Models\Quotation;
+use App\Models\SubProject;
 use App\Support\AgencySettings;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Projects\ProjectRisk;
@@ -29,6 +33,10 @@ class Automation
         'request_unassigned' => ['An order request has no counselor', 'hours waiting'],
         'expense_waiting' => ['A staff expense is not decided', 'days waiting'],
         'project_risk' => ['A project looks at risk', 'risk points (0 to 100)'],
+        'quotation_approved' => ['A client approved a quotation', 'looks back this many hours (0 = one day)'],
+        'subproject_approved' => ['A sub-project was approved', 'looks back this many hours (0 = one day)'],
+        'task_completed' => ['A task was finished', 'looks back this many hours (0 = one day)'],
+        'client_approval_delay' => ['A file waits for the client to decide', 'days waiting'],
     ];
 
     private const STOP_KEY = 'automation.stopped';
@@ -101,9 +109,32 @@ class Automation
                     $found[$project->id] = ["{$project->reference}: ".implode(', ', $risk['reasons']), "/admin/projects/{$project->id}"];
                 }
             }
+        } elseif ($rule->trigger === 'quotation_approved') {
+            foreach (Quotation::withoutGlobalScopes()->where('status', 'approved')->where('decided_at', '>=', now()->subHours($this->lookBack($rule)))->get() as $quotation) {
+                $found[$quotation->id] = ["Quotation {$quotation->reference} was approved by the client", "/admin/quotations/{$quotation->id}"];
+            }
+        } elseif ($rule->trigger === 'subproject_approved') {
+            foreach (SubProject::query()->with('project:id,reference')->where('approval', 'approved')->where('decided_at', '>=', now()->subHours($this->lookBack($rule)))->get() as $sub) {
+                $found[$sub->id] = ["Sub-project \"{$sub->name}\" of {$sub->project?->reference} was approved", "/admin/projects/{$sub->project_id}"];
+            }
+        } elseif ($rule->trigger === 'task_completed') {
+            $rows = ProjectTask::query()->with('subProject.project')->whereHas('status', fn ($q) => $q->where('is_finished', true))->where('updated_at', '>=', now()->subHours($this->lookBack($rule)))->get();
+
+            foreach ($rows as $task) {
+                $found[$task->id] = ["Task \"{$task->title}\" in {$task->subProject->project->reference} is finished", "/admin/projects/{$task->subProject->project_id}"];
+            }
+        } elseif ($rule->trigger === 'client_approval_delay') {
+            foreach (DeliverableVersion::query()->with('deliverable')->whereNotNull('released_at')->whereNull('client_decision')->where('released_at', '<=', now()->subDays(max(1, $rule->threshold)))->get() as $version) {
+                $found[(string) $version->id] = ["\"{$version->deliverable?->name}\" (version {$version->version}) has waited for the client's decision", "/admin/projects/{$version->deliverable?->project_id}"];
+            }
         }
 
         return $found;
+    }
+
+    private function lookBack(AutomationRule $rule): int
+    {
+        return $rule->threshold > 0 ? (int) $rule->threshold : 24;
     }
 
     /**

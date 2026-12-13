@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -68,7 +69,40 @@ class ProfileController extends Controller
             'notifySecurityAlerts' => (bool) $user->notify_security_alerts,
             'notifyPromotionalEmails' => (bool) $user->notify_promotional_emails,
             'isSocialAccount' => (bool) ($user->google_id || $user->facebook_id),
+            'company' => $user->company === null ? null : [
+                'name' => $user->company->name,
+                'phone' => $user->company->phone,
+                'address' => $user->company->address,
+                'has_licence' => $user->company->trade_licence_path !== null,
+            ],
         ]);
+    }
+
+    /**
+     * The client's own company: contact number, address, and the optional trade licence.
+     */
+    public function updateCompany(Request $request): RedirectResponse
+    {
+        $company = $request->user()->company;
+        abort_if($company === null, 404);
+
+        $validated = $request->validate([
+            'phone' => ['nullable', 'string', 'max:32'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'trade_licence' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        $company->fill(['phone' => $validated['phone'] ?? null, 'address' => $validated['address'] ?? null]);
+
+        if ($request->hasFile('trade_licence')) {
+            $old = $company->trade_licence_path;
+            $company->trade_licence_path = $request->file('trade_licence')->store('trade-licences', 'local');
+            $old !== null && Storage::disk('local')->delete($old);
+        }
+
+        $company->save();
+
+        return back()->with('success', 'Company details saved.');
     }
 
     public function update(Request $request): RedirectResponse
