@@ -215,7 +215,7 @@ void main() {
   float spread = h * (0.62 + 0.22 * lift);
   float cd = max(sdf(p - vec2(0.0, h * 0.08)), 0.0);
   float below = smoothstep(-h * 0.5, h * 1.0, p.y);
-  float kindScale = uKind > 0.5 ? 0.55 : 1.0;       // panels cast a gentler shadow
+  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45;   // panels cast a gentler shadow; all are light at rest
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale
                * (1.0 - clamp(uPress * 1.6, 0.0, 1.0));   // a held piece casts no shadow at all
