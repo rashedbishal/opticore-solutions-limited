@@ -52,7 +52,9 @@ class BankReconciliation
             };
 
             try {
-                $day = $format === null ? null : Carbon::createFromFormat($format, $date)?->toDateString();
+                $parsed = $format === null ? null : Carbon::createFromFormat($format, $date);
+                // 2026-02-30 would quietly become 2 March: only real dates count.
+                $day = $parsed !== null && $parsed->format(ltrim($format, '!')) === $date || ($parsed !== null && $format === '!d/m/Y' && $parsed->format('j/n/Y') === ltrim(preg_replace('#(^|/)0#', '$1', $date), '0')) ? $parsed->toDateString() : null;
             } catch (Throwable) {
                 $day = null;
             }
