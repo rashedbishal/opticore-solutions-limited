@@ -217,7 +217,8 @@ void main() {
   float below = smoothstep(-h * 0.5, h * 1.0, p.y);
   float kindScale = uKind > 0.5 ? 0.55 : 1.0;       // panels cast a gentler shadow
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
-                + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale;
+                + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale
+               * (1.0 - 0.7 * clamp(uPress, 0.0, 1.0));   // a held piece casts a lighter shadow
 
   // the waves are light: where one runs near the border it lights up
   float lit = 0.0;
@@ -344,7 +345,8 @@ void main() {
   float below = smoothstep(uHalf.y * 0.2, uHalf.y + hs * 0.15, p.y - uC.y);
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (hs * hs * 0.02))) * below * (1.0 - inside)
-               * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs));
+               * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs))
+               * (1.0 - 0.7 * clamp(uPress, 0.0, 1.0));
 
   float waveLit = 0.0;
   if (d < 40.0 && uOverlay < 0.5) {
@@ -2181,7 +2183,10 @@ export default class GlassEngine {
                     const skew =
                         -S.pullX.x * S.pullY.x * 0.008 - S.slosh.x * 14;
 
-                    if (speed > 0.08) {
+                    // a lifted piece frosts what is under it; a mask or filter on it would cut holes in that frost
+                    const lifted = el.hasAttribute('data-gl-lift');
+
+                    if (speed > 0.08 && !lifted) {
                         el.style.setProperty(
                             'filter',
                             `blur(${speed.toFixed(2)}px)`,
@@ -2202,7 +2207,7 @@ export default class GlassEngine {
 
                     const press = Math.min(Math.max(S.blur.x, 0), 1);
 
-                    if (press > 0.01) {
+                    if (press > 0.01 && !lifted) {
                         const fx = S.mouseX.x - dom.tx + w / 2;
                         const fy = S.mouseY.x - dom.ty + h / 2;
                         const fade = `radial-gradient(circle 85px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.85).toFixed(3)}) 20%, #000)`;
@@ -2236,7 +2241,7 @@ export default class GlassEngine {
                     ? (Array.from(el.children) as HTMLElement[])
                     : [el];
 
-                if (press > 0.01) {
+                if (press > 0.01 && !el.hasAttribute('data-gl-lift')) {
                     const alpha = (1 - press * 0.85).toFixed(3);
 
                     for (const t of targets) {
