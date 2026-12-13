@@ -25,6 +25,39 @@ const MAX_ELEMENTS = 260;
 const WAVE_SCALE = 0.6; // the wave pass is drawn at this fraction of the canvas size
 const MARGIN = 34; // room around an element for its shadow
 
+/** A coloured part of a piece, as fractions of the piece's own box. */
+type Spot = {
+    fx: number;
+    fy: number;
+    fw: number;
+    fh: number;
+    c: string;
+    a: number;
+};
+
+/** 0..1 opacity of a computed CSS colour (rgb, rgba, or the modern `color(... / a)` forms). */
+function alphaOf(c: string): number {
+    if (c === '' || c === 'transparent') {
+        return 0;
+    }
+
+    const slash = c.match(/\/\s*([\d.]+)(%?)\s*\)/);
+
+    if (slash) {
+        return parseFloat(slash[1]) / (slash[2] ? 100 : 1);
+    }
+
+    const m = c.match(/^rgba\(([^)]+)\)/);
+
+    if (m) {
+        const parts = m[1].split(',');
+
+        return parts.length >= 4 ? parseFloat(parts[3]) : 1;
+    }
+
+    return 1;
+}
+
 type Item = {
     el: HTMLElement;
     kind: 'ctl' | 'panel';
@@ -35,6 +68,9 @@ type Item = {
     /** a whole card that behaves like the demo's modal sheet: press anywhere, drag, jelly release */
     sheet: boolean;
     fading?: boolean;
+    /** coloured parts of the piece (icon tiles, text, badges), used to paint what its neighbours reflect */
+    spots?: Spot[];
+    spotsAt?: number;
     /** label effects currently applied (motion blur, skew, fingertip fade) */
     fx?: boolean;
     /** the modal's bloom out of the control that opened it, then its contents swim into focus */
@@ -159,7 +195,7 @@ void main(){
 // The demo's button glass (lens, rim, gloss, lit border, shadow), for a rounded box.
 const GLASS_FRAG = `
 precision highp float;
-uniform sampler2D uW;
+uniform sampler2D uW, uP;
 uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
 uniform float uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform;
 
@@ -276,6 +312,12 @@ void main() {
     }
     behind = sum / 8.0;
   }
+  if (uOverlay < 0.5) {
+    // the rim shows a bent copy of what sits next to it: the colours of the nearest pieces
+    vec4 rf = texture2D(uP, (s + n * (6.0 + depth * 2.0)) / uView);
+    float rm = bend * 0.8;
+    behind = behind * (1.0 - rm * rf.a) + rf.rgb * rm;
+  }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
   float top = clamp(0.5 - c0.y / (h * 2.0), 0.0, 1.0);
@@ -308,7 +350,7 @@ void main() {
 // card, table panel and modal sheet. uSoft is a well blurred copy of the waves, as in the demo.
 const SHEET_FRAG = `
 precision highp float;
-uniform sampler2D uW, uSoft;
+uniform sampler2D uW, uSoft, uP;
 uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
 uniform float uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay;
 
@@ -338,14 +380,16 @@ void main() {
   float inside = 1.0 - smoothstep(-0.7, 0.7, d);
 
   float hs = clamp(min(uHalf.x, uHalf.y), 8.0, 60.0);
-  float lift = clamp(uHover * 0.6 + uPress, 0.0, 1.6);
+  // cards keep a light, steady shadow: hovering or holding one never grows it (modals keep theirs)
+  float lift = uOverlay > 0.5 ? clamp(uHover * 0.6 + uPress, 0.0, 1.6) : 0.0;
   float sd = max(shape(p - vec2(0.0, hs * (0.30 + 0.16 * lift))), 0.0);
   float spread = hs * (0.62 + 0.22 * lift);
   float cd = max(shape(p - vec2(0.0, hs * 0.08)), 0.0);
   float below = smoothstep(uHalf.y * 0.2, uHalf.y + hs * 0.15, p.y - uC.y);
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (hs * hs * 0.02))) * below * (1.0 - inside)
-               * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs));
+               * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs))
+               * mix(0.45 * (1.0 - clamp(uPress * 1.6, 0.0, 1.0)), 1.0, uOverlay);
 
   float waveLit = 0.0;
   if (d < 40.0 && uOverlay < 0.5) {
@@ -410,6 +454,15 @@ void main() {
   vec2 s = uC + (p - uC) * zoom + n * curve * band * 1.15;
   vec3 col = texture2D(uSoft, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
+  {
+    // the rim shows a bent copy of what sits next to it: the colours and shapes of the nearest pieces
+    vec2 tg2 = vec2(-n.y, n.x);
+    vec2 ps = p + n * (8.0 + depth * 2.0);
+    vec4 rf = (texture2D(uP, ps / uView) * 2.0 + texture2D(uP, (ps + tg2 * 10.0) / uView)
+             + texture2D(uP, (ps - tg2 * 10.0) / uView)) * 0.25;
+    float rm = clamp(curve * 1.3, 0.0, 1.0);
+    col = col * (1.0 - rm * rf.a) + rf.rgb * rm;
+  }
   col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid - 0.02 * q.y);
   col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 8.0)));
   col = mix(col, vec3(0.55, 0.56, 0.60), curve * 0.10 * smoothstep(-0.3, 1.0, n.y));
@@ -488,6 +541,12 @@ export default class GlassEngine {
         uPointer: WebGLUniformLocation | null;
         locs: [number, number];
         tex: WebGLTexture;
+    };
+    /** a small picture of the pieces on the page (their colours and parts), which glass rims reflect */
+    private proxy!: {
+        tex: WebGLTexture;
+        canvas: HTMLCanvasElement;
+        ctx: CanvasRenderingContext2D;
     };
     private blit!: {
         prog: WebGLProgram;
@@ -618,6 +677,7 @@ export default class GlassEngine {
 
         for (const n of [
             'uW',
+            'uP',
             'uView',
             'uBox0',
             'uBox1',
@@ -646,6 +706,7 @@ export default class GlassEngine {
 
         for (const n of [
             'uW',
+            'uP',
             'uSoft',
             'uView',
             'uBox0',
@@ -693,6 +754,39 @@ export default class GlassEngine {
         // offscreen target for the waves
         this.target2 = gl.createTexture() as WebGLTexture;
         this.fbo = gl.createFramebuffer() as WebGLFramebuffer;
+
+        const pcanvas = document.createElement('canvas');
+        pcanvas.width = pcanvas.height = 2;
+        const ptex = gl.createTexture() as WebGLTexture;
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, ptex);
+        gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            1,
+            1,
+            0,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            new Uint8Array([0, 0, 0, 0]),
+        );
+
+        for (const [k, v] of [
+            [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+            [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+            [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+            [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+        ]) {
+            gl.texParameteri(gl.TEXTURE_2D, k, v);
+        }
+
+        gl.activeTexture(gl.TEXTURE0);
+        this.proxy = {
+            tex: ptex,
+            canvas: pcanvas,
+            ctx: pcanvas.getContext('2d') as CanvasRenderingContext2D,
+        };
         this.observer = new MutationObserver((mutations) => {
             // a modal that has just been added is picked up at once, before it is first painted, so it can
             // start as a small bead and bloom instead of flashing at full size
@@ -1227,6 +1321,160 @@ export default class GlassEngine {
         );
     }
 
+    /** The coloured parts of a piece (icon tiles, text, badges), as fractions of its box. */
+    private captureSpots(item: Item, r: DOMRect): Spot[] {
+        const spots: Spot[] = [];
+        const nodes = item.el.querySelectorAll<HTMLElement>('*');
+        const limit = Math.min(nodes.length, 90);
+
+        for (let i = 0; i < limit; i++) {
+            const n = nodes[i];
+            const nr = n.getBoundingClientRect();
+
+            if (
+                nr.width < 2 ||
+                nr.height < 2 ||
+                (nr.width > r.width * 0.8 && nr.height > r.height * 0.8)
+            ) {
+                continue;
+            }
+
+            // another glass piece inside is drawn on its own
+            if (n.closest('[data-gl]') !== item.el) {
+                continue;
+            }
+
+            const cs = getComputedStyle(n);
+            const bg = cs.backgroundColor;
+            let c: string | null = null;
+            let a = 0;
+            let rect = { x: nr.left, y: nr.top, w: nr.width, h: nr.height };
+
+            if (alphaOf(bg) > 0.12) {
+                c = bg;
+                a = Math.min(1, alphaOf(bg)) * 0.9;
+            } else if (n.tagName.toLowerCase() === 'svg') {
+                c = cs.color;
+                a = 0.7;
+            } else if (
+                [...n.childNodes].some(
+                    (t) => t.nodeType === 3 && (t.textContent ?? '').trim(),
+                )
+            ) {
+                c = cs.color;
+                a = 0.55;
+                // text reads as a thin bar through the middle of its line
+                const bar = Math.min(nr.height, 14) * 0.6;
+                rect = {
+                    x: nr.left,
+                    y: nr.top + (nr.height - bar) / 2,
+                    w: nr.width,
+                    h: bar,
+                };
+            }
+
+            if (c) {
+                spots.push({
+                    fx: (rect.x - r.left) / r.width,
+                    fy: (rect.y - r.top) / r.height,
+                    fw: rect.w / r.width,
+                    fh: rect.h / r.height,
+                    c,
+                    a,
+                });
+            }
+        }
+
+        return spots;
+    }
+
+    /** Paint the page's pieces into a small texture, so every glass rim can reflect its nearest neighbours. */
+    private buildProxy(view: { w: number; h: number }) {
+        const gl = this.gl;
+        const px = this.proxy;
+        const scale = 0.25;
+        const w = Math.max(2, Math.ceil(view.w * scale));
+        const h = Math.max(2, Math.ceil(view.h * scale));
+
+        if (px.canvas.width !== w || px.canvas.height !== h) {
+            px.canvas.width = w;
+            px.canvas.height = h;
+        }
+
+        const ctx = px.ctx;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, view.w, view.h);
+        const now = performance.now();
+        const ordered = [
+            ...this.items.filter((i) => !i.dom.on),
+            ...this.items.filter((i) => i.dom.on),
+        ];
+
+        for (const item of ordered) {
+            if (!item.el.isConnected) {
+                continue;
+            }
+
+            const r = item.el.getBoundingClientRect();
+
+            if (
+                r.width < 4 ||
+                r.height < 4 ||
+                r.bottom < 0 ||
+                r.top > view.h ||
+                r.right < 0 ||
+                r.left > view.w ||
+                (r.width > view.w * 0.92 && r.height > view.h * 0.7)
+            ) {
+                continue;
+            }
+
+            if (
+                !item.spots ||
+                (!this.active && now - (item.spotsAt ?? 0) > 4000)
+            ) {
+                item.spots = this.captureSpots(item, r);
+                item.spotsAt = now;
+            }
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle =
+                item.kind === 'ctl'
+                    ? 'rgba(255,255,255,0.4)'
+                    : 'rgba(255,255,255,0.3)';
+            ctx.beginPath();
+            ctx.roundRect(r.left, r.top, r.width, r.height, item.radius || 0);
+            ctx.fill();
+
+            for (const sp of item.spots) {
+                ctx.globalAlpha = sp.a;
+                ctx.fillStyle = sp.c;
+                ctx.fillRect(
+                    r.left + sp.fx * r.width,
+                    r.top + sp.fy * r.height,
+                    sp.fw * r.width,
+                    sp.fh * r.height,
+                );
+            }
+        }
+
+        ctx.globalAlpha = 1;
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, px.tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            px.canvas,
+        );
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.activeTexture(gl.TEXTURE0);
+    }
+
     /**
      * A card or control that is held and moved over another one. The glass is drawn on the canvas under the
      * page, so whatever the lower card holds (its text and fields) would stay sharp on top of it. While lifted
@@ -1662,6 +1910,10 @@ export default class GlassEngine {
             gl.viewport(0, 0, pw, ph);
         }
 
+        if (!this.overlay) {
+            this.buildProxy(view);
+        }
+
         // 3. glass elements, parents before children
         const g = this.glass;
         gl.useProgram(g.prog);
@@ -1674,6 +1926,7 @@ export default class GlassEngine {
         gl.vertexAttribPointer(aq, 2, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, this.target2);
         gl.uniform1i(g.u.uW, 0);
+        gl.uniform1i(g.u.uP, 2);
         gl.uniform1f(g.u.uOverlay, this.overlay ? 1 : 0);
         gl.uniform2f(g.u.uView, view.w, view.h);
         gl.uniform1f(g.u.uDpr, view.dpr);
@@ -1694,6 +1947,7 @@ export default class GlassEngine {
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, this.target2);
             gl.uniform1i(g.u.uW, 0);
+            gl.uniform1i(g.u.uP, 2);
             gl.uniform1f(g.u.uOverlay, this.overlay ? 1 : 0);
             gl.uniform2f(g.u.uView, view.w, view.h);
             gl.uniform1f(g.u.uDpr, view.dpr);
@@ -1716,6 +1970,7 @@ export default class GlassEngine {
             gl.activeTexture(gl.TEXTURE0);
             gl.uniform1i(sg.u.uW, 0);
             gl.uniform1i(sg.u.uSoft, 1);
+            gl.uniform1i(sg.u.uP, 2);
             gl.uniform2f(sg.u.uView, view.w, view.h);
             gl.uniform1f(sg.u.uDpr, view.dpr);
         };
