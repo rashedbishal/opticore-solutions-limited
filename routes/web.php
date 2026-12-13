@@ -83,6 +83,7 @@ use App\Http\Controllers\Admin\ProjectClosureController as AdminProjectClosureCo
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\ProjectFileController as AdminProjectFileController;
 use App\Http\Controllers\Admin\ProjectMilestoneController as AdminProjectMilestoneController;
+use App\Http\Controllers\Admin\ProjectRecoveryController as AdminProjectRecoveryController;
 use App\Http\Controllers\Admin\ProjectTemplateController as AdminProjectTemplateController;
 use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
 use App\Http\Controllers\Admin\RecordHistoryController as AdminRecordHistoryController;
@@ -715,6 +716,10 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('templates/{template}/tasks', [AdminProjectTemplateController::class, 'storeTask'])->name('templates.tasks.store');
         Route::delete('templates/{template}/tasks/{task}', [AdminProjectTemplateController::class, 'destroyTask'])->name('templates.tasks.destroy');
         Route::post('{project}/apply-template', [AdminProjectTemplateController::class, 'apply'])->name('templates.apply');
+        Route::post('{project}/recovery-plans', [AdminProjectRecoveryController::class, 'store'])->name('recovery.store');
+        Route::post('recovery-plans/{plan}/decide', [AdminProjectRecoveryController::class, 'decide'])->name('recovery.decide');
+        Route::post('recovery-plans/{plan}/apply', [AdminProjectRecoveryController::class, 'apply'])->name('recovery.apply');
+        Route::post('recovery-actions/{action}/tick', [AdminProjectRecoveryController::class, 'tick'])->name('recovery.tick');
         Route::post('{project}/milestones', [AdminProjectMilestoneController::class, 'store'])->name('milestones.store');
         Route::put('milestones/{milestone}', [AdminProjectMilestoneController::class, 'update'])->name('milestones.update');
         Route::post('milestones/{milestone}/complete', [AdminProjectMilestoneController::class, 'complete'])->name('milestones.complete');

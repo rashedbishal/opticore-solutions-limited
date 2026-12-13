@@ -27,6 +27,7 @@ class Overview
     private const WHERE = [
         'quotation' => ['Quotation', '/admin/quotations'],
         'project_hold' => ['Project hold', '/admin/projects'],
+        'project_recovery' => ['Recovery plan', '/admin/projects'],
         'project_budget' => ['Project budget', '/admin/projects'],
         'expense' => ['Expense', '/admin/expenses'],
         'leave' => ['Leave', '/staff/leave'],

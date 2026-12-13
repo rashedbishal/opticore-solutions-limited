@@ -1,5 +1,6 @@
 import type { ClosureInfo } from '@/components/Projects/ClosureCard';
 import type { Milestone } from '@/components/Projects/MilestonesPanel';
+import type { RecoveryPlan } from '@/components/Projects/RecoveryPanel';
 import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
@@ -9,6 +10,7 @@ import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import ClosureCard, { ClientWaitCard } from '@/components/Projects/ClosureCard';
 import MilestonesPanel from '@/components/Projects/MilestonesPanel';
+import RecoveryPanel from '@/components/Projects/RecoveryPanel';
 import RoomPanel from '@/components/Projects/RoomPanel';
 import adminRoutes from '@/routes/admin';
 
@@ -419,6 +421,7 @@ interface Props {
     templates: { id: number; name: string }[];
     hold: Hold | null;
     milestones: Milestone[];
+    recovery: { can_write: boolean; plans: RecoveryPlan[] };
     project: {
         id: string;
         reference: string;
@@ -781,6 +784,7 @@ export default function ProjectShow({
     templates,
     hold,
     milestones,
+    recovery,
     project,
     subProjects,
     deliverables,
@@ -1053,6 +1057,13 @@ export default function ProjectShow({
                     others={subProjects.flatMap((x) => x.tasks)}
                 />
             ))}
+
+            <RecoveryPanel
+                projectId={project.id}
+                canWrite={recovery.can_write}
+                plans={recovery.plans}
+                employees={employees}
+            />
 
             <MilestonesPanel
                 projectId={project.id}

@@ -22,18 +22,19 @@ Where the blueprint and a later decision of yours differ, the decision wins (the
 
 - **Original-deadline history (§9, §10).** Projects and tasks keep their first due date for good. Every move (by hand, by an approved extension request or a Team Leader's counter-date, or by a hold or a wait on the client ending) is logged with the old and new date, the reason, who and where it came from. Moving a date by hand needs a reason. Shown on the admin project page (project and each task) and on the staff task list. Clients are not shown it. Not done: client approval when a client-facing date moves (needs your rule, PRJ-14).
 
+- **Recovery plans (§17).** On a project page a Team Leader of one of its departments (or a Super Admin) writes a plan: cause, actions with owner and date, new target date, extra cost, extra hours. A new date or extra cost goes to a Super Admin; a plan that only moves work goes to another Team Leader on the project (Super Admins if there is none). Approving changes nothing by itself: the Project Manager (or a Super Admin) then applies the new date, which is logged in the date history with the first date kept. Action owners tick actions off. Extra cost and hours are recorded only; they do not change the budget (financial changes keep their own approval). Not limited to medium/high-risk projects, since you did not choose that condition.
+
 ## Not developed or only partly developed
 | Blueprint item | State |
 |---|---|
-| Separate price-estimate engine shown to the client while ordering (§7/§8) | **Not found.** Pricing sits on quotations; no per-service rate/estimate engine. |
-| Delivery estimate from capacity, holidays, workload (§8) | **Partial.** Estimate is a number on the quotation, not computed from capacity. |
-| Recovery plan for at-risk projects (§17) | **Missing** (risk detection exists, recovery plan does not). |
-| Intervention authority per risk category (§17) | **Partial.** Basic only. |
 | Hourly leave; carry-forward and encashment at year end (§12) | **Missing.** Leave supports 0.5/1 day units only. |
 | Announcements to selected employees, clients, managers (§14) | **Partial.** Audiences are "all" and "department" only. |
 | Salary cycles weekly / project-based (§15) | **Not confirmed.** Single gross salary (PAY-01) is built; other cycles not found. |
 | Mobile app / push (§16) | **Partial.** Browser push for staff; a versioned JSON API was decided (ARC-05) but coverage is thin. |
 | Staging site (ARC-02), off-server backup copy (NFR-03) | **Waiting on you** (server / storage account). |
+
+## Correction (2026-12-14)
+The first version of this report listed the client price estimate and delivery estimate as missing. They are built as you decided: each service has a price range and a days range (BDT), shown to signed-in clients on the order draft as estimates (QUO-02, CAT-16, CAT-17). The blueprint's formula-based pricing and capacity-based delivery engine were replaced by those decisions (fixed packages and counselor-typed custom prices, no automatic formulas), so they are not gaps.
 
 ## Changed by decision (blueprint item deliberately not built as written)
 - Phone OTP before human chat: no verification, details collected only (COM-01).

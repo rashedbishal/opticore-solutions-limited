@@ -15,6 +15,8 @@ use App\Models\Project;
 use App\Models\ProjectBudgetRequest;
 use App\Models\ProjectHold;
 use App\Models\ProjectMilestone;
+use App\Models\ProjectRecoveryAction;
+use App\Models\ProjectRecoveryPlan;
 use App\Models\ProjectStatus;
 use App\Models\ProjectTask;
 use App\Models\ProjectTemplate;
@@ -30,6 +32,7 @@ use App\Support\Projects\Milestones;
 use App\Support\Projects\ProjectRisk;
 use App\Support\Projects\ProjectRoom;
 use App\Support\Projects\Projects;
+use App\Support\Projects\RecoveryPlans;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -173,6 +176,7 @@ class ProjectController extends Controller
                     'assignees' => collect($t->assigneeIds())->map(fn (int $id): array => ['id' => $id, 'name' => $employees[$id] ?? '?'])->all(),
                 ])->all(),
             ])->all(),
+            'recovery' => $this->recoveryProps($project, $admin, $employees),
             'milestones' => $this->milestoneProps($project, $admin, $employees),
             'hold' => $this->holdProps($project, $admin),
             'review' => DB::table('project_reviews')->where('project_id', $project->id)->first(['rating', 'comment']),
@@ -207,6 +211,43 @@ class ProjectController extends Controller
             'employees' => $this->employees(),
             'statuses' => ProjectStatus::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_finished']),
         ]);
+    }
+
+    /**
+     * @param  Collection<int|string, string>  $employees
+     * @return array{can_write: bool, plans: array<int, array<string, mixed>>}
+     */
+    private function recoveryProps(Project $project, ?Admin $admin, $employees): array
+    {
+        $service = app(RecoveryPlans::class);
+
+        return [
+            'can_write' => $admin !== null && $service->mayWrite($project, $admin),
+            'plans' => ProjectRecoveryPlan::query()->where('project_id', $project->id)->with('actions')->latest()->get()->map(function (ProjectRecoveryPlan $plan) use ($service, $admin, $employees): array {
+                $approval = $service->approvalFor($plan);
+                $step = $approval?->steps()->where('status', ApprovalStep::PENDING)->first();
+
+                return [
+                    'id' => $plan->id,
+                    'cause' => $plan->cause,
+                    'new_target_on' => $plan->new_target_on?->toDateString(),
+                    'extra_cost' => $plan->extra_cost,
+                    'extra_hours' => $plan->extra_hours,
+                    'status' => $plan->status,
+                    'written_by' => $plan->written_by_name,
+                    'can_decide' => $plan->status === 'pending' && $approval !== null && $step !== null && $admin !== null && $this->approvals->canDecide($approval, $step, $admin),
+                    'can_apply' => $plan->status === 'approved' && $admin !== null && $service->mayApply($plan->project, $admin),
+                    'can_tick' => $admin !== null && in_array($plan->status, ['pending', 'approved', 'applied'], true),
+                    'actions' => $plan->actions->map(fn (ProjectRecoveryAction $a): array => [
+                        'id' => $a->id,
+                        'title' => $a->title,
+                        'owner' => $a->owner_employee_id === null ? null : ($employees[$a->owner_employee_id] ?? null),
+                        'due_on' => $a->due_on?->toDateString(),
+                        'done' => $a->done_at !== null,
+                    ])->all(),
+                ];
+            })->all(),
+        ];
     }
 
     /**
