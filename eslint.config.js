@@ -132,6 +132,9 @@ export default [
             'resources/js/components/ui/*',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
+            // The galaxy demo is an imported standalone prototype. Keep its
+            // source intact until the later portfolio merge/refactor.
+            'resources/js/design-lab/galaxy/**',
         ],
     },
     prettier, // Turn off all rules that might conflict with Prettier

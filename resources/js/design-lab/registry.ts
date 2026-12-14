@@ -18,12 +18,36 @@ export interface DesignLabDemo {
 
 export const DEMOS: DesignLabDemo[] = [
     {
+        slug: 'home',
+        title: 'Home',
+        description:
+            'The new demo homepage in the jelly glass theme: a logo made of project images that bursts into a fly-through galaxy as you scroll, and a Start button that grows into a name field and then a full-screen services story.',
+        tags: ['Jelly glass', 'WebGL', 'Soft-body physics', 'Iteration 2'],
+        Component: lazy(() => import('./glass-home/HomeDemo')),
+    },
+    {
+        slug: 'glass-specimens',
+        title: 'Glass specimens',
+        description:
+            'Glass shapes to try on their own: a capsule that splits and joins like liquid, and shapes that merge when dragged together.',
+        tags: ['Jelly glass', 'WebGL', 'Motion stage 4'],
+        Component: lazy(() => import('./glass-specimens/SpecimensDemo')),
+    },
+    {
         slug: 'liquid-glass',
         title: 'Liquid Glass control',
         description:
             'A glass sphere that morphs into a control pill, a menu and a scene viewer, with squash, stretch and elastic settles timed against the reference reel.',
         tags: ['GSAP', 'State machine', 'Keyboard accessible'],
         Component: lazy(() => import('./liquid-glass/LiquidGlassDemo')),
+    },
+    {
+        slug: 'galaxy',
+        title: 'Galaxy portfolio',
+        description:
+            'The imported spatial portfolio prototype: Opticore’s mark dissolves into a flight through image-based work, with project details in a glass panel.',
+        tags: ['Three.js', 'Spatial portfolio', 'Imported prototype'],
+        Component: lazy(() => import('./galaxy/App')),
     },
 ];
 

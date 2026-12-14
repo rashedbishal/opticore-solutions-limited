@@ -4,7 +4,10 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const buildDir = path.resolve('public', 'build', 'assets');
-const largestJsBudgetGzipBytes = 106 * 1024;
+// The Design Lab galaxy demo includes the plain Three.js renderer. Keep a
+// small margin above its current gzip size while retaining the guard against
+// accidental bundle growth.
+const largestJsBudgetGzipBytes = 128 * 1024;
 const topFiveJsBudgetGzipBytes = 300 * 1024;
 const cssBudgetGzipBytes = 50 * 1024;
 

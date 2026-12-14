@@ -1,0 +1,284 @@
+/*
+ * Glass theme DOM layer. Everything is scoped under `.gl-stage`, so nothing
+ * here can affect the storefront even after this file has loaded.
+ * The glass itself is drawn by WebGL; these rules only make the DOM
+ * elements transparent hit areas, and provide the CSS fallback.
+ */
+
+.gl-stage {
+    position: relative;
+    min-height: 100dvh;
+    color: var(--gl-ink);
+    font-family: var(--gl-font);
+    background: linear-gradient(var(--gl-canvas-top), var(--gl-canvas-bottom));
+}
+
+.gl-stage .gl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.gl-stage .gl-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* Transparent hit area: the glass under it is drawn by the canvas. */
+.gl-stage .gl-hit {
+    appearance: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.gl-stage .gl-hit {
+    border-radius: 999px;
+}
+
+/* Jelly that can be held and dragged: touch moves it, not the page. */
+.gl-stage .gl-drag {
+    touch-action: none;
+}
+
+/* Buttons: a visible ring. Fields show focus as a lit rim on the glass. */
+.gl-stage .gl-hit:focus-visible {
+    outline: 2px solid var(--gl-accent);
+    outline-offset: 6px;
+}
+
+.gl-stage .gl-field {
+    display: flex;
+    align-items: center;
+}
+
+.gl-stage .gl-field input {
+    appearance: none;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0 20px;
+    color: var(--gl-ink-active);
+    font: inherit;
+    font-size: 18px;
+    outline: none;
+    caret-color: var(--gl-accent);
+}
+
+.gl-stage .gl-field input::placeholder {
+    color: var(--gl-ink-muted);
+}
+
+/* Labels drawn in the glass keep a hidden DOM copy for screen readers. */
+.gl-stage .gl-label-dom {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Fallback: no WebGL2. A layered CSS glass, static, readable.              */
+/* ---------------------------------------------------------------------- */
+
+.gl-stage.gl-fallback .gl-canvas {
+    display: none;
+}
+
+.gl-stage.gl-fallback .gl-body {
+    background:
+        radial-gradient(
+            120% 140% at 30% 0%,
+            rgb(255 255 255 / 0.55),
+            rgb(255 255 255 / 0.12) 60%
+        ),
+        rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.6),
+        inset 0 -8px 16px -10px rgb(0 0 0 / 0.12),
+        0 18px 30px -18px rgb(0 0 0 / 0.35);
+    border-radius: var(--gl-radius, 999px);
+}
+
+.gl-stage.gl-fallback .gl-body--inset {
+    background: rgb(0 0 0 / 0.05);
+    box-shadow:
+        inset 0 2px 6px rgb(0 0 0 / 0.15),
+        inset 0 -1px 0 rgb(255 255 255 / 0.6);
+    border-radius: 18px;
+}
+
+.gl-stage.gl-fallback .gl-label-dom {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+/* Content inside a growing body appears once the glass has mostly grown. */
+.gl-stage .gl-reveal {
+    animation: gl-reveal 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 160ms both;
+}
+
+@keyframes gl-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+        filter: blur(6px);
+    }
+}
+
+/* Contents of a shape that is changing: they arrive blurred and sharpen,
+   and blur and stretch away before it moves. */
+.gl-stage .gl-change-in {
+    animation: gl-change-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.gl-stage .gl-change-out {
+    animation: gl-change-out 150ms ease-in both;
+}
+
+@keyframes gl-change-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96, 1.04);
+        filter: blur(12px);
+    }
+}
+
+@keyframes gl-change-out {
+    to {
+        opacity: 0;
+        transform: scale(1.05, 0.96);
+        filter: blur(12px);
+    }
+}
+
+/* A native range laid over a glass slider: it does the input, the glass
+   does the looking. Its thumb is as wide as the glass one. */
+.gl-stage .gl-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.gl-stage .gl-range::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--gl-thumb);
+    height: 64px;
+}
+
+.gl-stage .gl-range::-moz-range-thumb {
+    width: var(--gl-thumb);
+    height: 64px;
+    border: 0;
+}
+
+/* Rows and icon buttons inside glass. */
+.gl-stage .gl-row,
+.gl-stage .gl-icon {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--gl-ink-active);
+    font: inherit;
+    cursor: pointer;
+}
+
+.gl-stage .gl-row {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.gl-stage .gl-row:hover {
+    background: rgb(120 128 145 / 0.12);
+}
+
+.gl-stage .gl-row--on,
+.gl-stage .gl-row--on:hover {
+    background: rgb(120 128 145 / 0.22);
+    color: var(--gl-accent);
+}
+
+.gl-stage .gl-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 999px;
+}
+
+.gl-stage .gl-row:focus-visible,
+.gl-stage .gl-icon:focus-visible {
+    outline: 2px solid var(--gl-accent);
+    outline-offset: -2px;
+}
+
+/* Drawn by the glass itself: the page's copy stays for input, focus and
+   screen readers, but unseen. */
+.gl-stage .gl-drawn button.gl-row,
+.gl-stage .gl-drawn button.gl-row:hover,
+.gl-stage .gl-drawn button.gl-icon {
+    background: transparent;
+    color: transparent;
+}
+
+/* A panel whose text and pictures the glass draws: the page's copy stays for
+   layout and screen readers, unseen. Glass bodies inside it keep their own. */
+.gl-stage .gl-inked {
+    -webkit-text-fill-color: transparent;
+}
+
+.gl-stage .gl-inked .gl-body {
+    -webkit-text-fill-color: currentcolor;
+}
+
+.gl-stage .gl-inked > canvas,
+.gl-stage .gl-inked > div > canvas {
+    opacity: 0;
+}
+
+.gl-stage .gl-moving button:focus-visible {
+    outline-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gl-stage .gl-change-in,
+    .gl-stage .gl-change-out {
+        animation-duration: 1ms;
+    }
+
+    .gl-stage .gl-reveal {
+        animation-duration: 1ms;
+        animation-delay: 0ms;
+    }
+}

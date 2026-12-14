@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(file \"new home page flow\"/*)",
+      "Bash(pdfinfo \"opticore solutions ltd \\( Brand Style Guide \\)  final.pdf\")",
+      "Bash(echo \"eslint=$?\")",
+      "WebFetch(domain:gpg.dops.agency)",
+      "WebFetch(domain:vadimcarazan.com)",
+      "WebFetch(domain:www.youtube.com)",
+      "Bash(montage gpg-0[0-7].jpg -tile 4x2 -geometry 720x450+4+4 gpgA.jpg)",
+      "Bash(montage gpg-0[8-9].jpg gpg-1*.jpg -tile 4x2 -geometry 720x450+4+4 gpgB.jpg)",
+      "Bash(montage vadim-*.jpg -tile 4x2 -geometry 720x450+4+4 vadimA.jpg)",
+      "Bash(ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv \"/media/saadman/data3/Projects/Opticore solutions design research/Garvinpromo.mp4\")",
+      "ClaudeInChromeDomain(vadimcarazan.com)",
+      "ClaudeInChromeDomain(127.0.0.1:8000)",
+      "mcp__claude-in-chrome__browser_batch",
+      "ClaudeInChromeDomain(gpg.dops.agency)",
+      "WebSearch",
+      "Bash(journalctl -k --since \"-20 min\")",
+      "Bash(ffprobe -v error -select_streams v -show_entries stream=width,height,duration -of csv=p=0 public/design-lab/tree-grow.mp4)",
+      "Bash(ffmpeg -v error -y -i public/design-lab/tree-grow.mp4 -vf \"fps=0.5,scale=320:-1,tile=3x3\" -frames:v 1 /tmp/claude-1000/s/211384004678/scratchpad/probe/tree.png)",
+      "ClaudeInChromeDomain(192.168.0.113:8000)"
+    ]
+  }
+}
