@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-14 (after the blueprint audit, its 13 gap fixes and the test pass)
 **Overall progress: about 97%** of the full plan is built in code (every item of the blueprint that needs no outside account or decision, plus the 456 planning decisions).
-**Live for real users: 0%.** Nothing has been deployed yet.
+**Deployed:** yes, to the production server on 2026-12-14 (release `01ed9cad`; 238 migrations run, none pending; backup taken first). **Used by real staff and clients: not yet**: no workflow has been clicked through with real people, departments and employees are still empty, `qpdf` is not installed, there is no off-server backup copy and the SSLCommerz keys are not set.
 
 (When this project began on 2026-12-07 the figure was about 4%: the existing website and a few
 existing pieces.)
@@ -332,8 +332,8 @@ Total weight: 191. Points done: 177.4. Overall: 177.4 / 191 = **93%**.
 
 ## Risks and decisions waiting
 
-1. **Nothing is deployed.** The first deploy now carries well over 100 commits and about 78 new database
-   migrations. It should be preceded by a full check and a click-through of the main screens.
+1. **Deployed on 2026-12-14, not yet in real use.** The deploy carried about 345 commits and 134 new migration files
+   It still needs a click-through of the main screens with real staff.
 2. **Check first:** project room internal notes (clients must never see them), staff alert emails,
    payroll, accounting, refunds and credit notes, and the sign-in changes.
 3. **Lawyer:** overtime pay (none), unused leave expiring, and the data deletion rules.
@@ -368,6 +368,7 @@ and republished to the same link, so the link never changes.
 | Date | Overall | What changed |
 | --- | --- | --- |
 | 2026-12-07 | 4% | Starting point: existing website, chat, offers, payments, leads. |
+| 2026-12-14 | 97% | Deployed to the production server (CI green, backup taken first). Still to do: first-day set-up, a real click-through, `qpdf`, an off-server backup copy, SSLCommerz keys. |
 | 2026-12-10 | 22% | Foundations, client accounts, ordering, quotations, invoices, reminders built and merged. Not deployed. |
 | 2026-12-10 | 23% | HR basics: departments, Team Leaders, job titles, employee records and HR screens. |
 | 2026-12-10 | 24% | Employee portal, leaving the company with login block, online invoice payment. Not deployed, not tested in sandbox. |
