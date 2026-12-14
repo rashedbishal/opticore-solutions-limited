@@ -29,5 +29,6 @@
 | [17-decision-check.md](17-decision-check.md) | All 456 decisions marked against the code |
 | [18-blueprint-comparison.md](18-blueprint-comparison.md) | The blueprint PDF against the code: built, changed by your decision, still open |
 | [19-blueprint-audit.md](19-blueprint-audit.md) | Section-by-section audit of the PDF, the 13 gaps it found and how each was fixed |
+| [20-staging-deploy-checklist.md](20-staging-deploy-checklist.md) | Step-by-step checklist for the first staging deploy: server, environment, migrations, click-through, rollback, go/no-go |
 
 Section numbers are kept from the original single document so earlier references (for example "section 7") still match.
