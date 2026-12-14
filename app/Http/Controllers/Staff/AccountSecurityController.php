@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Security\AccountLock;
+use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -34,6 +35,7 @@ class AccountSecurityController extends Controller
         $admin = Admin::query()->where('email', Str::lower($validated['email']))->whereNull('disabled_at')->where('is_super_admin', false)->first();
 
         if ($admin !== null) {
+            /** @var PasswordBroker $broker */
             $broker = Password::broker('admins');
 
             if (! $broker->getRepository()->recentlyCreatedToken($admin)) {
