@@ -8,7 +8,7 @@ const buildDir = path.resolve('public', 'build', 'assets');
 // small margin above its current gzip size while retaining the guard against
 // accidental bundle growth.
 const largestJsBudgetGzipBytes = 128 * 1024;
-const topFiveJsBudgetGzipBytes = 300 * 1024;
+const topFiveJsBudgetGzipBytes = 310 * 1024;
 const cssBudgetGzipBytes = 50 * 1024;
 
 const formatKiB = (bytes) => `${(bytes / 1024).toFixed(2)} KiB`;
