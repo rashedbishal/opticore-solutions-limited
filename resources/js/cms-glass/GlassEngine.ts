@@ -222,11 +222,18 @@ vec4 reflectNear(vec2 s, vec2 n, float depth) {
   vec3 wc = wal > 0.001 ? wsum / wal : vec3(1.0);
   float ncover = clamp(nal / 4.0, 0.0, 1.0);
   float wcover = clamp(wal / (4.0 * 2.4), 0.0, 1.0);
-  float lineW = exp(-depth / 2.4) * 0.5 * ncover;
-  float glowW = exp(-depth / 11.0) * 0.34 * wcover;
+  // glossy: the border is a lit sheen that is brighter on the sides facing the light, in the same thin band as
+  // the existing rim (the width does not change), and it carries the colours of the nearest pixels
+  float facing = dot(n, normalize(vec2(-0.55, -0.83)));
+  float spec = pow(max(facing, 0.0), 3.0) + 0.75 * pow(max(-facing, 0.0), 3.0);
+  float gloss = 0.55 + 0.45 * spec;
+  float band = exp(-pow((depth - 1.1) / 1.5, 2.0));
+  float lineW = band * 0.8 * gloss * ncover;
+  float glowW = exp(-depth / 6.0) * 0.22 * wcover;
   float tot = lineW + glowW;
-  vec3 rc = tot > 0.001 ? (nc * lineW + wc * glowW) / tot : vec3(1.0);
-  return vec4(rc, clamp(tot, 0.0, 0.62));
+  vec3 lit = mix(nc, vec3(1.0), 0.3);
+  vec3 rc = tot > 0.001 ? (lit * lineW + wc * glowW) / tot : vec3(1.0);
+  return vec4(rc, clamp(tot, 0.0, 0.8));
 }
 `;
 
