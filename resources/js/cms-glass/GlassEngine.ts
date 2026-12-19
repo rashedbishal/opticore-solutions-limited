@@ -345,7 +345,8 @@ void main() {
   // see-through lens: the middle magnifies what is behind, the rim bends it
   float mag = clamp(30.0 / max(uHalf.y, 1.0), 0.0, 1.0);
   vec2 q0 = uDeform < 0.5 ? p : rest(p) * uScale;
-  vec2 view = s - q0 * vec2(0.32, 0.42) * mag + n * bend * h * 1.15;
+  // no bending zone at the rim: the whole piece is magnified evenly
+  vec2 view = s - q0 * vec2(0.32, 0.42) * mag;
   vec3 behind = waves(view);
   if (uKind < 0.5 && uOverlay < 0.5) {
     // a light frosted blur, a little stronger toward the rim (the demo's 'frosted' view, fewer taps)
@@ -502,7 +503,8 @@ void main() {
   }
 
   float zoom = mix(0.62, 0.86, smoothstep(30.0, 120.0, min(uHalf.x, uHalf.y)));
-  vec2 s = uC + (p - uC) * zoom + n * curve * band * 1.15;
+  // no bending zone at the rim: the whole piece is magnified evenly
+  vec2 s = uC + (p - uC) * zoom;
   vec3 col = texture2D(uSoft, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
   if (uSceneOn > 0.5 && uOverlay < 0.5) {
