@@ -599,6 +599,7 @@ export default class GlassEngine {
         tex: WebGLTexture;
     };
     /** a small picture of the pieces on the page (their colours and parts), which glass rims reflect */
+    private raised = new Map<HTMLElement, { z: string; pos: string }>();
     private proxy!: {
         tex: WebGLTexture;
         canvas: HTMLCanvasElement;
@@ -1530,6 +1531,49 @@ export default class GlassEngine {
      * the element frosts what is behind it, as Apple's glass does: the lower content blurs and softens, and
      * the element sits above its neighbours even when it has no position of its own.
      */
+    /**
+     * A raised z-index only counts inside its own stacking context. A card in a grid is often wrapped (a
+     * transform, an animation wrapper), and every wrapper is painted in page order, so the cards in later
+     * wrappers would paint over a card that is being held. While it is held, its wrappers are raised with it.
+     */
+    private raiseWrappers(el: HTMLElement) {
+        const stop = el.closest('main') ?? document.body;
+        let node = el.parentElement;
+
+        while (node && node !== stop && node !== document.body) {
+            const prev = {
+                z: node.style.getPropertyValue('z-index'),
+                pos: node.style.getPropertyValue('position'),
+            };
+            this.raised.set(node, prev);
+
+            if (getComputedStyle(node).position === 'static') {
+                node.style.setProperty('position', 'relative');
+            }
+
+            node.style.setProperty('z-index', '45');
+            node = node.parentElement;
+        }
+    }
+
+    private lowerWrappers() {
+        for (const [node, prev] of this.raised) {
+            if (prev.z) {
+                node.style.setProperty('z-index', prev.z);
+            } else {
+                node.style.removeProperty('z-index');
+            }
+
+            if (prev.pos) {
+                node.style.setProperty('position', prev.pos);
+            } else {
+                node.style.removeProperty('position');
+            }
+        }
+
+        this.raised.clear();
+    }
+
     private frost(el: HTMLElement, lift: number) {
         if (this.overlay) {
             return;
@@ -1539,6 +1583,7 @@ export default class GlassEngine {
 
         if (!on && lift > 10) {
             el.setAttribute('data-gl-lift', '');
+            this.raiseWrappers(el);
 
             // z-index only counts on a positioned element
             if (getComputedStyle(el).position === 'static') {
@@ -1569,6 +1614,7 @@ export default class GlassEngine {
             );
         } else if (on && lift < 3) {
             el.removeAttribute('data-gl-lift');
+            this.lowerWrappers();
 
             if (el.hasAttribute('data-gl-lift-pos')) {
                 el.style.removeProperty('position');
@@ -2435,7 +2481,11 @@ export default class GlassEngine {
                         dom.sx = nsx;
                         dom.sy = nsy;
                         dom.on = true;
-                        el.style.setProperty('z-index', '40');
+                        // a piece that is only reacting sits at 40; the one being held sits above all of them
+                        el.style.setProperty(
+                            'z-index',
+                            el.hasAttribute('data-gl-lift') ? '45' : '40',
+                        );
                         el.style.setProperty('will-change', 'translate, scale');
                         this.frost(
                             el,
