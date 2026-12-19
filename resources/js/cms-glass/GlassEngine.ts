@@ -25,25 +25,25 @@ const MAX_ELEMENTS = 260;
 const WAVE_SCALE = 0.6; // the wave pass is drawn at this fraction of the canvas size
 const MARGIN = 34; // room around an element for its shadow
 
-/** A coloured part of a piece, as fractions of the piece's own box. */
-type Spot = {
-    fx: number;
-    fy: number;
-    fw: number;
-    fh: number;
+/** How a mark is painted into the map the rims reflect: a colour area, a real line of text, or an icon. */
+type MarkLook = {
     c: string;
     a: number;
+    /** a line of text, drawn in its own font */
+    t?: string;
+    f?: string;
+    ls?: string;
+    /** an icon, as the serialised svg */
+    svg?: string;
+    /** corner radius of a coloured area */
+    r?: number;
 };
 
-/** A coloured part of the page itself (outside any glass piece), in page coordinates. */
-type PageSpot = {
-    x: number;
-    y: number;
-    w: number;
-    h: number;
-    c: string;
-    a: number;
-};
+/** A mark on a glass piece, as fractions of the piece's own box. */
+type Spot = MarkLook & { fx: number; fy: number; fw: number; fh: number };
+
+/** A mark on the page itself (outside any glass piece), in page coordinates. */
+type PageSpot = MarkLook & { x: number; y: number; w: number; h: number };
 
 /** 0..1 opacity of a computed CSS colour (rgb, rgba, or the modern `color(... / a)` forms). */
 function alphaOf(c: string): number {
@@ -207,43 +207,23 @@ void main(){
 // Returns the colour to tint the rim with, and how much.
 const REFLECT_GLSL = `
 vec4 reflectNear(vec2 s, vec2 n, float depth) {
-  // The border is glossy, and what it reflects is whatever sits beside it: text, icons and coloured areas, in
-  // their own colours, only on the stretch of the border they are next to. Nothing near means nothing reflected.
-  // The deeper a point is inside the rim, the further out it looks (as through a thick lens).
+  // A glossy border is a thin curved mirror: it shows, sharply, what lies just beyond the edge. The deeper a
+  // point is inside the rim, the further out its ray reaches (about 2 to 20px), so the nearest text, icons and
+  // coloured areas appear in the border in their own colours and shapes, exactly where they are.
   vec2 tg = vec2(-n.y, n.x);
-  vec3 nsum = vec3(0.0);
-  float nal = 0.0;
-  vec3 wsum = vec3(0.0);
-  float wal = 0.0;
-  for (int j = -2; j <= 2; j++) {
-    float fj = float(j);
-    float wj = j == 0 ? 2.0 : (abs(fj) < 1.5 ? 1.4 : 0.7);
-    vec4 a = texture2D(uP, (s + n * (3.0 + depth * 2.0) + tg * fj * 5.0) / uView);
-    vec4 b = texture2D(uP, (s + n * (10.0 + depth * 2.0) + tg * fj * 7.0) / uView);
-    vec4 c = texture2D(uP, (s + n * (20.0 + depth * 2.0) + tg * fj * 10.0) / uView);
-    nsum += (a.rgb * 1.0 + b.rgb * 0.7 + c.rgb * 0.4) * wj;
-    nal += (a.a * 1.0 + b.a * 0.7 + c.a * 0.4) * wj;
-    vec4 d = texture2D(uP, (s + n * (34.0 + depth * 2.0) + tg * fj * 16.0) / uView);
-    wsum += d.rgb * wj;
-    wal += d.a * wj;
-  }
-  float wn = 7.0 * 2.1;
-  vec3 nc = nal > 0.001 ? nsum / nal : vec3(1.0);
-  vec3 wc = wal > 0.001 ? wsum / wal : vec3(1.0);
-  float ncover = clamp(nal / wn * 3.0, 0.0, 1.0);
-  float wcover = clamp(wal / 7.0 * 2.5, 0.0, 1.0);
+  float reach = 2.0 + depth * 3.5;
+  vec4 a = texture2D(uP, (s + n * reach) / uView);
+  vec4 b = texture2D(uP, (s + n * reach + tg) / uView);
+  vec4 c = texture2D(uP, (s + n * reach - tg) / uView);
+  vec4 t = (a * 2.0 + b + c) * 0.25;
+  vec3 col = t.a > 0.002 ? t.rgb / t.a : vec3(1.0);
+  // glass stays bright: a reflection of dark text is kept a little lit
+  col = mix(col, vec3(1.0), 0.12);
   // gloss: brighter on the sides facing the light, in the same thin band as the existing rim
   float facing = dot(n, normalize(vec2(-0.55, -0.83)));
   float spec = pow(max(facing, 0.0), 3.0) + 0.75 * pow(max(-facing, 0.0), 3.0);
-  float gloss = 0.7 + 0.3 * spec;
   float band = exp(-pow((depth - 1.1) / 1.5, 2.0));
-  float lineW = band * 0.95 * gloss * ncover;
-  float glowW = exp(-depth / 6.0) * 0.2 * wcover;
-  float tot = lineW + glowW;
-  // dark text reflects as a darker line, but glass stays bright: the reflection is kept partly lit
-  vec3 lit = mix(nc, vec3(1.0), 0.35);
-  vec3 rc = tot > 0.001 ? (lit * lineW + wc * glowW) / tot : vec3(1.0);
-  return vec4(rc, clamp(tot, 0.0, 0.85));
+  return vec4(col, clamp(t.a * band * (1.5 + 0.5 * spec), 0.0, 0.95));
 }
 `;
 
@@ -1375,44 +1355,80 @@ export default class GlassEngine {
         );
     }
 
+    /** The lines of a text node, each with the box it occupies, so every line can be drawn in its own place. */
+    private textLines(
+        t: Text,
+        range: Range,
+    ): { text: string; rect: DOMRect }[] {
+        const str = t.textContent ?? '';
+        range.selectNodeContents(t);
+
+        if (range.getClientRects().length <= 1) {
+            return [{ text: str, rect: range.getBoundingClientRect() }];
+        }
+
+        const out: { text: string; rect: DOMRect }[] = [];
+        const limit = Math.min(str.length, 1200);
+        let start = 0;
+        let top: number | null = null;
+
+        for (let i = 0; i < limit; i++) {
+            range.setStart(t, i);
+            range.setEnd(t, i + 1);
+            const cr = range.getBoundingClientRect();
+
+            if (cr.width === 0 && cr.height === 0) {
+                continue;
+            }
+
+            if (top !== null && Math.abs(cr.top - top) > cr.height * 0.6) {
+                range.setStart(t, start);
+                range.setEnd(t, i);
+                out.push({
+                    text: str.slice(start, i),
+                    rect: range.getBoundingClientRect(),
+                });
+                start = i;
+            }
+
+            top = cr.top;
+        }
+
+        range.setStart(t, start);
+        range.setEnd(t, limit);
+        out.push({
+            text: str.slice(start, limit),
+            rect: range.getBoundingClientRect(),
+        });
+
+        return out;
+    }
+
     /**
-     * What a piece is made of, as the glass around it would see it: its coloured areas, its icons and its
-     * lines of text, each at its own colour, as fractions of the piece's box. Nothing is boosted or picked
-     * out; the blur and the bend in the shader do the rest.
+     * Everything visible inside a root, as marks: coloured areas (with their corner radius), icons (as the real
+     * svg) and every line of text (as the real string in its real font and colour). This is what a glossy border
+     * would literally mirror, so nothing is blurred, boosted or approximated by a bar.
      */
-    private captureSpots(item: Item, r: DOMRect): Spot[] {
-        const spots: Spot[] = [];
-        const own = (n: Element) => n.closest('[data-gl]') === item.el;
-        const push = (
+    private collectMarks(
+        root: Element,
+        belongs: (n: Element) => boolean,
+        emit: (
             x: number,
             y: number,
             w: number,
             h: number,
-            c: string,
-            a: number,
-        ) => {
-            if (w < 1 || h < 1 || a <= 0.01) {
-                return;
-            }
-
-            spots.push({
-                fx: (x - r.left) / r.width,
-                fy: (y - r.top) / r.height,
-                fw: w / r.width,
-                fh: h / r.height,
-                c,
-                a,
-            });
-        };
-
-        // coloured areas and icons
-        const nodes = item.el.querySelectorAll<HTMLElement>('*');
-        const limit = Math.min(nodes.length, 140);
+            look: MarkLook,
+        ) => void,
+        skipBig: { w: number; h: number } | null,
+    ) {
+        const nodes = root.querySelectorAll<HTMLElement>('*');
+        const limit = Math.min(nodes.length, 260);
+        let svgs = 0;
 
         for (let i = 0; i < limit; i++) {
             const n = nodes[i];
 
-            if (!own(n)) {
+            if (!belongs(n)) {
                 continue;
             }
 
@@ -1422,66 +1438,130 @@ export default class GlassEngine {
                 continue;
             }
 
+            if (
+                skipBig &&
+                nr.width > skipBig.w * 0.9 &&
+                nr.height > skipBig.h * 0.9
+            ) {
+                continue;
+            }
+
             const cs = getComputedStyle(n);
 
             if (n.tagName.toLowerCase() === 'svg') {
-                // an icon is thin strokes: about a third of its box is ink
-                push(nr.left, nr.top, nr.width, nr.height, cs.color, 0.35);
+                if (svgs++ < 14) {
+                    const clone = n.cloneNode(true) as SVGElement;
+                    clone.setAttribute('width', String(nr.width));
+                    clone.setAttribute('height', String(nr.height));
+                    let xml = new XMLSerializer()
+                        .serializeToString(clone)
+                        .replace(/currentColor/g, cs.color);
+
+                    if (!xml.includes('xmlns=')) {
+                        xml = xml.replace(
+                            '<svg',
+                            '<svg xmlns="http://www.w3.org/2000/svg"',
+                        );
+                    }
+
+                    emit(nr.left, nr.top, nr.width, nr.height, {
+                        c: cs.color,
+                        a: 1,
+                        svg: xml,
+                    });
+                }
 
                 continue;
             }
 
-            const bg = cs.backgroundColor;
-            const ba = alphaOf(bg);
+            const ba = alphaOf(cs.backgroundColor);
 
-            if (
-                ba > 0.03 &&
-                !(nr.width > r.width * 0.9 && nr.height > r.height * 0.9)
-            ) {
-                push(
-                    nr.left,
-                    nr.top,
-                    nr.width,
-                    nr.height,
-                    bg,
-                    Math.min(1, ba * 3),
-                );
+            if (ba > 0.03) {
+                emit(nr.left, nr.top, nr.width, nr.height, {
+                    c: cs.backgroundColor,
+                    a: ba,
+                    r: Math.min(
+                        parseFloat(cs.borderTopLeftRadius) || 0,
+                        nr.height / 2,
+                    ),
+                });
             }
         }
 
-        // lines of text, at the colour of the text and roughly the share of the line that is ink
-        const walker = document.createTreeWalker(item.el, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const range = document.createRange();
-        let count = 0;
+        let lines = 0;
 
-        while (walker.nextNode() && count < 220) {
+        while (walker.nextNode() && lines < 240) {
             const t = walker.currentNode as Text;
             const parent = t.parentElement;
 
-            if (!parent || !(t.textContent ?? '').trim() || !own(parent)) {
+            if (!parent || !(t.textContent ?? '').trim() || !belongs(parent)) {
                 continue;
             }
 
-            const colour = getComputedStyle(parent).color;
-            range.selectNodeContents(t);
+            const cs = getComputedStyle(parent);
 
-            for (const lr of Array.from(range.getClientRects())) {
-                if (lr.width < 2 || lr.height < 2) {
+            if (cs.visibility === 'hidden' || cs.display === 'none') {
+                continue;
+            }
+
+            const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const upper = cs.textTransform === 'uppercase';
+
+            for (const line of this.textLines(t, range)) {
+                let text = line.text.replace(/\s+/g, ' ').trim();
+
+                if (
+                    text === '' ||
+                    line.rect.width < 2 ||
+                    line.rect.height < 2
+                ) {
                     continue;
                 }
 
-                const bar = lr.height * 0.55;
-                push(
-                    lr.left,
-                    lr.top + (lr.height - bar) / 2,
-                    lr.width,
-                    bar,
-                    colour,
-                    0.7,
+                if (upper) {
+                    text = text.toUpperCase();
+                }
+
+                emit(
+                    line.rect.left,
+                    line.rect.top,
+                    line.rect.width,
+                    line.rect.height,
+                    {
+                        c: cs.color,
+                        a: 1,
+                        t: text,
+                        f: font,
+                        ls:
+                            cs.letterSpacing === 'normal'
+                                ? undefined
+                                : cs.letterSpacing,
+                    },
                 );
-                count++;
+                lines++;
             }
         }
+    }
+
+    private captureSpots(item: Item, r: DOMRect): Spot[] {
+        const spots: Spot[] = [];
+
+        this.collectMarks(
+            item.el,
+            (n) => n.closest('[data-gl]') === item.el,
+            (x, y, w, h, look) => {
+                spots.push({
+                    ...look,
+                    fx: (x - r.left) / r.width,
+                    fy: (y - r.top) / r.height,
+                    fw: w / r.width,
+                    fh: h / r.height,
+                });
+            },
+            { w: r.width, h: r.height },
+        );
 
         return spots;
     }
@@ -1492,91 +1572,86 @@ export default class GlassEngine {
         const spots: PageSpot[] = [];
         const sx = window.scrollX;
         const sy = window.scrollY;
-        const push = (r: DOMRect, c: string, a: number, shrink = 1) => {
-            const h = r.height * shrink;
 
-            if (r.width < 2 || h < 1 || a <= 0.01) {
-                return;
-            }
-
-            spots.push({
-                x: r.left + sx,
-                y: r.top + sy + (r.height - h) / 2,
-                w: r.width,
-                h,
-                c,
-                a,
-            });
-        };
-
-        const nodes = root.querySelectorAll<HTMLElement>('*');
-        const limit = Math.min(nodes.length, 600);
-
-        for (let i = 0; i < limit; i++) {
-            const n = nodes[i];
-
-            if (n.closest('[data-gl]')) {
-                continue;
-            }
-
-            const nr = n.getBoundingClientRect();
-
-            if (
-                nr.width < 2 ||
-                nr.height < 2 ||
-                nr.width > window.innerWidth * 0.9
-            ) {
-                continue;
-            }
-
-            const cs = getComputedStyle(n);
-
-            if (n.tagName.toLowerCase() === 'svg') {
-                push(nr, cs.color, 0.5);
-
-                continue;
-            }
-
-            const ba = alphaOf(cs.backgroundColor);
-
-            if (ba > 0.05) {
-                push(nr, cs.backgroundColor, Math.min(1, ba * 3));
-            }
-        }
-
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const range = document.createRange();
-        let count = 0;
-
-        while (walker.nextNode() && count < 500) {
-            const t = walker.currentNode as Text;
-            const parent = t.parentElement;
-
-            if (
-                !parent ||
-                !(t.textContent ?? '').trim() ||
-                parent.closest('[data-gl]')
-            ) {
-                continue;
-            }
-
-            const colour = getComputedStyle(parent).color;
-            range.selectNodeContents(t);
-
-            for (const lr of Array.from(range.getClientRects())) {
-                push(lr, colour, 0.7, 0.55);
-                count++;
-            }
-        }
+        this.collectMarks(
+            root,
+            (n) => !n.closest('[data-gl]'),
+            (x, y, w, h, look) => {
+                if (w <= window.innerWidth * 0.9) {
+                    spots.push({ ...look, x: x + sx, y: y + sy, w, h });
+                }
+            },
+            null,
+        );
 
         return spots;
     }
 
-    /** Paint the page's pieces into a small texture, so every glass rim can reflect its nearest neighbours. */
+    private svgImages = new Map<string, HTMLImageElement>();
+
+    private svgImage(xml: string): HTMLImageElement {
+        let img = this.svgImages.get(xml);
+
+        if (!img) {
+            img = new Image();
+            img.onload = () => {
+                this.dirty = true;
+            };
+            img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+            this.svgImages.set(xml, img);
+        }
+
+        return img;
+    }
+
+    /** Paint one mark into the map the rims reflect. */
+    private paintMark(
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        m: MarkLook,
+    ) {
+        ctx.globalAlpha = m.a;
+
+        if (m.t && m.f) {
+            ctx.font = m.f;
+            ctx.fillStyle = m.c;
+            ctx.textBaseline = 'middle';
+            (ctx as unknown as { letterSpacing: string }).letterSpacing =
+                m.ls ?? '0px';
+            ctx.fillText(m.t, x, y + h / 2);
+
+            return;
+        }
+
+        if (m.svg) {
+            const img = this.svgImage(m.svg);
+
+            if (img.complete && img.naturalWidth > 0) {
+                ctx.drawImage(img, x, y, w, h);
+            }
+
+            return;
+        }
+
+        ctx.fillStyle = m.c;
+
+        if (m.r && m.r > 0) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, m.r);
+            ctx.fill();
+        } else {
+            ctx.fillRect(x, y, w, h);
+        }
+    }
+
+    /** Paint the page's pieces into a texture, so every glossy border can mirror what lies beside it. */
     private buildProxy(view: { w: number; h: number }) {
         const gl = this.gl;
         const px = this.proxy;
-        const scale = 0.25;
+        const scale = 0.5;
         const w = Math.max(2, Math.ceil(view.w * scale));
         const h = Math.max(2, Math.ceil(view.h * scale));
 
@@ -1599,8 +1674,6 @@ export default class GlassEngine {
             this.pageSpotsAt = now;
         }
 
-        ctx.filter = 'blur(2px)';
-
         for (const sp of this.pageSpots) {
             const x = sp.x - window.scrollX;
             const y = sp.y - window.scrollY;
@@ -1609,12 +1682,9 @@ export default class GlassEngine {
                 continue;
             }
 
-            ctx.globalAlpha = sp.a;
-            ctx.fillStyle = sp.c;
-            ctx.fillRect(x, y, sp.w, sp.h);
+            this.paintMark(ctx, x, y, sp.w, sp.h, sp);
         }
 
-        ctx.filter = 'none';
         const ordered = [
             ...this.items.filter((i) => !i.dom.on),
             ...this.items.filter((i) => i.dom.on),
@@ -1647,22 +1717,16 @@ export default class GlassEngine {
                 item.spotsAt = now;
             }
 
-            ctx.globalAlpha = 1;
-            // a soft edge: the picture is blurred as it is drawn (skipped where the browser cannot)
-            ctx.filter = 'blur(2px)';
-
             for (const sp of item.spots) {
-                ctx.globalAlpha = sp.a;
-                ctx.fillStyle = sp.c;
-                ctx.fillRect(
+                this.paintMark(
+                    ctx,
                     r.left + sp.fx * r.width,
                     r.top + sp.fy * r.height,
                     sp.fw * r.width,
                     sp.fh * r.height,
+                    sp,
                 );
             }
-
-            ctx.filter = 'none';
         }
 
         ctx.globalAlpha = 1;
