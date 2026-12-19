@@ -58,42 +58,6 @@ function alphaOf(c: string): number {
     return 1;
 }
 
-const colourProbe =
-    typeof document !== 'undefined'
-        ? (() => {
-              const c = document.createElement('canvas');
-              c.width = c.height = 1;
-
-              return c.getContext('2d', { willReadFrequently: true });
-          })()
-        : null;
-const chromaCache = new Map<string, number>();
-
-/** How colourful a CSS colour is, 0 (grey) to 1 (fully saturated). */
-function chromaOf(c: string): number {
-    const hit = chromaCache.get(c);
-
-    if (hit !== undefined) {
-        return hit;
-    }
-
-    let chroma = 0;
-
-    if (colourProbe) {
-        colourProbe.clearRect(0, 0, 1, 1);
-        colourProbe.fillStyle = '#000';
-        colourProbe.fillStyle = c;
-        colourProbe.fillRect(0, 0, 1, 1);
-        const d = colourProbe.getImageData(0, 0, 1, 1).data;
-        chroma =
-            (Math.max(d[0], d[1], d[2]) - Math.min(d[0], d[1], d[2])) / 255;
-    }
-
-    chromaCache.set(c, chroma);
-
-    return chroma;
-}
-
 type Item = {
     el: HTMLElement;
     kind: 'ctl' | 'panel';
@@ -233,22 +197,36 @@ void main(){
 // Returns the colour to tint the rim with, and how much.
 const REFLECT_GLSL = `
 vec4 reflectNear(vec2 s, vec2 n, float depth) {
-  // a soft average of what lies just beyond the edge: a fine bright line, and a faint glow that
-  // carries the colour of broad coloured areas nearby (never small text or icons)
-  vec3 csum = vec3(0.0);
-  float asum = 0.0;
-  for (int k = 0; k < 3; k++) {
-    vec4 t = texture2D(uP, (s + n * (4.0 + float(k) * 10.0 + depth * 2.0)) / uView);
-    csum += t.rgb;
-    asum += t.a;
+  // The rim shows a bent, softened copy of whatever lies beyond the edge. Two readings of it:
+  //  - near: the first few pixels past the edge, which give a fine, bright line;
+  //  - wide: a broad average of the surroundings (about 40px), which tints the rim with the colours around.
+  // The deeper a point is inside the rim, the further out it looks (as through a thick lens).
+  vec2 tg = vec2(-n.y, n.x);
+  vec3 nsum = vec3(0.0);
+  float nal = 0.0;
+  vec3 wsum = vec3(0.0);
+  float wal = 0.0;
+  for (int j = -1; j <= 1; j++) {
+    float fj = float(j);
+    float wj = j == 0 ? 2.0 : 1.0;
+    vec4 a = texture2D(uP, (s + n * (3.0 + depth * 2.0) + tg * fj * 6.0) / uView);
+    nsum += a.rgb * wj;
+    nal += a.a * wj;
+    vec4 b = texture2D(uP, (s + n * (14.0 + depth * 2.0) + tg * fj * 12.0) / uView);
+    vec4 c = texture2D(uP, (s + n * (28.0 + depth * 2.0) + tg * fj * 18.0) / uView);
+    vec4 d = texture2D(uP, (s + n * (44.0 + depth * 2.0) + tg * fj * 24.0) / uView);
+    wsum += (b.rgb * 1.0 + c.rgb * 0.8 + d.rgb * 0.6) * wj;
+    wal += (b.a * 1.0 + c.a * 0.8 + d.a * 0.6) * wj;
   }
-  vec3 rc = asum > 0.001 ? csum / asum : vec3(1.0);
-  float cover = clamp(asum / 3.0, 0.0, 1.0);
-  float chroma = max(rc.r, max(rc.g, rc.b)) - min(rc.r, min(rc.g, rc.b));
-  float tint = clamp(chroma * 2.5, 0.0, 1.0) * cover;
-  float line = exp(-depth / 2.2) * (0.10 * cover + 0.30 * tint);
-  float glow = exp(-depth / 8.0) * 0.10 * tint;
-  return vec4(rc, clamp(line + glow, 0.0, 0.4));
+  vec3 nc = nal > 0.001 ? nsum / nal : vec3(1.0);
+  vec3 wc = wal > 0.001 ? wsum / wal : vec3(1.0);
+  float ncover = clamp(nal / 4.0, 0.0, 1.0);
+  float wcover = clamp(wal / (4.0 * 2.4), 0.0, 1.0);
+  float lineW = exp(-depth / 2.4) * 0.5 * ncover;
+  float glowW = exp(-depth / 11.0) * 0.34 * wcover;
+  float tot = lineW + glowW;
+  vec3 rc = tot > 0.001 ? (nc * lineW + wc * glowW) / tot : vec3(1.0);
+  return vec4(rc, clamp(tot, 0.0, 0.62));
 }
 `;
 
@@ -1378,55 +1356,104 @@ export default class GlassEngine {
         );
     }
 
-    /** The coloured parts of a piece (icon tiles, text, badges), as fractions of its box. */
+    /**
+     * What a piece is made of, as the glass around it would see it: its coloured areas, its icons and its
+     * lines of text, each at its own colour, as fractions of the piece's box. Nothing is boosted or picked
+     * out; the blur and the bend in the shader do the rest.
+     */
     private captureSpots(item: Item, r: DOMRect): Spot[] {
         const spots: Spot[] = [];
+        const own = (n: Element) => n.closest('[data-gl]') === item.el;
+        const push = (
+            x: number,
+            y: number,
+            w: number,
+            h: number,
+            c: string,
+            a: number,
+        ) => {
+            if (w < 1 || h < 1 || a <= 0.01) {
+                return;
+            }
+
+            spots.push({
+                fx: (x - r.left) / r.width,
+                fy: (y - r.top) / r.height,
+                fw: w / r.width,
+                fh: h / r.height,
+                c,
+                a,
+            });
+        };
+
+        // coloured areas and icons
         const nodes = item.el.querySelectorAll<HTMLElement>('*');
-        const limit = Math.min(nodes.length, 90);
+        const limit = Math.min(nodes.length, 140);
 
         for (let i = 0; i < limit; i++) {
             const n = nodes[i];
-            const nr = n.getBoundingClientRect();
 
-            if (
-                nr.width < 2 ||
-                nr.height < 2 ||
-                (nr.width > r.width * 0.8 && nr.height > r.height * 0.8)
-            ) {
+            if (!own(n)) {
                 continue;
             }
 
-            // another glass piece inside is drawn on its own
-            if (n.closest('[data-gl]') !== item.el) {
+            const nr = n.getBoundingClientRect();
+
+            if (nr.width < 2 || nr.height < 2) {
                 continue;
             }
 
             const cs = getComputedStyle(n);
-            const bg = cs.backgroundColor;
-            let c: string | null = null;
-            let a = 0;
-            const rect = { x: nr.left, y: nr.top, w: nr.width, h: nr.height };
 
-            // only broad coloured areas are reflected; small text, icons and badges would show up as
-            // hard little patches on a neighbour's edge
-            if (
-                alphaOf(bg) > 0.1 &&
-                chromaOf(bg) > 0.12 &&
-                Math.min(nr.width, nr.height) >= 20
-            ) {
-                c = bg;
-                a = Math.min(0.9, alphaOf(bg) * 3);
+            if (n.tagName.toLowerCase() === 'svg') {
+                // an icon is thin strokes: about a third of its box is ink
+                push(nr.left, nr.top, nr.width, nr.height, cs.color, 0.35);
+
+                continue;
             }
 
-            if (c) {
-                spots.push({
-                    fx: (rect.x - r.left) / r.width,
-                    fy: (rect.y - r.top) / r.height,
-                    fw: rect.w / r.width,
-                    fh: rect.h / r.height,
-                    c,
-                    a,
-                });
+            const bg = cs.backgroundColor;
+            const ba = alphaOf(bg);
+
+            if (
+                ba > 0.03 &&
+                !(nr.width > r.width * 0.9 && nr.height > r.height * 0.9)
+            ) {
+                push(nr.left, nr.top, nr.width, nr.height, bg, ba);
+            }
+        }
+
+        // lines of text, at the colour of the text and roughly the share of the line that is ink
+        const walker = document.createTreeWalker(item.el, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        let count = 0;
+
+        while (walker.nextNode() && count < 220) {
+            const t = walker.currentNode as Text;
+            const parent = t.parentElement;
+
+            if (!parent || !(t.textContent ?? '').trim() || !own(parent)) {
+                continue;
+            }
+
+            const colour = getComputedStyle(parent).color;
+            range.selectNodeContents(t);
+
+            for (const lr of Array.from(range.getClientRects())) {
+                if (lr.width < 2 || lr.height < 2) {
+                    continue;
+                }
+
+                const bar = lr.height * 0.55;
+                push(
+                    lr.left,
+                    lr.top + (lr.height - bar) / 2,
+                    lr.width,
+                    bar,
+                    colour,
+                    0.42,
+                );
+                count++;
             }
         }
 
