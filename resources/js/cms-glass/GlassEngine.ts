@@ -1663,6 +1663,21 @@ export default class GlassEngine {
         return spots;
     }
 
+    /**
+     * Back to front: pieces at rest, then pieces that are only reacting (leaning, settling), and last the one
+     * being held. A reacting neighbour must never be painted over the held piece, or its glass would cover the
+     * held piece's border and everything the border reflects.
+     */
+    private paintOrder(): Item[] {
+        const held = (i: Item) => i.el.hasAttribute('data-gl-lift');
+
+        return [
+            ...this.items.filter((i) => !i.dom.on && !held(i)),
+            ...this.items.filter((i) => i.dom.on && !held(i)),
+            ...this.items.filter((i) => held(i)),
+        ];
+    }
+
     private svgImages = new Map<string, HTMLImageElement>();
 
     private svgImage(xml: string): HTMLImageElement {
@@ -1770,10 +1785,7 @@ export default class GlassEngine {
             this.paintMark(ctx, x, y, sp.w, sp.h, sp);
         }
 
-        const ordered = [
-            ...this.items.filter((i) => !i.dom.on),
-            ...this.items.filter((i) => i.dom.on),
-        ];
+        const ordered = this.paintOrder();
 
         for (const item of ordered) {
             if (!item.el.isConnected) {
@@ -2421,10 +2433,7 @@ export default class GlassEngine {
         const now = performance.now();
 
         // whatever is being held or is still swinging is drawn last, so it stays on top of its neighbours
-        const ordered = [
-            ...this.items.filter((i) => !i.dom.on),
-            ...this.items.filter((i) => i.dom.on),
-        ];
+        const ordered = this.paintOrder();
 
         for (const item of ordered) {
             const el = item.el;
