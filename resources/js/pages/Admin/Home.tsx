@@ -25,7 +25,6 @@ export default function Home({ sections }: HomeProps) {
                     transition={{ duration: 0.4, delay: index * 0.08 }}
                     className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm"
                 >
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
                     <p className="font-mono text-[10px] tracking-[0.2em] text-violet-400/60 uppercase">
                         Group {index + 1}
                     </p>
