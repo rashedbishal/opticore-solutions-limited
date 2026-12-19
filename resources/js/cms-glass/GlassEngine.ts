@@ -230,11 +230,9 @@ vec4 reflectNear(vec2 s, vec2 n, float depth) {
   vec3 col = t.a > 0.002 ? t.rgb / t.a : vec3(1.0);
   // glass stays bright: a reflection of dark text is kept a little lit
   col = mix(col, vec3(1.0), 0.12);
-  // gloss: brighter on the sides facing the light, in the same thin band as the existing rim
-  float facing = dot(n, normalize(vec2(-0.55, -0.83)));
-  float spec = pow(max(facing, 0.0), 3.0) + 0.75 * pow(max(-facing, 0.0), 3.0);
+  // in the same thin band as the rim; there is no fixed light, so it is the same all around
   float band = exp(-pow((depth - 1.1) / 1.5, 2.0));
-  return vec4(col, clamp(t.a * band * (1.5 + 0.5 * spec), 0.0, 0.95));
+  return vec4(col, clamp(t.a * band * 1.7, 0.0, 0.95));
 }
 `;
 
@@ -367,22 +365,17 @@ void main() {
   }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
-  float top = clamp(0.5 - c0.y / (h * 2.0), 0.0, 1.0);
-  if (uOverlay < 0.5) over(vec3(1.0), 0.06 + 0.05 * top);
+  if (uOverlay < 0.5) over(vec3(1.0), 0.085);
 
   over(vec3(1.0), lit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / (h * 0.25))));
-  over(vec3(0.55, 0.56, 0.60), bend * 0.10 * smoothstep(-0.3, 1.0, n.y));
 
-  vec2 L = normalize(vec2(-0.55, -0.83) + uMouse / uHalf * vec2(0.55, 0.35) * uHover);
+  // No fixed light: the border shines only where a wave of light in the background runs past it.
   float rim = exp(-pow((depth - 1.1) / 1.3, 2.0));
-  float facing = dot(n, L);
-  float spec = pow(max(facing, 0.0), 4.0) + 0.75 * pow(max(-facing, 0.0), 4.0);
-  over(vec3(0.50, 0.51, 0.54), rim * 0.25 * (1.0 - spec));
-  over(vec3(1.0), rim * (0.55 + 0.45 * spec));
-  over(vec3(1.0), exp(-pow((depth - h * 0.12) / (h * 0.09), 2.0)) * (0.08 + 0.30 * spec));
+  over(vec3(0.50, 0.51, 0.54), rim * 0.08);
+  over(vec3(1.0), rim * (0.12 + 0.88 * lit));
+  over(vec3(1.0), exp(-pow((depth - h * 0.12) / (h * 0.09), 2.0)) * 0.30 * lit);
   float gl2 = 1.0 - 0.55 * uOverlay;
-  over(vec3(1.0), gl2 * 0.24 * exp(-pow((depth - h * 0.16) / (h * 0.11), 2.0)) * smoothstep(0.1, 1.0, n.y));
-  over(vec3(1.0), gl2 * 0.12 * exp(-pow((depth - h * 0.07) / (h * 0.05), 2.0)) * smoothstep(0.1, 1.0, -n.y));
+  over(vec3(1.0), gl2 * 0.22 * exp(-pow((depth - h * 0.16) / (h * 0.11), 2.0)) * lit);
   if (uOverlay < 0.5) {
     // the glossy border takes on the colours of the nearest things, drawn over the rim itself
     vec4 rf = reflectNear(s, n, depth);
@@ -513,18 +506,17 @@ void main() {
     vec4 sc = texture2D(uS, s / uView);
     col = col * (1.0 - sc.a) + sc.rgb;
   }
-  col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid - 0.02 * q.y);
+  col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid);
   col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 8.0)));
-  col = mix(col, vec3(0.55, 0.56, 0.60), curve * 0.10 * smoothstep(-0.3, 1.0, n.y));
 
-  float toward = dot(n, normalize(vec2(-0.55, -0.83)));
-  float spec = pow(max(toward, 0.0), 4.0) + 0.75 * pow(max(-toward, 0.0), 4.0);
+  // No fixed light: the border shines only where a wave of light in the background runs past it, and the shine
+  // travels along the border as the wave moves. A faint edge keeps the border defined where no wave is near.
+  float shine = waveLit;
   float rim = exp(-pow((depth - 1.1) / 1.3, 2.0));
-  col = mix(col, vec3(0.50, 0.51, 0.54), rim * 0.25 * (1.0 - spec));
-  col = mix(col, vec3(1.0), rim * (0.55 + 0.45 * spec));
-  col = mix(col, vec3(1.0), exp(-pow((depth - 4.0) / 3.0, 2.0)) * (0.08 + 0.30 * spec));
-  col = mix(col, vec3(1.0), 0.24 * exp(-pow((depth - band * 0.24) / (band * 0.18), 2.0)) * smoothstep(0.1, 1.0, n.y));
-  col = mix(col, vec3(1.0), 0.12 * exp(-pow((depth - 3.5) / 2.5, 2.0)) * smoothstep(0.1, 1.0, -n.y));
+  col = mix(col, vec3(0.50, 0.51, 0.54), rim * 0.08);
+  col = mix(col, vec3(1.0), rim * (0.12 + 0.88 * shine));
+  col = mix(col, vec3(1.0), exp(-pow((depth - 4.0) / 3.0, 2.0)) * 0.30 * shine);
+  col = mix(col, vec3(1.0), 0.22 * exp(-pow((depth - band * 0.24) / (band * 0.18), 2.0)) * shine);
 
   col = mix(col, vec3(1.0), uHover * 0.22 * exp(-dot(m, m) / 1600.0));
   col = mix(col, vec3(1.0), uPress * (0.04 + 0.86 * near));
@@ -2190,7 +2182,7 @@ export default class GlassEngine {
             el.style.setProperty('transition', 'background-color .25s ease');
             el.style.setProperty(
                 'box-shadow',
-                'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.6), inset 0 -10px 18px -12px rgba(40,44,80,0.22)',
+                'inset 0 0 0 1px rgba(255,255,255,0.35)',
                 'important',
             );
             el.style.setProperty(
