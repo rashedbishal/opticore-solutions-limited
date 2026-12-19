@@ -39,8 +39,8 @@ type MarkLook = {
     r?: number;
 };
 
-/** A mark on a glass piece, as fractions of the piece's own box. */
-type Spot = MarkLook & { fx: number; fy: number; fw: number; fh: number };
+/** A mark on a glass piece: its place and size in pixels from the piece's top-left corner, at scale 1. */
+type Spot = MarkLook & { dx: number; dy: number; dw: number; dh: number };
 
 /** A mark on the page itself (outside any glass piece), in page coordinates. */
 type PageSpot = MarkLook & { x: number; y: number; w: number; h: number };
@@ -81,6 +81,8 @@ type Item = {
     /** coloured parts of the piece (icon tiles, text, badges), used to paint what its neighbours reflect */
     spots?: Spot[];
     spotsAt?: number;
+    /** the size of the piece (at scale 1) when its marks were read; a different size means read them again */
+    capSize?: { w: number; h: number };
     /** label effects currently applied (motion blur, skew, fingertip fade) */
     fx?: boolean;
     /** the modal's bloom out of the control that opened it, then its contents swim into focus */
@@ -211,7 +213,7 @@ vec4 reflectNear(vec2 s, vec2 n, float depth) {
   // point is inside the rim, the further out its ray reaches (about 2 to 20px), so the nearest text, icons and
   // coloured areas appear in the border in their own colours and shapes, exactly where they are.
   vec2 tg = vec2(-n.y, n.x);
-  float reach = 2.0 + depth * 3.5;
+  float reach = 3.0 + depth * 6.0;
   vec4 a = texture2D(uP, (s + n * reach) / uView);
   vec4 b = texture2D(uP, (s + n * reach + tg) / uView);
   vec4 c = texture2D(uP, (s + n * reach - tg) / uView);
@@ -577,6 +579,8 @@ export default class GlassEngine {
     private raised = new Map<HTMLElement, { z: string; pos: string }>();
     private pageSpots?: PageSpot[];
     private pageSpotsAt = 0;
+    /** when the page last changed (content, fonts, size); marks read before this are out of date */
+    private marksStaleAt = 0;
     private proxy!: {
         tex: WebGLTexture;
         canvas: HTMLCanvasElement;
@@ -822,6 +826,9 @@ export default class GlassEngine {
             ctx: pcanvas.getContext('2d') as CanvasRenderingContext2D,
         };
         this.observer = new MutationObserver((mutations) => {
+            // the page changed: what the glass reflects has to be read again
+            this.marksStaleAt = performance.now();
+
             // a modal that has just been added is picked up at once, before it is first painted, so it can
             // start as a small bead and bloom instead of flashing at full size
             if (
@@ -871,7 +878,23 @@ export default class GlassEngine {
                 t.removeEventListener(type, fn as EventListener, opts),
             );
         };
-        on(window, 'resize', () => this.resize());
+        on(window, 'resize', () => {
+            this.marksStaleAt = performance.now();
+            this.resize();
+        });
+
+        // text wraps again once the page font has loaded
+        if (document.fonts) {
+            on(document.fonts as unknown as EventTarget, 'loadingdone', () => {
+                this.marksStaleAt = performance.now();
+                this.dirty = true;
+            });
+            void document.fonts.ready.then(() => {
+                this.marksStaleAt = performance.now();
+                this.dirty = true;
+            });
+        }
+
         on(window, 'scroll', () => (this.dirty = true), {
             capture: true,
             passive: true,
@@ -1355,7 +1378,11 @@ export default class GlassEngine {
         );
     }
 
-    /** The lines of a text node, each with the box it occupies, so every line can be drawn in its own place. */
+    /**
+     * The lines of a text node, each with the box it occupies, so every line can be drawn in its own place.
+     * The browser's own line boxes decide how many lines there are; each character is then given to the line
+     * it sits on, so the text of a line is always exactly what the page shows on it.
+     */
     private textLines(
         t: Text,
         range: Range,
@@ -1363,16 +1390,67 @@ export default class GlassEngine {
         const str = t.textContent ?? '';
         range.selectNodeContents(t);
 
-        if (range.getClientRects().length <= 1) {
-            return [{ text: str, rect: range.getBoundingClientRect() }];
+        // the browser's line boxes, merged when they sit on the same line
+        const lines: {
+            top: number;
+            bottom: number;
+            left: number;
+            right: number;
+        }[] = [];
+
+        for (const r of Array.from(range.getClientRects())) {
+            if (r.width < 0.5 || r.height < 0.5) {
+                continue;
+            }
+
+            const mid = (r.top + r.bottom) / 2;
+            const hit = lines.find(
+                (l) =>
+                    mid > l.top - r.height * 0.1 &&
+                    mid < l.bottom + r.height * 0.1,
+            );
+
+            if (hit) {
+                hit.top = Math.min(hit.top, r.top);
+                hit.bottom = Math.max(hit.bottom, r.bottom);
+                hit.left = Math.min(hit.left, r.left);
+                hit.right = Math.max(hit.right, r.right);
+            } else {
+                lines.push({
+                    top: r.top,
+                    bottom: r.bottom,
+                    left: r.left,
+                    right: r.right,
+                });
+            }
         }
 
-        const out: { text: string; rect: DOMRect }[] = [];
-        const limit = Math.min(str.length, 1200);
-        let start = 0;
-        let top: number | null = null;
+        if (lines.length === 0) {
+            return [];
+        }
+
+        const box = (l: (typeof lines)[number]) =>
+            new DOMRect(l.left, l.top, l.right - l.left, l.bottom - l.top);
+
+        if (lines.length === 1) {
+            return [{ text: str, rect: box(lines[0]) }];
+        }
+
+        // several lines: every visible character belongs to the line whose box holds its centre
+        lines.sort((x, y) => x.top - y.top);
+        const parts: string[] = lines.map(() => '');
+        const limit = Math.min(str.length, 1500);
+        let current = 0;
 
         for (let i = 0; i < limit; i++) {
+            if (/\s/.test(str[i])) {
+                if (parts[current] !== '') {
+                    parts[current] += ' ';
+                }
+
+                continue;
+            }
+
             range.setStart(t, i);
             range.setEnd(t, i + 1);
             const cr = range.getBoundingClientRect();
@@ -1381,27 +1459,23 @@ export default class GlassEngine {
                 continue;
             }
 
-            if (top !== null && Math.abs(cr.top - top) > cr.height * 0.6) {
-                range.setStart(t, start);
-                range.setEnd(t, i);
-                out.push({
-                    text: str.slice(start, i),
-                    rect: range.getBoundingClientRect(),
-                });
-                start = i;
-            }
+            const mid = (cr.top + cr.bottom) / 2;
+            let best = current;
+            let bestDist = Infinity;
 
-            top = cr.top;
+            lines.forEach((l, k) => {
+                const d = Math.abs(mid - (l.top + l.bottom) / 2);
+
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = k;
+                }
+            });
+            current = best;
+            parts[current] += str[i];
         }
 
-        range.setStart(t, start);
-        range.setEnd(t, limit);
-        out.push({
-            text: str.slice(start, limit),
-            rect: range.getBoundingClientRect(),
-        });
-
-        return out;
+        return lines.map((l, k) => ({ text: parts[k], rect: box(l) }));
     }
 
     /**
@@ -1547,6 +1621,8 @@ export default class GlassEngine {
 
     private captureSpots(item: Item, r: DOMRect): Spot[] {
         const spots: Spot[] = [];
+        const sx = item.dom.sx || 1;
+        const sy = item.dom.sy || 1;
 
         this.collectMarks(
             item.el,
@@ -1554,10 +1630,10 @@ export default class GlassEngine {
             (x, y, w, h, look) => {
                 spots.push({
                     ...look,
-                    fx: (x - r.left) / r.width,
-                    fy: (y - r.top) / r.height,
-                    fw: w / r.width,
-                    fh: h / r.height,
+                    dx: (x - r.left) / sx,
+                    dy: (y - r.top) / sy,
+                    dw: w / sx,
+                    dh: h / sy,
                 });
             },
             { w: r.width, h: r.height },
@@ -1612,16 +1688,23 @@ export default class GlassEngine {
         w: number,
         h: number,
         m: MarkLook,
+        sx = 1,
+        sy = 1,
     ) {
         ctx.globalAlpha = m.a;
 
         if (m.t && m.f) {
+            // a piece that is being stretched while it is held scales its text with it
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(sx, sy);
             ctx.font = m.f;
             ctx.fillStyle = m.c;
             ctx.textBaseline = 'middle';
             (ctx as unknown as { letterSpacing: string }).letterSpacing =
                 m.ls ?? '0px';
-            ctx.fillText(m.t, x, y + h / 2);
+            ctx.fillText(m.t, 0, h / sy / 2);
+            ctx.restore();
 
             return;
         }
@@ -1668,6 +1751,8 @@ export default class GlassEngine {
         // the page itself: text and coloured areas that are not inside any glass piece
         if (
             !this.pageSpots ||
+            (this.pageSpotsAt < this.marksStaleAt &&
+                now - this.marksStaleAt > 150) ||
             (!this.active && now - this.pageSpotsAt > 4000)
         ) {
             this.pageSpots = this.capturePage();
@@ -1709,22 +1794,43 @@ export default class GlassEngine {
                 continue;
             }
 
+            const age = now - (item.spotsAt ?? 0);
+            const isx = item.dom.sx || 1;
+            const isy = item.dom.sy || 1;
+            const resized =
+                !!item.capSize &&
+                (Math.abs(r.width / isx - item.capSize.w) > 1.5 ||
+                    Math.abs(r.height / isy - item.capSize.h) > 1.5);
+
             if (
                 !item.spots ||
-                (!this.active && now - (item.spotsAt ?? 0) > 4000)
+                resized ||
+                ((item.spotsAt ?? 0) < this.marksStaleAt &&
+                    now - this.marksStaleAt > 150) ||
+                (item.spots.length === 0 && age > 300) ||
+                (!this.active && age > 4000)
             ) {
-                item.spots = this.captureSpots(item, r);
+                const captured = this.captureSpots(item, r);
+
+                // an empty read (an element caught between two states) never replaces a good one
+                if (captured.length > 0 || !item.spots) {
+                    item.spots = captured;
+                }
+
                 item.spotsAt = now;
+                item.capSize = { w: r.width / isx, h: r.height / isy };
             }
 
             for (const sp of item.spots) {
                 this.paintMark(
                     ctx,
-                    r.left + sp.fx * r.width,
-                    r.top + sp.fy * r.height,
-                    sp.fw * r.width,
-                    sp.fh * r.height,
+                    r.left + sp.dx * isx,
+                    r.top + sp.dy * isy,
+                    sp.dw * isx,
+                    sp.dh * isy,
                     sp,
+                    isx,
+                    isy,
                 );
             }
         }
