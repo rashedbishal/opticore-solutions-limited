@@ -3,6 +3,7 @@ import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -157,7 +158,9 @@ export default function ProjectIndex({
                                         {p.name}
                                     </td>
                                     <td>{p.order}</td>
-                                    <td>{p.status}</td>
+                                    <td>
+                                        <StatusChip status={p.status} />
+                                    </td>
                                     <td>{p.pm ?? '—'}</td>
                                     <td>
                                         {p.progress}%

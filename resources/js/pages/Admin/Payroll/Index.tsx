@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -175,7 +176,8 @@ export default function PayrollIndex({
                             >
                                 {r.period}
                             </Link>{' '}
-                            · {r.count} payslips · {r.status}
+                            · {r.count} payslips ·{' '}
+                            <StatusChip status={r.status} />
                         </li>
                     ))}
                 </ul>
@@ -234,7 +236,8 @@ export default function PayrollIndex({
                     {advances.map((a) => (
                         <li key={a.id}>
                             {a.employee}: {a.amount} BDT, {a.installment} a
-                            month, {a.remaining} left ({a.status})
+                            month, {a.remaining} left{' '}
+                            <StatusChip status={a.status} />
                         </li>
                     ))}
                 </ul>

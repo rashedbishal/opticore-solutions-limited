@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 
 interface Request {
     id: number;
@@ -65,7 +66,7 @@ function Row({ item }: { item: Request }) {
                 </div>
             ) : (
                 <p className="mt-1 text-zinc-500">
-                    {item.status} by {item.by}
+                    <StatusChip status={item.status} /> by {item.by}
                     {item.note && ` · ${item.note}`}
                 </p>
             )}

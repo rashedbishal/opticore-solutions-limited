@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import StatusChip from '@/components/UI/StatusChip';
 
 interface Request {
     id: number;
@@ -273,9 +274,7 @@ export default function StaffAttendance({
                         {mine.map((r) => (
                             <li key={r.id}>
                                 {r.date}: {describe(r)} —{' '}
-                                <span className="text-theme-muted">
-                                    {r.status}
-                                </span>
+                                <StatusChip status={r.status} />
                             </li>
                         ))}
                     </ul>

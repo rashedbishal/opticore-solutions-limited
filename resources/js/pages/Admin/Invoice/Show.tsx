@@ -4,6 +4,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -86,7 +87,7 @@ function Adjustments({ invoice }: { invoice: Props['invoice'] }) {
             {notes.map((n) => (
                 <p key={n.id}>
                     {n.reference ?? 'Credit note'}: {n.amount} · {n.reason} ·{' '}
-                    {n.status}
+                    <StatusChip status={n.status} />
                     {n.status === 'pending' &&
                         [true, false].map((approve) => (
                             <button

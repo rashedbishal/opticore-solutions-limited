@@ -24,7 +24,7 @@ export default function Overview({ figures, waiting, hidden = [] }: Props) {
         <div className="mx-auto max-w-5xl space-y-6 text-sm text-zinc-300">
             <h1 className="text-2xl font-bold text-white">Agency overview</h1>
 
-            <ul className="grid gap-3 sm:grid-cols-3">
+            <ul data-tiles className="grid gap-3 sm:grid-cols-3">
                 {figures
                     .filter((f) => !hidden.includes(f.label))
                     .map((f) => (

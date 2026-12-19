@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import StatusChip from '@/components/UI/StatusChip';
 
 interface Result {
     id: number;
@@ -43,7 +44,7 @@ function ResultCard({ result }: { result: Result }) {
             {result.comment && <p className="mt-2 italic">{result.comment}</p>}
             {result.appeal && (
                 <p className="mt-2 text-xs text-theme-muted">
-                    Your appeal: {result.appeal.status}
+                    Your appeal: <StatusChip status={result.appeal.status} />
                     {result.appeal.response && ` — ${result.appeal.response}`}
                 </p>
             )}

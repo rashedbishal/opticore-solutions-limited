@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -94,7 +95,7 @@ export default function Automation({
                                 · tell{' '}
                                 {targets.find((t) => t.key === r.notify)
                                     ?.label ?? r.notify}{' '}
-                                · {r.status}
+                                · <StatusChip status={r.status} />
                             </span>
                         </span>
                         {r.status === 'active' ? (

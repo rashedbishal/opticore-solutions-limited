@@ -180,7 +180,10 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
                     </Link>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                <div
+                    data-tiles
+                    className="grid grid-cols-1 gap-6 sm:grid-cols-3"
+                >
                     {workflowCards.map((card) => (
                         <SheetCard key={card.name} className="overflow-hidden">
                             <div className="mb-4 flex items-start justify-between">
@@ -216,7 +219,10 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
             </div>
 
             {/* ── Stat cards ── */}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+                data-tiles
+                className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
                 {cards.map((card) => (
                     <SheetCard
                         key={card.name}

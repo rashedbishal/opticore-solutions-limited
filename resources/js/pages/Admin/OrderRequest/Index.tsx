@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import { Zap } from 'lucide-react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 interface Row {
@@ -72,8 +73,8 @@ export default function OrderRequestIndex({ requests }: { requests: Row[] }) {
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {request.service}
                                 </td>
-                                <td className="px-6 py-2 text-sm text-zinc-400 capitalize">
-                                    {request.status}
+                                <td className="px-6 py-2 text-sm">
+                                    <StatusChip status={request.status} />
                                 </td>
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {request.counselor ?? '—'}

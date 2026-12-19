@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import StatusChip from '@/components/UI/StatusChip';
 
 interface Expense {
     id: string;
@@ -272,8 +273,7 @@ export default function StaffExpenses({
                     {mine.map((e) => (
                         <li key={e.id}>
                             {e.reference}: {e.amount} BDT, {e.category},{' '}
-                            {e.spent_on} —{' '}
-                            <span className="text-theme-muted">{e.status}</span>
+                            {e.spent_on} — <StatusChip status={e.status} />
                         </li>
                     ))}
                 </ul>

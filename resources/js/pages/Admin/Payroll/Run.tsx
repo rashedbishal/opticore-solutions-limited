@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
@@ -88,8 +89,8 @@ export default function Run({ run, payslips, totals }: Props) {
                 <h1 className="text-2xl font-bold text-white">
                     Payroll {run.period}
                 </h1>
-                <p className="text-sm text-zinc-400 capitalize">
-                    {run.status}
+                <p className="flex flex-wrap items-center gap-2 text-sm text-zinc-400">
+                    <StatusChip status={run.status} />
                     {run.awaiting && ' · waiting for a Super Admin'}
                 </p>
             </div>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -91,7 +92,9 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
                                     )}
                                 </td>
                                 <td>{e.amount}</td>
-                                <td>{e.status}</td>
+                                <td>
+                                    <StatusChip status={e.status} />
+                                </td>
                                 <td className="space-x-2 whitespace-nowrap">
                                     {e.can_decide &&
                                         [true, false].map((approve) => (

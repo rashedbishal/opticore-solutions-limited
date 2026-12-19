@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -233,8 +234,11 @@ export default function QuotationEdit({
                 )}
                 {quotation && (
                     <p className="text-sm text-zinc-400">
-                        {STATUS[quotation.status] ?? quotation.status} · version{' '}
-                        {quotation.current_version}
+                        <StatusChip
+                            status={quotation.status}
+                            label={STATUS[quotation.status]}
+                        />{' '}
+                        · version {quotation.current_version}
                         {version?.valid_until &&
                             ` · valid until ${version.valid_until}`}
                     </p>
@@ -284,11 +288,12 @@ export default function QuotationEdit({
                     </h2>
                     <p className="text-sm text-zinc-300">{approval.reason}</p>
                     <p className="text-sm text-zinc-400">
-                        Status: {approval.status}
+                        Status: <StatusChip status={approval.status} />
                     </p>
                     {approval.decisions.map((decision, i) => (
                         <p key={i} className="text-xs text-zinc-500">
-                            {decision.by}: {decision.status}
+                            {decision.by}:{' '}
+                            <StatusChip status={decision.status} />
                             {decision.comment ? ` — ${decision.comment}` : ''}
                         </p>
                     ))}

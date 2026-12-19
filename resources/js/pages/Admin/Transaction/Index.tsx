@@ -18,6 +18,7 @@ import { downloadInvoice } from '@/actions/App/Http/Controllers/Admin/Transactio
 import GlassSelect from '@/cms-glass/GlassSelect';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import useEchoReady from '@/hooks/useEchoReady';
 import adminRoutes from '@/routes/admin';
 
@@ -156,23 +157,7 @@ function Cell({
 }
 
 function StatusBadge({ status }: { status: string | null }) {
-    const map: Record<string, string> = {
-        Pending: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
-        Processing: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-        Complete: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-        Failed: 'bg-red-500/10 text-red-400 border-red-500/20',
-        Cancelled: 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20',
-    };
-    const cls =
-        map[status ?? ''] ?? 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20';
-
-    return (
-        <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-widest uppercase ${cls}`}
-        >
-            {status ?? '—'}
-        </span>
-    );
+    return <StatusChip status={status} />;
 }
 
 const HEADERS = [

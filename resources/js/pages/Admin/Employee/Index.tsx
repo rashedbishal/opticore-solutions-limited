@@ -4,6 +4,7 @@ import { Plus, Settings } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 interface Row {
@@ -242,10 +243,14 @@ export default function EmployeeIndex({
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {employee.manager ?? '—'}
                                 </td>
-                                <td className="px-6 py-2 text-sm text-zinc-400 capitalize">
-                                    {employee.suspended
-                                        ? 'suspended'
-                                        : employee.status}
+                                <td className="px-6 py-2 text-sm">
+                                    <StatusChip
+                                        status={
+                                            employee.suspended
+                                                ? 'suspended'
+                                                : employee.status
+                                        }
+                                    />
                                 </td>
                             </tr>
                         ))}

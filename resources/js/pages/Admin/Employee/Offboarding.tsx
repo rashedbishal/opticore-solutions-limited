@@ -3,6 +3,7 @@ import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -178,8 +179,8 @@ export default function Offboarding({
                 <h1 className="text-2xl font-bold text-white">
                     Leaving: {employee.name}
                 </h1>
-                <p className="text-sm text-zinc-400 capitalize">
-                    Status: {employee.status}
+                <p className="flex items-center gap-2 text-sm text-zinc-400">
+                    Status: <StatusChip status={employee.status} />
                 </p>
             </div>
 
@@ -413,7 +414,7 @@ export default function Offboarding({
                         {history.map((record) => (
                             <li key={record.id}>
                                 {TYPE_LABELS[record.type] ?? record.type} ·{' '}
-                                {record.status} · last day{' '}
+                                <StatusChip status={record.status} /> · last day{' '}
                                 {record.last_working_day}
                                 {record.closing_note &&
                                     ` · ${record.closing_note}`}

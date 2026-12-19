@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import StatusChip from '@/components/UI/StatusChip';
 
 interface Row {
     id: number;
@@ -100,7 +101,7 @@ export default function StaffLeave({
                 </section>
             )}
 
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            <ul data-tiles className="mt-4 grid gap-3 sm:grid-cols-3">
                 {balances.map((b) => (
                     <li
                         key={b.id}
@@ -328,7 +329,10 @@ export default function StaffLeave({
                                     {l.type}: {l.from} to {l.to} ({length(l)})
                                 </span>
                                 <span className="text-xs text-theme-muted">
-                                    {STATUS[l.status] ?? l.status}
+                                    <StatusChip
+                                        status={l.status}
+                                        label={STATUS[l.status]}
+                                    />
                                 </span>
                                 {(l.status === 'pending' ||
                                     l.status === 'approved') && (

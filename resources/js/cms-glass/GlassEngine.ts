@@ -938,6 +938,16 @@ export default class GlassEngine {
             this.resize();
         });
 
+        // the page's layout settles after load (grids reflow, images arrive): read what it holds again
+        if (typeof ResizeObserver !== 'undefined') {
+            const layout = new ResizeObserver(() => {
+                this.marksStaleAt = performance.now();
+                this.dirty = true;
+            });
+            layout.observe(document.body);
+            this.listeners.push(() => layout.disconnect());
+        }
+
         // text wraps again once the page font has loaded
         if (document.fonts) {
             on(document.fonts as unknown as EventTarget, 'loadingdone', () => {
@@ -1533,6 +1543,21 @@ export default class GlassEngine {
         return lines.map((l, k) => ({ text: parts[k], rect: box(l) }));
     }
 
+    /** Whether an element is really on screen (not hidden, not inside a collapsed section). */
+    private isShown(el: Element): boolean {
+        if (el.closest('details:not([open])') && !el.closest('summary')) {
+            return false;
+        }
+
+        const e = el as Element & {
+            checkVisibility?: (o?: { visibilityProperty?: boolean }) => boolean;
+        };
+
+        return e.checkVisibility
+            ? e.checkVisibility({ visibilityProperty: true })
+            : true;
+    }
+
     /**
      * Everything visible inside a root, as marks: coloured areas (with their corner radius), icons (as the real
      * svg) and every line of text (as the real string in its real font and colour). This is what a glossy border
@@ -1557,7 +1582,7 @@ export default class GlassEngine {
         for (let i = 0; i < limit; i++) {
             const n = nodes[i];
 
-            if (!belongs(n)) {
+            if (!belongs(n) || !this.isShown(n)) {
                 continue;
             }
 
@@ -1625,7 +1650,12 @@ export default class GlassEngine {
             const t = walker.currentNode as Text;
             const parent = t.parentElement;
 
-            if (!parent || !(t.textContent ?? '').trim() || !belongs(parent)) {
+            if (
+                !parent ||
+                !(t.textContent ?? '').trim() ||
+                !belongs(parent) ||
+                !this.isShown(parent)
+            ) {
                 continue;
             }
 
@@ -2435,6 +2465,8 @@ export default class GlassEngine {
         }
 
         this.items = list;
+        // which parts of the page are glass pieces has just been settled: what they and the page hold is read again
+        this.marksStaleAt = performance.now();
         this.dirty = true;
     }
 
