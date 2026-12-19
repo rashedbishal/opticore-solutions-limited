@@ -81,6 +81,15 @@ type Item = {
     /** coloured parts of the piece (icon tiles, text, badges), used to paint what its neighbours reflect */
     spots?: Spot[];
     spotsAt?: number;
+    /** where the piece is this frame, for working out what lies under it */
+    rect?: {
+        l: number;
+        t: number;
+        w: number;
+        h: number;
+        sx: number;
+        sy: number;
+    };
     /** the size of the piece (at scale 1) when its marks were read; a different size means read them again */
     capSize?: { w: number; h: number };
     /** label effects currently applied (motion blur, skew, fingertip fade) */
@@ -232,9 +241,9 @@ vec4 reflectNear(vec2 s, vec2 n, float depth) {
 // The demo's button glass (lens, rim, gloss, lit border, shadow), for a rounded box.
 const GLASS_FRAG = `
 precision highp float;
-uniform sampler2D uW, uP;
+uniform sampler2D uW, uP, uS;
 uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
-uniform float uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform;
+uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform;
 
 float box(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
@@ -350,6 +359,11 @@ void main() {
     }
     behind = sum / 8.0;
   }
+  if (uSceneOn > 0.5 && uOverlay < 0.5) {
+    // the lens bends what lies under it (text, icons, colours), sharp, at the same bent coordinates as the waves
+    vec4 sc = texture2D(uS, view / uView);
+    behind = behind * (1.0 - sc.a) + sc.rgb;
+  }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
   float top = clamp(0.5 - c0.y / (h * 2.0), 0.0, 1.0);
@@ -387,9 +401,9 @@ void main() {
 // card, table panel and modal sheet. uSoft is a well blurred copy of the waves, as in the demo.
 const SHEET_FRAG = `
 precision highp float;
-uniform sampler2D uW, uSoft, uP;
+uniform sampler2D uW, uSoft, uP, uS;
 uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
-uniform float uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay;
+uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay;
 
 float shape(vec2 p) {
   vec2 q = p - uC;
@@ -491,6 +505,11 @@ void main() {
   vec2 s = uC + (p - uC) * zoom + n * curve * band * 1.15;
   vec3 col = texture2D(uSoft, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
+  if (uSceneOn > 0.5 && uOverlay < 0.5) {
+    // the lens magnifies the middle and bends the rim: what lies under the piece is seen through it, sharp
+    vec4 sc = texture2D(uS, s / uView);
+    col = col * (1.0 - sc.a) + sc.rgb;
+  }
   col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid - 0.02 * q.y);
   col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 8.0)));
   col = mix(col, vec3(0.55, 0.56, 0.60), curve * 0.10 * smoothstep(-0.3, 1.0, n.y));
@@ -577,6 +596,17 @@ export default class GlassEngine {
     };
     /** a small picture of the pieces on the page (their colours and parts), which glass rims reflect */
     private raised = new Map<HTMLElement, { z: string; pos: string }>();
+    /** the scene a piece's lens bends: what lies under it, without its own contents */
+    private lens!: {
+        tex: WebGLTexture;
+        canvas: HTMLCanvasElement;
+        ctx: CanvasRenderingContext2D;
+    };
+    private pendingHoles = new Map<
+        Item,
+        { x: number; y: number; w: number; h: number; r: number }[]
+    >();
+    private holed = new Set<Item>();
     private pageSpots?: PageSpot[];
     private pageSpotsAt = 0;
     /** when the page last changed (content, fonts, size); marks read before this are out of date */
@@ -716,6 +746,8 @@ export default class GlassEngine {
         for (const n of [
             'uW',
             'uP',
+            'uS',
+            'uSceneOn',
             'uView',
             'uBox0',
             'uBox1',
@@ -745,6 +777,8 @@ export default class GlassEngine {
         for (const n of [
             'uW',
             'uP',
+            'uS',
+            'uSceneOn',
             'uSoft',
             'uView',
             'uBox0',
@@ -819,6 +853,37 @@ export default class GlassEngine {
             gl.texParameteri(gl.TEXTURE_2D, k, v);
         }
 
+        const lcanvas = document.createElement('canvas');
+        lcanvas.width = lcanvas.height = 2;
+        const ltex = gl.createTexture() as WebGLTexture;
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, ltex);
+        gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            1,
+            1,
+            0,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            new Uint8Array([0, 0, 0, 0]),
+        );
+
+        for (const [k, v] of [
+            [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+            [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+            [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+            [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+        ]) {
+            gl.texParameteri(gl.TEXTURE_2D, k, v);
+        }
+
+        this.lens = {
+            tex: ltex,
+            canvas: lcanvas,
+            ctx: lcanvas.getContext('2d') as CanvasRenderingContext2D,
+        };
         gl.activeTexture(gl.TEXTURE0);
         this.proxy = {
             tex: ptex,
@@ -1745,22 +1810,11 @@ export default class GlassEngine {
         }
     }
 
-    /** Paint the page's pieces into a texture, so every glossy border can mirror what lies beside it. */
-    private buildProxy(view: { w: number; h: number }) {
-        const gl = this.gl;
-        const px = this.proxy;
-        const scale = 0.5;
-        const w = Math.max(2, Math.ceil(view.w * scale));
-        const h = Math.max(2, Math.ceil(view.h * scale));
-
-        if (px.canvas.width !== w || px.canvas.height !== h) {
-            px.canvas.width = w;
-            px.canvas.height = h;
-        }
-
-        const ctx = px.ctx;
-        ctx.setTransform(scale, 0, 0, scale, 0, 0);
-        ctx.clearRect(0, 0, view.w, view.h);
+    /**
+     * Keep every piece's marks up to date and note where each piece is this frame. Marks are read again
+     * when the page, fonts or a piece's size change, and now and then, never from an empty read.
+     */
+    private refreshMarks(view: { w: number; h: number }, ordered: Item[]) {
         const now = performance.now();
 
         // the page itself: text and coloured areas that are not inside any glass piece
@@ -1774,20 +1828,9 @@ export default class GlassEngine {
             this.pageSpotsAt = now;
         }
 
-        for (const sp of this.pageSpots) {
-            const x = sp.x - window.scrollX;
-            const y = sp.y - window.scrollY;
-
-            if (y + sp.h < -20 || y > view.h + 20) {
-                continue;
-            }
-
-            this.paintMark(ctx, x, y, sp.w, sp.h, sp);
-        }
-
-        const ordered = this.paintOrder();
-
         for (const item of ordered) {
+            item.rect = undefined;
+
             if (!item.el.isConnected) {
                 continue;
             }
@@ -1833,21 +1876,83 @@ export default class GlassEngine {
                 item.capSize = { w: r.width / isx, h: r.height / isy };
             }
 
+            item.rect = {
+                l: r.left,
+                t: r.top,
+                w: r.width,
+                h: r.height,
+                sx: isx,
+                sy: isy,
+            };
+        }
+    }
+
+    /**
+     * Paint the page into a canvas: the page's own text, then every piece's marks back to front. `upTo` keeps
+     * only the pieces painted before that index (the ones beneath), and `skip` leaves some pieces out.
+     */
+    private paintScene(
+        ctx: CanvasRenderingContext2D,
+        view: { w: number; h: number },
+        ordered: Item[],
+        upTo: number,
+        skip: Set<Item> | null,
+    ) {
+        for (const sp of this.pageSpots ?? []) {
+            const x = sp.x - window.scrollX;
+            const y = sp.y - window.scrollY;
+
+            if (y + sp.h < -20 || y > view.h + 20) {
+                continue;
+            }
+
+            this.paintMark(ctx, x, y, sp.w, sp.h, sp);
+        }
+
+        for (let k = 0; k < upTo; k++) {
+            const item = ordered[k];
+
+            if (!item.rect || !item.spots || skip?.has(item)) {
+                continue;
+            }
+
+            const rc = item.rect;
+
             for (const sp of item.spots) {
                 this.paintMark(
                     ctx,
-                    r.left + sp.dx * isx,
-                    r.top + sp.dy * isy,
-                    sp.dw * isx,
-                    sp.dh * isy,
+                    rc.l + sp.dx * rc.sx,
+                    rc.t + sp.dy * rc.sy,
+                    sp.dw * rc.sx,
+                    sp.dh * rc.sy,
                     sp,
-                    isx,
-                    isy,
+                    rc.sx,
+                    rc.sy,
                 );
             }
         }
 
         ctx.globalAlpha = 1;
+    }
+
+    /** The picture the glossy borders mirror: the whole page, at half size. */
+    private buildProxy(view: { w: number; h: number }, ordered: Item[]) {
+        const gl = this.gl;
+        const px = this.proxy;
+        const scale = 0.5;
+        const w = Math.max(2, Math.ceil(view.w * scale));
+        const h = Math.max(2, Math.ceil(view.h * scale));
+
+        if (px.canvas.width !== w || px.canvas.height !== h) {
+            px.canvas.width = w;
+            px.canvas.height = h;
+        }
+
+        this.refreshMarks(view, ordered);
+        const ctx = px.ctx;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, view.w, view.h);
+        this.paintScene(ctx, view, ordered, ordered.length, null);
         gl.activeTexture(gl.TEXTURE2);
         gl.bindTexture(gl.TEXTURE_2D, px.tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -1862,6 +1967,155 @@ export default class GlassEngine {
         );
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.activeTexture(gl.TEXTURE0);
+    }
+
+    /**
+     * What lies under a piece: the pieces painted before it whose marks reach into its box, and whether any of
+     * the page's own marks do.
+     */
+    private underPiece(
+        piece: Item,
+        r: DOMRect,
+        ordered: Item[],
+        index: number,
+    ) {
+        const x0 = r.left - 2;
+        const x1 = r.right + 2;
+        const y0 = r.top - 2;
+        const y1 = r.bottom + 2;
+        const hit = (ax: number, ay: number, aw: number, ah: number) =>
+            ax < x1 && ax + aw > x0 && ay < y1 && ay + ah > y0;
+        const items: Item[] = [];
+        let page = false;
+
+        for (let k = 0; k < index; k++) {
+            const lower = ordered[k];
+
+            if (
+                lower === piece ||
+                !lower.rect ||
+                !lower.spots ||
+                piece.el.contains(lower.el)
+            ) {
+                continue;
+            }
+
+            const lr = lower.rect;
+
+            if (!hit(lr.l, lr.t, lr.w, lr.h)) {
+                continue;
+            }
+
+            for (const sp of lower.spots) {
+                if (
+                    hit(
+                        lr.l + sp.dx * lr.sx,
+                        lr.t + sp.dy * lr.sy,
+                        sp.dw * lr.sx,
+                        sp.dh * lr.sy,
+                    )
+                ) {
+                    items.push(lower);
+
+                    break;
+                }
+            }
+        }
+
+        for (const sp of this.pageSpots ?? []) {
+            if (hit(sp.x - window.scrollX, sp.y - window.scrollY, sp.w, sp.h)) {
+                page = true;
+
+                break;
+            }
+        }
+
+        return { items, page };
+    }
+
+    /**
+     * The scene the lens of one piece bends: everything under it, drawn sharp, without the piece's own
+     * contents (those are on top of it already and would show twice).
+     */
+    private buildLens(
+        view: { w: number; h: number },
+        ordered: Item[],
+        index: number,
+        piece: Item,
+    ) {
+        const gl = this.gl;
+        const ln = this.lens;
+        const scale = Math.min(1, 2048 / view.w);
+        const w = Math.max(2, Math.ceil(view.w * scale));
+        const h = Math.max(2, Math.ceil(view.h * scale));
+
+        if (ln.canvas.width !== w || ln.canvas.height !== h) {
+            ln.canvas.width = w;
+            ln.canvas.height = h;
+        }
+
+        const skip = new Set(ordered.filter((i) => piece.el.contains(i.el)));
+        const ctx = ln.ctx;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, view.w, view.h);
+        this.paintScene(ctx, view, ordered, index, skip);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, ln.tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            ln.canvas,
+        );
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.activeTexture(gl.TEXTURE0);
+    }
+
+    /**
+     * Under a piece the page's own text would show through next to the lens's bent copy of it. So the lower
+     * piece is cut open where the piece above sits; the lens draws that part instead.
+     */
+    private applyHoles() {
+        const next = new Set<Item>();
+
+        for (const [lower, holes] of this.pendingHoles) {
+            const rc = lower.rect;
+
+            if (!rc) {
+                continue;
+            }
+
+            const W = rc.w / rc.sx;
+            const H = rc.h / rc.sy;
+            let d = `M0 0H${W.toFixed(1)}V${H.toFixed(1)}H0Z`;
+
+            for (const hole of holes) {
+                const x = (hole.x - rc.l) / rc.sx;
+                const y = (hole.y - rc.t) / rc.sy;
+                const w = hole.w / rc.sx;
+                const h = hole.h / rc.sy;
+                const k = Math.max(0, Math.min(hole.r / rc.sx, w / 2, h / 2));
+                d += `M${(x + k).toFixed(1)} ${y.toFixed(1)}H${(x + w - k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${(x + w).toFixed(1)} ${(y + k).toFixed(1)}V${(y + h - k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${(x + w - k).toFixed(1)} ${(y + h).toFixed(1)}H${(x + k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${(y + h - k).toFixed(1)}V${(y + k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${(x + k).toFixed(1)} ${y.toFixed(1)}Z`;
+            }
+
+            lower.el.style.setProperty('clip-path', `path(evenodd, "${d}")`);
+            lower.el.setAttribute('data-gl-hole', '');
+            next.add(lower);
+        }
+
+        for (const lower of this.holed) {
+            if (!next.has(lower)) {
+                lower.el.style.removeProperty('clip-path');
+                lower.el.removeAttribute('data-gl-hole');
+            }
+        }
+
+        this.holed = next;
+        this.pendingHoles.clear();
     }
 
     /**
@@ -1934,16 +2188,6 @@ export default class GlassEngine {
             el.style.setProperty(
                 'box-shadow',
                 'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.6), inset 0 -10px 18px -12px rgba(40,44,80,0.22)',
-                'important',
-            );
-            el.style.setProperty(
-                'backdrop-filter',
-                'blur(22px) saturate(1.25)',
-                'important',
-            );
-            el.style.setProperty(
-                '-webkit-backdrop-filter',
-                'blur(22px) saturate(1.25)',
                 'important',
             );
             el.style.setProperty(
@@ -2344,8 +2588,11 @@ export default class GlassEngine {
             gl.viewport(0, 0, pw, ph);
         }
 
+        // whatever is being held or is still swinging is drawn last, so it stays on top of its neighbours
+        const ordered = this.paintOrder();
+
         if (!this.overlay) {
-            this.buildProxy(view);
+            this.buildProxy(view, ordered);
         }
 
         // 3. glass elements, parents before children
@@ -2361,6 +2608,7 @@ export default class GlassEngine {
         gl.bindTexture(gl.TEXTURE_2D, this.target2);
         gl.uniform1i(g.u.uW, 0);
         gl.uniform1i(g.u.uP, 2);
+        gl.uniform1i(g.u.uS, 3);
         gl.uniform1f(g.u.uOverlay, this.overlay ? 1 : 0);
         gl.uniform2f(g.u.uView, view.w, view.h);
         gl.uniform1f(g.u.uDpr, view.dpr);
@@ -2382,6 +2630,7 @@ export default class GlassEngine {
             gl.bindTexture(gl.TEXTURE_2D, this.target2);
             gl.uniform1i(g.u.uW, 0);
             gl.uniform1i(g.u.uP, 2);
+            gl.uniform1i(g.u.uS, 3);
             gl.uniform1f(g.u.uOverlay, this.overlay ? 1 : 0);
             gl.uniform2f(g.u.uView, view.w, view.h);
             gl.uniform1f(g.u.uDpr, view.dpr);
@@ -2405,6 +2654,7 @@ export default class GlassEngine {
             gl.uniform1i(sg.u.uW, 0);
             gl.uniform1i(sg.u.uSoft, 1);
             gl.uniform1i(sg.u.uP, 2);
+            gl.uniform1i(sg.u.uS, 3);
             gl.uniform2f(sg.u.uView, view.w, view.h);
             gl.uniform1f(sg.u.uDpr, view.dpr);
         };
@@ -2432,10 +2682,9 @@ export default class GlassEngine {
         ) as HTMLElement | null;
         const now = performance.now();
 
-        // whatever is being held or is still swinging is drawn last, so it stays on top of its neighbours
-        const ordered = this.paintOrder();
+        let lensBudget = 6;
 
-        for (const item of ordered) {
+        for (const [oi, item] of ordered.entries()) {
             const el = item.el;
 
             if (!el.isConnected) {
@@ -3011,9 +3260,35 @@ export default class GlassEngine {
             const half = [w / 2, h / 2];
             const rad = Math.min(item.radius || 0, half[0], half[1]);
 
+            // what lies under this piece is drawn sharp and bent by its lens (a few pieces at most per frame)
+            let lens = false;
+
+            if (!this.overlay && lensBudget > 0) {
+                const under = this.underPiece(item, r, ordered, oi);
+
+                if (under.items.length > 0 || under.page) {
+                    lens = true;
+                    lensBudget--;
+                    this.buildLens(view, ordered, oi, item);
+
+                    for (const lower of under.items) {
+                        const list = this.pendingHoles.get(lower) ?? [];
+                        list.push({
+                            x: r.left,
+                            y: r.top,
+                            w: r.width,
+                            h: r.height,
+                            r: item.radius * (item.dom.sx || 1),
+                        });
+                        this.pendingHoles.set(lower, list);
+                    }
+                }
+            }
+
             if (sheet) {
                 // the demo modal's glass: it sits at the sheet's body position and is scaled by the sheet's own scale
                 bindSheet();
+                gl.uniform1f(sg.u.uSceneOn, lens ? 1 : 0);
                 const ccx = cx + S.bodyX.x;
                 const ccy = cy + S.bodyY.x;
                 const reachX = half[0] * scaleX + padX;
@@ -3048,6 +3323,7 @@ export default class GlassEngine {
             }
 
             bindGlass();
+            gl.uniform1f(g.u.uSceneOn, lens ? 1 : 0);
             gl.uniform2f(g.u.uBox0, dcx - half[0] - padX, dcy - half[1] - padY);
             gl.uniform2f(g.u.uBox1, dcx + half[0] + padX, dcy + half[1] + padY);
             gl.uniform2f(g.u.uCenter, dcx, dcy);
@@ -3079,6 +3355,7 @@ export default class GlassEngine {
         gl.disableVertexAttribArray(aq);
         gl.disable(gl.SCISSOR_TEST);
         gl.activeTexture(gl.TEXTURE0);
+        this.applyHoles();
         this.anyAwake = sawAwake;
         this.dirty = false;
     }

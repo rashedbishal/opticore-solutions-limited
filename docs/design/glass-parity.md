@@ -35,5 +35,5 @@ What the demo's **Start Now button** and **modal** do, and where each behaviour 
 | Closing: the sheet falls back into the control | **Different:** not done; React removes a modal at once |
 | Backdrop is only an outside-click catcher (no dim, no blur) | Done |
 | The sheet blurs what is behind it | Done (CSS blur; the demo samples a canvas) |
-| Lens magnification of what is behind | **Different:** waves only, not page content |
+| Lens magnification of what is behind | Done for text, icons and coloured areas: every piece draws what lies under it (the page redrawn from its real text, svg icons and colours) sharp and bent by its lens, without its own contents. The lower piece is cut open where the piece above sits, so the text is not shown twice. **Different:** photos and CSS gradients are not redrawn, and page text outside any glass piece still shows through unbent. |
 | Dropdown: pills bud out as liquid | Done (`GlassSelect`) |
