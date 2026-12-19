@@ -35,6 +35,16 @@ type Spot = {
     a: number;
 };
 
+/** A coloured part of the page itself (outside any glass piece), in page coordinates. */
+type PageSpot = {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    c: string;
+    a: number;
+};
+
 /** 0..1 opacity of a computed CSS colour (rgb, rgba, or the modern `color(... / a)` forms). */
 function alphaOf(c: string): number {
     if (c === '' || c === 'transparent') {
@@ -197,43 +207,43 @@ void main(){
 // Returns the colour to tint the rim with, and how much.
 const REFLECT_GLSL = `
 vec4 reflectNear(vec2 s, vec2 n, float depth) {
-  // The rim shows a bent, softened copy of whatever lies beyond the edge. Two readings of it:
-  //  - near: the first few pixels past the edge, which give a fine, bright line;
-  //  - wide: a broad average of the surroundings (about 40px), which tints the rim with the colours around.
+  // The border is glossy, and what it reflects is whatever sits beside it: text, icons and coloured areas, in
+  // their own colours, only on the stretch of the border they are next to. Nothing near means nothing reflected.
   // The deeper a point is inside the rim, the further out it looks (as through a thick lens).
   vec2 tg = vec2(-n.y, n.x);
   vec3 nsum = vec3(0.0);
   float nal = 0.0;
   vec3 wsum = vec3(0.0);
   float wal = 0.0;
-  for (int j = -1; j <= 1; j++) {
+  for (int j = -2; j <= 2; j++) {
     float fj = float(j);
-    float wj = j == 0 ? 2.0 : 1.0;
-    vec4 a = texture2D(uP, (s + n * (3.0 + depth * 2.0) + tg * fj * 6.0) / uView);
-    nsum += a.rgb * wj;
-    nal += a.a * wj;
-    vec4 b = texture2D(uP, (s + n * (14.0 + depth * 2.0) + tg * fj * 12.0) / uView);
-    vec4 c = texture2D(uP, (s + n * (28.0 + depth * 2.0) + tg * fj * 18.0) / uView);
-    vec4 d = texture2D(uP, (s + n * (44.0 + depth * 2.0) + tg * fj * 24.0) / uView);
-    wsum += (b.rgb * 1.0 + c.rgb * 0.8 + d.rgb * 0.6) * wj;
-    wal += (b.a * 1.0 + c.a * 0.8 + d.a * 0.6) * wj;
+    float wj = j == 0 ? 2.0 : (abs(fj) < 1.5 ? 1.4 : 0.7);
+    vec4 a = texture2D(uP, (s + n * (3.0 + depth * 2.0) + tg * fj * 5.0) / uView);
+    vec4 b = texture2D(uP, (s + n * (10.0 + depth * 2.0) + tg * fj * 7.0) / uView);
+    vec4 c = texture2D(uP, (s + n * (20.0 + depth * 2.0) + tg * fj * 10.0) / uView);
+    nsum += (a.rgb * 1.0 + b.rgb * 0.7 + c.rgb * 0.4) * wj;
+    nal += (a.a * 1.0 + b.a * 0.7 + c.a * 0.4) * wj;
+    vec4 d = texture2D(uP, (s + n * (34.0 + depth * 2.0) + tg * fj * 16.0) / uView);
+    wsum += d.rgb * wj;
+    wal += d.a * wj;
   }
+  float wn = 7.0 * 2.1;
   vec3 nc = nal > 0.001 ? nsum / nal : vec3(1.0);
   vec3 wc = wal > 0.001 ? wsum / wal : vec3(1.0);
-  float ncover = clamp(nal / 4.0, 0.0, 1.0);
-  float wcover = clamp(wal / (4.0 * 2.4), 0.0, 1.0);
-  // glossy: the border is a lit sheen that is brighter on the sides facing the light, in the same thin band as
-  // the existing rim (the width does not change), and it carries the colours of the nearest pixels
+  float ncover = clamp(nal / wn * 3.0, 0.0, 1.0);
+  float wcover = clamp(wal / 7.0 * 2.5, 0.0, 1.0);
+  // gloss: brighter on the sides facing the light, in the same thin band as the existing rim
   float facing = dot(n, normalize(vec2(-0.55, -0.83)));
   float spec = pow(max(facing, 0.0), 3.0) + 0.75 * pow(max(-facing, 0.0), 3.0);
-  float gloss = 0.55 + 0.45 * spec;
+  float gloss = 0.7 + 0.3 * spec;
   float band = exp(-pow((depth - 1.1) / 1.5, 2.0));
-  float lineW = band * 0.8 * gloss * ncover;
-  float glowW = exp(-depth / 6.0) * 0.22 * wcover;
+  float lineW = band * 0.95 * gloss * ncover;
+  float glowW = exp(-depth / 6.0) * 0.2 * wcover;
   float tot = lineW + glowW;
-  vec3 lit = mix(nc, vec3(1.0), 0.3);
+  // dark text reflects as a darker line, but glass stays bright: the reflection is kept partly lit
+  vec3 lit = mix(nc, vec3(1.0), 0.35);
   vec3 rc = tot > 0.001 ? (lit * lineW + wc * glowW) / tot : vec3(1.0);
-  return vec4(rc, clamp(tot, 0.0, 0.8));
+  return vec4(rc, clamp(tot, 0.0, 0.85));
 }
 `;
 
@@ -358,11 +368,6 @@ void main() {
     }
     behind = sum / 8.0;
   }
-  if (uOverlay < 0.5) {
-    // the rim shows a bent copy of what sits next to it: the colours of the nearest pieces
-    vec4 rf = reflectNear(s, n, depth);
-    behind = mix(behind, rf.rgb, rf.a);
-  }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
   float top = clamp(0.5 - c0.y / (h * 2.0), 0.0, 1.0);
@@ -381,6 +386,11 @@ void main() {
   float gl2 = 1.0 - 0.55 * uOverlay;
   over(vec3(1.0), gl2 * 0.24 * exp(-pow((depth - h * 0.16) / (h * 0.11), 2.0)) * smoothstep(0.1, 1.0, n.y));
   over(vec3(1.0), gl2 * 0.12 * exp(-pow((depth - h * 0.07) / (h * 0.05), 2.0)) * smoothstep(0.1, 1.0, -n.y));
+  if (uOverlay < 0.5) {
+    // the glossy border takes on the colours of the nearest things, drawn over the rim itself
+    vec4 rf = reflectNear(s, n, depth);
+    over(rf.rgb, rf.a);
+  }
 
   float gd = dot(f / vec2(h * 1.1, h * 0.82), f / vec2(h * 1.1, h * 0.82));
   float glow = uHover / ((1.0 + gd * 1.3) * (1.0 + gd * 1.3));
@@ -499,11 +509,6 @@ void main() {
   vec2 s = uC + (p - uC) * zoom + n * curve * band * 1.15;
   vec3 col = texture2D(uSoft, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
-  {
-    // the rim picks up the colours of the nearest pieces
-    vec4 rf = reflectNear(p, n, depth);
-    col = mix(col, rf.rgb, rf.a);
-  }
   col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid - 0.02 * q.y);
   col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 8.0)));
   col = mix(col, vec3(0.55, 0.56, 0.60), curve * 0.10 * smoothstep(-0.3, 1.0, n.y));
@@ -519,6 +524,11 @@ void main() {
 
   col = mix(col, vec3(1.0), uHover * 0.22 * exp(-dot(m, m) / 1600.0));
   col = mix(col, vec3(1.0), uPress * (0.04 + 0.86 * near));
+  {
+    // the glossy border takes on the colours of the nearest things, drawn over the rim itself
+    vec4 rf = reflectNear(p, n, depth);
+    col = mix(col, rf.rgb, rf.a);
+  }
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0) * inside + outside * (1.0 - inside);
 }
@@ -585,6 +595,8 @@ export default class GlassEngine {
     };
     /** a small picture of the pieces on the page (their colours and parts), which glass rims reflect */
     private raised = new Map<HTMLElement, { z: string; pos: string }>();
+    private pageSpots?: PageSpot[];
+    private pageSpotsAt = 0;
     private proxy!: {
         tex: WebGLTexture;
         canvas: HTMLCanvasElement;
@@ -1426,7 +1438,14 @@ export default class GlassEngine {
                 ba > 0.03 &&
                 !(nr.width > r.width * 0.9 && nr.height > r.height * 0.9)
             ) {
-                push(nr.left, nr.top, nr.width, nr.height, bg, ba);
+                push(
+                    nr.left,
+                    nr.top,
+                    nr.width,
+                    nr.height,
+                    bg,
+                    Math.min(1, ba * 3),
+                );
             }
         }
 
@@ -1458,8 +1477,94 @@ export default class GlassEngine {
                     lr.width,
                     bar,
                     colour,
-                    0.42,
+                    0.7,
                 );
+                count++;
+            }
+        }
+
+        return spots;
+    }
+
+    /** Text and coloured areas of the page that sit outside every glass piece, in page coordinates. */
+    private capturePage(): PageSpot[] {
+        const root = document.querySelector('main') ?? document.body;
+        const spots: PageSpot[] = [];
+        const sx = window.scrollX;
+        const sy = window.scrollY;
+        const push = (r: DOMRect, c: string, a: number, shrink = 1) => {
+            const h = r.height * shrink;
+
+            if (r.width < 2 || h < 1 || a <= 0.01) {
+                return;
+            }
+
+            spots.push({
+                x: r.left + sx,
+                y: r.top + sy + (r.height - h) / 2,
+                w: r.width,
+                h,
+                c,
+                a,
+            });
+        };
+
+        const nodes = root.querySelectorAll<HTMLElement>('*');
+        const limit = Math.min(nodes.length, 600);
+
+        for (let i = 0; i < limit; i++) {
+            const n = nodes[i];
+
+            if (n.closest('[data-gl]')) {
+                continue;
+            }
+
+            const nr = n.getBoundingClientRect();
+
+            if (
+                nr.width < 2 ||
+                nr.height < 2 ||
+                nr.width > window.innerWidth * 0.9
+            ) {
+                continue;
+            }
+
+            const cs = getComputedStyle(n);
+
+            if (n.tagName.toLowerCase() === 'svg') {
+                push(nr, cs.color, 0.5);
+
+                continue;
+            }
+
+            const ba = alphaOf(cs.backgroundColor);
+
+            if (ba > 0.05) {
+                push(nr, cs.backgroundColor, Math.min(1, ba * 3));
+            }
+        }
+
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        let count = 0;
+
+        while (walker.nextNode() && count < 500) {
+            const t = walker.currentNode as Text;
+            const parent = t.parentElement;
+
+            if (
+                !parent ||
+                !(t.textContent ?? '').trim() ||
+                parent.closest('[data-gl]')
+            ) {
+                continue;
+            }
+
+            const colour = getComputedStyle(parent).color;
+            range.selectNodeContents(t);
+
+            for (const lr of Array.from(range.getClientRects())) {
+                push(lr, colour, 0.7, 0.55);
                 count++;
             }
         }
@@ -1484,6 +1589,32 @@ export default class GlassEngine {
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
         ctx.clearRect(0, 0, view.w, view.h);
         const now = performance.now();
+
+        // the page itself: text and coloured areas that are not inside any glass piece
+        if (
+            !this.pageSpots ||
+            (!this.active && now - this.pageSpotsAt > 4000)
+        ) {
+            this.pageSpots = this.capturePage();
+            this.pageSpotsAt = now;
+        }
+
+        ctx.filter = 'blur(2px)';
+
+        for (const sp of this.pageSpots) {
+            const x = sp.x - window.scrollX;
+            const y = sp.y - window.scrollY;
+
+            if (y + sp.h < -20 || y > view.h + 20) {
+                continue;
+            }
+
+            ctx.globalAlpha = sp.a;
+            ctx.fillStyle = sp.c;
+            ctx.fillRect(x, y, sp.w, sp.h);
+        }
+
+        ctx.filter = 'none';
         const ordered = [
             ...this.items.filter((i) => !i.dom.on),
             ...this.items.filter((i) => i.dom.on),
@@ -1517,14 +1648,6 @@ export default class GlassEngine {
             }
 
             ctx.globalAlpha = 1;
-            ctx.fillStyle =
-                item.kind === 'ctl'
-                    ? 'rgba(255,255,255,0.4)'
-                    : 'rgba(255,255,255,0.3)';
-            ctx.beginPath();
-            ctx.roundRect(r.left, r.top, r.width, r.height, item.radius || 0);
-            ctx.fill();
-
             // a soft edge: the picture is blurred as it is drawn (skipped where the browser cannot)
             ctx.filter = 'blur(2px)';
 
