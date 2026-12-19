@@ -233,23 +233,22 @@ void main(){
 // Returns the colour to tint the rim with, and how much.
 const REFLECT_GLSL = `
 vec4 reflectNear(vec2 s, vec2 n, float depth) {
+  // a soft average of what lies just beyond the edge: a fine bright line, and a faint glow that
+  // carries the colour of broad coloured areas nearby (never small text or icons)
   vec3 csum = vec3(0.0);
-  float wsum = 0.0, chromaMax = 0.0;
-  for (int k = 0; k < 4; k++) {
-    float fk = float(k);
-    vec4 t = texture2D(uP, (s + n * (5.0 + fk * 11.0 + depth * 2.0)) / uView);
-    vec3 c = t.a > 0.01 ? t.rgb / t.a : vec3(1.0);
-    float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-    float w = t.a * (0.05 + chroma * 5.0) * exp(-fk * 0.3);
-    csum += c * w;
-    wsum += w;
-    chromaMax = max(chromaMax, t.a * chroma);
+  float asum = 0.0;
+  for (int k = 0; k < 3; k++) {
+    vec4 t = texture2D(uP, (s + n * (4.0 + float(k) * 10.0 + depth * 2.0)) / uView);
+    csum += t.rgb;
+    asum += t.a;
   }
-  vec3 rc = wsum > 0.0 ? csum / wsum : vec3(1.0);
-  float tint = clamp(chromaMax * 3.5, 0.0, 1.0);
-  float line = exp(-depth / 4.0) * (0.2 + 0.7 * tint);
-  float glow = exp(-depth / 14.0) * 0.32 * tint;
-  return vec4(rc, clamp(line + glow, 0.0, 0.92));
+  vec3 rc = asum > 0.001 ? csum / asum : vec3(1.0);
+  float cover = clamp(asum / 3.0, 0.0, 1.0);
+  float chroma = max(rc.r, max(rc.g, rc.b)) - min(rc.r, min(rc.g, rc.b));
+  float tint = clamp(chroma * 2.5, 0.0, 1.0) * cover;
+  float line = exp(-depth / 2.2) * (0.10 * cover + 0.30 * tint);
+  float glow = exp(-depth / 8.0) * 0.10 * tint;
+  return vec4(rc, clamp(line + glow, 0.0, 0.4));
 }
 `;
 
@@ -1405,34 +1404,17 @@ export default class GlassEngine {
             const bg = cs.backgroundColor;
             let c: string | null = null;
             let a = 0;
-            let rect = { x: nr.left, y: nr.top, w: nr.width, h: nr.height };
+            const rect = { x: nr.left, y: nr.top, w: nr.width, h: nr.height };
 
-            if (alphaOf(bg) > 0.1 && chromaOf(bg) > 0.12) {
-                // a pastel tile still reflects as a clear colour
+            // only broad coloured areas are reflected; small text, icons and badges would show up as
+            // hard little patches on a neighbour's edge
+            if (
+                alphaOf(bg) > 0.1 &&
+                chromaOf(bg) > 0.12 &&
+                Math.min(nr.width, nr.height) >= 20
+            ) {
                 c = bg;
-                a = Math.min(0.95, alphaOf(bg) * 4);
-            } else if (
-                n.tagName.toLowerCase() === 'svg' &&
-                chromaOf(cs.color) > 0.12
-            ) {
-                c = cs.color;
-                a = 0.8;
-            } else if (
-                chromaOf(cs.color) > 0.12 &&
-                [...n.childNodes].some(
-                    (t) => t.nodeType === 3 && (t.textContent ?? '').trim(),
-                )
-            ) {
-                c = cs.color;
-                a = 0.8;
-                // text reads as a thin bar through the middle of its line
-                const bar = Math.min(nr.height, 14) * 0.6;
-                rect = {
-                    x: nr.left,
-                    y: nr.top + (nr.height - bar) / 2,
-                    w: nr.width,
-                    h: bar,
-                };
+                a = Math.min(0.9, alphaOf(bg) * 3);
             }
 
             if (c) {
@@ -1508,24 +1490,12 @@ export default class GlassEngine {
             ctx.roundRect(r.left, r.top, r.width, r.height, item.radius || 0);
             ctx.fill();
 
+            // a soft edge: the picture is blurred as it is drawn (skipped where the browser cannot)
+            ctx.filter = 'blur(2px)';
+
             for (const sp of item.spots) {
-                ctx.fillStyle = sp.c;
-
-                // a soft halo, so the colour reaches a little way out from its source
-                for (const [grow, k] of [
-                    [10, 0.22],
-                    [4, 0.4],
-                ] as const) {
-                    ctx.globalAlpha = sp.a * k;
-                    ctx.fillRect(
-                        r.left + sp.fx * r.width - grow,
-                        r.top + sp.fy * r.height - grow,
-                        sp.fw * r.width + grow * 2,
-                        sp.fh * r.height + grow * 2,
-                    );
-                }
-
                 ctx.globalAlpha = sp.a;
+                ctx.fillStyle = sp.c;
                 ctx.fillRect(
                     r.left + sp.fx * r.width,
                     r.top + sp.fy * r.height,
@@ -1533,6 +1503,8 @@ export default class GlassEngine {
                     sp.fh * r.height,
                 );
             }
+
+            ctx.filter = 'none';
         }
 
         ctx.globalAlpha = 1;
