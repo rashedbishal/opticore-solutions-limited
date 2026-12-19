@@ -505,7 +505,8 @@ void main() {
   float zoom = mix(0.62, 0.86, smoothstep(30.0, 120.0, min(uHalf.x, uHalf.y)));
   // no bending zone at the rim: the whole piece is magnified evenly
   vec2 s = uC + (p - uC) * zoom;
-  vec3 col = texture2D(uSoft, uvp(s)).rgb;
+  // the background is seen through the glass as sharply as everything else on the page (a modal keeps its soft copy)
+  vec3 col = uOverlay > 0.5 ? texture2D(uSoft, uvp(s)).rgb : texture2D(uW, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
   if (uSceneOn > 0.5 && uOverlay < 0.5) {
     // the lens magnifies the middle and bends the rim: what lies under the piece is seen through it, sharp
