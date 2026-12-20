@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
 
 /**
  * The lock screen: a glass modal in the CMS's own style, over whatever screen the person was on. It cannot be
@@ -29,20 +30,38 @@ export default function LockModal({
         onSubmit();
     };
 
-    return (
+    // Moved to the top of the CMS area (not the document body, which is outside the glass styling), so it
+    // covers the sidebar and the top bar too.
+    const host =
+        typeof document === 'undefined'
+            ? null
+            : (document.querySelector('.cms-glass') ?? document.body);
+
+    if (!host) {
+        return null;
+    }
+
+    return createPortal(
         <AnimatePresence>
             <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+                {/* the page behind stays visible, dimmed and blurred */}
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={pin ? 'Screen locked' : 'Confirm it is you'}
-                    className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                    aria-hidden
+                    className="fixed inset-0"
+                    style={{
+                        background: 'rgba(20, 24, 52, 0.38)',
+                        backdropFilter: 'blur(14px) saturate(1.1)',
+                        WebkitBackdropFilter: 'blur(14px) saturate(1.1)',
+                    }}
                 />
                 <motion.form
                     onSubmit={submit}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={pin ? 'Screen locked' : 'Confirm it is you'}
                     initial={{ opacity: 0, scale: 0.96, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96, y: 20 }}
@@ -92,6 +111,7 @@ export default function LockModal({
                     </div>
                 </motion.form>
             </div>
-        </AnimatePresence>
+        </AnimatePresence>,
+        host,
     );
 }
