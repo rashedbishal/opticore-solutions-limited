@@ -397,6 +397,14 @@ uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
 uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay;
 
 float shape(vec2 p) {
+  if (uOverlay > 0.5) {
+    // A dialog card: its body is drawn by the browser and moves as one piece, and only its rim is drawn here.
+    // The rim follows that body exactly (same centre, same scale), so no second outline drifts away from it.
+    vec2 rq = (p - uC - uPull * 0.3) / uScale;
+    float rr = min(uRad, min(uHalf.x, uHalf.y));
+    vec2 rd = abs(rq) - uHalf + rr;
+    return length(max(rd, 0.0)) + min(max(rd.x, rd.y), 0.0) - rr;
+  }
   vec2 q = p - uC;
   float len = length(uPull);
   vec2 dir = uPull / max(len, 0.001);
