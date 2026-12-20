@@ -1973,3 +1973,13 @@ a.cms-side-label:hover {
     font-size: 0.78rem;
     font-weight: 500;
 }
+
+/* A dialog card: the shared layer draws its rim on top (it stretches and swings while the card is dragged),
+   so the card's own border and inner rim lines would show as a second outline that does not move with it.
+   Only the soft drop shadow stays. */
+html.cms-gl .cms-glass [data-gl-ov='panel'] {
+    border-color: transparent !important;
+    box-shadow:
+        0 24px 56px -18px rgba(20, 20, 26, 0.3),
+        0 4px 10px rgba(20, 20, 26, 0.08) !important;
+}
