@@ -14,6 +14,8 @@ interface ModalProps extends PropsWithChildren {
     onClose: () => void;
     /** Tints the header/footer bars and adds an ambient glow to the panel, e.g. for status modals. */
     accent?: Accent;
+    /** The modal cannot be dismissed: no close button, no Escape, no click outside (a lock screen). */
+    locked?: boolean;
 }
 
 /** Shares the modal's accent so `ModalFooter` can match the header without prop-drilling. */
@@ -75,9 +77,10 @@ export default function Modal({
     title,
     onClose,
     accent,
+    locked = false,
     children,
 }: ModalProps) {
-    useEscapeKey(onClose, open);
+    useEscapeKey(onClose, open && !locked);
     const lenis = useLenis();
 
     const mounted = useSyncExternalStore(
@@ -114,7 +117,7 @@ export default function Modal({
                     aria-modal="true"
                     aria-label={title}
                     className="site-typography fixed inset-0 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/80 dark:backdrop-blur-md"
-                    onClick={onClose}
+                    onClick={locked ? undefined : onClose}
                 >
                     <motion.div
                         initial={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -145,6 +148,7 @@ export default function Modal({
                                 <h3 className="text-theme text-xl font-bold tracking-tight uppercase">
                                     {title}
                                 </h3>
+                                {!locked && (
                                 <button
                                     type="button"
                                     aria-label="Close modal"
@@ -153,6 +157,7 @@ export default function Modal({
                                 >
                                     <X className="h-5 w-5" />
                                 </button>
+                                )}
                             </div>
                             {children}
                         </ModalAccentContext.Provider>

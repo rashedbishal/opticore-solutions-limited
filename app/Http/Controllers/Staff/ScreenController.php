@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Security\ActionReasons;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -99,14 +100,20 @@ class ScreenController extends Controller
         return back()->with('success', 'Saved.');
     }
 
-    public function lock(Request $request): RedirectResponse
+    public function lock(Request $request): RedirectResponse|JsonResponse
     {
         $admin = $request->user('admin');
+        $locked = $admin->getAttribute('screen_pin') !== null;
 
-        if ($admin->getAttribute('screen_pin') !== null) {
+        if ($locked) {
             $request->session()->put('screen_locked', $admin->getKey());
             $request->session()->put('screen_return_to', url()->previous());
             $request->session()->forget('screen_pin_tries');
+        }
+
+        // The page asks in the background and shows the lock over the screen the person is on.
+        if ($request->expectsJson()) {
+            return response()->json(['locked' => $locked]);
         }
 
         return redirect()->to('/screen/locked', 303);
@@ -121,7 +128,7 @@ class ScreenController extends Controller
         return Inertia::render('Security/Unlock', ['mode' => 'pin']);
     }
 
-    public function unlock(Request $request): RedirectResponse
+    public function unlock(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate(['secret' => ['required', 'string', 'max:20']]);
         $admin = $request->user('admin');
@@ -135,6 +142,10 @@ class ScreenController extends Controller
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
+                if ($request->expectsJson()) {
+                    return response()->json(['redirect' => route('staff.login'), 'message' => 'Too many wrong PINs. Sign in again.'], 401);
+                }
+
                 return redirect()->route('staff.login')->with('error', 'Too many wrong PINs. Sign in again.');
             }
 
@@ -142,6 +153,12 @@ class ScreenController extends Controller
         }
 
         $request->session()->forget(['screen_locked', 'screen_pin_tries']);
+
+        if ($request->expectsJson()) {
+            $request->session()->forget('screen_return_to');
+
+            return response()->json(['unlocked' => true]);
+        }
 
         return redirect()->to($request->session()->pull('screen_return_to', '/admin'));
     }
