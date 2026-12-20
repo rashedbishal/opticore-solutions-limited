@@ -50,9 +50,17 @@ class GuardStaffSession
             ]);
         }
 
+        $viewOnly = false;
+
         if ($request->session()->get('screen_locked') === $admin->getKey()
             && ! $request->is('screen/*', 'two-factor/*', 'staff/logout', 'admin/logout', 'broadcasting/auth')) {
-            return redirect()->to('/screen/locked', 303);
+            // An ordinary page view is still served, so the lock card sits over the screen the person was on.
+            // Everything else (any change, an export, a download, a data request) stays blocked until the PIN.
+            if ($request->isMethod('GET') && ! $request->routeIs(...config('security.export_routes'))) {
+                $viewOnly = true;
+            } else {
+                return redirect()->to('/screen/locked', 303);
+            }
         }
 
         if (config('security.confirm_sensitive') && ! $request->isMethodSafe() && $request->routeIs(...config('security.sensitive_routes'))) {
@@ -100,6 +108,17 @@ class GuardStaffSession
         }
 
         $response = $next($request);
+
+        // While locked, only a page may come back: not a file, not data.
+        if ($viewOnly) {
+            $isPage = $response->headers->has('X-Inertia')
+                || $response->isRedirection()
+                || str_contains((string) $response->headers->get('Content-Type'), 'text/html');
+
+            if (! $isPage) {
+                return redirect()->to('/screen/locked', 303);
+            }
+        }
 
         // An approval is for one change: used only when that change went through.
         if ($permission instanceof EditPermission && $response->getStatusCode() < 400 && ! $request->session()->has('errors')) {

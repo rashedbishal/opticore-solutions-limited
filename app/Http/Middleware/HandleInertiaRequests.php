@@ -71,6 +71,8 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            // The screen is locked: the page is shown with the lock card over it (the server still refuses every action).
+            'screenLocked' => fn (): bool => ($id = $request->user('admin')?->getKey()) !== null && $request->session()->get('screen_locked') === $id,
             'screenLockMinutes' => fn (): int => (int) ($request->user('admin')?->getAttribute('screen_lock_minutes') ?? 0),
             // Whose call channel the portal listens on. Not set while viewing as someone else.
             'staffAdminId' => fn (): ?int => $request->is('staff', 'staff/*') && ! $request->attributes->has('viewing_as') ? $request->user('admin')?->getKey() : null,

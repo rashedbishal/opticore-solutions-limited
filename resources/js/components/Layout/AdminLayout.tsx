@@ -593,6 +593,8 @@ export default function AdminLayout({
                 {title && <Head title={`${title} — CMS`} />}
 
                 <CmsLoadingOverlay />
+                {/* the lock sits directly in the CMS area so it covers the sidebar and top bar too */}
+                <IdleLock />
 
                 {/* ── Echo / notification listener ── */}
                 {echoReady && (
@@ -1110,7 +1112,6 @@ export default function AdminLayout({
                     </header>
 
                     {/* Page content */}
-                    <IdleLock />
                     <ResponsiveTables />
                     <main className="flex-1 py-6 md:py-8">
                         <div

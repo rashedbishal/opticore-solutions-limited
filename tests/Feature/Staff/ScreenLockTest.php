@@ -16,7 +16,19 @@ it('locks the screen in the background and keeps the session locked on the serve
 
     expect(session('screen_locked'))->toBe($this->person->getKey());
 
-    $this->actingAs($this->person, 'admin')->get('/admin/dashboard')->assertRedirect('/screen/locked');
+    // A page view is still served (the lock card sits over it); anything else is sent to the lock.
+    $this->actingAs($this->person, 'admin')
+        ->get('/admin/dashboard')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('screenLocked', true));
+    $this->actingAs($this->person, 'admin')->post('/admin/announcements', [])->assertRedirect('/screen/locked');
+});
+
+it('refuses exports, downloads and data requests while locked', function () {
+    $this->actingAs($this->person, 'admin')->postJson('/screen/lock')->assertOk();
+
+    $this->actingAs($this->person, 'admin')->get(route('admin.configuration.backup'))->assertRedirect('/screen/locked');
+    $this->actingAs($this->person, 'admin')->getJson('/admin/api/customer-conversations')->assertRedirect('/screen/locked');
 });
 
 it('does not lock a person who has not chosen a PIN', function () {

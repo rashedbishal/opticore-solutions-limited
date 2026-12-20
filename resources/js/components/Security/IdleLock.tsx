@@ -23,8 +23,13 @@ const post = (url: string, body: unknown = {}) =>
  * they were on (the server keeps the session locked too, so nothing else works until the PIN is right).
  */
 export default function IdleLock() {
-    const minutes = Number(usePage().props.screenLockMinutes ?? 0);
-    const [locked, setLocked] = useState(false);
+    const props = usePage().props;
+    const minutes = Number(props.screenLockMinutes ?? 0);
+    // locked by the idle timer on this page, or already locked when the page was loaded (a reload, a new tab)
+    const serverLocked = Boolean(props.screenLocked);
+    const [lockedHere, setLockedHere] = useState(false);
+    const [unlockedHere, setUnlockedHere] = useState(false);
+    const locked = lockedHere || (serverLocked && !unlockedHere);
     const [secret, setSecret] = useState('');
     const [error, setError] = useState<string>();
     const [processing, setProcessing] = useState(false);
@@ -45,7 +50,8 @@ export default function IdleLock() {
                     if (data.locked) {
                         setSecret('');
                         setError(undefined);
-                        setLocked(true);
+                        setUnlockedHere(false);
+                        setLockedHere(true);
                     }
                 } catch {
                     // no connection: the next request will be sent to the lock screen by the server
@@ -65,6 +71,13 @@ export default function IdleLock() {
         };
     }, [minutes, locked]);
 
+    useEffect(() => {
+        // once the server says the screen is open again, a later lock from a reload shows normally
+        if (!serverLocked) {
+            setUnlockedHere(false);
+        }
+    }, [serverLocked]);
+
     if (!locked) {
         return null;
     }
@@ -82,8 +95,10 @@ export default function IdleLock() {
             };
 
             if (r.ok && data.unlocked) {
-                setLocked(false);
+                setLockedHere(false);
+                setUnlockedHere(true);
                 setSecret('');
+                router.reload({ only: ['screenLocked'] });
             } else if (data.redirect) {
                 window.location.href = data.redirect;
             } else {

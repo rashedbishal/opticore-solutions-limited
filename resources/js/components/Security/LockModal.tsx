@@ -1,6 +1,5 @@
 import type { FormEvent } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { createPortal } from 'react-dom';
 
 /**
  * The lock screen: a glass modal in the CMS's own style, over whatever screen the person was on. It cannot be
@@ -30,18 +29,7 @@ export default function LockModal({
         onSubmit();
     };
 
-    // Moved to the top of the CMS area (not the document body, which is outside the glass styling), so it
-    // covers the sidebar and the top bar too.
-    const host =
-        typeof document === 'undefined'
-            ? null
-            : (document.querySelector('.cms-glass') ?? document.body);
-
-    if (!host) {
-        return null;
-    }
-
-    return createPortal(
+    return (
         <AnimatePresence>
             <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
                 {/* the page behind stays visible, dimmed and blurred */}
@@ -111,7 +99,6 @@ export default function LockModal({
                     </div>
                 </motion.form>
             </div>
-        </AnimatePresence>,
-        host,
+        </AnimatePresence>
     );
 }
