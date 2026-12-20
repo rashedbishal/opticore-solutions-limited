@@ -1,9 +1,10 @@
 import type { FormEvent } from 'react';
-import Modal, { ModalBody } from '@/components/UI/Modal';
+import { AnimatePresence, m as motion } from 'framer-motion';
 
 /**
- * The lock screen: the CMS's glass modal over whatever screen the person was on. It cannot be dismissed;
- * the only ways out are the right PIN (or password) and signing out.
+ * The lock screen: a glass modal in the CMS's own style, over whatever screen the person was on. It cannot be
+ * dismissed; the only ways out are the right PIN (or password) and signing out. It is built like the CMS's other
+ * dialogs (inside the page, not moved to the document body) so the same glass applies to it.
  */
 export default function LockModal({
     pin,
@@ -29,15 +30,31 @@ export default function LockModal({
     };
 
     return (
-        <Modal
-            open
-            locked
-            title={pin ? 'Screen locked' : 'Confirm it is you'}
-            onClose={() => {}}
-        >
-            <form onSubmit={submit}>
-                <ModalBody>
-                    <label htmlFor="lock-secret" className="block text-sm">
+        <AnimatePresence>
+            <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={pin ? 'Screen locked' : 'Confirm it is you'}
+                    className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                />
+                <motion.form
+                    onSubmit={submit}
+                    initial={{ opacity: 0, scale: 0.96, y: 20 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 20 }}
+                    className="relative w-full max-w-sm space-y-4 rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
+                >
+                    <h2 className="text-xl font-bold text-white">
+                        {pin ? 'Screen locked' : 'Confirm it is you'}
+                    </h2>
+                    <label
+                        htmlFor="lock-secret"
+                        className="block text-sm text-zinc-300"
+                    >
                         {pin
                             ? 'Enter your PIN to carry on.'
                             : 'This is a sensitive action. Enter your password.'}
@@ -53,7 +70,7 @@ export default function LockModal({
                         className="w-full px-4 text-lg"
                     />
                     {error && (
-                        <p className="text-xs text-red-500" role="alert">
+                        <p className="text-xs text-red-400" role="alert">
                             {error}
                         </p>
                     )}
@@ -73,8 +90,8 @@ export default function LockModal({
                             Sign out
                         </button>
                     </div>
-                </ModalBody>
-            </form>
-        </Modal>
+                </motion.form>
+            </div>
+        </AnimatePresence>
     );
 }
