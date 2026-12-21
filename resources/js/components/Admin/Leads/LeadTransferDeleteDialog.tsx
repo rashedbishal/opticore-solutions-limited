@@ -33,9 +33,9 @@ export default function LeadTransferDeleteDialog({
                     exit={{
                         opacity: [0.99, 0.99, 0],
                         transition: {
-                            duration: 0.7,
-                            times: [0, 0.55, 1],
-                            ease: 'linear',
+                            duration: 0.95,
+                            times: [0, 0.45, 1],
+                            ease: ['linear', 'easeInOut'],
                         },
                     }}
                     role="dialog"
@@ -50,9 +50,9 @@ export default function LeadTransferDeleteDialog({
                         exit={{
                             opacity: [0.99, 0.99, 0],
                             transition: {
-                                duration: 0.7,
-                                times: [0, 0.55, 1],
-                                ease: 'linear',
+                                duration: 0.95,
+                                times: [0, 0.45, 1],
+                                ease: ['linear', 'easeInOut'],
                             },
                         }}
                         onClick={(e) => e.stopPropagation()}

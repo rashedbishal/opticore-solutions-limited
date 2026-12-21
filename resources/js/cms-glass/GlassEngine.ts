@@ -3192,20 +3192,19 @@ export default class GlassEngine {
                     }
 
                     const r = Math.min(
-                        (now2 - (item.leaveAt ?? now2)) / 700,
+                        (now2 - (item.leaveAt ?? now2)) / 950,
                         1,
                     );
-                    const c = 1 - Math.min(r / 0.55, 1);
+                    const c = 1 - Math.min(r / 0.45, 1);
                     const ease = c * c * (3 - 2 * c);
                     this.shapeContents(
                         el,
                         Math.min(ease * 1.6, 1),
                         (1 - ease) * (1 - ease),
                     );
-                    const g = Math.min(Math.max((r - 0.55) / 0.45, 0), 1);
-                    const ge = g * g * (3 - 2 * g);
-                    item.fadeA = 1 - ge;
-                    item.leaveK = 1 - ge * 0.1;
+                    // the glass follows the modal's own fade exactly, so the two can never disagree at the end
+                    item.fadeA = Math.min(Math.max(op / 0.99, 0), 1);
+                    item.leaveK = 1 - (1 - item.fadeA) * 0.1;
                     this.leaveFadeNext = Math.min(
                         this.leaveFadeNext,
                         item.fadeA,

@@ -43,9 +43,9 @@ export default function LockModal({
                         exit={{
                             opacity: [0.99, 0.99, 0],
                             transition: {
-                                duration: 0.7,
-                                times: [0, 0.55, 1],
-                                ease: 'linear',
+                                duration: 0.95,
+                                times: [0, 0.45, 1],
+                                ease: ['linear', 'easeInOut'],
                             },
                         }}
                         aria-hidden
@@ -66,9 +66,9 @@ export default function LockModal({
                         exit={{
                             opacity: [0.99, 0.99, 0],
                             transition: {
-                                duration: 0.7,
-                                times: [0, 0.55, 1],
-                                ease: 'linear',
+                                duration: 0.95,
+                                times: [0, 0.45, 1],
+                                ease: ['linear', 'easeInOut'],
                             },
                         }}
                         className="relative w-full max-w-sm space-y-4 rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"

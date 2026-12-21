@@ -19,9 +19,9 @@ export function CmsSuccessDialog({ message, onClose }: Props) {
                     exit={{
                         opacity: [0.99, 0.99, 0],
                         transition: {
-                            duration: 0.7,
-                            times: [0, 0.55, 1],
-                            ease: 'linear',
+                            duration: 0.95,
+                            times: [0, 0.45, 1],
+                            ease: ['linear', 'easeInOut'],
                         },
                     }}
                     transition={{ duration: 0.18 }}
@@ -41,9 +41,9 @@ export function CmsSuccessDialog({ message, onClose }: Props) {
                         exit={{
                             opacity: [0.99, 0.99, 0],
                             transition: {
-                                duration: 0.7,
-                                times: [0, 0.55, 1],
-                                ease: 'linear',
+                                duration: 0.95,
+                                times: [0, 0.45, 1],
+                                ease: ['linear', 'easeInOut'],
                             },
                         }}
                         transition={{

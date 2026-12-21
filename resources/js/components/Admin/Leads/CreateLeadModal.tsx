@@ -92,9 +92,9 @@ export default function CreateLeadModal({
                         exit={{
                             opacity: [0.99, 0.99, 0],
                             transition: {
-                                duration: 0.7,
-                                times: [0, 0.55, 1],
-                                ease: 'linear',
+                                duration: 0.95,
+                                times: [0, 0.45, 1],
+                                ease: ['linear', 'easeInOut'],
                             },
                         }}
                         role="dialog"
@@ -109,9 +109,9 @@ export default function CreateLeadModal({
                         exit={{
                             opacity: [0.99, 0.99, 0],
                             transition: {
-                                duration: 0.7,
-                                times: [0, 0.55, 1],
-                                ease: 'linear',
+                                duration: 0.95,
+                                times: [0, 0.45, 1],
+                                ease: ['linear', 'easeInOut'],
                             },
                         }}
                         className="relative my-8 w-full max-w-3xl rounded-2xl border border-violet-500/20 bg-[#060c1a] p-5 shadow-2xl sm:p-6"

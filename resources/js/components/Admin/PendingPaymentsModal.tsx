@@ -75,9 +75,9 @@ function DeleteConfirmation({
                 exit={{
                     opacity: [0.99, 0.99, 0],
                     transition: {
-                        duration: 0.7,
-                        times: [0, 0.55, 1],
-                        ease: 'linear',
+                        duration: 0.95,
+                        times: [0, 0.45, 1],
+                        ease: ['linear', 'easeInOut'],
                     },
                 }}
                 transition={{ duration: 0.18 }}
@@ -97,9 +97,9 @@ function DeleteConfirmation({
                     exit={{
                         opacity: [0.99, 0.99, 0],
                         transition: {
-                            duration: 0.7,
-                            times: [0, 0.55, 1],
-                            ease: 'linear',
+                            duration: 0.95,
+                            times: [0, 0.45, 1],
+                            ease: ['linear', 'easeInOut'],
                         },
                     }}
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
@@ -330,9 +330,9 @@ export default function PendingPaymentsModal({
                     exit={{
                         opacity: [0.99, 0.99, 0],
                         transition: {
-                            duration: 0.7,
-                            times: [0, 0.55, 1],
-                            ease: 'linear',
+                            duration: 0.95,
+                            times: [0, 0.45, 1],
+                            ease: ['linear', 'easeInOut'],
                         },
                     }}
                     className="absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -345,9 +345,9 @@ export default function PendingPaymentsModal({
                     exit={{
                         opacity: [0.99, 0.99, 0],
                         transition: {
-                            duration: 0.7,
-                            times: [0, 0.55, 1],
-                            ease: 'linear',
+                            duration: 0.95,
+                            times: [0, 0.45, 1],
+                            ease: ['linear', 'easeInOut'],
                         },
                     }}
                     transition={{ duration: 0.2 }}
