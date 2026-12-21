@@ -1,3 +1,7 @@
+@php
+    // The CMS (admin panel, staff portal and their security screens) is private: no analytics tag runs there.
+    $cmsPage = request()->is('admin', 'admin/*', 'staff', 'staff/*', 'screen/*', 'two-factor/*');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -107,6 +111,7 @@
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&display=swap">
         </noscript>
 
+        @unless ($cmsPage)
         {{-- Google Tag Manager: injected on first user interaction (mirroring the
              same interaction-or-fallback-timeout pattern AppLayout uses to defer
              the chat widgets), rather than on `load`. gtm.js's evaluation and the
@@ -150,6 +155,7 @@
             })();
         </script>
         {{-- End Google Tag Manager --}}
+        @endunless
 
         {{-- Inlined to avoid an extra render-blocking network request before paint --}}
         <script>
@@ -187,10 +193,12 @@
         </x-inertia::head>
     </head>
     <body class="bg-background font-sans antialiased">
+        @unless ($cmsPage)
         {{-- Google Tag Manager (noscript) --}}
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P6NS89RJ"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         {{-- End Google Tag Manager (noscript) --}}
+        @endunless
         <x-inertia::app />
     </body>
 </html>

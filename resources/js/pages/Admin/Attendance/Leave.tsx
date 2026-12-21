@@ -125,6 +125,48 @@ export default function Leave({
                         ))}
                     </tbody>
                 </table>
+                <p className="mt-3 text-sm text-zinc-400">
+                    Every allowance starts at 0 days. Staff cannot ask for a
+                    kind of leave until you fill in its days for their
+                    employment type.
+                </p>
+                <ul className="mt-4 space-y-2 text-sm text-zinc-300">
+                    {types.map((t) => (
+                        <li key={t.id} className="flex items-center gap-3">
+                            <span className={t.is_active ? '' : 'opacity-60'}>
+                                {t.name}
+                                {!t.is_active && ' (hidden)'}
+                            </span>
+                            <button
+                                type="button"
+                                className={BUTTON}
+                                onClick={() =>
+                                    router.put(
+                                        routes.types.update.url(t.id),
+                                        { is_active: !t.is_active },
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                {t.is_active ? 'Hide' : 'Show'}
+                            </button>
+                            <button
+                                type="button"
+                                className={BUTTON}
+                                onClick={() =>
+                                    router.delete(
+                                        routes.types.destroy.url(t.id),
+                                        {
+                                            preserveScroll: true,
+                                        },
+                                    )
+                                }
+                            >
+                                Delete
+                            </button>
+                        </li>
+                    ))}
+                </ul>
                 <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-zinc-300">
                     <input
                         aria-label="New leave type"

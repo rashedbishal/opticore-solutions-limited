@@ -688,6 +688,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::delete('attendance/holidays/{holiday}', [AdminHolidayController::class, 'destroy'])->name('attendance.holidays.destroy');
     Route::get('attendance/leave', [AdminLeaveController::class, 'index'])->name('attendance.leave.index');
     Route::post('attendance/leave/types', [AdminLeaveController::class, 'storeType'])->name('attendance.leave.types.store');
+    Route::put('attendance/leave/types/{type}', [AdminLeaveController::class, 'updateType'])->name('attendance.leave.types.update');
+    Route::delete('attendance/leave/types/{type}', [AdminLeaveController::class, 'destroyType'])->name('attendance.leave.types.destroy');
     Route::put('attendance/leave/entitlements', [AdminLeaveController::class, 'setEntitlement'])->name('attendance.leave.entitlements');
     Route::put('attendance/leave/unit', [AdminLeaveController::class, 'setUnit'])->name('attendance.leave.unit');
     Route::post('attendance/leave/{leave}/decision', [AdminLeaveController::class, 'decide'])->name('attendance.leave.decide');

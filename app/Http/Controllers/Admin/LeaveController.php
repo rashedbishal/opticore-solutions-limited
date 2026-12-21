@@ -56,6 +56,35 @@ class LeaveController extends Controller
         return back()->with('success', 'Leave type added.');
     }
 
+    /**
+     * Hide a leave type (staff can no longer ask for it; old requests and balances stay) or show it again.
+     */
+    public function updateType(Request $request, LeaveType $type): RedirectResponse
+    {
+        $validated = $request->validate(['is_active' => ['required', 'boolean']]);
+
+        $type->update(['is_active' => (bool) $validated['is_active']]);
+
+        return back()->with('success', $type->is_active ? 'Leave type shown again.' : 'Leave type hidden. Staff can no longer ask for it.');
+    }
+
+    /**
+     * Remove a leave type that nobody has ever used. One with requests is only hidden, so history stays readable.
+     */
+    public function destroyType(LeaveType $type): RedirectResponse
+    {
+        if (LeaveRequest::query()->where('leave_type_id', $type->id)->exists()) {
+            return back()->with('error', 'This leave type has requests, so it cannot be deleted. Hide it instead.');
+        }
+
+        DB::connection('admin')->transaction(function () use ($type): void {
+            DB::connection('admin')->table('leave_entitlements')->where('leave_type_id', $type->id)->delete();
+            $type->delete();
+        });
+
+        return back()->with('success', 'Leave type deleted.');
+    }
+
     public function setEntitlement(Request $request): RedirectResponse
     {
         $validated = $request->validate([
