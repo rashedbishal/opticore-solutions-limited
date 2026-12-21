@@ -80,6 +80,8 @@ type Item = {
     fading?: boolean;
     /** a modal whose own animation is fading it out */
     leaving?: boolean;
+    /** how much of the glass is still shown while the modal is fading out */
+    fadeA?: number;
     /** coloured parts of the piece (icon tiles, text, badges), used to paint what its neighbours reflect */
     spots?: Spot[];
     spotsAt?: number;
@@ -243,7 +245,7 @@ const GLASS_FRAG = `
 precision highp float;
 uniform sampler2D uW, uP, uS;
 uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
-uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform;
+uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform, uFade;
 
 float box(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
@@ -331,7 +333,7 @@ void main() {
   float halo = lit * 0.3 * exp(-max(d, 0.0) / (h * 0.12)) * (1.0 - inside);
   if (inside <= 0.0) {
     float a0 = shadow + spill + halo;
-    gl_FragColor = vec4(shade * shadow + spill + halo, a0);
+    gl_FragColor = vec4(shade * shadow + spill + halo, a0) * uFade;
     return;
   }
 
@@ -386,7 +388,7 @@ void main() {
   over(vec3(1.0), 0.32 * glow);
   over(vec3(1.0), amount * (0.04 + 0.86 * near));
 
-  gl_FragColor = acc * inside + vec4(shade * shadow + spill + halo, shadow + spill + halo);
+  gl_FragColor = (acc * inside + vec4(shade * shadow + spill + halo, shadow + spill + halo)) * uFade;
 }
 `;
 
@@ -396,7 +398,7 @@ const SHEET_FRAG = `
 precision highp float;
 uniform sampler2D uW, uSoft, uP, uS;
 uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
-uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay;
+uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay, uFade;
 
 float shape(vec2 p) {
   vec2 q = p - uC;
@@ -460,7 +462,7 @@ void main() {
   float near = 1.0 - smoothstep(26.0, 130.0, length(m));
   float spill = uPress * 0.3 * near * exp(-max(d, 0.0) / 18.0) * (1.0 - inside);
   vec4 outside = vec4(vec3(0.10, 0.10, 0.12) * shadow + spill + halo, shadow + spill + halo);
-  if (inside <= 0.0) { gl_FragColor = outside; return; }
+  if (inside <= 0.0) { gl_FragColor = outside * uFade; return; }
 
   vec2 n = normalize(vec2(shape(p + vec2(1.0, 0.0)) - d, shape(p + vec2(0.0, 1.0)) - d) + 1e-5);
   float depth = max(-d, 0.0);
@@ -490,7 +492,7 @@ void main() {
     vec3 c = vec3(0.55, 0.56, 0.60) * shadeA + vec3(0.50, 0.51, 0.54) * greyA * (1.0 - whiteA) + vec3(1.0) * whiteA;
     a = clamp(shadeA + greyA + whiteA, 0.0, 1.0);
     vec4 edgeOnly = vec4(c * (1.0 - 0.0), a);
-    gl_FragColor = edgeOnly * inside + outside * (1.0 - inside);
+    gl_FragColor = (edgeOnly * inside + outside * (1.0 - inside)) * uFade;
     return;
   }
 
@@ -523,7 +525,7 @@ void main() {
     col = mix(col, rf.rgb, rf.a);
   }
 
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0) * inside + outside * (1.0 - inside);
+  gl_FragColor = (vec4(clamp(col, 0.0, 1.0), 1.0) * inside + outside * (1.0 - inside)) * uFade;
 }
 `;
 
@@ -759,6 +761,7 @@ export default class GlassEngine {
             'uScale',
             'uSlosh',
             'uDeform',
+            'uFade',
         ]) {
             u[n] = gl.getUniformLocation(glassProg, n);
         }
@@ -788,6 +791,7 @@ export default class GlassEngine {
             'uPress',
             'uSolid',
             'uOverlay',
+            'uFade',
         ]) {
             su[n] = gl.getUniformLocation(sheetProg, n);
         }
@@ -1207,6 +1211,10 @@ export default class GlassEngine {
      * How the contents of a modal show through its glass. `shown` is 0 (not there) to 1 (clear); `lens` is 0 to 1,
      * how much the glass still magnifies them (they are drawn larger and stretched about the middle of the modal).
      */
+    /** how much of the glass of the pieces inside a fading modal is still shown (this frame, and the next) */
+    private leaveFade = 1;
+    private leaveFadeNext = 1;
+
     private contentOrigin = new WeakMap<HTMLElement, string>();
 
     private shapeContents(el: HTMLElement, shown: number, lens: number) {
@@ -2729,6 +2737,8 @@ export default class GlassEngine {
 
         const rawEl = this.hit.raw;
         let sawAwake = false;
+        this.leaveFade = this.leaveFadeNext;
+        this.leaveFadeNext = 1;
         const hoverEl = rawEl?.closest(
             '[data-gl], [data-gl-ov]',
         ) as HTMLElement | null;
@@ -3167,6 +3177,11 @@ export default class GlassEngine {
 
                 if (op < 0.995) {
                     item.leaving = true;
+                    item.fadeA = Math.min(Math.max(op, 0), 1);
+                    this.leaveFadeNext = Math.min(
+                        this.leaveFadeNext,
+                        item.fadeA,
+                    );
                     const k = Math.min(Math.max((op - 0.5) / 0.45, 0), 1);
                     this.shapeContents(el, k * k * (3 - 2 * k), 0);
                 } else if (item.leaving) {
@@ -3397,6 +3412,7 @@ export default class GlassEngine {
                 gl.uniform1f(sg.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
                 gl.uniform1f(sg.u.uSolid, 1);
                 gl.uniform1f(sg.u.uOverlay, this.overlay ? 1 : 0);
+                gl.uniform1f(sg.u.uFade, item.leaving ? (item.fadeA ?? 1) : 1);
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
                 continue;
@@ -3429,6 +3445,7 @@ export default class GlassEngine {
             gl.uniform2f(g.u.uScale, drag ? scaleX : 1, drag ? scaleY : 1);
             gl.uniform1f(g.u.uSlosh, S.slosh.x * 0.9);
             gl.uniform1f(g.u.uDeform, stretching ? 1 : 0);
+            gl.uniform1f(g.u.uFade, this.leaveFade);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
 
