@@ -75,7 +75,10 @@ class AgencySettings
         Cache::forget('agency_settings');
 
         // Only a real change is written down, with who made it (ARC-18).
-        if ($old !== $value && ($old !== null || $value !== (string) config(self::FIELDS[$key][0] ?? $key))) {
+        $default = config(self::FIELDS[$key][0] ?? $key);
+        $defaultText = is_array($default) ? implode(',', $default) : (string) $default;
+
+        if ($old !== $value && ($old !== null || $value !== $defaultText)) {
             DB::table('setting_changes')->insert(['key' => $key, 'old_value' => $old, 'new_value' => mb_substr($value, 0, 255), 'changed_by_name' => auth('admin')->user()?->name ?? 'the system', 'changed_at' => now()]);
         }
     }
