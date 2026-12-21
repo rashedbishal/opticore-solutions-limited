@@ -649,6 +649,33 @@ html.cms-glass-root #app {
     overflow-y: auto;
     will-change: transform, filter, opacity;
 }
+/* the field melts into the drop: its own glass steps aside while the panel is out */
+.gs-select.gs-goo-on,
+.gs-select.gs-goo-on:hover {
+    background: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.gs-select.gs-goo-on::before {
+    opacity: 0;
+}
+/* the little tail the drop leaves, pointing at the field, as it folds back */
+.gs-sheet-tail {
+    position: fixed;
+    z-index: 2147483000;
+    width: 14px;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.95),
+        rgba(255, 255, 255, 0.5)
+    );
+    filter: blur(0.6px);
+}
 /* the drop is blown out white while it grows */
 .gs-sheet-flash {
     position: absolute;
@@ -2370,4 +2397,41 @@ html:not(.cms-gl)
     .cms-scroll-edge {
         display: none;
     }
+}
+
+/* Light/dark: over a dark ground a small glass control turns dark (the engine gives it a dark frosted skin) and its
+   text and icons turn light with it */
+html.cms-gl [data-gl='ctl'][data-gl-dark] {
+    color: #f3f4f8 !important;
+    transition-property: color, background, box-shadow !important;
+}
+
+/* ---------- Sidebar selection: one glass pill that travels to the chosen item ---------- */
+.cms-nav-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 40px;
+    width: 100%;
+    opacity: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    border: 1px solid rgba(167, 139, 250, 0.45);
+    background: linear-gradient(
+        135deg,
+        rgba(124, 92, 255, 0.85),
+        rgba(79, 70, 229, 0.8)
+    );
+    box-shadow:
+        0 8px 20px -8px rgba(99, 76, 255, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 0 calc(var(--pill-glow, 0) * 26px) calc(var(--pill-glow, 0) * 4px)
+            rgba(167, 150, 255, 0.55);
+    transition: opacity 0.25s ease;
+    will-change: transform, height;
+}
+.has-pill .cms-nav-link.is-active {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
 }

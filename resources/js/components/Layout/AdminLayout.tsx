@@ -56,9 +56,17 @@ import {
     HardDrive,
     ScrollText,
 } from 'lucide-react';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, {
+    useState,
+    useEffect,
+    useCallback,
+    useLayoutEffect,
+    useRef,
+} from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
+import { morphPanel } from '@/cms-glass/morphPanel';
 import useCmsLight from '@/cms-glass/useCmsLight';
+import useSelectionPill from '@/cms-glass/useSelectionPill';
 import useSidebarSpill from '@/cms-glass/useSidebarSpill';
 import AdminNotificationBell from '@/components/Admin/AdminNotificationBell';
 import CallAlertsButton from '@/components/Admin/Calling/CallAlertsButton';
@@ -494,7 +502,11 @@ export default function AdminLayout({
 
     const sidebarVisible = sidebarOpen && !hideSidebar;
 
-    const toggleSidebar = () => {
+    const menuBtnRef = useRef<HTMLButtonElement>(null);
+    const sidebarMorphing = useRef(false);
+    const sidebarSeen = useRef(false);
+
+    const commitSidebar = () => {
         setSidebarOpen((prev) => {
             const next = !prev;
 
@@ -506,12 +518,61 @@ export default function AdminLayout({
         });
     };
 
+    // the sidebar folds back into its button, then is taken off the screen
+    const toggleSidebar = () => {
+        const panel = sidebarRef.current;
+        const btn = menuBtnRef.current;
+
+        if (sidebarMorphing.current) {
+            return;
+        }
+
+        const fold =
+            sidebarVisible && panel && btn
+                ? morphPanel(panel, btn, 'close')
+                : null;
+
+        if (!fold) {
+            commitSidebar();
+
+            return;
+        }
+
+        sidebarMorphing.current = true;
+        void fold.finished.then(() => {
+            commitSidebar();
+            window.setTimeout(() => {
+                fold.cancel();
+                sidebarMorphing.current = false;
+            }, 60);
+        });
+    };
+
+    // the sidebar opens out of the button
+    useLayoutEffect(() => {
+        if (!sidebarSeen.current) {
+            sidebarSeen.current = true;
+
+            return;
+        }
+
+        const panel = sidebarRef.current;
+        const btn = menuBtnRef.current;
+
+        if (sidebarVisible && panel && btn) {
+            morphPanel(panel, btn, 'open');
+        }
+    }, [sidebarVisible]);
+
     const [showToast, setShowToast] = useState(false);
     const [msgToast, setMsgToast] = useState<{ show: boolean; name?: string }>({
         show: false,
     });
     const sidebarRef = useRef<HTMLDivElement>(null);
     useSidebarSpill(sidebarRef, sidebarVisible);
+    const navRef = useRef<HTMLElement>(null);
+    const pillRef = useRef<HTMLSpanElement>(null);
+    useSelectionPill(navRef, pillRef, page.url.split('?')[0]);
     const msgToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [paymentToast, setPaymentToast] = useState<{
         show: boolean;
@@ -840,7 +901,7 @@ export default function AdminLayout({
                 <div
                     ref={sidebarRef}
                     data-gl-skip
-                    className={`cms-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[86vw] transform flex-col transition-transform duration-300 ease-in-out lg:w-64 ${
+                    className={`cms-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[86vw] transform flex-col lg:w-64 ${
                         sidebarVisible ? 'translate-x-0' : '-translate-x-full'
                     }`}
                 >
@@ -892,7 +953,12 @@ export default function AdminLayout({
                     {/* Navigation */}
                     <div className="cms-side-scroll relative flex-1 overflow-y-auto px-3 py-4">
                         <p className="cms-side-label mb-2 px-3">Navigation</p>
-                        <nav className="space-y-1">
+                        <nav ref={navRef} className="relative space-y-1">
+                            <span
+                                ref={pillRef}
+                                className="cms-nav-pill"
+                                aria-hidden="true"
+                            />
                             <Link
                                 href="/admin"
                                 data-plain
@@ -1066,6 +1132,7 @@ export default function AdminLayout({
                             <button
                                 type="button"
                                 className="-m-2 rounded-lg p-2 text-slate-500 transition-colors hover:text-slate-200"
+                                ref={menuBtnRef}
                                 onClick={toggleSidebar}
                             >
                                 <span className="sr-only">Toggle sidebar</span>

@@ -276,7 +276,6 @@ function useDismiss(
  */
 const ITEM = 44;
 const PAD = 10;
-const GAP = 10; // between the field and the panel
 const OPEN = { k: 44, c: 9.2 }; // a little overshoot, then it settles
 const CLOSE = { k: 52, c: 15 };
 
@@ -291,6 +290,7 @@ function Sheet({
     const root = useRef<HTMLDivElement>(null);
     const list = useRef<HTMLDivElement>(null);
     const flash = useRef<HTMLDivElement>(null);
+    const tail = useRef<HTMLDivElement>(null);
     const want = useRef(true);
     const [active, setActive] = useState(
         Math.max(
@@ -342,8 +342,10 @@ function Sheet({
 
         // how tall the panel wants to be, and whether it opens upwards
         const r0 = btn.getBoundingClientRect();
-        const below = window.innerHeight - r0.bottom - 16 - GAP;
-        const above = r0.top - 16 - GAP;
+        // the panel takes the field's place (as the menu does in Apple's clip): it grows down from the field's top
+        // edge, or up from its bottom edge when there is more room above
+        const below = window.innerHeight - r0.top - 16;
+        const above = r0.bottom - 16;
         const want0 = n * ITEM + PAD * 2;
         const up = below < Math.min(want0, 260) && above > below;
         const H = Math.max(
@@ -359,7 +361,7 @@ function Sheet({
                 8,
                 Math.min(r.left, window.innerWidth - W - 8),
             );
-            const top = up ? r.top - GAP - H : r.bottom + GAP;
+            const top = up ? r.bottom - H : r.top;
             const e = E.x;
 
             // where the drop is when it is smallest: in the middle of the field
@@ -418,6 +420,39 @@ function Sheet({
 
             const ready = e > 0.85 && want.current;
             host.style.pointerEvents = ready ? 'auto' : 'none';
+
+            // the field melts into the drop: its own glass steps aside and its text blurs away
+            const on = want.current || e > 0.004 || E.v !== 0;
+            btn.classList.toggle('gs-goo-on', on);
+            const melt = 1 - smoothstep(0, 0.14, e);
+            const fade = on ? melt : 1;
+
+            for (const el of [
+                btn.querySelector<HTMLElement>('.gs-value'),
+                btn.querySelector<HTMLElement>('.gs-chevron'),
+            ]) {
+                if (el) {
+                    el.style.opacity = fade < 0.999 ? fade.toFixed(3) : '';
+                    el.style.filter =
+                        fade < 0.999
+                            ? `blur(${((1 - fade) * 5).toFixed(2)}px)`
+                            : '';
+                }
+            }
+
+            // closing: the drop pulls toward the field and leaves a small tail pointing at it
+            const tailEl = tail.current;
+
+            if (tailEl) {
+                const k = want.current
+                    ? 0
+                    : smoothstep(0.1, 0.3, e) * (1 - smoothstep(0.3, 0.62, e));
+                tailEl.style.opacity = k.toFixed(3);
+                tailEl.style.left = `${(x + w / 2 - 7).toFixed(2)}px`;
+                tailEl.style.top = `${(up ? y + h : y - 30 * k).toFixed(2)}px`;
+                tailEl.style.height = `${(30 * k).toFixed(2)}px`;
+                tailEl.style.transform = up ? 'scaleY(-1)' : '';
+            }
         };
 
         const loop = (now: number) => {
@@ -479,6 +514,17 @@ function Sheet({
 
         return () => {
             cancelAnimationFrame(raf);
+            btn.classList.remove('gs-goo-on');
+
+            for (const el of [
+                btn.querySelector<HTMLElement>('.gs-value'),
+                btn.querySelector<HTMLElement>('.gs-chevron'),
+            ]) {
+                if (el) {
+                    el.style.opacity = '';
+                    el.style.filter = '';
+                }
+            }
         };
     }, [field, n]);
 
@@ -502,73 +548,80 @@ function Sheet({
     };
 
     return (
-        <div
-            ref={root}
-            className="gs-sheet"
-            role="listbox"
-            tabIndex={-1}
-            style={{ visibility: 'hidden' }}
-            onKeyDown={(e) => {
-                if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    setActive((a) => Math.min(a + 1, n - 1));
-                } else if (e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    setActive((a) => Math.max(a - 1, 0));
-                } else if (e.key === 'Home') {
-                    setActive(0);
-                } else if (e.key === 'End') {
-                    setActive(n - 1);
-                } else if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    pick(options[active]);
-                } else if (e.key.length === 1) {
-                    const i = options.findIndex(
-                        (o, idx) =>
-                            idx > active &&
-                            o.label
-                                .toLowerCase()
-                                .startsWith(e.key.toLowerCase()),
-                    );
-                    const j =
-                        i >= 0
-                            ? i
-                            : options.findIndex((o) =>
-                                  o.label
-                                      .toLowerCase()
-                                      .startsWith(e.key.toLowerCase()),
-                              );
+        <>
+            <div
+                ref={root}
+                className="gs-sheet"
+                role="listbox"
+                tabIndex={-1}
+                style={{ visibility: 'hidden' }}
+                onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        setActive((a) => Math.min(a + 1, n - 1));
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        setActive((a) => Math.max(a - 1, 0));
+                    } else if (e.key === 'Home') {
+                        setActive(0);
+                    } else if (e.key === 'End') {
+                        setActive(n - 1);
+                    } else if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        pick(options[active]);
+                    } else if (e.key.length === 1) {
+                        const i = options.findIndex(
+                            (o, idx) =>
+                                idx > active &&
+                                o.label
+                                    .toLowerCase()
+                                    .startsWith(e.key.toLowerCase()),
+                        );
+                        const j =
+                            i >= 0
+                                ? i
+                                : options.findIndex((o) =>
+                                      o.label
+                                          .toLowerCase()
+                                          .startsWith(e.key.toLowerCase()),
+                                  );
 
-                    if (j >= 0) {
-                        setActive(j);
+                        if (j >= 0) {
+                            setActive(j);
+                        }
+                    } else if (e.key === 'Tab') {
+                        requestFold();
                     }
-                } else if (e.key === 'Tab') {
-                    requestFold();
-                }
-            }}
-        >
-            <div ref={list} className="gs-sheet-list">
-                {options.map((o, i) => (
-                    <div
-                        key={`${o.value}-${i}`}
-                        role="option"
-                        aria-selected={o.value === current}
-                        aria-disabled={o.disabled}
-                        data-active={i === active}
-                        className={`gs-option ${i === active ? 'gs-active' : ''} ${o.value === current ? 'gs-chosen' : ''}`}
-                        onPointerEnter={() => setActive(i)}
-                        onClick={() => pick(o)}
-                    >
-                        <span
-                            className="gs-opt-text"
-                            data-text={o.label || ' '}
+                }}
+            >
+                <div ref={list} className="gs-sheet-list">
+                    {options.map((o, i) => (
+                        <div
+                            key={`${o.value}-${i}`}
+                            role="option"
+                            aria-selected={o.value === current}
+                            aria-disabled={o.disabled}
+                            data-active={i === active}
+                            className={`gs-option ${i === active ? 'gs-active' : ''} ${o.value === current ? 'gs-chosen' : ''}`}
+                            onPointerEnter={() => setActive(i)}
+                            onClick={() => pick(o)}
                         >
-                            {o.label || ' '}
-                        </span>
-                    </div>
-                ))}
+                            <span
+                                className="gs-opt-text"
+                                data-text={o.label || ' '}
+                            >
+                                {o.label || ' '}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+                <div
+                    ref={flash}
+                    className="gs-sheet-flash"
+                    aria-hidden="true"
+                />
             </div>
-            <div ref={flash} className="gs-sheet-flash" aria-hidden="true" />
-        </div>
+            <div ref={tail} className="gs-sheet-tail" aria-hidden="true" />
+        </>
     );
 }

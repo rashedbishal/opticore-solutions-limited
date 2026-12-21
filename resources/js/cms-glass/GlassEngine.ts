@@ -68,6 +68,80 @@ function alphaOf(c: string): number {
     return 1;
 }
 
+/** brightness 0..1 and opacity of a computed CSS colour (rgb, rgba, oklab, color(srgb ...)), or null */
+function lumOf(c: string): { l: number; a: number } | null {
+    const a = alphaOf(c);
+    const rgb = c.match(/^rgba?\(([^)]+)\)/);
+
+    if (rgb) {
+        const [r, g, b] = rgb[1].split(/[\s,/]+/).map(parseFloat);
+
+        return { l: (0.299 * r + 0.587 * g + 0.114 * b) / 255, a };
+    }
+
+    const ok = c.match(/^oklab\(\s*([\d.]+)(%?)/);
+
+    if (ok) {
+        return { l: parseFloat(ok[1]) / (ok[2] ? 100 : 1), a };
+    }
+
+    const cs = c.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+
+    if (cs) {
+        return { l: 0.299 * +cs[1] + 0.587 * +cs[2] + 0.114 * +cs[3], a };
+    }
+
+    return null;
+}
+
+const imageLum = new WeakMap<Element, number | null>();
+const probeCanvas =
+    typeof document !== 'undefined' ? document.createElement('canvas') : null;
+
+/** average brightness 0..1 of a loaded picture or video frame (null if it cannot be read) */
+function mediaLum(el: HTMLImageElement | HTMLVideoElement): number | null {
+    const ready =
+        el instanceof HTMLImageElement
+            ? el.complete && el.naturalWidth > 0
+            : el.readyState >= 2;
+
+    if (!ready) {
+        return null;
+    }
+
+    if (el instanceof HTMLImageElement && imageLum.has(el)) {
+        return imageLum.get(el) ?? null;
+    }
+
+    let out: number | null = null;
+
+    try {
+        if (probeCanvas) {
+            probeCanvas.width = probeCanvas.height = 8;
+            const ctx = probeCanvas.getContext('2d', {
+                willReadFrequently: true,
+            }) as CanvasRenderingContext2D;
+            ctx.drawImage(el, 0, 0, 8, 8);
+            const d = ctx.getImageData(0, 0, 8, 8).data;
+            let sum = 0;
+
+            for (let i = 0; i < d.length; i += 4) {
+                sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            }
+
+            out = sum / (64 * 255);
+        }
+    } catch {
+        out = null; // a picture from another site cannot be read
+    }
+
+    if (el instanceof HTMLImageElement) {
+        imageLum.set(el, out);
+    }
+
+    return out;
+}
+
 type Item = {
     el: HTMLElement;
     kind: 'ctl' | 'panel';
@@ -87,6 +161,10 @@ type Item = {
     leaveK?: number;
     /** the colour (0..1 rgb and strength) a primary or destructive control is tinted with, from --gl-tint */
     tint?: [number, number, number, number];
+    /** Light/dark: 1 when the ground under a small control is dark (the glass and its text turn dark), eased */
+    flip?: number;
+    flipTarget?: number;
+    flipDark?: boolean;
     /** how busy (text, icons) the page is under the piece's shadow, smoothed: 0 plain, 1 full of text */
     busy?: number;
     busyTarget?: number;
@@ -257,6 +335,7 @@ uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlo
 uniform vec3 uSrc;   // the touch that lights its neighbours: where (screen) and how strongly
 uniform vec4 uTint;  // tinted glass: colour and strength (0 = clear glass)
 uniform float uShadowK; // the shadow's strength: lighter over plain ground, darker over text
+uniform float uFlip;    // 1 when the ground is dark: a small glass control turns dark with it
 
 float box(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
@@ -382,7 +461,8 @@ void main() {
   }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
-  if (uOverlay < 0.5) over(vec3(1.0), 0.085 + 0.5 * uFrost + 0.5 * uHiCon);
+  if (uOverlay < 0.5) over(vec3(1.0), (0.085 + 0.5 * uFrost + 0.5 * uHiCon) * (1.0 - uFlip));
+  if (uOverlay < 0.5) over(vec3(0.04, 0.045, 0.06), 0.34 * uFlip);
 
   // Tint: coloured glass. Over a bright ground the tone is deeper, over a dark ground lighter, and the ground
   // still shows through, so the control keeps the character of glass instead of a flat fill.
@@ -798,6 +878,7 @@ export default class GlassEngine {
             'uSrc',
             'uTint',
             'uShadowK',
+            'uFlip',
         ]) {
             u[n] = gl.getUniformLocation(glassProg, n);
         }
@@ -2086,6 +2167,55 @@ export default class GlassEngine {
      * What lies under a piece: the pieces painted before it whose marks reach into its box, and whether any of
      * the page's own marks do.
      */
+    /**
+     * How bright the ground under a control is, 0 (black) to 1 (white): what is painted at three points across it,
+     * looking through glass (see-through) down to the first solid colour, picture or video. Null when it is only
+     * the page's light background.
+     */
+    private groundLum(piece: Item, r: DOMRect): number | null {
+        const total: number[] = [];
+
+        for (const fx of [0.2, 0.5, 0.8]) {
+            const x = r.left + r.width * fx;
+            const y = r.top + r.height / 2;
+
+            if (x < 0 || y < 0 || x > this.view.w || y > this.view.h) {
+                continue;
+            }
+
+            for (const el of document.elementsFromPoint(x, y)) {
+                if (el === piece.el || piece.el.contains(el)) {
+                    continue;
+                }
+
+                if (
+                    el instanceof HTMLImageElement ||
+                    el instanceof HTMLVideoElement
+                ) {
+                    const l = mediaLum(el);
+
+                    if (l !== null) {
+                        total.push(l);
+                    }
+
+                    break;
+                }
+
+                const lum = lumOf(getComputedStyle(el).backgroundColor);
+
+                if (lum && lum.a >= 0.6) {
+                    total.push(lum.l);
+
+                    break;
+                }
+            }
+        }
+
+        return total.length
+            ? total.reduce((a, b) => a + b, 0) / total.length
+            : null;
+    }
+
     /**
      * How much text and icon lies in the zone a piece's shadow falls on (its own width, down to a little below it):
      * 0 over plain ground, 1 over a block of text. Marks of the page and of the pieces below it both count.
@@ -3658,6 +3788,70 @@ export default class GlassEngine {
             }
 
             gl.uniform1f(g.u.uShadowK, 0.85 + 0.9 * busyNext);
+
+            // light/dark: a small control over a dark ground turns dark (with light text); big panels do not flip
+            if (item.kind === 'ctl' && h < 64 && !this.overlay) {
+                if (
+                    this.frame % 12 === oi % 12 ||
+                    item.flipTarget === undefined
+                ) {
+                    const gl0 = this.groundLum(item, r);
+                    const was = item.flipTarget ?? 0;
+                    item.flipTarget =
+                        gl0 === null
+                            ? 0
+                            : gl0 < 0.36
+                              ? 1
+                              : gl0 > 0.48
+                                ? 0
+                                : was;
+                }
+            } else {
+                item.flipTarget = 0;
+            }
+
+            const flipNow = item.flip ?? 0;
+            const flipNext =
+                flipNow +
+                ((item.flipTarget as number) - flipNow) * Math.min(dt * 7, 1);
+            item.flip = flipNext;
+
+            if (Math.abs((item.flipTarget as number) - flipNext) > 0.01) {
+                sawAwake = true;
+            }
+
+            const nowDark = flipNext > 0.5;
+
+            if (nowDark !== !!item.flipDark) {
+                item.flipDark = nowDark;
+                el.toggleAttribute('data-gl-dark', nowDark);
+                // the page's picture or panel under it is solid (the canvas cannot show through), so over a dark
+                // ground the control carries its own dark frosted glass; back on light ground it is clear again
+                const skin = (name: string, value: string) =>
+                    el.style.setProperty(name, value, 'important');
+                skin(
+                    'background',
+                    nowDark
+                        ? 'linear-gradient(180deg, rgba(46,50,64,0.5), rgba(22,24,34,0.42))'
+                        : 'transparent',
+                );
+                skin(
+                    'box-shadow',
+                    nowDark
+                        ? 'inset 0 1px 1px rgba(255,255,255,0.32), 0 0 0 0.5px rgba(255,255,255,0.22)'
+                        : 'none',
+                );
+                skin(
+                    'backdrop-filter',
+                    nowDark ? 'blur(14px) saturate(1.4)' : 'none',
+                );
+                skin(
+                    '-webkit-backdrop-filter',
+                    nowDark ? 'blur(14px) saturate(1.4)' : 'none',
+                );
+            }
+
+            gl.uniform1f(g.u.uFlip, flipNext);
             const tn = item.tint;
             gl.uniform4f(
                 g.u.uTint,
