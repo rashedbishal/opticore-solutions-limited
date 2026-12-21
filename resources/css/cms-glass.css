@@ -666,20 +666,28 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    /* "bolder" is a stroke that grows, not a font-weight jump, so it eases and never re-flows the text */
+    text-shadow:
+        0 0 0 currentColor,
+        0 0 0 currentColor;
+    transform-origin: left center;
     transition:
-        transform 0.18s ease,
-        font-weight 0.18s ease;
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        text-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .gs-option.gs-active {
-    font-weight: 600;
     transform: scale(1.04);
-    transform-origin: left center;
+    text-shadow:
+        0.3px 0 0 currentColor,
+        -0.3px 0 0 currentColor;
 }
 .gs-option.gs-chosen {
     font-weight: 600;
 }
 .gs-option.gs-chosen.gs-active {
-    font-weight: 700;
+    text-shadow:
+        0.2px 0 0 currentColor,
+        -0.2px 0 0 currentColor;
 }
 .gs-option[aria-disabled='true'] {
     opacity: 0.45;
