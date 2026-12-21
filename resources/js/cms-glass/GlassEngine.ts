@@ -3205,9 +3205,11 @@ export default class GlassEngine {
                     // the glass follows the modal's own fade exactly, so the two can never disagree at the end
                     item.fadeA = Math.min(Math.max(op / 0.99, 0), 1);
                     item.leaveK = 1 - (1 - item.fadeA) * 0.1;
+                    // the glass of the pieces inside (fields, buttons) fades with their own contents, so no outline is
+                    // left standing after the text in it has gone
                     this.leaveFadeNext = Math.min(
                         this.leaveFadeNext,
-                        item.fadeA,
+                        Math.min(ease * 1.6, 1) * ease,
                     );
                 } else if (item.leaving) {
                     item.leaving = false;
