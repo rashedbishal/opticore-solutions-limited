@@ -85,6 +85,11 @@ type Item = {
     /** when its way out began, and how much of its size it still has */
     leaveAt?: number;
     leaveK?: number;
+    /** the colour (0..1 rgb and strength) a primary or destructive control is tinted with, from --gl-tint */
+    tint?: [number, number, number, number];
+    /** how busy (text, icons) the page is under the piece's shadow, smoothed: 0 plain, 1 full of text */
+    busy?: number;
+    busyTarget?: number;
     /** coloured parts of the piece (icon tiles, text, badges), used to paint what its neighbours reflect */
     spots?: Spot[];
     spotsAt?: number;
@@ -250,6 +255,8 @@ uniform sampler2D uW, uP, uS;
 uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
 uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform, uFade, uFrost, uHiCon;
 uniform vec3 uSrc;   // the touch that lights its neighbours: where (screen) and how strongly
+uniform vec4 uTint;  // tinted glass: colour and strength (0 = clear glass)
+uniform float uShadowK; // the shadow's strength: lighter over plain ground, darker over text
 
 float box(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
@@ -304,7 +311,7 @@ void main() {
   float spread = h * (0.62 + 0.22 * lift);
   float cd = max(sdf(p - vec2(0.0, h * 0.08)), 0.0);
   float below = smoothstep(-h * 0.5, h * 1.0, p.y);
-  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45;   // panels cast a gentler shadow; all are light at rest
+  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45 * uShadowK;   // panels cast a gentler shadow; all are light at rest
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale
                * (1.0 - clamp(uPress * 1.6, 0.0, 1.0));   // a held piece casts no shadow at all
@@ -376,6 +383,14 @@ void main() {
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
   if (uOverlay < 0.5) over(vec3(1.0), 0.085 + 0.5 * uFrost + 0.5 * uHiCon);
+
+  // Tint: coloured glass. Over a bright ground the tone is deeper, over a dark ground lighter, and the ground
+  // still shows through, so the control keeps the character of glass instead of a flat fill.
+  if (uTint.a > 0.0 && uOverlay < 0.5) {
+    float lum = dot(behind, vec3(0.299, 0.587, 0.114));
+    vec3 tone = clamp(uTint.rgb * mix(1.3, 0.72, lum) + vec3(0.07) * (1.0 - lum), 0.0, 1.0);
+    over(tone, uTint.a * (0.5 + 0.38 * lum));
+  }
 
   over(vec3(1.0), lit * (0.9 * exp(-depth / 1.1) + 0.10 * exp(-depth / 3.0)));
 
@@ -781,6 +796,8 @@ export default class GlassEngine {
             'uFrost',
             'uHiCon',
             'uSrc',
+            'uTint',
+            'uShadowK',
         ]) {
             u[n] = gl.getUniformLocation(glassProg, n);
         }
@@ -2069,6 +2086,61 @@ export default class GlassEngine {
      * What lies under a piece: the pieces painted before it whose marks reach into its box, and whether any of
      * the page's own marks do.
      */
+    /**
+     * How much text and icon lies in the zone a piece's shadow falls on (its own width, down to a little below it):
+     * 0 over plain ground, 1 over a block of text. Marks of the page and of the pieces below it both count.
+     */
+    private busyUnder(piece: Item, r: DOMRect, ordered: Item[], index: number) {
+        const x0 = r.left - 6;
+        const x1 = r.right + 6;
+        const y0 = r.top;
+        const y1 = r.bottom + Math.min(r.height, 28) * 0.9;
+        const zone = Math.max((x1 - x0) * (y1 - y0), 1);
+        let area = 0;
+        const add = (ax: number, ay: number, aw: number, ah: number) => {
+            const w = Math.min(ax + aw, x1) - Math.max(ax, x0);
+            const h = Math.min(ay + ah, y1) - Math.max(ay, y0);
+
+            if (w > 0 && h > 0) {
+                area += w * h;
+            }
+        };
+
+        for (const sp of this.pageSpots ?? []) {
+            if (sp.t || sp.svg) {
+                add(sp.x - window.scrollX, sp.y - window.scrollY, sp.w, sp.h);
+            }
+        }
+
+        for (let k = 0; k < index; k++) {
+            const lower = ordered[k];
+
+            if (
+                lower === piece ||
+                !lower.rect ||
+                !lower.spots ||
+                piece.el.contains(lower.el)
+            ) {
+                continue;
+            }
+
+            const lr = lower.rect;
+
+            for (const sp of lower.spots) {
+                if (sp.t || sp.svg) {
+                    add(
+                        lr.l + sp.dx * lr.sx,
+                        lr.t + sp.dy * lr.sy,
+                        sp.dw * lr.sx,
+                        sp.dh * lr.sy,
+                    );
+                }
+            }
+        }
+
+        return Math.min(area / (zone * 0.2), 1);
+    }
+
     private underPiece(
         piece: Item,
         r: DOMRect,
@@ -2489,6 +2561,11 @@ export default class GlassEngine {
             };
             item.kind = kind;
             item.radius = radius;
+            const tv = cs.getPropertyValue('--gl-tint').trim().split(/\s+/);
+            item.tint =
+                tv.length === 3 && tv.every((n) => n !== '' && !isNaN(+n))
+                    ? [+tv[0] / 255, +tv[1] / 255, +tv[2] / 255, 0.92]
+                    : undefined;
             item.clips = clips;
             // Cards, table panels and modals behave like the demo's modal sheet. Page-level wrappers, bars that
             // stay in place (sidebar, top bar) and small chips do not.
@@ -3564,6 +3641,31 @@ export default class GlassEngine {
             gl.uniform1f(g.u.uDeform, stretching ? 1 : 0);
             gl.uniform1f(g.u.uFade, this.leaveFade);
             gl.uniform1f(g.u.uFrost, this.a11y.frost ? 1 : 0);
+
+            // the shadow answers what is under it: stronger over text and icons, lighter over plain ground
+            if (this.frame % 6 === oi % 6 || item.busyTarget === undefined) {
+                item.busyTarget = this.busyUnder(item, r, ordered, oi);
+            }
+
+            const busyNow = (item.busy ?? item.busyTarget) as number;
+            const busyNext =
+                busyNow +
+                ((item.busyTarget as number) - busyNow) * Math.min(dt * 6, 1);
+            item.busy = busyNext;
+
+            if (Math.abs((item.busyTarget as number) - busyNext) > 0.01) {
+                sawAwake = true;
+            }
+
+            gl.uniform1f(g.u.uShadowK, 0.85 + 0.9 * busyNext);
+            const tn = item.tint;
+            gl.uniform4f(
+                g.u.uTint,
+                tn ? tn[0] : 0,
+                tn ? tn[1] : 0,
+                tn ? tn[2] : 0,
+                tn ? tn[3] : 0,
+            );
             gl.uniform1f(g.u.uHiCon, this.a11y.contrast ? 1 : 0);
             gl.uniform3f(
                 g.u.uSrc,

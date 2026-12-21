@@ -45,6 +45,14 @@
 .cms-glass-root body {
     background: #e2e3eb;
 }
+/* Only the CMS: "overflow-x: hidden" on these makes each one a scroll container, and a sticky top bar then
+   never sticks. "clip" hides the same overflow without becoming one, so the bar floats above the content. */
+html.cms-glass-root,
+html.cms-glass-root body,
+html.cms-glass-root #app {
+    overflow-x: clip;
+    overflow-y: visible;
+}
 
 /* ---------- Light ink: the old dark-screen colours mapped onto the glass look ---------- */
 .cms-glass {
@@ -2207,5 +2215,159 @@ html.cms-gl .cms-glass [data-gl-ov='panel'] {
     }
     .cms-glass :is(input[type='checkbox'], input[type='radio']):checked {
         background: #11141f !important;
+    }
+}
+
+/* ---------- Tint: colour for the primary action and for the destructive one (and nothing else) ----------
+   The shared layer reads --gl-tint (r g b) and mixes the colour into the glass by how bright the ground
+   under it is, so the control stays glass. Without WebGL the same colours are a plain tinted gradient. */
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):is(
+        [class*='from-violet-'],
+        [class*='from-cyan-'],
+        [class*='from-indigo-'],
+        [class*='from-blue-'],
+        [class*='from-purple-'],
+        [class*='from-emerald-'],
+        [class*='from-teal-']
+    ):not([data-plain]) {
+    --gl-tint: 0 122 255;
+    color: #fff !important;
+}
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):is([class*='from-red-'], [class*='from-rose-']):not([data-plain]) {
+    --gl-tint: 255 59 48;
+    color: #fff !important;
+}
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-violet-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-cyan-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-indigo-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-blue-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-purple-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-emerald-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-teal-']:is(button, a, [role='button']) {
+    background: linear-gradient(
+        180deg,
+        rgba(64, 156, 255, 0.92),
+        rgba(0, 113, 227, 0.82)
+    ) !important;
+}
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-red-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-rose-']:is(button, a, [role='button']) {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 105, 95, 0.92),
+        rgba(235, 50, 40, 0.82)
+    ) !important;
+}
+@media (prefers-contrast: more) {
+    .cms-glass :is(button, a, [role='button'])[class*='from-'] {
+        color: #fff !important;
+    }
+}
+
+/* ---------- Scroll edge: content dissolves into the background under the floating top bar ---------- */
+.cms-scroll-edge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 38px;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(9px) saturate(1.1);
+    backdrop-filter: blur(9px) saturate(1.1);
+    background: linear-gradient(
+        180deg,
+        rgba(236, 238, 248, 0.78),
+        rgba(236, 238, 248, 0)
+    );
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+}
+/* only once something has scrolled under the bar */
+@supports (animation-timeline: scroll()) {
+    .cms-scroll-edge {
+        opacity: 0;
+        animation: cms-edge-in linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 56px;
+    }
+    @keyframes cms-edge-in {
+        to {
+            opacity: 1;
+        }
+    }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .cms-scroll-edge {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: linear-gradient(
+            180deg,
+            rgba(236, 238, 248, 0.95),
+            rgba(236, 238, 248, 0)
+        );
+    }
+}
+
+/* ---------- Sidebar: light from colourful content nearby spills onto its surface, and into its shadow ---------- */
+.cms-side-spill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 84px;
+    pointer-events: none;
+    background: var(--spill, none);
+    filter: blur(14px);
+    mix-blend-mode: screen;
+    opacity: 0.7;
+    -webkit-mask-image: linear-gradient(270deg, #000 0%, transparent 100%);
+    mask-image: linear-gradient(270deg, #000 0%, transparent 100%);
+    transition: opacity 0.4s ease;
+}
+.cms-side-spill-out {
+    right: -56px;
+    width: 56px;
+    mix-blend-mode: normal;
+    opacity: 0.22;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, transparent 100%);
+}
+@media (max-width: 1023px) {
+    .cms-side-spill {
+        display: none;
+    }
+}
+@media (prefers-contrast: more) {
+    .cms-side-spill,
+    .cms-scroll-edge {
+        display: none;
     }
 }

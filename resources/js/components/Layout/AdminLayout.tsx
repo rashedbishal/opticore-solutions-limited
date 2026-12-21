@@ -59,6 +59,7 @@ import {
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
+import useSidebarSpill from '@/cms-glass/useSidebarSpill';
 import AdminNotificationBell from '@/components/Admin/AdminNotificationBell';
 import CallAlertsButton from '@/components/Admin/Calling/CallAlertsButton';
 import Softphone from '@/components/Admin/Calling/Softphone';
@@ -509,6 +510,8 @@ export default function AdminLayout({
     const [msgToast, setMsgToast] = useState<{ show: boolean; name?: string }>({
         show: false,
     });
+    const sidebarRef = useRef<HTMLDivElement>(null);
+    useSidebarSpill(sidebarRef, sidebarVisible);
     const msgToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [paymentToast, setPaymentToast] = useState<{
         show: boolean;
@@ -588,7 +591,7 @@ export default function AdminLayout({
 
     return (
         <LazyMotion features={domMax}>
-            <div className="cms-glass relative min-h-screen overflow-x-hidden font-sans selection:bg-violet-500/30">
+            <div className="cms-glass relative min-h-screen overflow-x-clip font-sans selection:bg-violet-500/30">
                 <CmsBackground />
                 {title && <Head title={`${title} — CMS`} />}
 
@@ -835,11 +838,17 @@ export default function AdminLayout({
 
                 {/* ── Sidebar ── */}
                 <div
+                    ref={sidebarRef}
                     data-gl-skip
                     className={`cms-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[86vw] transform flex-col transition-transform duration-300 ease-in-out lg:w-64 ${
                         sidebarVisible ? 'translate-x-0' : '-translate-x-full'
                     }`}
                 >
+                    <div className="cms-side-spill" aria-hidden="true" />
+                    <div
+                        className="cms-side-spill cms-side-spill-out"
+                        aria-hidden="true"
+                    />
                     {/* Logo */}
                     <div className="cms-side-brand relative flex h-16 shrink-0 items-center justify-between px-5">
                         <div className="flex items-center gap-3">
@@ -1110,6 +1119,10 @@ export default function AdminLayout({
                             )}
                         </div>
                     </header>
+                    {/* Scroll edge: content dissolves into the background under the floating bar */}
+                    <div className="pointer-events-none sticky top-14 z-20 h-0">
+                        <div className="cms-scroll-edge" aria-hidden="true" />
+                    </div>
 
                     {/* Page content */}
                     <ResponsiveTables />
