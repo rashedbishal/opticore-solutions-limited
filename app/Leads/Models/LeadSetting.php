@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $ringtone_path
  * @property string|null $ringtone_name
  * @property array<string, mixed>|null $firebase_service_account
+ * @property array<string, mixed>|null $staff_app_firebase_service_account
  * @property string|null $apk_path
  * @property string|null $apk_version
  * @property int|null $apk_version_code
@@ -57,6 +58,7 @@ class LeadSetting extends Model
         'ringtone_path',
         'ringtone_name',
         'firebase_service_account',
+        'staff_app_firebase_service_account',
         'apk_path',
         'apk_version',
         'apk_version_code',
@@ -82,6 +84,7 @@ class LeadSetting extends Model
             'nurturing_inactive_days' => 'integer',
             'vapid_private_key' => 'encrypted',
             'firebase_service_account' => 'encrypted:array',
+            'staff_app_firebase_service_account' => 'encrypted:array',
             'apk_version_code' => 'integer',
             'apk_size' => 'integer',
             'apk_uploaded_at' => 'datetime',

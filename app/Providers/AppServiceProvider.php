@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Leads\CallingApp\CallingAppFirebase;
 use App\Leads\CallingApp\CallingAppToken;
 use App\Leads\Listeners\BroadcastAdminNotification;
+use App\Leads\Listeners\SendStaffAppPushForAlert;
 use App\Leads\Mail\ImapClient;
 use App\Leads\Mail\NativeImapClient;
 use App\Models\User;
@@ -118,6 +119,8 @@ class AppServiceProvider extends ServiceProvider
         // Lead alerts bell: listeners under app/Leads aren't auto-discovered
         // (discovery only scans app/Listeners), so register it explicitly.
         Event::listen(NotificationSent::class, BroadcastAdminNotification::class);
+        // The same alerts also go to the staff app on their phone.
+        Event::listen(NotificationSent::class, SendStaffAppPushForAlert::class);
     }
 
     /**

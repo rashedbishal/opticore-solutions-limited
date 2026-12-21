@@ -11,6 +11,7 @@ import settings from '@/routes/admin/lead-settings/calling-app';
 
 interface Props {
     firebase: { project_id: string; client_email: string } | null;
+    staffAppFirebase: { project_id: string; client_email: string } | null;
     expectedProject: string;
     release: {
         version: string;
@@ -33,6 +34,7 @@ function csrf(): string {
  */
 export default function CallingAppSettings({
     firebase,
+    staffAppFirebase,
     expectedProject,
     release,
     chunkBytes,
@@ -44,6 +46,17 @@ export default function CallingAppSettings({
     const uploadKey = (file: File) =>
         router.post(
             settings.firebase.store.url(),
+            { key: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: (e) => setErrors(Object.values(e).filter(Boolean)),
+            },
+        );
+
+    const uploadStaffAppKey = (file: File) =>
+        router.post(
+            settings.staffAppFirebase.store.url(),
             { key: file },
             {
                 forceFormData: true,
@@ -145,6 +158,57 @@ export default function CallingAppSettings({
                                 onClick={() =>
                                     router.delete(
                                         settings.firebase.destroy.url(),
+                                        { preserveScroll: true },
+                                    )
+                                }
+                                className="text-sm text-red-300 hover:underline"
+                            >
+                                Remove
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </section>
+
+            <section className={CARD}>
+                <p className={`${CARD_TITLE} mb-1`}>
+                    Staff app Firebase key (Opticore Solutions Limited app)
+                </p>
+                <p className="mb-3 text-sm text-zinc-500">
+                    The Opticore Solutions Limited staff app has its own
+                    Firebase project, separate from the calling app’s. Alerts
+                    (new leads, reminders, staff notices and incoming call
+                    alerts) reach staff phones through it. In Firebase: Project
+                    settings → Service accounts → Generate new private key, then
+                    upload that JSON file here. It’s stored encrypted.
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-zinc-300">
+                        {staffAppFirebase
+                            ? `Saved — ${staffAppFirebase.project_id} (${staffAppFirebase.client_email})`
+                            : 'Not set — the staff app gets no alerts.'}
+                    </p>
+                    <div className="flex gap-2">
+                        <label className="cursor-pointer rounded-lg border border-white/10 px-3 py-2 text-sm text-zinc-200 hover:bg-white/5">
+                            {staffAppFirebase
+                                ? 'Replace key'
+                                : 'Upload key file'}
+                            <input
+                                type="file"
+                                accept=".json,application/json"
+                                className="sr-only"
+                                onChange={(e) =>
+                                    e.target.files?.[0] &&
+                                    uploadStaffAppKey(e.target.files[0])
+                                }
+                            />
+                        </label>
+                        {staffAppFirebase && (
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    router.delete(
+                                        settings.staffAppFirebase.destroy.url(),
                                         { preserveScroll: true },
                                     )
                                 }

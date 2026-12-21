@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Notifications\StaffAlertPush;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Messages\Wording;
+use App\Support\StaffApp\StaffAppPush;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -360,6 +361,9 @@ class OrderNotifications
                 $admin->notify(new StaffAlertPush(mb_substr($subject, 0, 150), $url));
             }
         });
+
+        // And on their phone, if they use the staff app. Only the subject, like the browser alert above.
+        rescue(fn () => StaffAppPush::toAdmins([(int) $admin->getKey()], 'Opticore', mb_substr($subject, 0, 150), $url));
 
         StaffNotice::create([
             'admin_id' => $admin->getKey(),

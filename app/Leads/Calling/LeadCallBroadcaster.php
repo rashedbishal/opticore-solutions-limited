@@ -9,6 +9,7 @@ use App\Leads\Events\LeadUpdated;
 use App\Leads\Jobs\SendCallingAppCallPush;
 use App\Leads\Jobs\SendCallPush;
 use App\Leads\Jobs\SendMissedCallNotification;
+use App\Leads\Jobs\SendStaffAppCallPush;
 use App\Leads\Models\LeadCall;
 use Throwable;
 
@@ -50,6 +51,7 @@ final class LeadCallBroadcaster
         try {
             SendCallPush::dispatch($call->id, $status !== CallStatus::Ringing);
             SendCallingAppCallPush::dispatch($call->id, $status !== CallStatus::Ringing);
+            SendStaffAppCallPush::dispatch($call->id, $status !== CallStatus::Ringing);
         } catch (Throwable $e) {
             report($e);
         }

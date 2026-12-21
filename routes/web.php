@@ -162,6 +162,7 @@ use App\Http\Controllers\Staff\PayslipController as StaffPayslipController;
 use App\Http\Controllers\Staff\PortalController as StaffPortalController;
 use App\Http\Controllers\Staff\ScreenController;
 use App\Http\Controllers\Staff\TaskController as StaffTaskController;
+use App\Http\Controllers\StaffAppDeviceController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\RedirectAdminToPanel;
 use App\Http\Middleware\TouchStaffPresence;
@@ -455,6 +456,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/logout', [AdminLoginController::class, 'destroy'])->name('logout');
     });
 });
+
+// Staff app (the phone app around /admin and /staff): register a phone for alerts / stop them.
+Route::post('/staff-app/devices', [StaffAppDeviceController::class, 'store'])
+    ->middleware(['auth:admin', 'admin.session', 'throttle:30,1'])
+    ->name('staff-app.devices.store');
+Route::post('/staff-app/devices/forget', [StaffAppDeviceController::class, 'forget'])
+    ->middleware('throttle:30,1')
+    ->name('staff-app.devices.forget');
 
 // Employee portal: its own sign-in page, same staff accounts (Tier 0 ORG-03 B)
 Route::prefix('staff')->name('staff.')->group(function () {
@@ -1054,6 +1063,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('calling-app', [AdminCallingAppSettingsController::class, 'edit'])->name('calling-app.edit');
         Route::post('calling-app/firebase', [AdminCallingAppSettingsController::class, 'storeFirebase'])->name('calling-app.firebase.store');
         Route::delete('calling-app/firebase', [AdminCallingAppSettingsController::class, 'destroyFirebase'])->name('calling-app.firebase.destroy');
+        Route::post('calling-app/staff-app-firebase', [AdminCallingAppSettingsController::class, 'storeStaffAppFirebase'])->name('calling-app.staff-app-firebase.store');
+        Route::delete('calling-app/staff-app-firebase', [AdminCallingAppSettingsController::class, 'destroyStaffAppFirebase'])->name('calling-app.staff-app-firebase.destroy');
         Route::post('calling-app/apk', [AdminCallingAppSettingsController::class, 'startApk'])->name('calling-app.apk.start');
         Route::put('calling-app/apk/{upload}/{index}', [AdminCallingAppSettingsController::class, 'chunkApk'])->name('calling-app.apk.chunk')->where('upload', '[0-9a-z]{26}')->whereNumber('index');
         Route::post('calling-app/apk/{upload}/complete', [AdminCallingAppSettingsController::class, 'completeApk'])->name('calling-app.apk.complete')->where('upload', '[0-9a-z]{26}');
