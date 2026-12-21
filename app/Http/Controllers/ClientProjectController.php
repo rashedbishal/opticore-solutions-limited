@@ -105,7 +105,8 @@ class ClientProjectController extends Controller
 
     public function review(Request $request, Project $project): RedirectResponse
     {
-        abort_unless($project->delivered_at !== null && app(ProjectRoom::class)->isClientMember($project->id, $request->user()->id), 403);
+        // Anyone from the company that owns the project may review it, as they may see it and answer its files.
+        abort_unless($project->delivered_at !== null && $request->user()->company_id !== null && (string) $request->user()->company_id === (string) $project->company_id, 403);
         $validated = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:2000']]);
 
         // Once: a second answer is ignored.
