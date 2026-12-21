@@ -41,8 +41,12 @@ export default function LockModal({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{
-                            opacity: 0,
-                            transition: { duration: 0.55, ease: 'linear' },
+                            opacity: [0.99, 0.99, 0],
+                            transition: {
+                                duration: 0.7,
+                                times: [0, 0.55, 1],
+                                ease: 'linear',
+                            },
                         }}
                         aria-hidden
                         className="fixed inset-0"
@@ -60,8 +64,12 @@ export default function LockModal({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{
-                            opacity: 0,
-                            transition: { duration: 0.55, ease: 'linear' },
+                            opacity: [0.99, 0.99, 0],
+                            transition: {
+                                duration: 0.7,
+                                times: [0, 0.55, 1],
+                                ease: 'linear',
+                            },
                         }}
                         className="relative w-full max-w-sm space-y-4 rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
                     >

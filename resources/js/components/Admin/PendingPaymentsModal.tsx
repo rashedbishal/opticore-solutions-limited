@@ -73,8 +73,12 @@ function DeleteConfirmation({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{
-                    opacity: 0,
-                    transition: { duration: 0.55, ease: 'linear' },
+                    opacity: [0.99, 0.99, 0],
+                    transition: {
+                        duration: 0.7,
+                        times: [0, 0.55, 1],
+                        ease: 'linear',
+                    },
                 }}
                 transition={{ duration: 0.18 }}
                 role="dialog"
@@ -91,8 +95,12 @@ function DeleteConfirmation({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{
-                        opacity: 0,
-                        transition: { duration: 0.55, ease: 'linear' },
+                        opacity: [0.99, 0.99, 0],
+                        transition: {
+                            duration: 0.7,
+                            times: [0, 0.55, 1],
+                            ease: 'linear',
+                        },
                     }}
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     className="relative w-full max-w-md overflow-hidden rounded-2xl"
@@ -320,8 +328,12 @@ export default function PendingPaymentsModal({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{
-                        opacity: 0,
-                        transition: { duration: 0.55, ease: 'linear' },
+                        opacity: [0.99, 0.99, 0],
+                        transition: {
+                            duration: 0.7,
+                            times: [0, 0.55, 1],
+                            ease: 'linear',
+                        },
                     }}
                     className="absolute inset-0 bg-black/70 backdrop-blur-sm"
                     onClick={onClose}
@@ -331,8 +343,12 @@ export default function PendingPaymentsModal({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{
-                        opacity: 0,
-                        transition: { duration: 0.55, ease: 'linear' },
+                        opacity: [0.99, 0.99, 0],
+                        transition: {
+                            duration: 0.7,
+                            times: [0, 0.55, 1],
+                            ease: 'linear',
+                        },
                     }}
                     transition={{ duration: 0.2 }}
                     className="relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-2xl"

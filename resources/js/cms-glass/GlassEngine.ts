@@ -82,6 +82,9 @@ type Item = {
     leaving?: boolean;
     /** how much of the glass is still shown while the modal is fading out */
     fadeA?: number;
+    /** when its way out began, and how much of its size it still has */
+    leaveAt?: number;
+    leaveK?: number;
     /** coloured parts of the piece (icon tiles, text, badges), used to paint what its neighbours reflect */
     spots?: Spot[];
     spotsAt?: number;
@@ -2881,6 +2884,7 @@ export default class GlassEngine {
 
             const awake =
                 !!item.enter ||
+                !!item.leaving ||
                 st.over ||
                 st.down ||
                 now < st.tapUntil ||
@@ -3091,10 +3095,12 @@ export default class GlassEngine {
                 // sheet is held), so a sheet's contents take its whole scale; a button's label takes 70% of it.
                 const nsx =
                     (sheet ? scaleX : 1 + (scaleX - 1) * 0.7) *
-                    (en ? en.w.x : 1);
+                    (en ? en.w.x : 1) *
+                    (item.leaveK ?? 1);
                 const nsy =
                     (sheet ? scaleY : 1 + (scaleY - 1) * 0.7) *
-                    (en ? en.h.x : 1);
+                    (en ? en.h.x : 1) *
+                    (item.leaveK ?? 1);
                 const moving = awake || dom.on;
 
                 if (moving) {
@@ -3171,21 +3177,42 @@ export default class GlassEngine {
                     this.shapeContents(el, 1, 0);
                 }
             } else if (this.overlay && sheet) {
-                // a modal on its way out (its own animation is fading it): the contents go first, then the glass
-                const op =
-                    el.style.opacity === '' ? 1 : parseFloat(el.style.opacity);
+                // A modal on its way out plays its way in backwards: first the contents go back through the glass
+                // (they grow soft and magnified, then clear), leaving the empty glass, which then flattens and fades.
+                // Its own animation holds the modal at 0.99 for that long, then fades it; that is the signal.
+                const op = parseFloat(getComputedStyle(el).opacity);
 
                 if (op < 0.995) {
-                    item.leaving = true;
-                    item.fadeA = Math.min(Math.max(op, 0), 1);
+                    const now2 = performance.now();
+
+                    if (!item.leaving) {
+                        item.leaving = true;
+                        item.leaveAt = now2;
+                        this.contentOrigin = new WeakMap();
+                    }
+
+                    const r = Math.min(
+                        (now2 - (item.leaveAt ?? now2)) / 700,
+                        1,
+                    );
+                    const c = 1 - Math.min(r / 0.55, 1);
+                    const ease = c * c * (3 - 2 * c);
+                    this.shapeContents(
+                        el,
+                        Math.min(ease * 1.6, 1),
+                        (1 - ease) * (1 - ease),
+                    );
+                    const g = Math.min(Math.max((r - 0.55) / 0.45, 0), 1);
+                    const ge = g * g * (3 - 2 * g);
+                    item.fadeA = 1 - ge;
+                    item.leaveK = 1 - ge * 0.1;
                     this.leaveFadeNext = Math.min(
                         this.leaveFadeNext,
                         item.fadeA,
                     );
-                    const k = Math.min(Math.max((op - 0.5) / 0.45, 0), 1);
-                    this.shapeContents(el, k * k * (3 - 2 * k), 0);
                 } else if (item.leaving) {
                     item.leaving = false;
+                    item.leaveK = 1;
                     this.shapeContents(el, 1, 0);
                 }
             }

@@ -21,8 +21,12 @@ export function CmsDeleteDialog({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{
-                        opacity: 0,
-                        transition: { duration: 0.55, ease: 'linear' },
+                        opacity: [0.99, 0.99, 0],
+                        transition: {
+                            duration: 0.7,
+                            times: [0, 0.55, 1],
+                            ease: 'linear',
+                        },
                     }}
                     transition={{ duration: 0.18 }}
                     role="dialog"
@@ -39,8 +43,12 @@ export function CmsDeleteDialog({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{
-                            opacity: 0,
-                            transition: { duration: 0.55, ease: 'linear' },
+                            opacity: [0.99, 0.99, 0],
+                            transition: {
+                                duration: 0.7,
+                                times: [0, 0.55, 1],
+                                ease: 'linear',
+                            },
                         }}
                         transition={{
                             type: 'spring',
