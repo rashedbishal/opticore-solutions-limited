@@ -89,7 +89,10 @@ export default function CreateLeadModal({
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{
+                            opacity: 0,
+                            transition: { duration: 0.55, ease: 'linear' },
+                        }}
                         role="dialog"
                         aria-modal="true"
                         aria-label="New lead"
@@ -99,7 +102,10 @@ export default function CreateLeadModal({
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{
+                            opacity: 0,
+                            transition: { duration: 0.55, ease: 'linear' },
+                        }}
                         className="relative my-8 w-full max-w-3xl rounded-2xl border border-violet-500/20 bg-[#060c1a] p-5 shadow-2xl sm:p-6"
                     >
                         <div className="mb-5 flex items-center justify-between">

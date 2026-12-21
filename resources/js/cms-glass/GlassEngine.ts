@@ -3167,7 +3167,7 @@ export default class GlassEngine {
 
                 if (op < 0.995) {
                     item.leaving = true;
-                    const k = Math.min(Math.max((op - 0.3) / 0.5, 0), 1);
+                    const k = Math.min(Math.max((op - 0.5) / 0.45, 0), 1);
                     this.shapeContents(el, k * k * (3 - 2 * k), 0);
                 } else if (item.leaving) {
                     item.leaving = false;

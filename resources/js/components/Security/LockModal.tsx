@@ -40,7 +40,10 @@ export default function LockModal({
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{
+                            opacity: 0,
+                            transition: { duration: 0.55, ease: 'linear' },
+                        }}
                         aria-hidden
                         className="fixed inset-0"
                         style={{
@@ -56,7 +59,10 @@ export default function LockModal({
                         aria-label={pin ? 'Screen locked' : 'Confirm it is you'}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{
+                            opacity: 0,
+                            transition: { duration: 0.55, ease: 'linear' },
+                        }}
                         className="relative w-full max-w-sm space-y-4 rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
                     >
                         <h2 className="text-xl font-bold text-white">

@@ -30,7 +30,10 @@ export default function LeadTransferDeleteDialog({
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    exit={{
+                        opacity: 0,
+                        transition: { duration: 0.55, ease: 'linear' },
+                    }}
                     role="dialog"
                     aria-modal="true"
                     aria-label="Transfer and delete"
@@ -40,7 +43,10 @@ export default function LeadTransferDeleteDialog({
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{
+                            opacity: 0,
+                            transition: { duration: 0.55, ease: 'linear' },
+                        }}
                         onClick={(e) => e.stopPropagation()}
                         className="w-full max-w-md rounded-2xl border border-red-500/20 bg-[#060c1a] p-6 shadow-2xl"
                     >

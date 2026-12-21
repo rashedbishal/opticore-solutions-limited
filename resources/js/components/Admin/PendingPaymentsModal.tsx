@@ -72,7 +72,10 @@ function DeleteConfirmation({
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                exit={{
+                    opacity: 0,
+                    transition: { duration: 0.55, ease: 'linear' },
+                }}
                 transition={{ duration: 0.18 }}
                 role="dialog"
                 aria-modal="true"
@@ -87,7 +90,10 @@ function DeleteConfirmation({
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    exit={{
+                        opacity: 0,
+                        transition: { duration: 0.55, ease: 'linear' },
+                    }}
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     className="relative w-full max-w-md overflow-hidden rounded-2xl"
                     style={{
@@ -313,7 +319,10 @@ export default function PendingPaymentsModal({
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    exit={{
+                        opacity: 0,
+                        transition: { duration: 0.55, ease: 'linear' },
+                    }}
                     className="absolute inset-0 bg-black/70 backdrop-blur-sm"
                     onClick={onClose}
                 />
@@ -321,7 +330,10 @@ export default function PendingPaymentsModal({
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    exit={{
+                        opacity: 0,
+                        transition: { duration: 0.55, ease: 'linear' },
+                    }}
                     transition={{ duration: 0.2 }}
                     className="relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-2xl"
                     style={{

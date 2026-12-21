@@ -16,7 +16,10 @@ export function CmsErrorDialog({ messages, onClose }: Props) {
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    exit={{
+                        opacity: 0,
+                        transition: { duration: 0.55, ease: 'linear' },
+                    }}
                     transition={{ duration: 0.18 }}
                     role="dialog"
                     aria-modal="true"
@@ -31,7 +34,10 @@ export function CmsErrorDialog({ messages, onClose }: Props) {
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
+                        exit={{
+                            opacity: 0,
+                            transition: { duration: 0.55, ease: 'linear' },
+                        }}
                         transition={{
                             type: 'spring',
                             stiffness: 400,
