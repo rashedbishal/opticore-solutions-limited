@@ -47,9 +47,11 @@ export default function AllocationPanel({
         Object.fromEntries(subProjects.map((s) => [s.id, start(s.id)])),
     );
     const [reason, setReason] = useState('');
+    // a sub-project added after the page opened has no row yet: it starts from its saved share, or empty
+    const rowOf = (id: string): Row => rows[id] ?? start(id);
     const total = Number(allocation.total || 0);
     const sum = subProjects.reduce((carry, s) => {
-        const r = rows[s.id];
+        const r = rowOf(s.id);
         const v = Number(r?.value || 0);
 
         return carry + (r?.mode === 'percent' ? (total * v) / 100 : v);
@@ -79,11 +81,14 @@ export default function AllocationPanel({
                     <span className="min-w-40 flex-1">{s.name}</span>
                     <GlassSelect
                         aria-label={`Kind of share for ${s.name}`}
-                        value={rows[s.id].mode}
+                        value={rowOf(s.id).mode}
                         onChange={(e) =>
                             setRows({
                                 ...rows,
-                                [s.id]: { ...rows[s.id], mode: e.target.value },
+                                [s.id]: {
+                                    ...rowOf(s.id),
+                                    mode: e.target.value,
+                                },
                             })
                         }
                         className={INPUT}
@@ -96,12 +101,12 @@ export default function AllocationPanel({
                         min="0"
                         step="0.01"
                         aria-label={`Share for ${s.name}`}
-                        value={rows[s.id].value}
+                        value={rowOf(s.id).value}
                         onChange={(e) =>
                             setRows({
                                 ...rows,
                                 [s.id]: {
-                                    ...rows[s.id],
+                                    ...rowOf(s.id),
                                     value: e.target.value,
                                 },
                             })
@@ -140,11 +145,11 @@ export default function AllocationPanel({
                             {
                                 reason: reason || null,
                                 lines: subProjects
-                                    .filter((s) => rows[s.id].value !== '')
+                                    .filter((s) => rowOf(s.id).value !== '')
                                     .map((s) => ({
                                         sub_project_id: s.id,
-                                        mode: rows[s.id].mode,
-                                        value: rows[s.id].value,
+                                        mode: rowOf(s.id).mode,
+                                        value: rowOf(s.id).value,
                                     })),
                             },
                             {

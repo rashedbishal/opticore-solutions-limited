@@ -163,12 +163,17 @@ export default function Offboarding({
         start.post(page.start.url(employee.id), { preserveScroll: true });
     };
 
-    const complete = () =>
+    const complete = () => {
+        if (open === null) {
+            return;
+        }
+
         router.post(
-            page.complete.url({ employee: employee.id, offboarding: open!.id }),
+            page.complete.url({ employee: employee.id, offboarding: open.id }),
             { closing_note: closingNote },
             { preserveScroll: true },
         );
+    };
 
     return (
         <div className="mx-auto max-w-3xl space-y-6">
