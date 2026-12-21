@@ -52,7 +52,7 @@ class RetainerController extends Controller
         ]);
         $order = ServiceOrder::withoutGlobalScopes()->whereNull('cancelled_at')->findOrFail($validated['service_order_id']);
 
-        Retainer::create($validated + ['company_id' => $order->company_id, 'vat_amount' => $validated['vat_amount'] ?? 0]);
+        Retainer::create(array_merge($validated, ['company_id' => $order->company_id, 'vat_amount' => $validated['vat_amount'] ?? 0]));
 
         return back()->with('success', 'Retainer added. A draft invoice is made on the 1st of each month.');
     }
