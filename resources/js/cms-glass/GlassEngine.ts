@@ -16,7 +16,7 @@ const PANELS =
 const GENERIC =
     "[data-gl-sheet], [class*='rounded-xl'][class*='border'], [class*='rounded-2xl'][class*='border'], [class*='rounded-3xl'][class*='border'], [class*='rounded-[2rem]'][class*='border'], [class*='rounded-lg'][class*='border'], .neo-panel, .neo-panel-elevated";
 const SKIP =
-    "[role='switch'], [role='checkbox'], [role='option'], [data-plain], .gs-option, .gs-pill, .gs-goo-on, [data-gl-skip]";
+    "[role='switch'], [role='checkbox'], input[type='checkbox'], input[type='radio'], [role='option'], [data-plain], .gs-option, .gs-pill, .gs-goo-on, [data-gl-skip]";
 // Anything inside a modal keeps the CSS glass (it sits above the page and must blur it).
 const MODAL =
     "[role='dialog'], [aria-modal='true'], .fixed.inset-0, .gs-pills, .gs-sheet";
@@ -248,7 +248,8 @@ const GLASS_FRAG = `
 precision highp float;
 uniform sampler2D uW, uP, uS;
 uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
-uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform, uFade;
+uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform, uFade, uFrost, uHiCon;
+uniform vec3 uSrc;   // the touch that lights its neighbours: where (screen) and how strongly
 
 float box(vec2 p) {
   vec2 q = abs(p) - (uHalf - vec2(uRad));
@@ -331,8 +332,10 @@ void main() {
 
   float amount = clamp(uPress, 0.0, 1.0);
   vec2 tip = p - uMouse;
-  float near = 1.0 - smoothstep(17.0, 85.0, length(tip));
-  float spill = amount * 0.32 * near * exp(-max(d, 0.0) / (h * 0.3)) * (1.0 - inside);
+  // the light starts under the fingertip and spreads through the whole piece as the touch is held
+  float near = 1.0 - smoothstep(17.0, 85.0 + amount * (uHalf.x + uHalf.y) * 1.1, length(tip));
+  float nb = uSrc.z * exp(-length(s - uSrc.xy) / 150.0);   // light arriving from a touch on a neighbour
+  float spill = (amount * 0.32 * near + nb * 0.16) * exp(-max(d, 0.0) / (h * 0.3)) * (1.0 - inside);
   float halo = lit * 0.3 * exp(-max(d, 0.0) / (h * 0.12)) * (1.0 - inside);
   if (inside <= 0.0) {
     float a0 = shadow + spill + halo;
@@ -355,7 +358,7 @@ void main() {
   vec3 behind = waves(view);
   if (uKind < 0.5 && uOverlay < 0.5) {
     // a light frosted blur, a little stronger toward the rim (the demo's 'frosted' view, fewer taps)
-    float fr = h * (0.09 + 0.10 * bend);
+    float fr = h * (0.09 + 0.10 * bend) * (1.0 + 2.4 * uFrost);
     vec3 sum = behind * 2.0;
     for (int i = 0; i < 6; i++) {
       float fi = float(i);
@@ -365,14 +368,14 @@ void main() {
     }
     behind = sum / 8.0;
   }
-  if (uSceneOn > 0.5 && uOverlay < 0.5) {
+  if (uSceneOn > 0.5 && uOverlay < 0.5 && uFrost < 0.5) {
     // the lens bends what lies under it (text, icons, colours), sharp, at the same bent coordinates as the waves
     vec4 sc = texture2D(uS, view / uView);
     behind = behind * (1.0 - sc.a) + sc.rgb;
   }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
 
-  if (uOverlay < 0.5) over(vec3(1.0), 0.085);
+  if (uOverlay < 0.5) over(vec3(1.0), 0.085 + 0.5 * uFrost + 0.5 * uHiCon);
 
   over(vec3(1.0), lit * (0.9 * exp(-depth / 1.1) + 0.10 * exp(-depth / 3.0)));
 
@@ -389,7 +392,9 @@ void main() {
   float gd = dot(f / vec2(h * 1.1, h * 0.82), f / vec2(h * 1.1, h * 0.82));
   float glow = uHover / ((1.0 + gd * 1.3) * (1.0 + gd * 1.3));
   over(vec3(1.0), 0.32 * glow);
-  over(vec3(1.0), amount * (0.04 + 0.86 * near));
+  over(vec3(1.0), amount * (0.04 + 0.7 * near) + nb * 0.2);
+  // Increased Contrast: a crisp dark outline on the light piece
+  over(vec3(0.07, 0.08, 0.12), uHiCon * exp(-pow((depth - 0.9) / 0.8, 2.0)));
 
   gl_FragColor = (acc * inside + vec4(shade * shadow + spill + halo, shadow + spill + halo)) * uFade;
 }
@@ -401,7 +406,8 @@ const SHEET_FRAG = `
 precision highp float;
 uniform sampler2D uW, uSoft, uP, uS;
 uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
-uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay, uFade;
+uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay, uFade, uFrost, uHiCon;
+uniform vec3 uSrc;
 
 float shape(vec2 p) {
   vec2 q = p - uC;
@@ -462,8 +468,9 @@ void main() {
   }
   float halo = waveLit * 0.3 * exp(-max(d, 0.0) / 3.5) * (1.0 - inside);
   vec2 m = p - uC - uMouse;
-  float near = 1.0 - smoothstep(26.0, 130.0, length(m));
-  float spill = uPress * 0.3 * near * exp(-max(d, 0.0) / 18.0) * (1.0 - inside);
+  float near = 1.0 - smoothstep(26.0, 130.0 + uPress * (uHalf.x + uHalf.y) * 0.55, length(m));
+  float nb = uSrc.z * exp(-length(p - uSrc.xy) / 150.0);
+  float spill = (uPress * 0.3 * near + nb * 0.14) * exp(-max(d, 0.0) / 18.0) * (1.0 - inside);
   vec4 outside = vec4(vec3(0.10, 0.10, 0.12) * shadow + spill + halo, shadow + spill + halo);
   if (inside <= 0.0) { gl_FragColor = outside * uFade; return; }
 
@@ -490,7 +497,8 @@ void main() {
                  + 0.12 * exp(-pow((depth - band * 0.24) / (band * 0.18), 2.0)) * smoothstep(0.1, 1.0, n.y)
                  + 0.06 * exp(-pow((depth - 3.5) / 2.5, 2.0)) * smoothstep(0.1, 1.0, -n.y)
                  + uHover * 0.10 * exp(-dot(m, m) / 1600.0)
-                 + uPress * (0.02 + 0.40 * near);
+                 + uPress * (0.02 + 0.40 * near) + nb * 0.08
+                 + uHiCon * 0.5 * rim0;
     whiteA = clamp(whiteA, 0.0, 1.0);
     vec3 c = vec3(0.55, 0.56, 0.60) * shadeA + vec3(0.50, 0.51, 0.54) * greyA * (1.0 - whiteA) + vec3(1.0) * whiteA;
     a = clamp(shadeA + greyA + whiteA, 0.0, 1.0);
@@ -505,12 +513,12 @@ void main() {
   // the background is seen through the glass as sharply as everything else on the page (a modal keeps its soft copy)
   vec3 col = uOverlay > 0.5 ? texture2D(uSoft, uvp(s)).rgb : texture2D(uW, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
-  if (uSceneOn > 0.5 && uOverlay < 0.5) {
+  if (uSceneOn > 0.5 && uOverlay < 0.5 && uFrost < 0.5) {
     // the lens magnifies the middle and bends the rim: what lies under the piece is seen through it, sharp
     vec4 sc = texture2D(uS, s / uView);
     col = col * (1.0 - sc.a) + sc.rgb;
   }
-  col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid);
+  col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid + 0.55 * uFrost + 0.5 * uHiCon);
   col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.1) + 0.10 * exp(-depth / 3.0)));
 
   // No fixed light: the border shines only where a wave of light in the background runs past it, and the shine
@@ -521,7 +529,8 @@ void main() {
   col = mix(col, vec3(1.0), rim * (0.12 + 0.88 * shine));
 
   col = mix(col, vec3(1.0), uHover * 0.22 * exp(-dot(m, m) / 1600.0));
-  col = mix(col, vec3(1.0), uPress * (0.04 + 0.86 * near));
+  col = mix(col, vec3(1.0), uPress * (0.04 + 0.7 * near) + nb * 0.14);
+  col = mix(col, vec3(0.07, 0.08, 0.12), uHiCon * exp(-pow((depth - 0.9) / 0.8, 2.0)));
   {
     // the glossy border takes on the colours of the nearest things, drawn over the rim itself
     vec4 rf = reflectNear(p, n, depth);
@@ -650,6 +659,10 @@ export default class GlassEngine {
     private lastActivity = 0;
     private anyAwake = false;
     private frame = 0;
+    /** the system's accessibility settings, which change how the glass is drawn and how much it moves */
+    private a11y = { motion: false, frost: false, contrast: false };
+    /** the strongest touch on any piece: its neighbours pick up some of its light */
+    private lightSrc = { x: 0, y: 0, z: 0, item: null as Item | null };
     private hit = { x: -1, y: -1, raw: null as Element | null, at: 0 };
 
     static create(
@@ -765,6 +778,9 @@ export default class GlassEngine {
             'uSlosh',
             'uDeform',
             'uFade',
+            'uFrost',
+            'uHiCon',
+            'uSrc',
         ]) {
             u[n] = gl.getUniformLocation(glassProg, n);
         }
@@ -795,6 +811,9 @@ export default class GlassEngine {
             'uSolid',
             'uOverlay',
             'uFade',
+            'uFrost',
+            'uHiCon',
+            'uSrc',
         ]) {
             su[n] = gl.getUniformLocation(sheetProg, n);
         }
@@ -946,6 +965,22 @@ export default class GlassEngine {
             this.marksStaleAt = performance.now();
             this.resize();
         });
+
+        // Reduce Motion, Reduce Transparency and Increase Contrast follow the system settings, live
+        for (const [key, query] of [
+            ['motion', '(prefers-reduced-motion: reduce)'],
+            ['frost', '(prefers-reduced-transparency: reduce)'],
+            ['contrast', '(prefers-contrast: more)'],
+        ] as const) {
+            const mq = window.matchMedia(query);
+            const apply = () => {
+                this.a11y[key] = mq.matches;
+                this.dirty = true;
+            };
+            apply();
+            mq.addEventListener('change', apply);
+            this.listeners.push(() => mq.removeEventListener('change', apply));
+        }
 
         // the page's layout settles after load (grids reflow, images arrive): read what it holds again
         if (typeof ResizeObserver !== 'undefined') {
@@ -2516,7 +2551,7 @@ export default class GlassEngine {
         const dt =
             this.last !== null ? Math.min((now - this.last) / 1000, 0.05) : 0;
         this.last = now;
-        this.elapsed += dt * 1.8;
+        this.elapsed += dt * (this.a11y.motion ? 0.35 : 1.8);
         const follow = 1 - Math.exp(-dt * 3.5);
         this.pointer.x += (this.target.x - this.pointer.x) * follow;
         this.pointer.y += (this.target.y - this.pointer.y) * follow;
@@ -2748,6 +2783,30 @@ export default class GlassEngine {
         const now = performance.now();
 
         let lensBudget = 6;
+
+        // the strongest touch on any piece lights the pieces near it
+        {
+            let best: Item | null = null;
+            let amt = 0.02;
+
+            for (const it of ordered) {
+                const a = Math.min(Math.max(it.S.blur.x, 0), 1);
+
+                if (a > amt) {
+                    amt = a;
+                    best = it;
+                }
+            }
+
+            this.lightSrc = best
+                ? {
+                      x: best.base.cx + best.S.mouseX.x,
+                      y: best.base.cy + best.S.mouseY.x,
+                      z: amt,
+                      item: best,
+                  }
+                : { x: 0, y: 0, z: 0, item: null };
+        }
 
         for (const [oi, item] of ordered.entries()) {
             const el = item.el;
@@ -3047,6 +3106,27 @@ export default class GlassEngine {
                     );
                     stepSpring(S.mouseX, st.mx, 240, 31, t);
                     stepSpring(S.mouseY, st.my, 240, 31, t);
+                }
+            }
+
+            // Reduce Motion: no elastic movement; the light (hover, press glow) still answers
+            if (this.a11y.motion) {
+                for (const k of [
+                    'pullX',
+                    'pullY',
+                    'bodyX',
+                    'bodyY',
+                    'squash',
+                    'slosh',
+                    'swell',
+                    'grow',
+                    'longX',
+                    'longY',
+                    'jiggle',
+                    'wob',
+                ] as const) {
+                    S[k].x = 0;
+                    S[k].v = 0;
                 }
             }
 
@@ -3439,6 +3519,15 @@ export default class GlassEngine {
                 gl.uniform1f(sg.u.uHover, Math.min(Math.max(S.hover.x, 0), 1));
                 gl.uniform1f(sg.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
                 gl.uniform1f(sg.u.uSolid, 1);
+                gl.uniform1f(sg.u.uFrost, this.a11y.frost ? 1 : 0);
+                gl.uniform1f(sg.u.uHiCon, this.a11y.contrast ? 1 : 0);
+                const ls = this.lightSrc;
+                gl.uniform3f(
+                    sg.u.uSrc,
+                    ls.x,
+                    ls.y,
+                    ls.item === item ? 0 : ls.z,
+                );
                 gl.uniform1f(sg.u.uOverlay, this.overlay ? 1 : 0);
                 gl.uniform1f(sg.u.uFade, item.leaving ? (item.fadeA ?? 1) : 1);
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -3474,6 +3563,14 @@ export default class GlassEngine {
             gl.uniform1f(g.u.uSlosh, S.slosh.x * 0.9);
             gl.uniform1f(g.u.uDeform, stretching ? 1 : 0);
             gl.uniform1f(g.u.uFade, this.leaveFade);
+            gl.uniform1f(g.u.uFrost, this.a11y.frost ? 1 : 0);
+            gl.uniform1f(g.u.uHiCon, this.a11y.contrast ? 1 : 0);
+            gl.uniform3f(
+                g.u.uSrc,
+                this.lightSrc.x,
+                this.lightSrc.y,
+                this.lightSrc.item === item ? 0 : this.lightSrc.z,
+            );
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
 
