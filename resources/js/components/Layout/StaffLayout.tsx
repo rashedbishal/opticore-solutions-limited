@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
 import CallCenter from '@/components/Calls/CallCenter';
@@ -26,10 +27,59 @@ const TABS = [
 
 /** Plain shell for the employee portal: name, two pages and sign out. */
 
+/** A message from the server (saved, refused, a one-time token): stays until it is closed. */
+function FlashNotice({
+    kind,
+    text,
+}: {
+    kind: 'success' | 'error';
+    text: string;
+}) {
+    const [open, setOpen] = useState(true);
+
+    if (!open) {
+        return null;
+    }
+
+    return (
+        <div
+            role={kind === 'error' ? 'alert' : 'status'}
+            className="fixed top-4 right-4 z-[60] flex max-w-md items-start gap-3 rounded-2xl border border-theme bg-white/90 px-4 py-3 text-sm text-theme shadow-lg backdrop-blur"
+        >
+            <span
+                className={
+                    kind === 'error'
+                        ? 'font-semibold text-red-600'
+                        : 'font-semibold text-emerald-700'
+                }
+            >
+                {kind === 'error' ? 'Error' : 'Done'}
+            </span>
+            <span className="min-w-0 flex-1 break-words select-text">
+                {text}
+            </span>
+            <button
+                type="button"
+                aria-label="Close message"
+                onClick={() => setOpen(false)}
+                className="text-theme-muted"
+            >
+                ×
+            </button>
+        </div>
+    );
+}
+
 export default function StaffLayout({ children }: { children: ReactNode }) {
     useCmsLight();
     const { url, props } = usePage();
     const unread = Number(props.staffUnread ?? 0);
+    const flash = (props.flash ?? {}) as { success?: string; error?: string };
+    const notice = flash.error ?? flash.success ?? null;
+    // a new visit shows its own message even when the words are the same as last time
+    const [visit, setVisit] = useState(0);
+
+    useEffect(() => router.on('success', () => setVisit((v) => v + 1)), []);
 
     return (
         <div className="cms-glass min-h-screen">
@@ -37,6 +87,13 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
             <IdleLock />
             <ResponsiveTables />
             <CallCenter />
+            {notice && (
+                <FlashNotice
+                    key={`${visit}:${notice}`}
+                    kind={flash.error ? 'error' : 'success'}
+                    text={notice}
+                />
+            )}
             {typeof props.viewingAs === 'string' && (
                 <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">
                     You are viewing as {props.viewingAs}. Nothing can be
