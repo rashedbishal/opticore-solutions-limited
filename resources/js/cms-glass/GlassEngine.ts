@@ -3311,24 +3311,38 @@ export default class GlassEngine {
                 // the demo modal's glass: it sits at the sheet's body position and is scaled by the sheet's own scale
                 bindSheet();
                 gl.uniform1f(sg.u.uSceneOn, lens ? 1 : 0);
-                const ccx = cx + S.bodyX.x;
-                const ccy = cy + S.bodyY.x;
-                const reachX = half[0] * scaleX + padX;
-                const reachY = half[1] * scaleY + padY;
+                // A dialog's body is drawn by the browser and moves by its own translate and scale, so its rim is
+                // drawn at exactly that place and size (no stretch, no skew): it can never come away from the card.
+                const own = this.overlay;
+                const ccx = own ? cx + dom.tx : cx + S.bodyX.x;
+                const ccy = own ? cy + dom.ty : cy + S.bodyY.x;
+                const rimScaleX = own ? dom.sx || 1 : scaleX;
+                const rimScaleY = own ? dom.sy || 1 : scaleY;
+                const reachX = half[0] * rimScaleX + padX;
+                const reachY = half[1] * rimScaleY + padY;
                 gl.uniform2f(sg.u.uBox0, ccx - reachX, ccy - reachY);
                 gl.uniform2f(sg.u.uBox1, ccx + reachX, ccy + reachY);
                 gl.uniform2f(sg.u.uC, ccx, ccy);
                 gl.uniform2f(sg.u.uHalf, half[0], half[1]);
                 gl.uniform1f(sg.u.uRad, rad);
-                gl.uniform2f(sg.u.uPull, S.pullX.x, S.pullY.x);
+                gl.uniform2f(
+                    sg.u.uPull,
+                    own ? 0 : S.pullX.x,
+                    own ? 0 : S.pullY.x,
+                );
                 gl.uniform2f(sg.u.uGrab, S.gx.x, S.gy.x);
-                gl.uniform2f(sg.u.uScale, scaleX, scaleY);
+                gl.uniform2f(sg.u.uScale, rimScaleX, rimScaleY);
                 gl.uniform1f(
                     sg.u.uSlosh,
-                    Math.min(
-                        Math.max(S.pullX.v / 2600 + S.wob.v * 0.035, -0.06),
-                        0.06,
-                    ),
+                    own
+                        ? 0
+                        : Math.min(
+                              Math.max(
+                                  S.pullX.v / 2600 + S.wob.v * 0.035,
+                                  -0.06,
+                              ),
+                              0.06,
+                          ),
                 );
                 gl.uniform2f(
                     sg.u.uMouse,
