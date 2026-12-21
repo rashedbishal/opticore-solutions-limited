@@ -78,10 +78,6 @@ export default function IdleLock() {
         }
     }, [serverLocked]);
 
-    if (!locked) {
-        return null;
-    }
-
     const unlock = async () => {
         setProcessing(true);
         setError(undefined);
@@ -114,6 +110,7 @@ export default function IdleLock() {
 
     return (
         <LockModal
+            open={locked}
             pin
             secret={secret}
             error={error}

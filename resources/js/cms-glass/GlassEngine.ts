@@ -78,6 +78,8 @@ type Item = {
     /** a whole card that behaves like the demo's modal sheet: press anywhere, drag, jelly release */
     sheet: boolean;
     fading?: boolean;
+    /** a modal whose own animation is fading it out */
+    leaving?: boolean;
     /** coloured parts of the piece (icon tiles, text, badges), used to paint what its neighbours reflect */
     spots?: Spot[];
     spotsAt?: number;
@@ -1181,19 +1183,65 @@ export default class GlassEngine {
 
     private beginEnter(item: Item, r: DOMRect) {
         void r;
-        // The modal materialises where it stands (no slide, no growing, no landing wobble): it is shown from the
-        // first frame fully formed but clear and out of focus, and sharpens into view.
+        // The modal materialises where it stands: the glass is there first, slightly flattened, and settles round;
+        // its contents come through the glass magnified and soft, then shrink and sharpen into place. It never
+        // slides or grows out of a control.
         item.enter = {
             x: sp(),
             y: sp(),
-            w: { x: 1, v: 0 },
-            h: { x: 1, v: 0 },
+            w: { x: 0.97, v: 0 },
+            h: { x: 0.9, v: 0 },
             show: { x: 0, v: 0 },
             since: 0,
             kicked: true,
         };
-        // the fade itself belongs to the dialog's own enter animation; only the focus is handled here
-        item.el.style.setProperty('filter', 'blur(6px)');
+        this.contentOrigin = new WeakMap();
+        item.el.style.setProperty('scale', '0.97 0.9');
+        item.dom.sx = 0.97;
+        item.dom.sy = 0.9;
+        item.dom.on = true;
+        this.shapeContents(item.el, 0, 1.0);
+    }
+
+    /**
+     * How the contents of a modal show through its glass. `shown` is 0 (not there) to 1 (clear); `lens` is 0 to 1,
+     * how much the glass still magnifies them (they are drawn larger and stretched about the middle of the modal).
+     */
+    private contentOrigin = new WeakMap<HTMLElement, string>();
+
+    private shapeContents(el: HTMLElement, shown: number, lens: number) {
+        const a = Math.min(Math.max(shown, 0), 1);
+        const l = Math.min(Math.max(lens, 0), 1);
+
+        for (const child of Array.from(el.children) as HTMLElement[]) {
+            if (a >= 0.999 && l <= 0.001) {
+                child.style.removeProperty('opacity');
+                child.style.removeProperty('filter');
+                child.style.removeProperty('transform');
+                child.style.removeProperty('transform-origin');
+                continue;
+            }
+
+            let origin = this.contentOrigin.get(child);
+
+            if (!origin) {
+                // read once, before anything is moved: the middle of the modal, in this child's own terms
+                const box = el.getBoundingClientRect();
+                const r = child.getBoundingClientRect();
+                origin = `${(box.left + box.width / 2 - r.left).toFixed(1)}px ${(box.top + box.height / 2 - r.top).toFixed(1)}px`;
+                this.contentOrigin.set(child, origin);
+            }
+
+            const sx = 1 + 0.5 * l * l;
+            const sy = 1 + 0.9 * l * l;
+            child.style.setProperty('opacity', a.toFixed(3));
+            child.style.setProperty('filter', `blur(${(l * 7).toFixed(2)}px)`);
+            child.style.setProperty('transform-origin', origin);
+            child.style.setProperty(
+                'transform',
+                `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+            );
+        }
     }
 
     private pressKey(item: Item) {
@@ -3089,25 +3137,41 @@ export default class GlassEngine {
                 }
             }
 
-            // a modal that has bloomed out of its control: the contents swim into focus, then it is left alone
+            // a modal materialising: its contents come through the glass, then it is left alone
             const entering = item.enter;
 
             if (entering) {
-                const show = Math.min(Math.max(entering.show.x, 0), 1);
-                el.style.setProperty(
-                    'filter',
-                    `blur(${((1 - show) * 6).toFixed(2)}px)`,
+                const c = Math.min(
+                    Math.max((entering.since - 0.06) / 0.42, 0),
+                    1,
+                );
+                const ease = c * c * (3 - 2 * c);
+                this.shapeContents(
+                    el,
+                    Math.min(ease * 1.6, 1),
+                    (1 - ease) * (1 - ease),
                 );
 
                 if (
-                    entering.since > 0.5 &&
-                    Math.abs(entering.x.x) + Math.abs(entering.y.x) < 0.3 &&
+                    c >= 1 &&
                     Math.abs(entering.w.x - 1) < 0.002 &&
-                    Math.abs(entering.h.x - 1) < 0.002 &&
-                    show > 0.995
+                    Math.abs(entering.h.x - 1) < 0.002
                 ) {
                     item.enter = undefined;
-                    el.style.removeProperty('filter');
+                    this.shapeContents(el, 1, 0);
+                }
+            } else if (this.overlay && sheet) {
+                // a modal on its way out (its own animation is fading it): the contents go first, then the glass
+                const op =
+                    el.style.opacity === '' ? 1 : parseFloat(el.style.opacity);
+
+                if (op < 0.995) {
+                    item.leaving = true;
+                    const k = Math.min(Math.max((op - 0.3) / 0.5, 0), 1);
+                    this.shapeContents(el, k * k * (3 - 2 * k), 0);
+                } else if (item.leaving) {
+                    item.leaving = false;
+                    this.shapeContents(el, 1, 0);
                 }
             }
 
