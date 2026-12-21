@@ -1244,9 +1244,6 @@ html.dark .gs-sheet {
 html.dark .gs-select.gs-empty .gs-value {
     color: rgba(243, 244, 248, 0.6);
 }
-html.dark .gs-option.gs-active {
-    background: rgba(255, 255, 255, 0.14);
-}
 
 /* pages built as a black full-screen canvas let the waves through in the light portal */
 .client-glass .bg-black,
