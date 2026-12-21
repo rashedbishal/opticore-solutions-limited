@@ -559,7 +559,12 @@ function Sheet({
                         onPointerEnter={() => setActive(i)}
                         onClick={() => pick(o)}
                     >
-                        {o.label || ' '}
+                        <span
+                            className="gs-opt-text"
+                            data-text={o.label || ' '}
+                        >
+                            {o.label || ' '}
+                        </span>
                     </div>
                 ))}
             </div>

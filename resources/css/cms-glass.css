@@ -675,6 +675,38 @@
 .gs-option.gs-chosen {
     font-weight: 600;
 }
+/* hover: the bold copy of the text fades in over the regular one (the font has no in-between weights) */
+.gs-opt-text {
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gs-opt-text {
+    transition: color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gs-opt-text::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    color: #151a28;
+    opacity: 0;
+    transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gs-option.gs-active .gs-opt-text::after {
+    opacity: 1;
+}
+.gs-option.gs-active:not(.gs-chosen) .gs-opt-text {
+    color: transparent;
+}
 .gs-option[aria-disabled='true'] {
     opacity: 0.45;
     cursor: not-allowed;
