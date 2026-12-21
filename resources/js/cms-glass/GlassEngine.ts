@@ -1180,38 +1180,20 @@ export default class GlassEngine {
     }
 
     private beginEnter(item: Item, r: DOMRect) {
-        const t = this.trigger;
-        const recent = t && performance.now() - t.at < 1500;
-        const fromX = recent ? t.cx - (r.left + r.width / 2) : 0;
-        const fromY = recent ? t.cy - (r.top + r.height / 2) : 0;
-        const fromW = recent ? Math.max(t.w / r.width, 0.06) : 0.92;
-        const fromH = recent ? Math.max(t.h / r.height, 0.06) : 0.92;
+        void r;
+        // The modal materialises where it stands (no slide, no growing, no landing wobble): it is shown from the
+        // first frame fully formed but clear and out of focus, and sharpens into view.
         item.enter = {
-            x: { x: fromX, v: 0 },
-            y: { x: fromY, v: 0 },
-            w: { x: fromW, v: 0 },
-            h: { x: fromH, v: 0 },
+            x: sp(),
+            y: sp(),
+            w: { x: 1, v: 0 },
+            h: { x: 1, v: 0 },
             show: { x: 0, v: 0 },
             since: 0,
-            kicked: false,
+            kicked: true,
         };
-        // shown from the first frame as the small bead, so nothing flashes at its final size
-        const el = item.el;
-        el.style.setProperty(
-            'translate',
-            `${fromX.toFixed(1)}px ${fromY.toFixed(1)}px`,
-        );
-        el.style.setProperty(
-            'scale',
-            `${fromW.toFixed(3)} ${fromH.toFixed(3)}`,
-        );
-        el.style.setProperty('opacity', '0');
-        el.style.setProperty('filter', 'blur(6px)');
-        item.dom.tx = fromX;
-        item.dom.ty = fromY;
-        item.dom.sx = fromW;
-        item.dom.sy = fromH;
-        item.dom.on = true;
+        // the fade itself belongs to the dialog's own enter animation; only the focus is handled here
+        item.el.style.setProperty('filter', 'blur(6px)');
     }
 
     private pressKey(item: Item) {
@@ -3112,7 +3094,6 @@ export default class GlassEngine {
 
             if (entering) {
                 const show = Math.min(Math.max(entering.show.x, 0), 1);
-                el.style.setProperty('opacity', show.toFixed(3));
                 el.style.setProperty(
                     'filter',
                     `blur(${((1 - show) * 6).toFixed(2)}px)`,
@@ -3126,7 +3107,6 @@ export default class GlassEngine {
                     show > 0.995
                 ) {
                     item.enter = undefined;
-                    el.style.removeProperty('opacity');
                     el.style.removeProperty('filter');
                 }
             }

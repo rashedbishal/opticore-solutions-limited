@@ -85,9 +85,9 @@ function DeleteConfirmation({
                 onClick={onCancel}
             >
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: -16 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.92, y: -10 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     className="relative w-full max-w-md overflow-hidden rounded-2xl"
                     style={{
@@ -319,9 +319,9 @@ export default function PendingPaymentsModal({
                 />
 
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
                     className="relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-2xl"
                     style={{

@@ -50,9 +50,9 @@ export default function LockModal({
                     role="dialog"
                     aria-modal="true"
                     aria-label={pin ? 'Screen locked' : 'Confirm it is you'}
-                    initial={{ opacity: 0, scale: 0.96, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, y: 20 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
                     className="relative w-full max-w-sm space-y-4 rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
                 >
                     <h2 className="text-xl font-bold text-white">

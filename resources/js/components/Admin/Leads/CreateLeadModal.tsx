@@ -97,9 +97,9 @@ export default function CreateLeadModal({
                         onClick={close}
                     />
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.96, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96, y: 20 }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         className="relative my-8 w-full max-w-3xl rounded-2xl border border-violet-500/20 bg-[#060c1a] p-5 shadow-2xl sm:p-6"
                     >
                         <div className="mb-5 flex items-center justify-between">

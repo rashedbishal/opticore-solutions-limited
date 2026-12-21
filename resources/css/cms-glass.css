@@ -1983,3 +1983,8 @@ html.cms-gl .cms-glass [data-gl-ov='panel'] {
         0 24px 56px -18px rgba(20, 20, 26, 0.3),
         0 4px 10px rgba(20, 20, 26, 0.08) !important;
 }
+
+/* A dialog card appears and goes away in place (fading and coming into focus), never by sliding or growing. */
+html.cms-gl .cms-glass [data-gl-ov='panel'] {
+    transform: none !important;
+}
