@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
-import { MODAL_BACKDROP_STYLE, MODAL_EXIT } from './cmsModalMotion';
+import {
+    MODAL_BACKDROP_STYLE,
+    MODAL_ENTER,
+    MODAL_EXIT,
+} from './cmsModalMotion';
 
 /**
  * A form modal for the CMS, built like the screen lock: the same dimmed and blurred backdrop, the same way in and
@@ -33,7 +37,7 @@ export default function CmsModal({
                 >
                     <motion.div
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
+                        animate={{ opacity: 1, transition: MODAL_ENTER }}
                         exit={MODAL_EXIT}
                         aria-hidden
                         className="fixed inset-0"
@@ -45,7 +49,7 @@ export default function CmsModal({
                         aria-modal="true"
                         aria-label={label}
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
+                        animate={{ opacity: 1, transition: MODAL_ENTER }}
                         exit={MODAL_EXIT}
                         className={`relative w-full ${className} rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl`}
                     >

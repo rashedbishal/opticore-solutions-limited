@@ -3,6 +3,7 @@ import { AnimatePresence, m as motion } from 'framer-motion';
 import { ArrowRight, Loader2, LogOut } from 'lucide-react';
 import {
     MODAL_BACKDROP_STYLE,
+    MODAL_ENTER,
     MODAL_EXIT,
 } from '@/components/Admin/cmsModalMotion';
 
@@ -44,7 +45,7 @@ export default function LockModal({
                     {/* the page behind stays visible, dimmed and blurred */}
                     <motion.div
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
+                        animate={{ opacity: 1, transition: MODAL_ENTER }}
                         exit={MODAL_EXIT}
                         aria-hidden
                         className="fixed inset-0"
@@ -56,7 +57,7 @@ export default function LockModal({
                         aria-modal="true"
                         aria-label={pin ? 'Screen locked' : 'Confirm it is you'}
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
+                        animate={{ opacity: 1, transition: MODAL_ENTER }}
                         exit={MODAL_EXIT}
                         className="relative w-full max-w-sm space-y-4 rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
                     >

@@ -1,3 +1,7 @@
+import {
+    MODAL_EXIT_HOLD,
+    MODAL_EXIT_SECONDS,
+} from '@/components/Admin/cmsModalMotion';
 import { buildWaveSources } from './waveShaders.js';
 
 /**
@@ -3640,10 +3644,11 @@ export default class GlassEngine {
                     }
 
                     const r = Math.min(
-                        (now2 - (item.leaveAt ?? now2)) / 950,
+                        (now2 - (item.leaveAt ?? now2)) /
+                            (MODAL_EXIT_SECONDS * 1000),
                         1,
                     );
-                    const c = 1 - Math.min(r / 0.45, 1);
+                    const c = 1 - Math.min(r / MODAL_EXIT_HOLD, 1);
                     const ease = c * c * (3 - 2 * c);
                     this.shapeContents(
                         el,
