@@ -548,6 +548,43 @@ export default function AdminLayout({
         });
     };
 
+    // where the sidebar's button last was: when a page takes the button away (the sections page has none) the
+    // sidebar still folds into that place
+    const lastMenuRect = useRef<DOMRect | null>(null);
+    const wasVisible = useRef(sidebarVisible);
+
+    useLayoutEffect(() => {
+        const btn = menuBtnRef.current;
+
+        if (btn) {
+            lastMenuRect.current = btn.getBoundingClientRect();
+        }
+    });
+
+    // the sidebar goes away by itself (back to the sections page): it keeps showing while it folds
+    useLayoutEffect(() => {
+        const was = wasVisible.current;
+        wasVisible.current = sidebarVisible;
+
+        const panel = sidebarRef.current;
+        const rect = lastMenuRect.current;
+
+        if (
+            was &&
+            !sidebarVisible &&
+            !sidebarMorphing.current &&
+            panel &&
+            rect
+        ) {
+            const fold = morphPanel(panel, rect, 'close');
+
+            // ended: the panel is let go (it is already off the screen by its own classes)
+            void fold?.finished.then(() => {
+                window.setTimeout(() => fold.cancel(), 60);
+            });
+        }
+    }, [sidebarVisible]);
+
     // the sidebar opens out of the button
     useLayoutEffect(() => {
         if (!sidebarSeen.current) {

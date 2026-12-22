@@ -5,11 +5,13 @@
  */
 export function morphPanel(
     panel: HTMLElement,
-    button: HTMLElement,
+    button: HTMLElement | DOMRect,
     way: 'open' | 'close',
 ): Animation | null {
     const pr = panel.getBoundingClientRect();
-    const br = button.getBoundingClientRect();
+    // a button that is already gone (the page took it away) can still be folded into, by where it last was
+    const br =
+        button instanceof HTMLElement ? button.getBoundingClientRect() : button;
 
     if (
         br.width < 4 ||
@@ -90,6 +92,12 @@ export function morphPanel(
     // while it runs the panel clips its contents to the rounded shape and grows from the button's corner
     panel.style.setProperty('transform-origin', '0 0');
     panel.style.setProperty('overflow', 'hidden');
+
+    // closing: the panel stays on screen while it folds, even when the page has already moved it away
+    if (way === 'close') {
+        panel.style.setProperty('translate', '0 0', 'important');
+    }
+
     const anim = panel.animate(frames, {
         duration: way === 'open' ? 760 : 540,
         easing:
@@ -101,6 +109,7 @@ export function morphPanel(
     const done = () => {
         panel.style.removeProperty('transform-origin');
         panel.style.removeProperty('overflow');
+        panel.style.removeProperty('translate');
     };
     anim.addEventListener('finish', () => way === 'open' && done());
     anim.addEventListener('cancel', done);
