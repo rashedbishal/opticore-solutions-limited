@@ -2545,14 +2545,30 @@ export default class GlassEngine {
         }
 
         el.removeAttribute('data-gl');
+        el.removeAttribute('data-gl-dark');
+        el.removeAttribute('data-gl-lift');
 
+        // everything the layer did to the piece while it was alive: a piece can leave in the middle of a press (a
+        // dropdown's field steps aside as its panel opens), and must not keep the press's size, blur or fade
         for (const prop of [
             'background',
             'box-shadow',
             'backdrop-filter',
             '-webkit-backdrop-filter',
+            'translate',
+            'scale',
+            'transform',
+            'filter',
+            'mask-image',
+            '-webkit-mask-image',
+            'z-index',
+            'will-change',
         ]) {
             el.style.removeProperty(prop);
+        }
+
+        if (this.active?.el === el) {
+            this.active = null;
         }
     }
 
@@ -2631,6 +2647,21 @@ export default class GlassEngine {
                 !el.matches(PANELS) &&
                 !el.matches(GENERIC) &&
                 (cs.display === 'inline' || r.width < 24 || r.height < 20)
+            ) {
+                continue;
+            }
+
+            // a link that is only text (no padding, no rounded shape of its own, such as "Open" in a table row) is
+            // not a glass control: it would only leave a square of glass behind the words
+            if (
+                el.tagName === 'A' &&
+                !el.matches(CONTROLS) &&
+                !el.matches(PANELS) &&
+                !el.matches(GENERIC) &&
+                !el.hasAttribute('data-gl-sheet') &&
+                (parseFloat(cs.paddingLeft) || 0) < 2 &&
+                (parseFloat(cs.paddingTop) || 0) < 2 &&
+                (parseFloat(cs.borderTopLeftRadius) || 0) < 2
             ) {
                 continue;
             }

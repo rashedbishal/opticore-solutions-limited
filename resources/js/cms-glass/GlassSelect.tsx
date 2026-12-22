@@ -417,6 +417,10 @@ function Sheet({
             inner.style.filter =
                 sharp < 0.999 ? `blur(${((1 - sharp) * 6).toFixed(2)}px)` : '';
             inner.style.overflowY = settled ? 'auto' : 'hidden';
+            inner.classList.toggle(
+                'gs-scrollable',
+                settled && inner.scrollHeight > inner.clientHeight + 2,
+            );
 
             const ready = e > 0.85 && want.current;
             host.style.pointerEvents = ready ? 'auto' : 'none';
