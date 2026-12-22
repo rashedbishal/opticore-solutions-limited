@@ -222,6 +222,7 @@ export default function BrandIndex({ brands }: Props) {
                                         <div className="inline-flex items-center gap-2">
                                             <button
                                                 type="button"
+                                                data-icon
                                                 aria-label={`Edit ${brand.name}`}
                                                 title="Edit"
                                                 onClick={() =>
@@ -233,6 +234,7 @@ export default function BrandIndex({ brands }: Props) {
                                             </button>
                                             <button
                                                 type="button"
+                                                data-icon
                                                 aria-label={`Delete ${brand.name}`}
                                                 title="Delete"
                                                 onClick={() =>
@@ -297,6 +299,7 @@ export default function BrandIndex({ brands }: Props) {
                     </h2>
                     <button
                         type="button"
+                        data-icon
                         aria-label="Close"
                         title="Close"
                         onClick={closeModal}
@@ -377,6 +380,7 @@ export default function BrandIndex({ brands }: Props) {
                     <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
                         <button
                             type="button"
+                            data-icon
                             aria-label="Cancel"
                             title="Cancel"
                             onClick={closeModal}
@@ -386,6 +390,7 @@ export default function BrandIndex({ brands }: Props) {
                         </button>
                         <button
                             type="submit"
+                            data-icon
                             aria-label="Save brand"
                             title="Save brand"
                             disabled={processing}

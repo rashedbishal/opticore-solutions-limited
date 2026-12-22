@@ -2312,7 +2312,10 @@ export default class GlassEngine {
                 lower === piece ||
                 !lower.rect ||
                 !lower.spots ||
-                piece.el.contains(lower.el)
+                piece.el.contains(lower.el) ||
+                // a card the piece sits inside is not "under" it: cutting a hole in the card would cut the piece's
+                // own contents out too (the icon of a button in a hovered table row)
+                lower.el.contains(piece.el)
             ) {
                 continue;
             }

@@ -2494,3 +2494,13 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
         inset 0 -3px 6px -3px rgba(0, 40, 110, 0.4),
         0 8px 18px -8px rgba(0, 90, 200, 0.6) !important;
 }
+
+/* An icon-only button is a true circle: the general minimum height of a button (40px) would make it an oval */
+.cms-glass main button[data-icon]:not(.x):not(.y),
+.cms-glass [role='dialog'] button[data-icon]:not(.x):not(.y) {
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    aspect-ratio: 1 / 1;
+    flex: none;
+}
