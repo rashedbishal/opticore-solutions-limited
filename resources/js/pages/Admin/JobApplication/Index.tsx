@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { Download, ExternalLink, Trash2 } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -181,17 +182,11 @@ export default function JobApplicationIndex({ jobApplications }: Props) {
                                                 <Download className="h-4 w-4" />{' '}
                                                 Resume
                                             </a>
-                                            <button
-                                                type="button"
+                                            <DeleteAction
                                                 onClick={() =>
                                                     handleDelete(application.id)
                                                 }
-                                                title="Delete application"
-                                                className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                            >
-                                                <Trash2 className="h-4 w-4" />{' '}
-                                                Delete
-                                            </button>
+                                            />
                                         </div>
                                     </td>
                                 </tr>

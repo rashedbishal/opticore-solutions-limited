@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { ChevronDown, Mail, MessageSquare, Phone, Trash2 } from 'lucide-react';
+import { ChevronDown, Mail, MessageSquare, Phone } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -185,18 +186,14 @@ export default function ContactIndex({ contacts }: Props) {
                                             {/* Actions */}
                                             <td className="px-6 py-4 text-right whitespace-nowrap">
                                                 <div className="flex items-center justify-end gap-3">
-                                                    <button
+                                                    <DeleteAction
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             handleDelete(
                                                                 contact.id,
                                                             );
                                                         }}
-                                                        title="Delete message"
-                                                        className="font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
+                                                    />
                                                     <ChevronDown
                                                         className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
                                                             isExpanded

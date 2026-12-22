@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { Trash2, User, Bot, Mail, Sparkles, ChevronDown } from 'lucide-react';
+import { User, Bot, Mail, Sparkles, ChevronDown } from 'lucide-react';
 import React, { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -152,18 +153,14 @@ export default function ChatIndex({ sessions }: Props) {
                                                 </span>
 
                                                 <div className="flex items-center gap-2">
-                                                    <button
+                                                    <DeleteAction
                                                         onClick={(e) =>
                                                             handleDelete(
                                                                 session.id,
                                                                 e,
                                                             )
                                                         }
-                                                        className="rounded-lg p-2 text-slate-500 opacity-0 transition-colors group-hover:opacity-100 hover:bg-red-500/10 hover:text-red-400"
-                                                        title="Delete Thread"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
+                                                    />
                                                     <ChevronDown
                                                         className={`h-4 w-4 transition-transform duration-300 ${isExpanded ? 'rotate-180 text-violet-400' : 'text-slate-600'}`}
                                                     />

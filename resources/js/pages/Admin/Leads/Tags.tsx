@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -11,6 +11,7 @@ import {
     PRIMARY_BUTTON,
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { badgeClass, dotClass } from '@/lib/leadColors';
 import catalog from '@/routes/admin/leads/catalog';
@@ -152,9 +153,7 @@ export default function Tags({ tags, colorOptions }: Props) {
                                     </span>
                                 </div>
                                 <div className="flex shrink-0 gap-1">
-                                    <button
-                                        type="button"
-                                        title="Edit"
+                                    <EditAction
                                         onClick={() => {
                                             setEditingId(tag.id);
                                             form.setData({
@@ -162,18 +161,10 @@ export default function Tags({ tags, colorOptions }: Props) {
                                                 color: tag.color,
                                             });
                                         }}
-                                        className="rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white"
-                                    >
-                                        <Pencil className="h-4 w-4" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        title="Delete"
+                                    />
+                                    <DeleteAction
                                         onClick={() => setDeleting(tag)}
-                                        className="rounded-lg p-2 text-red-400/70 hover:bg-red-500/10"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </button>
+                                    />
                                 </div>
                             </li>
                         ))}

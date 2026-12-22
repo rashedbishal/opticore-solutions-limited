@@ -1,10 +1,11 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { Edit, Loader2, Plus, Trash2, X } from 'lucide-react';
+import { Loader2, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import currencyRoutes from '@/routes/admin/lead-settings/currencies';
 
@@ -154,23 +155,14 @@ export default function LeadCurrenciesIndex({ currencies }: Props) {
                                         {currency.name}
                                     </td>
                                     <td className="px-6 py-4 text-right text-sm whitespace-nowrap">
-                                        <button
-                                            type="button"
+                                        <EditAction
                                             onClick={() => openEdit(currency)}
-                                            className="mr-4 inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/70 transition-colors hover:text-cyan-300"
-                                        >
-                                            <Edit className="h-4 w-4" /> Edit
-                                        </button>
-                                        <button
-                                            type="button"
+                                        />
+                                        <DeleteAction
                                             onClick={() =>
                                                 setDeleteTarget(currency)
                                             }
-                                            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                        >
-                                            <Trash2 className="h-4 w-4" />{' '}
-                                            Delete
-                                        </button>
+                                        />
                                     </td>
                                 </tr>
                             ))

@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Lock, Pencil, Plus, Power, Trash2 } from 'lucide-react';
+import { Lock, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
@@ -13,6 +13,7 @@ import {
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import catalog from '@/routes/admin/leads/catalog';
 
@@ -260,9 +261,7 @@ export default function CustomFields({ fields, typeOptions }: Props) {
                                             className={`h-4 w-4 ${field.is_active ? 'text-emerald-400' : ''}`}
                                         />
                                     </button>
-                                    <button
-                                        type="button"
-                                        title="Edit"
+                                    <EditAction
                                         onClick={() => {
                                             setEditing(field);
                                             form.setData({
@@ -277,18 +276,10 @@ export default function CustomFields({ fields, typeOptions }: Props) {
                                                 ),
                                             });
                                         }}
-                                        className="rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white"
-                                    >
-                                        <Pencil className="h-4 w-4" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        title="Delete"
+                                    />
+                                    <DeleteAction
                                         onClick={() => setDeleting(field)}
-                                        className="rounded-lg p-2 text-red-400/70 hover:bg-red-500/10"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </button>
+                                    />
                                 </div>
                             </li>
                         ))}

@@ -19,18 +19,11 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { router, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import {
-    Edit,
-    GripVertical,
-    Loader2,
-    Lock,
-    Plus,
-    Trash2,
-    X,
-} from 'lucide-react';
+import { GripVertical, Loader2, Lock, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import statusRoutes from '@/routes/admin/lead-settings/statuses';
 
@@ -436,22 +429,8 @@ function SortableStatusRow({
                     <Lock className="h-3 w-3" /> Final
                 </span>
             )}
-            <button
-                type="button"
-                onClick={onEdit}
-                className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/70 transition-colors hover:text-cyan-300"
-            >
-                <Edit className="h-4 w-4" />{' '}
-                <span className="hidden sm:inline">Edit</span>
-            </button>
-            <button
-                type="button"
-                onClick={onDelete}
-                className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-            >
-                <Trash2 className="h-4 w-4" />{' '}
-                <span className="hidden sm:inline">Delete</span>
-            </button>
+            <EditAction onClick={onEdit} />
+            <DeleteAction onClick={onDelete} />
         </li>
     );
 }

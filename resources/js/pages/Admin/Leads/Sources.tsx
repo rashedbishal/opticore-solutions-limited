@@ -5,14 +5,12 @@ import {
     AlertTriangle,
     Check,
     Copy,
-    Edit,
     KeyRound,
     Loader2,
     Plug,
     Plus,
     Power,
     ShieldCheck,
-    Trash2,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -26,6 +24,7 @@ import {
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { formatDateTime } from '@/lib/leadColors';
 import sourceSettings from '@/routes/admin/lead-settings/sources';
@@ -279,14 +278,11 @@ export default function LeadSources({ sources, canManage, types }: Props) {
                                                         <ShieldCheck className="h-4 w-4" />
                                                     </IconButton>
                                                 )}
-                                                <IconButton
-                                                    title="Edit"
+                                                <EditAction
                                                     onClick={() =>
                                                         setEditing(source)
                                                     }
-                                                >
-                                                    <Edit className="h-4 w-4" />
-                                                </IconButton>
+                                                />
                                                 <IconButton
                                                     title={
                                                         source.is_active
@@ -309,15 +305,11 @@ export default function LeadSources({ sources, canManage, types }: Props) {
                                                         className={`h-4 w-4 ${source.is_active ? 'text-emerald-400' : ''}`}
                                                     />
                                                 </IconButton>
-                                                <IconButton
-                                                    title="Delete"
-                                                    danger
+                                                <DeleteAction
                                                     onClick={() =>
                                                         setDeleteTarget(source)
                                                     }
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </IconButton>
+                                                />
                                             </div>
                                         )}
                                     </td>

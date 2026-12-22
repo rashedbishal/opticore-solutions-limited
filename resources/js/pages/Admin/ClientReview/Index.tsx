@@ -2,7 +2,6 @@ import { Link, router } from '@inertiajs/react';
 import { AnimatePresence, LayoutGroup, m as motion } from 'framer-motion';
 import {
     Star,
-    Trash2,
     ChevronDown,
     ChevronUp,
     ImageIcon,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -178,14 +178,7 @@ function ReviewCard({
                 )}
 
                 {/* Delete */}
-                <button
-                    type="button"
-                    onClick={() => onDelete(review.id)}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-400 transition-colors hover:bg-red-500/20"
-                    title="Delete review"
-                >
-                    <Trash2 className="h-4 w-4" />
-                </button>
+                <DeleteAction onClick={() => onDelete(review.id)} />
             </motion.div>
 
             {/* Image lightbox */}

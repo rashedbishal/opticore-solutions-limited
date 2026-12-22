@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { Link } from '@inertiajs/react';
 import { Edit, Eye, Trash2 } from 'lucide-react';
 
@@ -10,11 +11,28 @@ const ROUND =
 
 export function EditAction({
     href,
+    onClick,
     label = 'Edit',
 }: {
-    href: string;
+    href?: string;
+    onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
     label?: string;
 }) {
+    if (!href) {
+        return (
+            <button
+                type="button"
+                data-icon
+                aria-label={label}
+                title={label}
+                onClick={onClick}
+                className={ROUND}
+            >
+                <Edit className="h-4 w-4" />
+            </button>
+        );
+    }
+
     return (
         <Link
             href={href}
@@ -54,7 +72,7 @@ export function DeleteAction({
     disabled = false,
     hint,
 }: {
-    onClick: () => void;
+    onClick: (e: MouseEvent<HTMLButtonElement>) => void;
     label?: string;
     disabled?: boolean;
     /** a tooltip that replaces the label (for example why it is disabled) */

@@ -5,19 +5,22 @@ import {
     AlertTriangle,
     Briefcase,
     CheckCircle,
-    Edit,
     Eye,
     EyeOff,
     Loader2,
     Plus,
     Radio,
     Search,
-    Trash2,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
+import {
+    DeleteAction,
+    EditAction,
+    ViewAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 import adminRoutes from '@/routes/admin';
@@ -375,37 +378,19 @@ export default function TaskIndex({ tasks, filters }: Props) {
                                 </td>
                                 <td className="px-6 py-4 text-right text-sm whitespace-nowrap">
                                     <div className="flex items-center justify-end gap-3">
-                                        <Link
+                                        <ViewAction
                                             href={adminRoutes.tasks.show.url(
                                                 task.id,
                                             )}
-                                            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-violet-400/70 transition-colors hover:text-violet-300"
-                                        >
-                                            <Eye className="h-3.5 w-3.5" />
-                                            <span className="hidden sm:inline">
-                                                View
-                                            </span>
-                                        </Link>
-                                        <Link
+                                        />
+                                        <EditAction
                                             href={adminRoutes.tasks.edit.url(
                                                 task.id,
                                             )}
-                                            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/70 transition-colors hover:text-cyan-300"
-                                        >
-                                            <Edit className="h-3.5 w-3.5" />
-                                            <span className="hidden sm:inline">
-                                                Edit
-                                            </span>
-                                        </Link>
-                                        <button
+                                        />
+                                        <DeleteAction
                                             onClick={() => openDeleteFlow(task)}
-                                            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                            <span className="hidden sm:inline">
-                                                Delete
-                                            </span>
-                                        </button>
+                                        />
                                     </div>
                                 </td>
                             </tr>

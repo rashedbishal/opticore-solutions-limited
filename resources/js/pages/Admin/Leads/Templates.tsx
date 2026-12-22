@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Loader2, Plus, Power, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
@@ -13,6 +13,7 @@ import {
     PRIMARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import templateRoutes from '@/routes/admin/leads/templates';
 
@@ -398,14 +399,7 @@ function TemplateList({
                                 />
                             </button>
                         )}
-                        <button
-                            type="button"
-                            onClick={row.onDelete}
-                            title="Delete"
-                            className="rounded-lg p-2 text-red-400/70 hover:bg-red-500/10"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </button>
+                        <DeleteAction onClick={row.onDelete} />
                     </div>
                 </li>
             ))}
