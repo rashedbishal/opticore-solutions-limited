@@ -3493,20 +3493,14 @@ export default class GlassEngine {
                   (1 + (S.longX.x * 0.07 - S.longY.x * 0.045) * wide) *
                   (1 - tall * 0.03) *
                   (1 + S.wob.x)
-                : (1 + S.swell.x * 0.8) *
-                  (1 + S.grow.x) *
-                  (1 + S.squash.x * 0.6) *
-                  (1 + (S.longX.x * 0.14 - S.longY.x * 0.09) * wide) *
-                  (1 - tall * 0.05);
+                : // a button keeps its shape while it is touched or dragged: it only grows, evenly, as a whole
+                  (1 + S.swell.x * 0.8) * (1 + S.grow.x);
             const scaleY = sheet
                 ? (1 + S.swell.x) *
                   (1 + (S.longY.x * 0.06 - S.longX.x * 0.045) * wide) *
                   (1 + tall * 0.04) *
                   (1 - S.wob.x * 0.9)
-                : (((1 + S.swell.x * 1.5) * (1 + S.grow.x)) /
-                      (1 + S.squash.x)) *
-                  (1 + (S.longY.x * 0.04 - S.longX.x * 0.08) * wide) *
-                  (1 + tall * 0.07);
+                : (1 + S.swell.x * 0.8) * (1 + S.grow.x);
 
             // the control's own contents float inside the glass, a little behind its surface
             if (drag) {
@@ -3657,13 +3651,9 @@ export default class GlassEngine {
             // droplet, and the part under the fingertip sinks into the light.
             if (drag && !sheet && !entering) {
                 if (awake || dom.on) {
-                    const speed =
-                        Math.min(
-                            Math.hypot(S.pullX.v, S.pullY.v) / (h * 14),
-                            1,
-                        ) * 1.2;
-                    const skew =
-                        -S.pullX.x * S.pullY.x * 0.008 - S.slosh.x * 14;
+                    // the label does not lean or smear while the button moves: the button is rigid
+                    const speed = 0;
+                    const skew = 0;
 
                     // a lifted piece frosts what is under it; a mask or filter on it would cut holes in that frost
                     const lifted = el.hasAttribute('data-gl-lift');
@@ -3765,23 +3755,11 @@ export default class GlassEngine {
             // text can never leave it; only the droplet stretch toward the pointer is added by the shader.
             const dcx = cx + dom.tx;
             const dcy = cy + dom.ty;
-            const stretching = drag && (awake || dom.on);
+            const stretching = sheet && drag && (awake || dom.on);
             // room for the stretch: a card only moves a little (it is the same body, not a thin droplet), so it
             // needs far less than a button does; a huge card must not make a full-screen quad
-            const padX = sheet
-                ? stretching
-                    ? 170
-                    : 150
-                : stretching
-                  ? Math.min(h * 5, 260) + MARGIN
-                  : MARGIN;
-            const padY = sheet
-                ? stretching
-                    ? 190
-                    : 170
-                : stretching
-                  ? Math.min(h * 3.2, 160) + MARGIN
-                  : MARGIN;
+            const padX = sheet ? (stretching ? 170 : 150) : MARGIN + w * 0.14;
+            const padY = sheet ? (stretching ? 190 : 170) : MARGIN + h * 0.4;
 
             // clip to scrolling parents
             let cl = Math.max(dcx - w / 2 - padX, 0);
@@ -3807,8 +3785,10 @@ export default class GlassEngine {
                 Math.ceil((cr - cl) * view.dpr),
                 Math.ceil((cb - ct) * view.dpr),
             );
-            const half = [w / 2, h / 2];
-            const rad = Math.min(item.radius || 0, half[0], half[1]);
+            // a button is drawn at the size it has been grown to (its glass is the plain rounded box, never a droplet)
+            const grown = !sheet && drag ? scaleX : 1;
+            const half = [(w / 2) * grown, (h / 2) * grown];
+            const rad = Math.min((item.radius || 0) * grown, half[0], half[1]);
 
             // what lies under this piece is drawn sharp and bent by its lens (a few pieces at most per frame)
             let lens = false;
@@ -3917,21 +3897,14 @@ export default class GlassEngine {
             gl.uniform1f(g.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
             gl.uniform1f(g.u.uNest, item.nested ? 1 : 0);
             gl.uniform1f(g.u.uKind, item.kind === 'panel' ? 1 : 0);
-            gl.uniform2f(g.u.uPull, S.pullX.x, S.pullY.x);
+            gl.uniform2f(g.u.uPull, 0, 0);
             gl.uniform2f(g.u.uGrab, S.grabX.x - dom.tx, S.grabY.x - dom.ty);
             // the control itself carries the movement; the shader's own small-pull shift is cancelled so the
             // glass stays centred on the text and only stretches toward the pointer
-            const pullLen = Math.hypot(S.pullX.x, S.pullY.x);
-            const tearAmt = Math.min(Math.max(pullLen / (half[1] * 0.7), 0), 1);
-            const tearEase = tearAmt * tearAmt * (3 - 2 * tearAmt);
-            gl.uniform2f(
-                g.u.uBody,
-                -S.pullX.x * 0.62 * (1 - tearEase),
-                -S.pullY.x * 0.62 * (1 - tearEase),
-            );
-            gl.uniform2f(g.u.uScale, drag ? scaleX : 1, drag ? scaleY : 1);
-            gl.uniform1f(g.u.uSlosh, S.slosh.x * 0.9);
-            gl.uniform1f(g.u.uDeform, stretching ? 1 : 0);
+            gl.uniform2f(g.u.uBody, 0, 0);
+            gl.uniform2f(g.u.uScale, 1, 1);
+            gl.uniform1f(g.u.uSlosh, 0);
+            gl.uniform1f(g.u.uDeform, 0);
             gl.uniform1f(g.u.uFade, this.leaveFade);
             gl.uniform1f(g.u.uFrost, this.a11y.frost ? 1 : 0);
 
