@@ -1612,15 +1612,15 @@ a.cms-side-label:hover {
 }
 .cms-nav-link.is-active {
     color: #fff;
-    border-color: rgba(120, 180, 255, 0.45);
+    border-color: rgba(255, 255, 255, 0.26);
     background: linear-gradient(
-        135deg,
-        rgba(0, 122, 255, 0.85),
-        rgba(0, 98, 204, 0.8)
+        180deg,
+        rgba(255, 255, 255, 0.24),
+        rgba(255, 255, 255, 0.1)
     );
     box-shadow:
-        0 8px 20px -8px rgba(0, 106, 235, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 6px 16px -8px rgba(2, 6, 30, 0.55);
 }
 .cms-nav-link:focus-visible,
 .cms-side-signout:focus-visible {
@@ -2459,17 +2459,21 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
     opacity: 0;
     border-radius: 12px;
     pointer-events: none;
-    border: 1px solid rgba(120, 180, 255, 0.45);
+    /* Apple's sidebar selection: a translucent glass pill the sidebar shows through, lit at its edges */
+    border: 1px solid rgba(255, 255, 255, 0.26);
     background: linear-gradient(
-        135deg,
-        rgba(0, 122, 255, 0.85),
-        rgba(0, 98, 204, 0.8)
+        180deg,
+        rgba(255, 255, 255, 0.24),
+        rgba(255, 255, 255, 0.1)
     );
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
     box-shadow:
-        0 8px 20px -8px rgba(0, 106, 235, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 6px 16px -8px rgba(2, 6, 30, 0.55),
         0 0 calc(var(--pill-glow, 0) * 26px) calc(var(--pill-glow, 0) * 4px)
-            rgba(167, 150, 255, 0.55);
+            rgba(255, 255, 255, 0.3);
     transition: opacity 0.25s ease;
     will-change: transform, height;
 }
