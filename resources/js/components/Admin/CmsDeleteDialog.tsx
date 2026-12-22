@@ -27,7 +27,7 @@ export function CmsDeleteDialog({
             z="z-[200]"
         >
             <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-600">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#ff383c]/15 text-[#ff383c]">
                     <Trash2 className="h-5 w-5" />
                 </div>
                 <div className="flex-1 pt-0.5">
