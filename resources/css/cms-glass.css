@@ -2091,11 +2091,11 @@ html.cms-gl .cms-glass [data-gl-ov='panel'] {
     transform: scale(1.55);
     background: radial-gradient(
         circle at 50% 30%,
-        rgba(255, 255, 255, 0.34),
-        rgba(255, 255, 255, 0.06) 72%
+        rgba(255, 255, 255, 0.1),
+        rgba(255, 255, 255, 0.015) 72%
     ) !important;
-    -webkit-backdrop-filter: blur(1px) saturate(1.7) brightness(1.1);
-    backdrop-filter: blur(1px) saturate(1.7) brightness(1.1);
+    -webkit-backdrop-filter: url(#cms-lens) saturate(1.4);
+    backdrop-filter: url(#cms-lens) saturate(1.4);
     box-shadow:
         inset 0 0 0 1.5px rgba(255, 255, 255, 0.95),
         inset 0 0 0 3.5px rgba(205, 228, 255, 0.28),

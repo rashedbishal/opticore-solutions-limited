@@ -892,7 +892,7 @@ export default function AdminLayout({
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
-                            onClick={() => setSidebarOpen(false)}
+                            onClick={toggleSidebar}
                         />
                     )}
                 </AnimatePresence>
@@ -943,7 +943,7 @@ export default function AdminLayout({
                         <button
                             aria-label="Close"
                             data-plain
-                            onClick={() => setSidebarOpen(false)}
+                            onClick={toggleSidebar}
                             className="cms-side-close lg:hidden"
                         >
                             <X className="h-5 w-5" />
