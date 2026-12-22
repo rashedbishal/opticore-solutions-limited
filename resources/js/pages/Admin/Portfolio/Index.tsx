@@ -1,9 +1,10 @@
+import type { EditablePortfolio } from '@/components/Admin/PortfolioFormModal';
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Film, Image, PlayCircle } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
-import { PortfolioCreateModal } from '@/components/Admin/PortfolioCreateModal';
+import { PortfolioFormModal } from '@/components/Admin/PortfolioFormModal';
 import {
     AddAction,
     DeleteAction,
@@ -15,6 +16,7 @@ import adminRoutes from '@/routes/admin';
 interface Portfolio {
     id: number;
     title: string;
+    alt: string | null;
     category: string;
     sub_category?: {
         id: number;
@@ -52,7 +54,9 @@ export default function PortfolioIndex({
     categories,
     subCategoriesByCategory,
 }: Props) {
-    const [creating, setCreating] = useState(false);
+    // the form is open for a new portfolio (editing === null) or for the one being edited
+    const [formOpen, setFormOpen] = useState(false);
+    const [editing, setEditing] = useState<EditablePortfolio | null>(null);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -93,12 +97,17 @@ export default function PortfolioIndex({
                     Who Are We? items →
                 </a>
                 <AddAction
-                    onClick={() => setCreating(true)}
+                    onClick={() => {
+                        setEditing(null);
+                        setFormOpen(true);
+                    }}
                     label="Add Portfolio"
                 />
-                <PortfolioCreateModal
-                    open={creating}
-                    onClose={() => setCreating(false)}
+                <PortfolioFormModal
+                    key={editing?.id ?? 'new'}
+                    open={formOpen}
+                    portfolio={editing}
+                    onClose={() => setFormOpen(false)}
                     categories={categories}
                     subCategoriesByCategory={subCategoriesByCategory}
                 />
@@ -207,9 +216,24 @@ export default function PortfolioIndex({
                                 </td>
                                 <td className="px-6 py-2 text-right text-sm whitespace-nowrap">
                                     <EditAction
-                                        href={adminRoutes.portfolios.edit.url(
-                                            portfolio.id,
-                                        )}
+                                        onClick={() => {
+                                            setEditing({
+                                                id: portfolio.id,
+                                                title: portfolio.title,
+                                                category: portfolio.category,
+                                                sub_category_id:
+                                                    portfolio.sub_category
+                                                        ?.id ?? null,
+                                                alt: portfolio.alt,
+                                                media_path:
+                                                    portfolio.media_path,
+                                                media_type:
+                                                    portfolio.media_type,
+                                                youtube_video_id:
+                                                    portfolio.youtube_video_id,
+                                            });
+                                            setFormOpen(true);
+                                        }}
                                     />
                                     <DeleteAction
                                         onClick={() =>

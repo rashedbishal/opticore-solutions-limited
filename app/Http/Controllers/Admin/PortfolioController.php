@@ -63,6 +63,7 @@ class PortfolioController extends Controller
                 ->through(fn (Portfolio $p) => [
                     'id' => $p->id,
                     'title' => $p->title,
+                    'alt' => $p->alt,
                     'category' => $p->category,
                     'sub_category' => $p->subCategory
                         ? ['id' => $p->subCategory->id, 'name' => $p->subCategory->name]

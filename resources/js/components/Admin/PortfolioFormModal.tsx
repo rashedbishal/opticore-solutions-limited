@@ -14,6 +14,17 @@ interface SubCategory {
     slug: string;
 }
 
+export interface EditablePortfolio {
+    id: number;
+    title: string;
+    category: string | null;
+    sub_category_id: number | null;
+    alt: string | null;
+    media_path: string | null;
+    media_type: 'image' | 'video' | 'youtube';
+    youtube_video_id: string | null;
+}
+
 interface Props {
     categories: Record<string, string>;
     subCategoriesByCategory: Record<string, SubCategory[]>;
@@ -21,26 +32,38 @@ interface Props {
 
 type MediaSource = 'file' | 'youtube';
 
-export function PortfolioCreateModal({
+export function PortfolioFormModal({
     open,
     onClose,
     categories,
     subCategoriesByCategory,
-}: Props & { open: boolean; onClose: () => void }) {
+    portfolio,
+}: Props & {
+    open: boolean;
+    onClose: () => void;
+    /** the portfolio being edited; leave out to add a new one */
+    portfolio?: EditablePortfolio | null;
+}) {
+    const isEditing = !!portfolio;
     const categoryKeys = Object.keys(categories);
     const [selectedCategory, setSelectedCategory] = useState(
-        categoryKeys[0] ?? '',
+        portfolio?.category || (categoryKeys[0] ?? ''),
     );
-    const [mediaSource, setMediaSource] = useState<MediaSource>('file');
+    const initialSource: MediaSource =
+        portfolio?.media_type === 'youtube' ? 'youtube' : 'file';
+    const [mediaSource, setMediaSource] = useState<MediaSource>(initialSource);
 
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, post, processing, reset } = useForm({
-        title: '',
-        sub_category_id: '' as string | number,
-        alt: '',
-        media_source: 'file' as MediaSource,
+        _method: portfolio ? 'PUT' : 'POST',
+        title: portfolio?.title ?? '',
+        sub_category_id: (portfolio?.sub_category_id ?? '') as string | number,
+        alt: portfolio?.alt ?? '',
+        media_source: initialSource,
         media: null as File | null,
-        youtube_url: '',
+        youtube_url: portfolio?.youtube_video_id
+            ? `https://www.youtube.com/watch?v=${portfolio.youtube_video_id}`
+            : '',
     });
 
     const currentSubCategories =
@@ -51,7 +74,7 @@ export function PortfolioCreateModal({
         if (currentSubCategories.length > 0) {
             // Pick first sub-category by default if none selected or if switching categories
             const exists = currentSubCategories.some(
-                (s) => s.id === data.sub_category_id,
+                (s) => s.id === Number(data.sub_category_id),
             );
 
             if (!exists) {
@@ -76,7 +99,7 @@ export function PortfolioCreateModal({
             v.push('Please select a sub-category.');
         }
 
-        if (mediaSource === 'file' && !data.media) {
+        if (mediaSource === 'file' && !data.media && !isEditing) {
             v.push('A media file (image or video) is required.');
         }
 
@@ -90,25 +113,30 @@ export function PortfolioCreateModal({
             return;
         }
 
-        post(adminRoutes.portfolios.store.url(), {
-            forceFormData: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                onClose();
+        post(
+            portfolio
+                ? adminRoutes.portfolios.update.url(portfolio.id)
+                : adminRoutes.portfolios.store.url(),
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => {
+                    reset();
+                    onClose();
+                },
+                onError: (errs) =>
+                    setErrorMessages(
+                        Object.values(errs).filter(Boolean) as string[],
+                    ),
             },
-            onError: (errs) =>
-                setErrorMessages(
-                    Object.values(errs).filter(Boolean) as string[],
-                ),
-        });
+        );
     };
 
     return (
         <CmsModal
             open={open}
             onClose={onClose}
-            label="Add portfolio"
+            label={isEditing ? 'Edit portfolio' : 'Add portfolio'}
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto"
         >
             <CmsErrorDialog
@@ -116,7 +144,9 @@ export function PortfolioCreateModal({
                 onClose={() => setErrorMessages([])}
             />
             <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-white">Add Portfolio</h2>
+                <h2 className="text-xl font-bold text-white">
+                    {isEditing ? 'Edit Portfolio' : 'Add Portfolio'}
+                </h2>
                 <button
                     type="button"
                     data-icon
@@ -252,10 +282,38 @@ export function PortfolioCreateModal({
                     {/* File Upload (shown when source = file) */}
                     {mediaSource === 'file' && (
                         <div>
+                            {portfolio?.media_path &&
+                                portfolio.media_type !== 'youtube' && (
+                                    <div className="mb-4">
+                                        <p className="mb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                            Current Media
+                                        </p>
+                                        {portfolio.media_type === 'video' ? (
+                                            <video
+                                                src={portfolio.media_path}
+                                                muted
+                                                preload="metadata"
+                                                className="h-24 w-40 rounded-lg border border-white/10 object-cover"
+                                            />
+                                        ) : (
+                                            <img
+                                                src={portfolio.media_path}
+                                                alt="Current"
+                                                loading="lazy"
+                                                decoding="async"
+                                                width={160}
+                                                height={96}
+                                                className="h-24 w-40 rounded-lg border border-white/10 object-cover"
+                                            />
+                                        )}
+                                    </div>
+                                )}
                             <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
-                                Media{' '}
+                                {isEditing ? 'Replace Media' : 'Media'}{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
-                                    (Image or Video)
+                                    {isEditing
+                                        ? '(Leave empty to keep current)'
+                                        : '(Image or Video)'}
                                 </span>
                             </label>
                             <p className="mb-2 text-xs text-zinc-500">
@@ -318,7 +376,11 @@ export function PortfolioCreateModal({
 
                     <div className="flex gap-4 border-t border-violet-500/10 pt-4">
                         <SaveAction
-                            label="Save Portfolio"
+                            label={
+                                isEditing
+                                    ? 'Update Portfolio'
+                                    : 'Save Portfolio'
+                            }
                             disabled={processing}
                             processing={processing}
                         />
