@@ -26,68 +26,39 @@ export function morphPanel(
     // a 50% radius on the panel becomes a circle once it is squeezed down to the button's size
     const round = '50%';
     const blurred = 'blur(7px) brightness(1.6)';
-    const frames: Keyframe[] =
-        way === 'open'
-            ? [
-                  {
-                      transform: small,
-                      borderRadius: round,
-                      opacity: 0,
-                      filter: blurred,
-                      offset: 0,
-                  },
-                  {
-                      transform: small,
-                      borderRadius: round,
-                      opacity: 1,
-                      filter: blurred,
-                      offset: 0.1,
-                  },
-                  {
-                      transform: full,
-                      borderRadius: '14%',
-                      opacity: 1,
-                      filter: 'blur(3px) brightness(1.2)',
-                      offset: 0.62,
-                  },
-                  {
-                      transform: full,
-                      borderRadius: '0%',
-                      opacity: 1,
-                      filter: 'blur(0px) brightness(1)',
-                      offset: 1,
-                  },
-              ]
-            : [
-                  {
-                      transform: full,
-                      borderRadius: '0%',
-                      opacity: 1,
-                      filter: 'blur(0px) brightness(1)',
-                      offset: 0,
-                  },
-                  {
-                      transform: full,
-                      borderRadius: '14%',
-                      opacity: 1,
-                      filter: 'blur(4px) brightness(1.3)',
-                      offset: 0.3,
-                  },
-                  {
-                      transform: small,
-                      borderRadius: round,
-                      opacity: 1,
-                      filter: blurred,
-                      offset: 0.9,
-                  },
-                  {
-                      transform: small,
-                      borderRadius: round,
-                      opacity: 0,
-                      filter: blurred,
-                      offset: 1,
-                  },
-              ];
+    // One set of frames: the way in. Closing plays the very same animation backwards, from its last frame to its
+    // first, at the same speed, so it is the exact reverse of opening.
+    const frames: Keyframe[] = [
+        {
+            transform: small,
+            borderRadius: round,
+            opacity: 0,
+            filter: blurred,
+            offset: 0,
+        },
+        {
+            transform: small,
+            borderRadius: round,
+            opacity: 1,
+            filter: blurred,
+            offset: 0.1,
+        },
+        {
+            transform: full,
+            borderRadius: '14%',
+            opacity: 1,
+            filter: 'blur(3px) brightness(1.2)',
+            offset: 0.62,
+        },
+        {
+            transform: full,
+            borderRadius: '0%',
+            opacity: 1,
+            filter: 'blur(0px) brightness(1)',
+            offset: 1,
+        },
+    ];
+    const duration = 760;
 
     // while it runs the panel clips its contents to the rounded shape and grows from the button's corner
     panel.style.setProperty('transform-origin', '0 0');
@@ -99,13 +70,19 @@ export function morphPanel(
     }
 
     const anim = panel.animate(frames, {
-        duration: way === 'open' ? 760 : 540,
-        easing:
-            way === 'open'
-                ? 'cubic-bezier(0.22, 1.18, 0.36, 1)'
-                : 'cubic-bezier(0.55, 0, 0.35, 1)',
-        fill: way === 'close' ? 'forwards' : 'none',
+        duration,
+        easing: 'cubic-bezier(0.22, 1.18, 0.36, 1)',
+        fill: way === 'close' ? 'both' : 'none',
     });
+
+    if (way === 'close') {
+        // start at the last frame and run back to the first
+        anim.pause();
+        anim.currentTime = duration;
+        anim.playbackRate = -1;
+        anim.play();
+    }
+
     const done = () => {
         panel.style.removeProperty('transform-origin');
         panel.style.removeProperty('overflow');
