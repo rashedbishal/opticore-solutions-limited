@@ -2569,3 +2569,6 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
 .cms-glass :is(button, a)[data-tone='danger']:not(.x):not(.y) {
     color: #ff383c !important;
 }
+.cms-glass :is(button, a)[data-tone='accent']:not(.x):not(.y) {
+    color: #007aff !important;
+}

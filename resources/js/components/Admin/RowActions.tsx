@@ -112,18 +112,19 @@ export function AddAction({
     disabled?: boolean;
 }) {
     const cls =
-        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full px-0 py-0 bg-gradient-to-br from-violet-600 to-cyan-500 text-white disabled:opacity-50';
+        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full px-0 py-0 text-[#007aff] disabled:opacity-50';
 
     if (href) {
         return (
             <Link
                 href={href}
                 data-icon
+                data-tone="accent"
                 aria-label={label}
                 title={label}
                 className={cls}
             >
-                <Plus className="h-5 w-5" />
+                <Plus className="h-5 w-5" strokeWidth={2.5} />
             </Link>
         );
     }
@@ -132,13 +133,14 @@ export function AddAction({
         <button
             type={type}
             data-icon
+            data-tone="accent"
             aria-label={label}
             title={label}
             disabled={disabled}
             onClick={onClick}
             className={cls}
         >
-            <Plus className="h-5 w-5" />
+            <Plus className="h-5 w-5" strokeWidth={2.5} />
         </button>
     );
 }
@@ -164,6 +166,7 @@ export function SaveAction({
         <button
             type={type}
             data-icon
+            data-tone="accent"
             aria-label={label}
             title={label}
             disabled={disabled || processing}

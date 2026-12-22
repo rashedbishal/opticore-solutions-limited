@@ -3,6 +3,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { Film, Image, PlayCircle } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { PortfolioCreateModal } from '@/components/Admin/PortfolioCreateModal';
 import {
     AddAction,
     DeleteAction,
@@ -31,6 +32,11 @@ interface PaginationLink {
 }
 
 interface Props {
+    categories: Record<string, string>;
+    subCategoriesByCategory: Record<
+        string,
+        { id: number; name: string; slug: string }[]
+    >;
     portfolios: {
         data: Portfolio[];
         links: PaginationLink[];
@@ -41,7 +47,12 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function PortfolioIndex({ portfolios }: Props) {
+export default function PortfolioIndex({
+    portfolios,
+    categories,
+    subCategoriesByCategory,
+}: Props) {
+    const [creating, setCreating] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -82,8 +93,14 @@ export default function PortfolioIndex({ portfolios }: Props) {
                     Who Are We? items →
                 </a>
                 <AddAction
-                    href={adminRoutes.portfolios.create.url()}
+                    onClick={() => setCreating(true)}
                     label="Add Portfolio"
+                />
+                <PortfolioCreateModal
+                    open={creating}
+                    onClose={() => setCreating(false)}
+                    categories={categories}
+                    subCategoriesByCategory={subCategoriesByCategory}
                 />
             </div>
 

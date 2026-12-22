@@ -55,6 +55,8 @@ class PortfolioController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Portfolio/Index', [
+            'categories' => $this->categoryOptions(),
+            'subCategoriesByCategory' => $this->subCategoryOptionsByCategory(),
             'portfolios' => Portfolio::with('subCategory')
                 ->latest()
                 ->paginate(10)
