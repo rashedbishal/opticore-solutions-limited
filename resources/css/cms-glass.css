@@ -947,8 +947,8 @@ html.cms-glass-root #app {
     cursor: not-allowed;
 }
 .cms-glass :is(button, a, [role='button']):not(.gs-glossy):focus-visible {
-    outline: 2px solid rgba(0, 113, 227, 0.75);
-    outline-offset: 2px;
+    outline: 1px solid rgba(0, 113, 227, 0.7);
+    outline-offset: 1px;
 }
 /* danger actions: a little red glow on hover */
 .cms-glass
@@ -1128,7 +1128,7 @@ html.cms-glass-root #app {
         ),
         textarea
     ):focus-visible {
-    outline: 1.5px solid rgba(0, 113, 227, 0.8);
+    outline: 1px solid rgba(0, 113, 227, 0.7);
     outline-offset: 1px;
 }
 .cms-glass :is(input, textarea):disabled {
@@ -1492,7 +1492,7 @@ html.cms-gl [data-gl] {
 /* the demo's keyboard focus ring on glass controls */
 html.cms-gl [data-gl='ctl']:focus-visible,
 [data-gl-ov='ctl']:focus-visible {
-    outline: 1.5px solid rgba(0, 113, 227, 0.7) !important;
+    outline: 1px solid rgba(0, 113, 227, 0.65) !important;
     outline-offset: 1px;
 }
 
