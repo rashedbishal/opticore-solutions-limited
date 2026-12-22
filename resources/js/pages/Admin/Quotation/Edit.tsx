@@ -1,8 +1,9 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
@@ -427,18 +428,15 @@ export default function QuotationEdit({
                     </div>
                 ))}
                 {editable && (
-                    <button
-                        type="button"
+                    <AddAction
+                        label="Add a line"
                         onClick={() =>
                             setData('lines', [
                                 ...data.lines,
                                 { description: '', quantity: 1, unit_price: 0 },
                             ])
                         }
-                        className="flex items-center gap-2 text-sm text-cyan-300"
-                    >
-                        <Plus className="h-4 w-4" /> Add a line
-                    </button>
+                    />
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -579,18 +577,15 @@ export default function QuotationEdit({
                     Adds up to {percentTotal}% (must be 100%)
                 </p>
                 {editable && (
-                    <button
-                        type="button"
+                    <AddAction
+                        label="Add a payment"
                         onClick={() =>
                             setData('payment_terms', [
                                 ...data.payment_terms,
                                 { label: '', percent: 0 },
                             ])
                         }
-                        className="flex items-center gap-2 text-sm text-cyan-300"
-                    >
-                        <Plus className="h-4 w-4" /> Add a payment
-                    </button>
+                    />
                 )}
             </div>
 

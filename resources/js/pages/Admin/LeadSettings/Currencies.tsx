@@ -1,11 +1,15 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { Loader2, Plus, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    AddAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import currencyRoutes from '@/routes/admin/lead-settings/currencies';
 
@@ -111,13 +115,7 @@ export default function LeadCurrenciesIndex({ currencies }: Props) {
                         value, source costs).
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={openCreate}
-                    className={PRIMARY_BUTTON}
-                >
-                    <Plus className="h-4 w-4" /> Add Currency
-                </button>
+                <AddAction label="Add Currency" onClick={openCreate} />
             </div>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">

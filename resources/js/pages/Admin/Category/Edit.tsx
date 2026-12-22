@@ -5,7 +5,6 @@ import {
     Layers,
     Loader2,
     Minus,
-    Plus,
     Save,
     Trash2,
     Upload,
@@ -15,6 +14,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { CATEGORY_COLOR_MAP } from '@/lib/categoryVisuals';
 import adminRoutes from '@/routes/admin';
@@ -1164,14 +1164,7 @@ function TitledListSection({
                 )}
             </div>
 
-            <button
-                type="button"
-                onClick={onAdd}
-                className="relative mt-4 flex items-center gap-2 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-zinc-300 transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white hover:shadow-[0_0_14px_rgba(124,58,237,0.1)] hover:before:translate-x-full"
-            >
-                <Plus className="h-4 w-4" />
-                Add Item
-            </button>
+            <AddAction label="Add Item" onClick={onAdd} />
 
             <p className="mt-4 text-xs text-zinc-500">
                 Changes are saved when you click "Update Category" above.

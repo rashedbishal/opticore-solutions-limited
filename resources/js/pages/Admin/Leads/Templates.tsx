@@ -13,7 +13,7 @@ import {
     PRIMARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
-import { DeleteAction } from '@/components/Admin/RowActions';
+import { AddAction, DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import templateRoutes from '@/routes/admin/leads/templates';
 
@@ -200,14 +200,11 @@ export default function Templates({
                             />
                         </label>
                         <div className="flex justify-end sm:col-span-5">
-                            <button
+                            <AddAction
+                                label="Add WhatsApp template"
                                 type="submit"
                                 disabled={whatsapp.processing}
-                                className={PRIMARY_BUTTON}
-                            >
-                                <Plus className="h-4 w-4" /> Add WhatsApp
-                                template
-                            </button>
+                            />
                         </div>
                     </form>
                 )}

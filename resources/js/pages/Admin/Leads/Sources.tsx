@@ -8,7 +8,6 @@ import {
     KeyRound,
     Loader2,
     Plug,
-    Plus,
     Power,
     ShieldCheck,
     X,
@@ -24,7 +23,11 @@ import {
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    AddAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { formatDateTime } from '@/lib/leadColors';
 import sourceSettings from '@/routes/admin/lead-settings/sources';
@@ -165,13 +168,10 @@ export default function LeadSources({ sources, canManage, types }: Props) {
                     </p>
                 </div>
                 {canManage && (
-                    <button
-                        type="button"
+                    <AddAction
+                        label="Add Channel"
                         onClick={() => setCreating(true)}
-                        className={PRIMARY_BUTTON}
-                    >
-                        <Plus className="h-4 w-4" /> Add Channel
-                    </button>
+                    />
                 )}
             </div>
 

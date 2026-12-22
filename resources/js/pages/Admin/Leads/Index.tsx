@@ -10,7 +10,7 @@ import type {
 } from '@/types/leads';
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
-import { AlarmClock, CalendarClock, Download, Plus } from 'lucide-react';
+import { AlarmClock, CalendarClock, Download } from 'lucide-react';
 import { useState } from 'react';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import BulkBar from '@/components/Admin/Leads/BulkBar';
@@ -21,7 +21,8 @@ import LeadsLiveRefresh from '@/components/Admin/Leads/LeadsLiveRefresh';
 import { setPanelLead } from '@/components/Admin/Leads/panel';
 import { TagChips } from '@/components/Admin/Leads/PipelineCards';
 import { ScoreBadge } from '@/components/Admin/Leads/ScoreCard';
-import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '@/components/Admin/Leads/ui';
+import { SECONDARY_BUTTON } from '@/components/Admin/Leads/ui';
+import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { badgeClass, dotClass, formatDate } from '@/lib/leadColors';
 import leadRoutes from '@/routes/admin/leads';
@@ -110,13 +111,10 @@ export default function LeadsIndex({
                         </a>
                     )}
                     {can.create && (
-                        <button
-                            type="button"
+                        <AddAction
+                            label="Add Lead"
                             onClick={() => setCreating(true)}
-                            className={PRIMARY_BUTTON}
-                        >
-                            <Plus className="h-4 w-4" /> Add Lead
-                        </button>
+                        />
                     )}
                 </div>
             </div>

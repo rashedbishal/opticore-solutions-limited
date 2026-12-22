@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { Plus, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    AddAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -64,12 +68,10 @@ export default function TestimonialIndex({ testimonials }: Props) {
             />
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Testimonials</h1>
-                <Link
+                <AddAction
                     href={adminRoutes.testimonials.create.url()}
-                    className="relative flex items-center gap-2 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_22px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-400/50 hover:from-violet-500 hover:via-violet-400 hover:to-cyan-400 hover:shadow-[0_0_38px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] hover:before:translate-x-full"
-                >
-                    <Plus className="h-4 w-4" /> Add Testimonial
-                </Link>
+                    label="Add Testimonial"
+                />
             </div>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">

@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { Link } from '@inertiajs/react';
-import { Edit, Eye, Trash2 } from 'lucide-react';
+import { Edit, Eye, Plus, Trash2 } from 'lucide-react';
 
 /**
  * Icon-only actions for a table row: round glass buttons (labelled for screen readers and as a tooltip). One look
@@ -90,6 +90,55 @@ export function DeleteAction({
             className={`${ROUND} ml-2 disabled:cursor-not-allowed disabled:opacity-30`}
         >
             <Trash2 className="h-4 w-4" />
+        </button>
+    );
+}
+
+/**
+ * The "add" button above a table or form: only a plus, as a round glass button in the CMS's base blue.
+ * Give it a `href` to link somewhere, or an `onClick` / `type="submit"` to act.
+ */
+export function AddAction({
+    href,
+    onClick,
+    label,
+    type = 'button',
+    disabled = false,
+}: {
+    href?: string;
+    onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+    label: string;
+    type?: 'button' | 'submit';
+    disabled?: boolean;
+}) {
+    const cls =
+        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full px-0 py-0 bg-gradient-to-br from-violet-600 to-cyan-500 text-white disabled:opacity-50';
+
+    if (href) {
+        return (
+            <Link
+                href={href}
+                data-icon
+                aria-label={label}
+                title={label}
+                className={cls}
+            >
+                <Plus className="h-5 w-5" />
+            </Link>
+        );
+    }
+
+    return (
+        <button
+            type={type}
+            data-icon
+            aria-label={label}
+            title={label}
+            disabled={disabled}
+            onClick={onClick}
+            className={cls}
+        >
+            <Plus className="h-5 w-5" />
         </button>
     );
 }

@@ -4,7 +4,6 @@ import {
     ArrowDown,
     ArrowUp,
     Loader2,
-    Plus,
     Rocket,
     Save,
     Trash2,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { AddAction } from '@/components/Admin/RowActions';
 import PreviewUpload from '@/components/Catalogue/PreviewUpload';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -345,13 +345,7 @@ export default function ServiceEdit({
                         <h2 className="text-lg font-bold text-white">
                             Order form questions
                         </h2>
-                        <button
-                            type="button"
-                            onClick={addQuestion}
-                            className="flex items-center gap-2 rounded-lg border border-violet-400/30 px-3 py-2 text-sm text-violet-200 hover:bg-violet-500/10"
-                        >
-                            <Plus className="h-4 w-4" /> Add question
-                        </button>
+                        <AddAction label="Add question" onClick={addQuestion} />
                     </div>
 
                     {data.fields.length === 0 && (

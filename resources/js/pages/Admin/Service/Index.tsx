@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
-import { ListChecks, Plus } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
+import { ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    AddAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -38,12 +42,10 @@ export default function ServiceIndex({ services }: { services: ServiceRow[] }) {
             />
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-white">Services</h1>
-                <Link
+                <AddAction
                     href={adminRoutes.services.create.url()}
-                    className="flex items-center gap-2 rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white"
-                >
-                    <Plus className="h-4 w-4" /> Add Service
-                </Link>
+                    label="Add Service"
+                />
             </div>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">

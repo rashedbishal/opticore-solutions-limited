@@ -21,7 +21,7 @@ import {
     useSensors,
 } from '@dnd-kit/core';
 import { router } from '@inertiajs/react';
-import { AlarmClock, CalendarClock, Plus } from 'lucide-react';
+import { AlarmClock, CalendarClock } from 'lucide-react';
 import { useState } from 'react';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import CreateLeadModal from '@/components/Admin/Leads/CreateLeadModal';
@@ -31,7 +31,7 @@ import LeadsLiveRefresh from '@/components/Admin/Leads/LeadsLiveRefresh';
 import { setPanelLead } from '@/components/Admin/Leads/panel';
 import { TagChips } from '@/components/Admin/Leads/PipelineCards';
 import { ScoreBadge } from '@/components/Admin/Leads/ScoreCard';
-import { PRIMARY_BUTTON } from '@/components/Admin/Leads/ui';
+import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { badgeClass, columnClass, dotClass } from '@/lib/leadColors';
 import leadRoutes from '@/routes/admin/leads';
@@ -137,13 +137,10 @@ export default function LeadsBoard({
                     </p>
                 </div>
                 {can.create && (
-                    <button
-                        type="button"
+                    <AddAction
+                        label="Add Lead"
                         onClick={() => setCreating(true)}
-                        className={PRIMARY_BUTTON}
-                    >
-                        <Plus className="h-4 w-4" /> Add Lead
-                    </button>
+                    />
                 )}
             </div>
 

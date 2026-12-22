@@ -13,7 +13,6 @@ import {
     CheckSquare,
     ListPlus,
     Pencil,
-    Plus,
     Tag,
     X,
 } from 'lucide-react';
@@ -29,7 +28,11 @@ import {
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    AddAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import { badgeClass, formatDate } from '@/lib/leadColors';
 import customFieldRoutes from '@/routes/admin/leads/custom-fields';
 import dealRoutes from '@/routes/admin/leads/deals';
@@ -212,13 +215,10 @@ export function DealsCard({
                     Deals
                 </Title>
                 {canUpdate && editing === null && (
-                    <button
-                        type="button"
+                    <AddAction
+                        label="New deal"
                         onClick={() => setEditing('new')}
-                        className={`${SECONDARY_BUTTON} py-1.5 text-xs`}
-                    >
-                        <Plus className="h-3.5 w-3.5" /> New deal
-                    </button>
+                    />
                 )}
             </div>
             {editing !== null && (
@@ -492,13 +492,10 @@ export function TasksCard({
                     Tasks
                 </Title>
                 {canUpdate && editing === null && (
-                    <button
-                        type="button"
+                    <AddAction
+                        label="New task"
                         onClick={() => setEditing('new')}
-                        className={`${SECONDARY_BUTTON} py-1.5 text-xs`}
-                    >
-                        <Plus className="h-3.5 w-3.5" /> New task
-                    </button>
+                    />
                 )}
             </div>
             {editing !== null && (

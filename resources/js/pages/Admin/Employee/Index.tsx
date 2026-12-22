@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Plus, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
@@ -76,12 +77,10 @@ export default function EmployeeIndex({
                     >
                         <Settings className="h-4 w-4" /> Departments and titles
                     </Link>
-                    <Link
+                    <AddAction
                         href={adminRoutes.employees.create.url()}
-                        className="flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white"
-                    >
-                        <Plus className="h-4 w-4" /> Add employee
-                    </Link>
+                        label="Add employee"
+                    />
                 </div>
             </div>
 

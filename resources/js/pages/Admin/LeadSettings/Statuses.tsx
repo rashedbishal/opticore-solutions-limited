@@ -19,11 +19,15 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { router, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { GripVertical, Loader2, Lock, Plus, X } from 'lucide-react';
+import { GripVertical, Loader2, Lock, X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    AddAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import statusRoutes from '@/routes/admin/lead-settings/statuses';
 
@@ -203,13 +207,7 @@ export default function LeadStatusesIndex({ statuses, colorOptions }: Props) {
                         change the order.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={openCreate}
-                    className={PRIMARY_BUTTON}
-                >
-                    <Plus className="h-4 w-4" /> Add Status
-                </button>
+                <AddAction label="Add Status" onClick={openCreate} />
             </div>
 
             <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
