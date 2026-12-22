@@ -28,6 +28,46 @@
     height: 100%;
 }
 
+/* The CMS's base colour is the blue of the primary buttons (Apple's system blue, #007AFF). The purple the pages were
+   written with (violet, purple and indigo in their class names) is remapped here to that blue, so labels, table
+   headers, links and accents all follow it without editing the pages. */
+.cms-glass {
+    --color-violet-50: #eef6ff;
+    --color-violet-100: #dcecff;
+    --color-violet-200: #b9d9ff;
+    --color-violet-300: #8cc0ff;
+    --color-violet-400: #4ea2ff;
+    --color-violet-500: #1a8cff;
+    --color-violet-600: #007aff;
+    --color-violet-700: #0068dc;
+    --color-violet-800: #0055b8;
+    --color-violet-900: #003f8a;
+    --color-violet-950: #002a5c;
+    --color-purple-50: #eef6ff;
+    --color-purple-100: #dcecff;
+    --color-purple-200: #b9d9ff;
+    --color-purple-300: #8cc0ff;
+    --color-purple-400: #4ea2ff;
+    --color-purple-500: #1a8cff;
+    --color-purple-600: #007aff;
+    --color-purple-700: #0068dc;
+    --color-purple-800: #0055b8;
+    --color-purple-900: #003f8a;
+    --color-purple-950: #002a5c;
+    --color-indigo-50: #eef6ff;
+    --color-indigo-100: #dcecff;
+    --color-indigo-200: #b9d9ff;
+    --color-indigo-300: #8cc0ff;
+    --color-indigo-400: #4ea2ff;
+    --color-indigo-500: #1a8cff;
+    --color-indigo-600: #007aff;
+    --color-indigo-700: #0068dc;
+    --color-indigo-800: #0055b8;
+    --color-indigo-900: #003f8a;
+    --color-indigo-950: #002a5c;
+    --cms-accent: #007aff;
+}
+
 .cms-glass {
     position: relative;
     isolation: isolate;
@@ -1477,7 +1517,7 @@ html.cms-gl [data-gl],
     background:
         radial-gradient(
             120% 60% at 0% 0%,
-            rgba(124, 92, 255, 0.28),
+            rgba(0, 122, 255, 0.28),
             transparent 60%
         ),
         radial-gradient(
@@ -1513,15 +1553,15 @@ html.cms-gl [data-gl],
     font-size: 9px;
     letter-spacing: 0.3em;
     text-transform: uppercase;
-    color: rgba(167, 176, 255, 0.75);
+    color: rgba(150, 195, 255, 0.75);
 }
 .cms-side-ring {
-    border: 1px dashed rgba(167, 139, 250, 0.55);
+    border: 1px dashed rgba(120, 180, 255, 0.55);
 }
 .cms-side-logo {
     background: linear-gradient(
         135deg,
-        rgba(124, 92, 255, 0.45),
+        rgba(0, 122, 255, 0.45),
         rgba(34, 211, 238, 0.25)
     );
 }
@@ -1543,7 +1583,7 @@ html.cms-gl [data-gl],
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(167, 176, 255, 0.6);
+    color: rgba(150, 195, 255, 0.6);
 }
 a.cms-side-label:hover {
     color: #fff;
@@ -1572,14 +1612,14 @@ a.cms-side-label:hover {
 }
 .cms-nav-link.is-active {
     color: #fff;
-    border-color: rgba(167, 139, 250, 0.45);
+    border-color: rgba(120, 180, 255, 0.45);
     background: linear-gradient(
         135deg,
-        rgba(124, 92, 255, 0.85),
-        rgba(79, 70, 229, 0.8)
+        rgba(0, 122, 255, 0.85),
+        rgba(0, 98, 204, 0.8)
     );
     box-shadow:
-        0 8px 20px -8px rgba(99, 76, 255, 0.75),
+        0 8px 20px -8px rgba(0, 106, 235, 0.75),
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .cms-nav-link:focus-visible,
@@ -1591,7 +1631,7 @@ a.cms-side-label:hover {
     width: 18px;
     height: 18px;
     flex: none;
-    color: rgba(167, 176, 255, 0.85);
+    color: rgba(150, 195, 255, 0.85);
 }
 .cms-nav-link:hover .cms-nav-icon,
 .cms-nav-link.is-active .cms-nav-icon {
@@ -1638,7 +1678,7 @@ a.cms-side-label:hover {
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(167, 176, 255, 0.75);
+    color: rgba(150, 195, 255, 0.75);
 }
 .cms-side-signout {
     min-height: 40px;
@@ -1910,9 +1950,9 @@ a.cms-side-label:hover {
 /* the icon tile + one-line description above a page title */
 .cms-intro-icon {
     color: #fff;
-    background: linear-gradient(135deg, #7c5cff, #4f46e5);
+    background: linear-gradient(135deg, #3d9bff, #0066d6);
     box-shadow:
-        0 8px 18px -8px rgba(99, 76, 255, 0.7),
+        0 8px 18px -8px rgba(0, 106, 235, 0.7),
         inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
@@ -2419,14 +2459,14 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
     opacity: 0;
     border-radius: 12px;
     pointer-events: none;
-    border: 1px solid rgba(167, 139, 250, 0.45);
+    border: 1px solid rgba(120, 180, 255, 0.45);
     background: linear-gradient(
         135deg,
-        rgba(124, 92, 255, 0.85),
-        rgba(79, 70, 229, 0.8)
+        rgba(0, 122, 255, 0.85),
+        rgba(0, 98, 204, 0.8)
     );
     box-shadow:
-        0 8px 20px -8px rgba(99, 76, 255, 0.75),
+        0 8px 20px -8px rgba(0, 106, 235, 0.75),
         inset 0 1px 0 rgba(255, 255, 255, 0.25),
         0 0 calc(var(--pill-glow, 0) * 26px) calc(var(--pill-glow, 0) * 4px)
             rgba(167, 150, 255, 0.55);

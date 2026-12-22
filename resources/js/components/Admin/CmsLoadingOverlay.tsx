@@ -88,7 +88,7 @@ function HudRing() {
                         x2="100%"
                         y2="100%"
                     >
-                        <stop offset="0%" stopColor="#8b5cf6" />
+                        <stop offset="0%" stopColor="#4ea2ff" />
                         <stop
                             offset="100%"
                             stopColor="#22d3ee"
@@ -125,7 +125,7 @@ function HudRing() {
             </motion.svg>
 
             <motion.div
-                className="absolute h-16 w-16 rounded-full bg-gradient-to-br from-violet-500/40 via-fuchsia-400/20 to-cyan-400/40 blur-xl"
+                className="absolute h-16 w-16 rounded-full bg-gradient-to-br from-violet-500/40 via-sky-400/20 to-cyan-400/40 blur-xl"
                 animate={{ scale: [0.85, 1.2, 0.85], opacity: [0.5, 1, 0.5] }}
                 transition={{
                     duration: 2.2,
