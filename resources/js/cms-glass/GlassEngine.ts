@@ -2693,7 +2693,26 @@ export default class GlassEngine {
                 : `${CONTROLS}, ${PANELS}, ${GENERIC}, a[href]`,
         );
 
+        // With two dialogs open (a lock screen or a confirmation over a form), only the top one is drawn on the
+        // overlay canvas, which sits above every dialog's backdrop: the one underneath keeps its CSS glass so the top
+        // dialog's backdrop dims and blurs it like the rest of the page.
+        let topDialog: Element | null = null;
+
+        if (this.overlay) {
+            const all = document.querySelectorAll("[role='dialog']");
+            topDialog = all.length > 1 ? all[all.length - 1] : null;
+        }
+
         for (const el of nodes) {
+            if (
+                topDialog &&
+                el !== topDialog &&
+                !topDialog.contains(el) &&
+                (el.closest("[role='dialog']") || el.matches("[role='dialog']"))
+            ) {
+                continue;
+            }
+
             if (list.length >= MAX_ELEMENTS) {
                 break;
             }
