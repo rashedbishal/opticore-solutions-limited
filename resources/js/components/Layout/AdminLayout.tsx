@@ -529,7 +529,7 @@ export default function AdminLayout({
 
         const fold =
             sidebarVisible && panel && btn
-                ? morphPanel(panel, btn, 'close')
+                ? morphPanel(panel, closedMenuRect.current ?? btn, 'close')
                 : null;
 
         if (!fold) {
@@ -553,12 +553,34 @@ export default function AdminLayout({
     const lastMenuRect = useRef<DOMRect | null>(null);
     const wasVisible = useRef(sidebarVisible);
 
+    // Opening starts from where the button sits while the sidebar is still away (the page has not yet made room for
+    // it); closing returns to exactly that place, so it is the opening backwards.
+    const closedMenuRect = useRef<DOMRect | null>(null);
+    const rectSeenVisible = useRef(sidebarVisible);
+
     useLayoutEffect(() => {
         const btn = menuBtnRef.current;
 
         if (btn) {
-            lastMenuRect.current = btn.getBoundingClientRect();
+            const r = btn.getBoundingClientRect();
+            lastMenuRect.current = r;
+            const justOpened = sidebarVisible && !rectSeenVisible.current;
+
+            if (!sidebarVisible || justOpened) {
+                // the layout has not moved yet in the frame the sidebar opens
+                closedMenuRect.current = r;
+            } else if (!closedMenuRect.current && window.innerWidth >= 1024) {
+                // the page loaded with the sidebar already open: the button is one sidebar width further right
+                closedMenuRect.current = new DOMRect(
+                    r.left - 256,
+                    r.top,
+                    r.width,
+                    r.height,
+                );
+            }
         }
+
+        rectSeenVisible.current = sidebarVisible;
     });
 
     // the sidebar goes away by itself (back to the sections page): it keeps showing while it folds
@@ -567,7 +589,7 @@ export default function AdminLayout({
         wasVisible.current = sidebarVisible;
 
         const panel = sidebarRef.current;
-        const rect = lastMenuRect.current;
+        const rect = closedMenuRect.current ?? lastMenuRect.current;
 
         if (
             was &&
