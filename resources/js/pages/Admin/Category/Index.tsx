@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { Edit, FolderTree, Plus, Trash2 } from 'lucide-react';
+import { FolderTree, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -133,23 +134,16 @@ export default function CategoryIndex({ categories }: Props) {
                                     </span>
                                 </td>
                                 <td className="px-6 py-2 text-right text-sm whitespace-nowrap">
-                                    <Link
+                                    <EditAction
                                         href={adminRoutes.categories.edit.url(
                                             category.id,
                                         )}
-                                        className="mr-4 inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/70 transition-colors hover:text-cyan-300"
-                                    >
-                                        <Edit className="h-4 w-4" /> Edit
-                                    </Link>
-                                    <button
-                                        type="button"
+                                    />
+                                    <DeleteAction
                                         onClick={() =>
                                             handleDelete(category.id)
                                         }
-                                        className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                    >
-                                        <Trash2 className="h-4 w-4" /> Delete
-                                    </button>
+                                    />
                                 </td>
                             </tr>
                         ))}

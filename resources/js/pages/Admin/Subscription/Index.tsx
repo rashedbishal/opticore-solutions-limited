@@ -4,7 +4,6 @@ import { AnimatePresence, m as motion } from 'framer-motion';
 import {
     Mail,
     Send,
-    Trash2,
     ImageIcon,
     AlignLeft,
     X,
@@ -17,6 +16,7 @@ import {
     offerEmail,
     customEmail,
 } from '@/actions/App/Http/Controllers/Admin/SubscriptionController';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface SubscriptionRecord {
@@ -207,15 +207,10 @@ export default function SubscriptionIndex({ subscriptions }: Props) {
                                         {formatDate(sub.created_at)}
                                     </td>
                                     <td className="px-6 py-4 text-right whitespace-nowrap">
-                                        <button
+                                        <DeleteAction
+                                            label="Remove"
                                             onClick={() => setDeleteTarget(sub)}
-                                            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                            <span className="hidden sm:inline">
-                                                Remove
-                                            </span>
-                                        </button>
+                                        />
                                     </td>
                                 </tr>
                             ))

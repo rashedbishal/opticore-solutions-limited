@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { Edit, ListChecks, Plus, Trash2 } from 'lucide-react';
+import { ListChecks, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -106,23 +107,16 @@ export default function ServiceIndex({ services }: { services: ServiceRow[] }) {
                                     </span>
                                 </td>
                                 <td className="px-6 py-2 text-right text-sm whitespace-nowrap">
-                                    <Link
+                                    <EditAction
                                         href={adminRoutes.services.edit.url(
                                             service.id,
                                         )}
-                                        className="mr-4 inline-flex items-center gap-1.5 font-mono text-xs text-cyan-400/70 hover:text-cyan-300"
-                                    >
-                                        <Edit className="h-4 w-4" /> Edit
-                                    </Link>
-                                    <button
-                                        type="button"
+                                    />
+                                    <DeleteAction
                                         onClick={() =>
                                             setDeleteTarget(service.id)
                                         }
-                                        className="inline-flex items-center gap-1.5 font-mono text-xs text-red-400/70 hover:text-red-300"
-                                    >
-                                        <Trash2 className="h-4 w-4" /> Delete
-                                    </button>
+                                    />
                                 </td>
                             </tr>
                         ))}

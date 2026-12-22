@@ -2540,8 +2540,8 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
 }
 
 /* An icon-only button is a true circle: the general minimum height of a button (40px) would make it an oval */
-.cms-glass main button[data-icon]:not(.x):not(.y),
-.cms-glass [role='dialog'] button[data-icon]:not(.x):not(.y) {
+.cms-glass main :is(button, a)[data-icon]:not(.x):not(.y),
+.cms-glass [role='dialog'] :is(button, a)[data-icon]:not(.x):not(.y) {
     min-height: 0 !important;
     min-width: 0 !important;
     padding: 0 !important;
@@ -2566,6 +2566,6 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
 }
 
 /* a destructive icon button (Delete in a table row): Apple's system red, over the glass button's own dark text colour */
-.cms-glass button[data-tone='danger']:not(.x):not(.y) {
+.cms-glass :is(button, a)[data-tone='danger']:not(.x):not(.y) {
     color: #ff383c !important;
 }

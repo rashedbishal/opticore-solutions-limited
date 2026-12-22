@@ -1,5 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
 import {
     AlertTriangle,
@@ -11,12 +11,12 @@ import {
     MessageSquare,
     Phone,
     Search,
-    Trash2,
     UserX,
     Workflow,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { DeleteAction, ViewAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -385,28 +385,16 @@ export default function ClientIndex({ clients, filters }: Props) {
                                     {/* Actions */}
                                     <td className="px-6 py-4 text-right whitespace-nowrap">
                                         <div className="flex items-center justify-end gap-3">
-                                            <Link
+                                            <ViewAction
                                                 href={adminRoutes.clients.show.url(
                                                     client.id,
                                                 )}
-                                                className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-violet-400/70 transition-colors hover:text-violet-300"
-                                            >
-                                                <Eye className="h-3.5 w-3.5" />
-                                                <span className="hidden sm:inline">
-                                                    View
-                                                </span>
-                                            </Link>
-                                            <button
+                                            />
+                                            <DeleteAction
                                                 onClick={() =>
                                                     openDeleteFlow(client)
                                                 }
-                                                className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                            >
-                                                <Trash2 className="h-3.5 w-3.5" />
-                                                <span className="hidden sm:inline">
-                                                    Delete
-                                                </span>
-                                            </button>
+                                            />
                                         </div>
                                     </td>
                                 </tr>

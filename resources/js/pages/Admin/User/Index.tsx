@@ -1,9 +1,10 @@
 import type { FormEvent, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
-import { Edit2, Plus, Search, Trash2, X } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import LeadTransferDeleteDialog from '@/components/Admin/Leads/LeadTransferDeleteDialog';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -307,30 +308,18 @@ export default function UserIndex({
                                     {/* Actions */}
                                     <td className="px-6 py-4 text-right whitespace-nowrap">
                                         <div className="flex items-center justify-end gap-1">
-                                            <Link
+                                            <EditAction
                                                 href={adminRoutes.users.edit.url(
                                                     user.id,
                                                 )}
-                                                className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/70 transition-colors hover:text-cyan-300"
-                                            >
-                                                <Edit2 className="h-3.5 w-3.5" />
-                                                <span className="hidden sm:inline">
-                                                    Edit
-                                                </span>
-                                            </Link>
+                                            />
                                             {auth.user.is_super_admin &&
                                                 auth.user.id !== user.id && (
-                                                    <button
+                                                    <DeleteAction
                                                         onClick={() =>
                                                             handleDelete(user)
                                                         }
-                                                        className="ml-3 inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                                    >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                        <span className="hidden sm:inline">
-                                                            Delete
-                                                        </span>
-                                                    </button>
+                                                    />
                                                 )}
                                         </div>
                                     </td>
