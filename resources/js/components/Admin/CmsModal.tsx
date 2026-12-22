@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import { MODAL_BACKDROP_STYLE, MODAL_EXIT } from './cmsModalMotion';
 
 /**
@@ -24,7 +25,7 @@ export default function CmsModal({
     z?: string;
     children: ReactNode;
 }) {
-    return (
+    const modal = (
         <AnimatePresence>
             {open && (
                 <div
@@ -54,4 +55,13 @@ export default function CmsModal({
             )}
         </AnimatePresence>
     );
+
+    // Placed at the top of the CMS area (not inside the page), so the backdrop also covers and blurs the sidebar and
+    // the top bar, as the lock screen does.
+    const root =
+        typeof document === 'undefined'
+            ? null
+            : document.querySelector('.cms-glass');
+
+    return root ? createPortal(modal, root) : modal;
 }
