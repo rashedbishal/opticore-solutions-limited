@@ -37,6 +37,8 @@ type MarkLook = {
     svg?: string;
     /** corner radius of a coloured area */
     r?: number;
+    /** the element a line of text, an icon or a coloured area belongs to */
+    el?: HTMLElement | SVGElement;
 };
 
 /** A mark on a glass piece: its place and size in pixels from the piece's top-left corner, at scale 1. */
@@ -713,6 +715,12 @@ export default class GlassEngine {
         { x: number; y: number; w: number; h: number; r: number }[]
     >();
     private holed = new Set<Item>();
+    /** the page's own text that lies under a held card: it is cut out there, so only the lens's copy is seen */
+    private pageHoles = new Map<
+        HTMLElement,
+        { x: number; y: number; w: number; h: number; r: number }[]
+    >();
+    private pageHoled = new Set<HTMLElement>();
     private pageSpots?: PageSpot[];
     private pageSpotsAt = 0;
     /** when the page last changed (content, fonts, size); marks read before this are out of date */
@@ -1267,6 +1275,9 @@ export default class GlassEngine {
 
     destroy() {
         cancelAnimationFrame(this.raf);
+        this.pageHoled.forEach((e) => e.style.removeProperty('clip-path'));
+        this.pageHoled.clear();
+        this.pageHoles.clear();
         clearTimeout(this.scanTimer);
         this.observer?.disconnect();
         this.listeners.forEach((f) => f());
@@ -1801,6 +1812,7 @@ export default class GlassEngine {
                         c: cs.color,
                         a: 1,
                         svg: xml,
+                        el: n,
                     });
                 }
 
@@ -1813,6 +1825,7 @@ export default class GlassEngine {
                 emit(nr.left, nr.top, nr.width, nr.height, {
                     c: cs.backgroundColor,
                     a: ba,
+                    el: n,
                     r: Math.min(
                         parseFloat(cs.borderTopLeftRadius) || 0,
                         nr.height / 2,
@@ -1871,6 +1884,7 @@ export default class GlassEngine {
                         c: cs.color,
                         a: 1,
                         t: text,
+                        el: parent,
                         f: font,
                         ls:
                             cs.letterSpacing === 'normal'
@@ -2382,6 +2396,43 @@ export default class GlassEngine {
      * Under a piece the page's own text would show through next to the lens's bent copy of it. So the lower
      * piece is cut open where the piece above sits; the lens draws that part instead.
      */
+    /** Finds the page text under a held piece and queues a hole in each such element. */
+    private holePageText(piece: Item, r: DOMRect) {
+        const radius = piece.radius * (piece.dom.sx || 1);
+
+        for (const sp of this.pageSpots ?? []) {
+            if (
+                !(sp.t || sp.svg || sp.r !== undefined) ||
+                !sp.el ||
+                !sp.el.isConnected ||
+                sp.el.contains(piece.el)
+            ) {
+                continue;
+            }
+
+            const x = sp.x - window.scrollX;
+            const y = sp.y - window.scrollY;
+
+            if (
+                x < r.right &&
+                x + sp.w > r.left &&
+                y < r.bottom &&
+                y + sp.h > r.top &&
+                !piece.el.contains(sp.el)
+            ) {
+                this.pageHoles.set(sp.el as HTMLElement, [
+                    {
+                        x: r.left,
+                        y: r.top,
+                        w: r.width,
+                        h: r.height,
+                        r: radius,
+                    },
+                ]);
+            }
+        }
+    }
+
     private applyHoles() {
         const next = new Set<Item>();
 
@@ -2419,6 +2470,33 @@ export default class GlassEngine {
 
         this.holed = next;
         this.pendingHoles.clear();
+
+        // the page's own text under a held card
+        const nextText = new Set<HTMLElement>();
+
+        for (const [e, holes] of this.pageHoles) {
+            const er = e.getBoundingClientRect();
+            let d = 'M-4000 -4000H4000V4000H-4000Z';
+
+            for (const hole of holes) {
+                const x = hole.x - er.left;
+                const y = hole.y - er.top;
+                const k = Math.max(0, Math.min(hole.r, hole.w / 2, hole.h / 2));
+                d += `M${(x + k).toFixed(1)} ${y.toFixed(1)}H${(x + hole.w - k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${(x + hole.w).toFixed(1)} ${(y + k).toFixed(1)}V${(y + hole.h - k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${(x + hole.w - k).toFixed(1)} ${(y + hole.h).toFixed(1)}H${(x + k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${(y + hole.h - k).toFixed(1)}V${(y + k).toFixed(1)}A${k.toFixed(1)} ${k.toFixed(1)} 0 0 1 ${(x + k).toFixed(1)} ${y.toFixed(1)}Z`;
+            }
+
+            e.style.setProperty('clip-path', `path(evenodd, "${d}")`);
+            nextText.add(e);
+        }
+
+        for (const e of this.pageHoled) {
+            if (!nextText.has(e)) {
+                e.style.removeProperty('clip-path');
+            }
+        }
+
+        this.pageHoled = nextText;
+        this.pageHoles.clear();
     }
 
     /**
@@ -3708,6 +3786,15 @@ export default class GlassEngine {
                     lens = true;
                     lensBudget--;
                     this.buildLens(view, ordered, oi, item);
+
+                    // a card that is held and moved over the page's text: that text (real page text, drawn above the
+                    // canvas) would stay sharp through the card next to the lens's soft copy of it
+                    if (
+                        item.kind === 'panel' &&
+                        el.hasAttribute('data-gl-lift')
+                    ) {
+                        this.holePageText(item, r);
+                    }
 
                     for (const lower of under.items) {
                         const list = this.pendingHoles.get(lower) ?? [];
