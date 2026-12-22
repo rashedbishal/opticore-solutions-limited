@@ -1,5 +1,9 @@
 import type { FormEvent } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import {
+    MODAL_BACKDROP_STYLE,
+    MODAL_EXIT,
+} from '@/components/Admin/cmsModalMotion';
 
 /**
  * The lock screen: a glass modal in the CMS's own style, over whatever screen the person was on. It cannot be
@@ -40,21 +44,10 @@ export default function LockModal({
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{
-                            opacity: [0.99, 0.99, 0],
-                            transition: {
-                                duration: 0.95,
-                                times: [0, 0.45, 1],
-                                ease: ['linear', 'easeInOut'],
-                            },
-                        }}
+                        exit={MODAL_EXIT}
                         aria-hidden
                         className="fixed inset-0"
-                        style={{
-                            background: 'rgba(20, 24, 52, 0.38)',
-                            backdropFilter: 'blur(14px) saturate(1.1)',
-                            WebkitBackdropFilter: 'blur(14px) saturate(1.1)',
-                        }}
+                        style={MODAL_BACKDROP_STYLE}
                     />
                     <motion.form
                         onSubmit={submit}
@@ -63,14 +56,7 @@ export default function LockModal({
                         aria-label={pin ? 'Screen locked' : 'Confirm it is you'}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{
-                            opacity: [0.99, 0.99, 0],
-                            transition: {
-                                duration: 0.95,
-                                times: [0, 0.45, 1],
-                                ease: ['linear', 'easeInOut'],
-                            },
-                        }}
+                        exit={MODAL_EXIT}
                         className="relative w-full max-w-sm space-y-4 rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
                     >
                         <h2 className="text-xl font-bold text-white">

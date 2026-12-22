@@ -3637,7 +3637,7 @@ export default class GlassEngine {
                     // pressed, the label sinks into the light: it blurs and fades (Apple's touch)
                     const sink =
                         Math.min(Math.max(S.blur.x, 0), 1) *
-                        (this.a11y.motion ? 0 : 3.4);
+                        (this.a11y.motion ? 0 : 2.4);
                     const soft = Math.max(speed, sink);
 
                     if (soft > 0.08 && !lifted) {
@@ -3664,7 +3664,7 @@ export default class GlassEngine {
                     if (press > 0.01 && !lifted) {
                         const fx = S.mouseX.x - dom.tx + w / 2;
                         const fy = S.mouseY.x - dom.ty + h / 2;
-                        const fade = `radial-gradient(circle ${Math.max(85, w * 0.9).toFixed(0)}px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.9).toFixed(3)}) 25%, #000)`;
+                        const fade = `radial-gradient(circle ${Math.max(85, w * 0.9).toFixed(0)}px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.55).toFixed(3)}) 25%, #000)`;
                         el.style.setProperty('mask-image', fade);
                         el.style.setProperty('-webkit-mask-image', fade);
                     } else {

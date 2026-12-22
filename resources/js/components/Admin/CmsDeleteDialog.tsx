@@ -1,5 +1,6 @@
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
+import { MODAL_BACKDROP_STYLE } from './cmsModalMotion';
 
 interface Props {
     open: boolean;
@@ -33,10 +34,7 @@ export function CmsDeleteDialog({
                     aria-modal="true"
                     aria-label="Confirm deletion"
                     className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-                    style={{
-                        backdropFilter: 'blur(4px)',
-                        background: 'rgba(0,0,0,0.55)',
-                    }}
+                    style={MODAL_BACKDROP_STYLE}
                     onClick={onCancel}
                 >
                     <motion.div

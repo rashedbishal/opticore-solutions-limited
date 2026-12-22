@@ -1,0 +1,52 @@
+import type { ReactNode } from 'react';
+import { AnimatePresence, m as motion } from 'framer-motion';
+import { MODAL_BACKDROP_STYLE, MODAL_EXIT } from './cmsModalMotion';
+
+/**
+ * A form modal for the CMS, built like the screen lock: the same dimmed and blurred backdrop, the same way in and
+ * out, the same glass pane. Clicking the backdrop closes it.
+ */
+export default function CmsModal({
+    open,
+    onClose,
+    label,
+    className = 'max-w-lg',
+    children,
+}: {
+    open: boolean;
+    onClose: () => void;
+    /** the accessible name of the dialog */
+    label: string;
+    /** the width of the pane (a Tailwind max-w class) */
+    className?: string;
+    children: ReactNode;
+}) {
+    return (
+        <AnimatePresence>
+            {open && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={MODAL_EXIT}
+                        aria-hidden
+                        className="fixed inset-0"
+                        style={MODAL_BACKDROP_STYLE}
+                        onClick={onClose}
+                    />
+                    <motion.div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={label}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={MODAL_EXIT}
+                        className={`relative w-full ${className} rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl`}
+                    >
+                        {children}
+                    </motion.div>
+                </div>
+            )}
+        </AnimatePresence>
+    );
+}

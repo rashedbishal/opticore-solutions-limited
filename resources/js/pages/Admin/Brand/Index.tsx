@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link, useForm, router } from '@inertiajs/react';
-import { AnimatePresence, m as motion } from 'framer-motion';
 import {
     Plus,
     Trash2,
     Edit,
     X,
+    Check,
+    Undo2,
     Upload,
     Image as ImageIcon,
     Loader2,
@@ -13,6 +14,7 @@ import {
 import React, { useState, useRef } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import CmsModal from '@/components/Admin/CmsModal';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Brand {
@@ -216,22 +218,31 @@ export default function BrandIndex({ brands }: Props) {
                                             brand.created_at,
                                         ).toLocaleDateString()}
                                     </td>
-                                    <td className="px-6 py-4 text-right text-sm whitespace-nowrap">
-                                        <button
-                                            onClick={() => openEditModal(brand)}
-                                            className="mr-4 inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/70 transition-colors hover:text-cyan-300"
-                                        >
-                                            <Edit className="h-4 w-4" /> Edit
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                handleDelete(brand.id)
-                                            }
-                                            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-red-400/60 transition-colors hover:text-red-400"
-                                        >
-                                            <Trash2 className="h-4 w-4" />{' '}
-                                            Delete
-                                        </button>
+                                    <td className="px-6 py-3 text-right whitespace-nowrap">
+                                        <div className="inline-flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                aria-label={`Edit ${brand.name}`}
+                                                title="Edit"
+                                                onClick={() =>
+                                                    openEditModal(brand)
+                                                }
+                                                className="inline-flex h-9 w-9 items-center justify-center text-cyan-700"
+                                            >
+                                                <Edit className="h-4 w-4" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                aria-label={`Delete ${brand.name}`}
+                                                title="Delete"
+                                                onClick={() =>
+                                                    handleDelete(brand.id)
+                                                }
+                                                className="inline-flex h-9 w-9 items-center justify-center text-red-600"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
@@ -273,134 +284,122 @@ export default function BrandIndex({ brands }: Props) {
                 </div>
             )}
 
-            {/* Modal */}
-            <AnimatePresence>
-                {isModalOpen && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-                            onClick={closeModal}
-                        />
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
-                        >
-                            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
-                            <div className="mb-6 flex items-center justify-between">
-                                <h2 className="text-xl font-bold text-white">
-                                    {editingBrand ? 'Edit Brand' : 'Add Brand'}
-                                </h2>
-                                <button
-                                    aria-label="Close"
-                                    onClick={closeModal}
-                                    className="text-zinc-400 transition-colors hover:text-white"
-                                >
-                                    <X className="h-5 w-5" />
-                                </button>
-                            </div>
+            {/* Modal: the screen lock's own way in and out */}
+            <CmsModal
+                open={isModalOpen}
+                onClose={closeModal}
+                label={editingBrand ? 'Edit brand' : 'Add brand'}
+            >
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+                <div className="mb-6 flex items-center justify-between">
+                    <h2 className="text-xl font-bold text-white">
+                        {editingBrand ? 'Edit Brand' : 'Add Brand'}
+                    </h2>
+                    <button
+                        type="button"
+                        aria-label="Close"
+                        title="Close"
+                        onClick={closeModal}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-zinc-400"
+                    >
+                        <X className="h-4 w-4" />
+                    </button>
+                </div>
 
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="space-y-4">
-                                    <div>
-                                        <label
-                                            htmlFor="name"
-                                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
-                                        >
-                                            Brand Name
-                                        </label>
-                                        <input
-                                            type="text"
-                                            id="name"
-                                            value={data.name}
-                                            onChange={(e) =>
-                                                setData('name', e.target.value)
-                                            }
-                                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                                            placeholder="e.g. Velocity Commerce"
-                                            autoComplete="off"
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="space-y-4">
+                        <div>
+                            <label
+                                htmlFor="name"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
+                                Brand Name
+                            </label>
+                            <input
+                                type="text"
+                                id="name"
+                                value={data.name}
+                                onChange={(e) =>
+                                    setData('name', e.target.value)
+                                }
+                                className="block w-full text-sm"
+                                placeholder="e.g. Velocity Commerce"
+                                autoComplete="off"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                Brand Logo
+                            </label>
+                            <div
+                                onClick={() => fileInputRef.current?.click()}
+                                className="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/10 bg-white/2 p-8 transition-colors hover:border-violet-500/50 hover:bg-violet-500/5"
+                            >
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    className="hidden"
+                                    accept="image/*"
+                                    onChange={handleFileChange}
+                                />
+
+                                {previewUrl ? (
+                                    <div className="relative aspect-square w-32 overflow-hidden rounded-lg bg-black/40 p-2">
+                                        <img
+                                            src={previewUrl}
+                                            alt="Preview"
+                                            decoding="async"
+                                            className="h-full w-full object-contain"
                                         />
-                                    </div>
-
-                                    <div>
-                                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
-                                            Brand Logo
-                                        </label>
-                                        <div
-                                            onClick={() =>
-                                                fileInputRef.current?.click()
-                                            }
-                                            className="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/10 bg-white/2 p-8 transition-colors hover:border-violet-500/50 hover:bg-violet-500/5"
-                                        >
-                                            <input
-                                                type="file"
-                                                ref={fileInputRef}
-                                                className="hidden"
-                                                accept="image/*"
-                                                onChange={handleFileChange}
-                                            />
-
-                                            {previewUrl ? (
-                                                <div className="relative aspect-square w-32 overflow-hidden rounded-lg bg-black/40 p-2">
-                                                    <img
-                                                        src={previewUrl}
-                                                        alt="Preview"
-                                                        decoding="async"
-                                                        className="h-full w-full object-contain"
-                                                    />
-                                                    <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
-                                                        <Upload className="h-6 w-6 text-white" />
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-col items-center text-center">
-                                                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-zinc-400 group-hover:text-violet-400">
-                                                        <Upload className="h-6 w-6" />
-                                                    </div>
-                                                    <p className="text-sm font-medium text-zinc-300">
-                                                        Click to upload logo
-                                                    </p>
-                                                    <p className="mt-1 text-xs text-zinc-500">
-                                                        SVG, PNG, JPG (max. 2MB)
-                                                    </p>
-                                                </div>
-                                            )}
+                                        <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
+                                            <Upload className="h-6 w-6 text-white" />
                                         </div>
                                     </div>
-                                </div>
-
-                                <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
-                                    <button
-                                        type="button"
-                                        onClick={closeModal}
-                                        className="relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-300 transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white hover:shadow-[0_0_14px_rgba(124,58,237,0.1)] hover:before:translate-x-full"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="relative flex items-center gap-2 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_22px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-400/50 hover:from-violet-500 hover:via-violet-400 hover:to-cyan-400 hover:shadow-[0_0_38px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] hover:before:translate-x-full disabled:opacity-50"
-                                    >
-                                        {processing ? (
-                                            <>
-                                                <Loader2 className="h-4 w-4 animate-spin" />{' '}
-                                                Saving...
-                                            </>
-                                        ) : (
-                                            'Save Brand'
-                                        )}
-                                    </button>
-                                </div>
-                            </form>
-                        </motion.div>
+                                ) : (
+                                    <div className="flex flex-col items-center text-center">
+                                        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-zinc-400 group-hover:text-violet-400">
+                                            <Upload className="h-6 w-6" />
+                                        </div>
+                                        <p className="text-sm font-medium text-zinc-300">
+                                            Click to upload logo
+                                        </p>
+                                        <p className="mt-1 text-xs text-zinc-500">
+                                            SVG, PNG, JPG (max. 2MB)
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
-                )}
-            </AnimatePresence>
+
+                    {/* Cancel and Save: icon-only round glass buttons, Save tinted as the primary action */}
+                    <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
+                        <button
+                            type="button"
+                            aria-label="Cancel"
+                            title="Cancel"
+                            onClick={closeModal}
+                            className="inline-flex h-11 w-11 items-center justify-center text-zinc-300"
+                        >
+                            <Undo2 className="h-5 w-5" />
+                        </button>
+                        <button
+                            type="submit"
+                            aria-label="Save brand"
+                            title="Save brand"
+                            disabled={processing}
+                            className="inline-flex h-11 w-11 items-center justify-center bg-gradient-to-br from-violet-600 to-cyan-500 text-white disabled:opacity-50"
+                        >
+                            {processing ? (
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (
+                                <Check className="h-5 w-5" />
+                            )}
+                        </button>
+                    </div>
+                </form>
+            </CmsModal>
         </div>
     );
 }

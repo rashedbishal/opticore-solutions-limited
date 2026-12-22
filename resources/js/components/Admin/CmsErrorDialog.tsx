@@ -1,6 +1,7 @@
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { AlertTriangle, X } from 'lucide-react';
 import useEscapeKey from '@/hooks/useEscapeKey';
+import { MODAL_BACKDROP_STYLE } from './cmsModalMotion';
 
 interface Props {
     messages: string[];
@@ -29,10 +30,7 @@ export function CmsErrorDialog({ messages, onClose }: Props) {
                     aria-modal="true"
                     aria-label="Error"
                     className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-                    style={{
-                        backdropFilter: 'blur(4px)',
-                        background: 'rgba(0,0,0,0.55)',
-                    }}
+                    style={MODAL_BACKDROP_STYLE}
                     onClick={onClose}
                 >
                     <motion.div
