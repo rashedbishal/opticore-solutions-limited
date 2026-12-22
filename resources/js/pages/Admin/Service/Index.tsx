@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 import { ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import FormModal from '@/components/Admin/FormModal';
 import {
     AddAction,
     DeleteAction,
@@ -10,6 +11,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import { ServiceForm } from './Create';
 
 interface ServiceRow {
     id: string;
@@ -23,7 +25,14 @@ interface ServiceRow {
 const HEAD =
     'px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase';
 
-export default function ServiceIndex({ services }: { services: ServiceRow[] }) {
+export default function ServiceIndex({
+    services,
+    categories,
+}: {
+    services: ServiceRow[];
+    categories: { id: number; label: string }[];
+}) {
+    const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
 
@@ -40,10 +49,20 @@ export default function ServiceIndex({ services }: { services: ServiceRow[] }) {
                 }}
                 onCancel={() => setDeleteTarget(null)}
             />
+            <FormModal
+                open={formOpen}
+                onClose={() => setFormOpen(false)}
+                title="Add Service"
+            >
+                <ServiceForm
+                    categories={categories}
+                    onDone={() => setFormOpen(false)}
+                />
+            </FormModal>
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-white">Services</h1>
                 <AddAction
-                    href={adminRoutes.services.create.url()}
+                    onClick={() => setFormOpen(true)}
                     label="Add Service"
                 />
             </div>

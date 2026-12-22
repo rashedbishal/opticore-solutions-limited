@@ -1,3 +1,4 @@
+import type { Props as TaskFormProps } from './Create';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import FormModal from '@/components/Admin/FormModal';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import {
     AddAction,
@@ -25,6 +27,7 @@ import {
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 import adminRoutes from '@/routes/admin';
+import { TaskForm } from './Create';
 
 interface Task {
     id: number;
@@ -53,6 +56,7 @@ interface Filters {
 }
 
 interface Props {
+    createOptions?: TaskFormProps;
     tasks: {
         data: Task[];
         links: PaginationLink[];
@@ -64,8 +68,9 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function TaskIndex({ tasks, filters }: Props) {
+export default function TaskIndex({ createOptions, tasks, filters }: Props) {
     const echoReady = useEchoReady();
+    const [formOpen, setFormOpen] = useState(false);
 
     const [search, setSearch] = useState(filters.search ?? '');
     const [stateFilter, setStateFilter] = useState(filters.state ?? '');
@@ -200,10 +205,20 @@ export default function TaskIndex({ tasks, filters }: Props) {
                         Live
                     </span>
                 </div>
-                <AddAction
-                    href={adminRoutes.tasks.create.url()}
-                    label="Add Task"
-                />
+                <AddAction onClick={() => setFormOpen(true)} label="Add Task" />
+                {createOptions && (
+                    <FormModal
+                        open={formOpen}
+                        onClose={() => setFormOpen(false)}
+                        title="Add Task"
+                        width="max-w-3xl"
+                    >
+                        <TaskForm
+                            {...createOptions}
+                            onDone={() => setFormOpen(false)}
+                        />
+                    </FormModal>
+                )}
             </div>
 
             {/* Search & Filter bar */}

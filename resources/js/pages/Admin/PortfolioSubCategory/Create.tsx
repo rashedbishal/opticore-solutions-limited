@@ -20,7 +20,10 @@ function slugify(value: string): string {
         .replace(/^-+|-+$/g, '');
 }
 
-export default function PortfolioSubCategoryCreate({ categories }: Props) {
+export function PortfolioSubCategoryForm({
+    categories,
+    onDone,
+}: Props & { onDone?: () => void }) {
     const categoryKeys = Object.keys(categories);
 
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
@@ -69,6 +72,8 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
 
         post(adminRoutes.subCategories.store.url(), {
             forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => onDone?.(),
             onError: (errs) =>
                 setErrorMessages(
                     Object.values(errs).filter(Boolean) as string[],
@@ -77,16 +82,23 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
     };
 
     return (
-        <div className="max-w-2xl">
+        <div className={onDone ? '' : 'max-w-2xl'}>
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
-            <h1 className="mb-6 text-2xl font-bold text-white">
-                Create Sub-Category
-            </h1>
-            <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm">
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            {!onDone && (
+                <h1 className="mb-6 text-2xl font-bold text-white">
+                    Create Sub-Category
+                </h1>
+            )}
+            <div
+                className={
+                    onDone
+                        ? ''
+                        : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm'
+                }
+            >
                 <form onSubmit={submit} className="space-y-6">
                     {/* Category */}
                     <div>
@@ -340,15 +352,23 @@ export default function PortfolioSubCategoryCreate({ categories }: Props) {
                             disabled={processing}
                             processing={processing}
                         />
-                        <CancelAction
-                            href={adminRoutes.subCategories.index.url()}
-                            label="Cancel"
-                        />
+                        {onDone ? (
+                            <CancelAction onClick={onDone} label="Cancel" />
+                        ) : (
+                            <CancelAction
+                                href={adminRoutes.subCategories.index.url()}
+                                label="Cancel"
+                            />
+                        )}
                     </div>
                 </form>
             </div>
         </div>
     );
+}
+
+export default function PortfolioSubCategoryCreate({ categories }: Props) {
+    return <PortfolioSubCategoryForm categories={categories} />;
 }
 
 PortfolioSubCategoryCreate.layout = (page: ReactNode) => (

@@ -38,6 +38,7 @@ class BlogController extends Controller
     {
         return Inertia::render('Admin/Blog/Index', [
             'blogs' => Blog::latest()->paginate(10),
+            'categories' => $this->categoryOptions(),
         ]);
     }
 

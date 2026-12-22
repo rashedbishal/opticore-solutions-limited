@@ -3,6 +3,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { FolderTree } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import FormModal from '@/components/Admin/FormModal';
 import {
     AddAction,
     DeleteAction,
@@ -10,6 +11,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import { CategoryForm } from './Create';
 
 interface Category {
     id: number;
@@ -38,6 +40,7 @@ function decodePaginationLabel(label: string): string {
 }
 
 export default function CategoryIndex({ categories }: Props) {
+    const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -63,10 +66,18 @@ export default function CategoryIndex({ categories }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
+            <FormModal
+                open={formOpen}
+                onClose={() => setFormOpen(false)}
+                title="Add Category"
+                width="max-w-2xl"
+            >
+                <CategoryForm onDone={() => setFormOpen(false)} />
+            </FormModal>
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-white">Categories</h1>
                 <AddAction
-                    href={adminRoutes.categories.create.url()}
+                    onClick={() => setFormOpen(true)}
                     label="Add Category"
                 />
             </div>

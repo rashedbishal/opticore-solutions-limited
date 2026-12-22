@@ -29,6 +29,7 @@ class ServiceController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Service/Index', [
+            'categories' => $this->categories(),
             'services' => Service::query()
                 ->with('category:id,label')
                 ->withCount('fields')

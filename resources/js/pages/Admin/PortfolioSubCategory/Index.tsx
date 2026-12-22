@@ -3,6 +3,7 @@ import { Link, useForm } from '@inertiajs/react';
 
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import FormModal from '@/components/Admin/FormModal';
 import {
     AddAction,
     DeleteAction,
@@ -10,6 +11,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import { PortfolioSubCategoryForm } from './Create';
 
 interface SubCategory {
     id: number;
@@ -33,6 +35,7 @@ interface PaginationLink {
 }
 
 interface Props {
+    categories: Record<string, string>;
     subCategories: {
         data: SubCategory[];
         links: PaginationLink[];
@@ -43,7 +46,11 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function PortfolioSubCategoryIndex({ subCategories }: Props) {
+export default function PortfolioSubCategoryIndex({
+    subCategories,
+    categories,
+}: Props) {
+    const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -69,12 +76,23 @@ export default function PortfolioSubCategoryIndex({ subCategories }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
+            <FormModal
+                open={formOpen}
+                onClose={() => setFormOpen(false)}
+                title="Add Sub-Category"
+                width="max-w-2xl"
+            >
+                <PortfolioSubCategoryForm
+                    categories={categories}
+                    onDone={() => setFormOpen(false)}
+                />
+            </FormModal>
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">
                     Sub Categories
                 </h1>
                 <AddAction
-                    href={adminRoutes.subCategories.create.url()}
+                    onClick={() => setFormOpen(true)}
                     label="Add Sub-Category"
                 />
             </div>

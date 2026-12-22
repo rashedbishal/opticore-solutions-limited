@@ -1,8 +1,10 @@
+import type { Props as UserFormProps } from './Create';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import FormModal from '@/components/Admin/FormModal';
 import LeadTransferDeleteDialog from '@/components/Admin/Leads/LeadTransferDeleteDialog';
 import {
     AddAction,
@@ -11,6 +13,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import { UserForm } from './Create';
 
 interface UserRecord {
     id: number;
@@ -35,6 +38,8 @@ interface Filters {
 }
 
 interface Props {
+    /** what the Add form needs (only sent to the mother admin) */
+    createOptions: UserFormProps | null;
     users: {
         data: UserRecord[];
         links: PaginationLink[];
@@ -91,11 +96,13 @@ function decodePaginationLabel(label: string): string {
 }
 
 export default function UserIndex({
+    createOptions,
     users,
     filters,
     leadReceivers,
     auth,
 }: Props) {
+    const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -183,11 +190,23 @@ export default function UserIndex({
                     {users.total} {users.total === 1 ? 'admin' : 'admins'}{' '}
                     registered
                 </p>
-                {auth.user.is_super_admin && (
-                    <AddAction
-                        href={adminRoutes.users.create.url()}
-                        label="Add Admin"
-                    />
+                {auth.user.is_super_admin && createOptions && (
+                    <>
+                        <AddAction
+                            onClick={() => setFormOpen(true)}
+                            label="Add Admin"
+                        />
+                        <FormModal
+                            open={formOpen}
+                            onClose={() => setFormOpen(false)}
+                            title="Add Admin"
+                        >
+                            <UserForm
+                                {...createOptions}
+                                onDone={() => setFormOpen(false)}
+                            />
+                        </FormModal>
+                    </>
                 )}
             </div>
 

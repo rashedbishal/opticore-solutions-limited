@@ -3,6 +3,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { Briefcase } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import FormModal from '@/components/Admin/FormModal';
 import {
     AddAction,
     DeleteAction,
@@ -10,6 +11,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import { JobListingForm } from './Create';
 
 interface JobListing {
     id: number;
@@ -39,6 +41,8 @@ function decodePaginationLabel(label: string): string {
 }
 
 export default function JobListingIndex({ jobListings }: Props) {
+    const [formOpen, setFormOpen] = useState(false);
+    const [editing, setEditing] = useState<JobListing | null>(null);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -64,10 +68,24 @@ export default function JobListingIndex({ jobListings }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
+            <FormModal
+                open={formOpen}
+                onClose={() => setFormOpen(false)}
+                title={editing ? 'Edit Job Listing' : 'Add Job Listing'}
+            >
+                <JobListingForm
+                    key={editing?.id ?? 'new'}
+                    jobListing={editing ?? undefined}
+                    onDone={() => setFormOpen(false)}
+                />
+            </FormModal>
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-white">Job Listings</h1>
                 <AddAction
-                    href={adminRoutes.jobListings.create.url()}
+                    onClick={() => {
+                        setEditing(null);
+                        setFormOpen(true);
+                    }}
                     label="Add Job Listing"
                 />
             </div>
@@ -134,9 +152,10 @@ export default function JobListingIndex({ jobListings }: Props) {
                                 </td>
                                 <td className="px-6 py-2 text-right text-sm whitespace-nowrap">
                                     <EditAction
-                                        href={adminRoutes.jobListings.edit.url(
-                                            job.id,
-                                        )}
+                                        onClick={() => {
+                                            setEditing(job);
+                                            setFormOpen(true);
+                                        }}
                                     />
                                     <DeleteAction
                                         onClick={() => handleDelete(job.id)}

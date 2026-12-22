@@ -66,6 +66,7 @@ class PortfolioSubCategoryController extends Controller
             ]);
 
         return Inertia::render('Admin/PortfolioSubCategory/Index', [
+            'categories' => $this->categoryOptions(),
             'subCategories' => $subCategories,
         ]);
     }

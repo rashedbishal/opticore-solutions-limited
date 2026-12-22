@@ -8,38 +8,46 @@ import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
+export interface BlogData {
+    id: number;
+    title: string;
+    category: string;
+    excerpt: string | null;
+    meta_description: string | null;
+    content: string;
+    author: string | null;
+    read_time: string | null;
+    image: string | null;
+    image_alt: string | null;
+}
+
 interface Props {
-    blog: {
-        id: number;
-        title: string;
-        category: string;
-        excerpt: string | null;
-        meta_description: string | null;
-        content: string;
-        author: string | null;
-        read_time: string | null;
-        image: string | null;
-        image_alt: string | null;
-    };
+    blog: BlogData;
     categories: string[];
 }
 
-export default function BlogEdit({ blog, categories }: Props) {
+export function BlogForm({
+    blog,
+    categories,
+    onDone,
+}: Partial<Props> & { categories: string[]; onDone?: () => void }) {
+    const isEditing = Boolean(blog);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
-    const categoryOptions = categories.includes(blog.category)
-        ? categories
-        : [blog.category, ...categories];
+    const categoryOptions =
+        blog && !categories.includes(blog.category)
+            ? [blog.category, ...categories]
+            : categories;
     const { data, setData, post, processing } = useForm({
-        _method: 'PUT',
-        title: blog.title,
-        category: blog.category,
-        excerpt: blog.excerpt || '',
-        meta_description: blog.meta_description || '',
-        content: blog.content,
-        author: blog.author || '',
-        read_time: blog.read_time || '',
+        ...(isEditing ? { _method: 'PUT' } : {}),
+        title: blog?.title ?? '',
+        category: blog?.category ?? categories[0] ?? '',
+        excerpt: blog?.excerpt || '',
+        meta_description: blog?.meta_description || '',
+        content: blog?.content ?? '',
+        author: blog?.author || '',
+        read_time: blog?.read_time || '',
         image: null as File | null,
-        image_alt: blog.image_alt || '',
+        image_alt: blog?.image_alt || '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -68,33 +76,49 @@ export default function BlogEdit({ blog, categories }: Props) {
             return;
         }
 
-        post(adminRoutes.blogs.update.url(blog.id), {
-            onError: (errs) =>
-                setErrorMessages(
-                    Object.values(errs).filter(Boolean) as string[],
-                ),
-        });
+        post(
+            isEditing
+                ? adminRoutes.blogs.update.url(blog!.id)
+                : adminRoutes.blogs.store.url(),
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => onDone?.(),
+                onError: (errs) =>
+                    setErrorMessages(
+                        Object.values(errs).filter(Boolean) as string[],
+                    ),
+            },
+        );
     };
 
     return (
-        <div className="mx-auto max-w-4xl">
+        <div className={onDone ? '' : 'mx-auto max-w-4xl'}>
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
-            <h1 className="mb-6 text-2xl font-bold text-white">
-                Edit Blog Post
-            </h1>
-            <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm">
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            {!onDone && (
+                <h1 className="mb-6 text-2xl font-bold text-white">
+                    {isEditing ? 'Edit Blog Post' : 'Create Blog Post'}
+                </h1>
+            )}
+            <div
+                className={
+                    onDone
+                        ? ''
+                        : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm'
+                }
+            >
                 <form onSubmit={submit} className="space-y-6">
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div>
                             <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
-                                Title
+                                {isEditing ? 'Title' : 'Post Title'}
                             </label>
                             <input
                                 aria-label="Title"
+                                placeholder="Enter an engaging title..."
                                 type="text"
                                 value={data.title}
                                 onChange={(e) =>
@@ -130,6 +154,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                             </label>
                             <input
                                 aria-label="Author"
+                                placeholder="e.g., John Doe"
                                 type="text"
                                 value={data.author}
                                 onChange={(e) =>
@@ -160,6 +185,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                         </label>
                         <textarea
                             aria-label="Excerpt"
+                            placeholder="Brief summary of the article..."
                             value={data.excerpt}
                             onChange={(e) => setData('excerpt', e.target.value)}
                             rows={3}
@@ -204,7 +230,7 @@ export default function BlogEdit({ blog, categories }: Props) {
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Cover Image (Leave empty to keep current)
                         </label>
-                        {blog.image && (
+                        {blog?.image && (
                             <div className="mb-2">
                                 <img
                                     src={blog.image}
@@ -243,19 +269,27 @@ export default function BlogEdit({ blog, categories }: Props) {
 
                     <div className="flex gap-4 border-t border-violet-500/10 pt-4">
                         <SaveAction
-                            label="Update Blog"
+                            label={isEditing ? 'Update Blog' : 'Save Post'}
                             disabled={processing}
                             processing={processing}
                         />
-                        <CancelAction
-                            href={adminRoutes.blogs.index.url()}
-                            label="Cancel"
-                        />
+                        {onDone ? (
+                            <CancelAction onClick={onDone} label="Cancel" />
+                        ) : (
+                            <CancelAction
+                                href={adminRoutes.blogs.index.url()}
+                                label="Cancel"
+                            />
+                        )}
                     </div>
                 </form>
             </div>
         </div>
     );
+}
+
+export default function BlogEdit({ blog, categories }: Props) {
+    return <BlogForm blog={blog} categories={categories} />;
 }
 
 BlogEdit.layout = (page: ReactNode) => (

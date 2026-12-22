@@ -20,7 +20,7 @@ function slugify(value: string): string {
         .replace(/^-+|-+$/g, '');
 }
 
-export default function CategoryCreate() {
+export function CategoryForm({ onDone }: { onDone?: () => void }) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [slugEditedManually, setSlugEditedManually] = useState(false);
     const { data, setData, post, processing } = useForm({
@@ -46,6 +46,8 @@ export default function CategoryCreate() {
         e.preventDefault();
 
         post(adminRoutes.categories.store.url(), {
+            preserveScroll: true,
+            onSuccess: () => onDone?.(),
             onError: (errs) =>
                 setErrorMessages(
                     Object.values(errs).filter(Boolean) as string[],
@@ -59,9 +61,17 @@ export default function CategoryCreate() {
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
-            <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
-                <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            <form
+                onSubmit={submit}
+                className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
+            >
+                <div
+                    className={
+                        onDone
+                            ? ''
+                            : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm'
+                    }
+                >
                     <div className="grid gap-6">
                         <div>
                             <label className={LABEL}>Label</label>
@@ -125,8 +135,13 @@ export default function CategoryCreate() {
                     </div>
                 </div>
 
-                <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+                <div
+                    className={
+                        onDone
+                            ? ''
+                            : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm'
+                    }
+                >
                     <p className={`${LABEL} mb-4`}>SEO / Meta</p>
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div>
@@ -210,14 +225,22 @@ export default function CategoryCreate() {
                         disabled={processing}
                         processing={processing}
                     />
-                    <CancelAction
-                        href={adminRoutes.categories.index.url()}
-                        label="Cancel"
-                    />
+                    {onDone ? (
+                        <CancelAction onClick={onDone} label="Cancel" />
+                    ) : (
+                        <CancelAction
+                            href={adminRoutes.categories.index.url()}
+                            label="Cancel"
+                        />
+                    )}
                 </div>
             </form>
         </>
     );
+}
+
+export default function CategoryCreate() {
+    return <CategoryForm />;
 }
 
 CategoryCreate.layout = (page: ReactNode) => (

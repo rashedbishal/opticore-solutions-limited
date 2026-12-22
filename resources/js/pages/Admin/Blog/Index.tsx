@@ -1,8 +1,10 @@
+import type { BlogData } from './Edit';
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import FormModal from '@/components/Admin/FormModal';
 import {
     AddAction,
     DeleteAction,
@@ -10,13 +12,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
-
-interface Blog {
-    id: number;
-    title: string;
-    category: string;
-    author: string;
-}
+import { BlogForm } from './Edit';
 
 interface PaginationLink {
     url: string | null;
@@ -25,8 +21,9 @@ interface PaginationLink {
 }
 
 interface Props {
+    categories: string[];
     blogs: {
-        data: Blog[];
+        data: BlogData[];
         links: PaginationLink[];
     };
 }
@@ -35,7 +32,9 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function BlogIndex({ blogs }: Props) {
+export default function BlogIndex({ blogs, categories }: Props) {
+    const [formOpen, setFormOpen] = useState(false);
+    const [editing, setEditing] = useState<BlogData | null>(null);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -60,10 +59,26 @@ export default function BlogIndex({ blogs }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
+            <FormModal
+                open={formOpen}
+                onClose={() => setFormOpen(false)}
+                width="max-w-4xl"
+                title={editing ? 'Edit Blog Post' : 'Add Blog Post'}
+            >
+                <BlogForm
+                    key={editing?.id ?? 'new'}
+                    categories={categories}
+                    blog={editing ?? undefined}
+                    onDone={() => setFormOpen(false)}
+                />
+            </FormModal>
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Blogs</h1>
                 <AddAction
-                    href={adminRoutes.blogs.create.url()}
+                    onClick={() => {
+                        setEditing(null);
+                        setFormOpen(true);
+                    }}
                     label="Add Blog Post"
                 />
             </div>
@@ -110,9 +125,10 @@ export default function BlogIndex({ blogs }: Props) {
                                 </td>
                                 <td className="px-6 py-4 text-right text-sm whitespace-nowrap">
                                     <EditAction
-                                        href={adminRoutes.blogs.edit.url(
-                                            blog.id,
-                                        )}
+                                        onClick={() => {
+                                            setEditing(blog);
+                                            setFormOpen(true);
+                                        }}
                                     />
                                     <DeleteAction
                                         onClick={() => handleDelete(blog.id)}

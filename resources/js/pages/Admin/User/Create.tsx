@@ -12,7 +12,7 @@ import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
-interface Props {
+export interface Props {
     permissionOptions: { key: string; label: string }[];
     sectionOptions: SectionOption[];
     roleOptions: string[];
@@ -21,14 +21,15 @@ interface Props {
     leadSourceOptions: { id: string; name: string }[];
 }
 
-export default function UserCreate({
+export function UserForm({
     permissionOptions,
     sectionOptions,
     roleOptions,
     scopedOptions,
     leadRoleOptions,
     leadSourceOptions,
-}: Props) {
+    onDone,
+}: Props & { onDone?: () => void }) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, post, processing } = useForm({
         name: '',
@@ -67,6 +68,8 @@ export default function UserCreate({
         }
 
         post(adminRoutes.users.store.url(), {
+            preserveScroll: true,
+            onSuccess: () => onDone?.(),
             onError: (errs) =>
                 setErrorMessages(
                     Object.values(errs).filter(Boolean) as string[],
@@ -75,14 +78,23 @@ export default function UserCreate({
     };
 
     return (
-        <div className="max-w-2xl">
+        <div className={onDone ? '' : 'max-w-2xl'}>
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
-            <h1 className="mb-6 text-2xl font-bold text-white">Create Admin</h1>
-            <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm">
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            {!onDone && (
+                <h1 className="mb-6 text-2xl font-bold text-white">
+                    Create Admin
+                </h1>
+            )}
+            <div
+                className={
+                    onDone
+                        ? ''
+                        : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm'
+                }
+            >
                 <form onSubmit={submit} className="space-y-6">
                     <div>
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
@@ -164,15 +176,23 @@ export default function UserCreate({
                             disabled={processing}
                             processing={processing}
                         />
-                        <CancelAction
-                            href={adminRoutes.users.index.url()}
-                            label="Cancel"
-                        />
+                        {onDone ? (
+                            <CancelAction onClick={onDone} label="Cancel" />
+                        ) : (
+                            <CancelAction
+                                href={adminRoutes.users.index.url()}
+                                label="Cancel"
+                            />
+                        )}
                     </div>
                 </form>
             </div>
         </div>
     );
+}
+
+export default function UserCreate(props: Props) {
+    return <UserForm {...props} />;
 }
 
 UserCreate.layout = (page: ReactNode) => (

@@ -24,7 +24,10 @@ interface Props {
     faq: FaqData;
 }
 
-export function FaqForm({ faq }: Partial<Props>) {
+export function FaqForm({
+    faq,
+    onDone,
+}: Partial<Props> & { onDone?: () => void }) {
     const isEditing = Boolean(faq);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, post, processing } = useForm({
@@ -43,6 +46,8 @@ export function FaqForm({ faq }: Partial<Props>) {
                 ? adminRoutes.faqs.update.url(faq!.id)
                 : adminRoutes.faqs.store.url(),
             {
+                preserveScroll: true,
+                onSuccess: () => onDone?.(),
                 onError: (errs) =>
                     setErrorMessages(
                         Object.values(errs).filter(Boolean) as string[],
@@ -57,9 +62,17 @@ export function FaqForm({ faq }: Partial<Props>) {
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
-            <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
-                <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            <form
+                onSubmit={submit}
+                className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
+            >
+                <div
+                    className={
+                        onDone
+                            ? ''
+                            : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm'
+                    }
+                >
                     <div className="grid gap-6">
                         <div>
                             <label className={LABEL}>Question</label>
@@ -127,14 +140,18 @@ export function FaqForm({ faq }: Partial<Props>) {
 
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <SaveAction
-                        label="Save FAQ"
+                        label={isEditing ? 'Update FAQ' : 'Save FAQ'}
                         disabled={processing}
                         processing={processing}
                     />
-                    <CancelAction
-                        href={adminRoutes.faqs.index.url()}
-                        label="Cancel"
-                    />
+                    {onDone ? (
+                        <CancelAction onClick={onDone} label="Cancel" />
+                    ) : (
+                        <CancelAction
+                            href={adminRoutes.faqs.index.url()}
+                            label="Cancel"
+                        />
+                    )}
                 </div>
             </form>
         </>

@@ -29,28 +29,40 @@ const INPUT =
 const LABEL =
     'mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase';
 
-export default function TestimonialEdit({ testimonial }: Props) {
+export function TestimonialForm({
+    testimonial,
+    onDone,
+}: Partial<Props> & { onDone?: () => void }) {
+    const isEditing = Boolean(testimonial);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, post, processing } = useForm({
-        _method: 'PUT',
-        name: testimonial.name,
-        company: testimonial.company,
-        role: testimonial.role,
-        rating: testimonial.rating,
-        comment: testimonial.comment,
-        sort_order: testimonial.sort_order,
-        is_active: testimonial.is_active,
+        ...(isEditing ? { _method: 'PUT' } : {}),
+        name: testimonial?.name ?? '',
+        company: testimonial?.company ?? '',
+        role: testimonial?.role ?? '',
+        rating: testimonial?.rating ?? 5,
+        comment: testimonial?.comment ?? '',
+        sort_order: testimonial?.sort_order ?? 0,
+        is_active: testimonial?.is_active ?? true,
         image: null as File | null,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(adminRoutes.testimonials.update.url(testimonial.id), {
-            onError: (errs) =>
-                setErrorMessages(
-                    Object.values(errs).filter(Boolean) as string[],
-                ),
-        });
+        post(
+            isEditing
+                ? adminRoutes.testimonials.update.url(testimonial!.id)
+                : adminRoutes.testimonials.store.url(),
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => onDone?.(),
+                onError: (errs) =>
+                    setErrorMessages(
+                        Object.values(errs).filter(Boolean) as string[],
+                    ),
+            },
+        );
     };
 
     return (
@@ -59,14 +71,23 @@ export default function TestimonialEdit({ testimonial }: Props) {
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
-            <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
-                <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            <form
+                onSubmit={submit}
+                className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
+            >
+                <div
+                    className={
+                        onDone
+                            ? ''
+                            : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm'
+                    }
+                >
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div>
                             <label className={LABEL}>Name</label>
                             <input
                                 aria-label="Name"
+                                placeholder="e.g. Alex Rivera"
                                 type="text"
                                 value={data.name}
                                 onChange={(e) =>
@@ -79,6 +100,7 @@ export default function TestimonialEdit({ testimonial }: Props) {
                             <label className={LABEL}>Company</label>
                             <input
                                 aria-label="Company"
+                                placeholder="e.g. TechFlow"
                                 type="text"
                                 value={data.company}
                                 onChange={(e) =>
@@ -120,6 +142,7 @@ export default function TestimonialEdit({ testimonial }: Props) {
                             <label className={LABEL}>Comment</label>
                             <textarea
                                 aria-label="Comment"
+                                placeholder="What the client said..."
                                 value={data.comment}
                                 onChange={(e) =>
                                     setData('comment', e.target.value)
@@ -147,11 +170,11 @@ export default function TestimonialEdit({ testimonial }: Props) {
                         <div>
                             <label className={LABEL}>
                                 Avatar{' '}
-                                {testimonial.image_url
+                                {testimonial?.image_url
                                     ? '(replace existing)'
                                     : '(optional)'}
                             </label>
-                            {testimonial.image_url && (
+                            {testimonial?.image_url && (
                                 <img
                                     src={testimonial.image_url}
                                     alt={testimonial.name}
@@ -198,18 +221,30 @@ export default function TestimonialEdit({ testimonial }: Props) {
 
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <SaveAction
-                        label="Update Testimonial"
+                        label={
+                            isEditing
+                                ? 'Update Testimonial'
+                                : 'Save Testimonial'
+                        }
                         disabled={processing}
                         processing={processing}
                     />
-                    <CancelAction
-                        href={adminRoutes.testimonials.index.url()}
-                        label="Cancel"
-                    />
+                    {onDone ? (
+                        <CancelAction onClick={onDone} label="Cancel" />
+                    ) : (
+                        <CancelAction
+                            href={adminRoutes.testimonials.index.url()}
+                            label="Cancel"
+                        />
+                    )}
                 </div>
             </form>
         </>
     );
+}
+
+export default function TestimonialEdit({ testimonial }: Props) {
+    return <TestimonialForm testimonial={testimonial} />;
 }
 
 TestimonialEdit.layout = (page: ReactNode) => (

@@ -3,6 +3,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import FormModal from '@/components/Admin/FormModal';
 import {
     AddAction,
     DeleteAction,
@@ -10,6 +11,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
+import { TestimonialForm } from './Edit';
 
 interface Testimonial {
     id: number;
@@ -41,6 +43,8 @@ function decodePaginationLabel(label: string): string {
 }
 
 export default function TestimonialIndex({ testimonials }: Props) {
+    const [formOpen, setFormOpen] = useState(false);
+    const [editing, setEditing] = useState<Testimonial | null>(null);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -66,10 +70,24 @@ export default function TestimonialIndex({ testimonials }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
+            <FormModal
+                open={formOpen}
+                onClose={() => setFormOpen(false)}
+                title={editing ? 'Edit Testimonial' : 'Add Testimonial'}
+            >
+                <TestimonialForm
+                    key={editing?.id ?? 'new'}
+                    testimonial={editing ?? undefined}
+                    onDone={() => setFormOpen(false)}
+                />
+            </FormModal>
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Testimonials</h1>
                 <AddAction
-                    href={adminRoutes.testimonials.create.url()}
+                    onClick={() => {
+                        setEditing(null);
+                        setFormOpen(true);
+                    }}
                     label="Add Testimonial"
                 />
             </div>
@@ -162,9 +180,10 @@ export default function TestimonialIndex({ testimonials }: Props) {
                                 </td>
                                 <td className="px-6 py-3 text-right text-sm whitespace-nowrap">
                                     <EditAction
-                                        href={adminRoutes.testimonials.edit.url(
-                                            t.id,
-                                        )}
+                                        onClick={() => {
+                                            setEditing(t);
+                                            setFormOpen(true);
+                                        }}
                                     />
                                     <DeleteAction
                                         onClick={() => handleDelete(t.id)}

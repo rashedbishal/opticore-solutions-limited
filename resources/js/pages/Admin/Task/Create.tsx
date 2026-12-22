@@ -15,7 +15,7 @@ interface SubCategory {
     slug: string;
 }
 
-interface Props {
+export interface Props {
     categories: Record<string, string>;
     subCategoriesByCategory: Record<string, SubCategory[]>;
 }
@@ -32,10 +32,11 @@ function formatBytes(bytes: number): string {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function CreateTask({
+export function TaskForm({
     categories,
     subCategoriesByCategory,
-}: Props) {
+    onDone,
+}: Props & { onDone?: () => void }) {
     const { data, setData, post, processing } = useForm<{
         client_name: string;
         user_id: string | number;
@@ -139,6 +140,8 @@ export default function CreateTask({
 
         post(adminRoutes.tasks.store.url(), {
             forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => onDone?.(),
             onError: (errs) =>
                 setErrorMessages(
                     Object.values(errs).filter(Boolean) as string[],
@@ -152,18 +155,25 @@ export default function CreateTask({
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
-            <div className="flex items-center gap-4">
-                <Link
-                    href={adminRoutes.tasks.index.url()}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-slate-400 transition-colors hover:bg-violet-500/10 hover:text-violet-400"
-                >
-                    <ChevronLeft className="h-5 w-5" />
-                </Link>
-                <h1 className="text-2xl font-bold text-white">Add Task</h1>
-            </div>
+            {!onDone && (
+                <div className="flex items-center gap-4">
+                    <Link
+                        href={adminRoutes.tasks.index.url()}
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-slate-400 transition-colors hover:bg-violet-500/10 hover:text-violet-400"
+                    >
+                        <ChevronLeft className="h-5 w-5" />
+                    </Link>
+                    <h1 className="text-2xl font-bold text-white">Add Task</h1>
+                </div>
+            )}
 
-            <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm">
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+            <div
+                className={
+                    onDone
+                        ? ''
+                        : 'relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm'
+                }
+            >
                 <form onSubmit={submit} className="space-y-6">
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
@@ -446,10 +456,14 @@ export default function CreateTask({
                     </div>
 
                     <div className="flex items-center justify-end gap-4 border-t border-violet-500/10 pt-6">
-                        <CancelAction
-                            href={adminRoutes.tasks.index.url()}
-                            label="Cancel"
-                        />
+                        {onDone ? (
+                            <CancelAction onClick={onDone} label="Cancel" />
+                        ) : (
+                            <CancelAction
+                                href={adminRoutes.tasks.index.url()}
+                                label="Cancel"
+                            />
+                        )}
                         <SaveAction
                             label="Save Task"
                             disabled={processing || !!fileSizeError}
@@ -460,6 +474,10 @@ export default function CreateTask({
             </div>
         </div>
     );
+}
+
+export default function CreateTask(props: Props) {
+    return <TaskForm {...props} />;
 }
 
 CreateTask.layout = (page: ReactNode) => (

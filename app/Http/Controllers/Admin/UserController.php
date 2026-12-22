@@ -54,6 +54,14 @@ class UserController extends Controller
         });
 
         return Inertia::render('Admin/User/Index', [
+            'createOptions' => $this->actor()->isMotherAdmin() ? [
+                'permissionOptions' => AdminPermissions::all(),
+                'sectionOptions' => AdminSections::grantableOptions(),
+                'roleOptions' => $this->roleOptions(),
+                'scopedOptions' => AdminPermissions::scoped(),
+                'leadRoleOptions' => $this->leadRoleOptions(),
+                'leadSourceOptions' => $this->leadSourceOptions(),
+            ] : null,
             'users' => $admins,
             'filters' => $request->only(['search']),
             // People who can receive a deleted admin's leads.

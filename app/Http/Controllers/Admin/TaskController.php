@@ -93,6 +93,10 @@ class TaskController extends Controller
             ]);
 
         return Inertia::render('Admin/Task/Index', [
+            'createOptions' => [
+                'categories' => $this->categoryOptions(),
+                'subCategoriesByCategory' => $this->subCategoryOptionsByCategory(),
+            ],
             'tasks' => $tasks,
             'filters' => $request->only(['search', 'state']),
         ]);

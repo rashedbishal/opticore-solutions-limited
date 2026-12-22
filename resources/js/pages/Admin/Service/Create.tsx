@@ -11,10 +11,12 @@ const INPUT =
 const LABEL =
     'mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase';
 
-export default function ServiceCreate({
+export function ServiceForm({
     categories,
+    onDone,
 }: {
     categories: { id: number; label: string }[];
+    onDone?: () => void;
 }) {
     const { data, setData, post, processing, errors } = useForm({
         category_id: categories[0]?.id ?? 0,
@@ -25,12 +27,19 @@ export default function ServiceCreate({
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(adminRoutes.services.store.url());
+        post(adminRoutes.services.store.url(), {
+            onSuccess: () => onDone?.(),
+        });
     };
 
     return (
-        <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
-            <div className="grid gap-6 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8">
+        <form
+            onSubmit={submit}
+            className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
+        >
+            <div
+                className={`grid gap-6 ${onDone ? '' : 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8'}`}
+            >
                 <div>
                     <label className={LABEL}>Category</label>
                     <GlassSelect
@@ -90,13 +99,25 @@ export default function ServiceCreate({
                     disabled={processing}
                     processing={processing}
                 />
-                <CancelAction
-                    href={adminRoutes.services.index.url()}
-                    label="Cancel"
-                />
+                {onDone ? (
+                    <CancelAction onClick={onDone} label="Cancel" />
+                ) : (
+                    <CancelAction
+                        href={adminRoutes.services.index.url()}
+                        label="Cancel"
+                    />
+                )}
             </div>
         </form>
     );
+}
+
+export default function ServiceCreate({
+    categories,
+}: {
+    categories: { id: number; label: string }[];
+}) {
+    return <ServiceForm categories={categories} />;
 }
 
 ServiceCreate.layout = (page: ReactNode) => (
