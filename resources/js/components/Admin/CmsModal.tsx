@@ -11,6 +11,7 @@ export default function CmsModal({
     onClose,
     label,
     className = 'max-w-lg',
+    z = 'z-[100]',
     children,
 }: {
     open: boolean;
@@ -19,12 +20,16 @@ export default function CmsModal({
     label: string;
     /** the width of the pane (a Tailwind max-w class) */
     className?: string;
+    /** the stacking class (a confirmation that opens over another modal sits higher) */
+    z?: string;
     children: ReactNode;
 }) {
     return (
         <AnimatePresence>
             {open && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div
+                    className={`fixed inset-0 ${z} flex items-center justify-center p-4`}
+                >
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
