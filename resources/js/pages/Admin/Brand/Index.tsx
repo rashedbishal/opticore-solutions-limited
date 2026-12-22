@@ -240,7 +240,8 @@ export default function BrandIndex({ brands }: Props) {
                                                 onClick={() =>
                                                     handleDelete(brand.id)
                                                 }
-                                                className="inline-flex h-9 w-9 items-center justify-center text-[#ff383c]"
+                                                data-tone="danger"
+                                                className="inline-flex h-9 w-9 items-center justify-center"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                             </button>

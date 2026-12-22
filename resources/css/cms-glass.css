@@ -2520,3 +2520,8 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
         inset 0 -3px 6px -3px rgba(140, 10, 20, 0.4),
         0 8px 18px -8px rgba(255, 56, 60, 0.6) !important;
 }
+
+/* a destructive icon button (Delete in a table row): Apple's system red, over the glass button's own dark text colour */
+.cms-glass button[data-tone='danger']:not(.x):not(.y) {
+    color: #ff383c !important;
+}
