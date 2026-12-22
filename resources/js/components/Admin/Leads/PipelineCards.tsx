@@ -15,7 +15,6 @@ import {
     Pencil,
     Plus,
     Tag,
-    Trash2,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -30,6 +29,7 @@ import {
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
 import { badgeClass, formatDate } from '@/lib/leadColors';
 import customFieldRoutes from '@/routes/admin/leads/custom-fields';
 import dealRoutes from '@/routes/admin/leads/deals';
@@ -303,20 +303,13 @@ export function DealsCard({
                                             label="Reopen"
                                         />
                                     )}
-                                    <IconButton
-                                        title="Edit"
+                                    <EditAction
                                         onClick={() => setEditing(deal)}
-                                    >
-                                        <Pencil className="h-3.5 w-3.5" />
-                                    </IconButton>
+                                    />
                                     {can_delete_deals && (
-                                        <IconButton
-                                            title="Delete"
-                                            danger
+                                        <DeleteAction
                                             onClick={() => setDeleting(deal)}
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                        </IconButton>
+                                        />
                                     )}
                                 </div>
                             )}
@@ -599,22 +592,15 @@ export function TasksCard({
                                                 label="Reopen"
                                             />
                                         )}
-                                        <IconButton
-                                            title="Edit"
+                                        <EditAction
                                             onClick={() => setEditing(task)}
-                                        >
-                                            <Pencil className="h-3.5 w-3.5" />
-                                        </IconButton>
+                                        />
                                         {task.can_delete && (
-                                            <IconButton
-                                                title="Delete"
-                                                danger
+                                            <DeleteAction
                                                 onClick={() =>
                                                     setDeleting(task)
                                                 }
-                                            >
-                                                <Trash2 className="h-3.5 w-3.5" />
-                                            </IconButton>
+                                            />
                                         )}
                                     </div>
                                 )}
@@ -949,29 +935,6 @@ function StatusButton({
             className={`${SECONDARY_BUTTON} px-2 py-1 text-xs`}
         >
             {label}
-        </button>
-    );
-}
-
-function IconButton({
-    title,
-    danger = false,
-    onClick,
-    children,
-}: {
-    title: string;
-    danger?: boolean;
-    onClick: () => void;
-    children: ReactNode;
-}) {
-    return (
-        <button
-            type="button"
-            title={title}
-            onClick={onClick}
-            className={`rounded-lg p-1.5 ${danger ? 'text-red-400/70 hover:bg-red-500/10' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}
-        >
-            {children}
         </button>
     );
 }

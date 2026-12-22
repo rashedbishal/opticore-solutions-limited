@@ -19,6 +19,7 @@ import {
     PRIMARY_BUTTON,
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import applicationLog from '@/routes/admin/application-log';
 
@@ -348,17 +349,13 @@ export default function ApplicationLog({
                                         </span>
                                     </button>
                                     {f.can_delete ? (
-                                        <button
-                                            type="button"
-                                            className="shrink-0 rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
+                                        <DeleteAction
+                                            label={`Delete ${f.name}`}
+                                            hint="Delete this file"
                                             onClick={() =>
                                                 setDeletingFile(f.name)
                                             }
-                                            aria-label={`Delete ${f.name}`}
-                                            title="Delete this file"
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </button>
+                                        />
                                     ) : (
                                         <span
                                             className="w-7 shrink-0"
@@ -593,21 +590,16 @@ export default function ApplicationLog({
                                                         </span>
                                                     </span>
                                                 </button>
-                                                <button
-                                                    type="button"
+                                                <DeleteAction
+                                                    label="Delete this entry"
                                                     disabled={busy}
-                                                    className="shrink-0 rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-red-500/10 hover:text-red-300 disabled:opacity-50"
                                                     onClick={() =>
                                                         setConfirm({
                                                             kind: 'one',
                                                             entry,
                                                         })
                                                     }
-                                                    aria-label="Delete this entry"
-                                                    title="Delete this entry"
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </button>
+                                                />
                                             </div>
 
                                             {isOpen && (

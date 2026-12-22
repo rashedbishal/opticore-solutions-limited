@@ -10,6 +10,7 @@ import {
     PRIMARY_BUTTON,
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { formatDateTime } from '@/lib/leadColors';
 import storageCleanup from '@/routes/admin/storage-cleanup';
@@ -442,20 +443,13 @@ export default function StorageCleanup({
                                         <RotateCcw className="h-4 w-4" />{' '}
                                         Restore
                                     </button>
-                                    <button
-                                        type="button"
+                                    <DeleteAction
+                                        label="Delete now"
                                         disabled={busy}
-                                        className={SECONDARY_BUTTON}
                                         onClick={() =>
-                                            setConfirm({
-                                                kind: 'delete',
-                                                item,
-                                            })
+                                            setConfirm({ kind: 'delete', item })
                                         }
-                                    >
-                                        <Trash2 className="h-4 w-4" /> Delete
-                                        now
-                                    </button>
+                                    />
                                 </div>
                             </li>
                         ))}

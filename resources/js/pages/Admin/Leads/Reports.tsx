@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Trash2 } from 'lucide-react';
+import {} from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
@@ -13,6 +13,7 @@ import {
     PRIMARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { dotClass, formatDate } from '@/lib/leadColors';
 import reportRoutes from '@/routes/admin/leads/reports';
@@ -368,14 +369,9 @@ export default function Reports({
                                 <span className="flex items-center gap-2 text-zinc-400">
                                     {row.currency}{' '}
                                     {Number(row.amount).toLocaleString()}
-                                    <button
-                                        type="button"
-                                        title="Delete"
+                                    <DeleteAction
                                         onClick={() => setDeleting(row)}
-                                        className="rounded-lg p-1.5 text-red-400/70 hover:bg-red-500/10"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
+                                    />
                                 </span>
                             </li>
                         ))}

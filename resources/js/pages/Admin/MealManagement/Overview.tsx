@@ -16,7 +16,6 @@ import {
     Radio,
     Save,
     ShieldAlert,
-    Trash2,
     UserCheck,
     Users,
     UtensilsCrossed,
@@ -30,6 +29,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
+import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 
@@ -849,14 +849,10 @@ export default function MealManagementOverview({
                                         </p>
                                     )}
                                 </div>
-                                <button
-                                    aria-label="Delete"
-                                    type="button"
+                                <DeleteAction
                                     onClick={() => setDeletingHoliday(holiday)}
-                                    className="text-zinc-500 hover:text-red-400"
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </button>
+                                    label="Delete"
+                                />
                             </div>
                         ))}
                     </div>

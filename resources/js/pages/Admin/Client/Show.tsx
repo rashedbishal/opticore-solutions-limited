@@ -26,6 +26,7 @@ import {
     Workflow,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ViewAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 import adminRoutes from '@/routes/admin';
@@ -872,14 +873,11 @@ export default function ShowClient({
                                             {t.date ?? '—'}
                                         </td>
                                         <td className="px-5 py-3 text-right">
-                                            <Link
+                                            <ViewAction
                                                 href={adminRoutes.tasks.show.url(
                                                     t.id,
                                                 )}
-                                                className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wide text-violet-400/60 transition-colors hover:text-violet-300"
-                                            >
-                                                View
-                                            </Link>
+                                            />
                                         </td>
                                     </tr>
                                 ))
