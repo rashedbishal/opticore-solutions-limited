@@ -2572,3 +2572,16 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
 .cms-glass :is(button, a)[data-tone='accent']:not(.x):not(.y) {
     color: #007aff !important;
 }
+
+/* Modals never show a scrollbar (they still scroll with the wheel, touch or keys when they are taller than the screen). */
+[role='dialog'],
+[role='dialog'] * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+[role='dialog']::-webkit-scrollbar,
+[role='dialog'] *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
