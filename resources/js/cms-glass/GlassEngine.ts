@@ -9,7 +9,7 @@ import { buildWaveSources } from './waveShaders.js';
 
 // What becomes glass. Same families the CSS glass uses, so a failed WebGL start falls back to CSS.
 const CONTROLS =
-    "button, a[class*='rounded'][class*='px-'][class*='py-'], [role='button'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='submit'], [type='button']), textarea";
+    "button, a[data-icon], a[class*='rounded'][class*='px-'][class*='py-'], [role='button'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='submit'], [type='button']), textarea";
 const PANELS =
     "[class*='bg-[#0'], [class*='bg-[#1'], [class*='bg-white/'], [class*='bg-black/'], [class*='bg-zinc-8'], [class*='bg-zinc-9']";
 // Card-shaped areas that carry no background class of their own: rounded and bordered, or the portal panels.
