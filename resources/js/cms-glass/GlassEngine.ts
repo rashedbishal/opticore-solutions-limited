@@ -1948,12 +1948,43 @@ export default class GlassEngine {
      */
     private paintOrder(): Item[] {
         const held = (i: Item) => i.el.hasAttribute('data-gl-lift');
+        const own = (i: Item) => (held(i) ? 2 : i.dom.on ? 1 : 0);
+        const rank = new Map<Item, number>();
+        const depth = new Map<Item, number>();
 
-        return [
-            ...this.items.filter((i) => !i.dom.on && !held(i)),
-            ...this.items.filter((i) => i.dom.on && !held(i)),
-            ...this.items.filter((i) => held(i)),
-        ];
+        // A piece is painted at least as late as every glass piece it sits inside, and always after them: a card
+        // that is reacting (the pointer is somewhere over it) must never be painted over the buttons it holds,
+        // which would hide their glass.
+        for (const item of this.items) {
+            let r = own(item);
+            let d = 0;
+
+            for (
+                let n = item.el.parentElement;
+                n && n !== this.root;
+                n = n.parentElement
+            ) {
+                const up = this.lookup.get(n);
+
+                if (up) {
+                    r = Math.max(r, own(up));
+                    d++;
+                }
+            }
+
+            rank.set(item, r);
+            depth.set(item, d);
+        }
+
+        return this.items
+            .map((item, index) => ({ item, index }))
+            .sort(
+                (a, b) =>
+                    (rank.get(a.item) ?? 0) - (rank.get(b.item) ?? 0) ||
+                    (depth.get(a.item) ?? 0) - (depth.get(b.item) ?? 0) ||
+                    a.index - b.index,
+            )
+            .map((x) => x.item);
     }
 
     private svgImages = new Map<string, HTMLImageElement>();
