@@ -2098,8 +2098,9 @@ html.cms-gl .cms-glass [data-gl-ov='panel'] {
     backdrop-filter: blur(1px) saturate(1.7) brightness(1.1);
     box-shadow:
         inset 0 0 0 1.5px rgba(255, 255, 255, 0.95),
-        inset 0 4px 8px rgba(255, 255, 255, 0.8),
-        inset 0 -4px 8px rgba(30, 30, 36, 0.22),
+        inset 0 0 0 3.5px rgba(205, 228, 255, 0.28),
+        inset 0 5px 5px -2px rgba(255, 255, 255, 0.95),
+        inset 0 -5px 8px rgba(30, 30, 36, 0.26),
         0 0 0 0.5px rgba(60, 64, 80, 0.45),
         0 12px 22px -6px rgba(20, 20, 26, 0.42),
         0 0 20px 4px rgba(255, 255, 255, 0.6) !important;

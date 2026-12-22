@@ -384,13 +384,13 @@ void main() {
   float d = sdf(p);
   float inside = 1.0 - smoothstep(-0.7, 0.7, d);
 
-  vec3 shade = vec3(0.10, 0.10, 0.12);
+  vec3 shade = mix(vec3(0.10, 0.10, 0.12), uTint.rgb * 0.5, uTint.a);   // a tinted control casts a tinted shadow
   float lift = 0.0;   // hovering or holding never grows the shadow, so it cannot fall on the pieces around it
   float sd = max(sdf(p - vec2(0.0, h * (0.30 + 0.16 * lift))), 0.0);
   float spread = h * (0.62 + 0.22 * lift);
   float cd = max(sdf(p - vec2(0.0, h * 0.08)), 0.0);
   float below = smoothstep(-h * 0.5, h * 1.0, p.y);
-  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45 * uShadowK;   // panels cast a gentler shadow; all are light at rest
+  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45 * uShadowK * (1.0 + 0.8 * uTint.a);   // panels cast a gentler shadow; all are light at rest
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale
                * (1.0 - clamp(uPress * 1.6, 0.0, 1.0));   // a held piece casts no shadow at all
@@ -456,7 +456,12 @@ void main() {
   }
   if (uSceneOn > 0.5 && uOverlay < 0.5 && uFrost < 0.5) {
     // the lens bends what lies under it (text, icons, colours), sharp, at the same bent coordinates as the waves
-    vec4 sc = texture2D(uS, view / uView);
+    // what lies under glass is soft, as in Apple's clip: the text beneath is seen blurred, never sharp
+    vec4 sc = texture2D(uS, view / uView) * 0.28;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 0.7854;
+      sc += texture2D(uS, (view + vec2(cos(a), sin(a)) * 2.8) / uView) * 0.09;
+    }
     behind = behind * (1.0 - sc.a) + sc.rgb;
   }
   if (uOverlay < 0.5) over(behind, mix(1.0, 0.3, uNest));
@@ -464,12 +469,12 @@ void main() {
   if (uOverlay < 0.5) over(vec3(1.0), (0.085 + 0.5 * uFrost + 0.5 * uHiCon) * (1.0 - uFlip));
   if (uOverlay < 0.5) over(vec3(0.04, 0.045, 0.06), 0.34 * uFlip);
 
-  // Tint: coloured glass. Over a bright ground the tone is deeper, over a dark ground lighter, and the ground
-  // still shows through, so the control keeps the character of glass instead of a flat fill.
+  // Tint: coloured glass. Over a bright ground the tone is bright and vivid, over a dark ground deeper, and the
+  // ground still shows through, so the control keeps the character of glass instead of a flat fill.
   if (uTint.a > 0.0 && uOverlay < 0.5) {
     float lum = dot(behind, vec3(0.299, 0.587, 0.114));
-    vec3 tone = clamp(uTint.rgb * mix(1.3, 0.72, lum) + vec3(0.07) * (1.0 - lum), 0.0, 1.0);
-    over(tone, uTint.a * (0.5 + 0.38 * lum));
+    vec3 tone = clamp(uTint.rgb * mix(0.6, 1.12, lum) + vec3(0.05) * lum, 0.0, 1.0);
+    over(tone, uTint.a * 0.84);
   }
 
   over(vec3(1.0), lit * (0.9 * exp(-depth / 1.1) + 0.10 * exp(-depth / 3.0)));
@@ -3520,10 +3525,16 @@ export default class GlassEngine {
                     // a lifted piece frosts what is under it; a mask or filter on it would cut holes in that frost
                     const lifted = el.hasAttribute('data-gl-lift');
 
-                    if (speed > 0.08 && !lifted) {
+                    // pressed, the label sinks into the light: it blurs and fades (Apple's touch)
+                    const sink =
+                        Math.min(Math.max(S.blur.x, 0), 1) *
+                        (this.a11y.motion ? 0 : 3.4);
+                    const soft = Math.max(speed, sink);
+
+                    if (soft > 0.08 && !lifted) {
                         el.style.setProperty(
                             'filter',
-                            `blur(${speed.toFixed(2)}px)`,
+                            `blur(${soft.toFixed(2)}px)`,
                         );
                     } else {
                         el.style.removeProperty('filter');
@@ -3544,7 +3555,7 @@ export default class GlassEngine {
                     if (press > 0.01 && !lifted) {
                         const fx = S.mouseX.x - dom.tx + w / 2;
                         const fy = S.mouseY.x - dom.ty + h / 2;
-                        const fade = `radial-gradient(circle 85px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.85).toFixed(3)}) 20%, #000)`;
+                        const fade = `radial-gradient(circle ${Math.max(85, w * 0.9).toFixed(0)}px at ${fx.toFixed(1)}px ${fy.toFixed(1)}px, rgba(0,0,0,${(1 - press * 0.9).toFixed(3)}) 25%, #000)`;
                         el.style.setProperty('mask-image', fade);
                         el.style.setProperty('-webkit-mask-image', fade);
                     } else {
