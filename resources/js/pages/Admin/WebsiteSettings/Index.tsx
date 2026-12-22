@@ -1,8 +1,9 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { Loader2, Mail, MapPin, Save, Share2 } from 'lucide-react';
+import { Mail, MapPin, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import {
     BehanceIcon,
@@ -325,22 +326,11 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
-                    <button
+                    <SaveAction
+                        label="Save Configuration"
                         disabled={processing}
-                        type="submit"
-                        className="relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white shadow-[0_0_22px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-400/50 hover:from-violet-500 hover:via-violet-400 hover:to-cyan-400 hover:shadow-[0_0_38px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] hover:before:translate-x-full disabled:opacity-50"
-                    >
-                        {processing ? (
-                            <>
-                                <Loader2 className="h-4 w-4 animate-spin" />{' '}
-                                Saving...
-                            </>
-                        ) : (
-                            <>
-                                <Save className="h-4 w-4" /> Save Configuration
-                            </>
-                        )}
-                    </button>
+                        processing={processing}
+                    />
                 </div>
             </form>
         </>

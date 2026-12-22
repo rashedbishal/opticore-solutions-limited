@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Rule {
@@ -64,13 +65,7 @@ function Editor({
                     ))}
                 </GlassSelect>
             </label>
-            <button
-                type="submit"
-                disabled={form.processing}
-                className="rounded-lg border border-white/10 px-3 py-1.5"
-            >
-                Save
-            </button>
+            <SaveAction label="Save" disabled={form.processing} />
         </form>
     );
 }

@@ -1,7 +1,8 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
-import { Loader2, Save, X } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
+
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -84,24 +85,15 @@ export default function ServiceCreate({
                 </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                    type="submit"
+                <SaveAction
+                    label="Create and add questions"
                     disabled={processing}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-                >
-                    {processing ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                        <Save className="h-4 w-4" />
-                    )}
-                    Create and add questions
-                </button>
-                <Link
+                    processing={processing}
+                />
+                <CancelAction
                     href={adminRoutes.services.index.url()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] py-2.5 text-sm text-zinc-300"
-                >
-                    <X className="h-4 w-4" /> Cancel
-                </Link>
+                    label="Cancel"
+                />
             </div>
         </form>
     );

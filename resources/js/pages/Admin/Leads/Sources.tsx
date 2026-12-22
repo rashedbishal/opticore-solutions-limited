@@ -19,14 +19,15 @@ import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
     INPUT,
     LABEL,
-    PRIMARY_BUTTON,
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
 import {
     AddAction,
+    CancelAction,
     DeleteAction,
     EditAction,
+    SaveAction,
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { formatDateTime } from '@/lib/leadColors';
@@ -649,24 +650,15 @@ function SourceForm({
                                 );
                             })}
                             <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
-                                <button
-                                    type="button"
+                                <CancelAction
+                                    label="Cancel"
                                     onClick={onClose}
-                                    className={SECONDARY_BUTTON}
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
+                                />
+                                <SaveAction
+                                    label="Save"
                                     disabled={form.processing}
-                                    className={PRIMARY_BUTTON}
-                                >
-                                    {form.processing ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                    ) : (
-                                        'Save'
-                                    )}
-                                </button>
+                                    processing={form.processing}
+                                />
                             </div>
                         </form>
                     </motion.div>

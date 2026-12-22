@@ -10,10 +10,13 @@ import {
     INPUT,
     LABEL,
     PRIMARY_BUTTON,
-    SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    CancelAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import scoring from '@/routes/admin/leads/scoring';
 
@@ -311,13 +314,7 @@ export default function ScoringRules({ rules, fields }: Props) {
                     </label>
                     <div className="flex gap-2">
                         {editingId && (
-                            <button
-                                type="button"
-                                onClick={reset}
-                                className={SECONDARY_BUTTON}
-                            >
-                                Cancel
-                            </button>
+                            <CancelAction label="Cancel" onClick={reset} />
                         )}
                         <button
                             type="submit"

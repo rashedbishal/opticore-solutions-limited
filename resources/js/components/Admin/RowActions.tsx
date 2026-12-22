@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { Link } from '@inertiajs/react';
-import { Edit, Eye, Plus, Trash2 } from 'lucide-react';
+import { Check, Edit, Eye, Loader2, Plus, Trash2, Undo2 } from 'lucide-react';
 
 /**
  * Icon-only actions for a table row: round glass buttons (labelled for screen readers and as a tooltip). One look
@@ -139,6 +139,83 @@ export function AddAction({
             className={cls}
         >
             <Plus className="h-5 w-5" />
+        </button>
+    );
+}
+
+const BIG =
+    'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full px-0 py-0';
+
+/** Save / update / create: a round blue glass check, with a spinner while it works. */
+export function SaveAction({
+    label = 'Save',
+    type = 'submit',
+    onClick,
+    disabled = false,
+    processing = false,
+}: {
+    label?: string;
+    type?: 'button' | 'submit';
+    onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+    disabled?: boolean;
+    processing?: boolean;
+}) {
+    return (
+        <button
+            type={type}
+            data-icon
+            aria-label={label}
+            title={label}
+            disabled={disabled || processing}
+            onClick={onClick}
+            className={`${BIG} bg-gradient-to-br from-violet-600 to-cyan-500 text-white disabled:opacity-50`}
+        >
+            {processing ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+                <Check className="h-5 w-5" />
+            )}
+        </button>
+    );
+}
+
+/** Cancel / back out: a round neutral glass undo arrow, as a link or a button. */
+export function CancelAction({
+    href,
+    onClick,
+    label = 'Cancel',
+    disabled = false,
+}: {
+    href?: string;
+    onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
+    label?: string;
+    disabled?: boolean;
+}) {
+    if (href) {
+        return (
+            <Link
+                href={href}
+                data-icon
+                aria-label={label}
+                title={label}
+                className={BIG}
+            >
+                <Undo2 className="h-5 w-5" />
+            </Link>
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            data-icon
+            aria-label={label}
+            title={label}
+            disabled={disabled}
+            onClick={onClick}
+            className={`${BIG} disabled:opacity-50`}
+        >
+            <Undo2 className="h-5 w-5" />
         </button>
     );
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -63,10 +64,9 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
                 >
                     {entry.approved ? 'Approved' : 'Waiting for approval'}
                 </span>
-                <button
+                <SaveAction
+                    label="Save"
                     type="button"
-                    className={BUTTON}
-                    disabled={!changed}
                     onClick={() =>
                         router.put(
                             routes.knowledge.update.url(entry.id),
@@ -74,9 +74,8 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
                             { preserveScroll: true },
                         )
                     }
-                >
-                    Save
-                </button>
+                    disabled={!changed}
+                />
                 {isSuper && !entry.approved && !changed && (
                     <button
                         type="button"

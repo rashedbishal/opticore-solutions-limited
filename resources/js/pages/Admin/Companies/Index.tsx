@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -92,9 +93,9 @@ function CompanyRow({
                     onChange={(e) => setBillingEmail(e.target.value)}
                     className="rounded border border-white/10 bg-transparent px-2 py-1"
                 />
-                <button
+                <SaveAction
+                    label="Save"
                     type="button"
-                    className="text-cyan-300"
                     onClick={() =>
                         router.put(
                             routes.billing.url(company.id),
@@ -105,9 +106,7 @@ function CompanyRow({
                             { preserveScroll: true },
                         )
                     }
-                >
-                    Save
-                </button>
+                />
             </span>
             <span className="flex w-full flex-wrap gap-3 text-xs">
                 {features.map((f) => (

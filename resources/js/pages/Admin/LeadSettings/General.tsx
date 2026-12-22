@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Loader2 } from 'lucide-react';
+
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -9,9 +9,9 @@ import {
     CARD_TITLE,
     INPUT,
     LABEL,
-    PRIMARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import generalRoutes from '@/routes/admin/lead-settings/general';
 
@@ -306,17 +306,11 @@ export default function LeadGeneralSettings({
             </section>
 
             <div className="flex justify-end">
-                <button
-                    type="submit"
+                <SaveAction
+                    label="Save Settings"
                     disabled={form.processing}
-                    className={PRIMARY_BUTTON}
-                >
-                    {form.processing ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                        'Save Settings'
-                    )}
-                </button>
+                    processing={form.processing}
+                />
             </div>
         </form>
     );

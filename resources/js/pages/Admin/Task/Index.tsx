@@ -17,6 +17,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import {
     AddAction,
+    CancelAction,
     DeleteAction,
     EditAction,
     ViewAction,
@@ -730,13 +731,10 @@ export default function TaskIndex({ tasks, filters }: Props) {
                             </div>
 
                             <div className="flex gap-3">
-                                <button
-                                    type="button"
+                                <CancelAction
+                                    label="Cancel"
                                     onClick={closeDeliveryModal}
-                                    className="relative flex-1 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-300 transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white hover:shadow-[0_0_14px_rgba(124,58,237,0.1)] hover:before:translate-x-full"
-                                >
-                                    Cancel
-                                </button>
+                                />
                                 <button
                                     type="submit"
                                     disabled={

@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
@@ -11,8 +12,6 @@ const INPUT =
 const LABEL =
     'mb-1 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase';
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
-const PRIMARY =
-    'rounded-lg border border-violet-400/30 bg-violet-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50';
 const BUTTON =
     'rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-zinc-200';
 
@@ -60,9 +59,9 @@ function StatusRow({ status }: { status: Status }) {
                 />
                 Counts as finished
             </label>
-            <button
+            <SaveAction
+                label="Save"
                 type="button"
-                className={BUTTON}
                 onClick={() =>
                     router.put(
                         routes.update.url(status.id),
@@ -70,9 +69,7 @@ function StatusRow({ status }: { status: Status }) {
                         { preserveScroll: true },
                     )
                 }
-            >
-                Save
-            </button>
+            />
             <button
                 type="button"
                 className={BUTTON}
@@ -258,13 +255,10 @@ export default function ProjectIndex({
                 {errors.order && (
                     <p className="text-xs text-red-400">{errors.order}</p>
                 )}
-                <button
-                    type="submit"
+                <SaveAction
+                    label="Create project"
                     disabled={form.processing || !form.data.service_order_id}
-                    className={PRIMARY}
-                >
-                    Create project
-                </button>
+                />
             </form>
 
             <div className={CARD}>

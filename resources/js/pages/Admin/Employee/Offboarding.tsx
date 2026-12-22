@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
@@ -130,13 +131,10 @@ function Settlement({
                 />
                 Paid
             </label>
-            <button
-                type="submit"
-                className={SECONDARY}
+            <SaveAction
+                label="Save"
                 disabled={form.processing || form.data.settlement_amount === ''}
-            >
-                Save
-            </button>
+            />
         </form>
     );
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -99,13 +100,7 @@ export default function Agency({
                     </div>
                 ))}
                 <div className="flex items-center gap-4">
-                    <button
-                        type="submit"
-                        disabled={form.processing}
-                        className="rounded-lg border border-violet-400/30 bg-violet-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                    >
-                        Save
-                    </button>
+                    <SaveAction label="Save" disabled={form.processing} />
                     <Link
                         href={adminRoutes.configuration.index.url()}
                         className="text-sm text-cyan-300"

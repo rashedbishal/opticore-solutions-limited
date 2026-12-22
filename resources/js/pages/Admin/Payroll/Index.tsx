@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
@@ -81,10 +82,9 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                     onChange={(ev) => setFrom(ev.target.value)}
                     className={INPUT}
                 />
-                <button
+                <SaveAction
+                    label="Save"
                     type="button"
-                    className={BUTTON}
-                    disabled={!gross}
                     onClick={() =>
                         router.post(
                             routes.salary.url(e.id),
@@ -92,9 +92,8 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                             { preserveScroll: true },
                         )
                     }
-                >
-                    Save
-                </button>
+                    disabled={!gross}
+                />
                 <div className="mt-1 space-x-2">
                     <input
                         aria-label={`Bank for ${e.name}`}

@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import { ArrowRight, Loader2, LogOut } from 'lucide-react';
 import {
     MODAL_BACKDROP_STYLE,
     MODAL_EXIT,
@@ -85,20 +86,30 @@ export default function LockModal({
                                 {error}
                             </p>
                         )}
-                        <div className="flex flex-col gap-2 sm:flex-row-reverse">
-                            <button
-                                type="submit"
-                                disabled={processing || secret === ''}
-                                className="rounded-full px-6 py-2.5 text-sm font-semibold"
-                            >
-                                Continue
-                            </button>
+                        <div className="flex items-center justify-end gap-3">
                             <button
                                 type="button"
+                                data-icon
+                                aria-label="Sign out"
+                                title="Sign out"
                                 onClick={onSignOut}
-                                className="rounded-full px-6 py-2.5 text-sm"
+                                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full px-0 py-0"
                             >
-                                Sign out
+                                <LogOut className="h-5 w-5" />
+                            </button>
+                            <button
+                                type="submit"
+                                data-icon
+                                aria-label="Continue"
+                                title="Continue"
+                                disabled={processing || secret === ''}
+                                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 px-0 py-0 text-white disabled:opacity-50"
+                            >
+                                {processing ? (
+                                    <Loader2 className="h-5 w-5 animate-spin" />
+                                ) : (
+                                    <ArrowRight className="h-5 w-5" />
+                                )}
                             </button>
                         </div>
                     </motion.form>

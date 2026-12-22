@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -53,9 +54,9 @@ function Row({ item }: { item: Item }) {
                 onChange={(e) => setKeywords(e.target.value)}
                 className={`${INPUT} flex-1`}
             />
-            <button
+            <SaveAction
+                label="Save"
                 type="button"
-                className="rounded-lg border border-white/10 px-3 py-1.5"
                 onClick={() =>
                     router.put(
                         adminRoutes.portfolios.details.update.url(item.id),
@@ -67,9 +68,7 @@ function Row({ item }: { item: Item }) {
                         { preserveScroll: true },
                     )
                 }
-            >
-                Save
-            </button>
+            />
         </li>
     );
 }

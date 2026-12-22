@@ -4,6 +4,7 @@ import { AnimatePresence, m as motion } from 'framer-motion';
 import { Copy, GitMerge } from 'lucide-react';
 import { useState } from 'react';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '@/components/Admin/Leads/ui';
+import { CancelAction } from '@/components/Admin/RowActions';
 import { formatDate } from '@/lib/leadColors';
 import leadRoutes from '@/routes/admin/leads';
 import duplicateRoutes from '@/routes/admin/leads/duplicates';
@@ -247,13 +248,7 @@ function MergeDialog({
                 )}
 
                 <div className="mt-6 flex justify-end gap-2">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className={SECONDARY_BUTTON}
-                    >
-                        Cancel
-                    </button>
+                    <CancelAction label="Cancel" onClick={onClose} />
                     <button
                         type="button"
                         disabled={processing}

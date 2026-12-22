@@ -14,7 +14,6 @@ import {
     KeyRound,
     Loader2,
     Radio,
-    Save,
     ShieldAlert,
     UserCheck,
     Users,
@@ -29,7 +28,11 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
-import { DeleteAction } from '@/components/Admin/RowActions';
+import {
+    CancelAction,
+    DeleteAction,
+    SaveAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 
@@ -324,13 +327,10 @@ function OverrideModal({
                             )}
 
                             <div className="mt-5 flex gap-3">
-                                <button
-                                    type="button"
+                                <CancelAction
+                                    label="Cancel"
                                     onClick={onClose}
-                                    className="flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white"
-                                >
-                                    Cancel
-                                </button>
+                                />
                                 <button
                                     type="submit"
                                     disabled={processing || !password}
@@ -587,13 +587,10 @@ export default function MealManagementOverview({
                             />
                         </div>
                         <div className="flex gap-3">
-                            <button
-                                type="submit"
+                            <SaveAction
+                                label="Save"
                                 disabled={itemForm.processing}
-                                className={PRIMARY_BUTTON + ' flex-1'}
-                            >
-                                <Save className="h-4 w-4" /> Save
-                            </button>
+                            />
                             <button
                                 type="button"
                                 disabled={itemForm.processing}
@@ -679,13 +676,10 @@ export default function MealManagementOverview({
                                     settingsForm.errors.lock_time}
                             </p>
                         )}
-                        <button
-                            type="submit"
+                        <SaveAction
+                            label="Save Schedule"
                             disabled={settingsForm.processing}
-                            className={PRIMARY_BUTTON + ' w-full'}
-                        >
-                            <Save className="h-4 w-4" /> Save Schedule
-                        </button>
+                        />
                     </form>
                 </div>
             </div>

@@ -1,15 +1,10 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import {
-    AlertCircle,
-    ChevronLeft,
-    Loader2,
-    Paperclip,
-    Trash2,
-} from 'lucide-react';
+import { AlertCircle, ChevronLeft, Paperclip, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import UserSearchCombobox from '@/components/Admin/UserSearchCombobox';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -451,26 +446,15 @@ export default function CreateTask({
                     </div>
 
                     <div className="flex items-center justify-end gap-4 border-t border-violet-500/10 pt-6">
-                        <Link
+                        <CancelAction
                             href={adminRoutes.tasks.index.url()}
-                            className="relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-300 transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white hover:shadow-[0_0_14px_rgba(124,58,237,0.1)] hover:before:translate-x-full"
-                        >
-                            Cancel
-                        </Link>
-                        <button
-                            type="submit"
+                            label="Cancel"
+                        />
+                        <SaveAction
+                            label="Save Task"
                             disabled={processing || !!fileSizeError}
-                            className="relative flex items-center gap-2 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_0_22px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-400/50 hover:from-violet-500 hover:via-violet-400 hover:to-cyan-400 hover:shadow-[0_0_38px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] hover:before:translate-x-full disabled:opacity-50"
-                        >
-                            {processing ? (
-                                <>
-                                    <Loader2 className="h-4 w-4 animate-spin" />{' '}
-                                    Saving...
-                                </>
-                            ) : (
-                                'Save Task'
-                            )}
-                        </button>
+                            processing={processing}
+                        />
                     </div>
                 </form>
             </div>

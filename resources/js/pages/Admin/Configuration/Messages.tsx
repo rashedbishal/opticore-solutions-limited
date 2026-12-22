@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Template {
@@ -65,13 +66,10 @@ function Editor({ template }: { template: Template }) {
                     {message}
                 </p>
             ))}
-            <button
-                type="submit"
+            <SaveAction
+                label="Save"
                 disabled={form.processing || !form.isDirty}
-                className="rounded-lg border border-white/10 px-3 py-1.5 disabled:opacity-40"
-            >
-                Save
-            </button>
+            />
             {template.changed && (
                 <button
                     type="button"

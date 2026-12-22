@@ -2,12 +2,8 @@ import type { FormEvent } from 'react';
 import { useForm } from '@inertiajs/react';
 import { KeyRound, Trash2, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import {
-    INPUT,
-    LABEL,
-    PRIMARY_BUTTON,
-    SECONDARY_BUTTON,
-} from '@/components/Admin/Leads/ui';
+import { INPUT, LABEL, PRIMARY_BUTTON } from '@/components/Admin/Leads/ui';
+import { CancelAction } from '@/components/Admin/RowActions';
 import useEscapeKey from '@/hooks/useEscapeKey';
 import files from '@/routes/admin/application-log/files';
 
@@ -161,13 +157,7 @@ export default function DeleteLogFileDialog({ fileName, onClose }: Props) {
                     )}
 
                     <div className="flex justify-end gap-2">
-                        <button
-                            type="button"
-                            className={SECONDARY_BUTTON}
-                            onClick={onClose}
-                        >
-                            Cancel
-                        </button>
+                        <CancelAction label="Cancel" onClick={onClose} />
                         <button
                             type="submit"
                             disabled={

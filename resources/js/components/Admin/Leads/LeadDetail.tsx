@@ -45,6 +45,7 @@ import {
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import {
     badgeClass,
     dotClass,
@@ -488,15 +489,7 @@ function DateCard({
                         </button>
                     )}
                     {canCancel && (
-                        <button
-                            type="button"
-                            onClick={onCancel}
-                            className={SECONDARY_BUTTON}
-                            title="Cancel"
-                        >
-                            <X className="h-4 w-4" />
-                            <span className="hidden sm:inline">Cancel</span>
-                        </button>
+                        <CancelAction label="Cancel" onClick={onCancel} />
                     )}
                 </div>
             </div>
@@ -560,24 +553,12 @@ function FormButtons({
 }) {
     return (
         <div className="flex justify-end gap-2 pt-1">
-            <button
-                type="button"
-                onClick={onCancel}
-                className={SECONDARY_BUTTON}
-            >
-                Cancel
-            </button>
-            <button
-                type="submit"
+            <CancelAction label="Cancel" onClick={onCancel} />
+            <SaveAction
+                label="Save"
                 disabled={processing}
-                className={PRIMARY_BUTTON}
-            >
-                {processing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                    'Save'
-                )}
-            </button>
+                processing={processing}
+            />
         </div>
     );
 }

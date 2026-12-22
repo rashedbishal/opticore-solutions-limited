@@ -10,10 +10,13 @@ import {
     INPUT,
     LABEL,
     PRIMARY_BUTTON,
-    SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    CancelAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import catalog from '@/routes/admin/leads/catalog';
 
@@ -187,15 +190,7 @@ export default function CustomFields({ fields, typeOptions }: Props) {
                     </label>
                 </div>
                 <div className="flex justify-end gap-2 sm:col-span-2">
-                    {editing && (
-                        <button
-                            type="button"
-                            onClick={reset}
-                            className={SECONDARY_BUTTON}
-                        >
-                            Cancel
-                        </button>
-                    )}
+                    {editing && <CancelAction label="Cancel" onClick={reset} />}
                     <button
                         type="submit"
                         disabled={form.processing}

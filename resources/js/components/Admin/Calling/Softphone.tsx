@@ -15,6 +15,7 @@ import {
     X,
 } from 'lucide-react';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { CancelAction } from '@/components/Admin/RowActions';
 import leadRoutes from '@/routes/admin/leads';
 import { AnswerSession } from './AnswerSession';
 import { callInApp, isAppPhone } from './appHandoff';
@@ -575,16 +576,12 @@ export default function Softphone({
                                                   'Connecting…')}
                                         </p>
                                         {active instanceof OutboundSession && (
-                                            <button
-                                                type="button"
+                                            <CancelAction
+                                                label="Cancel"
                                                 onClick={() =>
                                                     void cancelOutgoing()
                                                 }
-                                                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500"
-                                            >
-                                                <PhoneOff className="h-4 w-4" />
-                                                Cancel
-                                            </button>
+                                            />
                                         )}
                                     </>
                                 )}

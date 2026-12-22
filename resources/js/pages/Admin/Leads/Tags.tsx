@@ -9,9 +9,12 @@ import {
     INPUT,
     LABEL,
     PRIMARY_BUTTON,
-    SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
-import { DeleteAction, EditAction } from '@/components/Admin/RowActions';
+import {
+    CancelAction,
+    DeleteAction,
+    EditAction,
+} from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { badgeClass, dotClass } from '@/lib/leadColors';
 import catalog from '@/routes/admin/leads/catalog';
@@ -112,13 +115,7 @@ export default function Tags({ tags, colorOptions }: Props) {
                 </div>
                 <div className="flex justify-end gap-2">
                     {editingId && (
-                        <button
-                            type="button"
-                            onClick={reset}
-                            className={SECONDARY_BUTTON}
-                        >
-                            Cancel
-                        </button>
+                        <CancelAction label="Cancel" onClick={reset} />
                     )}
                     <button
                         type="submit"

@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { downloadInvoice } from '@/actions/App/Http/Controllers/Admin/TransactionController';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
+import { CancelAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -1231,13 +1232,10 @@ export default function TransactionIndex({
                                     )}
 
                                     <div className="mt-5 flex gap-3">
-                                        <button
-                                            type="button"
+                                        <CancelAction
+                                            label="Cancel"
                                             onClick={closeEraseModal}
-                                            className="relative flex-1 overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white hover:shadow-[0_0_14px_rgba(124,58,237,0.1)] hover:before:translate-x-full"
-                                        >
-                                            Cancel
-                                        </button>
+                                        />
                                         <motion.button
                                             type="submit"
                                             disabled={
@@ -1444,13 +1442,10 @@ export default function TransactionIndex({
                                         </p>
 
                                         <div className="mt-5 flex gap-3">
-                                            <button
-                                                type="button"
+                                            <CancelAction
+                                                label="Cancel"
                                                 onClick={closeClearAllModal}
-                                                className={cancelButtonClasses}
-                                            >
-                                                Cancel
-                                            </button>
+                                            />
                                             <motion.button
                                                 type="button"
                                                 onClick={proceedToAdminPassword}

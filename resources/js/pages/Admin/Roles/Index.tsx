@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Role {
@@ -221,24 +222,19 @@ export default function RolesIndex({
                     </div>
 
                     <div className="mt-6 flex gap-3">
-                        <button
+                        <SaveAction
+                            label="Create role"
                             type="button"
+                            onClick={save}
                             disabled={
                                 form.processing || form.data.name.trim() === ''
                             }
-                            onClick={save}
-                            className="px-6 py-2.5 text-sm font-semibold text-white"
-                        >
-                            {editing ? 'Save role' : 'Create role'}
-                        </button>
+                        />
                         {editing && (
-                            <button
-                                type="button"
+                            <CancelAction
+                                label="Cancel"
                                 onClick={() => start(null)}
-                                className="px-6 py-2.5 text-sm font-semibold text-zinc-300"
-                            >
-                                Cancel
-                            </button>
+                            />
                         )}
                     </div>
                 </div>

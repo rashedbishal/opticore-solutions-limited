@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SELECT } from '@/components/Admin/Leads/ui';
+import { CancelAction } from '@/components/Admin/RowActions';
 
 interface Props {
     admin: { id: number; name: string; owned_leads_count: number } | null;
@@ -93,13 +94,7 @@ export default function LeadTransferDeleteDialog({
                             </p>
                         )}
                         <div className="mt-6 flex justify-end gap-3">
-                            <button
-                                type="button"
-                                onClick={onCancel}
-                                className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white"
-                            >
-                                Cancel
-                            </button>
+                            <CancelAction label="Cancel" onClick={onCancel} />
                             <button
                                 type="button"
                                 disabled={receiverId === ''}

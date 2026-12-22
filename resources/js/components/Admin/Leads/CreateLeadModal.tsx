@@ -9,9 +9,9 @@ import {
     INPUT,
     LABEL,
     PRIMARY_BUTTON,
-    SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
+import { CancelAction } from '@/components/Admin/RowActions';
 import useEscapeKey from '@/hooks/useEscapeKey';
 import leadRoutes from '@/routes/admin/leads';
 
@@ -336,13 +336,7 @@ export default function CreateLeadModal({
                             </label>
 
                             <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
-                                <button
-                                    type="button"
-                                    onClick={close}
-                                    className={SECONDARY_BUTTON}
-                                >
-                                    Cancel
-                                </button>
+                                <CancelAction label="Cancel" onClick={close} />
                                 <button
                                     type="submit"
                                     disabled={form.processing}

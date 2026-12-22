@@ -1,14 +1,16 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { Loader2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import {
     AddAction,
+    CancelAction,
     DeleteAction,
     EditAction,
+    SaveAction,
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import currencyRoutes from '@/routes/admin/lead-settings/currencies';
@@ -23,10 +25,6 @@ interface Props {
     currencies: Currency[];
 }
 
-const PRIMARY_BUTTON =
-    'relative flex items-center gap-2 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_22px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all hover:border-violet-400/50 hover:from-violet-500 hover:via-violet-400 hover:to-cyan-400 disabled:opacity-50';
-const SECONDARY_BUTTON =
-    'rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-300 transition-all hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white';
 const LABEL =
     'mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase';
 const INPUT =
@@ -245,27 +243,15 @@ export default function LeadCurrenciesIndex({ currencies }: Props) {
                                 </div>
 
                                 <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
-                                    <button
-                                        type="button"
+                                    <CancelAction
+                                        label="Cancel"
                                         onClick={closeModal}
-                                        className={SECONDARY_BUTTON}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
+                                    />
+                                    <SaveAction
+                                        label="Save Currency"
                                         disabled={form.processing}
-                                        className={PRIMARY_BUTTON}
-                                    >
-                                        {form.processing ? (
-                                            <>
-                                                <Loader2 className="h-4 w-4 animate-spin" />{' '}
-                                                Saving...
-                                            </>
-                                        ) : (
-                                            'Save Currency'
-                                        )}
-                                    </button>
+                                        processing={form.processing}
+                                    />
                                 </div>
                             </form>
                         </motion.div>

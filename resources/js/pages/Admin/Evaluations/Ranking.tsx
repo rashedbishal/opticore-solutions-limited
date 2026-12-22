@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
     'rounded-lg border border-white/8 bg-white/4 px-2 py-1.5 text-sm text-white outline-none focus:border-violet-500/50';
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-4';
-const BUTTON =
-    'rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-200 disabled:opacity-50';
 
 interface Row {
     department_id: number;
@@ -67,10 +66,9 @@ function DepartmentRow({
                 onChange={(e) => setNote(e.target.value)}
                 className={`${INPUT} w-48`}
             />
-            <button
+            <SaveAction
+                label="Save"
                 type="button"
-                className={BUTTON}
-                disabled={score === ''}
                 onClick={() =>
                     router.post(
                         routes.score.url(),
@@ -83,9 +81,8 @@ function DepartmentRow({
                         { preserveScroll: true },
                     )
                 }
-            >
-                Save
-            </button>
+                disabled={score === ''}
+            />
             {row.tied && canSettle && (
                 <label className="w-full text-right text-xs text-amber-300">
                     Tie: give this one a place (1 comes first)

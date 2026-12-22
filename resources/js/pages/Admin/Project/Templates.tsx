@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -455,17 +456,14 @@ export default function Templates({
                         ))}
                     </GlassSelect>
                 </label>
-                <button
-                    type="submit"
-                    className={BUTTON}
+                <SaveAction
+                    label="Create template"
                     disabled={
                         form.processing ||
                         !form.data.name ||
                         !form.data.department_id
                     }
-                >
-                    Create template
-                </button>
+                />
             </form>
 
             <Link

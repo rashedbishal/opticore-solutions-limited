@@ -2,12 +2,13 @@ import type { LeadRoleValue } from '@/components/Admin/LeadRoleCheckboxGroup';
 import type { SectionOption } from '@/components/Admin/PermissionCheckboxGroup';
 import type { ScopedOption } from '@/components/Admin/PermissionCheckboxGroup';
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
-import { Loader2 } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
+
 import { useState } from 'react';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { LeadRoleCheckboxGroup } from '@/components/Admin/LeadRoleCheckboxGroup';
 import { PermissionCheckboxGroup } from '@/components/Admin/PermissionCheckboxGroup';
+import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -230,27 +231,16 @@ export default function UserEdit({
 
                     <div className="flex gap-4 border-t border-violet-500/10 pt-4">
                         {canEditProfile && (
-                            <button
+                            <SaveAction
+                                label="Update Admin"
                                 disabled={processing}
-                                type="submit"
-                                className="relative flex items-center gap-2 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_22px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-400/50 hover:from-violet-500 hover:via-violet-400 hover:to-cyan-400 hover:shadow-[0_0_38px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] hover:before:translate-x-full disabled:opacity-50"
-                            >
-                                {processing ? (
-                                    <>
-                                        <Loader2 className="h-4 w-4 animate-spin" />{' '}
-                                        Updating...
-                                    </>
-                                ) : (
-                                    'Update Admin'
-                                )}
-                            </button>
+                                processing={processing}
+                            />
                         )}
-                        <Link
+                        <CancelAction
                             href={adminRoutes.users.index.url()}
-                            className="relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-zinc-300 transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-500/25 hover:bg-violet-500/[0.08] hover:text-white hover:shadow-[0_0_14px_rgba(124,58,237,0.1)] hover:before:translate-x-full"
-                        >
-                            Cancel
-                        </Link>
+                            label="Cancel"
+                        />
                     </div>
                 </form>
             </div>

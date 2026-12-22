@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -142,9 +143,9 @@ function NameRow({
                     </label>
                 </>
             )}
-            <button
+            <SaveAction
+                label="Save"
                 type="button"
-                className={BUTTON}
                 onClick={() =>
                     act(
                         'put',
@@ -170,9 +171,7 @@ function NameRow({
                               },
                     )
                 }
-            >
-                Save
-            </button>
+            />
             <button
                 type="button"
                 className={GHOST}
@@ -270,9 +269,9 @@ function DepartmentRow({ department }: { department: Department }) {
                         </option>
                     ))}
                 </GlassSelect>
-                <button
+                <SaveAction
+                    label="Save"
                     type="button"
-                    className={BUTTON}
                     onClick={() =>
                         act('put', routes.update.url(department.id), {
                             name,
@@ -280,9 +279,7 @@ function DepartmentRow({ department }: { department: Department }) {
                             team_leader_employee_id: leader || null,
                         })
                     }
-                >
-                    Save
-                </button>
+                />
                 <button
                     type="button"
                     className={GHOST}
@@ -314,15 +311,13 @@ function StepRow({ step }: { step: Step }) {
                 onChange={(e) => setTitle(e.target.value)}
                 className={`${INPUT} max-w-lg`}
             />
-            <button
+            <SaveAction
+                label="Save"
                 type="button"
-                className={BUTTON}
                 onClick={() =>
                     act('put', routes.update.url(step.id), { title })
                 }
-            >
-                Save
-            </button>
+            />
             <button
                 type="button"
                 className={GHOST}

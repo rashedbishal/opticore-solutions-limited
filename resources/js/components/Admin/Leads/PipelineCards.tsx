@@ -24,14 +24,15 @@ import {
     CARD_TITLE,
     INPUT,
     LABEL,
-    PRIMARY_BUTTON,
     SECONDARY_BUTTON,
     SELECT,
 } from '@/components/Admin/Leads/ui';
 import {
     AddAction,
+    CancelAction,
     DeleteAction,
     EditAction,
+    SaveAction,
 } from '@/components/Admin/RowActions';
 import { badgeClass, formatDate } from '@/lib/leadColors';
 import customFieldRoutes from '@/routes/admin/leads/custom-fields';
@@ -945,20 +946,8 @@ function FormFooter({
 }) {
     return (
         <div className="flex justify-end gap-2 sm:col-span-2">
-            <button
-                type="button"
-                onClick={onCancel}
-                className={SECONDARY_BUTTON}
-            >
-                Cancel
-            </button>
-            <button
-                type="submit"
-                disabled={processing}
-                className={PRIMARY_BUTTON}
-            >
-                Save
-            </button>
+            <CancelAction label="Cancel" onClick={onCancel} />
+            <SaveAction label="Save" disabled={processing} />
         </div>
     );
 }
