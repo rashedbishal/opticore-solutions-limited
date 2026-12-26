@@ -14,7 +14,7 @@ const POST_LABEL_OVERRIDES: Record<string, string> = {
     '/admin/subscriptions/offer-email': 'Sending Broadcasting Email',
     '/admin/subscriptions/custom-email': 'Sending Email',
 };
-const LOGO_SRC = '/images/logo/OSL-Logo.png';
+const LOGO_SRC = '/images/logo/opticore-ring.svg';
 
 const CORNER_BRACKETS = [
     'top-6 left-6 border-t border-l',
