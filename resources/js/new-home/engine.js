@@ -15,7 +15,11 @@ export function startNewHome(videos) {
     const cleanups = [];
     // The videos from the CMS (Website > Home videos): addresses of the reels' list and of the swarm's list. An empty
     // list makes that part play the built-in clips below, as the page did before the CMS.
-    const VIDEOS = { reels: (videos && videos.reels) || [], swarm: (videos && videos.swarm) || [] };
+    // (each video: its address, a title and a description; a plain address is accepted too)
+    const normalize = list => (Array.isArray(list) ? list : [])
+      .map(v => (typeof v === 'string' ? { url: v, title: '', description: '' } : { url: v && v.url, title: (v && v.title) || '', description: (v && v.description) || '' }))
+      .filter(v => v.url);
+    const VIDEOS = { reels: normalize(videos && videos.reels), swarm: normalize(videos && videos.swarm) };
     // Phones (a touch screen, small): the big full-screen layers are drawn at a lower resolution (pixel ratio 1.5
     // instead of up to 2), which cuts the graphics memory they need; desktops are not touched.
     const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 820;
@@ -1891,7 +1895,8 @@ export function startNewHome(videos) {
       const key = list && VIDEOS[list] && VIDEOS[list].length ? list : 'default';
       ocClipPool.pools = ocClipPool.pools || {};
       if (ocClipPool.pools[key]) return ocClipPool.pools[key];
-      const SOURCES = key !== 'default' ? VIDEOS[key]
+      const INFO = key !== 'default' ? VIDEOS[key] : null;     // (title and description of each video: the CMS's)
+      const SOURCES = key !== 'default' ? VIDEOS[key].map(v => v.url)
         : [1164, 1610, 2119, 3134, 4883, 5016, 9816, 34563].map(id => `https://assets.mixkit.co/videos/${id}/${id}-360.mp4`);
       // The graphics read at most 8 videos at once, so at most 8 players exist. With more videos than that, the players
       // take turns: roll(slot) gives a player the next video in the list (see initLogoReels and initVideoSwarm).
@@ -1931,7 +1936,76 @@ export function startNewHome(videos) {
         const now = users.size > 0;
         if (now !== was) videos.forEach(v => { if (now) v.play().catch(() => {}); else v.pause(); });
       };
-      return (ocClipPool.pools[key] = { videos, use, load, roll, rolling: SOURCES.length > SLOTS, active: () => users.size > 0 });
+      return (ocClipPool.pools[key] = {
+        videos, use, load, roll, rolling: SOURCES.length > SLOTS, active: () => users.size > 0,
+        videoAt: slot => slotVideo[slot],                  // which video (index in the list) a player has now
+        info: slot => (INFO ? INFO[slotVideo[slot]] || null : null),
+      });
+    }
+
+    /**
+     * The title and description of the reel under the pointer (or a touched reel), at the top left of the page:
+     * bare text whose lines rise out from behind a mask with a soft blur. Moving to another reel (after a short
+     * pause, so a pointer only passing over a reel does not make it flicker) the old text rises away as the new
+     * text comes up; leaving the reels, the text rises away and is gone. Written with textContent only.
+     */
+    function createReelCaption(before) {
+      const root = document.createElement('div');
+      root.className = 'oc-caption';
+      root.setAttribute('aria-live', 'polite');
+      before.before(root);
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const EASE_IN = 'cubic-bezier(0.22, 1, 0.36, 1)', EASE_OUT = 'cubic-bezier(0.5, 0, 0.75, 0)';
+      const PAUSE = 150;                                   // ms the pointer must stay on a reel before its text shows
+      let shownKey = -1, current = null, pendingKey = -2, pendingSince = 0;
+
+      const line = (tag, className, text) => {
+        const clip = document.createElement('div'); clip.className = 'oc-cap-clip';
+        const inner = document.createElement(tag); inner.className = className; inner.textContent = text;
+        clip.appendChild(inner);
+        return { clip, inner };
+      };
+      const make = info => {
+        const item = document.createElement('div'); item.className = 'oc-cap-item';
+        item.lines = [];
+        if (info.title) { const l = line('h2', 'oc-cap-title', info.title); item.append(l.clip); item.lines.push(l.inner); }
+        if (info.description) { const l = line('p', 'oc-cap-desc', info.description); item.append(l.clip); item.lines.push(l.inner); }
+        return item;
+      };
+      const play = (item, frames, options) => item.lines.map((el, i) => el.animate(frames, { ...options, delay: (options.delay || 0) + i * options.stagger, fill: 'both' }));
+      const enter = (item, delay) => play(item, reduce
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [{ transform: 'translateY(105%)', opacity: 0, filter: 'blur(6px)' }, { transform: 'translateY(0)', opacity: 1, filter: 'blur(0)' }],
+        { duration: reduce ? 300 : 760, easing: EASE_IN, stagger: 110, delay });
+      const leave = item => {
+        const animations = play(item, reduce
+          ? [{ opacity: 1 }, { opacity: 0 }]
+          : [{ transform: 'translateY(0)', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-105%)', opacity: 0, filter: 'blur(4px)' }],
+          { duration: reduce ? 200 : 380, easing: EASE_OUT, stagger: 40 });
+        const last = animations[animations.length - 1];
+        if (last) last.onfinish = () => item.remove(); else item.remove();
+      };
+      const hide = () => { if (current) { leave(current); current = null; } shownKey = -1; };
+      const show = (key, info) => {
+        // (swapping: the new text starts a little after the old one has begun to rise away, so they barely overlap)
+        const delay = current ? 140 : 0;
+        if (current) leave(current);
+        current = make(info);
+        root.appendChild(current);
+        enter(current, delay);
+        shownKey = key;
+      };
+      return {
+        // called every frame: key = which video is under the pointer (-1: none, or one without text), info = its text
+        set(key, info) {
+          if (key === shownKey) { pendingKey = -2; return; }
+          if (key < 0) { pendingKey = -2; hide(); return; }
+          const now = performance.now();
+          if (key !== pendingKey) { pendingKey = key; pendingSince = now; return; }
+          if (now - pendingSince >= PAUSE) { show(key, info); pendingKey = -2; }
+        },
+        destroy() { root.remove(); },
+      };
     }
 
     function initLogoReels(icon) {
@@ -1953,6 +2027,7 @@ export function startNewHome(videos) {
       const ENTER_AT = 48, FADE_FROM = 145, FADE_TO = 205; // video frames (see initLogoScroll)
       const LEAVE_BY = 24;                                 // going back, it fades out between frames 48 and 24
 
+      const caption = createReelCaption(document.getElementById('startNow'));
       const canvas = document.createElement('canvas');
       canvas.className = 'oc-reels';
       canvas.setAttribute('aria-hidden', 'true');
@@ -2152,6 +2227,8 @@ export function startNewHome(videos) {
         const h = !visible ? -1 : pointer ? reelAt(pointer[0], pointer[1]) : pinned;
         if (h !== hovered || h >= 0) showOnly(h);       // (kept up while hovering, so nothing else restarts the others)
         hovered = h;
+        const text = h >= 0 ? pool.info(h) : null;       // (the CMS's title and description of the reel under the pointer)
+        caption.set(text && (text.title || text.description) ? pool.videoAt(h) : -1, text);
         go += ((h >= 0 ? 0 : 1) - go) * Math.min(dt / 0.1, 1);   // (eases to a stop, or back up to speed)
         if (Math.abs(go - (h >= 0 ? 0 : 1)) < 0.002) go = h >= 0 ? 0 : 1;
         if (want) {
@@ -2225,6 +2302,7 @@ export function startNewHome(videos) {
         removeEventListener('blur', onBlur);
         if (hovered >= 0) showOnly(-1);
         pool.use('reels', false);
+        caption.destroy();
         canvas.remove();
       };
     }

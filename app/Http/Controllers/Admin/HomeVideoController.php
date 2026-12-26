@@ -27,6 +27,7 @@ class HomeVideoController extends Controller
             $lists[$list] = HomeVideo::query()->inList($list)->get()->map(fn (HomeVideo $video) => [
                 'id' => $video->id,
                 'title' => $video->title,
+                'description' => $video->description,
                 'status' => $video->status,
                 'error' => $video->error,
                 'is_active' => $video->is_active,
@@ -42,6 +43,7 @@ class HomeVideoController extends Controller
         return Inertia::render('Admin/HomeVideos/Index', [
             'lists' => $lists,
             'maxUploadKb' => (int) config('home-videos.max_upload_kb'),
+            'maxDescription' => (int) config('home-videos.max_description'),
             'maxSeconds' => (int) config('home-videos.max_seconds'),
         ]);
     }
@@ -51,6 +53,7 @@ class HomeVideoController extends Controller
         $data = $request->validate([
             'list' => ['required', Rule::in(config('home-videos.lists'))],
             'title' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:'.config('home-videos.max_description')],
             'file' => ['required', 'file', 'max:'.config('home-videos.max_upload_kb')],
         ]);
 
@@ -60,6 +63,7 @@ class HomeVideoController extends Controller
         $video = DB::transaction(fn () => HomeVideo::create([
             'list' => $data['list'],
             'title' => $this->titleFor($data['title'] ?? null, $file),
+            'description' => $this->cleanText($data['description'] ?? null),
             'status' => HomeVideo::PROCESSING,
             'source_path' => $this->keepUpload($file),
             'sort_order' => (int) HomeVideo::where('list', $data['list'])->max('sort_order') + 1,
@@ -76,11 +80,20 @@ class HomeVideoController extends Controller
         // (Inertia sends a form with a file as a POST with _method=PUT)
         $data = $request->validate([
             'title' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:'.config('home-videos.max_description')],
             'is_active' => ['required', 'boolean'],
             'file' => ['nullable', 'file', 'max:'.config('home-videos.max_upload_kb')],
         ]);
 
-        $homeVideo->update(['title' => $data['title'], 'is_active' => $data['is_active']]);
+        $homeVideo->update([
+            'title' => $data['title'],
+            'is_active' => $data['is_active'],
+        ]);
+
+        // (the description is only changed when the form sent it: the active switch in the list does not)
+        if (array_key_exists('description', $data)) {
+            $homeVideo->update(['description' => $this->cleanText($data['description'])]);
+        }
 
         if ($request->hasFile('file')) {
             // a new file replaces the old one: the old files go, and the new one is converted
@@ -135,6 +148,13 @@ class HomeVideoController extends Controller
     private function keepUpload(UploadedFile $file): string
     {
         return $file->store('home-videos/uploads', 'local');
+    }
+
+    private function cleanText(?string $text): ?string
+    {
+        $text = trim((string) $text);
+
+        return $text === '' ? null : $text;
     }
 
     private function titleFor(?string $title, UploadedFile $file): string

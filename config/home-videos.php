@@ -10,6 +10,7 @@ return [
     'ffprobe' => env('FFPROBE_BINARY', 'ffprobe'),
 
     'max_upload_kb' => 102400,          // 100 MB
+    'max_description' => 300,           // characters
     'max_seconds' => 15,
     'max_edge' => 640,
     'crf' => 34,

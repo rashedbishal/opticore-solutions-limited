@@ -18,7 +18,7 @@ class HomeVideo extends Model
     public const FAILED = 'failed';
 
     protected $fillable = [
-        'list', 'title', 'status', 'source_path', 'video_path', 'poster_path', 'width', 'height', 'duration',
+        'list', 'title', 'description', 'status', 'source_path', 'video_path', 'poster_path', 'width', 'height', 'duration',
         'size_bytes', 'error', 'is_active', 'sort_order',
     ];
 
@@ -63,10 +63,10 @@ class HomeVideo extends Model
     }
 
     /**
-     * What the new home page plays: for each list the addresses of its ready, active videos in order. The page plays
+     * What the new home page plays: for each list its ready, active videos in order (address, title, description). The page plays
      * 8 at a time and rolls the rest in. An empty list makes the page use its built-in clips.
      *
-     * @return array{reels: list<string>, swarm: list<string>}
+     * @return array{reels: list<array{url: string, title: string, description: ?string}>, swarm: list<array{url: string, title: string, description: ?string}>}
      */
     public static function forHomePage(): array
     {
@@ -78,8 +78,12 @@ class HomeVideo extends Model
                 ->where('status', self::READY)
                 ->where('is_active', true)
                 ->get()
-                ->map(fn (self $video) => $video->url())
-                ->filter()
+                ->filter(fn (self $video) => $video->url() !== null)
+                ->map(fn (self $video) => [
+                    'url' => $video->url(),
+                    'title' => $video->title,
+                    'description' => $video->description,
+                ])
                 ->values()
                 ->all();
         }

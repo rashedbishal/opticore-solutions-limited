@@ -26,6 +26,7 @@ type ListKey = 'reels' | 'swarm';
 interface HomeVideo {
     id: number;
     title: string;
+    description: string | null;
     status: 'processing' | 'ready' | 'failed';
     error: string | null;
     is_active: boolean;
@@ -41,6 +42,7 @@ interface Props {
     lists: Record<ListKey, HomeVideo[]>;
     maxUploadKb: number;
     maxSeconds: number;
+    maxDescription: number;
 }
 
 const TABS: { key: ListKey; label: string; hint: string }[] = [
@@ -67,6 +69,14 @@ function formatSize(bytes: number | null): string {
     return bytes < 1048576
         ? `${Math.round(bytes / 1024)} KB`
         : `${(bytes / 1048576).toFixed(1)} MB`;
+}
+
+/**
+ * A short preview of a description for the list. It is cut here, not with CSS (truncate): the glass layer measures
+ * text that CSS only hides, and the long hidden text ran under the Edit and Delete buttons and left dark spots by them.
+ */
+function preview(text: string): string {
+    return text.length > 110 ? `${text.slice(0, 110).trimEnd()}\u2026` : text;
 }
 
 function StatusChip({ video }: { video: HomeVideo }) {
@@ -102,12 +112,14 @@ function VideoForm({
     video,
     maxUploadKb,
     maxSeconds,
+    maxDescription,
     onDone,
 }: {
     list: ListKey;
     video: HomeVideo | null;
     maxUploadKb: number;
     maxSeconds: number;
+    maxDescription: number;
     onDone: () => void;
 }) {
     const isEditing = video !== null;
@@ -115,6 +127,7 @@ function VideoForm({
         _method: isEditing ? 'PUT' : 'POST',
         list,
         title: video?.title ?? '',
+        description: video?.description ?? '',
         is_active: video?.is_active ?? true,
         file: null as File | null,
     });
@@ -142,7 +155,9 @@ function VideoForm({
                 <label className={LABEL} htmlFor="hv-title">
                     Title{' '}
                     <span className="font-normal text-zinc-500 normal-case">
-                        (only for you in the CMS)
+                        {list === 'reels'
+                            ? '(shown on the home page when the reel is hovered)'
+                            : '(only for you in the CMS)'}
                     </span>
                 </label>
                 <input
@@ -158,6 +173,34 @@ function VideoForm({
                     <p className="mt-1 text-xs text-red-400">{errors.title}</p>
                 )}
             </div>
+
+            {list === 'reels' && (
+                <div>
+                    <label className={LABEL} htmlFor="hv-description">
+                        Description{' '}
+                        <span className="font-normal text-zinc-500 normal-case">
+                            (shown under the title, optional)
+                        </span>
+                    </label>
+                    <textarea
+                        id="hv-description"
+                        value={data.description}
+                        onChange={(e) => setData('description', e.target.value)}
+                        maxLength={maxDescription}
+                        rows={3}
+                        className="block w-full text-sm"
+                        placeholder="A short line about this video"
+                    />
+                    <p className="mt-1 text-right text-xs text-zinc-500">
+                        {data.description.length}/{maxDescription}
+                    </p>
+                    {errors.description && (
+                        <p className="mt-1 text-xs text-red-400">
+                            {errors.description}
+                        </p>
+                    )}
+                </div>
+            )}
 
             <div>
                 <label className={LABEL} htmlFor="hv-file">
@@ -232,6 +275,7 @@ export default function HomeVideosIndex({
     lists,
     maxUploadKb,
     maxSeconds,
+    maxDescription,
 }: Props) {
     const [tab, setTab] = useState<ListKey>('reels');
     const [formOpen, setFormOpen] = useState(false);
@@ -304,6 +348,7 @@ export default function HomeVideosIndex({
                     video={editing}
                     maxUploadKb={maxUploadKb}
                     maxSeconds={maxSeconds}
+                    maxDescription={maxDescription}
                     onDone={() => setFormOpen(false)}
                 />
             </FormModal>
@@ -420,6 +465,14 @@ export default function HomeVideosIndex({
                                         <p className="text-sm font-medium text-white">
                                             {video.title}
                                         </p>
+                                        {video.description && (
+                                            <p
+                                                title={video.description}
+                                                className="max-w-md text-xs text-zinc-400"
+                                            >
+                                                {preview(video.description)}
+                                            </p>
+                                        )}
                                         <p className="font-mono text-[11px] text-zinc-500">
                                             {[
                                                 video.width && video.height

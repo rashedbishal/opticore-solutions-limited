@@ -6,10 +6,16 @@ import markup from './markup.html?raw';
  * The new home page (the OSL demo, carried over unchanged). The page's markup is put in once and React never
  * touches it again: the demo's scripts add, move and remove elements inside it by themselves.
  */
-/** The videos from the CMS (Website > Home videos): the addresses of each list. */
+/** The videos from the CMS (Website > Home videos): each list's addresses, titles and descriptions. */
+export interface HomeVideo {
+    url: string;
+    title: string;
+    description: string | null;
+}
+
 export interface HomeVideos {
-    reels: string[];
-    swarm: string[];
+    reels: HomeVideo[];
+    swarm: HomeVideo[];
 }
 
 export default function NewHome({ videos }: { videos: HomeVideos }) {

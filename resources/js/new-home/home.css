@@ -566,3 +566,17 @@
       .om-drop { background: #f4f4fb; }
     }
   
+
+    /* ---------- the hovered reel's title and description (top left) ---------- */
+    .oc-caption {
+      position: absolute; z-index: 6; pointer-events: none;
+      left: clamp(18px, 3.4vw, 56px); top: clamp(20px, 4.4vh, 56px);
+      width: min(34rem, calc(100% - 2 * clamp(18px, 3.4vw, 56px)));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .oc-cap-item { position: absolute; left: 0; top: 0; width: 100%; }
+    .oc-cap-clip { overflow: hidden; padding: .08em 0 .16em; }
+    .oc-cap-clip + .oc-cap-clip { margin-top: .35rem; }
+    .oc-cap-title, .oc-cap-desc { margin: 0; will-change: transform, opacity, filter; }
+    .oc-cap-title { font-size: clamp(1.55rem, 2.7vw, 2.7rem); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: #0b3a91; }
+    .oc-cap-desc { font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.5; color: rgba(11, 58, 145, .66); white-space: pre-line; }
