@@ -11,58 +11,6 @@
  */
 import Lenis from 'lenis-osl-demo';
 
-/** A small on-screen log for ?debug=1 (a no-op otherwise): device facts, started parts, errors, lost WebGL contexts. */
-function createDebugLog(enabled) {
-    if (!enabled) { const quiet = () => {}; quiet.stop = () => {}; return quiet; }
-    const box = document.createElement('pre');
-    box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;margin:0;padding:6px 8px;' +
-        'font:10px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);z-index:2147483647;white-space:pre-wrap;pointer-events:none;';
-    document.body.appendChild(box);
-    const lines = [];
-    const note = (text) => {
-        lines.push(((performance.now() / 1000).toFixed(1) + 's ').padStart(7) + text);
-        if (lines.length > 60) lines.shift();
-        box.textContent = lines.join('\n');
-        box.scrollTop = box.scrollHeight;
-    };
-    const onError = (e) => note('ERROR ' + e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno);
-    const onRejection = (e) => note('REJECTED ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
-    const onLost = (e) => note('WEBGL LOST on canvas.' + (e.target && e.target.className));
-    const onRestored = (e) => note('webgl restored on canvas.' + (e.target && e.target.className));
-    window.addEventListener('error', onError);
-    window.addEventListener('unhandledrejection', onRejection);
-    window.addEventListener('webglcontextlost', onLost, true);
-    window.addEventListener('webglcontextrestored', onRestored, true);
-    const realError = console.error;
-    console.error = (...args) => { note('console.error ' + args.map(a => (a && a.message) || String(a)).join(' ').slice(0, 160)); realError.apply(console, args); };
-    note('UA ' + navigator.userAgent.slice(0, 140));
-    note('screen ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' mem ' + (navigator.deviceMemory || '?') + 'GB cores ' + (navigator.hardwareConcurrency || '?'));
-    try {
-        const probe = document.createElement('canvas');
-        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-        if (!gl) note('WebGL: NOT AVAILABLE');
-        else {
-            const info = gl.getExtension('WEBGL_debug_renderer_info');
-            note('WebGL ' + (gl instanceof WebGL2RenderingContext ? '2' : '1') + ' ' + (info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) + ' maxTex ' + gl.getParameter(gl.MAX_TEXTURE_SIZE));
-        }
-    } catch (error) { note('WebGL probe failed: ' + error.message); }
-    const timer = setInterval(() => {
-        const icon = document.querySelector('.oc-icon');
-        const heap = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + 'MB' : '?';
-        note('f=' + (icon && icon.logoState ? Math.round(icon.logoState.f) : '-') + ' canvases ' + document.querySelectorAll('canvas').length + ' videos ' + document.querySelectorAll('video').length + ' heap ' + heap);
-    }, 3000);
-    note.stop = () => {
-        clearInterval(timer);
-        window.removeEventListener('error', onError);
-        window.removeEventListener('unhandledrejection', onRejection);
-        window.removeEventListener('webglcontextlost', onLost, true);
-        window.removeEventListener('webglcontextrestored', onRestored, true);
-        console.error = realError;
-        box.remove();
-    };
-    return note;
-}
-
 export function startNewHome() {
     const cleanups = [];
     // Phones (a touch screen, small): the big full-screen layers are drawn at a lower resolution (pixel ratio 1.5
@@ -71,27 +19,12 @@ export function startNewHome() {
 
     // ---- how each part is started ----
     // In the demo every script is its own <script>: one that fails does not stop the others. Here they share one
-    // function, so each part is started on its own, and an error in one is logged and the rest carry on.
-    // Diagnostics (for finding what breaks on a device), added to the address:
-    //   ?off=swarm,reels   leaves those parts out   (names: intro scroll wave button cone reels icons swarm glow
-    //                                                 story sprout clients modal)
-    //   ?lite=1            same as ?off=swarm,cone,reels,glow
-    //   ?debug=1           shows a small on-screen log: device facts, which parts started, errors, lost WebGL
-    const params = new URLSearchParams(location.search);
-    const OFF = new Set(
-        ((params.get('off') || '') + (params.get('lite') ? ',swarm,cone,reels,glow' : '')).split(',').filter(Boolean),
-    );
-    const note = createDebugLog(params.has('debug'));
-    cleanups.push(note.stop);
+    // function, so each part is started on its own, and an error in one is logged while the rest carry on.
     const run = (name, start) => {
-        if (OFF.has(name)) { note('skipped ' + name); return null; }
         try {
-            const stop = start();
-            note('started ' + name);
-            return stop;
+            return start();
         } catch (error) {
             console.error('[new-home] ' + name + ' failed', error);
-            note('FAILED ' + name + ': ' + (error && error.message ? error.message : error));
             return null;
         }
     };
