@@ -1,57 +1,103 @@
-# Components
+# Glass theme: components (CMS)
 
-**Built** components exist in `resources/js/design-lab/glass-theme/react/components.tsx`.
-**Planned** components have rules here but no code yet; build them to these rules.
+Every glass piece in use, the component behind it, the markup it expects, and how it behaves. Most pieces
+are plain markup that the engine and CSS turn into glass (see [`glass-rules.md`](glass-rules.md)). A few are shared
+components. Look and movement details are in [`material.md`](material.md) and [`motion.md`](motion.md).
 
-Every component:
+Screenshots: to be added once a signed-in browser session is available.
 
-- **is a real DOM element** registered as a glass body with `useGlassBody(ref, options)`
-- **uses `glassInteractions(handle)`** for pointer and keyboard feedback
-- **is jelly.** Objects that carry content (panels, cards) are a firmer jelly (`content: true`,
-  `physics.contentFirmness`) and frost what's behind them more (`material.panelFrost`)
-- **can be held and dragged** (raised bodies), springing home on release; pass
-  `draggable: false` for surfaces that must stay put (e.g. the project panel)
+## Shell
 
-## Built (iterations 1–2)
+| Piece                 | Where                                                                                   | Notes                                                                                                                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CMS frame             | [`AdminLayout.tsx`](../../../resources/js/components/Layout/AdminLayout.tsx)            | `.cms-glass` root, `CmsBackground`, `useCmsLight`, `IdleLock`, sidebar, sticky top bar, scroll edge, `ResponsiveTables`, `<main>` with `PageIntro` and the page.                                                                               |
+| Employee portal frame | [`StaffLayout.tsx`](../../../resources/js/components/Layout/StaffLayout.tsx)            | Same glass (`.cms-glass` + `CmsBackground` + `useCmsLight`), its own navigation.                                                                                                                                                               |
+| Client portal         | [`ClientGlass.tsx`](../../../resources/js/cms-glass/ClientGlass.tsx) `clientLayout`     | Used by Dashboard, Profile, Projects, Quotations, Invoices, Meetings, Order requests and Order drafts. Glass is scoped to the content; site header and footer stay as they are.                                                                |
+| Sidebar               | `AdminLayout` `.cms-sidebar` (`data-gl-skip`)                                           | Navy CSS glass. Opens and closes as a morph out of and into its button; on desktop the state is remembered (`localStorage` `cms-sidebar`). Travelling selection pill (`.cms-nav-pill`, `.cms-nav-link.is-active`). Colour spill from the page. |
+| Top bar               | `AdminLayout` `<header>` (sticky)                                                       | Kept as CSS glass because it is sticky (`data-gl-keep`).                                                                                                                                                                                       |
+| Scroll edge           | `.cms-scroll-edge` under the top bar                                                    | Content dissolves into the background once it scrolls under the bar.                                                                                                                                                                           |
+| Page intro            | [`PageIntro.tsx`](../../../resources/js/components/Layout/PageIntro.tsx)                | An icon tile and one sentence above the title on the main screens.                                                                                                                                                                             |
+| Page header           | CSS only                                                                                | A `div` starting with `h1` followed by actions → wrapping flex row.                                                                                                                                                                            |
+| Error page            | [`pages/CmsError.tsx`](../../../resources/js/pages/CmsError.tsx)                        | CMS-only glass error page.                                                                                                                                                                                                                     |
+| Loading overlay       | [`CmsLoadingOverlay.tsx`](../../../resources/js/components/Admin/CmsLoadingOverlay.tsx) | Shown between sections and on sign-in ("Accessing …" with the section name).                                                                                                                                                                   |
 
-### Button (`GlassButton`)
+## Controls
 
-- **Shape:** a pill, at least 44 px tall (72–80 px for primary actions).
-- **Label:** drawn in the glass (uppercase), with a hidden DOM copy.
-- **States:** all states in [interaction.md](interaction.md).
-- **Physics:** jelly. The label squashes, dents and ripples with it.
+| Piece                 | Component / markup                                                             | Behaviour                                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button                | any `<button>`                                                                 | Capsule glass, min 40 px tall. Press, drag (rubber band), jelly release, label sinks into the light when pressed, click cancelled if released outside.                                |
+| Primary button        | `<button>` with `from-violet-…` (or cyan, indigo, blue, purple, emerald, teal) | Blue tinted glass, white text.                                                                                                                                                        |
+| Destructive button    | `<button>` with `from-red-…` / `from-rose-…`                                   | Red tinted glass (`#FF383C`), white text. A button with `red-`/`rose-` in any class gets red text and a red glow on hover.                                                            |
+| Pill link             | `<a>` with `rounded`, `px-` and `py-`                                          | Same as a button.                                                                                                                                                                     |
+| Stand-alone link      | `<a>` not inline, 24–64 px tall, with padding or a radius                      | Treated as a control. A text-only link (no padding, no radius, e.g. "Open" in a row) is not.                                                                                          |
+| Add                   | [`AddAction`](../../../resources/js/components/Admin/RowActions.tsx)           | Round 40 px glass disc with a blue plus (`data-icon`, `data-tone="accent"`). `href` or `onClick`/`type="submit"`.                                                                     |
+| Save                  | `SaveAction`                                                                   | Round 44 px blue tinted check; spinner while `processing`.                                                                                                                            |
+| Cancel                | `CancelAction`                                                                 | Round 44 px neutral glass undo arrow; link or button.                                                                                                                                 |
+| Row actions           | `EditAction`, `ViewAction`, `DeleteAction`                                     | Round icon-only buttons with screen-reader labels and tooltips. Edit and View neutral; Delete icon `#ff383c`. Used in every CMS table.                                                |
+| Text field, text area | `<input>`, `<textarea>`                                                        | Rounded rectangle, 12 px, min 40 px tall, 15 px text, 14 px side padding unless the field sets its own. Glass lights up on hover and press but is not draggable.                      |
+| Search field          | `input[type=search]`                                                           | Capsule, 18 px side padding.                                                                                                                                                          |
+| Dropdown              | [`GlassSelect`](../../../resources/js/cms-glass/GlassSelect.tsx)               | Drop-in for `<select>` (same children and `onChange`). Opens as a frosted drop that swells into the option panel. 77 files use it; no page under `pages/Admin` uses a raw `<select>`. |
+| Checkbox, radio       | `<input type=checkbox/radio>`                                                  | Small CSS glass box; tick or dot drawn in; lifts into a clear lens while pressed (Chrome bends the background through `#cms-lens`).                                                   |
+| Switch                | `[role=switch]`                                                                | Not glass (skipped).                                                                                                                                                                  |
 
-### Container (`GlassPanel`, and the Start flow's growing body)
+## Surfaces
 
-- **Shape:** a rounded rectangle, radius 32–40 px.
-- **Content:** DOM content on top.
-- **Physics:** firmer jelly when it carries text (`GlassPanel`); the Start flow's body stays
-  button jelly while it morphs.
-- **Moving:** morph open via a droplet; drop in from the top for side panels
-  (see [interaction.md](interaction.md)).
-- **Growing out of a button:** it's the _same_ body (no cross-fade between two objects), so
-  volume and liquid carry over.
+| Piece       | Component / markup                                                                                                                                                                                   | Behaviour                                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Card        | [`SheetCard`](../../../resources/js/components/Admin/SheetCard.tsx) (`data-gl-sheet`), or any `rounded-lg/xl/2xl/3xl` + `border` element, or a `bg-[#0…]` / `bg-white/…` panel, at least 140 × 64 px | Sheet glass. Hover lean, press anywhere, drag, jelly release, fingertip fade. Don't give it CSS transitions or framer-motion transforms. |
+| Table       | a card holding a `<table>`                                                                                                                                                                           | The card is the sheet; rows and cells are never glass. Scrolls inside the card on tablets; rows become cards on phones.                  |
+| Stat tiles  | a grid with `data-tiles`                                                                                                                                                                             | 4 across on desktop, 2 on tablet and phone, equal heights.                                                                               |
+| Status chip | [`StatusChip`](../../../resources/js/components/UI/StatusChip.tsx)                                                                                                                                   | One colour per kind of status on every page (see [`foundations.md`](foundations.md)).                                                    |
 
-### Text field (`GlassField`)
+## Modals and dialogs
 
-- **Shape:** an inset well, radius 18 px, 56 px tall.
-- **Input:** a real `<input>` (crisp text, IME, autofill).
-- **Focus:** the well's lip lights up in the accent colour.
+| Piece               | Component                                                                                                                                     | Notes                                                                                                                                                                                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modal frame         | [`CmsModal`](../../../resources/js/components/Admin/CmsModal.tsx)                                                                             | `fixed inset-0` wrapper, dimmed and blurred backdrop (click closes), `role="dialog"` pane `bg-[#060c1a]` (becomes CSS glass), the shared in/out motion. Rendered at the top of `.cms-glass` so it covers the sidebar and top bar. Props: `open`, `onClose`, `label`, `className` (width), `z`.  |
+| Add/Edit form modal | [`FormModal`](../../../resources/js/components/Admin/FormModal.tsx)                                                                           | `CmsModal` + title + round close button. Form mounts fresh each time. Default `max-w-2xl`, `max-h-[90vh]`, scrolls with no visible scrollbar. Used on Portfolios, FAQs, Job listings, Testimonials, Blogs, Brands (add and edit) and Categories, Sub-categories, Services, Tasks, Admins (add). |
+| Portfolio form      | [`PortfolioFormModal`](../../../resources/js/components/Admin/PortfolioFormModal.tsx)                                                         | One modal for add and edit.                                                                                                                                                                                                                                                                     |
+| Delete confirmation | [`CmsDeleteDialog`](../../../resources/js/components/Admin/CmsDeleteDialog.tsx)                                                               | Round icon-only Cancel and red Delete.                                                                                                                                                                                                                                                          |
+| Validation errors   | [`CmsErrorDialog`](../../../resources/js/components/Admin/CmsErrorDialog.tsx)                                                                 | One round button to dismiss.                                                                                                                                                                                                                                                                    |
+| Success             | [`CmsSuccessDialog`](../../../resources/js/components/Admin/CmsSuccessDialog.tsx)                                                             | Has its own framer-motion animation (not `CmsModal`).                                                                                                                                                                                                                                           |
+| Lock screen         | [`LockModal`](../../../resources/js/components/Security/LockModal.tsx) + [`IdleLock`](../../../resources/js/components/Security/IdleLock.tsx) | After the chosen idle time. Cannot be dismissed: PIN/password or sign out. The real page stays behind it, even after a reload. Rendered inside the page (not the body) so the same glass applies.                                                                                               |
+| Older page overlays | 12 files under `pages/Admin` still contain their own `fixed inset-0` overlays                                                                 | Probably older modals not on `CmsModal`; to verify. See [`known-issues.md`](../known-issues.md).                                                                                                                                                                                                |
 
-## Planned
+Inside a modal: controls keep CSS glass; the overlay layer adds their edges and light and lets buttons be pressed and
+dragged. A primary button in a modal is painted blue by CSS, a destructive one red.
 
-| Component                    | Rules                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Navigation bar               | A floating pill at the top, firm jelly. Items are DOM text on the glass. The active item is an inner lens that **morphs** between items (one body moving, metaball-merging with its neighbour during travel). The page content must not scroll _under_ it as plain DOM (see foundations); give the bar its own band or a frosted tint |
-| Floating sidebar             | A tall firm-jelly panel, inset from the edges. Groups are separated by space, not lines                                                                                                                                                                                                                                               |
-| Card                         | A firm-jelly container. Media inside it is in the WebGL scene, so the card's rim refracts it. Hover: subtle swell (≤1.03) and light-up, no wobble                                                                                                                                                                                     |
-| Modal                        | Materialises from its trigger (morph), never a plain fade. The backdrop dims slightly; Escape closes it; focus is trapped inside                                                                                                                                                                                                      |
-| Dropdown menu                | Grows out of its trigger like the Start flow (same body). Items are DOM, with arrow-key navigation. Closes by shrinking back into the trigger                                                                                                                                                                                         |
-| Floating action controls     | A row of small jelly bodies. Neighbours merge into one pill with a liquid neck when grouped and split when ungrouped                                                                                                                                                                                                                  |
-| Image container              | Media in the WebGL scene; the glass frame's bevel refracts the image edges. Optional caption on glass                                                                                                                                                                                                                                 |
-| Toggle                       | A jelly thumb in an inset track. Dragging lifts the thumb into a lens that magnifies the track; the liquid lags. Releasing snaps with a wobble                                                                                                                                                                                        |
-| Slider                       | An inset track; the thumb becomes a magnifying lens while dragged (from the reference video)                                                                                                                                                                                                                                          |
-| Animated navigation controls | Prev/next pills, with a liquid neck between them while tapping; the press ripple shows direction                                                                                                                                                                                                                                      |
+## Behaviour checklist (from the demo comparison)
 
-Before building any planned component, write its states table (as in
-[interaction.md](interaction.md)) and its reduced-motion behaviour.
+What the CMS does compared with the original demo's Start Now button and modal (folded in from the former
+`docs/design/glass-parity.md`, corrected to the current code).
+
+**Buttons and stand-alone links**
+
+| Behaviour                                                                                   | CMS                                                                                                             |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Clear lens, magnifies the middle                                                            | Yes, evenly (no bending band at the rim)                                                                        |
+| Frosted blur, stronger toward the rim                                                       | Yes (6 taps; the demo uses 16)                                                                                  |
+| Rim lit by passing waves, no fixed light                                                    | Yes                                                                                                             |
+| Soft shadow                                                                                 | Yes; none while held, never grows on hover                                                                      |
+| Hover: light follows the pointer, squash and slosh on enter, dip on leave                   | Yes                                                                                                             |
+| Press: squash, slosh, light under the fingertip spreading through the piece, 260 ms minimum | Yes                                                                                                             |
+| Drag: rubber band and jelly release (3 s)                                                   | Yes. **Different:** the button keeps its shape and only grows; no droplet stretch, no label skew or motion blur |
+| Label sinks into the light near the fingertip                                               | Yes (a fade mask plus blur; the demo fades letter by letter)                                                    |
+| Space / Enter press it                                                                      | Yes                                                                                                             |
+| Pointer capture; release outside cancels the click                                          | Yes (not captured for touch)                                                                                    |
+| Focus ring                                                                                  | 1 px blue (`rgba(0,113,227,.7)`)                                                                                |
+| Water-ripple surface, per-letter floating                                                   | **Not ported**                                                                                                  |
+
+**Cards, tables, modals**
+
+| Behaviour                                                                  | CMS                                                                                                                                                                             |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Press anywhere (not on a control) and the sheet follows like a rubber band | Yes                                                                                                                                                                             |
+| Jelly release (2.2 s)                                                      | Yes                                                                                                                                                                             |
+| Hover lean                                                                 | Yes                                                                                                                                                                             |
+| Contents fade into the light near the fingertip                            | Yes                                                                                                                                                                             |
+| Modal opening                                                              | **Different:** appears in place (glass settles round, contents come through magnified and soft). It does not grow out of the control that opened it.                            |
+| Modal closing                                                              | Yes: the opening plays backwards over 0.5 s                                                                                                                                     |
+| Backdrop                                                                   | **Different:** `CmsModal` dims and blurs the page, sidebar and top bar (the demo's backdrop only catches clicks)                                                                |
+| The sheet blurs what is behind it                                          | Cards: WebGL lens. Modals: CSS blur                                                                                                                                             |
+| Lens shows what lies under a piece                                         | Text, SVG icons and coloured areas, redrawn through the lens (sharp on cards, soft on buttons). **Not** photos or CSS gradients. Page text outside any glass piece is not bent. |
+| Dropdown pills bud out as liquid                                           | Replaced by one frosted panel that swells out of the field (`GlassSelect`)                                                                                                      |

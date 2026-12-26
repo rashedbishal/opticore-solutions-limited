@@ -1,0 +1,82 @@
+/* ---------- Glass modals and slide-over panels (the demo's sheet) ---------- */
+.cms-glass .fixed [class*='bg-[#0'],
+.cms-glass .fixed [class*='bg-[#1'],
+.cms-glass [role='dialog'],
+.cms-glass [aria-modal='true'] {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.55),
+        rgba(255, 255, 255, 0.34) 50%,
+        rgba(255, 255, 255, 0.46)
+    ) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.15);
+    backdrop-filter: blur(24px) saturate(1.15);
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    color: #151a28;
+    box-shadow:
+        inset 0 -10px 16px -12px rgba(30, 30, 36, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8),
+        0 24px 56px -18px rgba(20, 20, 26, 0.3),
+        0 4px 10px rgba(20, 20, 26, 0.08) !important;
+}
+.cms-glass .fixed.inset-0[class*='bg-black'],
+.cms-glass .fixed.inset-0[class*='bg-[#'] {
+    background: rgba(226, 227, 235, 0.45) !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: none !important;
+}
+@media (max-width: 640px) {
+    .cms-glass .fixed [class*='bg-[#0'][class*='rounded'],
+    .cms-glass [role='dialog'] {
+        border-radius: 28px;
+    }
+}
+
+/* ---------- Shared WebGL layer: the canvas draws the glass, so these parts drop their own ---------- */
+[data-gl]::before,
+[data-gl]::after {
+    display: none !important;
+}
+
+/* the pill gets room at the ends unless the field already reserves it (for example for an icon) */
+.cms-glass
+    :is(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file'],
+            [type='hidden'],
+            [type='color'],
+            [type='submit'],
+            [type='button']
+        ),
+        textarea
+    ):not([class*='pl-']) {
+    padding-left: 14px;
+}
+.cms-glass
+    :is(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file'],
+            [type='hidden'],
+            [type='color'],
+            [type='submit'],
+            [type='button']
+        ),
+        textarea
+    ):not([class*='pr-']) {
+    padding-right: 14px;
+}
+
+/* the transparent layer above modals: it only draws their edges and light */
+.cms-glass-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483001;
+    pointer-events: none;
+}

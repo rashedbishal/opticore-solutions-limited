@@ -1,0 +1,95 @@
+/*
+ * CMS glass look (from the OSL demo). Everything here is scoped to .cms-glass so the
+ * public website is never affected.
+ */
+
+.cms-wave-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    /* still fallback when WebGL is unavailable */
+    background: linear-gradient(
+        165deg,
+        #efeef2 0%,
+        #e4e6ee 40%,
+        #d6d9e5 75%,
+        #d3d6e2 100%
+    );
+}
+
+.cms-wave-bg canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The CMS's base colour is the blue of the primary buttons (Apple's system blue, #007AFF). The purple the pages were
+   written with (violet, purple and indigo in their class names) is remapped here to that blue, so labels, table
+   headers, links and accents all follow it without editing the pages. */
+.cms-glass {
+    --color-violet-50: #eef6ff;
+    --color-violet-100: #dcecff;
+    --color-violet-200: #b9d9ff;
+    --color-violet-300: #8cc0ff;
+    --color-violet-400: #4ea2ff;
+    --color-violet-500: #1a8cff;
+    --color-violet-600: #007aff;
+    --color-violet-700: #0068dc;
+    --color-violet-800: #0055b8;
+    --color-violet-900: #003f8a;
+    --color-violet-950: #002a5c;
+    --color-purple-50: #eef6ff;
+    --color-purple-100: #dcecff;
+    --color-purple-200: #b9d9ff;
+    --color-purple-300: #8cc0ff;
+    --color-purple-400: #4ea2ff;
+    --color-purple-500: #1a8cff;
+    --color-purple-600: #007aff;
+    --color-purple-700: #0068dc;
+    --color-purple-800: #0055b8;
+    --color-purple-900: #003f8a;
+    --color-purple-950: #002a5c;
+    --color-indigo-50: #eef6ff;
+    --color-indigo-100: #dcecff;
+    --color-indigo-200: #b9d9ff;
+    --color-indigo-300: #8cc0ff;
+    --color-indigo-400: #4ea2ff;
+    --color-indigo-500: #1a8cff;
+    --color-indigo-600: #007aff;
+    --color-indigo-700: #0068dc;
+    --color-indigo-800: #0055b8;
+    --color-indigo-900: #003f8a;
+    --color-indigo-950: #002a5c;
+    --cms-accent: #007aff;
+}
+
+.cms-glass {
+    position: relative;
+    isolation: isolate;
+    color: #1b1d2a;
+    font-family:
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+}
+
+.cms-glass-root body {
+    background: #e2e3eb;
+}
+/* Only the CMS: "overflow-x: hidden" on these makes each one a scroll container, and a sticky top bar then
+   never sticks. "clip" hides the same overflow without becoming one, so the bar floats above the content. */
+html.cms-glass-root,
+html.cms-glass-root body,
+html.cms-glass-root #app {
+    overflow-x: clip;
+    overflow-y: visible;
+}

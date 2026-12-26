@@ -1,0 +1,148 @@
+/* ---------- Scroll edge: content dissolves into the background under the floating top bar ---------- */
+.cms-scroll-edge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 38px;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(9px) saturate(1.1);
+    backdrop-filter: blur(9px) saturate(1.1);
+    background: linear-gradient(
+        180deg,
+        rgba(236, 238, 248, 0.78),
+        rgba(236, 238, 248, 0)
+    );
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+}
+/* only once something has scrolled under the bar */
+@supports (animation-timeline: scroll()) {
+    .cms-scroll-edge {
+        opacity: 0;
+        animation: cms-edge-in linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 56px;
+    }
+    @keyframes cms-edge-in {
+        to {
+            opacity: 1;
+        }
+    }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .cms-scroll-edge {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: linear-gradient(
+            180deg,
+            rgba(236, 238, 248, 0.95),
+            rgba(236, 238, 248, 0)
+        );
+    }
+}
+
+/* ---------- Sidebar: light from colourful content nearby spills onto its surface, and into its shadow ---------- */
+.cms-side-spill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 84px;
+    pointer-events: none;
+    background: var(--spill, none);
+    filter: blur(14px);
+    mix-blend-mode: screen;
+    opacity: 0.7;
+    -webkit-mask-image: linear-gradient(270deg, #000 0%, transparent 100%);
+    mask-image: linear-gradient(270deg, #000 0%, transparent 100%);
+    transition: opacity 0.4s ease;
+}
+.cms-side-spill-out {
+    right: -56px;
+    width: 56px;
+    mix-blend-mode: normal;
+    opacity: 0.22;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, transparent 100%);
+}
+@media (max-width: 1023px) {
+    .cms-side-spill {
+        display: none;
+    }
+}
+@media (prefers-contrast: more) {
+    .cms-side-spill,
+    .cms-scroll-edge {
+        display: none;
+    }
+}
+
+/* Light/dark: over a dark ground a small glass control turns dark (the engine gives it a dark frosted skin) and its
+   text and icons turn light with it */
+html.cms-gl [data-gl='ctl'][data-gl-dark] {
+    color: #f3f4f8 !important;
+    transition-property: color, background, box-shadow !important;
+}
+
+/* ---------- Sidebar selection: one glass pill that travels to the chosen item ---------- */
+.cms-nav-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 40px;
+    width: 100%;
+    opacity: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    /* Apple's sidebar selection: a translucent glass pill the sidebar shows through, lit at its edges */
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.24),
+        rgba(255, 255, 255, 0.1)
+    );
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 6px 16px -8px rgba(2, 6, 30, 0.55),
+        0 0 calc(var(--pill-glow, 0) * 26px) calc(var(--pill-glow, 0) * 4px)
+            rgba(255, 255, 255, 0.3);
+    transition: opacity 0.25s ease;
+    will-change: transform, height;
+}
+.has-pill .cms-nav-link.is-active {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* a long list scrolls inside the panel: its top and bottom dissolve (scroll edge) and the bar is a thin overlay */
+.gs-sheet-list.gs-scrollable {
+    -webkit-mask-image: linear-gradient(
+        180deg,
+        transparent 0,
+        #000 16px,
+        #000 calc(100% - 16px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        180deg,
+        transparent 0,
+        #000 16px,
+        #000 calc(100% - 16px),
+        transparent 100%
+    );
+}
+.gs-sheet-list::-webkit-scrollbar {
+    width: 6px;
+}
+.gs-sheet-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+.gs-sheet-list::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: rgba(70, 74, 100, 0.35);
+}
