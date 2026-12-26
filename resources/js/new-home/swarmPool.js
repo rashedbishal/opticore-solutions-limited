@@ -6,7 +6,7 @@
 // The graphics read at most 8 textures, so there are at most 8 players ("slots"). A slot holds one item (a video or an
 // image) and is only ever given another item while no tile uses it, so what is on screen never changes or flickers.
 // Choosing a category changes what the tiles that come in NEXT show: they pick only from slots holding that category's
-// items. One slot is kept in reserve (no tile uses it), so a choice can load the new category at once instead of
+// items. When another category has content, one slot is kept in reserve (no tile uses it), so a choice can load the new category at once instead of
 // waiting for a slot to come free; as the old tiles drift off the left, their slots are filled with more of the new
 // category's items, and with more items than slots the others roll in over time (the CMS order).
 
@@ -24,7 +24,13 @@ export function createSwarmPool() {
     let active = false;
     let loaded = false;
     let gate = false; // a switch is waiting for its first item to load: no new tiles until then
-    let reserve = SLOTS > 1 ? SLOTS - 1 : -1;
+    let reserve = -1;
+    // A slot is only kept in reserve when there is another category's content to switch to: with all the content in one
+    // category (or the built-in buttons) every slot shows the category's items.
+    const needReserve = (list) =>
+        byCategory && SLOTS > 1 && items.length > list.length;
+    const targetFor = (list) =>
+        Math.min(SLOTS - (needReserve(list) ? 1 : 0), list.length);
     const now = () => performance.now();
 
     const listOf = (slug) =>
@@ -117,8 +123,8 @@ export function createSwarmPool() {
         };
 
         // the reserve must be a slot no tile uses (tiles never pick it)
-        if (reserve !== -1 && used.has(reserve)) pickReserve(-1);
-        if (reserve === -1 && SLOTS > 1) pickReserve(-1);
+        if (!needReserve(list)) reserve = -1;
+        else if (reserve === -1 || used.has(reserve)) pickReserve(-1);
 
         // a choice is waiting: nothing usable holds the category yet, so the reserve loads its first item at once
         const usable = candidates(list, false).length > 0;
@@ -128,10 +134,7 @@ export function createSwarmPool() {
         }
 
         // more of the category's items into slots no tile uses any more
-        const target =
-            SLOTS > 1
-                ? Math.min(SLOTS - 1, list.length)
-                : Math.min(1, list.length);
+        const target = targetFor(list);
         let have = candidates(list, true).length;
         slots.forEach((slot, i) => {
             if (
@@ -163,10 +166,8 @@ export function createSwarmPool() {
             if (loaded) return;
             loaded = true;
             const list = listOf(effective);
-            const target =
-                SLOTS > 1
-                    ? Math.min(SLOTS - 1, list.length)
-                    : Math.min(1, list.length);
+            reserve = needReserve(list) ? SLOTS - 1 : -1;
+            const target = targetFor(list);
             list.slice(0, target).forEach((itemIndex, i) =>
                 assign(i, itemIndex),
             );
