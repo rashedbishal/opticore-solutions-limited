@@ -596,7 +596,7 @@ export default function HomeIndex({
                         className="mt-10 flex w-full max-w-md flex-col gap-4 sm:max-w-none sm:flex-row sm:justify-center"
                     >
                         <MagneticButton
-                            href="/hire-us"
+                            href="/old-web/hire-us"
                             ariaLabel="Start a project with Opticore Solutions Limited"
                             className="neo-btn-primary min-w-[180px] rounded-full px-8 py-4 text-base font-black shadow-lg transition-all hover:scale-105"
                         >
@@ -730,7 +730,7 @@ export default function HomeIndex({
                             <div className="mt-12 flex justify-center">
                                 <div className="flex items-center rounded-full border border-slate-300 bg-linear-to-b from-slate-100 to-slate-200 p-2 shadow-[0_4px_12px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-zinc-700 dark:from-zinc-900 dark:to-zinc-950 dark:shadow-[0_4px_12px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)]">
                                     <MagneticButton
-                                        href="/hire-us"
+                                        href="/old-web/hire-us"
                                         ariaLabel="Hire Us — contact Opticore Solutions Limited now"
                                         className="neo-btn-primary rounded-full px-10 py-4 text-base font-black tracking-tight shadow-xl"
                                     >

@@ -164,7 +164,7 @@ export default function Navbar() {
                     )}
                 >
                     <Link
-                        href="/"
+                        href="/old-web"
                         tabIndex={ghost ? -1 : undefined}
                         className={cn(
                             'touch-target inline-flex items-center rounded-full border border-slate-300 bg-slate-100 shadow-[0_3px_10px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-300 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-[0_3px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)]',

@@ -314,7 +314,7 @@ export default function MessageFromMd() {
                                     </div>
                                     <div className="shrink-0">
                                         <MagneticButton
-                                            href="/contact"
+                                            href="/old-web/contact"
                                             className="group/btn"
                                             ariaLabel="Contact us to start a conversation"
                                         >

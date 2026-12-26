@@ -18,7 +18,7 @@ it('renders hire us sub-categories from cms data', function () {
         'image' => 'sub-categories/logo-design.jpg',
     ]);
 
-    $this->get('/hire-us')
+    $this->get('/old-web/hire-us')
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('HireUs')
@@ -35,7 +35,7 @@ it('sources hire us tab icon and color from the cms-managed category instead of 
     $category = Category::query()->where('slug', 'graphic-design')->first();
     $category->update(['icon' => 'Paintbrush', 'color' => 'rose']);
 
-    $this->get('/hire-us')
+    $this->get('/old-web/hire-us')
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('HireUs')

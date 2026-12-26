@@ -121,7 +121,7 @@ class Category extends Model
                     'thumb' => $category->floating_card_thumb
                         ? asset('storage/'.$category->floating_card_thumb)
                         : asset('storage/'.$category->floating_card_image),
-                    'href' => '/portfolio/'.$category->slug,
+                    'href' => '/old-web/portfolio/'.$category->slug,
                 ])
                 ->values()
                 ->toArray();
@@ -269,7 +269,7 @@ class Category extends Model
             ->map(fn (array $cat, string $slug) => [
                 'slug' => $slug,
                 'name' => $cat['label'],
-                'href' => '/'.$slug,
+                'href' => '/old-web/'.$slug,
             ])
             ->values()
             ->toArray();

@@ -19,7 +19,7 @@ export default function BlogCard({ post, index }: BlogCardProps) {
             className="group glass-panel flex h-full flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-xl shadow-zinc-200/50 transition-colors hover:border-primary/30 dark:border-white/5 dark:bg-white/5 dark:shadow-xl dark:shadow-black/20 dark:hover:border-primary/30"
         >
             <Link
-                href={`/blog/${post.slug}`}
+                href={`/old-web/blog/${post.slug}`}
                 className="relative block aspect-video overflow-hidden"
             >
                 <img
@@ -47,7 +47,7 @@ export default function BlogCard({ post, index }: BlogCardProps) {
                     <span>{post.date}</span>
                 </div>
 
-                <Link href={`/blog/${post.slug}`}>
+                <Link href={`/old-web/blog/${post.slug}`}>
                     <h2 className="mb-3 line-clamp-2 text-xl leading-tight font-bold text-zinc-900 transition-colors group-hover:text-primary dark:text-white dark:group-hover:text-primary">
                         {post.title}
                     </h2>
@@ -58,7 +58,7 @@ export default function BlogCard({ post, index }: BlogCardProps) {
                 </p>
 
                 <Link
-                    href={`/blog/${post.slug}`}
+                    href={`/old-web/blog/${post.slug}`}
                     className="group/btn mt-auto inline-flex items-center gap-2 text-xs font-bold tracking-widest text-zinc-900 uppercase dark:text-white"
                 >
                     Read More

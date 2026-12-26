@@ -271,7 +271,7 @@ const HireUsPage = ({ subCategories = {}, meta }: Props) => {
                                     className="group overflow-hidden rounded-[2.5rem] border border-theme bg-white shadow-lg transition-all duration-500 hover:border-violet-500/50 hover:shadow-xl hover:shadow-violet-500/15 dark:bg-zinc-900 dark:shadow-zinc-950/60"
                                 >
                                     <Link
-                                        href={`/hire-us/${activeTab}/${item.slug}`}
+                                        href={`/old-web/hire-us/${activeTab}/${item.slug}`}
                                     >
                                         {/* Image */}
                                         <div className="relative h-64 overflow-hidden">

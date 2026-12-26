@@ -25,10 +25,10 @@ function goBack(item: PortfolioItem) {
         window.history.back();
     } else if (item.subcategory_slug) {
         router.visit(
-            `/portfolio/${item.category_slug}/${item.subcategory_slug}`,
+            `/old-web/portfolio/${item.category_slug}/${item.subcategory_slug}`,
         );
     } else {
-        router.visit(`/portfolio/${item.category_slug}`);
+        router.visit(`/old-web/portfolio/${item.category_slug}`);
     }
 }
 

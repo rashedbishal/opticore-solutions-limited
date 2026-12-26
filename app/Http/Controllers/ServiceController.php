@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\CategoryPortfolioItem;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,6 +31,16 @@ class ServiceController extends Controller
     }
 
     /**
+     * A service page's old address (/video-editing) moved to /old-web/video-editing.
+     */
+    public function legacy(string $slug): RedirectResponse
+    {
+        abort_unless(Category::where('slug', $slug)->where('is_active', true)->exists(), 404);
+
+        return redirect()->route('services.show', ['slug' => $slug], 301);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function present(Category $category): array
@@ -42,7 +53,7 @@ class ServiceController extends Controller
             'ogTitle' => $category->og_title,
             'ogDescription' => $category->og_description,
             'longDescription' => $category->long_description,
-            'href' => '/'.$category->slug,
+            'href' => '/old-web/'.$category->slug,
             'icon' => $category->icon,
             'subServices' => $category->sub_services ?? [],
             'headings' => $category->headings,

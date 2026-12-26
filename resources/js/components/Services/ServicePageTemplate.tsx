@@ -105,13 +105,13 @@ export default function ServicePageTemplate({
                             </p>
                             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                                 <MagneticButton
-                                    href="/contact"
+                                    href="/old-web/contact"
                                     ariaLabel={`Start a ${service.name} project`}
                                 >
                                     Start a Project
                                 </MagneticButton>
                                 <Link
-                                    href="/contact"
+                                    href="/old-web/contact"
                                     className="neo-btn-ghost touch-target inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-theme transition-all hover:bg-theme-surface-hover"
                                 >
                                     Talk to the Team
@@ -384,7 +384,7 @@ export default function ServicePageTemplate({
                         </p>
                         <div className="mt-8 flex justify-center">
                             <MagneticButton
-                                href="/contact"
+                                href="/old-web/contact"
                                 ariaLabel="Contact us to start your project"
                             >
                                 Start Your Project{' '}

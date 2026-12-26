@@ -256,36 +256,57 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
-    Route::get('/blogs', [BlogController::class, 'index'])->name('blogs');
-    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blogShow');
-    Route::get('/about-us', [PageController::class, 'aboutUs'])->name('aboutUs');
-    Route::get('/career', [PageController::class, 'career'])->name('career');
-    Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-    Route::get('/faq', [PageController::class, 'faq'])->name('faq');
-    Route::get('/message-from-md', [PageController::class, 'messageFromMd'])->name('messageFromMd');
-    Route::get('/privacy-policy', [PageController::class, 'privacyPolicy'])->name('privacyPolicy');
-    Route::get('/terms-conditions', [PageController::class, 'termsConditions'])->name('termsConditions');
 
-    // Hire Us Page Routes
-    Route::get('/hire-us', [PageController::class, 'hireUs'])->name('hireUs');
-    // 301s for corrected slug typo — must be before the {subcategory} wildcard
-    Route::permanentRedirect('/hire-us/video-editing/weading-video-editing', '/hire-us/video-editing/wedding-video-editing');
-    Route::get('/hire-us/{category}/{subcategory}', [HireUsController::class, 'showSubCategory'])
-        ->where('category', '[a-z0-9-]+')
-        ->name('hireUsSubCategory');
+    // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
+    // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.
+    Route::prefix('old-web')->group(function () {
+        Route::get('/', [HomeController::class, 'index'])->name('oldWeb.home');
+        Route::get('/blogs', [BlogController::class, 'index'])->name('blogs');
+        Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blogShow');
+        Route::get('/about-us', [PageController::class, 'aboutUs'])->name('aboutUs');
+        Route::get('/career', [PageController::class, 'career'])->name('career');
+        Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+        Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+        Route::get('/message-from-md', [PageController::class, 'messageFromMd'])->name('messageFromMd');
+        Route::get('/privacy-policy', [PageController::class, 'privacyPolicy'])->name('privacyPolicy');
+        Route::get('/terms-conditions', [PageController::class, 'termsConditions'])->name('termsConditions');
 
-    // Portfolio public routes
-    Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio');
-    Route::get('/portfolio-search', PortfolioSearchController::class)->middleware('throttle:60,1')->name('portfolio.search');
-    Route::get('/portfolio/{category}', [PortfolioController::class, 'showCategory'])
-        ->where('category', '[a-z0-9-]+')
-        ->name('portfolioCategory');
-    // 301s for corrected slug typo — must be before the {subcategory} wildcard
-    Route::permanentRedirect('/portfolio/video-editing/weading-video-editing', '/portfolio/video-editing/wedding-video-editing');
-    Route::get('/portfolio/{category}/{subcategory}', [PortfolioController::class, 'showSubCategory'])
-        ->where('category', '[a-z0-9-]+')
-        ->name('portfolioSubCategory');
-    Route::get('/portfolio-item/{portfolio}', [PortfolioController::class, 'preview'])->name('portfolioPreview');
+        // Hire Us Page Routes
+        Route::get('/hire-us', [PageController::class, 'hireUs'])->name('hireUs');
+        // 301s for corrected slug typo — must be before the {subcategory} wildcard
+        Route::permanentRedirect('/hire-us/video-editing/weading-video-editing', '/old-web/hire-us/video-editing/wedding-video-editing');
+        Route::get('/hire-us/{category}/{subcategory}', [HireUsController::class, 'showSubCategory'])
+            ->where('category', '[a-z0-9-]+')
+            ->name('hireUsSubCategory');
+
+        // Portfolio public routes
+        Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio');
+        Route::get('/portfolio-search', PortfolioSearchController::class)->middleware('throttle:60,1')->name('portfolio.search');
+        Route::get('/portfolio/{category}', [PortfolioController::class, 'showCategory'])
+            ->where('category', '[a-z0-9-]+')
+            ->name('portfolioCategory');
+        // 301s for corrected slug typo — must be before the {subcategory} wildcard
+        Route::permanentRedirect('/portfolio/video-editing/weading-video-editing', '/old-web/portfolio/video-editing/wedding-video-editing');
+        Route::get('/portfolio/{category}/{subcategory}', [PortfolioController::class, 'showSubCategory'])
+            ->where('category', '[a-z0-9-]+')
+            ->name('portfolioSubCategory');
+        Route::get('/portfolio-item/{portfolio}', [PortfolioController::class, 'preview'])->name('portfolioPreview');
+    });
+
+    // The pages' old addresses (bookmarks, search results, emailed links) lead to their new place under /old-web,
+    // keeping whatever came after the address (for example ?q=logo).
+    $legacy = fn (Request $request) => redirect('/old-web'.$request->getRequestUri(), 301);
+
+    Route::permanentRedirect('/hire-us/video-editing/weading-video-editing', '/old-web/hire-us/video-editing/wedding-video-editing');
+    Route::permanentRedirect('/portfolio/video-editing/weading-video-editing', '/old-web/portfolio/video-editing/wedding-video-editing');
+
+    foreach ([
+        '/blogs', '/blog/{slug}', '/about-us', '/career', '/contact', '/faq', '/message-from-md', '/privacy-policy',
+        '/terms-conditions', '/hire-us', '/portfolio', '/portfolio-search', '/portfolio-item/{portfolio}',
+        '/portfolio/{category}', '/portfolio/{category}/{subcategory}', '/hire-us/{category}/{subcategory}',
+    ] as $path) {
+        Route::get($path, $legacy)->where('category', '[a-z0-9-]+');
+    }
 
     Route::post('/api/contact', [ContactController::class, 'store'])->name('contactStore')->middleware('throttle:5,1');
     Route::post('/api/career/apply', [CareerController::class, 'apply'])->name('careerApply')->middleware('throttle:3,1');
@@ -1144,10 +1165,15 @@ Route::get('/health', HealthCheckResultsController::class)->middleware('can:view
 // plain `/admin` once, since "admin" satisfies the slug pattern just as
 // well as a real service slug). ServiceController::show() 404s any unknown
 // or inactive slug via an explicit is_active-scoped lookup.
-Route::middleware(RedirectAdminToPanel::class)
-    ->get('/{slug}', [ServiceController::class, 'show'])
-    ->where('slug', '[a-z0-9-]+')
-    ->name('services.show');
+Route::middleware(RedirectAdminToPanel::class)->group(function () {
+    Route::get('/old-web/{slug}', [ServiceController::class, 'show'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('services.show');
+
+    // the service pages' old address (for example /video-editing) leads to /old-web/video-editing
+    Route::get('/{slug}', [ServiceController::class, 'legacy'])
+        ->where('slug', '[a-z0-9-]+');
+});
 
 // Android Digital Asset Links for the calling app (lets Chrome on a phone
 // see that the app is installed).

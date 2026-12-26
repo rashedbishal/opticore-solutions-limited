@@ -1426,7 +1426,7 @@ export default function SubCategoryShow({
                         aria-label="Breadcrumb"
                     >
                         <Link
-                            href="/hire-us"
+                            href="/old-web/hire-us"
                             className="transition-colors hover:text-theme"
                         >
                             Hire Us
@@ -1455,7 +1455,7 @@ export default function SubCategoryShow({
                                     type="button"
                                     onClick={() =>
                                         router.visit(
-                                            `/hire-us/${category.slug}/${s.slug}`,
+                                            `/old-web/hire-us/${category.slug}/${s.slug}`,
                                             { preserveScroll: false },
                                         )
                                     }

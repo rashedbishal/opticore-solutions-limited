@@ -54,7 +54,7 @@ export default function GuestLayout({
                         className="glass-panel relative w-full overflow-hidden rounded-[2rem] p-[min(5vh,1.5rem)] shadow-2xl backdrop-blur-3xl sm:rounded-[3rem] sm:p-[min(6vh,2.5rem)] [@media(max-height:400px)]:p-3"
                     >
                         <div className="mb-[min(3vh,0.75rem)] flex justify-center [@media(max-height:400px)]:mb-2">
-                            <Link href="/">
+                            <Link href="/old-web">
                                 <img
                                     src="/images/logo/opticore.webp"
                                     alt="Opticore Solutions"

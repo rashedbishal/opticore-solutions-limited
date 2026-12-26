@@ -128,7 +128,7 @@ class ChatController extends Controller
             ['label' => 'Video Editing', 'href' => '/video-editing'],
             ['label' => '3D Production', 'href' => '/3d-production'],
             ['label' => 'Web Development', 'href' => '/web-development'],
-            ['label' => 'Contact', 'href' => '/contact'],
+            ['label' => 'Contact', 'href' => '/old-web/contact'],
         ],
         'testimonials' => [
             ['name' => 'Sarah Bennett', 'role' => 'Founder', 'company' => 'North Peak Studio', 'quote' => 'Opticore gave our rebrand the kind of presence that usually takes years to earn. The visuals felt premium, strategic, and immediately credible.'],

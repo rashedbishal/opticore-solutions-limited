@@ -424,14 +424,14 @@ export default function Register({
                         <span className="text-[10px] leading-tight text-theme-muted sm:text-xs sm:leading-relaxed">
                             I agree to the{' '}
                             <Link
-                                href="/terms-conditions"
+                                href="/old-web/terms-conditions"
                                 className="text-foreground hover:text-cyan-400"
                             >
                                 Terms
                             </Link>{' '}
                             and{' '}
                             <Link
-                                href="/privacy-policy"
+                                href="/old-web/privacy-policy"
                                 className="text-foreground hover:text-cyan-400"
                             >
                                 Privacy

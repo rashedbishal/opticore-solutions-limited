@@ -49,7 +49,7 @@ export default function Error({ status, message }: ErrorPageProps) {
 
                     <div className="mt-10 flex items-center justify-center gap-4">
                         <a
-                            href="/"
+                            href="/old-web"
                             className="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-violet-500"
                         >
                             Go Home

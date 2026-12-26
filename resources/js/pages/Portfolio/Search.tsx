@@ -18,7 +18,7 @@ export default function PortfolioSearch({ q, items }: Props) {
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
-                    router.get('/portfolio-search', { q: term });
+                    router.get('/old-web/portfolio-search', { q: term });
                 }}
                 className="flex gap-2"
             >
@@ -46,7 +46,7 @@ export default function PortfolioSearch({ q, items }: Props) {
                 {items.map((item) => (
                     <li key={item.id} className="neo-panel rounded-2xl p-4">
                         <Link
-                            href={`/portfolio-item/${item.id}`}
+                            href={`/old-web/portfolio-item/${item.id}`}
                             className="font-bold text-cyan-500"
                         >
                             {item.title}

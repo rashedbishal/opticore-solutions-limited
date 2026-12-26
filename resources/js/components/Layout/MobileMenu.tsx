@@ -230,7 +230,7 @@ export default function MobileMenu({ url, open, onClose }: MobileMenuProps) {
                             render here besides the logo. */}
                         <div className="relative flex shrink-0 items-center pt-7 pr-5 pb-4 pl-7">
                             <Link
-                                href="/"
+                                href="/old-web"
                                 onClick={onClose}
                                 className="inline-flex items-center"
                             >

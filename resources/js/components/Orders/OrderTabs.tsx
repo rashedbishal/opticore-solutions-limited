@@ -12,8 +12,16 @@ const TABS = [
     { label: 'My invoices', href: '/invoices', prefix: '/invoices' },
     { label: 'My projects', href: '/projects', prefix: '/projects' },
     { label: 'My meetings', href: '/meetings', prefix: '/meetings' },
-    { label: 'Our portfolio', href: '/portfolio', prefix: '/portfolio' },
-    { label: 'Who are we', href: '/about-us', prefix: '/about-us' },
+    {
+        label: 'Our portfolio',
+        href: '/old-web/portfolio',
+        prefix: '/old-web/portfolio',
+    },
+    {
+        label: 'Who are we',
+        href: '/old-web/about-us',
+        prefix: '/old-web/about-us',
+    },
 ];
 
 /** Shared sub-navigation for the client's ordering pages. */

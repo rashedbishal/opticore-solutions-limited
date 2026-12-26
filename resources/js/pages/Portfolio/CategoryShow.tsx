@@ -348,13 +348,13 @@ export default function PortfolioCategoryShow({
                             </p>
                             <div className="mt-10 flex flex-col items-center justify-center gap-6 sm:flex-row">
                                 <MagneticButton
-                                    href="/contact"
+                                    href="/old-web/contact"
                                     ariaLabel="Contact us about a project"
                                 >
                                     Start a Project
                                 </MagneticButton>
                                 <Link
-                                    href="/contact"
+                                    href="/old-web/contact"
                                     className="neo-btn-ghost group relative flex h-12 items-center justify-center rounded-full px-8 text-sm font-black tracking-widest text-theme uppercase transition-all hover:scale-105"
                                 >
                                     Contact Us

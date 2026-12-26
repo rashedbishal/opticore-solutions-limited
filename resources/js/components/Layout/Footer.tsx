@@ -33,14 +33,14 @@ const SubscriptionModal = lazy(
 );
 
 const companyLinks = [
-    { label: 'About Us', href: '/about-us' },
-    { label: 'Message from MD', href: '/message-from-md' },
-    { label: 'Career', href: '/career' },
-    { label: 'Contact', href: '/contact' },
-    { label: 'FAQ', href: '/faq' },
-    { label: 'Blogs', href: '/blogs' },
-    { label: 'Privacy Policy', href: '/privacy-policy' },
-    { label: 'Terms & Conditions', href: '/terms-conditions' },
+    { label: 'About Us', href: '/old-web/about-us' },
+    { label: 'Message from MD', href: '/old-web/message-from-md' },
+    { label: 'Career', href: '/old-web/career' },
+    { label: 'Contact', href: '/old-web/contact' },
+    { label: 'FAQ', href: '/old-web/faq' },
+    { label: 'Blogs', href: '/old-web/blogs' },
+    { label: 'Privacy Policy', href: '/old-web/privacy-policy' },
+    { label: 'Terms & Conditions', href: '/old-web/terms-conditions' },
 ];
 
 const SOCIAL_PLATFORMS: {
@@ -203,7 +203,7 @@ export default function Footer() {
                     <div className="section-inner grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
                         <div className="col-span-2 space-y-5 sm:col-span-1">
                             <Link
-                                href="/"
+                                href="/old-web"
                                 className="inline-flex items-center text-theme"
                             >
                                 <img

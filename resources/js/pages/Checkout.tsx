@@ -575,14 +575,14 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                     >
                         <nav className="mb-5 flex items-center gap-1.5 text-xs text-theme-muted">
                             <Link
-                                href="/hire-us"
+                                href="/old-web/hire-us"
                                 className="transition-colors hover:text-theme"
                             >
                                 Hire Us
                             </Link>
                             <ChevronRight className="h-3.5 w-3.5 opacity-40" />
                             <Link
-                                href={`/hire-us/${item.category}`}
+                                href={`/old-web/hire-us/${item.category}`}
                                 className="transition-colors hover:text-theme"
                             >
                                 {categoryLabel}

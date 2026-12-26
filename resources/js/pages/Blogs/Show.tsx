@@ -49,7 +49,10 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center p-6 text-zinc-900 dark:text-white">
                 <h1 className="mb-4 text-4xl font-bold">Post Not Found</h1>
-                <Link href="/blogs" className="text-primary hover:underline">
+                <Link
+                    href="/old-web/blogs"
+                    className="text-primary hover:underline"
+                >
                     Return to Blog
                 </Link>
             </div>
@@ -99,7 +102,7 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
                             className="mb-8 md:mb-12"
                         >
                             <Link
-                                href="/blogs"
+                                href="/old-web/blogs"
                                 className="group inline-flex items-center gap-2 text-[10px] font-bold tracking-widest text-zinc-500 uppercase transition-colors hover:text-primary md:text-xs"
                             >
                                 <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1 md:h-4 md:w-4" />
@@ -293,7 +296,7 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
                                             with creative ambition, let's talk.
                                         </p>
                                         <Link
-                                            href="/contact"
+                                            href="/old-web/contact"
                                             className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-[10px] font-bold tracking-widest text-dark uppercase transition-transform hover:scale-105 md:h-12 md:rounded-xl md:px-6 md:text-xs"
                                         >
                                             Contact Us

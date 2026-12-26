@@ -46,7 +46,7 @@ it('renders a cms-managed service page', function () {
     // 'video-editing' with real marketing content and is_active = true.
     $category = Category::query()->where('slug', 'video-editing')->first();
 
-    $this->get('/'.$category->slug)
+    $this->get('/old-web/'.$category->slug)
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Services/Show')
