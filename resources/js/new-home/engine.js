@@ -2313,7 +2313,9 @@ export function startNewHome() {
         return { wrap, btn, x: 0, y: 0, d: 0, covered: false };
       });
       start.before(box);                                   // above the logo and its layers, below Start Now
-      const stops = items.map(it => initLiquidButton(it.btn, backdrop, { round: true, icon: true }));
+      // On phones the six buttons keep the page's CSS glass (the same fallback a browser without WebGL gets): six more
+      // WebGL layers would put the page over a phone's limit on live WebGL contexts, which drops the oldest ones.
+      const stops = items.map(it => (PHONE ? null : initLiquidButton(it.btn, backdrop, { round: true, icon: true })));
 
       // where they sit: from the logo's current place (the ring, the turned hole and crescent, the ball)
       function layout(st) {
@@ -2452,7 +2454,7 @@ export function startNewHome() {
         cancelAnimationFrame(frame);
         clearTimers();
         removeEventListener('resize', onResize);
-        stops.forEach(stop => stop());
+        stops.forEach(stop => stop && stop());
         box.remove();
       };
     }
@@ -3558,7 +3560,7 @@ export function startNewHome() {
 
       // ----- lens renderer -----
       const flat = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
-      const gl = flat ? null : canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+      let gl = null;
       const COLS = 96, ROWS = 72;
       let cur = new Float32Array(COLS * ROWS), prev = new Float32Array(COLS * ROWS);
       const bytes = new Uint8Array(COLS * ROWS);
@@ -3568,6 +3570,7 @@ export function startNewHome() {
             mid = document.createElement('canvas'), wavesOnly = document.createElement('canvas');   // no logo
 
       function setup() {
+        gl = flat ? null : canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
         if (!gl || !backdrop) return false;
         const vs = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
         const fs = `
@@ -3748,8 +3751,16 @@ export function startNewHome() {
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
         return true;
       }
-      const lens = setup();
-      if (!lens) layer.classList.add('om-flat');
+      // (on phones the lens's WebGL layer is created when the modal first opens, not at page load, to stay under
+      // the phone's limit on live WebGL contexts; elsewhere it is created now, as in the demo)
+      let lens = false, lensTried = false;
+      function ensureLens() {
+        if (lensTried) return;
+        lensTried = true;
+        lens = setup();
+        if (!lens) layer.classList.add('om-flat');
+      }
+      if (!PHONE) ensureLens();
 
       // ----- the logo behind the glass, so the lens can bend it too -----
       let markImage = null, nameImage = null, markSeq = 0, markShown = 0;
@@ -4217,6 +4228,7 @@ export function startNewHome() {
       document.addEventListener('opticore:logomove', onLogoMove);
       function open() {
         if (mode !== 'closed') return;
+        ensureLens();
         snapshotLogo();                                   // (always: the logo may have moved on scroll since the last time)
         layer.hidden = false;
         const from = source();
