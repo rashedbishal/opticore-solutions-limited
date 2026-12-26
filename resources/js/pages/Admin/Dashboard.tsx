@@ -159,6 +159,8 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
                 </>
             )}
 
+            <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+
             {/* ── Client Workflow ── */}
             <div>
                 <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">

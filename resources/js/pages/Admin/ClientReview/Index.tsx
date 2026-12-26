@@ -308,7 +308,10 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
                 onCancel={cancelDelete}
             />
             <div className="space-y-6">
-                <p className="text-sm text-zinc-400">
+                <h1 className="text-2xl font-bold text-white">
+                    Review Control
+                </h1>
+                <p className="-mt-4 text-sm text-zinc-400">
                     Manage, sort, and delete client reviews per service. Order
                     changes are reflected immediately on the public pages.
                 </p>
@@ -500,7 +503,7 @@ function CategorySection({
                                     </LayoutGroup>
 
                                     {group.reviews.length === 0 && (
-                                        <p className="py-4 text-center font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                        <p className="py-4 text-center text-sm text-zinc-500">
                                             No reviews in this sub-category.
                                         </p>
                                     )}

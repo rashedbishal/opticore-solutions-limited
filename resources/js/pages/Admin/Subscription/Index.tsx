@@ -77,6 +77,8 @@ export default function SubscriptionIndex({ subscriptions }: Props) {
 
     return (
         <div className="space-y-8">
+            <h1 className="text-2xl font-bold text-white">Subscriptions</h1>
+
             {/* Action cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Link
@@ -178,7 +180,7 @@ export default function SubscriptionIndex({ subscriptions }: Props) {
                                 >
                                     <div className="flex flex-col items-center gap-3">
                                         <Send className="h-8 w-8 text-violet-400/20" />
-                                        <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                        <p className="text-sm text-zinc-500">
                                             No subscribers yet
                                         </p>
                                     </div>

@@ -23,7 +23,8 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
+import { DIALOG_PRIMARY_BUTTON } from '@/components/Admin/CmsDialog';
+import { CmsModalFrame } from '@/components/Admin/CmsModal';
 import { api } from '@/lib/apiFetch';
 
 // Cosmetic-only: a dedicated icon for the categories this agency originally
@@ -138,15 +139,10 @@ function emptyMilestone(): MilestoneForm {
 const STEP_LABELS = ['Select Service', 'Payment Type', 'Offer Details'];
 
 const stepVariants = {
-    enter: (dir: number) => ({
-        x: dir > 0 ? 60 : -60,
-        opacity: 0,
-    }),
-    center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({
-        x: dir > 0 ? -60 : 60,
-        opacity: 0,
-    }),
+    // (the steps fade in place: in the CMS glass is never moved with a transform)
+    enter: () => ({ opacity: 0 }),
+    center: { opacity: 1 },
+    exit: () => ({ opacity: 0 }),
 };
 
 export default function CreateOfferModal({
@@ -342,845 +338,808 @@ export default function CreateOfferModal({
     const selectedCat =
         displayCategories.find((c) => c.slug === categorySlug) ?? null;
 
-    const content = (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-            {/* Backdrop */}
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-                onClick={onClose}
-            />
-
-            {/* Modal */}
-            <motion.div
-                initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 12 }}
-                transition={{ duration: 0.2 }}
-                className="relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl"
-                style={{ maxHeight: '90vh' }}
-            >
-                {/* Header */}
-                <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-6 py-4">
-                    <div>
-                        <h2 className="text-base font-semibold text-white">
-                            Create an Offer
-                        </h2>
-                        <p className="text-xs text-slate-400">For {userName}</p>
-                    </div>
-                    <button
-                        aria-label="Close"
-                        onClick={onClose}
-                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
-                    >
-                        <X size={18} />
-                    </button>
+    return (
+        <CmsModalFrame
+            onClose={onClose}
+            label="Create an offer"
+            className="flex max-h-[90vh] max-w-2xl flex-col overflow-hidden p-0!"
+        >
+            {/* Header */}
+            <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-6 py-4">
+                <div>
+                    <h2 className="text-base font-semibold text-white">
+                        Create an Offer
+                    </h2>
+                    <p className="text-xs text-zinc-400">For {userName}</p>
                 </div>
+                <button
+                    aria-label="Close"
+                    onClick={onClose}
+                    className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                >
+                    <X size={18} />
+                </button>
+            </div>
 
-                {/* Step Indicator */}
-                <div className="flex shrink-0 items-center gap-0 border-b border-white/5 bg-slate-950/40 px-6 py-3">
-                    {STEP_LABELS.map((label, i) => {
-                        const n = (i + 1) as 1 | 2 | 3;
-                        const done = step > n;
-                        const active = step === n;
+            {/* Step Indicator */}
+            <div className="flex shrink-0 items-center gap-0 border-b border-white/5 px-6 py-3">
+                {STEP_LABELS.map((label, i) => {
+                    const n = (i + 1) as 1 | 2 | 3;
+                    const done = step > n;
+                    const active = step === n;
 
-                        return (
-                            <div key={n} className="flex items-center gap-2">
-                                <div className="flex items-center gap-2">
-                                    <div
-                                        className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors ${
-                                            done
-                                                ? 'bg-cyan-600 text-white'
-                                                : active
-                                                  ? 'border-2 border-cyan-500 bg-cyan-500/10 text-cyan-400'
-                                                  : 'border border-white/10 bg-white/5 text-slate-500'
-                                        }`}
-                                    >
-                                        {done ? <Check size={11} /> : n}
-                                    </div>
-                                    <span
-                                        className={`text-xs font-medium transition-colors ${
-                                            active
-                                                ? 'text-white'
-                                                : done
-                                                  ? 'text-cyan-400'
-                                                  : 'text-slate-500'
-                                        }`}
-                                    >
-                                        {label}
-                                    </span>
+                    return (
+                        <div key={n} className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
+                                <div
+                                    className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors ${
+                                        done
+                                            ? 'bg-cyan-600 text-white'
+                                            : active
+                                              ? 'border-2 border-cyan-500 bg-cyan-500/10 text-cyan-400'
+                                              : 'border border-white/10 bg-white/5 text-zinc-500'
+                                    }`}
+                                >
+                                    {done ? <Check size={11} /> : n}
                                 </div>
-                                {i < STEP_LABELS.length - 1 && (
-                                    <div className="mx-3 h-px w-8 bg-white/10" />
-                                )}
+                                <span
+                                    className={`text-xs font-medium transition-colors ${
+                                        active
+                                            ? 'text-white'
+                                            : done
+                                              ? 'text-cyan-400'
+                                              : 'text-zinc-500'
+                                    }`}
+                                >
+                                    {label}
+                                </span>
                             </div>
-                        );
-                    })}
-                </div>
+                            {i < STEP_LABELS.length - 1 && (
+                                <div className="mx-3 h-px w-8 bg-white/10" />
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
 
-                {/* Body */}
-                <div className="relative min-h-0 flex-1 overflow-y-auto">
-                    <AnimatePresence mode="wait" custom={direction}>
-                        {step === 1 && (
-                            <motion.div
-                                key="step1"
-                                custom={direction}
-                                variants={stepVariants}
-                                initial="enter"
-                                animate="center"
-                                exit="exit"
-                                transition={{ duration: 0.18 }}
-                                className="p-6"
-                            >
-                                <p className="mb-4 text-sm font-medium text-slate-300">
-                                    Select the service category (optional)
-                                </p>
+            {/* Body */}
+            <div className="relative min-h-0 flex-1 overflow-y-auto">
+                <AnimatePresence mode="wait" custom={direction}>
+                    {step === 1 && (
+                        <motion.div
+                            key="step1"
+                            custom={direction}
+                            variants={stepVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{ duration: 0.18 }}
+                            className="p-6"
+                        >
+                            <p className="mb-4 text-sm font-medium text-zinc-300">
+                                Select the service category (optional)
+                            </p>
 
-                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                    {displayCategories.map((cat) => {
-                                        const isSelected =
-                                            categorySlug === cat.slug;
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                {displayCategories.map((cat) => {
+                                    const isSelected =
+                                        categorySlug === cat.slug;
 
-                                        return (
-                                            <button
-                                                key={cat.slug}
-                                                onClick={() =>
-                                                    setCategorySlug(
-                                                        isSelected
-                                                            ? null
-                                                            : cat.slug,
-                                                    )
-                                                }
-                                                className={`group relative overflow-hidden rounded-xl border p-0 text-left transition-all ${
+                                    return (
+                                        <button
+                                            key={cat.slug}
+                                            onClick={() =>
+                                                setCategorySlug(
                                                     isSelected
-                                                        ? 'border-cyan-500 ring-2 ring-cyan-500/40'
-                                                        : 'border-white/10 hover:border-white/20'
-                                                }`}
-                                            >
-                                                {/* Gradient with icon */}
-                                                <div
-                                                    className={`flex h-28 items-center justify-center bg-gradient-to-br ${cat.color}`}
-                                                >
-                                                    <cat.Icon
-                                                        size={36}
-                                                        className="text-white/80"
-                                                    />
-                                                </div>
-
-                                                {/* Label */}
-                                                <div className="bg-slate-800/80 p-3">
-                                                    <p className="truncate text-xs font-semibold text-white">
-                                                        {cat.label}
-                                                    </p>
-                                                </div>
-
-                                                {/* Selected checkmark */}
-                                                {isSelected && (
-                                                    <div className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-cyan-500">
-                                                        <Check
-                                                            size={11}
-                                                            className="text-white"
-                                                        />
-                                                    </div>
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </motion.div>
-                        )}
-
-                        {step === 2 && (
-                            <motion.div
-                                key="step2"
-                                custom={direction}
-                                variants={stepVariants}
-                                initial="enter"
-                                animate="center"
-                                exit="exit"
-                                transition={{ duration: 0.18 }}
-                                className="p-6"
-                            >
-                                {/* Selected category chip */}
-                                {selectedCat && (
-                                    <div className="mb-5 flex items-center gap-2 rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-2.5">
-                                        <selectedCat.Icon
-                                            size={14}
-                                            className="text-cyan-400"
-                                        />
-                                        <span className="text-sm font-medium text-cyan-300">
-                                            {selectedCat.label}
-                                        </span>
-                                    </div>
-                                )}
-
-                                <p className="mb-4 text-sm font-medium text-slate-300">
-                                    How would you like to receive payment?
-                                </p>
-
-                                <div className="space-y-3">
-                                    {/* Single Payment */}
-                                    <button
-                                        onClick={() => setPaymentType('single')}
-                                        className={`w-full rounded-xl border p-4 text-left transition-all ${
-                                            paymentType === 'single'
-                                                ? 'border-cyan-500 bg-cyan-500/10 ring-2 ring-cyan-500/30'
-                                                : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5'
-                                        }`}
-                                    >
-                                        <div className="flex items-start gap-4">
+                                                        ? null
+                                                        : cat.slug,
+                                                )
+                                            }
+                                            className={`group relative overflow-hidden rounded-xl border p-0 text-left transition-all ${
+                                                isSelected
+                                                    ? 'border-cyan-500 ring-2 ring-cyan-500/40'
+                                                    : 'border-white/10 hover:border-white/20'
+                                            }`}
+                                        >
+                                            {/* Gradient with icon */}
                                             <div
-                                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                                                    paymentType === 'single'
-                                                        ? 'bg-cyan-600'
-                                                        : 'bg-slate-700'
-                                                }`}
+                                                className={`flex h-28 items-center justify-center bg-gradient-to-br ${cat.color}`}
                                             >
-                                                <CreditCard
-                                                    size={18}
-                                                    className="text-white"
-                                                />
-                                            </div>
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    <p className="text-sm font-semibold text-white">
-                                                        Full Payment
-                                                    </p>
-                                                    {paymentType ===
-                                                        'single' && (
-                                                        <span className="rounded-full bg-cyan-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-                                                            Selected
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <p className="mt-0.5 text-xs text-slate-400">
-                                                    Client pays the full amount
-                                                    upfront when accepting the
-                                                    offer.
-                                                </p>
-                                                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
-                                                    <DollarSign size={11} />
-                                                    <span>
-                                                        Single charge to client
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </button>
-
-                                    {/* Milestone Payment */}
-                                    <button
-                                        onClick={() =>
-                                            setPaymentType('milestone')
-                                        }
-                                        className={`w-full rounded-xl border p-4 text-left transition-all ${
-                                            paymentType === 'milestone'
-                                                ? 'border-cyan-500 bg-cyan-500/10 ring-2 ring-cyan-500/30'
-                                                : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5'
-                                        }`}
-                                    >
-                                        <div className="flex items-start gap-4">
-                                            <div
-                                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                                                    paymentType === 'milestone'
-                                                        ? 'bg-cyan-600'
-                                                        : 'bg-slate-700'
-                                                }`}
-                                            >
-                                                <Layers
-                                                    size={18}
-                                                    className="text-white"
-                                                />
-                                            </div>
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    <p className="text-sm font-semibold text-white">
-                                                        Milestone Payments
-                                                    </p>
-                                                    {paymentType ===
-                                                        'milestone' && (
-                                                        <span className="rounded-full bg-cyan-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-                                                            Selected
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <p className="mt-0.5 text-xs text-slate-400">
-                                                    Break the project into
-                                                    stages. Client pays at the
-                                                    completion of each
-                                                    milestone.
-                                                </p>
-                                                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
-                                                    <Layers size={11} />
-                                                    <span>
-                                                        Multiple charges over
-                                                        time
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </button>
-                                </div>
-                            </motion.div>
-                        )}
-
-                        {step === 3 && (
-                            <motion.div
-                                key="step3"
-                                custom={direction}
-                                variants={stepVariants}
-                                initial="enter"
-                                animate="center"
-                                exit="exit"
-                                transition={{ duration: 0.18 }}
-                                className="p-6"
-                            >
-                                {/* Service + Payment Type Summary */}
-                                <div className="mb-5 flex items-center gap-3 rounded-xl border border-white/5 bg-slate-800/60 px-4 py-3">
-                                    {selectedCat ? (
-                                        <>
-                                            <div
-                                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${selectedCat.color}`}
-                                            >
-                                                <selectedCat.Icon
-                                                    size={16}
+                                                <cat.Icon
+                                                    size={36}
                                                     className="text-white/80"
                                                 />
                                             </div>
-                                            <div>
-                                                <p className="text-sm font-semibold text-white">
-                                                    {selectedCat.label}
+
+                                            {/* Label */}
+                                            <div className="p-3">
+                                                <p className="truncate text-xs font-semibold text-white">
+                                                    {cat.label}
                                                 </p>
                                             </div>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-700">
-                                                <Package
-                                                    size={16}
-                                                    className="text-slate-400"
-                                                />
-                                            </div>
-                                            <span className="text-sm text-slate-400">
-                                                General Service
-                                            </span>
-                                        </>
-                                    )}
-                                    <div className="ml-auto">
-                                        <span
-                                            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+
+                                            {/* Selected checkmark */}
+                                            {isSelected && (
+                                                <div className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-cyan-500">
+                                                    <Check
+                                                        size={11}
+                                                        className="text-white"
+                                                    />
+                                                </div>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {step === 2 && (
+                        <motion.div
+                            key="step2"
+                            custom={direction}
+                            variants={stepVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{ duration: 0.18 }}
+                            className="p-6"
+                        >
+                            {/* Selected category chip */}
+                            {selectedCat && (
+                                <div className="mb-5 flex items-center gap-2 rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-2.5">
+                                    <selectedCat.Icon
+                                        size={14}
+                                        className="text-cyan-400"
+                                    />
+                                    <span className="text-sm font-medium text-cyan-300">
+                                        {selectedCat.label}
+                                    </span>
+                                </div>
+                            )}
+
+                            <p className="mb-4 text-sm font-medium text-zinc-300">
+                                How would you like to receive payment?
+                            </p>
+
+                            <div className="space-y-3">
+                                {/* Single Payment */}
+                                <button
+                                    onClick={() => setPaymentType('single')}
+                                    className={`w-full rounded-xl border p-4 text-left transition-all ${
+                                        paymentType === 'single'
+                                            ? 'border-cyan-500 bg-cyan-500/10 ring-2 ring-cyan-500/30'
+                                            : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5'
+                                    }`}
+                                >
+                                    <div className="flex items-start gap-4">
+                                        <div
+                                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                                                 paymentType === 'single'
-                                                    ? 'bg-blue-600/20 text-blue-400'
-                                                    : 'bg-purple-600/20 text-purple-400'
+                                                    ? 'bg-cyan-600'
+                                                    : 'bg-zinc-500/15'
                                             }`}
                                         >
-                                            {paymentType === 'single' ? (
-                                                <>
-                                                    <CreditCard size={10} />{' '}
+                                            <CreditCard
+                                                size={18}
+                                                className="text-white"
+                                            />
+                                        </div>
+                                        <div className="flex-1">
+                                            <div className="flex items-center gap-2">
+                                                <p className="text-sm font-semibold text-white">
                                                     Full Payment
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Layers size={10} />{' '}
-                                                    Milestones
-                                                </>
-                                            )}
+                                                </p>
+                                                {paymentType === 'single' && (
+                                                    <span className="rounded-full bg-cyan-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                                                        Selected
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="mt-0.5 text-xs text-zinc-400">
+                                                Client pays the full amount
+                                                upfront when accepting the
+                                                offer.
+                                            </p>
+                                            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500">
+                                                <DollarSign size={11} />
+                                                <span>
+                                                    Single charge to client
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </button>
+
+                                {/* Milestone Payment */}
+                                <button
+                                    onClick={() => setPaymentType('milestone')}
+                                    className={`w-full rounded-xl border p-4 text-left transition-all ${
+                                        paymentType === 'milestone'
+                                            ? 'border-cyan-500 bg-cyan-500/10 ring-2 ring-cyan-500/30'
+                                            : 'border-white/10 bg-white/3 hover:border-white/20 hover:bg-white/5'
+                                    }`}
+                                >
+                                    <div className="flex items-start gap-4">
+                                        <div
+                                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                                                paymentType === 'milestone'
+                                                    ? 'bg-cyan-600'
+                                                    : 'bg-zinc-500/15'
+                                            }`}
+                                        >
+                                            <Layers
+                                                size={18}
+                                                className="text-white"
+                                            />
+                                        </div>
+                                        <div className="flex-1">
+                                            <div className="flex items-center gap-2">
+                                                <p className="text-sm font-semibold text-white">
+                                                    Milestone Payments
+                                                </p>
+                                                {paymentType ===
+                                                    'milestone' && (
+                                                    <span className="rounded-full bg-cyan-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                                                        Selected
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="mt-0.5 text-xs text-zinc-400">
+                                                Break the project into stages.
+                                                Client pays at the completion of
+                                                each milestone.
+                                            </p>
+                                            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500">
+                                                <Layers size={11} />
+                                                <span>
+                                                    Multiple charges over time
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </button>
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {step === 3 && (
+                        <motion.div
+                            key="step3"
+                            custom={direction}
+                            variants={stepVariants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{ duration: 0.18 }}
+                            className="p-6"
+                        >
+                            {/* Service + Payment Type Summary */}
+                            <div className="mb-5 flex items-center gap-3 rounded-xl border border-white/5 bg-white/4 px-4 py-3">
+                                {selectedCat ? (
+                                    <>
+                                        <div
+                                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${selectedCat.color}`}
+                                        >
+                                            <selectedCat.Icon
+                                                size={16}
+                                                className="text-white/80"
+                                            />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-semibold text-white">
+                                                {selectedCat.label}
+                                            </p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-500/15">
+                                            <Package
+                                                size={16}
+                                                className="text-zinc-400"
+                                            />
+                                        </div>
+                                        <span className="text-sm text-zinc-400">
+                                            General Service
                                         </span>
-                                    </div>
-                                </div>
-
-                                {/* General Error */}
-                                {errors.general && (
-                                    <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-400">
-                                        {errors.general}
-                                    </div>
+                                    </>
                                 )}
-
-                                {/* Description */}
-                                <div className="mb-4">
-                                    <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                                        Description{' '}
-                                        <span className="text-red-400">*</span>
-                                    </label>
-                                    <textarea
-                                        value={description}
-                                        onChange={(e) =>
-                                            setDescription(e.target.value)
-                                        }
-                                        placeholder="Describe what's included in this offer, scope of work, deliverables..."
-                                        rows={3}
-                                        className={`w-full resize-none rounded-xl border bg-slate-800/60 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:ring-1 focus:outline-none ${
-                                            errors.description
-                                                ? 'border-red-500 focus:border-red-500 focus:ring-red-500/30'
-                                                : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
-                                        }`}
-                                    />
-                                    {errors.description && (
-                                        <p className="mt-1 text-xs text-red-400">
-                                            {errors.description}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* Request Requirements */}
-                                <label className="mb-5 flex cursor-pointer items-center gap-3">
-                                    <div
-                                        onClick={() =>
-                                            setRequestRequirements((v) => !v)
-                                        }
-                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
-                                            requestRequirements
-                                                ? 'border-cyan-500 bg-cyan-600'
-                                                : 'border-white/20 bg-slate-800'
+                                <div className="ml-auto">
+                                    <span
+                                        className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                                            paymentType === 'single'
+                                                ? 'bg-blue-600/20 text-blue-400'
+                                                : 'bg-purple-600/20 text-purple-400'
                                         }`}
                                     >
-                                        {requestRequirements && (
-                                            <Check
-                                                size={11}
-                                                className="text-white"
+                                        {paymentType === 'single' ? (
+                                            <>
+                                                <CreditCard size={10} /> Full
+                                                Payment
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Layers size={10} /> Milestones
+                                            </>
+                                        )}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* General Error */}
+                            {errors.general && (
+                                <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-400">
+                                    {errors.general}
+                                </div>
+                            )}
+
+                            {/* Description */}
+                            <div className="mb-4">
+                                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                                    Description{' '}
+                                    <span className="text-red-400">*</span>
+                                </label>
+                                <textarea
+                                    value={description}
+                                    onChange={(e) =>
+                                        setDescription(e.target.value)
+                                    }
+                                    placeholder="Describe what's included in this offer, scope of work, deliverables..."
+                                    rows={3}
+                                    className={`w-full resize-none rounded-xl border bg-white/4 px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:ring-1 focus:outline-none ${
+                                        errors.description
+                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-500/30'
+                                            : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
+                                    }`}
+                                />
+                                {errors.description && (
+                                    <p className="mt-1 text-xs text-red-400">
+                                        {errors.description}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Request Requirements */}
+                            <label className="mb-5 flex cursor-pointer items-center gap-3">
+                                <div
+                                    onClick={() =>
+                                        setRequestRequirements((v) => !v)
+                                    }
+                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
+                                        requestRequirements
+                                            ? 'border-cyan-500 bg-cyan-600'
+                                            : 'border-zinc-400 bg-white/4'
+                                    }`}
+                                >
+                                    {requestRequirements && (
+                                        <Check
+                                            size={11}
+                                            className="text-white"
+                                        />
+                                    )}
+                                </div>
+                                <div>
+                                    <p className="text-sm text-zinc-200">
+                                        Request requirements before starting
+                                    </p>
+                                    <p className="text-xs text-zinc-500">
+                                        Ask the client to fill in requirements
+                                        before work begins
+                                    </p>
+                                </div>
+                            </label>
+
+                            {/* ── Single Payment Fields ── */}
+                            {paymentType === 'single' && (
+                                <div className="space-y-4">
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {/* Price */}
+                                        <div>
+                                            <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300">
+                                                <DollarSign
+                                                    size={11}
+                                                    className="text-green-400"
+                                                />
+                                                Price (USD){' '}
+                                                <span className="text-red-400">
+                                                    *
+                                                </span>
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={price}
+                                                onChange={(e) =>
+                                                    setPrice(e.target.value)
+                                                }
+                                                placeholder="0.00"
+                                                className={`w-full rounded-xl border bg-white/4 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:ring-1 focus:outline-none ${
+                                                    errors.price
+                                                        ? 'border-red-500 focus:border-red-500 focus:ring-red-500/30'
+                                                        : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
+                                                }`}
+                                            />
+                                            {errors.price && (
+                                                <p className="mt-1 text-[10px] text-red-400">
+                                                    {errors.price}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Delivery */}
+                                        <div>
+                                            <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300">
+                                                <Clock
+                                                    size={11}
+                                                    className="text-blue-400"
+                                                />
+                                                Delivery (days){' '}
+                                                <span className="text-red-400">
+                                                    *
+                                                </span>
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                max="365"
+                                                value={deliveryDays}
+                                                onChange={(e) =>
+                                                    setDeliveryDays(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder="7"
+                                                className={`w-full rounded-xl border bg-white/4 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:ring-1 focus:outline-none ${
+                                                    errors.delivery_days
+                                                        ? 'border-red-500 focus:border-red-500 focus:ring-red-500/30'
+                                                        : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
+                                                }`}
+                                            />
+                                            {errors.delivery_days && (
+                                                <p className="mt-1 text-[10px] text-red-400">
+                                                    {errors.delivery_days}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Revisions */}
+                                        <div>
+                                            <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300">
+                                                <RotateCcw
+                                                    size={11}
+                                                    className="text-purple-400"
+                                                />
+                                                Revisions
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                value={revisions}
+                                                onChange={(e) =>
+                                                    setRevisions(e.target.value)
+                                                }
+                                                placeholder="0"
+                                                className="w-full rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/20 focus:outline-none"
+                                            />
+                                            <p className="mt-1 text-[10px] text-zinc-500">
+                                                0 = unlimited
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Expiry Toggle */}
+                                    <div>
+                                        <label className="mb-2 flex cursor-pointer items-center gap-3">
+                                            <div
+                                                onClick={() =>
+                                                    setHasExpiry((v) => !v)
+                                                }
+                                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
+                                                    hasExpiry
+                                                        ? 'border-cyan-500 bg-cyan-600'
+                                                        : 'border-zinc-400 bg-white/4'
+                                                }`}
+                                            >
+                                                {hasExpiry && (
+                                                    <Check
+                                                        size={11}
+                                                        className="text-white"
+                                                    />
+                                                )}
+                                            </div>
+                                            <span className="flex items-center gap-1.5 text-sm text-zinc-200">
+                                                <Calendar
+                                                    size={13}
+                                                    className="text-orange-400"
+                                                />
+                                                Set offer expiry date
+                                            </span>
+                                        </label>
+                                        {hasExpiry && (
+                                            <input
+                                                type="date"
+                                                value={expiresAt}
+                                                onChange={(e) =>
+                                                    setExpiresAt(e.target.value)
+                                                }
+                                                min={
+                                                    new Date(
+                                                        Date.now() + 86400000,
+                                                    )
+                                                        .toISOString()
+                                                        .split('T')[0]
+                                                }
+                                                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/20 focus:outline-none"
                                             />
                                         )}
                                     </div>
-                                    <div>
-                                        <p className="text-sm text-slate-200">
-                                            Request requirements before starting
-                                        </p>
-                                        <p className="text-xs text-slate-500">
-                                            Ask the client to fill in
-                                            requirements before work begins
-                                        </p>
-                                    </div>
-                                </label>
+                                </div>
+                            )}
 
-                                {/* ── Single Payment Fields ── */}
-                                {paymentType === 'single' && (
-                                    <div className="space-y-4">
-                                        <div className="grid grid-cols-3 gap-3">
-                                            {/* Price */}
-                                            <div>
-                                                <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-slate-300">
-                                                    <DollarSign
-                                                        size={11}
-                                                        className="text-green-400"
-                                                    />
-                                                    Price (USD){' '}
-                                                    <span className="text-red-400">
-                                                        *
-                                                    </span>
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    value={price}
-                                                    onChange={(e) =>
-                                                        setPrice(e.target.value)
-                                                    }
-                                                    placeholder="0.00"
-                                                    className={`w-full rounded-xl border bg-slate-800/60 px-3 py-2 text-sm text-white placeholder-slate-500 focus:ring-1 focus:outline-none ${
-                                                        errors.price
-                                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-500/30'
-                                                            : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
-                                                    }`}
-                                                />
-                                                {errors.price && (
-                                                    <p className="mt-1 text-[10px] text-red-400">
-                                                        {errors.price}
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            {/* Delivery */}
-                                            <div>
-                                                <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-slate-300">
-                                                    <Clock
-                                                        size={11}
-                                                        className="text-blue-400"
-                                                    />
-                                                    Delivery (days){' '}
-                                                    <span className="text-red-400">
-                                                        *
-                                                    </span>
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    min="1"
-                                                    max="365"
-                                                    value={deliveryDays}
-                                                    onChange={(e) =>
-                                                        setDeliveryDays(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="7"
-                                                    className={`w-full rounded-xl border bg-slate-800/60 px-3 py-2 text-sm text-white placeholder-slate-500 focus:ring-1 focus:outline-none ${
-                                                        errors.delivery_days
-                                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-500/30'
-                                                            : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
-                                                    }`}
-                                                />
-                                                {errors.delivery_days && (
-                                                    <p className="mt-1 text-[10px] text-red-400">
-                                                        {errors.delivery_days}
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            {/* Revisions */}
-                                            <div>
-                                                <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-slate-300">
-                                                    <RotateCcw
-                                                        size={11}
-                                                        className="text-purple-400"
-                                                    />
-                                                    Revisions
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    value={revisions}
-                                                    onChange={(e) =>
-                                                        setRevisions(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder="0"
-                                                    className="w-full rounded-xl border border-white/10 bg-slate-800/60 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/20 focus:outline-none"
-                                                />
-                                                <p className="mt-1 text-[10px] text-slate-500">
-                                                    0 = unlimited
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {/* Expiry Toggle */}
-                                        <div>
-                                            <label className="mb-2 flex cursor-pointer items-center gap-3">
-                                                <div
-                                                    onClick={() =>
-                                                        setHasExpiry((v) => !v)
-                                                    }
-                                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
-                                                        hasExpiry
-                                                            ? 'border-cyan-500 bg-cyan-600'
-                                                            : 'border-white/20 bg-slate-800'
-                                                    }`}
-                                                >
-                                                    {hasExpiry && (
-                                                        <Check
-                                                            size={11}
-                                                            className="text-white"
-                                                        />
-                                                    )}
-                                                </div>
-                                                <span className="flex items-center gap-1.5 text-sm text-slate-200">
-                                                    <Calendar
-                                                        size={13}
-                                                        className="text-orange-400"
-                                                    />
-                                                    Set offer expiry date
+                            {/* ── Milestone Fields ── */}
+                            {paymentType === 'milestone' && (
+                                <div className="space-y-3">
+                                    {milestones.map((milestone, i) => (
+                                        <div
+                                            key={i}
+                                            className="rounded-xl border border-white/10 p-4"
+                                        >
+                                            <div className="mb-3 flex items-center justify-between">
+                                                <span className="text-xs font-semibold text-zinc-300">
+                                                    Milestone {i + 1}
                                                 </span>
-                                            </label>
-                                            {hasExpiry && (
+                                                {milestones.length > 1 && (
+                                                    <button
+                                                        aria-label="Delete"
+                                                        onClick={() =>
+                                                            removeMilestone(i)
+                                                        }
+                                                        className="rounded-lg p-1 text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
+                                                    >
+                                                        <Trash2 size={13} />
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            {/* Name */}
+                                            <div className="mb-3">
                                                 <input
-                                                    type="date"
-                                                    value={expiresAt}
+                                                    type="text"
+                                                    value={milestone.name}
                                                     onChange={(e) =>
-                                                        setExpiresAt(
+                                                        updateMilestone(
+                                                            i,
+                                                            'name',
                                                             e.target.value,
                                                         )
                                                     }
-                                                    min={
-                                                        new Date(
-                                                            Date.now() +
-                                                                86400000,
-                                                        )
-                                                            .toISOString()
-                                                            .split('T')[0]
-                                                    }
-                                                    className="rounded-xl border border-white/10 bg-slate-800/60 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/20 focus:outline-none"
+                                                    placeholder="Milestone name (e.g. Initial Design Draft)"
+                                                    className={`w-full rounded-xl border bg-white/4 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:ring-1 focus:outline-none ${
+                                                        errors[
+                                                            `milestone_${i}_name`
+                                                        ]
+                                                            ? 'border-red-500 focus:ring-red-500/30'
+                                                            : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
+                                                    }`}
                                                 />
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* ── Milestone Fields ── */}
-                                {paymentType === 'milestone' && (
-                                    <div className="space-y-3">
-                                        {milestones.map((milestone, i) => (
-                                            <div
-                                                key={i}
-                                                className="rounded-xl border border-white/10 bg-slate-800/40 p-4"
-                                            >
-                                                <div className="mb-3 flex items-center justify-between">
-                                                    <span className="text-xs font-semibold text-slate-300">
-                                                        Milestone {i + 1}
-                                                    </span>
-                                                    {milestones.length > 1 && (
-                                                        <button
-                                                            aria-label="Delete"
-                                                            onClick={() =>
-                                                                removeMilestone(
-                                                                    i,
-                                                                )
-                                                            }
-                                                            className="rounded-lg p-1 text-slate-500 transition hover:bg-red-500/10 hover:text-red-400"
-                                                        >
-                                                            <Trash2 size={13} />
-                                                        </button>
-                                                    )}
-                                                </div>
-
-                                                {/* Name */}
-                                                <div className="mb-3">
-                                                    <input
-                                                        type="text"
-                                                        value={milestone.name}
-                                                        onChange={(e) =>
-                                                            updateMilestone(
-                                                                i,
-                                                                'name',
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                        placeholder="Milestone name (e.g. Initial Design Draft)"
-                                                        className={`w-full rounded-xl border bg-slate-700/50 px-3 py-2 text-sm text-white placeholder-slate-500 focus:ring-1 focus:outline-none ${
+                                                {errors[
+                                                    `milestone_${i}_name`
+                                                ] && (
+                                                    <p className="mt-1 text-[10px] text-red-400">
+                                                        {
                                                             errors[
                                                                 `milestone_${i}_name`
                                                             ]
-                                                                ? 'border-red-500 focus:ring-red-500/30'
-                                                                : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'
+                                                        }
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            {/* Description */}
+                                            <div className="mb-3">
+                                                <textarea
+                                                    value={
+                                                        milestone.description
+                                                    }
+                                                    onChange={(e) =>
+                                                        updateMilestone(
+                                                            i,
+                                                            'description',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder="What will be delivered in this milestone? (optional)"
+                                                    rows={2}
+                                                    className="w-full resize-none rounded-xl border border-white/10 bg-white/4 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/20 focus:outline-none"
+                                                />
+                                            </div>
+
+                                            {/* Price / Days / Revisions */}
+                                            <div className="grid grid-cols-3 gap-3">
+                                                <div>
+                                                    <label className="mb-1 flex items-center gap-1 text-[10px] text-zinc-400">
+                                                        <DollarSign
+                                                            size={9}
+                                                            className="text-green-400"
+                                                        />
+                                                        Price *
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        step="0.01"
+                                                        value={milestone.price}
+                                                        onChange={(e) =>
+                                                            updateMilestone(
+                                                                i,
+                                                                'price',
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        placeholder="0.00"
+                                                        className={`w-full rounded-xl border bg-white/4 px-3 py-1.5 text-sm text-white placeholder-zinc-500 focus:ring-1 focus:outline-none ${
+                                                            errors[
+                                                                `milestone_${i}_price`
+                                                            ]
+                                                                ? 'border-red-500'
+                                                                : 'border-white/10 focus:border-cyan-500'
                                                         }`}
                                                     />
-                                                    {errors[
-                                                        `milestone_${i}_name`
-                                                    ] && (
-                                                        <p className="mt-1 text-[10px] text-red-400">
-                                                            {
-                                                                errors[
-                                                                    `milestone_${i}_name`
-                                                                ]
-                                                            }
-                                                        </p>
-                                                    )}
                                                 </div>
-
-                                                {/* Description */}
-                                                <div className="mb-3">
-                                                    <textarea
+                                                <div>
+                                                    <label className="mb-1 flex items-center gap-1 text-[10px] text-zinc-400">
+                                                        <Clock
+                                                            size={9}
+                                                            className="text-blue-400"
+                                                        />
+                                                        Days *
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        min="1"
                                                         value={
-                                                            milestone.description
+                                                            milestone.delivery_days
                                                         }
                                                         onChange={(e) =>
                                                             updateMilestone(
                                                                 i,
-                                                                'description',
+                                                                'delivery_days',
                                                                 e.target.value,
                                                             )
                                                         }
-                                                        placeholder="What will be delivered in this milestone? (optional)"
-                                                        rows={2}
-                                                        className="w-full resize-none rounded-xl border border-white/10 bg-slate-700/50 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/20 focus:outline-none"
+                                                        placeholder="7"
+                                                        className={`w-full rounded-xl border bg-white/4 px-3 py-1.5 text-sm text-white placeholder-zinc-500 focus:ring-1 focus:outline-none ${
+                                                            errors[
+                                                                `milestone_${i}_days`
+                                                            ]
+                                                                ? 'border-red-500'
+                                                                : 'border-white/10 focus:border-cyan-500'
+                                                        }`}
                                                     />
                                                 </div>
-
-                                                {/* Price / Days / Revisions */}
-                                                <div className="grid grid-cols-3 gap-3">
-                                                    <div>
-                                                        <label className="mb-1 flex items-center gap-1 text-[10px] text-slate-400">
-                                                            <DollarSign
-                                                                size={9}
-                                                                className="text-green-400"
-                                                            />
-                                                            Price *
-                                                        </label>
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            step="0.01"
-                                                            value={
-                                                                milestone.price
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateMilestone(
-                                                                    i,
-                                                                    'price',
-                                                                    e.target
-                                                                        .value,
-                                                                )
-                                                            }
-                                                            placeholder="0.00"
-                                                            className={`w-full rounded-xl border bg-slate-700/50 px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:ring-1 focus:outline-none ${
-                                                                errors[
-                                                                    `milestone_${i}_price`
-                                                                ]
-                                                                    ? 'border-red-500'
-                                                                    : 'border-white/10 focus:border-cyan-500'
-                                                            }`}
+                                                <div>
+                                                    <label className="mb-1 flex items-center gap-1 text-[10px] text-zinc-400">
+                                                        <RotateCcw
+                                                            size={9}
+                                                            className="text-purple-400"
                                                         />
-                                                    </div>
-                                                    <div>
-                                                        <label className="mb-1 flex items-center gap-1 text-[10px] text-slate-400">
-                                                            <Clock
-                                                                size={9}
-                                                                className="text-blue-400"
-                                                            />
-                                                            Days *
-                                                        </label>
-                                                        <input
-                                                            type="number"
-                                                            min="1"
-                                                            value={
-                                                                milestone.delivery_days
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateMilestone(
-                                                                    i,
-                                                                    'delivery_days',
-                                                                    e.target
-                                                                        .value,
-                                                                )
-                                                            }
-                                                            placeholder="7"
-                                                            className={`w-full rounded-xl border bg-slate-700/50 px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:ring-1 focus:outline-none ${
-                                                                errors[
-                                                                    `milestone_${i}_days`
-                                                                ]
-                                                                    ? 'border-red-500'
-                                                                    : 'border-white/10 focus:border-cyan-500'
-                                                            }`}
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="mb-1 flex items-center gap-1 text-[10px] text-slate-400">
-                                                            <RotateCcw
-                                                                size={9}
-                                                                className="text-purple-400"
-                                                            />
-                                                            Revisions
-                                                        </label>
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            value={
-                                                                milestone.revisions
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateMilestone(
-                                                                    i,
-                                                                    'revisions',
-                                                                    e.target
-                                                                        .value,
-                                                                )
-                                                            }
-                                                            placeholder="0"
-                                                            className="w-full rounded-xl border border-white/10 bg-slate-700/50 px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:ring-1 focus:outline-none"
-                                                        />
-                                                    </div>
+                                                        Revisions
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        value={
+                                                            milestone.revisions
+                                                        }
+                                                        onChange={(e) =>
+                                                            updateMilestone(
+                                                                i,
+                                                                'revisions',
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        placeholder="0"
+                                                        className="w-full rounded-xl border border-white/10 bg-white/4 px-3 py-1.5 text-sm text-white placeholder-zinc-500 focus:border-cyan-500 focus:ring-1 focus:outline-none"
+                                                    />
                                                 </div>
                                             </div>
-                                        ))}
+                                        </div>
+                                    ))}
 
-                                        {milestones.length < 20 && (
-                                            <button
-                                                onClick={() =>
-                                                    setMilestones((prev) => [
-                                                        ...prev,
-                                                        emptyMilestone(),
-                                                    ])
-                                                }
-                                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 py-2.5 text-sm text-slate-400 transition hover:border-cyan-500/40 hover:text-cyan-400"
-                                            >
-                                                <Plus size={14} />
-                                                Add Milestone
-                                            </button>
-                                        )}
+                                    {milestones.length < 20 && (
+                                        <button
+                                            onClick={() =>
+                                                setMilestones((prev) => [
+                                                    ...prev,
+                                                    emptyMilestone(),
+                                                ])
+                                            }
+                                            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 py-2.5 text-sm text-zinc-400 transition hover:border-cyan-500/40 hover:text-cyan-400"
+                                        >
+                                            <Plus size={14} />
+                                            Add Milestone
+                                        </button>
+                                    )}
 
-                                        {/* Totals */}
-                                        <div className="flex items-center justify-between rounded-xl border border-white/5 bg-slate-800/60 px-4 py-3">
-                                            <div className="flex items-center gap-4 text-sm">
-                                                <span className="text-slate-400">
-                                                    Total
-                                                </span>
-                                                <span className="font-semibold text-white">
-                                                    $
-                                                    {totalMilestonePrice.toFixed(
-                                                        2,
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2 text-sm">
-                                                <Clock
-                                                    size={13}
-                                                    className="text-slate-400"
-                                                />
-                                                <span className="text-slate-400">
-                                                    {totalMilestoneDays} day
-                                                    {totalMilestoneDays !== 1
-                                                        ? 's'
-                                                        : ''}{' '}
-                                                    delivery
-                                                </span>
-                                            </div>
+                                    {/* Totals */}
+                                    <div className="flex items-center justify-between rounded-xl border border-white/5 bg-white/4 px-4 py-3">
+                                        <div className="flex items-center gap-4 text-sm">
+                                            <span className="text-zinc-400">
+                                                Total
+                                            </span>
+                                            <span className="font-semibold text-white">
+                                                $
+                                                {totalMilestonePrice.toFixed(2)}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm">
+                                            <Clock
+                                                size={13}
+                                                className="text-zinc-400"
+                                            />
+                                            <span className="text-zinc-400">
+                                                {totalMilestoneDays} day
+                                                {totalMilestoneDays !== 1
+                                                    ? 's'
+                                                    : ''}{' '}
+                                                delivery
+                                            </span>
                                         </div>
                                     </div>
-                                )}
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
-
-                {/* Footer */}
-                <div className="flex shrink-0 items-center justify-between border-t border-white/5 bg-slate-950/40 px-6 py-4">
-                    <button
-                        onClick={
-                            step === 1
-                                ? onClose
-                                : () => goTo((step - 1) as 1 | 2 | 3)
-                        }
-                        className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm text-slate-400 transition hover:bg-white/5 hover:text-white"
-                    >
-                        {step > 1 && <ChevronLeft size={15} />}
-                        {step === 1 ? 'Cancel' : 'Back'}
-                    </button>
-
-                    {step < 3 ? (
-                        <button
-                            onClick={() => {
-                                if (step === 1) {
-                                    goTo(2);
-                                } else {
-                                    goTo(3);
-                                }
-                            }}
-                            disabled={step === 2 && paymentType === null}
-                            className="rounded-xl bg-cyan-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            Continue
-                        </button>
-                    ) : (
-                        <button
-                            onClick={handleSendOffer}
-                            disabled={isSending}
-                            className="flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {isSending ? (
-                                <>
-                                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                                    Sending…
-                                </>
-                            ) : (
-                                'Send Offer'
+                                </div>
                             )}
-                        </button>
+                        </motion.div>
                     )}
-                </div>
-            </motion.div>
-        </div>
-    );
+                </AnimatePresence>
+            </div>
 
-    return createPortal(content, document.body);
+            {/* Footer */}
+            <div className="flex shrink-0 items-center justify-between border-t border-white/5 px-6 py-4">
+                <button
+                    onClick={
+                        step === 1
+                            ? onClose
+                            : () => goTo((step - 1) as 1 | 2 | 3)
+                    }
+                    className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                >
+                    {step > 1 && <ChevronLeft size={15} />}
+                    {step === 1 ? 'Cancel' : 'Back'}
+                </button>
+
+                {step < 3 ? (
+                    <button
+                        onClick={() => {
+                            if (step === 1) {
+                                goTo(2);
+                            } else {
+                                goTo(3);
+                            }
+                        }}
+                        disabled={step === 2 && paymentType === null}
+                        className={DIALOG_PRIMARY_BUTTON}
+                    >
+                        Continue
+                    </button>
+                ) : (
+                    <button
+                        onClick={handleSendOffer}
+                        disabled={isSending}
+                        className={DIALOG_PRIMARY_BUTTON}
+                    >
+                        {isSending ? (
+                            <>
+                                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                                Sending…
+                            </>
+                        ) : (
+                            'Send Offer'
+                        )}
+                    </button>
+                )}
+            </div>
+        </CmsModalFrame>
+    );
 }

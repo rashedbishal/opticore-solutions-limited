@@ -78,9 +78,8 @@ export default function ChatIndex({ sessions }: Props) {
             />
             <div className="mb-2 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-white">
-                        <Mail className="h-6 w-6 text-violet-400" /> Inbox
-                        Archive
+                    <h1 className="text-2xl font-bold text-white">
+                        Chat Archive
                     </h1>
                 </div>
                 <div className="flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/5 px-3 py-1.5 text-xs font-medium text-violet-300 backdrop-blur-md">
@@ -324,5 +323,5 @@ export default function ChatIndex({ sessions }: Props) {
 }
 
 ChatIndex.layout = (page: ReactNode) => (
-    <AdminLayout title="Inbox Archieve">{page}</AdminLayout>
+    <AdminLayout title="Chat Archive">{page}</AdminLayout>
 );

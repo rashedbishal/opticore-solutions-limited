@@ -231,7 +231,7 @@ export default function ShowTask({ task }: Props) {
                     )}
 
                     {!task.notes && task.attachments.length === 0 && (
-                        <p className="font-mono text-xs tracking-[0.15em] text-violet-400/30 uppercase">
+                        <p className="text-sm text-zinc-500">
                             No notes or attachments submitted for this task.
                         </p>
                     )}

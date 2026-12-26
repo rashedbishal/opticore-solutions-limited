@@ -110,7 +110,7 @@ export default function JobApplicationIndex({ jobApplications }: Props) {
                                     colSpan={6}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No applications found
                                     </p>
                                 </td>

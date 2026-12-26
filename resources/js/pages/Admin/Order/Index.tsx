@@ -326,7 +326,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
             <div className="rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-3 backdrop-blur-sm sm:p-4">
                 <form onSubmit={applyFilters} className="space-y-3">
                     <div className="flex flex-wrap items-end gap-2">
-                        <div className="w-28">
+                        <div className="shrink-0">
                             <label className={labelClasses}>Status</label>
                             <GlassSelect
                                 aria-label="Status"
@@ -354,7 +354,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             </GlassSelect>
                         </div>
 
-                        <div className="w-32">
+                        <div className="w-40">
                             <label className={labelClasses}>From</label>
                             <input
                                 aria-label="From"
@@ -370,7 +370,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             />
                         </div>
 
-                        <div className="w-32">
+                        <div className="w-40">
                             <label className={labelClasses}>To</label>
                             <input
                                 aria-label="To"
@@ -673,7 +673,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                     colSpan={HEADERS.length}
                                     className="px-6 py-12 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No orders found
                                     </p>
                                 </td>

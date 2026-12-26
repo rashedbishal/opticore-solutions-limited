@@ -1,19 +1,82 @@
 /* ---------- Fixes to the theme's own rules (2026-12-26) ----------
    Rules that make the pages consistent where each page's own classes disagreed. Kept last so they win. */
 
-/* Tables: one compact row height on every CMS table (the pages used py-2 to py-4). Phones keep their card rows. */
+/* Tables: one thin row height on every CMS table (the pages used py-2 to py-4): a row of text with its round
+   actions is 44 px. Phones keep their card rows. */
 @media (min-width: 768px) {
     .cms-glass main td {
-        padding-top: 0.5rem;
-        padding-bottom: 0.5rem;
+        padding-top: 0.375rem;
+        padding-bottom: 0.375rem;
     }
     .cms-glass main th {
-        padding-top: 0.625rem;
-        padding-bottom: 0.625rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
     }
     /* the round Edit / View / Delete buttons in a row are a size smaller, so they do not set the row's height */
     .cms-glass main td :is(button, a)[data-icon] {
         width: 2rem;
         height: 2rem;
     }
+}
+
+/* Table cells that set no side padding of their own (bare <th> / <td>, as the newer modules write them) get an
+   inset, so the columns never run together (the Attendance table's headings read as one word). In the base layer,
+   so any page's own px- / pl- / pr- class still wins; the outer cells stay flush with the card's own padding. */
+@layer base {
+    .cms-glass main :is(th, td) {
+        padding-inline: 0.75rem;
+    }
+    .cms-glass main :is(th, td):first-child {
+        padding-inline-start: 0;
+    }
+    .cms-glass main :is(th, td):last-child {
+        padding-inline-end: 0;
+    }
+}
+
+/* A table whose page draws no rows and no message of its own says so, instead of showing bare headings. */
+.cms-glass main tbody:empty::after {
+    content: 'Nothing to show yet.';
+    display: block;
+    padding: 0.75rem 0;
+    font-size: 0.875rem;
+    color: #6b7080;
+}
+
+/* Glass dropdowns: pages give some a fixed width (w-28, w-32) too narrow for their own words ("All St…",
+   "In Progr…"); on desktop a dropdown is never narrower than its text. In a table cell it takes the thin row's
+   size, so a status column does not make the row taller than the others. */
+@media (min-width: 768px) {
+    .cms-glass .gs-field {
+        min-width: max-content;
+    }
+    .cms-glass main td .gs-select {
+        min-height: 2rem;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+}
+
+/* The intro strip above a page (PageIntro) is drawn at the layout's width, but many pages centre a narrower column
+   of their own (forms read better short): the strip takes that column's width, so the two share their edges. */
+.cms-glass main > div:has(> .mx-auto.max-w-xl) > .cms-intro {
+    max-width: 36rem;
+}
+.cms-glass main > div:has(> .mx-auto.max-w-2xl) > .cms-intro {
+    max-width: 42rem;
+}
+.cms-glass main > div:has(> .mx-auto.max-w-3xl) > .cms-intro {
+    max-width: 48rem;
+}
+.cms-glass main > div:has(> .mx-auto.max-w-4xl) > .cms-intro {
+    max-width: 56rem;
+}
+.cms-glass main > div:has(> .mx-auto.max-w-5xl) > .cms-intro {
+    max-width: 64rem;
+}
+.cms-glass main > div:has(> .mx-auto.max-w-6xl) > .cms-intro {
+    max-width: 72rem;
+}
+.cms-glass main > div:has(> .mx-auto[class*='max-w-']) > .cms-intro {
+    margin-inline: auto;
 }

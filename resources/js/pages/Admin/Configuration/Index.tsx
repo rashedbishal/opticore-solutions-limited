@@ -63,6 +63,9 @@ export default function ConfigurationIndex() {
 
     return (
         <>
+            <h1 className="mb-3 text-2xl font-bold text-white">
+                Configuration
+            </h1>
             <p className="mb-4 text-sm">
                 <Link
                     href={adminRoutes.configuration.agency.edit.url()}
@@ -104,7 +107,7 @@ export default function ConfigurationIndex() {
                 onClose={() => setBackupErrors([])}
             />
 
-            <div className={`mx-auto max-w-3xl ${CARD} mt-6`}>
+            <div className={`max-w-3xl ${CARD} mt-6`}>
                 <div className={CARD_ACCENT} />
                 <h2 className={SECTION_TITLE}>
                     <DatabaseBackup className="h-4 w-4 text-violet-400" />{' '}

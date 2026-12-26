@@ -64,6 +64,14 @@ interface Conversation {
 // Extends OfferMessage so the union is complete
 type Message = OfferMessage;
 
+/**
+ * A conversation whose client account is gone arrives without a user, and every row, header and search reads its
+ * name: it is shown as "Deleted client" instead of breaking the whole page. (Display only; nothing is saved.)
+ */
+const DELETED_CLIENT: User = { id: 0, name: 'Deleted client', email: '' };
+const withUser = (c: Conversation): Conversation =>
+    c.user ? c : { ...c, user: DELETED_CLIENT };
+
 interface MessageStatusPayload {
     messages: Array<{
         id: number;
@@ -373,7 +381,7 @@ export default function Index() {
         api.get<{ data: Conversation[] }>(
             '/admin/api/customer-conversations',
         ).then((res) => {
-            const data: Conversation[] = res.data.data;
+            const data: Conversation[] = res.data.data.map(withUser);
             setConversations(data);
             setFilteredConversations(data);
 
@@ -900,7 +908,7 @@ export default function Index() {
                     {filteredConversations.length === 0 && (
                         <div className="p-6 text-center">
                             <MessageSquare className="mx-auto mb-2 h-6 w-6 text-violet-500/20" />
-                            <p className="font-mono text-[10px] tracking-[0.2em] text-violet-400/30 uppercase">
+                            <p className="text-sm text-zinc-500">
                                 {searchQuery
                                     ? 'No channels found'
                                     : 'No active channels'}
@@ -1388,8 +1396,10 @@ function AdminConversationEchoListener({
                             api.get<{ data: Conversation[] }>(
                                 '/admin/api/customer-conversations',
                             ).then((res) => {
-                                setConversations(res.data.data);
-                                setFilteredConversations(res.data.data);
+                                setConversations(res.data.data.map(withUser));
+                                setFilteredConversations(
+                                    res.data.data.map(withUser),
+                                );
                             });
 
                             return prev;
@@ -1398,7 +1408,7 @@ function AdminConversationEchoListener({
                         const newConv: Conversation = {
                             id: convData.id,
                             user_id: convData.user_id,
-                            user: convData.user,
+                            user: convData.user ?? DELETED_CLIENT,
                             last_message: incoming.offer_id
                                 ? 'Sent an offer'
                                 : incoming.attachment_path

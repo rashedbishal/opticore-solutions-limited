@@ -403,7 +403,7 @@ export default function HomeVideosIndex({
                                     colSpan={6}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No videos yet
                                     </p>
                                 </td>
@@ -450,13 +450,13 @@ export default function HomeVideosIndex({
                                         {video.poster ? (
                                             <img
                                                 src={video.poster}
-                                                alt={video.title}
+                                                alt=""
                                                 loading="lazy"
                                                 decoding="async"
-                                                className="h-12 w-20 rounded-lg border border-white/10 object-cover"
+                                                className="h-9 w-16 overflow-hidden rounded-lg border border-white/10 bg-zinc-800/50 object-cover"
                                             />
                                         ) : (
-                                            <div className="flex h-12 w-20 items-center justify-center rounded-lg border border-white/5 bg-zinc-800/50 text-zinc-600">
+                                            <div className="flex h-9 w-16 items-center justify-center rounded-lg border border-white/5 bg-zinc-800/50 text-zinc-600">
                                                 <Film className="h-5 w-5" />
                                             </div>
                                         )}

@@ -177,7 +177,7 @@ export default function BrandIndex({ brands }: Props) {
                                     colSpan={4}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No records found
                                     </p>
                                 </td>
@@ -190,7 +190,7 @@ export default function BrandIndex({ brands }: Props) {
                                 >
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         {brand.logo_path ? (
-                                            <div className="h-10 w-10 overflow-hidden rounded-lg border border-white/10 bg-black/40 p-1">
+                                            <div className="h-8 w-8 overflow-hidden rounded-lg border border-white/10 bg-black/40 p-1">
                                                 <img
                                                     src={brand.logo_path}
                                                     alt={brand.name}
@@ -200,8 +200,8 @@ export default function BrandIndex({ brands }: Props) {
                                                 />
                                             </div>
                                         ) : (
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/5 bg-zinc-800/50 text-zinc-600">
-                                                <ImageIcon className="h-5 w-5" />
+                                            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/5 bg-zinc-800/50 text-zinc-600">
+                                                <ImageIcon className="h-4 w-4" />
                                             </div>
                                         )}
                                     </td>
