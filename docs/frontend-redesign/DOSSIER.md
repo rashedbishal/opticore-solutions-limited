@@ -3,7 +3,7 @@
 **Read this first in every session.** Where the redesign stands, what has been decided, what's open and what to
 remember. Update it at the end of every iteration.
 
-Last updated: 2026-12-26 (new documentation: CMS and new home).
+Last updated: 2026-12-26 (CMS label, breadcrumb, favicon and ring-logo pass).
 
 ## Where we are
 
@@ -16,7 +16,7 @@ Last updated: 2026-12-26 (new documentation: CMS and new home).
 | Refactor     | Phases 0–2 done (new home and CMS split into modules, verified identical).                                                                                             |
 | Docs         | CMS and new home documented (this folder).                                                                                                                             |
 | Earlier work | The Design Lab glass (WebGL2 soft-body "jelly") and its docs are archived in [`archive/`](archive/README.md). The code is kept at `/design-lab`; no live page uses it. |
-| Next step    | Continue the CMS UI/UX pass: see "Left to do" in the latest iteration log (CMS UI/UX pass, part 1).                                                                    |
+| Next step    | Continue the remaining CMS, employee-portals and client-portal UI/UX traversal. Start from "Tomorrow handoff" below and `Left to do`.                                  |
 
 ## How we work
 
@@ -234,6 +234,47 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
 - The browser favicon, Apple touch icon and CMS manifest icon use the current OSL brand mark.
 - Verified the Employees page in browser: the CMS and section links are separate and clickable, and the chevron
   is one aligned 14 px icon.
+
+### Tomorrow handoff (2026-12-26)
+
+**Where this session ended**
+
+- The CMS UI/UX pass is continuing, not complete. The remaining work is the full traversal in `Left to do`.
+- The current branch is clean and the ring-logo work is committed.
+- Recent commits:
+    - `2660adab` — clickable/aligned breadcrumbs, CMS logo and favicon refresh.
+    - `5b190a7f` — replacement of that brand mark with the static ring mark from the live front-end.
+- The static ring asset is [opticore-ring.svg](/media/saadman/data3/Projects/opticore-solutions-limited/public/images/logo/opticore-ring.svg).
+  It is intentionally a static compact representation of the live front-end SVG; it is not an animated copy.
+- CMS shell references now use `opticore-ring.svg` for the sidebar, loading overlay and admin sign-in mark.
+- Browser and app icons now use regenerated ring-based PNG/ICO files:
+  [favicon.ico](/media/saadman/data3/Projects/opticore-solutions-limited/public/favicon.ico),
+  [favicon-32x32.png](/media/saadman/data3/Projects/opticore-solutions-limited/public/favicon-32x32.png), and
+  [apple-touch-icon.png](/media/saadman/data3/Projects/opticore-solutions-limited/public/apple-touch-icon.png).
+
+**Verified this session**
+
+- Employees add page: labels report `letter-spacing: normal` in Chrome at desktop and 375 px widths.
+- Employees page: no horizontal page overflow, breadcrumb CMS and People & Structure links are clickable, and the
+  separator is a single Lucide chevron vertically aligned with the breadcrumb text.
+- Sections page: 375 px phone layout uses a one-column card grid.
+- Operations, Invoices, Expenses and Accounting: checked in browser.
+- Orders and Transactions: desktop and 375 px filter/action layouts checked; destructive actions are separated.
+- Transactions: at the laptop-width 1568 px screenshot, the table fits the card and no page-level sideways overflow
+  remains.
+- Frontend checks pass: `npm run lint:check`, `npm run types:check`.
+
+**Start here tomorrow**
+
+1. Use this dossier and `known-issues.md` first.
+2. Continue with the remaining CMS traversal listed below. Work page by page in a signed-in browser.
+3. Check desktop and 375 px widths.
+4. Keep field labels at normal letter spacing; preserve letter spacing only for real eyebrows, statuses and display
+   headings.
+5. Preserve the ring mark and favicon as the CMS brand source unless the live front-end provides a newer static asset.
+6. Before changing a shared theme rule, decide whether it is a misuse in markup or a real theme bug. Do not retune
+   the glass engine, shaders or fixed theme colours.
+7. Do not add backend, route or migration changes. Do not add functionality.
 
 **Left to do (continue here):**
 
