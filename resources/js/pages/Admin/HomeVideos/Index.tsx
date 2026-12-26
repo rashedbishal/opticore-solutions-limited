@@ -48,7 +48,7 @@ const TABS: { key: ListKey; label: string; hint: string }[] = [
     {
         key: 'reels',
         label: 'Reels',
-        hint: 'The band of panels that circles the logo as you start scrolling. The band is split into as many equal panels as there are videos.',
+        hint: 'The band of panels that circles the logo as you start scrolling. It always has 8 panels; your videos repeat in order to fill them (one video fills all 8).',
     },
     {
         key: 'swarm',

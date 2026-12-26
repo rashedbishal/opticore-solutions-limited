@@ -1953,7 +1953,7 @@ export function startNewHome(videos) {
         uniform vec3 uHole, uCres;
         uniform float uDpr, uR, uIn, uHead, uLen, uAlpha, uTime;
         uniform vec2 uAspect[8];
-        const float TAU = 6.2831853, ARC = 6.2831853 / ${N}.0;
+        const float TAU = 6.2831853, ARC = 6.2831853 / 8.0;
         vec3 pick(int i, vec2 uv) {
           if (i == 0) return texture2D(uV0, uv).rgb;
           if (i == 1) return texture2D(uV1, uv).rgb;
@@ -1982,7 +1982,9 @@ export function startNewHome(videos) {
           float back = mod(uHead - ang, TAU);                            // 0 at the band's front end
           if (back > uLen + 1.0 / max(r, 1.0)) { gl_FragColor = vec4(0.0); return; }
           float slot = back / ARC;
-          int i = int(mod(floor(slot), ${N}.0));
+          int slotNo = int(mod(floor(slot), 8.0));
+          // (the band always has 8 panels, as in the demo; the videos repeat in order to fill them)
+          int i = int(mod(float(slotNo), ${N}.0));
           float u = fract(slot);
           float t = clamp((r - uIn) / (uR - uIn), 0.0, 1.0);           // 0 inner, 1 outer (the top)
           // the clip fills its panel (cover), upright with its top facing outwards
@@ -2074,7 +2076,7 @@ export function startNewHome(videos) {
             Math.hypot(x - geo.cres[0], y - geo.cres[1]) < geo.cresR) return -1;   // (the sky-blue part only)
         const TAU = Math.PI * 2, back = ((geo.head - Math.atan2(-vy, vx)) % TAU + TAU) % TAU;
         if (back > geo.len) return -1;                    // (not where the band is, while it slides in)
-        return Math.floor(back / (TAU / N)) % N;
+        return (Math.floor(back / (TAU / 8)) % 8) % N;     // (the band has 8 panels; the videos repeat to fill them)
       };
       const onTop = el => el && el.closest && el.closest('button, a, input, select, textarea, #serviceModal, .oc-svc');
       const onMove = e => {
