@@ -9,6 +9,6 @@
   @vite('resources/js/new-home/main.tsx')
 </head>
 <body>
-  <div id="new-home-root" data-videos="{{ json_encode($videos) }}"></div>
+  <div id="new-home-root" data-videos="{{ json_encode($videos) }}" data-services="{{ json_encode($services) }}"></div>
 </body>
 </html>

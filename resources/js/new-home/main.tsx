@@ -1,4 +1,4 @@
-import type { HomeVideos } from './NewHome';
+import type { HomeVideos, ServiceButton } from './NewHome';
 import { createRoot } from 'react-dom/client';
 import './home.css';
 import NewHome from './NewHome';
@@ -14,5 +14,14 @@ if (root) {
         // (unreadable: the page then plays its built-in clips)
     }
 
-    createRoot(root).render(<NewHome videos={videos} />);
+    let services: ServiceButton[] = [];
+
+    try {
+        const parsed = JSON.parse(root.dataset.services ?? '[]');
+        services = Array.isArray(parsed) ? parsed : [];
+    } catch {
+        // (unreadable: the page then shows its built-in buttons)
+    }
+
+    createRoot(root).render(<NewHome videos={videos} services={services} />);
 }

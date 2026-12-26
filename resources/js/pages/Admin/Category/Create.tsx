@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 
 import { useState } from 'react';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import IconPicker from '@/components/Admin/IconPicker';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -28,6 +29,7 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
         label: '',
         description: '',
         sort_order: 0,
+        icon: '',
         meta_title: '',
         meta_description: '',
         og_title: '',
@@ -114,6 +116,19 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                                 rows={4}
                                 placeholder="Short description shown for this category."
                                 className={INPUT}
+                            />
+                        </div>
+                        <div>
+                            <label className={LABEL}>
+                                Icon{' '}
+                                <span className="font-normal text-zinc-500 normal-case">
+                                    (shown on the home page&rsquo;s service
+                                    buttons)
+                                </span>
+                            </label>
+                            <IconPicker
+                                value={data.icon}
+                                onChange={(icon) => setData('icon', icon)}
                             />
                         </div>
                         <div>

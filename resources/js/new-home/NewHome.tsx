@@ -18,8 +18,22 @@ export interface HomeVideos {
     swarm: HomeVideo[];
 }
 
-export default function NewHome({ videos }: { videos: HomeVideos }) {
-    useEffect(() => startNewHome(videos), [videos]);
+/** A category's button on the home page's arc: its name and its icon (SVG markup on Lucide's 24 x 24 grid). */
+export interface ServiceButton {
+    slug: string;
+    label: string;
+    icon: string;
+    svg: string;
+}
+
+export default function NewHome({
+    videos,
+    services,
+}: {
+    videos: HomeVideos;
+    services: ServiceButton[];
+}) {
+    useEffect(() => startNewHome(videos, services), [videos, services]);
 
     return (
         <div

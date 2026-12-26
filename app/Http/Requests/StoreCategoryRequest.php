@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\IconCatalogue;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCategoryRequest extends FormRequest
 {
@@ -25,6 +27,7 @@ class StoreCategoryRequest extends FormRequest
             'og_title' => ['nullable', 'string', 'max:160'],
             'og_description' => ['nullable', 'string', 'max:320'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'icon' => ['nullable', 'string', Rule::in(IconCatalogue::names())],
         ];
     }
 }

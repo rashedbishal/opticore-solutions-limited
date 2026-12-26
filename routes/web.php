@@ -168,6 +168,7 @@ use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\RedirectAdminToPanel;
 use App\Http\Middleware\TouchStaffPresence;
 use App\Http\Middleware\ViewAsEmployee;
+use App\Models\Category;
 use App\Models\HomeVideo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
@@ -258,7 +259,7 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
-    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage()]))->name('home');
+    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons()]))->name('home');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.

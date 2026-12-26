@@ -26,6 +26,10 @@ class CategoryController extends Controller
      * resources/js/components/Services/ServicePageTemplate.tsx so an admin
      * can never pick an icon the public page doesn't know how to render.
      */
+    /**
+     * The icons the old website's pages (Hire Us tabs, service page headers) know how to draw; they show a default
+     * icon for any other. The CMS picker offers every Lucide icon (App\Support\IconCatalogue).
+     */
     public const ALLOWED_ICONS = [
         // Design & creative
         'Palette', 'PenTool', 'Paintbrush', 'Brush', 'Pencil', 'PenLine', 'Wand2', 'Type',
@@ -57,6 +61,8 @@ class CategoryController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Category/Index', [
+            // how many buttons the new home page's arc shows (active categories that have an icon)
+            'homeButtons' => count(Category::homeServiceButtons()),
             'categories' => Category::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -156,7 +162,6 @@ class CategoryController extends Controller
                         : asset('storage/'.$item->image),
                 ])->values(),
             ],
-            'allowed_icons' => self::ALLOWED_ICONS,
             'allowed_colors' => self::ALLOWED_COLORS,
         ]);
     }

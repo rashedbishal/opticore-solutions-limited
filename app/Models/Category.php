@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use App\Support\IconCatalogue;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -257,9 +258,32 @@ class Category extends Model
     }
 
     /**
-     * Cached, ordered list of active categories with a live marketing page,
-     * in the shape the footer needs: `{slug, name, href}`.
+     * The buttons on the new home page's arc: the active categories that have an icon, in the CMS order. Each carries
+     * the icon's SVG markup (from the Lucide catalogue) for the page to draw.
      *
+     * @return array<int, array{slug: string, label: string, icon: string, svg: string}>
+     */
+    public static function homeServiceButtons(): array
+    {
+        return self::query()
+            ->where('is_active', true)
+            ->whereNotNull('icon')
+            ->where('icon', '!=', '')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['slug', 'label', 'icon'])
+            ->map(fn (self $category) => [
+                'slug' => $category->slug,
+                'label' => $category->label,
+                'icon' => $category->icon,
+                'svg' => IconCatalogue::svg($category->icon),
+            ])
+            ->filter(fn (array $button) => $button['svg'] !== null)
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return array<int, array{slug: string, name: string, href: string}>
      */
     public static function servicePageLinks(): array

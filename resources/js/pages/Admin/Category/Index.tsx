@@ -29,6 +29,7 @@ interface PaginationLink {
 }
 
 interface Props {
+    homeButtons?: number;
     categories: {
         data: Category[];
         links: PaginationLink[];
@@ -39,7 +40,7 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function CategoryIndex({ categories }: Props) {
+export default function CategoryIndex({ categories, homeButtons = 0 }: Props) {
     const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
@@ -81,6 +82,17 @@ export default function CategoryIndex({ categories }: Props) {
                     label="Add Category"
                 />
             </div>
+
+            {homeButtons > 9 && (
+                <p
+                    role="status"
+                    className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-500"
+                >
+                    {homeButtons} active categories have an icon, so the home
+                    page shows {homeButtons} service buttons. With more than 9
+                    the arc of buttons runs round the sides of the ring.
+                </p>
+            )}
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />

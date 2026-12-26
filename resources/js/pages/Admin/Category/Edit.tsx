@@ -12,6 +12,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import IconPicker from '@/components/Admin/IconPicker';
 import {
     AddAction,
     CancelAction,
@@ -81,7 +82,6 @@ interface CategoryData {
 
 interface Props {
     category: CategoryData;
-    allowed_icons: string[];
     allowed_colors: string[];
 }
 
@@ -92,11 +92,7 @@ const HEADING_SECTIONS: { id: keyof Headings; label: string }[] = [
     { id: 'selectedWork', label: 'Selected Work' },
 ];
 
-export default function CategoryEdit({
-    category,
-    allowed_icons,
-    allowed_colors,
-}: Props) {
+export default function CategoryEdit({ category, allowed_colors }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const requestDelete = (action: () => void) => setDeleteTarget(() => action);
@@ -111,7 +107,7 @@ export default function CategoryEdit({
         label: category.label,
         description: category.description ?? '',
         sort_order: category.sort_order,
-        icon: category.icon ?? allowed_icons[0] ?? '',
+        icon: category.icon ?? '',
         color: category.color ?? allowed_colors[0] ?? '',
         meta_title: category.meta_title ?? '',
         meta_description: category.meta_description ?? '',
@@ -470,22 +466,14 @@ export default function CategoryEdit({
                                 <label className={LABEL}>
                                     Icon{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
-                                        (hero icon + Hire Us tab)
+                                        (hero icon, Hire Us tab and the home
+                                        page's service buttons)
                                     </span>
                                 </label>
-                                <GlassSelect
+                                <IconPicker
                                     value={data.icon}
-                                    onChange={(e) =>
-                                        setData('icon', e.target.value)
-                                    }
-                                    className={INPUT}
-                                >
-                                    {allowed_icons.map((icon) => (
-                                        <option key={icon} value={icon}>
-                                            {icon}
-                                        </option>
-                                    ))}
-                                </GlassSelect>
+                                    onChange={(icon) => setData('icon', icon)}
+                                />
                             </div>
                             <div>
                                 <label className={LABEL}>
