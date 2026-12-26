@@ -16,15 +16,32 @@ Last updated: 2026-12-26 (new documentation: CMS and new home).
 | Refactor     | Phases 0–2 done (new home and CMS split into modules, verified identical).                                                                                             |
 | Docs         | CMS and new home documented (this folder).                                                                                                                             |
 | Earlier work | The Design Lab glass (WebGL2 soft-body "jelly") and its docs are archived in [`archive/`](archive/README.md). The code is kept at `/design-lab`; no live page uses it. |
-| Next step    | The CMS bug list with you.                                                                                                                                             |
+| Next step    | Continue the CMS UI/UX pass: see "Left to do" in the latest iteration log (CMS UI/UX pass, part 1).                                                                    |
 
 ## How we work
 
+**These rules bind every session and every AI working on the redesign.** They are the project lead's standing
+instructions (2026-12-26); follow them in every interaction.
+
 1. **Plans first.** Every plan is approved before building.
-2. **Ask, don't assume.** Open questions go to you as multiple-choice options.
+2. **Ask, don't assume.** Open questions go to the lead as multiple-choice options. Development decisions are the
+   lead's.
 3. **Minimal change.** Only what a task needs is changed.
-4. **Don't change the raw theme.** Fix bugs and remove what doesn't belong; no restyling or retuning.
-5. **Few, efficient iterations.** Each ends with a review; feedback and decisions are logged below.
+4. **The theme definitions are fixed.** Do not change the glass theme: not the engine's mechanics, the shaders, the
+   springs, the material, the colours, the type or the class vocabulary (`resources/js/cms-glass/`,
+   `resources/css/cms-glass/`, `resources/js/new-home/`). Fix the _mistakes_: pages that misuse the theme, a bug
+   in how a rule applies. A theme-level bug fix is a one-line, explained fix, never a retune.
+5. **Design only.** No functionality change: same data, same steps, same checks, same actions, same texts' meaning.
+   **No backend change** of any kind (PHP, routes, migrations, config, database).
+6. **Act as an expert UI/UX designer and researcher.** See every screen from its user's side: what is unclear,
+   hard to reach, hard to read, inconsistent, surprising, slow to understand or easy to get wrong, including what a
+   developer's eye passes over (contrast, focus order, empty and loading states, long names, small screens, error
+   messages, touch targets, alignment, rhythm). Fix the obvious problems too. The aim is a website and a CMS with
+   no UI/UX fault at all.
+7. **Verify on screen.** A UI change is not done until it has been seen in a browser (the dev server at
+   `localhost:8000`; the CMS screen lock PIN is the lead's to give).
+8. **Git.** Commit and push only when asked, to both remotes (`origin` = GitLab, `github`).
+9. **Few, efficient iterations.** Each ends with a review; feedback and decisions are logged below.
 
 ## Documents
 
@@ -141,6 +158,95 @@ From your list (decisions in chat):
   handlers unchanged; the eyebrow lines ("Layer 1 of 2") folded into the text.
 - Local note: `public/hot` had gone (an earlier scratch build removes it), so the app served an old build; restored.
 
+### CMS UI/UX pass, part 1 (2026-12-26), and the handoff
+
+**Done in this pass** (all frontend, design only; verified on screen at `localhost:8000` unless noted):
+
+- **Home reels showed captions over empty panels.** Cause: the local app reads a shared database (`192.168.0.111`) that
+  holds 5 reel videos Rashed uploaded on another machine; their files are not on this machine (403), so the panels
+  were empty while his new hover captions (title / description, top left) still showed. Fix in
+  `new-home/clipPool.js`: a CMS video that cannot load falls back to a built-in clip in that player and its caption
+  stays hidden. With working files nothing changes. Verified (Playwright screenshot of the reels playing).
+- **Table rows, every table** (`cms-glass/18-fixes.css`): cells 6 px top/bottom (a text row with its round actions
+  is 44 px); thumbnails in table cells 32 px (Brands, Home videos); glass dropdowns in a table cell are compact
+  (2 rem, 13 px); bare `<th>`/`<td>` get a side inset in `@layer base` (page classes still win); an empty `<tbody>`
+  says "Nothing to show yet." Rows with two lines of text are 48 px.
+- **Glass dropdowns never narrower than their text** on desktop (`.gs-field { min-width: max-content }`); the fixed
+  `w-28` / `w-32` filter wrappers in Tasks, Orders and Transactions became content-sized / `w-40`.
+- **Intro strip aligned with the page column** (`:has()` rules in 18-fixes; 63 pages centre a narrower column).
+- **Engine fix** (`GlassEngine.ts`): no glass for pieces inside a closed `<details>` (it stood as a ghost under
+  "Industry list" on Client companies and refracted the heading); the observer also watches `open`.
+- **Missing page titles added** (`text-2xl font-bold`, named as in the sidebar): Dashboard, Admins, Meal Management,
+  Configuration (its card now left-aligned with its links), Contacts, Subscriptions, Review Control. Chat archive:
+  "Inbox Archive" → "Chat Archive" (and the "Inbox Archieve" typo in its tab title).
+- **Breadcrumb for the security screens** (Recycle bin, Signed-in devices, …): AdminLayout falls back to the name in
+  `lib/cmsExtraLinks.ts` (`extraLinkName`).
+- **27 empty states** in faint monospace capitals (`text-violet-400/30`, failing contrast) → `text-sm text-zinc-500`.
+- **Customer Support page crashed** (blank black page) on conversations whose client account is gone (`user` null).
+  The list now shows them as "Deleted client" (`withUser` in `CustomerChat/Index.tsx`; display only).
+- **Home videos:** broken posters no longer spill their alt text (alt was a duplicate of the title beside it, now
+  empty); the page got its intro strip (`PageIntro.tsx`). _Not yet seen on screen (the session was stopped)._
+- **Offer builder** (`components/Offer/CreateOfferModal.tsx`): on `CmsModalFrame` inside `.cms-glass`, slate colours
+  → the theme's zinc ink, fields lose their own dark fills, steps fade instead of sliding, footer buttons are the
+  house glass buttons. _Not yet seen on screen: open Customer Support → a conversation → Create offer, walk the 3
+  steps, check the category cards and inputs._
+- Rules written into "How we work" above and into `CLAUDE.md` (they bind every session).
+
+**Pages seen and fine or fixed:** sections, section pages, dashboard, agency overview, orders, projects, tasks,
+transactions, companies, order requests, employees, attendance, leave, payroll, evaluations, job listings, meal
+management, admins, roles, configuration, emergency, storage clean-up, application log, locked accounts, recycle bin,
+signed-in devices, customer support, leads, announcements, chat archive, contacts, subscriptions, review control,
+categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, home videos (before the last fix).
+
+### Full CMS UI/UX pass, continued (2026-12-26)
+
+- Sections: fixed the phone card grid to one readable column at the narrow layout.
+- Operations: checked the section page, Invoices, Expenses and Accounting on screen; the existing layouts read cleanly
+  and preserve their content and actions.
+- Orders / Transactions: separated destructive actions into their own full-width right-aligned row on narrow layouts
+  and a divided action group on wider layouts; kept date controls aligned.
+- Transactions: removed the 2,550 px fixed table width, prioritised the essential columns at laptop widths, and hid
+  the gateway-detail columns until the wider layout has room. Verified no page-level horizontal overflow.
+- Leave: delete actions now use the destructive red tone; number spinners are removed from visible number controls.
+- Payroll: added explicit empty states for payroll runs and staff salaries.
+- Projects: replaced the lone icon-only create action with a labelled "Create project" button.
+- Attendance: rule fields now align to the bottom of their row when a two-line label makes one column taller.
+- Customer Support: replaced the leftover terminal labels with plain "Customer conversations" and
+  "Select a customer conversation" copy.
+- Removed the known inline violet glow overrides from the Client and Subscription icon tiles.
+- Validation: `npm run lint:check` and `npm run types:check` pass.
+
+**Left to do (continue here):**
+
+1. Check on screen: Home videos (after the poster fix), the Offer builder, Configuration and the new titles.
+2. Tour the remaining pages (not yet seen): website-settings (seen earlier, fine), invoices, expenses (+ petty-cash,
+   vendors), accounting (+ bank, journal, profit, review), retainers, service-orders, ai-assistant, automation,
+   change-history, evaluations/ranking, employees/discipline, /documents, /paperwork, employee-setup,
+   clients/deletion-requests, job-applications, portfolio-details, portfolio-credentials, leads/_ (reports, imports,
+   calling, calling-app, custom-fields, notifications, scoring-rules, sources, tags, templates), lead-settings/_,
+   projects/templates, /workload, /closure-rules, configuration/\* (agency, messages, modules, terms, restore),
+   screen/reasons, screen/edit-approvals, two-factor/setup, attendance/holidays, subscriptions offer/custom email,
+   every Create / Edit / Show page (Task/Show, Client/Show, …), the employee portal (StaffLayout) and the client
+   portal, and phone widths (375 px) for all of them.
+3. Known, not yet fixed:
+    - ~~Orders / Transactions filter bars~~ Fixed 2026-12-26: destructive actions now have their own separated row/group.
+    - ~~Filter labels~~ Fixed 2026-12-26: date controls use the same 44 px height as glass dropdowns.
+    - ~~Transactions table~~ Fixed 2026-12-26: responsive column priority removes the 2,550 px fixed desktop table.
+    - ~~Leave page~~ Fixed 2026-12-26: destructive Delete tone added; number spinners hidden.
+    - ~~Payroll~~ Fixed 2026-12-26: empty payroll and salary states added.
+    - ~~Projects~~ Fixed 2026-12-26: create-project action has visible text.
+    - ~~Attendance~~ Fixed 2026-12-26: rule fields align to the bottom of the row.
+    - ~~Customer Support~~ Fixed 2026-12-26: terminal copy replaced with plain labels.
+    - `pages/Admin/Auth/Login.tsx` (the sign-in page) is still the dark "terminal" design (inline styles); it sits
+      outside the CMS frame, so decide with the lead before redesigning it.
+    - Small inline violet glows (`boxShadow`) on icon tiles in Client/Show, Subscription, Task Create/Edit.
+4. How to audit fast: an in-page crawler (hidden same-origin iframes, metrics: row heights, dark panels, light text,
+   unlabelled buttons, broken images, overflow) found little; the theme converts most classes. Visual review page by
+   page found the real issues. The CMS idle lock fires every few minutes (the lead gives the PIN; type it only on
+   `localhost`). Editing any page file makes Vite reload open tabs.
+5. Local note: if the CMS looks like the old dark design, `public/hot` is missing (a `vite build` removes it): write
+   `http://192.168.0.113:5173` into it while `npm run dev` runs.
+
 ## Open items
 
 - [x] Document the new home (`theme/new-home.md`).
@@ -149,9 +255,8 @@ From your list (decisions in chat):
 - [ ] Optional: split the `GlassEngine` class's methods (needs code changes, your decision).
 - [ ] Screenshots for `theme/components.md` (needs you to sign in in a Chrome tab).
 - [x] CMS bug list: first batch, modal rewrite and the closing glitch.
-- [ ] `components/Offer/CreateOfferModal.tsx`: its own slate design, portalled outside `.cms-glass`, steps slide with
-      transforms. Needs its own pass.
-- [ ] Full CMS traversal for other theme discrepancies.
+- [~] `components/Offer/CreateOfferModal.tsx`: converted, to be checked on screen.
+- [~] Full CMS UI/UX pass: part 1 done; continue from "Left to do" in the latest iteration log.
 - [ ] Decisions in `known-issues.md` marked "decide" (the SF Pro licence).
 
 ## Points to remember

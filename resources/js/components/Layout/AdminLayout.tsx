@@ -86,6 +86,7 @@ import {
     accountLinks,
     GOVERNANCE_SECTION_KEY,
     governanceExtras,
+    extraLinkName,
     isGovernanceExtraPath,
 } from '@/lib/cmsExtraLinks';
 import { canUseLeads } from '@/lib/leadAccess';
@@ -491,6 +492,8 @@ export default function AdminLayout({
     // the server from AdminSections), listing only the items they can use.
     // The Governance section also lists the security and oversight pages that are not server modules
     // (lib/cmsExtraLinks); on those pages its group is the one shown.
+    // the page indicator in the top bar: the page's title, or the name of the extra screen it is (Recycle bin, ...)
+    const crumb = title ?? extraLinkName(page.url.split('?')[0]);
     const activeSectionKey =
         page.props.activeSection ??
         (isGovernanceExtraPath(page.url.split('?')[0])
@@ -1271,13 +1274,13 @@ export default function AdminLayout({
                             <span className="hidden font-mono text-[10px] tracking-[0.2em] text-violet-400/40 uppercase sm:inline">
                                 CMS
                             </span>
-                            {title && (
+                            {crumb && (
                                 <>
                                     <span className="hidden text-violet-500/30 sm:inline">
                                         ›
                                     </span>
                                     <span className="cms-crumb truncate font-mono text-[10px] tracking-[0.15em] text-violet-400/60 uppercase">
-                                        {title}
+                                        {crumb}
                                     </span>
                                 </>
                             )}

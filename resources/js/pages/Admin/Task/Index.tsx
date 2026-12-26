@@ -233,7 +233,7 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                     onSubmit={applyFilters}
                     className="flex flex-wrap items-end gap-2"
                 >
-                    <div className="w-28">
+                    <div className="shrink-0">
                         <label className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
                             Status
                         </label>
@@ -421,7 +421,7 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                                     colSpan={7}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No tasks found
                                     </p>
                                 </td>

@@ -859,9 +859,7 @@ export default function PortfolioSubCategoryEdit({
 
                     {data.faqs.length === 0 && (
                         <div className="rounded-lg border border-dashed border-white/10 py-8 text-center">
-                            <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
-                                No FAQs yet
-                            </p>
+                            <p className="text-sm text-zinc-500">No FAQs yet</p>
                         </div>
                     )}
                 </div>
@@ -967,7 +965,7 @@ export default function PortfolioSubCategoryEdit({
                 ) : (
                     <div className="mb-6 rounded-lg border border-dashed border-white/10 py-10 text-center">
                         <ImageIcon className="mx-auto mb-2 h-8 w-8 text-zinc-600" />
-                        <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                        <p className="text-sm text-zinc-500">
                             No gallery items yet
                         </p>
                     </div>

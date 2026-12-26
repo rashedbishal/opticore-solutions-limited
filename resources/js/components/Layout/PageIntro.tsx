@@ -11,6 +11,7 @@ import {
     Contact,
     FileText,
     FileUser,
+    Film,
     FolderKanban,
     FolderTree,
     Gauge,
@@ -158,6 +159,10 @@ const INTRO: Record<string, { icon: LucideIcon; text: string }> = {
     '/admin/faqs': {
         icon: HelpCircle,
         text: 'Questions and answers shown on the website.',
+    },
+    '/admin/home-videos': {
+        icon: Film,
+        text: "The videos in the home page's reels and swarm.",
     },
     '/admin/brands': {
         icon: Briefcase,

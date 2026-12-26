@@ -167,6 +167,11 @@ export default function PayrollIndex({
                     Payroll runs
                 </h2>
                 <ul className="mb-3 space-y-1 text-sm text-zinc-300">
+                    {runs.length === 0 && (
+                        <li className="text-sm text-zinc-500">
+                            No payroll runs yet.
+                        </li>
+                    )}
                     {runs.map((r) => (
                         <li key={r.id}>
                             <Link
@@ -217,6 +222,13 @@ export default function PayrollIndex({
                 </h2>
                 <table className="w-full text-left text-sm text-zinc-300">
                     <tbody>
+                        {employees.length === 0 && (
+                            <tr>
+                                <td className="py-3 text-zinc-500">
+                                    No staff salaries to show yet.
+                                </td>
+                            </tr>
+                        )}
                         {employees.map((e) => (
                             <SalaryRow key={`${e.id}-${e.gross}`} e={e} />
                         ))}

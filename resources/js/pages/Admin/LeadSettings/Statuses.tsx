@@ -212,7 +212,7 @@ export default function LeadStatusesIndex({ statuses, colorOptions }: Props) {
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
 
                 {order.length === 0 ? (
-                    <p className="px-6 py-16 text-center font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                    <p className="px-6 py-16 text-center text-sm text-zinc-500">
                         No statuses yet
                     </p>
                 ) : (

@@ -413,7 +413,8 @@ export default class GlassEngine {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ['class', 'disabled', 'hidden'],
+            // ('open': a collapsible section opening or closing shows or hides the glass pieces inside it)
+            attributeFilter: ['class', 'disabled', 'hidden', 'open'],
         });
 
         const on = (
@@ -2152,7 +2153,13 @@ export default class GlassEngine {
                 continue;
             }
 
-            if (cs.display === 'none' || cs.visibility === 'hidden') {
+            // (also inside a closed <details>: the browser keeps laying those out, so without this their glass
+            // stays drawn under the collapsed section)
+            if (
+                cs.display === 'none' ||
+                cs.visibility === 'hidden' ||
+                !this.isShown(el)
+            ) {
                 continue;
             }
 

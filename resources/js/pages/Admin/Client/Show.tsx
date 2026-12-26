@@ -647,9 +647,6 @@ export default function ShowClient({
                         ) : (
                             <div
                                 className={`flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br ${avatarGradient(client.name)} text-2xl font-bold text-white`}
-                                style={{
-                                    boxShadow: '0 0 24px rgba(124,58,237,0.25)',
-                                }}
                             >
                                 {getInitials(client.name)}
                             </div>
@@ -826,7 +823,7 @@ export default function ShowClient({
                                 <tr>
                                     <td
                                         colSpan={6}
-                                        className="px-6 py-10 text-center font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase"
+                                        className="px-6 py-10 text-center text-sm text-zinc-500"
                                     >
                                         No workflows yet
                                     </td>
@@ -920,7 +917,7 @@ export default function ShowClient({
                                 <tr>
                                     <td
                                         colSpan={5}
-                                        className="px-6 py-10 text-center font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase"
+                                        className="px-6 py-10 text-center text-sm text-zinc-500"
                                     >
                                         No orders yet
                                     </td>
@@ -1029,7 +1026,7 @@ export default function ShowClient({
                                 <tr>
                                     <td
                                         colSpan={6}
-                                        className="px-6 py-10 text-center font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase"
+                                        className="px-6 py-10 text-center text-sm text-zinc-500"
                                     >
                                         No transactions yet
                                     </td>
@@ -1105,16 +1102,14 @@ export default function ShowClient({
                 {!conversation_id ? (
                     <div className="flex flex-col items-center gap-2 py-12 text-center">
                         <MessageSquare className="h-8 w-8 text-violet-500/20" />
-                        <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                        <p className="text-sm text-zinc-500">
                             No conversation started
                         </p>
                     </div>
                 ) : messages.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 py-12 text-center">
                         <MessageSquare className="h-8 w-8 text-violet-500/20" />
-                        <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
-                            No messages yet
-                        </p>
+                        <p className="text-sm text-zinc-500">No messages yet</p>
                     </div>
                 ) : (
                     <div className="max-h-64 space-y-3 overflow-y-auto p-4">

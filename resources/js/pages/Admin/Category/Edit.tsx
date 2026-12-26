@@ -695,7 +695,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                 ) : (
                     <div className="mb-6 rounded-lg border border-dashed border-white/10 py-10 text-center">
                         <ImageIcon className="mx-auto mb-2 h-8 w-8 text-zinc-600" />
-                        <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                        <p className="text-sm text-zinc-500">
                             No selected work yet
                         </p>
                     </div>
@@ -959,7 +959,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     {!category.floating_card_image_url && (
                         <div className="rounded-lg border border-dashed border-white/10 py-8 text-center">
                             <ImageIcon className="mx-auto mb-2 h-8 w-8 text-zinc-600" />
-                            <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                            <p className="text-sm text-zinc-500">
                                 No images uploaded yet
                             </p>
                         </div>
@@ -1123,7 +1123,7 @@ function TitledListSection({
 
                 {items.length === 0 && (
                     <div className="rounded-lg border border-dashed border-white/10 py-8 text-center">
-                        <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                        <p className="text-sm text-zinc-500">
                             Nothing here yet
                         </p>
                     </div>

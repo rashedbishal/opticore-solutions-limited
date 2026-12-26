@@ -178,7 +178,7 @@ export default function CategoryIndex({ categories, homeButtons = 0 }: Props) {
                                     colSpan={5}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No categories found
                                     </p>
                                 </td>

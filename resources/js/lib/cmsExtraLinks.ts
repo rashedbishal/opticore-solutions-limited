@@ -84,6 +84,13 @@ export function accountLinks(
 }
 
 /** Whether a path is one of the Governance extras (their pages then show the Governance sidebar). */
+/** The name of the extra or account screen at this address (for the top bar's page indicator), if it is one. */
+export function extraLinkName(path: string): string | undefined {
+    return [...GOVERNANCE_EXTRA_LINKS, ...ACCOUNT_LINKS].find((link) =>
+        path.startsWith(link.href),
+    )?.name;
+}
+
 export function isGovernanceExtraPath(path: string): boolean {
     return GOVERNANCE_EXTRA_LINKS.some((link) => path.startsWith(link.href));
 }

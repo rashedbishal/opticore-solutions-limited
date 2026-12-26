@@ -85,11 +85,14 @@ export default function ContactIndex({ contacts }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
-            {/* Count */}
-            <p className="text-sm text-zinc-500">
-                {contacts.total} {contacts.total === 1 ? 'message' : 'messages'}{' '}
-                received
-            </p>
+            {/* Title and count */}
+            <div>
+                <h1 className="text-2xl font-bold text-white">Contacts</h1>
+                <p className="mt-1 text-sm text-zinc-500">
+                    {contacts.total}{' '}
+                    {contacts.total === 1 ? 'message' : 'messages'} received
+                </p>
+            </div>
 
             {/* Table */}
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
@@ -121,7 +124,7 @@ export default function ContactIndex({ contacts }: Props) {
                                     colSpan={5}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No messages found
                                     </p>
                                 </td>

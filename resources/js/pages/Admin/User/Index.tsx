@@ -186,10 +186,13 @@ export default function UserIndex({
             />
             {/* Header */}
             <div className="flex items-center justify-between">
-                <p className="text-sm text-zinc-500">
-                    {users.total} {users.total === 1 ? 'admin' : 'admins'}{' '}
-                    registered
-                </p>
+                <div>
+                    <h1 className="text-2xl font-bold text-white">Admins</h1>
+                    <p className="mt-1 text-sm text-zinc-500">
+                        {users.total} {users.total === 1 ? 'admin' : 'admins'}{' '}
+                        registered
+                    </p>
+                </div>
                 {auth.user.is_super_admin && createOptions && (
                     <>
                         <AddAction
@@ -277,7 +280,7 @@ export default function UserIndex({
                                     colSpan={3}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase">
+                                    <p className="text-sm text-zinc-500">
                                         No records found
                                     </p>
                                 </td>

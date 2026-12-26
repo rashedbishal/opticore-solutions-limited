@@ -226,7 +226,7 @@ export default function LeadsIndex({
                             <tr>
                                 <td
                                     colSpan={8}
-                                    className="px-6 py-16 text-center font-mono text-xs tracking-[0.2em] text-violet-400/30 uppercase"
+                                    className="px-6 py-16 text-center text-sm text-zinc-500"
                                 >
                                     No leads found
                                 </td>
