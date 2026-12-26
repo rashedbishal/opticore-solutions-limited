@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="23 24 1358 1358" role="img" aria-label="Opticore">
+  <defs>
+    <linearGradient id="ringTop" x1="300" y1="170" x2="1230" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0ba2e8"/>
+      <stop offset=".38" stop-color="#1785d3"/>
+      <stop offset=".65" stop-color="#1465c8"/>
+      <stop offset="1" stop-color="#0c47be"/>
+    </linearGradient>
+    <radialGradient id="ringPurple" cx="1370" cy="700" r="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9c29fa"/>
+      <stop offset=".525" stop-color="#7129e5"/>
+      <stop offset="1" stop-color="#3222ab"/>
+    </radialGradient>
+    <radialGradient id="core" cx="830" cy="687" r="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffff7"/>
+      <stop offset=".33" stop-color="#df89fe"/>
+      <stop offset=".66" stop-color="#a83af1"/>
+      <stop offset="1" stop-color="#7425d7"/>
+    </radialGradient>
+  </defs>
+  <circle cx="702" cy="703" r="679" fill="url(#ringTop)"/>
+  <circle cx="702" cy="703" r="523" fill="#fff" opacity="0"/>
+  <circle cx="702" cy="703" r="356.5" fill="#fff"/>
+  <circle cx="920" cy="700" r="523" fill="url(#ringPurple)" opacity=".78"/>
+  <circle cx="702" cy="703" r="356.5" fill="#fff"/>
+  <circle cx="830" cy="687" r="146" fill="url(#core)"/>
+</svg>

@@ -229,7 +229,8 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
 - Breadcrumb entries are now links: "CMS" goes to `/admin`, and the page/section crumb goes to the active
   CMS section.
 - The breadcrumb separator uses a vertically aligned Lucide chevron instead of a text `›`.
-- The CMS sidebar, admin sign-in mark and loading mark use the current `OSL-Logo.png`.
+- The CMS sidebar, admin sign-in mark and loading mark use the static ring mark from the live front-end
+  (`opticore-ring.svg`).
 - The browser favicon, Apple touch icon and CMS manifest icon use the current OSL brand mark.
 - Verified the Employees page in browser: the CMS and section links are separate and clickable, and the chevron
   is one aligned 14 px icon.
