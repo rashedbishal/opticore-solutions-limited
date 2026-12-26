@@ -12,7 +12,7 @@
  * Colours follow the brand guide (Dec 2026): Midnight Navy #080b3a,
  * Electric Blue #2452d9, Sky Cyan #35d0f5, Vivid Violet #a52bfa, Cloud Gray
  * #f2f4f8 and Slate Gray #68718a.
- * See docs/frontend-redesign/theme/tokens.md for every token's meaning.
+ * See docs/frontend-redesign/archive/theme/tokens.md for every token's meaning.
  */
 
 export interface Palette {

@@ -56,4 +56,4 @@ boost.json
 !/load-testing/fixtures/*.example.json
 
 # Third-party reference footage for the redesign; local only, never commit
-/docs/frontend-redesign/references/jelly/
+/docs/frontend-redesign/archive/references/jelly/

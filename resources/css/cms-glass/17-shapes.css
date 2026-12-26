@@ -1,0 +1,75 @@
+/* ---------- Text fields: a rounded rectangle, not a pill (Apple: capsules are for search and buttons) ----------
+   A form field in a sheet is a rounded rectangle whose corners are concentric with the sheet's (the sheet's radius
+   less its padding, about 12px), about 40px tall; the 44pt Apple asks for is the tap target, which the row gives. */
+.cms-glass input[type='search'],
+.cms-glass input[role='searchbox'],
+.cms-glass input[type='search'] {
+    border-radius: 999px;
+    padding-left: 18px;
+    padding-right: 18px;
+}
+
+/* ---------- Icon-only buttons are round glass; in a modal the primary one is tinted blue ----------
+   (a modal's controls keep the CSS glass, so the tint is painted here and not by the shared layer) */
+.cms-glass
+    :is([role='dialog'], .fixed.inset-0)
+    button[class*='from-violet-']:not([data-plain]) {
+    background: linear-gradient(
+        180deg,
+        rgba(72, 156, 255, 0.95),
+        rgba(0, 113, 227, 0.88)
+    ) !important;
+    color: #fff !important;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 6px -3px rgba(0, 40, 110, 0.4),
+        0 8px 18px -8px rgba(0, 90, 200, 0.6) !important;
+}
+
+/* An icon-only button is a true circle: the general minimum height of a button (40px) would make it an oval */
+.cms-glass main :is(button, a)[data-icon]:not(.x):not(.y),
+.cms-glass [role='dialog'] :is(button, a)[data-icon]:not(.x):not(.y) {
+    min-height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    aspect-ratio: 1 / 1;
+    flex: none;
+}
+
+/* the destructive primary action in a modal (Delete) is tinted red, as the main action elsewhere is blue */
+.cms-glass
+    :is([role='dialog'], .fixed.inset-0)
+    button[class*='from-red-']:not([data-plain]) {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 98, 102, 0.97),
+        rgba(255, 56, 60, 0.94)
+    ) !important;
+    color: #fff !important;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 6px -3px rgba(140, 10, 20, 0.4),
+        0 8px 18px -8px rgba(255, 56, 60, 0.6) !important;
+}
+
+/* a destructive icon button (Delete in a table row): Apple's system red, over the glass button's own dark text colour */
+.cms-glass :is(button, a)[data-tone='danger']:not(.x):not(.y) {
+    color: #ff383c !important;
+}
+.cms-glass :is(button, a)[data-tone='accent']:not(.x):not(.y) {
+    color: #007aff !important;
+}
+
+/* Modals never show a scrollbar (they still scroll with the wheel, touch or keys when they are taller than the screen).
+   Only CMS modals (while a CMS screen is open, or inside the glass area): the public website's dialogs keep theirs. */
+:is(html.cms-glass-root, .cms-glass) [role='dialog'],
+:is(html.cms-glass-root, .cms-glass) [role='dialog'] * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+:is(html.cms-glass-root, .cms-glass) [role='dialog']::-webkit-scrollbar,
+:is(html.cms-glass-root, .cms-glass) [role='dialog'] *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}

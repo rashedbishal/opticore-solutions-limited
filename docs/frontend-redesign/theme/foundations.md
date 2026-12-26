@@ -1,91 +1,123 @@
-# Foundations
+# Glass theme: foundations (CMS)
 
-> **2026-12-08:** dark mode is dropped (designer's decision). Anything below about dark mode no
-> longer applies.
+Colour, type, layout and modes, as implemented in
+[`resources/css/cms-glass.css`](../../../resources/css/cms-glass.css). Values are the code's own.
 
-> **Iteration 3 (2026-12-06):** the studio backdrop is a pale monochrome **curtain** hanging in wind (random gusts; the cursor is a gentle breeze that pushes it), not silk folds that drift left to right. `backdrop.drift` is the wind's speed and `backdrop.pointerReact` the breeze strength. The tuning panel no longer exists; only a light/dark toggle remains.
+## Modes
 
-## Studio backdrop
-
-- **The page is a softly lit studio:** a vertical gradient (`palette.*.canvasTop` →
-  `canvasBottom`) with silk folds, each a bright crest with soft shade falling away below it.
-- **The silk drifts slowly** (`backdrop.drift`) and reacts to the cursor: folds lean toward it
-  in parallax and a broad lamp-like light follows it (`backdrop.pointerReact`). Under reduced
-  motion it is still.
-- **The floor** (the lowest part of the page) darkens slightly. It's where shadows and caustics
-  land.
-- **Images and video**, when added, go into this WebGL scene, so glass can refract them (see
-  the dossier's to-do list).
-
-## Depth layers
-
-From back to front:
-
-| Layer          | What                                         | Drawn by                  |
-| -------------- | -------------------------------------------- | ------------------------- |
-| 0. Studio      | Backdrop, shadows, caustics, light spill     | WebGL pass 1              |
-| 1. Scene media | Images, video (planned)                      | WebGL pass 1              |
-| 2. Glass       | Raised bodies, then insets                   | WebGL pass 2              |
-| 3. Content     | DOM text and controls, transparent hit areas | DOM                       |
-| 4. Overlays    | Tooling (tuning panel), later modals         | DOM, plus glass if needed |
-
-Rules:
-
-- **Content never sits under glass.** Lay out so text is on glass or beside it, not behind it.
-- **One glass level per spot.** Glass on glass is allowed only as an inset or a nested panel,
-  never as stacks of floating panes.
+| Area                               | Mode                                                                                                                                                                                                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CMS (`/admin`) and employee portal | **Light only.** `useCmsLight` removes `dark` from `<html>` while open and restores it on leaving.                                                                                                                                                                                     |
+| Client portal                      | Follows the visitor's site theme. Light: waves and WebGL glass (`.cms-glass.client-glass`). Dark: no WebGL, the existing dark page with a CSS dark-glass skin (`.client-glass-dark`, [`cms-glass/07-client-portal.css:7`](../../../resources/css/cms-glass/07-client-portal.css#L7)). |
+| Small controls over a dark ground  | Turn **dark** automatically (see [`material.md`](material.md), "Light and dark").                                                                                                                                                                                                     |
 
 ## Colour
 
-- **Placeholders** until the new (purplish) brand guide arrives. Swapping the palette is a
-  token edit in `tokens.ts`; nothing else changes.
-- **Roles, not names:** `ink`, `inkActive`, `inkMuted` (text); `canvas*`, `silk*` (studio);
-  `liquid[3]` (excitation); `env*`, `keyLight` (reflections); `caustic`, `shadow`, `tint`.
-- **Colour belongs to interaction.** Idle surfaces are near-neutral; liquid colour appears on
-  hover, press and focus.
+### Ink (text)
 
-## Typography
+| Token             | Value     | Use                                   |
+| ----------------- | --------- | ------------------------------------- |
+| `--glass-ink`     | `#1b1d2a` | Main text (also `.cms-glass` `color`) |
+| `--glass-ink-2`   | `#3c4054` | Secondary                             |
+| `--glass-ink-3`   | `#5b6076` | Muted                                 |
+| `--glass-ink-4`   | `#7a7f95` | Faint, placeholders in mapped fields  |
+| controls          | `#151a28` | Button and field text                 |
+| field placeholder | `#565773` |                                       |
+| dark control text | `#f3f4f8` | A control that turned dark            |
 
-- **Family:** SF Pro on Apple devices via the system font stack, **Inter** elsewhere (already
-  self-hosted in this repo). SF Pro must not be self-hosted (licence).
-- **Labels in glass:** uppercase, 21 px, weight 500 → 650 when active, +0.03 em tracking.
-- **Headlines:** tight tracking (−0.03 em), weight 600, `inkActive`.
-- The type scale is to be finalised with the brand guide.
+### Surfaces
 
-## Layout
+| Token                                       | Value                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| Page background (under the waves; fallback) | `#e2e3eb`; waves fallback gradient `#efeef2 → #d3d6e2`              |
+| `--glass-fill`                              | `rgba(255,255,255,0.34)`                                            |
+| `--glass-fill-hover`                        | `rgba(255,255,255,0.5)`                                             |
+| `--glass-rim`                               | `rgba(255,255,255,0.78)`                                            |
+| `--glass-shadow`                            | `0 10px 30px rgba(110,116,145,.2), 0 2px 6px rgba(110,116,145,.12)` |
 
-- **The canvas fills the viewport** (fixed); content scrolls over it.
-- **Primary actions sit low and centred** on the homepage (thumb reach on phones; image 1).
-- **Glass bodies need breathing room** of at least ½ their height around them, so shadows,
-  caustics and wobble don't collide with neighbours.
+### Accent and tints
 
-## Accessibility
+The CMS's base colour is **Apple system blue**. Every `violet-*`, `purple-*` and `indigo-*` Tailwind colour inside
+`.cms-glass` is remapped to one blue scale ([`cms-glass/01-base.css:31`](../../../resources/css/cms-glass/01-base.css#L31)):
 
-- **Every glass element is a real DOM element** (button, input, …) with its native semantics.
-  The canvas is `aria-hidden`.
-- **Labels drawn in glass** keep a visually hidden DOM copy.
-- **Contrast:** text on glass meets WCAG AA (4.5:1 body, 3:1 large) in both modes. Check it
-  against the _excited_ state too, not just idle.
-- **Focus is always visible:** a 2 px accent ring on buttons, a lit lip on fields.
-- **Reduced motion** is honoured everywhere (see [physics.md](physics.md)).
-- **Status messages** (such as the greeting) use `role="status"`.
+| Step | 50        | 100       | 200       | 300       | 400       | 500       | **600**       | 700       | 800       | 900       | 950       |
+| ---- | --------- | --------- | --------- | --------- | --------- | --------- | ------------- | --------- | --------- | --------- | --------- |
+| Hex  | `#eef6ff` | `#dcecff` | `#b9d9ff` | `#8cc0ff` | `#4ea2ff` | `#1a8cff` | **`#007aff`** | `#0068dc` | `#0055b8` | `#003f8a` | `#002a5c` |
 
-## Fallbacks
+`--cms-accent: #007aff`. Focus ring: `1px solid rgba(0,113,227,.7)`, offset 1 px.
 
-| Situation                                             | Behaviour                                                                                                                                     |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| No WebGL2, context lost, or a shader fails to compile | Switch to the CSS rendition (`.gl-fallback`): layered gradients, inner and outer shadows, `backdrop-filter`; labels shown as DOM text; static |
-| Reduced motion                                        | WebGL stays on; motion is calmed (no wobble, ripples or drift)                                                                                |
-| SSR                                                   | Glass pages mount client-only; the server renders a placeholder                                                                               |
+**Tint only two things** ([`cms-glass/15-tint.css:1`](../../../resources/css/cms-glass/15-tint.css#L1)):
 
-## Performance
+| Action                           | Tint                                  | Without WebGL                                          |
+| -------------------------------- | ------------------------------------- | ------------------------------------------------------ |
+| Primary (Save, Add, main action) | `0 122 255` (`#007aff`), white text   | gradient `rgba(64,156,255,.92) → rgba(0,113,227,.82)`  |
+| Destructive (Delete)             | `255 56 60` (`#FF383C`), white text   | gradient `rgba(255,100,104,.94) → rgba(255,56,60,.88)` |
+| Delete icon in a table row       | icon `#ff383c` (`data-tone="danger"`) | same                                                   |
+| Add / Save icon                  | icon `#007aff` (`data-tone="accent"`) | same                                                   |
 
-- **One canvas and one WebGL context** for the whole page; at most 6 bodies and 8 ripples.
-- **The drawing buffer is capped** at 2× device pixel ratio and about 4.2 M pixels (so 4K
-  screens stay fast).
-- **Frost is a separable Gaussian** at half and quarter resolution (four cheap passes per
-  frame), shared by every body; each body only mixes the levels.
-- **Shaders skip pixels** outside each body's bounds early.
-- **Browsers pause the loop** when the tab is hidden.
-- **Target:** 60 fps on a mid-range laptop and a recent phone. Not yet measured on real
-  hardware (see the dossier).
+### Status chips
+
+`StatusChip` / `.cms-chip` ([`cms-glass/11-shell.css:453`](../../../resources/css/cms-glass/11-shell.css#L453)). Pill, 11.5 px,
+weight 600, capitalised, with a dot. `statusTone()` in
+[`StatusChip.tsx`](../../../resources/js/components/UI/StatusChip.tsx) maps a status word to a tone:
+
+| Tone  | Meaning        | Text      | Fill        | Border      |
+| ----- | -------------- | --------- | ----------- | ----------- |
+| green | done, approved | `#0b7a4b` | emerald 14% | emerald 32% |
+| amber | waiting        | `#95590a` | amber 16%   | amber 34%   |
+| red   | late, failed   | `#b3242d` | red 13%     | red 30%     |
+| blue  | in progress    | `#1d4fd0` | blue 14%    | blue 30%    |
+| gray  | anything else  | `#4b5263` | slate 13%   | slate 28%   |
+
+### Sidebar
+
+Deep navy glass with light text, `#e6eaff` ([`cms-glass/11-shell.css:8`](../../../resources/css/cms-glass/11-shell.css#L8)):
+two blue radial glows over `rgba(13,20,56,.94) → rgba(9,14,40,.96) → rgba(14,12,52,.95)`, `blur(26px) saturate(1.5)`.
+It is CSS glass, not WebGL (`data-gl-skip`).
+
+## Type
+
+- **SF Pro Display is the only CMS font**, forced on every element under `html.cms-glass-root` with `!important`.
+  Fallbacks: `-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif`. It is **self-hosted** from
+  `public/fonts/sf-pro/` (9 files: regular, medium, bold covering 600–900, and six italics). See
+  [`known-issues.md`](../known-issues.md) about the licence.
+- Sizes ([`cms-glass/11-shell.css:192`](../../../resources/css/cms-glass/11-shell.css#L192), [`cms-glass/12-type.css:1`](../../../resources/css/cms-glass/12-type.css#L1)):
+
+| Element (inside `main`)                                  | Size                                                                           | Weight |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
+| `h1`                                                     | `clamp(1.4rem, 1.05rem + 1.1vw, 1.85rem)`, line-height 1.15, tracking −0.012em | 700    |
+| `h2`                                                     | 1.0625rem                                                                      | 650    |
+| `h3`                                                     | 0.9375rem                                                                      | 650    |
+| `label.block`                                            | 0.8125rem                                                                      | 600    |
+| field text                                               | 15 px                                                                          |        |
+| validation text (`text-red-*`/`text-rose-*` + `text-xs`) | 0.78rem                                                                        | 500    |
+| status chip                                              | 11.5 px                                                                        | 600    |
+
+## Shapes
+
+| Piece                       | Radius                                      | Height                                                    |
+| --------------------------- | ------------------------------------------- | --------------------------------------------------------- |
+| Button, pill link           | 999 px (capsule)                            | min 40 px                                                 |
+| Icon-only button            | circle                                      | 40 px (`AddAction`), 44 px (`SaveAction`, `CancelAction`) |
+| Text field, text area       | 12 px (rounded rectangle, not a capsule)    | min 40 px                                                 |
+| Search field                | 999 px                                      |                                                           |
+| Sidebar selection pill      | 12 px                                       | 40 px                                                     |
+| Modal on a phone (≤ 640 px) | 28 px                                       |                                                           |
+| Cards, panels               | whatever the page's `rounded-*` class gives |                                                           |
+
+## Layout and breakpoints
+
+| Width     | Behaviour                                                                                                                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ≥ 1024 px | Sidebar beside the content (`lg:w-64`). Stat tiles 4 across.                                                                                                                                          |
+| ≤ 1023 px | Tables scroll inside their glass card instead of being clipped. Stat tiles 2 across.                                                                                                                  |
+| ≤ 767 px  | Rows of controls wrap; forms one field per row; **each table row becomes a card** (`ResponsiveTables` copies header text into `data-label`; opt out with `data-cards="off"`); number tiles 2 per row. |
+| ≤ 640 px  | Modals get 28 px corners.                                                                                                                                                                             |
+
+The page header ([`cms-glass/11-shell.css:192`](../../../resources/css/cms-glass/11-shell.css#L192)): a `div` whose first child is
+an `h1` followed by actions becomes a wrapping flex row (title left, actions right). `PageIntro` puts an icon tile
+and one sentence above the title on the main screens. Long text and wide content never push the page sideways
+(`overflow-x: clip` on `html`, `body`, `#app`).
+
+The top bar is sticky, so it keeps CSS glass. Under it, a **scroll edge** (`.cms-scroll-edge`) fades content into the
+background once something has scrolled beneath.

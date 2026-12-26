@@ -1,0 +1,37 @@
+/* ---------- Text hierarchy: the same sizes for headings and labels on every page ---------- */
+.cms-glass main h2 {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+}
+.cms-glass main h3 {
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+.cms-glass main label.block {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+/* validation messages under a field: one size, clearly red */
+.cms-glass main :is(p, span, div)[class*='text-red-'][class*='text-xs'],
+.cms-glass main :is(p, span, div)[class*='text-rose-'][class*='text-xs'] {
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+/* A dialog card: the shared layer draws its rim on top (it stretches and swings while the card is dragged),
+   so the card's own border and inner rim lines would show as a second outline that does not move with it.
+   Only the soft drop shadow stays. */
+html.cms-gl .cms-glass [data-gl-ov='panel'] {
+    border-color: transparent !important;
+    box-shadow:
+        0 24px 56px -18px rgba(20, 20, 26, 0.3),
+        0 4px 10px rgba(20, 20, 26, 0.08) !important;
+}
+
+/* A dialog card appears and goes away in place (fading and coming into focus), never by sliding or growing. */
+html.cms-gl .cms-glass [data-gl-ov='panel'] {
+    transform: none !important;
+}

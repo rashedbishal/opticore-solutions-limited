@@ -1,0 +1,19 @@
+/* ---------- Fixes to the theme's own rules (2026-12-26) ----------
+   Rules that make the pages consistent where each page's own classes disagreed. Kept last so they win. */
+
+/* Tables: one compact row height on every CMS table (the pages used py-2 to py-4). Phones keep their card rows. */
+@media (min-width: 768px) {
+    .cms-glass main td {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+    .cms-glass main th {
+        padding-top: 0.625rem;
+        padding-bottom: 0.625rem;
+    }
+    /* the round Edit / View / Delete buttons in a row are a size smaller, so they do not set the row's height */
+    .cms-glass main td :is(button, a)[data-icon] {
+        width: 2rem;
+        height: 2rem;
+    }
+}

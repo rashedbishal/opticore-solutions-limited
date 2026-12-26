@@ -1,8 +1,10 @@
 import type { AdminSection } from '@/types';
+import type { SharedPageProps } from '@/types';
 import type { ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
-import { ArrowRight, Clock } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { Clock } from 'lucide-react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { GOVERNANCE_SECTION_KEY, governanceExtras } from '@/lib/cmsExtraLinks';
 
 interface SectionProps {
     section: AdminSection;
@@ -13,6 +15,13 @@ const tileClassName =
     'group flex items-center justify-between rounded-xl border border-violet-500/15 bg-[#060c1a]/80 px-5 py-4 transition-colors hover:border-violet-500/40';
 
 export default function Section({ section, figures = [] }: SectionProps) {
+    const { auth } = usePage<SharedPageProps>().props;
+    // the security and oversight pages that belong here (see lib/cmsExtraLinks)
+    const extras =
+        section.key === GOVERNANCE_SECTION_KEY
+            ? governanceExtras(auth.user)
+            : [];
+
     return (
         <div>
             <h1 className="text-2xl font-bold text-white">{section.label}</h1>
@@ -26,7 +35,7 @@ export default function Section({ section, figures = [] }: SectionProps) {
                         <Link
                             key={figure.label}
                             href={figure.url}
-                            className="rounded-xl border border-violet-500/15 bg-[#060c1a]/80 px-5 py-4 hover:border-violet-500/40"
+                            className="rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-4 hover:border-violet-500/40"
                         >
                             <span className="block text-xs text-slate-400">
                                 {figure.label}
@@ -55,7 +64,6 @@ export default function Section({ section, figures = [] }: SectionProps) {
                             <span className="text-sm font-medium text-white">
                                 {module.label}
                             </span>
-                            <ArrowRight className="h-4 w-4 text-cyan-400/60 transition-transform group-hover:translate-x-1" />
                         </a>
                     ) : (
                         <Link
@@ -66,11 +74,21 @@ export default function Section({ section, figures = [] }: SectionProps) {
                             <span className="text-sm font-medium text-white">
                                 {module.label}
                             </span>
-                            <ArrowRight className="h-4 w-4 text-cyan-400/60 transition-transform group-hover:translate-x-1" />
                         </Link>
                     ),
                 )}
-                {section.modules.length === 0 && (
+                {extras.map((link) => (
+                    <a
+                        key={link.href}
+                        href={link.href}
+                        className={tileClassName}
+                    >
+                        <span className="text-sm font-medium text-white">
+                            {link.name}
+                        </span>
+                    </a>
+                ))}
+                {section.modules.length === 0 && extras.length === 0 && (
                     <p className="text-sm text-slate-500">
                         No modules granted in this section yet.
                     </p>

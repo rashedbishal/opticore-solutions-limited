@@ -1,0 +1,73 @@
+/* ---------- Tint: colour for the primary action and for the destructive one (and nothing else) ----------
+   The shared layer reads --gl-tint (r g b) and mixes the colour into the glass by how bright the ground
+   under it is, so the control stays glass. Without WebGL the same colours are a plain tinted gradient. */
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):is(
+        [class*='from-violet-'],
+        [class*='from-cyan-'],
+        [class*='from-indigo-'],
+        [class*='from-blue-'],
+        [class*='from-purple-'],
+        [class*='from-emerald-'],
+        [class*='from-teal-']
+    ):not([data-plain]) {
+    --gl-tint: 0 122 255;
+    color: #fff !important;
+}
+.cms-glass
+    :is(
+        button,
+        a[class*='rounded'][class*='px-'][class*='py-'],
+        [role='button']
+    ):is([class*='from-red-'], [class*='from-rose-']):not([data-plain]) {
+    --gl-tint: 255 56 60; /* Apple's system red (light): #FF383C */
+    color: #fff !important;
+}
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-violet-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-cyan-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-indigo-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-blue-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-purple-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-emerald-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-teal-']:is(button, a, [role='button']) {
+    background: linear-gradient(
+        180deg,
+        rgba(64, 156, 255, 0.92),
+        rgba(0, 113, 227, 0.82)
+    ) !important;
+}
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-red-']:is(button, a, [role='button']),
+html:not(.cms-gl)
+    .cms-glass
+    [class*='from-rose-']:is(button, a, [role='button']) {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 100, 104, 0.94),
+        rgba(255, 56, 60, 0.88)
+    ) !important;
+}
+@media (prefers-contrast: more) {
+    .cms-glass :is(button, a, [role='button'])[class*='from-'] {
+        color: #fff !important;
+    }
+}

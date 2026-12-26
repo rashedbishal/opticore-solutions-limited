@@ -82,6 +82,12 @@ import PageIntro from '@/components/Layout/PageIntro';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
+import {
+    accountLinks,
+    GOVERNANCE_SECTION_KEY,
+    governanceExtras,
+    isGovernanceExtraPath,
+} from '@/lib/cmsExtraLinks';
 import { canUseLeads } from '@/lib/leadAccess';
 import adminRoutes from '@/routes/admin';
 
@@ -483,20 +489,38 @@ export default function AdminLayout({
     );
     // Sidebar groups: one per section the admin holds a role for (shared by
     // the server from AdminSections), listing only the items they can use.
+    // The Governance section also lists the security and oversight pages that are not server modules
+    // (lib/cmsExtraLinks); on those pages its group is the one shown.
+    const activeSectionKey =
+        page.props.activeSection ??
+        (isGovernanceExtraPath(page.url.split('?')[0])
+            ? GOVERNANCE_SECTION_KEY
+            : null);
     const navGroups = (page.props.adminSections ?? [])
         .map((section) => ({
             section,
-            items: visibleNavItems.filter((item) =>
-                section.modules.some(
-                    (module) => module.key === sectionModuleKey(item.key),
+            items: [
+                ...visibleNavItems.filter((item) =>
+                    section.modules.some(
+                        (module) => module.key === sectionModuleKey(item.key),
+                    ),
                 ),
-            ),
+                ...(section.key === GOVERNANCE_SECTION_KEY
+                    ? governanceExtras(auth.user).map((link) => ({
+                          name: link.name,
+                          href: link.href,
+                          icon: link.icon,
+                          key: `extra:${link.href}`,
+                      }))
+                    : []),
+            ],
         }))
         .filter(
             (group) =>
                 group.items.length > 0 &&
-                group.section.key === page.props.activeSection,
+                group.section.key === activeSectionKey,
         );
+    const ownAccountLinks = accountLinks(auth.user, page.props.adminSections);
     const [sidebarOpen, setSidebarOpen] = useState(() => {
         if (window.innerWidth < 1024) {
             return false;
@@ -1126,6 +1150,25 @@ export default function AdminLayout({
                                                 );
                                             }
 
+                                            // the security and oversight pages open as plain page loads, as they did
+                                            // from the old links under the section cards
+                                            if (
+                                                item.key?.startsWith('extra:')
+                                            ) {
+                                                return (
+                                                    <a
+                                                        key={item.name}
+                                                        data-plain
+                                                        href={item.href}
+                                                        className={
+                                                            linkClassName
+                                                        }
+                                                    >
+                                                        {linkContent}
+                                                    </a>
+                                                );
+                                            }
+
                                             return (
                                                 <Link
                                                     key={item.name}
@@ -1171,6 +1214,23 @@ export default function AdminLayout({
                                     Administrator
                                 </p>
                             </div>
+                        </div>
+
+                        {/* the admin's own account security (lib/cmsExtraLinks) */}
+                        <div className="mb-2 space-y-0.5">
+                            {ownAccountLinks.map((link) => (
+                                <a
+                                    key={link.href}
+                                    data-plain
+                                    href={link.href}
+                                    className={`cms-nav-link ${page.url.split('?')[0].startsWith(link.href) ? 'is-active' : ''}`}
+                                >
+                                    <link.icon className="cms-nav-icon" />
+                                    <span className="cms-nav-text">
+                                        {link.name}
+                                    </span>
+                                </a>
+                            ))}
                         </div>
 
                         <Link
