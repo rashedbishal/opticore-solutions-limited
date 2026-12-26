@@ -216,6 +216,24 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
 - Removed the known inline violet glow overrides from the Client and Subscription icon tiles.
 - Validation: `npm run lint:check` and `npm run types:check` pass.
 
+### Field label letter-spacing pass (2026-12-26)
+
+- Field labels now use normal letter spacing across the CMS and public site.
+- The add-employee and offboarding employee forms no longer use the technical monospace/tracked label constants.
+- Verified the add-employee form in the browser at desktop and 375 px widths: every sampled label reports
+  `letter-spacing: normal`, with no horizontal overflow.
+- Validation: `npm run lint:check` and `npm run types:check` pass.
+
+### CMS breadcrumb and brand pass (2026-12-26)
+
+- Breadcrumb entries are now links: "CMS" goes to `/admin`, and the page/section crumb goes to the active
+  CMS section.
+- The breadcrumb separator uses a vertically aligned Lucide chevron instead of a text `›`.
+- The CMS sidebar, admin sign-in mark and loading mark use the current `OSL-Logo.png`.
+- The browser favicon, Apple touch icon and CMS manifest icon use the current OSL brand mark.
+- Verified the Employees page in browser: the CMS and section links are separate and clickable, and the chevron
+  is one aligned 14 px icon.
+
 **Left to do (continue here):**
 
 1. Check on screen: Home videos (after the poster fix), the Offer builder, Configuration and the new titles.

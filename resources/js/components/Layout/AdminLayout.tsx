@@ -56,6 +56,7 @@ import {
     Waypoints,
     HardDrive,
     ScrollText,
+    ChevronRight,
 } from 'lucide-react';
 import React, {
     useState,
@@ -1018,12 +1019,12 @@ export default function AdminLayout({
                                 />
                                 <div className="cms-side-logo absolute inset-0 rounded-lg" />
                                 <img
-                                    src="/favicon.ico"
+                                    src="/images/logo/OSL-Logo.png"
                                     alt="Opticore"
                                     decoding="async"
                                     width={20}
                                     height={20}
-                                    className="relative h-5 w-5 object-contain"
+                                    className="relative h-6 w-6 object-contain"
                                 />
                             </div>
                             <div>
@@ -1271,17 +1272,31 @@ export default function AdminLayout({
 
                         {/* Breadcrumb / page indicator */}
                         <div className="flex min-w-0 items-center gap-2">
-                            <span className="hidden font-mono text-[10px] tracking-[0.2em] text-violet-400/40 uppercase sm:inline">
+                            <Link
+                                href="/admin"
+                                className="hidden shrink-0 font-mono text-[10px] tracking-[0.2em] text-violet-400/60 uppercase transition-colors hover:text-violet-400 sm:inline"
+                            >
                                 CMS
-                            </span>
+                            </Link>
                             {crumb && (
                                 <>
-                                    <span className="hidden text-violet-500/30 sm:inline">
-                                        ›
-                                    </span>
-                                    <span className="cms-crumb truncate font-mono text-[10px] tracking-[0.15em] text-violet-400/60 uppercase">
-                                        {crumb}
-                                    </span>
+                                    <ChevronRight
+                                        aria-hidden="true"
+                                        className="hidden h-3.5 w-3.5 shrink-0 text-violet-500/40 sm:block"
+                                        strokeWidth={2}
+                                    />
+                                    {activeSectionKey ? (
+                                        <Link
+                                            href={`/admin/sections/${activeSectionKey}`}
+                                            className="cms-crumb min-w-0 truncate font-mono text-[10px] tracking-[0.15em] text-violet-400/70 uppercase transition-colors hover:text-violet-400"
+                                        >
+                                            {crumb}
+                                        </Link>
+                                    ) : (
+                                        <span className="cms-crumb truncate font-mono text-[10px] tracking-[0.15em] text-violet-400/60 uppercase">
+                                            {crumb}
+                                        </span>
+                                    )}
                                 </>
                             )}
                         </div>

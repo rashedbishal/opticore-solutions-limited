@@ -8,8 +8,7 @@ import adminRoutes from '@/routes/admin';
 
 const INPUT =
     'block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 outline-none focus:border-violet-500/50 disabled:opacity-60';
-const LABEL =
-    'mb-1 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase';
+const LABEL = 'mb-1 block text-sm font-medium text-violet-400/70';
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
 
 interface Named {

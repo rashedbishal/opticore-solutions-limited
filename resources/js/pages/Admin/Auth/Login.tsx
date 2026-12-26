@@ -688,7 +688,7 @@ export default function Login({ successName }: { successName?: string }) {
                                         className="absolute inset-0 rounded-2xl bg-[#fdf8f0]/20 blur-sm"
                                     />
                                     <img
-                                        src="/favicon.ico"
+                                        src="/images/logo/OSL-Logo.png"
                                         alt="Opticore"
                                         decoding="async"
                                         width={44}

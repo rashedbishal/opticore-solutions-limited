@@ -3,6 +3,12 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
 
+/* Form labels stay readable and compact. Tracking is reserved for eyebrows,
+   section markers and other short display copy, not field names. */
+label {
+    letter-spacing: normal !important;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @source '../views';

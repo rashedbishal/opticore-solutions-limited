@@ -1,6 +1,11 @@
 /* ---------- Fixes to the theme's own rules (2026-12-26) ----------
    Rules that make the pages consistent where each page's own classes disagreed. Kept last so they win. */
 
+/* Field labels use normal letter spacing everywhere in the CMS. */
+.cms-glass label {
+    letter-spacing: normal !important;
+}
+
 /* Tables: one thin row height on every CMS table (the pages used py-2 to py-4): a row of text with its round
    actions is 44 px. Phones keep their card rows. */
 @media (min-width: 768px) {
