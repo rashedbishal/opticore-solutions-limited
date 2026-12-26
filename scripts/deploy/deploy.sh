@@ -223,6 +223,7 @@ on_exit() {
         sudo supervisorctl restart laravel-reverb           2>/dev/null || err "reverb restart failed."
         sudo supervisorctl restart laravel-ssr              2>/dev/null || err "laravel-ssr restart failed."
         $PHP "$CURRENT_LINK/artisan" queue:restart          2>/dev/null || err "queue:restart failed."
+        $PHP "$CURRENT_LINK/artisan" horizon:terminate      2>/dev/null || err "horizon:terminate failed."
         err "Services restarted for rolled-back release."
     fi
 
@@ -455,6 +456,13 @@ fi
 
 log "Signalling queue workers to restart gracefully..."
 "$PHP" "$CURRENT_LINK/artisan" queue:restart
+
+# Horizon runs from the release folder it was started in and does not follow the `current` link, and queue:restart does
+# not make it do so: without this its workers keep running the OLD code (e.g. an image upload converted by a worker
+# that did not know images). horizon:terminate lets it finish its running jobs and exit; supervisor starts it again
+# on the new release.
+log "Restarting Horizon on the new release..."
+"$PHP" "$CURRENT_LINK/artisan" horizon:terminate || log "WARNING: horizon:terminate failed — restart Horizon by hand (php artisan horizon:terminate) or the queue keeps running old code."
 
 # =========================================================================
 # PHASE 10 — Post-deployment health check.

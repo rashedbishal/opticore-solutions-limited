@@ -100,6 +100,10 @@ done
 log "Signalling queue workers to restart..."
 "$PHP" "$CURRENT_LINK/artisan" queue:restart
 
+# (Horizon does not follow the `current` link: it must be restarted to run the rolled-back release; see deploy.sh)
+log "Restarting Horizon on the rolled-back release..."
+"$PHP" "$CURRENT_LINK/artisan" horizon:terminate || log "WARNING: horizon:terminate failed — restart Horizon by hand."
+
 # ── Health check (same retry policy as deploy.sh) ────────────────────────────
 log "Running health check: $APP_URL/up"
 max_attempts=6
