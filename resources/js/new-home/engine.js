@@ -1891,9 +1891,12 @@ export function startNewHome(videos) {
       const key = list && VIDEOS[list] && VIDEOS[list].length ? list : 'default';
       ocClipPool.pools = ocClipPool.pools || {};
       if (ocClipPool.pools[key]) return ocClipPool.pools[key];
-      const SOURCES = key !== 'default' ? VIDEOS[key].slice(0, 8)
+      const SOURCES = key !== 'default' ? VIDEOS[key]
         : [1164, 1610, 2119, 3134, 4883, 5016, 9816, 34563].map(id => `https://assets.mixkit.co/videos/${id}/${id}-360.mp4`);
-      const videos = SOURCES.map(src => {
+      // The graphics read at most 8 videos at once, so at most 8 players exist. With more videos than that, the players
+      // take turns: roll(slot) gives a player the next video in the list (see initLogoReels and initVideoSwarm).
+      const SLOTS = Math.min(SOURCES.length, 8);
+      const videos = SOURCES.slice(0, SLOTS).map(src => {
         const video = document.createElement('video');
         Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
         video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
@@ -1903,6 +1906,19 @@ export function startNewHome(videos) {
       });
       const users = new Set();
       let loaded = false;
+      const slotVideo = videos.map((_, i) => i);           // which video each player has now (an index into SOURCES)
+      let cursor = SLOTS;                                  // the next video to roll in
+      const roll = slot => {
+        if (SOURCES.length <= SLOTS || !loaded) return false;
+        let next = cursor % SOURCES.length, tries = 0;
+        while (slotVideo.includes(next) && tries++ < SOURCES.length) next = (next + 1) % SOURCES.length;
+        cursor = next + 1;
+        slotVideo[slot] = next;
+        const video = videos[slot];
+        video.src = SOURCES[next];                         // (the player's last picture stays in its texture until the new one has one)
+        if (users.size > 0) video.play().catch(() => {});
+        return true;
+      };
       const load = () => {
         if (loaded) return;
         loaded = true;
@@ -1915,7 +1931,7 @@ export function startNewHome(videos) {
         const now = users.size > 0;
         if (now !== was) videos.forEach(v => { if (now) v.play().catch(() => {}); else v.pause(); });
       };
-      return (ocClipPool.pools[key] = { videos, use, load, active: () => users.size > 0 });
+      return (ocClipPool.pools[key] = { videos, use, load, roll, rolling: SOURCES.length > SLOTS, active: () => users.size > 0 });
     }
 
     function initLogoReels(icon) {
@@ -2049,7 +2065,8 @@ export function startNewHome(videos) {
           clip.ready = true; clip.fresh = true;
           aspects[i * 2] = video.videoWidth || 16; aspects[i * 2 + 1] = video.videoHeight || 9;
         };
-        if (video.readyState >= 2) onData(); else video.addEventListener('loadeddata', onData, { once: true });
+        if (video.readyState >= 2) onData();
+        video.addEventListener('loadeddata', onData);       // (again whenever the player is given another video)
         // only upload a new picture when the clip has one (not every screen frame)
         if (video.requestVideoFrameCallback) {
           const onFrame = () => { clip.fresh = true; video.requestVideoFrameCallback(onFrame); };
@@ -2093,6 +2110,28 @@ export function startNewHome(videos) {
       document.addEventListener('pointerdown', onDown, { passive: true });
       document.addEventListener('pointerout', onOut, { passive: true });
       addEventListener('blur', onBlur);
+      // With more videos than the 8 players, a panel is given the next video of the list once it has gone out of
+      // sight (off the screen), so that the change is never seen: as the ring turns, the videos come round one
+      // after another, in the CMS order. (With 8 videos or fewer nothing rolls.)
+      const wasShown = new Array(N).fill(false);
+      const rollHiddenChunks = (vw, vh) => {
+        const ARC = Math.PI * 2 / 8, MARGIN = 50;
+        for (let k = 0; k < N; k++) {
+          let shown = false;
+          for (let a = 0; a <= 8 && !shown; a++) {
+            const back = (k + a / 8) * ARC;
+            if (back > geo.len) break;                     // (the band has not grown to this panel yet)
+            const ang = geo.head - back, c = Math.cos(ang), s = Math.sin(ang);
+            for (let b = 0; b <= 4; b++) {
+              const rr = geo.holeR + (geo.r - geo.holeR) * b / 4;
+              const x = geo.x + rr * c, y = geo.y - rr * s;
+              if (x > -MARGIN && x < vw + MARGIN && y > -MARGIN && y < vh + MARGIN) { shown = true; break; }
+            }
+          }
+          if (wasShown[k] && !shown) pool.roll(k);
+          wasShown[k] = shown;
+        }
+      };
       const showOnly = h => {                              // only clip h plays (or, with -1, all of them again)
         pool.videos.forEach((v, i) => {
           const play = h < 0 ? pool.active() : i === h;
@@ -2147,6 +2186,7 @@ export function startNewHome(videos) {
         }
         clips.forEach((c, i) => {
           if (!c.ready || (!c.fresh && c.video.requestVideoFrameCallback)) return;
+          if (pool.rolling && c.video.readyState < 2) return;   // (a player that has just been given another video keeps its last picture)
           c.fresh = false;
           gl.activeTexture(gl.TEXTURE0 + i);
           gl.bindTexture(gl.TEXTURE_2D, c.tex);
@@ -2158,6 +2198,7 @@ export function startNewHome(videos) {
         const hole = place(722, 702.5), cres = place(920, 700);
         geo = { x: st.x, y: st.y, r: st.r, hole, holeR: 356.5 * k, cres, cresR: 523 * k,
                 head: (edgeAt + s) * Math.PI / 180, len: len * Math.PI / 180, alpha };   // (for finding the hovered reel)
+        if (pool.rolling) rollHiddenChunks(vw, vh);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(U.uRes, vw, vh);
         gl.uniform1f(U.uDpr, dpr);
@@ -2503,9 +2544,10 @@ export function startNewHome(videos) {
         for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
           gl.texParameteri(gl.TEXTURE_2D, k, v);
         gl.uniform1i(gl.getUniformLocation(program, 'uV' + i), i);
-        const clip = { video, tex, fresh: true, aspect: 16 / 9 };
+        const clip = { video, tex, fresh: true, aspect: 16 / 9, swappedAt: 0 };
         const onData = () => { clip.aspect = (video.videoWidth || 16) / (video.videoHeight || 9); clip.fresh = true; };
-        if (video.readyState >= 2) onData(); else video.addEventListener('loadeddata', onData, { once: true });
+        if (video.readyState >= 2) onData();
+        video.addEventListener('loadeddata', onData);       // (again whenever the player is given another video)
         if (video.requestVideoFrameCallback) {
           const onFrame = () => { clip.fresh = true; video.requestVideoFrameCallback(onFrame); };
           video.requestVideoFrameCallback(onFrame);
@@ -2520,9 +2562,23 @@ export function startNewHome(videos) {
       const pickClip = () => {                             // random, but not the same as the last two
         // (with only one or two videos there is nothing else to pick: remember at most one fewer than there are)
         const memory = Math.min(2, clips.length - 1);
-        let c; do { c = Math.floor(Math.random() * clips.length); } while (recent.includes(c));
+        // (when videos roll through the players, a player still loading its new video is not picked)
+        const ok = i => !pool.rolling || clips[i].video.readyState >= 2;
+        let c, tries = 0; do { c = Math.floor(Math.random() * clips.length); } while ((recent.includes(c) || !ok(c)) && ++tries < 60);
         recent.push(c); if (recent.length > memory) recent.shift();
         return c;
+      };
+      // With more videos than the 8 players, a player that no tile uses any more (all its tiles have drifted off the
+      // left) is given the next video of the list; tiles made after that may show it. So over time every video of
+      // the list comes round, in the CMS order. (With 8 videos or fewer nothing rolls.)
+      const rollFreePlayers = () => {
+        const used = new Set();
+        columns.forEach(col => col.tiles.forEach(t => used.add(t.clip)));
+        const now = performance.now();
+        clips.forEach((c, i) => {
+          if (used.has(i) || now - c.swappedAt < 8000) return;
+          if (pool.roll(i)) c.swappedAt = now;
+        });
       };
       function measure() {
         vw = page.clientWidth; vh = page.clientHeight;
@@ -2551,6 +2607,7 @@ export function startNewHome(videos) {
         }
         columns.push({ x: worldRight, w, tiles });
         worldRight += w + gap;
+        if (pool.rolling) rollFreePlayers();
       }
       function reset() {
         measure();

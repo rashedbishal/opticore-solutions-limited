@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -42,7 +41,6 @@ class HomeVideoController extends Controller
 
         return Inertia::render('Admin/HomeVideos/Index', [
             'lists' => $lists,
-            'maxPerList' => (int) config('home-videos.max_per_list'),
             'maxUploadKb' => (int) config('home-videos.max_upload_kb'),
             'maxSeconds' => (int) config('home-videos.max_seconds'),
         ]);
@@ -55,12 +53,6 @@ class HomeVideoController extends Controller
             'title' => ['nullable', 'string', 'max:120'],
             'file' => ['required', 'file', 'max:'.config('home-videos.max_upload_kb')],
         ]);
-
-        $limit = (int) config('home-videos.max_per_list');
-
-        if (HomeVideo::where('list', $data['list'])->count() >= $limit) {
-            throw ValidationException::withMessages(['file' => "A list holds at most {$limit} videos. Delete one first."]);
-        }
 
         /** @var UploadedFile $file */
         $file = $request->file('file');

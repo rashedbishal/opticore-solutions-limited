@@ -39,7 +39,6 @@ interface HomeVideo {
 
 interface Props {
     lists: Record<ListKey, HomeVideo[]>;
-    maxPerList: number;
     maxUploadKb: number;
     maxSeconds: number;
 }
@@ -48,12 +47,12 @@ const TABS: { key: ListKey; label: string; hint: string }[] = [
     {
         key: 'reels',
         label: 'Reels',
-        hint: 'The band of panels that circles the logo as you start scrolling. It always has 8 panels; your videos repeat in order to fill them (one video fills all 8).',
+        hint: 'The band of panels that circles the logo as you start scrolling. It always shows 8 panels. With fewer than 8 videos they repeat in order to fill them; with more, the others come round one after another as the band turns.',
     },
     {
         key: 'swarm',
         label: 'Swarm',
-        hint: 'The mosaic of video tiles that drifts behind the logo. Tiles show your videos at random.',
+        hint: 'The mosaic of video tiles that drifts behind the logo. Tiles show your videos at random; with many videos, the others come in over time.',
     },
 ];
 
@@ -231,7 +230,6 @@ function VideoForm({
 
 export default function HomeVideosIndex({
     lists,
-    maxPerList,
     maxUploadKb,
     maxSeconds,
 }: Props) {
@@ -314,7 +312,6 @@ export default function HomeVideosIndex({
                 <h1 className="text-2xl font-bold text-white">Home videos</h1>
                 <AddAction
                     label={`Add a video to the ${current.label.toLowerCase()}`}
-                    disabled={videos.length >= maxPerList}
                     onClick={() => {
                         setEditing(null);
                         setFormOpen(true);
@@ -333,13 +330,13 @@ export default function HomeVideosIndex({
                             tab === t.key ? 'text-white' : 'text-zinc-400'
                         }`}
                     >
-                        {t.label} ({lists[t.key].length}/{maxPerList})
+                        {t.label} ({lists[t.key].length})
                     </button>
                 ))}
             </div>
             <p className="text-sm text-zinc-400">
-                {current.hint} Up to {maxPerList} videos. While the list is
-                empty, the home page uses its built-in clips.
+                {current.hint} Any number of videos. While the list is empty,
+                the home page uses its built-in clips.
             </p>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
@@ -474,8 +471,7 @@ export default function HomeVideosIndex({
             </div>
             <p className="flex items-center gap-2 text-xs text-zinc-500">
                 <Info className="h-3 w-3" /> A video plays on the home page only
-                when it is Ready and Active. A list shows the first {maxPerList}{' '}
-                in this order.
+                when it is Ready and Active, in the order shown here.
             </p>
         </div>
     );

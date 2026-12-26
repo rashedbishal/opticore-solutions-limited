@@ -63,8 +63,8 @@ class HomeVideo extends Model
     }
 
     /**
-     * What the new home page plays: for each list the addresses of its ready, active videos in order (at most as
-     * many as the page can read at once). An empty list makes the page use its built-in clips.
+     * What the new home page plays: for each list the addresses of its ready, active videos in order. The page plays
+     * 8 at a time and rolls the rest in. An empty list makes the page use its built-in clips.
      *
      * @return array{reels: list<string>, swarm: list<string>}
      */
@@ -77,7 +77,6 @@ class HomeVideo extends Model
                 ->inList($list)
                 ->where('status', self::READY)
                 ->where('is_active', true)
-                ->limit((int) config('home-videos.max_per_list'))
                 ->get()
                 ->map(fn (self $video) => $video->url())
                 ->filter()
