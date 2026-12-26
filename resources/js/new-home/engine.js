@@ -133,6 +133,10 @@ export function startNewHome() {
       };
     }
 
+    // (in the demo a classic script's function declarations are properties of window, and the restart in
+    // initLogoScroll looks the opening up there; inside this module that has to be done by hand)
+    window.initLogoIntro = initLogoIntro;
+    cleanups.push(() => { delete window.initLogoIntro; });
     cleanups.push(initLogoIntro(document.querySelector('.oc-icon')));
 
     // ------------------------------------------------------------ script block 2
