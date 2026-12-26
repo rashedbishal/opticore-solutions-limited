@@ -13,6 +13,9 @@ import Lenis from 'lenis-osl-demo';
 
 export function startNewHome() {
     const cleanups = [];
+    // Phones (a touch screen, small): the big full-screen layers are drawn at a lower resolution (pixel ratio 1.5
+    // instead of up to 2), which cuts the graphics memory they need; desktops are not touched.
+    const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 820;
     // ------------------------------------------------------------ script block 1
 
     /**
@@ -1352,7 +1355,7 @@ export function startNewHome() {
         const w = button.offsetWidth, h = button.offsetHeight;
         const pad = Math.round(h * (opts.round ? 2.6 : 3.2)), padX = Math.round(h * (opts.round ? 2.6 : 5));   // wider sideways, for long stretches
         const cw = w + padX * 2, ch = h + pad * 2;
-        const dpr = Math.min(window.devicePixelRatio || 1, opts.round ? 1.5 : 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, opts.round || PHONE ? 1.5 : 2);
         const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
         if (canvas.width !== pw || canvas.height !== ph) {
           canvas.width = pw; canvas.height = ph;
@@ -1796,7 +1799,7 @@ export function startNewHome() {
         }
         frame = requestAnimationFrame(render);           // keeps going: the waves move behind it
         const vw = page.clientWidth, vh = page.clientHeight, pageBox = page.getBoundingClientRect();
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {
           canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
         }
@@ -1876,17 +1879,25 @@ export function startNewHome() {
         const video = document.createElement('video');
         Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
         video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
-        video.src = src;
+        video.preload = 'none';             // (the clips are fetched by load(), once the scroll is close to needing them)
+        video.dataset.src = src;
         return video;
       });
       const users = new Set();
+      let loaded = false;
+      const load = () => {
+        if (loaded) return;
+        loaded = true;
+        videos.forEach(v => { v.preload = 'auto'; v.src = v.dataset.src; if (users.size > 0) v.play().catch(() => {}); });
+      };
       const use = (key, on) => {
+        if (on) load();
         const was = users.size > 0;
         if (on) users.add(key); else users.delete(key);
         const now = users.size > 0;
         if (now !== was) videos.forEach(v => { if (now) v.play().catch(() => {}); else v.pause(); });
       };
-      return (ocClipPool.pool = { videos, use, active: () => users.size > 0 });
+      return (ocClipPool.pool = { videos, use, load, active: () => users.size > 0 });
     }
 
     function initLogoReels(icon) {
@@ -1894,6 +1905,15 @@ export function startNewHome() {
       if (!page) return () => {};
       // sample clips (free stock from Mixkit, small 360p files; their server allows use in WebGL)
       const pool = ocClipPool();
+      // the clips start downloading with the first notches of scroll (the reels slide in at frame 48)
+      const LOAD_AT = 6;
+      const loadClips = () => {
+        const state = icon.logoState;
+        if (state && state.f >= LOAD_AT) { pool.load(); document.removeEventListener('opticore:logomove', loadClips); }
+      };
+      document.addEventListener('opticore:logomove', loadClips);
+      cleanups.push(() => document.removeEventListener('opticore:logomove', loadClips));
+      loadClips();
       const N = pool.videos.length;
       const TURN = 60;                                     // seconds per full turn
       const ENTER_AT = 48, FADE_FROM = 145, FADE_TO = 205; // video frames (see initLogoScroll)
@@ -2101,7 +2121,7 @@ export function startNewHome() {
         if (!on) { geo = null; if (canvas.width) { gl.clear(gl.COLOR_BUFFER_BIT); } return; }
 
         const vw = page.clientWidth, vh = page.clientHeight;
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {
           canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
         }
@@ -2717,7 +2737,7 @@ export function startNewHome() {
       // comes right after it), so it never lags a frame behind the edge (it looked as if it jumped, the user's report)
       function paint() {
         const st = icon.logoState;
-        const W = page.clientWidth, H = page.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+        const W = page.clientWidth, H = page.clientHeight, dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (alpha <= 0 || !colours || !st || typeof ctx.createConicGradient !== 'function') {
           if (canvas.dataset.on) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.dataset.on = ''; }
           return;
@@ -2891,7 +2911,7 @@ export function startNewHome() {
       }
       const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       function drawDots(b, cx, cy) {
-        const W = page.clientWidth, H = page.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+        const W = page.clientWidth, H = page.clientHeight, dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (dots.width !== Math.round(W * dpr) || dots.height !== Math.round(H * dpr)) { dots.width = Math.round(W * dpr); dots.height = Math.round(H * dpr); }
         dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         dctx.clearRect(0, 0, W, H);
@@ -2979,7 +2999,7 @@ export function startNewHome() {
         const top = H + (topEnd * H - H) * c - lift, cx = W / 2, cy = top + r;
         const pageBox = page.getBoundingClientRect();
         window.ocCurve = { on: true, cx: cx + pageBox.left, cy: cy + pageBox.top, r };
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
           canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         }
@@ -3059,9 +3079,22 @@ export function startNewHome() {
       // that can't send parts of a file) and copied into the glass; if that fails (e.g. opened from disk), the
       // file is played directly
       let blobUrl = null, gone = false;
-      fetch(src).then(r => { if (!r.ok) throw r; return r.blob(); })
-        .then(b => { if (gone) return; blobUrl = URL.createObjectURL(b); video.src = blobUrl; })
-        .catch(() => { if (!gone) video.src = src; });
+      // (it is fetched once the scroll reaches frame 200, a long way before the sprout view at 545, instead of at page load)
+      const SPROUT_LOAD_AT = 200;
+      let loadStarted = false;
+      const loadSprout = () => {
+        if (loadStarted || gone) return;
+        loadStarted = true;
+        fetch(src).then(r => { if (!r.ok) throw r; return r.blob(); })
+          .then(b => { if (gone) return; blobUrl = URL.createObjectURL(b); video.src = blobUrl; })
+          .catch(() => { if (!gone) video.src = src; });
+      };
+      const maybeLoadSprout = () => {
+        const state = icon.logoState;
+        if (state && state.f >= SPROUT_LOAD_AT) { loadSprout(); document.removeEventListener('opticore:logomove', maybeLoadSprout); }
+      };
+      document.addEventListener('opticore:logomove', maybeLoadSprout);
+      maybeLoadSprout();
       const blue = WORDS.map(t => { const e = document.createElement('span'); e.textContent = t; say.appendChild(e); return e; });
       const fill = document.createElement('canvas'); fill.className = 'oc-fill';   // (a soft copy of the clip round it, behind it)
       view.append(fill, video);
@@ -3232,6 +3265,7 @@ export function startNewHome() {
         removeEventListener('touchstart', unlock);
         window.ocReveal = null; window.ocDrawReveal = null;
         gone = true;
+        document.removeEventListener('opticore:logomove', maybeLoadSprout);
         video.removeAttribute('src'); video.load();
         if (blobUrl) URL.revokeObjectURL(blobUrl);
         root.remove();
