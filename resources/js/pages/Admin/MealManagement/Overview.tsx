@@ -1,6 +1,5 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { AnimatePresence, m as motion } from 'framer-motion';
 import {
     AlertTriangle,
     CalendarOff,
@@ -9,8 +8,6 @@ import {
     Circle,
     Clock,
     Download,
-    Eye,
-    EyeOff,
     KeyRound,
     Loader2,
     Radio,
@@ -26,7 +23,14 @@ import MealManagementController from '@/actions/App/Http/Controllers/Admin/MealM
 import MealReportController from '@/actions/App/Http/Controllers/Admin/MealReportController';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import {
+    CmsDialogActions,
+    CmsDialogHead,
+    CmsPasswordField,
+    DIALOG_DANGER_BUTTON,
+} from '@/components/Admin/CmsDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import CmsModal from '@/components/Admin/CmsModal';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import {
     CancelAction,
@@ -188,171 +192,67 @@ function OverrideModal({
     };
 
     return (
-        <AnimatePresence>
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-                style={{
-                    backdropFilter: 'blur(4px)',
-                    background: 'rgba(0,0,0,0.6)',
-                }}
-                onClick={onClose}
-            >
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: -16 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.92, y: -10 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    className="relative w-full max-w-md overflow-hidden rounded-2xl"
-                    style={{
-                        background: 'linear-gradient(148deg, #0e1225, #090d1b)',
-                        border: '1px solid rgba(239,68,68,0.35)',
-                        boxShadow:
-                            '0 0 0 1px rgba(239,68,68,0.08), 0 32px 80px rgba(0,0,0,0.85), 0 0 70px rgba(239,68,68,0.14)',
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-500/70 to-transparent" />
+        <CmsModal
+            open
+            onClose={onClose}
+            label="Override selection"
+            className="max-w-md"
+            z="z-[200]"
+        >
+            <CmsDialogHead tone="danger" icon={ShieldAlert} title={entry.name}>
+                Confirm your password to set this admin&rsquo;s lunch for today.
+            </CmsDialogHead>
 
-                    <div
-                        className="flex items-center justify-between px-4 py-2.5"
-                        style={{
-                            background:
-                                'linear-gradient(90deg, rgba(239,68,68,0.14), rgba(239,68,68,0.05))',
-                            borderBottom: '1px solid rgba(239,68,68,0.18)',
-                        }}
-                    >
-                        <div className="flex items-center gap-2.5">
-                            <div className="flex gap-1.5">
-                                <div className="h-2.5 w-2.5 rounded-full bg-red-500" />
-                                <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/40" />
-                                <div className="h-2.5 w-2.5 rounded-full bg-green-500/25" />
-                            </div>
-                            <span className="font-mono text-[9px] tracking-[0.25em] text-red-400/80 uppercase">
-                                ◈ Identity Verification
-                            </span>
-                        </div>
+            <form onSubmit={submit} className="mt-5">
+                <div className="mb-4 flex gap-2">
+                    {(['accepted', 'declined'] as const).map((option) => (
                         <button
-                            aria-label="Close"
+                            key={option}
                             type="button"
-                            onClick={onClose}
-                            className="flex h-5 w-5 items-center justify-center rounded border border-red-500/30 bg-red-500/10 text-red-400/60 transition-all hover:border-red-400/60 hover:bg-red-500/20 hover:text-red-300"
+                            onClick={() => setStatus(option)}
+                            className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold uppercase transition-all ${
+                                status === option
+                                    ? option === 'accepted'
+                                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                                        : 'border-red-500/40 bg-red-500/15 text-red-300'
+                                    : 'border-white/10 bg-white/4 text-zinc-400'
+                            }`}
                         >
-                            <X size={10} />
+                            {option}
                         </button>
-                    </div>
+                    ))}
+                </div>
 
-                    <div className="px-5 py-5">
-                        <div className="flex items-start gap-4">
-                            <div
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                                style={{
-                                    background: 'rgba(239,68,68,0.1)',
-                                    border: '1px solid rgba(239,68,68,0.28)',
-                                }}
-                            >
-                                <ShieldAlert className="h-5 w-5 text-red-400" />
-                            </div>
-                            <div>
-                                <p className="mb-1 font-mono text-[9px] tracking-[0.22em] text-red-400/70 uppercase">
-                                    Override Selection
-                                </p>
-                                <h3 className="text-sm font-semibold text-white">
-                                    {entry.name}
-                                </h3>
-                                <p className="mt-2 text-xs text-white/55">
-                                    Confirm your password to set this
-                                    admin&rsquo;s lunch for today.
-                                </p>
-                            </div>
-                        </div>
+                <CmsPasswordField
+                    id="meal-override-password"
+                    label="Your password"
+                    value={password}
+                    onChange={setPassword}
+                    placeholder="Mother admin password"
+                    error={error || undefined}
+                    shown={showPassword}
+                    onToggle={() => setShowPassword((p) => !p)}
+                />
 
-                        <form onSubmit={submit} className="mt-5">
-                            <div className="mb-4 flex gap-2">
-                                {(['accepted', 'declined'] as const).map(
-                                    (option) => (
-                                        <button
-                                            key={option}
-                                            type="button"
-                                            onClick={() => setStatus(option)}
-                                            className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold uppercase transition-all ${
-                                                status === option
-                                                    ? option === 'accepted'
-                                                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                                                        : 'border-red-500/40 bg-red-500/15 text-red-300'
-                                                    : 'border-white/10 bg-white/4 text-zinc-400'
-                                            }`}
-                                        >
-                                            {option}
-                                        </button>
-                                    ),
-                                )}
-                            </div>
-
-                            <label className="mb-2 block font-mono text-[10px] tracking-[0.22em] text-red-400/70 uppercase">
-                                ◈ Your Password
-                            </label>
-                            <div className="group relative">
-                                <input
-                                    type={showPassword ? 'text' : 'password'}
-                                    value={password}
-                                    onChange={(e) =>
-                                        setPassword(e.target.value)
-                                    }
-                                    placeholder="Mother admin password"
-                                    autoFocus
-                                    className="block w-full rounded-lg border border-white/8 bg-white/4 py-2.5 pr-11 pl-4 text-sm text-white placeholder-white/20 outline-none focus:border-red-500/50 focus:bg-red-500/5"
-                                />
-                                <button
-                                    type="button"
-                                    tabIndex={-1}
-                                    onClick={() => setShowPassword((p) => !p)}
-                                    className="absolute top-1/2 right-3 -translate-y-1/2 text-white/25 hover:text-red-400"
-                                >
-                                    {showPassword ? (
-                                        <EyeOff className="h-4 w-4" />
-                                    ) : (
-                                        <Eye className="h-4 w-4" />
-                                    )}
-                                </button>
-                            </div>
-
-                            {error && (
-                                <p className="mt-2 font-mono text-[10px] tracking-[0.1em] text-red-400">
-                                    ◈ {error}
-                                </p>
-                            )}
-
-                            <div className="mt-5 flex gap-3">
-                                <CancelAction
-                                    label="Cancel"
-                                    onClick={onClose}
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={processing || !password}
-                                    className="flex-1 rounded-lg border border-red-500/30 bg-gradient-to-br from-red-600 to-rose-500 px-3 py-1.5 text-xs font-semibold text-white shadow-[0_0_18px_rgba(239,68,68,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    {processing ? (
-                                        <span className="flex items-center justify-center gap-2">
-                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                            Confirming...
-                                        </span>
-                                    ) : (
-                                        'Confirm Override'
-                                    )}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-red-500/35 to-transparent" />
-                </motion.div>
-            </motion.div>
-        </AnimatePresence>
+                <CmsDialogActions>
+                    <CancelAction label="Cancel" onClick={onClose} />
+                    <button
+                        type="submit"
+                        disabled={processing || !password}
+                        className={DIALOG_DANGER_BUTTON}
+                    >
+                        {processing ? (
+                            <>
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Confirming...
+                            </>
+                        ) : (
+                            'Confirm Override'
+                        )}
+                    </button>
+                </CmsDialogActions>
+            </form>
+        </CmsModal>
     );
 }
 

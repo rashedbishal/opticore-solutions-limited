@@ -3254,7 +3254,17 @@ export default class GlassEngine {
                     ls.item === item ? 0 : ls.z,
                 );
                 gl.uniform1f(sg.u.uOverlay, this.overlay ? 1 : 0);
-                gl.uniform1f(sg.u.uFade, item.leaving ? (item.fadeA ?? 1) : 1);
+                // a sheet inside a closing modal (an upload drop zone, a card) is one of the pieces inside it: its glass
+                // fades with the contents, like the fields and buttons, instead of standing on (and growing with them)
+                gl.uniform1f(
+                    sg.u.uFade,
+                    item.leaving
+                        ? (item.fadeA ?? 1)
+                        : this.leaveFade < 1 &&
+                            item.el.parentElement?.closest('[data-gl-ov]')
+                          ? this.leaveFade
+                          : 1,
+                );
                 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
                 continue;

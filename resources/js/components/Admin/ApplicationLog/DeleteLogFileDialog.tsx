@@ -2,7 +2,14 @@ import type { FormEvent } from 'react';
 import { useForm } from '@inertiajs/react';
 import { KeyRound, Trash2, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { INPUT, LABEL, PRIMARY_BUTTON } from '@/components/Admin/Leads/ui';
+import {
+    CmsDialogActions,
+    CmsDialogHead,
+    DIALOG_DANGER_BUTTON,
+    DIALOG_LABEL,
+} from '@/components/Admin/CmsDialog';
+import CmsModal from '@/components/Admin/CmsModal';
+import { INPUT } from '@/components/Admin/Leads/ui';
 import { CancelAction } from '@/components/Admin/RowActions';
 import useEscapeKey from '@/hooks/useEscapeKey';
 import files from '@/routes/admin/application-log/files';
@@ -66,32 +73,21 @@ export default function DeleteLogFileDialog({ fileName, onClose }: Props) {
     };
 
     return (
-        <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Delete log file"
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            onClick={onClose}
+        <CmsModal
+            open
+            onClose={onClose}
+            label="Delete log file"
+            className="max-w-sm"
+            z="z-[200]"
         >
-            <form
-                onSubmit={next}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-sm overflow-hidden rounded-xl border border-red-500/35 bg-gradient-to-br from-[#0e1225] to-[#090d1b] shadow-2xl"
-            >
-                <div className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/10 px-4 py-2.5">
-                    {shownStep === 'warning' ? (
-                        <TriangleAlert className="h-4 w-4 text-red-400" />
-                    ) : (
-                        <KeyRound className="h-4 w-4 text-red-400" />
-                    )}
-                    <p className="font-mono text-[10px] tracking-[0.25em] text-red-300/90 uppercase">
-                        {titles[shownStep]}
-                    </p>
-                </div>
-
-                <div className="space-y-4 p-4">
+            <form onSubmit={next}>
+                <CmsDialogHead
+                    tone="danger"
+                    icon={shownStep === 'warning' ? TriangleAlert : KeyRound}
+                    title={titles[shownStep]}
+                >
                     {shownStep === 'warning' && (
-                        <p className="text-sm text-zinc-300">
+                        <>
                             Delete{' '}
                             <span className="font-mono text-white">
                                 {fileName}
@@ -99,87 +95,84 @@ export default function DeleteLogFileDialog({ fileName, onClose }: Props) {
                             for good? The whole file and everything in it will
                             be gone. This can't be undone. You'll be asked for
                             your password twice.
-                        </p>
+                        </>
                     )}
+                </CmsDialogHead>
 
-                    {shownStep === 'first' && (
-                        <div>
-                            <label htmlFor="log-password" className={LABEL}>
-                                Mother admin password
-                            </label>
-                            <input
-                                id="log-password"
-                                type="password"
-                                autoComplete="current-password"
-                                autoFocus
-                                value={form.data.password}
-                                onChange={(e) =>
-                                    form.setData('password', e.target.value)
-                                }
-                                className={INPUT}
-                            />
-                            {form.errors.password && (
-                                <p className="mt-1 text-xs text-red-400">
-                                    {form.errors.password}
-                                </p>
-                            )}
-                        </div>
-                    )}
-
-                    {shownStep === 'second' && (
-                        <div>
-                            <label
-                                htmlFor="log-password-again"
-                                className={LABEL}
-                            >
-                                Enter your password again to confirm
-                            </label>
-                            <input
-                                id="log-password-again"
-                                type="password"
-                                autoComplete="current-password"
-                                autoFocus
-                                value={form.data.password_again}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'password_again',
-                                        e.target.value,
-                                    )
-                                }
-                                className={INPUT}
-                            />
-                            {form.errors.password_again && (
-                                <p className="mt-1 text-xs text-red-400">
-                                    {form.errors.password_again}
-                                </p>
-                            )}
-                        </div>
-                    )}
-
-                    <div className="flex justify-end gap-2">
-                        <CancelAction label="Cancel" onClick={onClose} />
-                        <button
-                            type="submit"
-                            disabled={
-                                form.processing ||
-                                (shownStep === 'first' &&
-                                    form.data.password === '') ||
-                                (shownStep === 'second' &&
-                                    form.data.password_again === '')
+                {shownStep === 'first' && (
+                    <div className="mt-5">
+                        <label htmlFor="log-password" className={DIALOG_LABEL}>
+                            Mother admin password
+                        </label>
+                        <input
+                            id="log-password"
+                            type="password"
+                            autoComplete="current-password"
+                            autoFocus
+                            value={form.data.password}
+                            onChange={(e) =>
+                                form.setData('password', e.target.value)
                             }
-                            className={PRIMARY_BUTTON}
-                        >
-                            {shownStep === 'second' ? (
-                                <>
-                                    <Trash2 className="h-4 w-4" /> Delete file
-                                </>
-                            ) : (
-                                'Continue'
-                            )}
-                        </button>
+                            className={INPUT}
+                        />
+                        {form.errors.password && (
+                            <p className="mt-2 text-xs text-red-400">
+                                {form.errors.password}
+                            </p>
+                        )}
                     </div>
-                </div>
+                )}
+
+                {shownStep === 'second' && (
+                    <div className="mt-5">
+                        <label
+                            htmlFor="log-password-again"
+                            className={DIALOG_LABEL}
+                        >
+                            Enter your password again to confirm
+                        </label>
+                        <input
+                            id="log-password-again"
+                            type="password"
+                            autoComplete="current-password"
+                            autoFocus
+                            value={form.data.password_again}
+                            onChange={(e) =>
+                                form.setData('password_again', e.target.value)
+                            }
+                            className={INPUT}
+                        />
+                        {form.errors.password_again && (
+                            <p className="mt-2 text-xs text-red-400">
+                                {form.errors.password_again}
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                <CmsDialogActions>
+                    <CancelAction label="Cancel" onClick={onClose} />
+                    <button
+                        type="submit"
+                        disabled={
+                            form.processing ||
+                            (shownStep === 'first' &&
+                                form.data.password === '') ||
+                            (shownStep === 'second' &&
+                                form.data.password_again === '')
+                        }
+                        className={DIALOG_DANGER_BUTTON}
+                    >
+                        {shownStep === 'second' ? (
+                            <>
+                                <Trash2 className="h-4 w-4" /> Delete file
+                            </>
+                        ) : (
+                            'Continue'
+                        )}
+                    </button>
+                </CmsDialogActions>
             </form>
-        </div>
+        </CmsModal>
     );
 }
