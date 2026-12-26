@@ -16,6 +16,11 @@ return [
     'crf' => 34,
     'process_timeout' => 50,            // seconds ffmpeg may run (the queue worker stops a job at 60)
 
+    // images (swarm only): any format ffmpeg can read, converted to WebP, the longest side at most `image_edge` pixels
+    'max_image_upload_kb' => 20480,     // 20 MB
+    'image_edge' => 1000,
+    'image_quality' => 80,
+
     // a list holds any number of videos; the page's graphics play 8 at a time and roll the others in as it runs
     'lists' => ['reels', 'swarm'],
 

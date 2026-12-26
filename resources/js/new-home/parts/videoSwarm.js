@@ -4,7 +4,8 @@
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
 import { ocClipPool } from '../clipPool.js';
-import { REDUCE, cleanups } from '../shared.js';
+import { createSwarmPool } from '../swarmPool.js';
+import { REDUCE, VIDEOS, cleanups } from '../shared.js';
 
 /**
  * The video swarm: a mosaic of rounded video tiles with even gaps, filling the screen behind the
@@ -111,7 +112,9 @@ export function initVideoSwarm(icon) {
     gl.clearColor(0, 0, 0, 0);
 
     // the swarm's own clips, each with its own texture here (only refreshed when the clip has a new picture)
-    const pool = ocClipPool('swarm');
+    // (with swarm items from the CMS, their own category-aware players: videos and images; else the shared clips)
+    const spool = VIDEOS.swarm.length > 0 ? createSwarmPool() : null;
+    const pool = spool || ocClipPool('swarm');
     // they start downloading with the first notches of scroll, as the reels' do (the swarm comes in at frame 197.5)
     const loadSwarmClips = () => {
         const state = icon.logoState;
@@ -125,7 +128,8 @@ export function initVideoSwarm(icon) {
         document.removeEventListener('opticore:logomove', loadSwarmClips),
     );
     loadSwarmClips();
-    const clips = pool.videos.map((video, i) => {
+    const clips = (spool ? spool.slots : pool.videos).map((player, i) => {
+        const video = spool ? player.video : player;
         const tex = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -148,7 +152,36 @@ export function initVideoSwarm(icon) {
         ])
             gl.texParameteri(gl.TEXTURE_2D, k, v);
         gl.uniform1i(gl.getUniformLocation(program, 'uV' + i), i);
-        const clip = { video, tex, fresh: true, aspect: 16 / 9, swappedAt: 0 };
+        const clip = {
+            player,
+            video,
+            tex,
+            fresh: true,
+            aspect: 16 / 9,
+            swappedAt: 0,
+        };
+        if (spool) {
+            // a player that holds a video or an image: its picture is ready when its element has loaded
+            clip.ready = () => player.ready;
+            clip.source = () => player.el;
+            player.onFresh = () => {
+                const el = player.el;
+                clip.aspect =
+                    (el.videoWidth || el.naturalWidth || 16) /
+                    (el.videoHeight || el.naturalHeight || 9);
+                clip.fresh = true;
+            };
+            if (video.requestVideoFrameCallback) {
+                const onFrame = () => {
+                    if (player.el === video) clip.fresh = true;
+                    video.requestVideoFrameCallback(onFrame);
+                };
+                video.requestVideoFrameCallback(onFrame);
+            }
+            return clip;
+        }
+        clip.ready = () => video.readyState >= 2;
+        clip.source = () => video;
         const onData = () => {
             clip.aspect = (video.videoWidth || 16) / (video.videoHeight || 9);
             clip.fresh = true;
@@ -177,6 +210,22 @@ export function initVideoSwarm(icon) {
         vh = 1;
     const rand = (a, b) => a + Math.random() * (b - a);
     const pickClip = () => {
+        if (spool) {
+            // the selected category's players (ready ones; before any is ready, the ones that are loading), random but
+            // not the same as the last two
+            let list = spool.candidates(false);
+            if (list.length === 0) list = spool.candidates(true);
+            if (list.length === 0) list = clips.map((_, i) => i);
+            const memory = Math.min(2, list.length - 1);
+            let c,
+                tries = 0;
+            do {
+                c = list[Math.floor(Math.random() * list.length)];
+            } while (recent.includes(c) && ++tries < 60);
+            recent.push(c);
+            if (recent.length > memory) recent.shift();
+            return c;
+        }
         // random, but not the same as the last two
         // (with only one or two videos there is nothing else to pick: remember at most one fewer than there are)
         const memory = Math.min(2, clips.length - 1);
@@ -244,8 +293,21 @@ export function initVideoSwarm(icon) {
         }
         columns.push({ x: worldRight, w, tiles });
         worldRight += w + gap;
-        if (pool.rolling) rollFreePlayers();
+        if (pool.rolling && !spool) rollFreePlayers();
     }
+    // the players no tile uses (the swarm's own players are looked after every frame)
+    const usedPlayers = () => {
+        const used = new Set();
+        columns.forEach((col) => col.tiles.forEach((t) => used.add(t.clip)));
+        return used;
+    };
+    // a category was chosen on the service buttons: the tiles that come in next show its content
+    const onCategory = (e) =>
+        spool && spool.select(e.detail && e.detail.category);
+    document.addEventListener('opticore:category', onCategory);
+    cleanups.push(() =>
+        document.removeEventListener('opticore:category', onCategory),
+    );
     function reset() {
         measure();
         columns = [];
@@ -310,7 +372,12 @@ export function initVideoSwarm(icon) {
         if (!REDUCE) view += SPEED * dt; // the drift (right to left on screen); Reduce Motion: the mosaic stays still
         const shift = 0; // (arriving: no slide; the tiles fade in where they are)
         // make columns as they are needed at the right, drop those gone past the left
-        while (worldRight - view + shift < vw * 1.15) addColumn();
+        if (spool) spool.service(usedPlayers());
+        while (
+            worldRight - view + shift < vw * 1.15 &&
+            (!spool || spool.canAdd())
+        )
+            addColumn();
         while (
             columns.length &&
             columns[0].x + columns[0].w - view + shift < -vw * 0.1
@@ -326,8 +393,11 @@ export function initVideoSwarm(icon) {
             canvas.height = Math.round(vh * dpr);
         }
         clips.forEach((c, i) => {
-            if (!c.fresh || c.video.readyState < 2) return;
-            c.fresh = !c.video.requestVideoFrameCallback;
+            if (!c.fresh || !c.ready()) return;
+            // (an image is uploaded once; a video again with each new picture)
+            c.fresh =
+                c.source().tagName === 'VIDEO' &&
+                !c.source().requestVideoFrameCallback;
             gl.activeTexture(gl.TEXTURE0 + i);
             gl.bindTexture(gl.TEXTURE_2D, c.tex);
             try {
@@ -337,7 +407,7 @@ export function initVideoSwarm(icon) {
                     gl.RGB,
                     gl.RGB,
                     gl.UNSIGNED_BYTE,
-                    c.video,
+                    c.source(),
                 );
             } catch (e) {
                 /* not ready */

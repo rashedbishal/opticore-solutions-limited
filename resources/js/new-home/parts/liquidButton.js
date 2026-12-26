@@ -735,8 +735,9 @@ export function initLiquidButton(button, backdrop, opts = {}) {
             by = band(dy, h * FOLLOW_Y);
             tx = (dx / dist) * give * h * 0.22;
             ty = (dy / dist) * give * h * 0.35;
-            stretchX = (Math.abs(dx) / dist) * give * 0.6;
-            stretchY = (Math.abs(dy) / dist) * give * 0.6;
+            // a round service button keeps its circle while it is dragged: it follows the finger but is never stretched
+            stretchX = opts.round ? 0 : (Math.abs(dx) / dist) * give * 0.6;
+            stretchY = opts.round ? 0 : (Math.abs(dy) / dist) * give * 0.6;
         } else if (state.over) {
             tx = state.mx * 0.03;
             ty = state.my * 0.13; // surface tension reaches for the cursor
@@ -871,7 +872,7 @@ export function initLiquidButton(button, backdrop, opts = {}) {
             `translate(${pullX.x * 0.3 + bodyX.x + mouseX.x * 0.012 * hover.x}px, ` +
             `${pullY.x * 0.3 + bodyY.x + mouseY.x * 0.04 * hover.x}px) ` +
             `scale(${1 + (scaleX - 1) * 0.7}, ${1 + (scaleY - 1) * 0.7}) ` +
-            `skewX(${-pullX.x * pullY.x * 0.008 - slosh.x * 14}deg)`;
+            `skewX(${(opts.round ? 0 : -pullX.x * pullY.x * 0.008) - slosh.x * 14}deg)`;
         const motion =
             Math.min(Math.hypot(pullX.v, pullY.v) / (h * 14), 1) * 1.2;
         // touched: only the letters near the fingertip sink into the light (see each letter below)

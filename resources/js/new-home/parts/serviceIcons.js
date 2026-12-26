@@ -3,7 +3,13 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { PHONE, SERVICE_BUTTONS } from '../shared.js';
+import {
+    PHONE,
+    SELECTED_CATEGORY,
+    SERVICE_BUTTONS,
+    cleanups,
+    selectCategory,
+} from '../shared.js';
 import { initLiquidButton } from './liquidButton.js';
 
 /**
@@ -86,6 +92,7 @@ export function initServiceIcons(icon, backdrop) {
         (s) => s && s.slug && s.label && s.svg,
     ).map((s) => ({
         id: s.slug,
+        cms: true,
         label: twoLines(s.label),
         image: lucideImage(s.svg),
     }));
@@ -107,6 +114,7 @@ export function initServiceIcons(icon, backdrop) {
     const items = SERVICES.map((svc) => {
         const wrap = document.createElement('div');
         wrap.className = 'oc-svc';
+        if (svc.cms && svc.id === SELECTED_CATEGORY) wrap.classList.add('sel');
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'lg-btn oc-svc-btn';
@@ -140,7 +148,18 @@ export function initServiceIcons(icon, backdrop) {
         };
         btn.addEventListener('pointerup', settle);
         btn.addEventListener('pointercancel', settle);
-        btn.addEventListener('click', () =>
+        // a drag of the button is not a click: releasing it after moving it does not select the category
+        let downAt = null;
+        btn.addEventListener('pointerdown', (e) => {
+            downAt = [e.clientX, e.clientY];
+        });
+        btn.addEventListener('click', (e) => {
+            const dragged =
+                downAt &&
+                Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8;
+            downAt = null;
+            // (with the CMS's categories, a click selects the category: its name turns bold and the swarm follows)
+            if (svc.cms && !dragged) selectCategory(svc.id);
             document.dispatchEvent(
                 new CustomEvent('opticore:service', {
                     detail: {
@@ -148,11 +167,23 @@ export function initServiceIcons(icon, backdrop) {
                         label: svc.label.replace('\n', ' '),
                     },
                 }),
-            ),
-        );
-        return { wrap, btn, x: 0, y: 0, d: 0, covered: false };
+            );
+        });
+        return { wrap, btn, svc, x: 0, y: 0, d: 0, covered: false };
     });
     start.before(box); // above the logo and its layers, below Start Now
+    // the selected category's name is bold
+    const onCategory = () =>
+        items.forEach((it) =>
+            it.wrap.classList.toggle(
+                'sel',
+                !!it.svc.cms && it.svc.id === SELECTED_CATEGORY,
+            ),
+        );
+    document.addEventListener('opticore:category', onCategory);
+    cleanups.push(() =>
+        document.removeEventListener('opticore:category', onCategory),
+    );
     // On phones the six buttons keep the page's CSS glass (the same fallback a browser without WebGL gets): six more
     // WebGL layers would put the page over a phone's limit on live WebGL contexts, which drops the oldest ones.
     const stops = items.map((it) =>

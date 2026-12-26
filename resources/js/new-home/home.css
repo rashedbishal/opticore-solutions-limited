@@ -324,6 +324,7 @@
               font: 400 var(--fs) / 1.25 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
               transition: opacity .3s ease; z-index: 0; }
     .oc-svc.on .oc-svc-icon, .oc-svc.on .oc-svc-label { opacity: 1; }
+    .oc-svc.sel .oc-svc-label { font-weight: 700; }   /* the selected category's name */
     /* ---------- Brand story: headline, the rising curve and "friends" (initBrandStory) ---------- */
     .oc-story { position: absolute; inset: 0; pointer-events: none; }
     .oc-headline { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; text-align: center;

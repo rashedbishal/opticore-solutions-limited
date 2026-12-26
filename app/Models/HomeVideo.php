@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class HomeVideo extends Model
@@ -17,8 +18,12 @@ class HomeVideo extends Model
 
     public const FAILED = 'failed';
 
+    public const VIDEO = 'video';
+
+    public const IMAGE = 'image';
+
     protected $fillable = [
-        'list', 'title', 'description', 'status', 'source_path', 'video_path', 'poster_path', 'width', 'height', 'duration',
+        'list', 'kind', 'category_id', 'title', 'description', 'status', 'source_path', 'video_path', 'poster_path', 'width', 'height', 'duration',
         'size_bytes', 'error', 'is_active', 'sort_order',
     ];
 
@@ -36,6 +41,17 @@ class HomeVideo extends Model
         return $query->where('list', $list)->orderBy('sort_order')->orderBy('id');
     }
 
+    /** @return BelongsTo<Category, $this> */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function isImage(): bool
+    {
+        return $this->kind === self::IMAGE;
+    }
+
     public function url(): ?string
     {
         return $this->video_path ? Storage::disk(config('home-videos.disk'))->url($this->video_path) : null;
@@ -43,6 +59,11 @@ class HomeVideo extends Model
 
     public function posterUrl(): ?string
     {
+        // (an image is its own thumbnail)
+        if ($this->isImage()) {
+            return $this->url();
+        }
+
         return $this->poster_path ? Storage::disk(config('home-videos.disk'))->url($this->poster_path) : null;
     }
 
@@ -63,10 +84,11 @@ class HomeVideo extends Model
     }
 
     /**
-     * What the new home page plays: for each list its ready, active videos in order (address, title, description). The page plays
-     * 8 at a time and rolls the rest in. An empty list makes the page use its built-in clips.
+     * What the new home page plays: for each list its ready, active items in order (address, title, description). A swarm
+     * item also carries its kind (video or image) and its category's slug. The page plays 8 at a time and rolls the rest
+     * in. An empty list makes the page use its built-in clips.
      *
-     * @return array{reels: list<array{url: string, title: string, description: ?string}>, swarm: list<array{url: string, title: string, description: ?string}>}
+     * @return array{reels: list<array<string, mixed>>, swarm: list<array<string, mixed>>}
      */
     public static function forHomePage(): array
     {
@@ -75,15 +97,18 @@ class HomeVideo extends Model
         foreach (config('home-videos.lists') as $list) {
             $lists[$list] = static::query()
                 ->inList($list)
+                ->with('category:id,slug')
                 ->where('status', self::READY)
                 ->where('is_active', true)
                 ->get()
                 ->filter(fn (self $video) => $video->url() !== null)
-                ->map(fn (self $video) => [
+                ->map(fn (self $video) => array_filter([
                     'url' => $video->url(),
                     'title' => $video->title,
                     'description' => $video->description,
-                ])
+                    'kind' => $list === 'swarm' ? $video->kind : null,
+                    'category' => $list === 'swarm' ? $video->category?->slug : null,
+                ], fn ($value, $key) => ! in_array($key, ['kind', 'category'], true) || $value !== null, ARRAY_FILTER_USE_BOTH))
                 ->values()
                 ->all();
         }

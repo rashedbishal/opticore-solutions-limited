@@ -22,11 +22,20 @@ const normalize = (list) =>
     (Array.isArray(list) ? list : [])
         .map((v) =>
             typeof v === 'string'
-                ? { url: v, title: '', description: '' }
+                ? {
+                      url: v,
+                      title: '',
+                      description: '',
+                      kind: 'video',
+                      category: null,
+                  }
                 : {
                       url: v && v.url,
                       title: (v && v.title) || '',
                       description: (v && v.description) || '',
+                      // (a swarm item: a video or an image, and the slug of its category)
+                      kind: v && v.kind === 'image' ? 'image' : 'video',
+                      category: (v && v.category) || null,
                   },
         )
         .filter((v) => v.url);
@@ -34,6 +43,19 @@ const normalize = (list) =>
 // The CMS's categories for the home page's service buttons (active, with an icon, in the CMS order): each with its
 // slug, name and its Lucide icon as SVG markup. Empty: the service buttons are the built-in six.
 export let SERVICE_BUTTONS = [];
+
+// The category the visitor has selected on the service buttons (its slug; null with the built-in buttons). The swarm shows
+// the content of the selected category: tiles already on screen stay, the tiles that come in next are the category's.
+export let SELECTED_CATEGORY = null;
+
+/** Selects a category (a click on its button): the buttons and the swarm follow through the opticore:category event. */
+export function selectCategory(slug) {
+    if (slug === SELECTED_CATEGORY) return;
+    SELECTED_CATEGORY = slug;
+    document.dispatchEvent(
+        new CustomEvent('opticore:category', { detail: { category: slug } }),
+    );
+}
 
 export function beginStart(videos, services) {
     cleanups = [];
@@ -47,6 +69,13 @@ export function beginStart(videos, services) {
         matchMedia('(pointer: coarse)').matches &&
         Math.min(innerWidth, innerHeight) <= 820;
     resetClipPool();
+    // At the start the first category (CMS order, sort order 0 first) is selected; if it has no swarm content, the next
+    // one that has some, and so on. With none of them having any, the first.
+    const withContent = new Set(VIDEOS.swarm.map((v) => v.category));
+    const buttons = SERVICE_BUTTONS.filter((b) => b && b.slug);
+    SELECTED_CATEGORY = buttons.length
+        ? (buttons.find((b) => withContent.has(b.slug)) || buttons[0]).slug
+        : null;
 
     return cleanups;
 }

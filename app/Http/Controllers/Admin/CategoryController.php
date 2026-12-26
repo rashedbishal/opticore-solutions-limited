@@ -7,6 +7,7 @@ use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use App\Models\CategoryPortfolioItem;
+use App\Models\HomeVideo;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Support\ImageUploadOptimizer;
@@ -192,6 +193,10 @@ class CategoryController extends Controller
 
         if ($inUse) {
             return back()->with('error', 'Cannot delete a category that still has sub-categories or portfolio items.');
+        }
+
+        if (HomeVideo::where('category_id', $category->id)->exists()) {
+            return back()->with('error', 'Cannot delete a category that still has home page swarm videos or images. Move or delete them first (Website > Home videos).');
         }
 
         // Collect paths before deleting so a failed DB delete never leaves

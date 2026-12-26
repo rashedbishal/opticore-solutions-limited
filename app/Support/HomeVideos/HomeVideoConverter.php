@@ -23,6 +23,13 @@ class HomeVideoConverter
         }
 
         $this->ensureToolsExist();
+
+        if ($video->isImage()) {
+            $this->convertImage($video, $source);
+
+            return;
+        }
+
         $this->probe($source);
 
         $disk = Storage::disk(config('home-videos.disk'));
@@ -57,6 +64,52 @@ class HomeVideoConverter
         ]);
 
         // the converted video is all that is kept
+        Storage::disk('local')->delete((string) $video->source_path);
+        $video->update(['source_path' => null]);
+    }
+
+    /**
+     * An uploaded image of any format ffmpeg reads becomes a WebP: the longest side at most `image_edge` pixels (never
+     * enlarged), quality `image_quality`, turned upright by its camera orientation, the first frame of an animation.
+     * Its file path is kept in `video_path` (the CMS shows the image itself as the thumbnail).
+     */
+    private function convertImage(HomeVideo $video, string $source): void
+    {
+        $disk = Storage::disk(config('home-videos.disk'));
+        $directory = trim((string) config('home-videos.directory'), '/');
+        $disk->makeDirectory($directory);
+        $path = "{$directory}/{$video->id}-".bin2hex(random_bytes(4)).'.webp';
+        $target = $disk->path($path);
+        $edge = (int) config('home-videos.image_edge');
+
+        $result = Process::timeout((int) config('home-videos.process_timeout'))->run([
+            config('home-videos.ffmpeg'), '-hide_banner', '-loglevel', 'error', '-y',
+            '-i', $source, '-frames:v', '1',
+            '-vf', "scale=w='if(gt(iw,ih),min({$edge},iw),-2)':h='if(gt(iw,ih),-2,min({$edge},ih))'",
+            '-c:v', 'libwebp', '-quality', (string) config('home-videos.image_quality'), '-compression_level', '6',
+            '-f', 'webp', $target,
+        ]);
+
+        if ($result->failed() || ! is_file($target) || filesize($target) === 0) {
+            $disk->delete($path);
+
+            throw new RuntimeException($this->reason($result->errorOutput() ?: $result->output(), 'The image could not be converted.'));
+        }
+
+        $size = @getimagesize($target) ?: [0, 0];
+        $this->shareWithWebServer([dirname($target) => 0775, $target => 0664]);
+
+        $video->update([
+            'status' => HomeVideo::READY,
+            'video_path' => $path,
+            'poster_path' => null,
+            'width' => (int) $size[0],
+            'height' => (int) $size[1],
+            'duration' => null,
+            'size_bytes' => (int) filesize($target),
+            'error' => null,
+        ]);
+
         Storage::disk('local')->delete((string) $video->source_path);
         $video->update(['source_path' => null]);
     }

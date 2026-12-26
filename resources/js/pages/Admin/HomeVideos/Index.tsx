@@ -10,6 +10,7 @@ import {
     Info,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import FormModal from '@/components/Admin/FormModal';
 import {
@@ -25,6 +26,9 @@ type ListKey = 'reels' | 'swarm';
 
 interface HomeVideo {
     id: number;
+    kind: 'video' | 'image';
+    category_id: number | null;
+    category: string | null;
     title: string;
     description: string | null;
     status: 'processing' | 'ready' | 'failed';
@@ -38,9 +42,16 @@ interface HomeVideo {
     height: number | null;
 }
 
+interface Category {
+    id: number;
+    label: string;
+}
+
 interface Props {
     lists: Record<ListKey, HomeVideo[]>;
+    categories: Category[];
     maxUploadKb: number;
+    maxImageKb: number;
     maxSeconds: number;
     maxDescription: number;
 }
@@ -54,7 +65,7 @@ const TABS: { key: ListKey; label: string; hint: string }[] = [
     {
         key: 'swarm',
         label: 'Swarm',
-        hint: 'The mosaic of video tiles that drifts behind the logo. Tiles show your videos at random; with many videos, the others come in over time.',
+        hint: 'The mosaic of tiles that drifts behind the logo. Each video or image belongs to a category; when a visitor picks a category on the home page, the tiles that come in next show that category. With many items, the others come in over time.',
     },
 ];
 
@@ -110,14 +121,18 @@ function StatusChip({ video }: { video: HomeVideo }) {
 function VideoForm({
     list,
     video,
+    categories,
     maxUploadKb,
+    maxImageKb,
     maxSeconds,
     maxDescription,
     onDone,
 }: {
     list: ListKey;
     video: HomeVideo | null;
+    categories: Category[];
     maxUploadKb: number;
+    maxImageKb: number;
     maxSeconds: number;
     maxDescription: number;
     onDone: () => void;
@@ -129,6 +144,7 @@ function VideoForm({
         title: video?.title ?? '',
         description: video?.description ?? '',
         is_active: video?.is_active ?? true,
+        category_id: video?.category_id ? String(video.category_id) : '',
         file: null as File | null,
     });
 
@@ -174,6 +190,35 @@ function VideoForm({
                 )}
             </div>
 
+            {list === 'swarm' && (
+                <div>
+                    <label className={LABEL} htmlFor="hv-category">
+                        Category{' '}
+                        <span className="font-normal text-zinc-500 normal-case">
+                            (the tile shows when a visitor picks this category)
+                        </span>
+                    </label>
+                    <GlassSelect
+                        id="hv-category"
+                        value={data.category_id}
+                        onChange={(e) => setData('category_id', e.target.value)}
+                        className="block w-full text-sm"
+                    >
+                        <option value="">Choose a category</option>
+                        {categories.map((category) => (
+                            <option key={category.id} value={category.id}>
+                                {category.label}
+                            </option>
+                        ))}
+                    </GlassSelect>
+                    {errors.category_id && (
+                        <p className="mt-1 text-xs text-red-400">
+                            {errors.category_id}
+                        </p>
+                    )}
+                </div>
+            )}
+
             {list === 'reels' && (
                 <div>
                     <label className={LABEL} htmlFor="hv-description">
@@ -204,7 +249,13 @@ function VideoForm({
 
             <div>
                 <label className={LABEL} htmlFor="hv-file">
-                    {isEditing ? 'Replace the video' : 'Video file'}{' '}
+                    {isEditing
+                        ? list === 'swarm'
+                            ? 'Replace the video or image'
+                            : 'Replace the video'
+                        : list === 'swarm'
+                          ? 'Video or image file'
+                          : 'Video file'}{' '}
                     <span className="font-normal text-zinc-500 normal-case">
                         {isEditing
                             ? '(leave empty to keep the current one)'
@@ -214,7 +265,11 @@ function VideoForm({
                 <input
                     id="hv-file"
                     type="file"
-                    accept="video/*,.mkv,.mov,.avi,.wmv,.flv,.mts,.m2ts,.3gp"
+                    accept={
+                        list === 'swarm'
+                            ? 'video/*,image/*,.mkv,.mov,.avi,.wmv,.flv,.mts,.m2ts,.3gp'
+                            : 'video/*,.mkv,.mov,.avi,.wmv,.flv,.mts,.m2ts,.3gp'
+                    }
                     onChange={(e) =>
                         setData('file', e.target.files?.[0] ?? null)
                     }
@@ -225,6 +280,15 @@ function VideoForm({
                     It is converted to WebM: the first {maxSeconds} seconds, no
                     sound, at most 640 px wide. It goes live when it shows
                     Ready.
+                    {list === 'swarm' && (
+                        <>
+                            {' '}
+                            An image of any format (up to{' '}
+                            {Math.round(maxImageKb / 1024)} MB) is converted to
+                            a compressed WebP, at most 1000 px on its longest
+                            side.
+                        </>
+                    )}
                 </p>
                 {errors.file && (
                     <p className="mt-1 text-xs text-red-400">{errors.file}</p>
@@ -257,7 +321,11 @@ function VideoForm({
                     data-icon
                     aria-label={isEditing ? 'Update video' : 'Upload video'}
                     title={isEditing ? 'Update video' : 'Upload video'}
-                    disabled={processing || (!isEditing && !data.file)}
+                    disabled={
+                        processing ||
+                        (!isEditing && !data.file) ||
+                        (list === 'swarm' && !data.category_id)
+                    }
                     className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 px-0 py-0 text-white disabled:opacity-50"
                 >
                     {processing ? (
@@ -273,7 +341,9 @@ function VideoForm({
 
 export default function HomeVideosIndex({
     lists,
+    categories,
     maxUploadKb,
+    maxImageKb,
     maxSeconds,
     maxDescription,
 }: Props) {
@@ -339,14 +409,16 @@ export default function HomeVideosIndex({
                 title={
                     editing
                         ? 'Edit video'
-                        : `Add a video to the ${current.label.toLowerCase()}`
+                        : `Add ${tab === 'swarm' ? 'a video or image' : 'a video'} to the ${current.label.toLowerCase()}`
                 }
             >
                 <VideoForm
                     key={editing?.id ?? `new-${tab}`}
                     list={tab}
                     video={editing}
+                    categories={categories}
                     maxUploadKb={maxUploadKb}
+                    maxImageKb={maxImageKb}
                     maxSeconds={maxSeconds}
                     maxDescription={maxDescription}
                     onDone={() => setFormOpen(false)}
@@ -356,7 +428,7 @@ export default function HomeVideosIndex({
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-white">Home videos</h1>
                 <AddAction
-                    label={`Add a video to the ${current.label.toLowerCase()}`}
+                    label={`Add ${tab === 'swarm' ? 'a video or image' : 'a video'} to the ${current.label.toLowerCase()}`}
                     onClick={() => {
                         setEditing(null);
                         setFormOpen(true);
@@ -473,6 +545,16 @@ export default function HomeVideosIndex({
                                                 className="max-w-md text-xs text-zinc-400"
                                             >
                                                 {preview(video.description)}
+                                            </p>
+                                        )}
+                                        {tab === 'swarm' && (
+                                            <p className="text-xs text-zinc-400">
+                                                {video.kind === 'image'
+                                                    ? 'Image'
+                                                    : 'Video'}{' '}
+                                                ·{' '}
+                                                {video.category ??
+                                                    'No category (not shown)'}
                                             </p>
                                         )}
                                         <p className="font-mono text-[11px] text-zinc-500">
