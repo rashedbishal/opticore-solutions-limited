@@ -7,6 +7,18 @@
 
 > **Honest note.** This guide was written from the docs and the route list. Nobody has run it yet. Button names below are written as the *purpose* ("click Save"); the real label may differ slightly. If a step cannot be done because a button or page is missing, mark the test **Blocked** and write what is missing. Numbers such as "10%", "500,000 BDT", "14 days", "90 days" come from the docs. **Always compare with the number the screen or settings page shows. If they differ, the screen is right and the doc is old; note it.**
 
+### Verification status (updated 2026-12-26 after comparing with the code)
+
+This guide was compared with the AgencyOS plan documents **and** with the current code (routes, services, config and screens). What that comparison found and fixed:
+
+- **Accounts:** only the mother admin creates admins and grants roles; there are no ready-made HR/Finance roles; staff and admin share one account and both doors; two-step is on by default; creating an employee sends no email (Section A3).
+- **Numbers:** the real defaults and whether each is a screen setting or server config (Section A4b). Discount is "more than 10%", total "more than 500,000 BDT / 5,000 USD"; staff login limit is 3 a minute.
+- **Rules corrected:** quotation approval flow (Pending approval, then Send again; a Super Admin's request goes to the mother admin; delivery confirmation only when a delivery time is entered); credit notes, voids, online payment (BDT only), payroll (month must have ended; Super Admin decides), evaluations (scores 0 to 10, markers at most 90%), deliverable review (only the owning department's Team Leader), project hold, recovery plans, year-close, previous-editor approval list, announcement rights, offboarding refusals, leave limits.
+- **Screens:** real menu names (A5b) and the real path to departments.
+
+**Checked against code (second pass):** Parts K (chat, calls, meetings), N2 (leads), N3 (meals), N5 (website CMS and the new Home videos module), O (API tokens, limits, emergency switches) and SEC-19 (the real channel list). Changes from that pass: only Team Leaders start chat groups; a call holds 4 people at most; meeting times must be in the future and only the organizer can cancel or write minutes; lead ids are long codes and managers alone assign and delete; lead settings are mother-admin only; meal selection is for today only and cannot be changed; clients without a company cannot use the API; the staff API ignores the emergency switches; there are no channels for project rooms or announcements.
+**Still described by purpose only:** button labels everywhere, and a few details inside the leads calling app, WhatsApp templates and the Google Pay checkout, which need the real device or sandbox account to confirm.
+
 ---
 
 ## PART A. Before you start
@@ -52,34 +64,45 @@ Evidence:      screenshot or screen recording (and the red error in the browser 
 Missing side effect: (email? history line? alert?)
 ```
 
-### A3. Test accounts: create these first
+### A3. Test accounts: how accounts really work here (read this first)
 
-Log in as the **mother admin (MA)** and create the accounts below. Use one **separate browser profile** per account (Chrome profiles are fine) because logging in as a second admin in the same browser logs the first one out. That is normal, not a bug.
+Checked against the code on 2026-12-26. Three facts decide how you set up accounts:
 
-| Code | Who | How to create | Used for |
+1. **Staff and admins are the same kind of account.** An employee's login is an "admin" account with no permissions. The same email and password work at `/staff/login` (staff portal) **and** at `/admin/login` (admin area). What they can *do* in `/admin` depends only on the permissions they were given.
+2. **Only the mother admin (MA) can create admin accounts, give roles or permissions, and delete admins.** `/admin/users` create, edit-access and delete are refused for everybody else, including full-access Super Admins. Roles are made at `/admin/roles` (also MA only). **There are no ready-made "HR" or "Finance" roles**: you create them yourself (PRM-C01) or tick the permissions directly.
+3. **Two-step sign-in is ON by default for all staff** (`TWO_FACTOR_DEFAULT=true`). Every new staff account will be asked to set up an authenticator app at its first login. Install an authenticator on your phone (or a desktop one) and keep each account's recovery codes in your private sheet.
+
+**Create the accounts in this order** (each step needs the one before):
+
+| Step | What | Who does it | Where |
 | --- | --- | --- | --- |
-| MA | Mother admin | Already exists. If locked out, the developer runs `php artisan admin:reset-mother-admin-credentials` | Everything |
-| SA1, SA2 | Two Super Admins | MA: Admins (`/admin/users/create`), tick full access | Approvals, discounts |
-| HR | HR person | Create an employee (`/admin/employees/create`), give role "HR" | People |
-| FIN | Finance person | Employee with role "Finance" | Invoices, accounting, payroll |
-| ACC | Counselor / accounts | Employee with permission for Order Requests | Quotations |
-| TL1, TL2 | Team Leaders of department D1 and D2 | Employee + set as department Team Leader | Approvals |
-| PM | Project Manager | Employee assigned as PM on project P1 later | Projects |
-| E1, E2 | Employees under TL1 (department D1) | Employee form | Staff portal |
-| E3 | Employee under TL2 (department D2) | Employee form | Cross-department tests |
-| E4 | Employee with no department | Employee form | Edge cases |
-| NOPERM | An admin with **no** permissions at all | `/admin/users/create`, tick nothing | Negative tests |
-| MEAL | Admin whose **only** permission is Meal Management | `/admin/users/create` | Meal tests |
-| LA, LM | Lead agent, lead manager | Admin form, set lead role | Leads |
-| CL-A1, CL-A2 | Two clients in **Company A** | Register at `/register` as business, then staff invite the second | Client tests |
-| CL-B1 | One client in **Company B** | Register as a second business | Isolation tests |
-| CL-IND | Individual client (no company) | Register as individual | Edge case |
+| 1 | Departments D1 and D2, a job title, three employment types | HR or MA | Employees → "Departments and titles" (`/admin/employee-setup`) |
+| 2 | Employees: E1, E2 (D1), E3 (D2), E4 | HR or MA | Employees → "Add employee" (`/admin/employees/create`). **Required:** employee code, full name, department, job title, employment type, joined date, login email and password. HR types the password; **no welcome email is sent**, hand the password over yourself |
+| 3 | Team Leaders TL1 (a D1 employee) and TL2 (a D2 employee) | HR or MA | "Departments and titles" → dropdown on the department row (lists only employees already in that department) |
+| 4 | Roles and permissions: HR, FIN, ACC, PM, DM, LA, LM, SA1, SA2 | **MA only** | **Roles checklist appears on the Add employee form for the mother admin only.** First make the role: Governance → **Roles** (`/admin/roles`) → New role. Then give it: Governance → **Admins** (`/admin/users`) → find the person (their name is the employee's full name) → Edit → tick the role under access. See HRM-C10b. A written **reason** is required when access changes |
+| 5 | Admins who are not employees (SA1, SA2, NOPERM, MEAL) | **MA only** | `/admin/users/create`: name, email, password (min 8), tick "full access" for a Super Admin, or tick only the permissions wanted |
+| 6 | Clients CL-A1, CL-A2, CL-B1, CL-IND | The tester | `/register` (CL-A2: staff invite from `/admin/companies`) |
 
-Write all emails and passwords in a private sheet. Use a catch-all mailbox so you can read every email sent.
+| Code | Who | How to make it |
+| --- | --- | --- |
+| MA | Mother admin | Already exists. If locked out, the developer runs `php artisan admin:reset-mother-admin-credentials` |
+| SA1, SA2 | Two Super Admins | Step 5 with "full access" |
+| HR | HR person | Employee (step 2) + permissions: Employees, Attendance, Evaluations |
+| FIN | Finance person | Employee + permissions: Invoices, Expenses, Accounting, Payroll |
+| ACC | Counselor | Employee + permission: Order Requests (and Clients, Companies) |
+| TL1, TL2 | Team Leaders | Step 3 |
+| PM | Project Manager | Employee; made PM on project P1 later (project page) |
+| E1, E2, E3, E4 | Employees | Step 2. They need **no** permissions |
+| NOPERM | Admin with no permissions | Any employee with nothing ticked, or step 5 with nothing ticked |
+| MEAL | Only Meal Management | Step 5, tick only Meal Management |
+| LA, LM | Lead agent / manager | Step 4/5, set the "lead role" |
+| CL-A1, CL-A2, CL-B1, CL-IND | Clients | Step 6 |
+
+Use one **separate browser profile** per account. Write all emails and passwords in a private sheet. Use a catch-all mailbox so you can read every email.
 
 ### A4. Test data to prepare (once)
 
-1. **Departments:** D1 (Team Leader TL1) and D2 (TL2). Page: `/admin/employee-setup`.
+1. **Departments:** create D1 and D2 at Employees → "Departments and titles" (`/admin/employee-setup`). Pick the Team Leaders (TL1, TL2) only after those employees exist and belong to the department (see HRM-C01).
 2. **Employment types:** "Full-time" (with probation), "Part-time", "Contract". Different notice days.
 3. **Attendance rules:** put your test PC's public internet address in the office address list. Page: `/admin/attendance`. Keep your phone on mobile data as the "outside" address.
 4. **Service S1:** create a service with one question of each type (text, number, choice, file, date) and one "show only if" rule. Publish it. Page: `/admin/services`.
@@ -88,6 +111,35 @@ Write all emails and passwords in a private sheet. Use a catch-all mailbox so yo
 7. **Two client companies** (A and B) with at least one order each, so there is data to try to "steal".
 8. **Make sure these are running** (ask the developer): scheduler cron, Horizon (queues), Reverb (live updates), Redis, mail catch-all. Without the scheduler, reminders, auto end-of-day, digests and the nightly jobs cannot be tested.
 9. **Make a backup** before you begin (Admin → Configuration → Backup) so staging can be restored if you break it.
+
+### A4b. The numbers this guide uses, and where they live
+
+Some limits are **settings you can change on a screen**; others are **fixed in the server configuration** (the developer changes them, not you). Ask the developer to confirm the live values before testing; if a value differs, use the live value in the tests.
+
+| Rule | Default | Changed where |
+| --- | --- | --- |
+| Quotation needs Super Admin approval when discount is **more than** | 10% | Server config only |
+| ...or total is **more than** | 500,000 BDT / 5,000 USD | Server config only |
+| Quotation valid for | 14 days | Server config only |
+| Default VAT on a quotation | 15% | Server config only |
+| Client order drafts open at once | 10 | Server config only |
+| Services in one order (when allowed) / allowed at all | 5 / off | Count: server config. On/off: Configuration → agency settings ("several services in one order") |
+| Draft reminders / removal | day 23 and 29 / day 30 | Server config only |
+| Wrong staff passwords before lock | 5 | Server config only |
+| Staff password must change after | 90 days | Server config only |
+| Password re-asked for risky actions, then valid for | 15 minutes | Server config only |
+| Email verification code | 6 digits, 10 min, 5 tries, new code every 60 s | Fixed in code |
+| Credit note needs Super Admin above | 5,000 BDT | Agency settings |
+| Expense needs a receipt above | 1,000 BDT | Agency settings |
+| Optional holidays per person per year | 2 | Agency settings |
+| Pay for work on off day / holiday | 0% (recorded only) | Agency settings |
+| Project Manager warning at unfinished projects | 8 | Agency settings |
+| Appeal window for an evaluation | (see screen) | Agency settings |
+| Deliverable share link | 30 minutes | Fixed in code |
+| Staff group call | up to 4 people | Fixed in code |
+| Login limits | client 5/min and 10/hour per account; **staff/admin 3/min and 8/hour**; register 10/min; password reset 3/min | Fixed in code |
+
+Where the agency settings screen is: Admin → **Governance** section → **Configuration** → agency settings (`/admin/configuration/agency`). It only edits the "Agency settings" rows above, not the "Server config" rows.
 
 ### A5. Standard recipes (referenced from many tests)
 
@@ -99,7 +151,7 @@ Read these once. Tests say "do recipe R3" instead of repeating them.
 3. Pass = you see a "403 / not allowed" error page, or you are sent to the login/home page, and **no private data** is shown anywhere (also try *View page source* and look: no names, amounts or ids that you should not see).
 4. Fail = you see the page, data, or an error 500.
 
-**R2. Try the same action with a changed number (cross-access test, "IDOR").**
+**R2. Try the same action with a changed number (cross-access test, "IDOR").** (Leads and calls use long codes instead of numbers: copy the code from another account's address bar.)
 1. Log in as account X and open one of your own records, for example `/projects/12`. Note the number in the address (12).
 2. Find a record that belongs to a different company/person/department (the number from the other account's address bar, for example `/projects/37`).
 3. In account X, type the address with the other number and press Enter.
@@ -152,6 +204,12 @@ Note: if this is too technical, ask the developer to do R9 with you. Never skip 
 **R11. Watch for live updates.** Open the same list in a second browser. Do the action in the first. Pass = the second browser updates **without** refreshing (within a few seconds).
 
 **R12. Always look at the browser console.** Press F12 → Console. Red errors on any page you visit during a test are worth a note (S3 unless the page is broken).
+
+### A5b. Menu names you will meet
+
+**Staff portal (`/staff`) menu:** Home, Attendance, Leave, Evaluations, **News** (announcements), Tasks, Rooms (project rooms), Alerts, Chat, Meetings, Documents, Payslips, Expenses, My profile.
+**Admin (`/admin`) sections:** Overview, People & structure, Production, Governance, Communication, Website, Operations control, Intelligence. Each module sits in one section (for example Employees, Attendance, Evaluations, Payroll are in **People & structure**; Clients, Companies, Order Requests, Projects in **Production**; Users, Roles, Configuration, Emergency in **Governance**; Invoices, Expenses, Accounting in **Operations control**). Click a section card on `/admin`, then the module.
+**Client portal:** a "My Orders" entry with tabs Start an order, My requests, My quotations, My invoices; plus Projects, Profile.
 
 ### A6. Order to test in
 
@@ -237,9 +295,9 @@ Steps:
 Expect: step 3: CL-A1 is blocked (message about suspension) and cannot log in until step 4. After reinstate it works. History shows both actions with reason (R5).
 
 ### AUT-S01 Login throttle counts the account, not only the address
-Who: guest · Where: `/login`
-Steps: 1. Enter a real client email with wrong passwords 6+ times. 2. If you can, change your internet address (phone hotspot) and try again.
-Expect: after the limit you see "too many attempts" (429) and must wait; also from another address for the same email. The message must not say whether the email exists.
+Who: guest · Where: `/login` (clients) and `/admin/login`, `/staff/login` (staff)
+Steps: 1. Enter a real client email with a wrong password 6 times in a minute (limit: 5 a minute, 10 an hour per account). 2. Do the same with a staff email (limit: **3 a minute, 8 an hour**). 3. Change your address (phone hotspot) and try the same email again.
+Expect: after the limit you see "too many attempts" (429) and must wait; also from another address for the same email. The message does not say whether the email exists.
 
 ### AUT-S02 No account enumeration in forgot-password
 Where: `/forgot-password`
@@ -277,13 +335,13 @@ Expect: admin sees the section cards at `/admin`; employee sees `/staff` home; c
 
 ### AUT-B10 Five wrong passwords lock a staff account
 Who: any employee · Where: `/staff/login`
-Steps: 1. Enter wrong password 5 times. 2. Enter the right one.
-Expect: account is locked, right password refused. As MA open `/admin/locked-accounts`: the person is listed.
+Steps: 1. Enter a wrong password 5 times (do it slowly, one a minute or more, so the 3-a-minute limit does not stop you first). 2. Enter the right one.
+Expect: the account is locked and the right password is refused. An email "Your account is locked" arrives with an **Unlock my account** link (valid one day). As MA open `/admin/locked-accounts`: the person is listed.
 
-### AUT-B11 Unlock
-Who: MA/permitted admin · Where: `/admin/locked-accounts`
-Steps: 1. Find the locked person. 2. Click Unlock. 3. The person logs in.
-Expect: login works; history has an entry (R5).
+### AUT-B11 Unlock (two ways)
+Who: the locked person, and an admin with permission · Where: the email link, and `/admin/locked-accounts`
+Steps: 1. Click the **Unlock my account** link in the email. Log in. 2. Lock the account again and this time unlock it from `/admin/locked-accounts` as admin.
+Expect: both ways work; the signed link stops working after one day (needs time travel) or after a tampered signature; history has an entry (R5).
 
 ### AUT-B12 Two-step sign-in with an authenticator app
 Who: an employee · Where: `/two-factor/setup`
@@ -299,10 +357,10 @@ Where: `/two-factor/challenge`
 Steps: choose the emailed code option; use it; try an old code and a wrong code.
 Expect: right code works; expired/wrong refused and limited.
 
-### AUT-B15 Required for all staff
-Who: MA · Where: two-factor setting (`/two-factor/required`)
-Steps: 1. Switch "required for everyone" on. 2. Log in as a staff member who has not set it up.
-Expect: they are forced to set up two-step before anything else.
+### AUT-B15 Two-step is on for everyone by default
+Who: MA · Where: `/two-factor/setup` and the "required" switch (`/two-factor/required`)
+Steps: 1. Create a new employee and log in as them for the first time. 2. Note what happens. 3. As MA, look for the switch that requires two-step for everyone; turn it off then on (it may already be on by default).
+Expect: with the requirement on, the new staff member must set up two-step before anything else.
 
 ### AUT-B16 Turn two-step off needs the password
 Steps: in `/two-factor/setup` choose Disable.
@@ -345,13 +403,15 @@ Who: MA · Where: `/admin/emergency` or Employees
 Steps: 1. Suspend one person with a reason; then suspend two people together. 2. They try to log in. 3. Reinstate.
 Expect: suspended cannot log in; reinstated can. Reason is in history.
 
-### AUT-S10 Wrong login door
-Steps: 1. Try to log an admin in at `/staff/login`, an employee at `/admin/login`, a client at both. 2. Try a client account at `/admin`.
-Expect: refused or redirected; no half-session.
+### AUT-S10 Login doors and account types
+Steps: 1. Log in as an **employee with no permissions** at `/admin/login`, then at `/staff/login` (same account works at both doors by design). 2. At `/admin` note what that person can see. 3. Try the same email and password at the **client** `/login`. 4. Try a client's email and password at `/admin/login` and `/staff/login`.
+Expect: step 1 works at both doors; step 2 shows no modules (or only the overview) and every module address is refused; steps 3 and 4 are refused: a staff password never works as a client, and a client password never works for staff. No half-session either way.
 
 ### AUT-S11 Password asked again for risky actions
-Steps: as MA/FIN/HR do each: change someone's access, edit a salary, edit bank details, create/pay payroll, use emergency controls.
-Expect: a "confirm your password" page (`/screen/confirm-password`) appears first. Cancel = nothing changed. Wrong password = refused.
+Where: `/screen/confirm-password`
+The password re-ask applies to these actions only: restore a backup, close year, reopen books, change a salary or bank detail, decide or mark paid or reopen payroll, emergency switches and suspend, merge companies, create/edit/delete an admin, storage clean-up, erase from the recycle bin.
+Steps: 1. As the right person do one of them. 2. On the password page press cancel, then try again with a wrong password, then the right one. 3. Do a second risky action within 15 minutes. 4. Wait over 15 minutes and do another.
+Expect: step 2 cancel = nothing changed, wrong password refused; step 3 does not ask again; step 4 asks again.
 
 ### AUT-S12 Access change logs a person out
 Who: MA (and a staff member in another browser)
@@ -378,9 +438,9 @@ Expect: only MA can open them; the rest are refused (R1).
 ### C1. Roles and admins
 
 ### PRM-C01 Create a role
-Who: MA · Where: `/admin/roles`
-Steps: 1. Click New role. 2. Name "Test HR". 3. Tick 3 permissions. 4. Save.
-Expect: role is in the list with those permissions.
+Who: MA only · Where: `/admin/roles`
+Steps: 1. Click New role. 2. Name it "Test HR". 3. Tick 3 permissions. 4. Save. 5. Open `/admin/roles` as SA1.
+Expect: role is in the list with those permissions. SA1 (full access, not mother admin) is **refused** at `/admin/roles`. There are no ready-made HR/Finance roles; if you see roles already, note their names.
 
 ### PRM-C02 Edit a role changes people at once
 Steps: 1. Give the role to person X (Admins/Employees form). 2. Log in as X and note what the sidebar shows. 3. As MA add one more permission to the role. 4. As X, reload.
@@ -391,9 +451,9 @@ Steps: try to delete the role that X still has.
 Expect: refused with a message, or X is safely moved; X is never left half-configured.
 
 ### PRM-C04 Create an admin with a role plus extra permission
-Where: `/admin/users/create`
-Steps: 1. Fill the form. 2. Pick the role. 3. Tick one extra permission. 4. Save. 5. Log in as the new admin.
-Expect: they see exactly the sections from the role plus the extra one; the Overview card appears automatically.
+Who: MA only · Where: `/admin/users/create` (needs password re-confirm)
+Steps: 1. Fill name, email, password (at least 8 characters). 2. Pick a role, tick one extra permission (or tick "full access" for a Super Admin). 3. Optionally choose a lead role. 4. Click **Save Admin**. 5. Log in as the new admin.
+Expect: they see exactly the sections from the role plus the extra permission; Overview appears automatically. For a non-mother admin, `/admin/users/create` is refused (403).
 
 ### PRM-C05 Edit and delete an admin
 Steps: edit the name and permissions; delete a test admin.
@@ -403,13 +463,13 @@ Expect: saved; delete works; you can never delete or demote the last mother admi
 Steps: 1. Change a person's role or permissions. 2. Look at the form before saving.
 Expect: a reason box is required. After saving: R5 shows the reason; the person got an **email and an in-portal alert** (R4).
 
-### PRM-B02 You cannot give what you do not have
-Steps: 1. Log in as an admin who may manage people but does not have permission P. 2. Try to give P to someone.
-Expect: P is not offered or the save is refused.
+### PRM-B02 Only the mother admin changes access
+Steps: 1. Log in as SA1 (full access) and as HR. 2. Open `/admin/users` and try to open another person's Edit page and save a permission change (R9). 3. As an ordinary admin, edit **your own** name/password at `/admin/users/{your id}/edit`.
+Expect: SA1 and HR cannot create admins, delete admins or change anyone's access (403). Anyone may edit their own name, email and password only. MA cannot change their own permissions either.
 
-### PRM-B03 Only MA creates Super Admins
-Steps: as SA1, try to create another Super Admin or tick full access.
-Expect: refused. As MA it works.
+### PRM-B03 Super Admin means "full access"; only MA can grant it
+Steps: as SA1 try to tick "full access" on anyone (R9 on the user update). As MA tick it for a test admin.
+Expect: SA1 is refused; MA can.
 
 ### PRM-B04 Scoped permissions (team vs all)
 Steps: 1. Give approver A "approve leave: team" and approver B "approve leave: all". 2. Have E1 (team of A) and E3 (other team) request leave. 3. Log in as A and B and look at the requests.
@@ -423,10 +483,11 @@ Expect: they have no new approval or admin powers until an admin grants them.
 Steps: log in as SA1 (full access) and open `/admin/emergency`, `/admin/roles`, `/admin/storage-cleanup`, `/admin/application-log`, `/admin/lead-settings/general`.
 Expect: all refused (R1). MA can open all.
 
-### PRM-B07 Previous editor approval between Super Admins
-Where: `/screen/edit-approvals`
-Steps: 1. SA1 edits a protected setting. 2. SA2 tries to change the same thing.
-Expect: SA2 must wait for SA1's approval, which SA1 grants on that screen. Only the allowed override works.
+### PRM-B07 Previous-editor approval between Super Admins
+Where: `/screen/edit-approvals` (Super Admins only)
+Applies only to these actions on a record **another Super Admin last changed**: change a salary, issue an invoice, void an invoice, give a credit note, cancel an order, record a refund, suspend a client company. It applies to full-access Super Admins (SA1, SA2); **the mother admin is never held back**.
+Steps: 1. SA1 issues invoice X. 2. SA2 tries to void invoice X. 3. SA2 sees that the change must wait and a request is on file. 4. SA1 opens `/screen/edit-approvals` and approves it (SA1 cannot approve their own request). 5. SA2 repeats the void. 6. Repeat step 2 as MA. 7. Repeat with a record SA2 changed last by SA2 themself.
+Expect: step 2 waits with a request filed; SA2 cannot approve it; after step 4 the change goes through once; MA is never asked; same Super Admin editing again is not asked. A request waiting over a day triggers a reminder to approvers.
 
 ### PRM-B08 Meal-only admin is kept out of the dashboard
 Who: MEAL
@@ -503,17 +564,17 @@ Expect: none exist; refused.
 ### C2. Emergency controls (MA only)
 
 ### SAD-B01 Switch off the client portal
-Where: `/admin/emergency`
-Steps: 1. Click the portal switch, confirm password. 2. As CL-A1 open any page. 3. As staff open pages. 4. Call a client API address with a token (R: Part O).
-Expect: clients see a clear "unavailable" page and API refuses; staff are fine. Switch back on: clients work again.
+Where: `/admin/emergency` (MA only, password asked)
+Steps: 1. Switch the client portal off. 2. As CL-A1 open any client page and a client API address with a token. 3. As staff open staff and admin pages. 4. Switch it back on.
+Expect: clients get a 503 page "The client portal is switched off for the moment" (web and `/api/v1` client routes); staff are not affected. After step 4 clients work again. The staff API is **not** covered by this switch.
 
 ### SAD-B02 Pause client messaging
-Steps: switch on; CL-A1 tries to send a message in chat and in a project room; staff try to message a client.
-Expect: blocked with a clear message; reading still works.
+Steps: switch it on; CL-A1 tries to send a message in the support chat and in a project room (web and `POST /api/v1/projects/{id}/messages`); open the earlier messages.
+Expect: sending is refused (423 for requests that expect JSON: "Messaging is paused for the moment. You can still read your earlier messages"); reading old messages still works.
 
 ### SAD-B03 Pause registrations and orders
-Steps: 1. Switch both on. 2. Try `/register`, then submit an order draft (web and API).
-Expect: registration is refused; order submit is refused. Existing drafts stay saved.
+Steps: 1. Switch registrations off: open `/register`, submit the form. 2. Switch orders off: start a new draft and submit an existing draft (web, and `POST /api/v1/order-drafts`).
+Expect: registration submit refused with 503 "New registrations are paused". Starting or submitting a draft is refused (web 503; API 423 "New orders are paused ... Your saved drafts are safe"); saved drafts stay intact. Switch back: all work again.
 
 ### SAD-B04 Suspend and restore staff logins
 Steps: suspend all staff logins; try to log in as E1; restore one person (`/admin/emergency/restore/{employee}`).
@@ -535,9 +596,9 @@ Expect: who, when, why recorded.
 ### C3. Agency configuration
 
 ### CFG-C01 Edit agency settings
-Where: `/admin/configuration/agency`
-Steps: change one setting at a time: alert timing, PM project limit, appeal window, financial year start, several-services-per-order, Mushak 6.3 switch, optional holiday count. Write a reason when asked.
-Expect: saved and used by the next related action; history entry per change with reason.
+Where: Admin → Governance → Configuration → agency settings (`/admin/configuration/agency`)
+Steps: change one setting at a time and save, writing a reason when asked. The screen only has these groups: Ordering (several services in one order), Project alerts (days before due, escalation days, approval nudge days, client reminder days), Project managers (weekly hours, PM project warning), Leave (optional holidays), Accounting (accountant sign-off before closing a year), Invoices (Mushak 6.3 layout), Privacy (three "show only to Super Admins" switches), Attendance (pay for off-day work), Orders (retire old Client Workflow), Expenses (receipt-required amount, credit-note approval amount, financial year start month), AI assistant (monthly reply cap), Client support (support hours, clients may delete own account), Evaluations (appeal window days).
+Expect: saved; the next related action uses the new value; every change appears in the **settings history** with who/when. The discount limit, 14-day validity, lock count and 90-day password rule are NOT on this screen (see A4b).
 
 ### CFG-C02 Edit message wording
 Where: `/admin/configuration/messages`
@@ -574,13 +635,15 @@ Expect: signature check fails and nothing is changed.
 ### D1. Departments, job titles, employment types
 
 ### HRM-C01 Department: create, edit, delete
-Who: HR (or MA) · Where: `/admin/employee-setup`
+Who: HR (or MA) with the Employees permission · Where: **Admin menu → People & structure → Employees → button "Departments and titles"** (top right, next to "Add employee"). Address: `/admin/employee-setup`. The page is titled "Departments and job titles".
 Steps:
-1. In Departments click Add. Name "Test Dept". Choose a Team Leader. Save.
-2. Click Edit on it, change the name, save.
-3. Add an employee to it (see HRM-C10), then try to delete the department.
-4. Remove the employee, then delete.
-Expect: step 1/2 saved and shown. Step 3 delete is refused while people belong to it. Step 4 delete works.
+1. On that page find the box **Departments**. Type the name ("Test Dept") in the field "New department" and click **Add**. (There is no Team Leader field at this step.)
+2. The department appears as a row. Change its name in the row and click **Save**.
+3. A Team Leader is chosen **after** creation, in the row's dropdown. It lists only employees who already belong to this department, and says "Add an employee first" when there are none. So: create the employee first (HRM-C10, choose this department), come back, pick the person as Team Leader, click Save.
+4. Try to delete the department while the employee is still in it.
+5. Move the employee out, then delete.
+Expect: step 1 and 2 saved and shown. Step 3 leader saved. Step 4 delete refused. Step 5 delete works.
+Note for set-up: because the leader must already be in the department, create D1 and D2 first, then employees E1/E2/E3 in them, then set TL1/TL2 from those employees (TL1 can be one of the D1 employees).
 
 ### HRM-C02 Job titles and employment types
 Steps: add, edit and delete a job title; add an employment type with notice days, probation, joining letter, extra-hours rule and festival-bonus rule.
@@ -591,9 +654,9 @@ Where: `/admin/employee-setup` → Checklist
 Steps: add 3 items; edit one; delete one.
 Expect: saved; new offboardings get the items.
 
-### HRM-B01 Team Leader must belong to the department
-Steps: set an employee from D2 as Team Leader of D1.
-Expect: refused with a message.
+### HRM-B01 Team Leader must belong to the department (and be active)
+Steps: set an employee from D2, then an employee who has left, as Team Leader of D1.
+Expect: refused: "A Team Leader must work in the department they lead" / "Only an active employee can be a Team Leader".
 
 ### HRM-B02 Only one Team Leader per department
 Steps: try to set a second Team Leader on D1.
@@ -607,12 +670,26 @@ Expect: saved; the workload page (`/admin/projects/workload`) counts E1 in both.
 ### D2. Employee records
 
 ### HRM-C10 Create an employee with a login
-Who: HR · Where: `/admin/employees/create`
+Who: HR (or MA) · Where: Employees → **Add employee** (`/admin/employees/create`)
+Pre: at least one department, job title and employment type exist (HRM-C01/C02).
 Steps:
-1. Fill personal details, job title, employment type, department, manager and extra managers.
-2. Fill the sign-in email and a temporary password (or choose to send an invite).
+1. Fill employee code (must be unique), full name, department, job title, employment type, joined date. Optional: probation end, contract end (must be after joined date), personal details, birth date (must be before today), manager, extra managers (max 10).
+2. Fill the sign-in **email** (must not already exist) and a **password** (strong).
 3. Save.
-Expect: employee appears in the list and org chart; login exists; a welcome email arrives (R4); the employee can log in at `/staff/login`.
+Expect: employee is in the list and org chart; the login exists with **no permissions**; the employee logs in at `/staff/login` (and is asked to set up two-step). **Roles:** the form shows a **Roles** checklist under the sign-in email and password, but **only when the mother admin is logged in** (HR and Super Admins do not see it; they use HRM-C10b later or ask the mother admin). **No welcome email is sent**, so give the password to the person yourself. Missing required fields or a duplicate code/email are refused with a message.
+
+### HRM-C10b Give a new employee a role
+Who: **MA only** · Where: Add employee form, or later Governance → Admins
+Pre: the role exists. Make it first at Governance → **Roles** (`/admin/roles`). There are no ready-made roles, and the per-section roles are hidden on purpose.
+Steps (at creation):
+1. Log in as MA. Open Employees → **Add employee**.
+2. In the **Sign-in account** box, under email and password, find **Roles**. If it says "No roles yet", create roles first (above).
+3. Fill the rest of the form and tick one or two roles.
+4. Click Save. If asked, confirm your password and press Save again (the form may be empty after the password page; refill it).
+5. Open Governance → Admins, find the person, and check the roles are ticked. Log in as them (another browser profile) and check the sidebar.
+Steps (later, for an existing employee): Governance → **Admins** → Edit → tick the role, write a **reason**, Save.
+Expect: the new employee has exactly the sections the role gives; the audit history shows "Given when the employee was added"; as HR or SA1 the Roles checklist is **not shown**, and replaying the request with `roles` (R9) is refused (403); with no role ticked nothing changes and no password page appears.
+
 
 ### HRM-C11 Edit an employee
 Steps: change department, manager, job title, off-days, and an extra field. Save. Open the employee again.
@@ -669,13 +746,13 @@ Needs time travel (R8). Steps: set a probation end date a few days ahead and run
 Expect: an email/alert to HR/manager before the date.
 
 ### HRM-B15 Start offboarding
-Where: employee → Offboarding
-Steps: choose a leaving date; check the notice period.
-Expect: notice period follows the employment type; checklist items appear.
+Where: employee page → Offboarding (`/admin/employees/{id}/offboarding`)
+Steps: choose the type and a reason, enter the **notice date**, leave the last working day empty; then try a last working day **before** the notice date; try on an employee who already left.
+Expect: last working day = notice date + the notice days of the employment type; an earlier last day is refused; only an **active** employee can start leaving; checklist items appear.
 
-### HRM-B16 Cannot finish offboarding of a leader (important)
-Steps: start offboarding for TL1 (leads a department) or for someone who manages others; tick all checklist items; click Finish.
-Expect: Finish is **refused** with the reason (still leads a department / manages people).
+### HRM-B16 Finish is refused until everything is clear (important)
+Steps: 1. Leave one checklist item unticked and click Finish. 2. Tick all items for TL1 (leads a department) and click Finish. 3. Tick all items for someone who has direct reports and click Finish.
+Expect: Finish is **refused**, naming each problem: unticked items, still leads a department, still manages people. Fix each (tick items; give the department another Team Leader; move the reports to another manager) and Finish works.
 
 ### HRM-B17 Finish offboarding properly
 Steps: 1. Use an employee who leads nobody. 2. Tick all items. 3. Click Finish. 4. Try to log in as them. 5. Check the other-database job finished (ask the developer to look at the retry queue).
@@ -792,20 +869,20 @@ Steps: ask for 2 days. Log in as the direct manager and approve.
 Expect: request goes to manager; TL1 is told about E1's open tasks; balance drops by 2.
 
 ### ATT-B12 Leave over the allowance
-Steps: ask for more days than left.
-Expect: refused or clear warning per rule.
+Steps: ask for more days than the balance shows.
+Expect: refused with "You do not have enough days left of this leave this year."
 
 ### ATT-B13 Bad leave dates
-Steps: try: end before start; overlap with other leave; only holidays/off-days; very old date.
-Expect: refused or not counted, with a message.
+Steps: try each: last day before first day; a request that runs from December into January; a half day over two days; a date far in the past; dates overlapping leave you already have; only holidays/off-days.
+Expect: each refused or not counted, with a message. A request cannot cross into the next year ("send two requests"). Half days are for a single day only.
 
 ### ATT-B14 Hourly leave
 Steps: switch hourly leave on in `/admin/attendance/leave`, set hours, ask for 3 hours.
 Expect: 3 hours deducted (not a day). When switched off, the option is gone.
 
-### ATT-B15 Cancel approved leave
-Steps: E1 cancels approved leave.
-Expect: needs HR approval; balance returns only after.
+### ATT-B15 Cancel leave
+Steps: E1 cancels a leave that is still **pending**; then E1 cancels an **approved** leave.
+Expect: pending leave is gone at once; approved leave becomes "cancel requested" and needs HR to agree; the days return only after HR agrees. Only the owner can cancel ("This is not your leave").
 
 ### ATT-B16 Optional holidays
 Where: `/staff/leave` optional holiday button
@@ -861,6 +938,10 @@ Expect: appears in company form; delete refused if used.
 Steps: 1. Make company X and Y with an order each. 2. Merge Y into X. 3. Open X.
 Expect: orders, projects, invoices and people of Y are now in X; nothing lost; history entry. After, a client of Y sees X's data and no stray data.
 
+### CLI-C04b Merge guard
+Steps: merge a company into itself (R9 or pick the same company).
+Expect: refused ("Choose a different company"). Password re-confirm is asked.
+
 ### CLI-C05 Client edits own profile
 Where: `/profile`
 Steps: change name, phone, password, preferences (daily summary switch), add company details.
@@ -872,8 +953,8 @@ Expect: the feature is gone from the menu **and** its address is refused.
 
 ### CLI-B03 Data-deletion request
 Where: client `/profile/data-deletion`; staff `/admin/clients/deletion-requests`
-Steps: 1. CL-IND requests deletion. 2. Staff see it. 3. Refuse one with a reason; anonymise another.
-Expect: refusal tells the client; anonymise removes personal details but keeps invoice numbers and amounts. No error 500.
+Steps: 1. CL-IND requests deletion. 2. Ask again straight away. 3. Staff see it; as a person who is not a Super Admin try to decide. 4. As a Super Admin refuse one with a reason and anonymise another.
+Expect: 2 refused ("You have already asked"); 3 refused ("Only a Super Admin can decide this"); 4 refusal tells the client; anonymise removes personal details but keeps invoice numbers and amounts; no error 500.
 
 ### CLI-B05 Client deletes own account
 Steps: `/profile` → delete account.
@@ -950,6 +1031,10 @@ Pre: Super Admin switch "several services per order" ON (`/admin/configuration/a
 Steps: add two services to one draft, submit.
 Expect: only the main draft is sent as a request; extras are listed under it. With the switch OFF the option is not offered (and a replayed request is refused).
 
+### ORD-C09 Draft limits
+Steps: 1. Create drafts until you have 10 open. Try an 11th. 2. With several services on, add services until 5, then a 6th.
+Expect: 11th refused ("limit"); the 6th service refused. Check the live limits (A4b). Submitting or deleting a draft frees a place.
+
 ### ORD-B01 "Show only if" hidden question
 Steps: answer so that question 3 is hidden, with question 3 marked required; submit.
 Expect: no error about question 3; its value is not saved.
@@ -1018,29 +1103,33 @@ Expect: saved; delete works for drafts only.
 Steps: open the quotation PDF.
 Expect: numbers equal the screen; terms version shown; readable layout; Bangla names display.
 
-### QUO-B01 Big discount needs Super Admin approval
-Steps: 1. Create a quotation with discount 11% (or total over 500,000 BDT). 2. Try to send. 3. As SA1 open it and Approve with a reason (`/decide`). 4. ACC sends.
-Expect: step 2 refused (needs approval); after step 3 sending works. Approval is in history.
+### QUO-B01 Big discount or big total needs Super Admin approval
+Steps: 1. As ACC create a quotation with discount **11%** (or total above 500,000 BDT / 5,000 USD) and click **Send**. 2. Look at the status. 3. As SA1 open the quotation, decide **Approve** with a reason (`/decide`). 4. As ACC click **Send** again.
+Expect: step 2 the status becomes **"Pending approval"** (it is not sent yet; the delivery-time rule in QUO-B04 is checked first). After step 3 the approval is recorded. After step 4 the quotation is **Sent**. A rejection returns it to draft. Approvals appear in history.
 
 ### QUO-B02 Boundary
-Steps: discount exactly 10% and total exactly 500,000 BDT.
-Expect: no approval needed. Check the numbers against the live settings first.
+Steps: 1. discount exactly 10% with a small total, then send. 2. discount 0% with total exactly 500,000 BDT, then send. 3. the same for a USD quotation at exactly 5,000 USD, then 5,000.01.
+Expect: "more than" is the rule, so exactly 10% and exactly 500,000 BDT / 5,000 USD send **without** approval; a little above needs approval. Confirm the live limits with the developer (A4b).
 
-### QUO-B03 Cannot approve own big discount
-Steps: if the creator is also a Super Admin, try to approve the quotation they made.
-Expect: refused; another Super Admin must approve.
+### QUO-B03 Nobody approves their own request
+Steps: 1. ACC (not a Super Admin) sends a big-discount quotation: SA1 approves. 2. SA1 creates and sends a big-discount quotation: who is asked to approve? 3. MA creates one.
+Expect: step 2 goes to the **mother admin**, never to another Super Admin and never back to SA1; the mother admin has nobody above, so MA may approve their own (step 3). If a request has no eligible approver it falls to the Super Admins.
 
-### QUO-B04 Delivery time must be confirmed
-Steps: 1. Enter a delivery time. 2. Try to send without confirmation. 3. TL1/PM/SA confirms (`/confirm-delivery`). 4. Change the delivery time on the draft.
-Expect: send refused until confirmed; changing the time asks for a new confirmation and alerts Super Admins.
+### QUO-B04 Delivery time must be confirmed (only when a delivery time is entered)
+Steps: 1. Create a quotation **without** an estimated delivery time and send: no confirmation needed. 2. Create one **with** an estimated delivery time and click Send. 3. Log in as a person who is **not** a Team Leader, project manager or Super Admin (for example E1 with the Order Requests permission) and try to confirm. 4. Confirm as TL1 (or a PM, or SA1). 5. Change the delivery time on the draft.
+Expect: step 2 refused: "A Team Leader or project manager must confirm the delivery time before this is sent". Step 3 refused. Step 4 works, then Send works. Step 5 asks for a new confirmation and alerts the Super Admins.
 
 ### QUO-B05 Send
 Steps: send the quotation.
 Expect: locked from editing; client gets an email (R4) with a link; status "sent".
 
 ### QUO-B06 Change price after sending creates a new version
-Steps: click Revise, change a price, send again.
-Expect: version 2 exists; version 1 is kept; client sees the newest.
+Steps: on a **sent, rejected or expired** quotation click Revise, change a price, send again. Try Revise on a draft or an approved quotation.
+Expect: version 2 exists; version 1 is kept but **its client link stops working**; the client sees only the newest. Revise on a draft or approved quotation is refused.
+
+### QUO-B06b Fix wording on a sent quotation without a new version
+Steps: on a **sent** quotation use the wording edit (`PUT .../wording`) to change the terms or notes only. Then try to change a price in the same way (R9).
+Expect: terms and notes change in place with no new version; anything else (prices, lines) makes a new version.
 
 ### QUO-B07 Client approves
 Who: CL-A1 · Where: `/quotations/{id}`
@@ -1052,8 +1141,8 @@ Steps: click Reject, give a reason.
 Expect: status "rejected"; staff notified with the reason.
 
 ### QUO-B09 Expiry and renewal
-Needs time travel. Steps: leave a sent quotation 15 days. Client opens it. Click "request renewal".
-Expect: Approve is refused after 14 days; renewal request reaches staff.
+Needs time travel (R8). Steps: leave a sent quotation until its "valid until" date has passed (14 days after sending). Run the daily job. The client opens it and tries to approve or reject. Click "request renewal".
+Expect: status becomes **Expired**; approve and reject are refused ("This quotation has expired"); renewal request reaches staff; the counselor then makes a new version.
 
 ### QUO-B10 Old version cannot be approved
 Steps: client opens the old link (version 1) after a revision and tries to approve.
@@ -1125,24 +1214,24 @@ Steps: open the drafts of an approved order.
 Expect: amounts and due dates match the payment schedule; sum equals the order total.
 
 ### FIN-C02 Issue an invoice
-Who: FIN · Steps: open a draft, click Issue (enter exchange rate for USD).
-Expect: gap-free invoice number (check the last two numbers differ by 1); PDF opens; client emailed; billing contact also gets it.
+Who: FIN · Steps: 1. Open a draft invoice. 2. Try a due date in the past. 3. For a USD invoice leave the exchange rate empty. 4. Fill a valid due date (and the rate for USD) and click Issue. 5. Try to issue the same invoice again.
+Expect: 2 refused ("The due date cannot be in the past"); 3 refused ("Enter the rate: how many BDT one USD is worth today"); 4 gives a gap-free invoice number (the last two numbers differ by 1), a PDF, an email to the client and billing contact; 5 refused ("Only a draft invoice can be issued").
 
 ### FIN-C03 Record a payment
-Steps: record cash 1,000, bank 2,000 on an invoice; attach a note.
-Expect: balance drops; receipt generated and emailed; receipt PDF downloadable.
+Steps: 1. Record cash 1,000 and bank 2,000 on an issued invoice with a note. 2. Submit with no method chosen. 3. Submit with no amount and no tax withheld. 4. Try on a draft and on an already fully paid invoice.
+Expect: 1 balance drops, receipt generated and emailed, PDF downloadable. 2 refused ("Choose cash, bank transfer or online"). 3 refused ("Enter the money received, or the tax withheld"). 4 refused (payments only on an issued invoice that is not yet paid).
 
 ### FIN-C04 Tax certificate
 Steps: record a payment with tax withheld and upload the certificate.
 Expect: stored and downloadable by staff.
 
 ### FIN-C05 Void an invoice
-Steps: void an issued unpaid invoice with a reason.
-Expect: status void; the number remains in the sequence; cannot be paid.
+Steps: void an issued invoice with **no payments**, with a reason; then try to void one that has a payment.
+Expect: first: status void, number stays in the sequence, cannot be paid. Second refused ("Only an invoice with no payments can be voided"); use refund or credit note instead.
 
 ### FIN-C06 Credit note
-Steps: add a credit note of a small amount; add another above the approval limit; SA1 decides (`/credit-notes/{id}/decision`).
-Expect: small one applies; large one waits for SA1; balance changes only after approval.
+Steps: 1. On an issued, unpaid invoice add a credit note of **5,000 BDT or less**. 2. Add another **above 5,000 BDT** and let SA1 decide (`/credit-notes/{id}/decision`). 3. Try an amount above the invoice's outstanding balance. 4. Try on a draft or fully paid invoice. (Live limit: agency settings, "A credit note above this amount needs a Super Admin".)
+Expect: 1 applies at once; 2 waits for SA1 and the balance changes only after approval; 3 refused ("Enter an amount up to ..."); 4 refused ("A credit note applies to an issued invoice that is not yet paid").
 
 ### FIN-C07 Dispute
 Steps: mark invoice disputed.
@@ -1189,10 +1278,10 @@ Expect: ledger entry lands on the first open day.
 
 ### I2. Online payment (SSLCommerz sandbox only)
 
-### FIN-B09 Pay online successfully
+### FIN-B09 Pay online successfully (BDT only)
 Who: CL-A1 · Where: `/invoices/{id}` → Pay
-Steps: choose BDT, pay in the sandbox with the gateway's test card/number, complete.
-Expect: you return to the invoice; payment is recorded **once**; receipt email; ledger entry; paid status.
+Steps: 1. On a BDT invoice choose an amount between 1 and the outstanding balance (a part payment is allowed). 2. Pay in the sandbox with the gateway's test card/number and complete. 3. Open a **USD** invoice and try to pay online. 4. Try an amount of 0 and an amount above the balance.
+Expect: 2 you return to the invoice; payment recorded **once**; receipt email; ledger entry; status "partly paid" or "paid". 3 refused ("Online payment is available for BDT invoices only. Please pay by bank transfer"). 4 refused ("Enter an amount from 1 to ..."). A cancelled order also refuses.
 
 ### FIN-B10 Failed and cancelled payments
 Steps: fail the payment in sandbox; separately click cancel; separately close the tab on the payment page.
@@ -1254,6 +1343,10 @@ Where: `/admin/projects`
 Steps: after QUO-B07 find the project.
 Expect: right client, company, PM empty or assigned, link to the order.
 
+### PRJ-C01b A project needs a status list first
+Steps: with **no** project statuses defined, try to create a project from an order. Define one status (PRJ-C04) and try again. Create a second project for an order that already has one, and for a cancelled order.
+Expect: refused with "Add at least one project status first"; "This order already has a project"; "This order was cancelled".
+
 ### PRJ-C02 Sub-projects
 Steps: add a sub-project for D1 and for D2 (`/sub-projects`).
 Expect: both show "waiting for Team Leader approval".
@@ -1302,9 +1395,9 @@ Expect: warning when over budget; approved extra raises the limit.
 Steps: before TL1 approves the D1 sub-project, E1 opens tasks and tries to change a status.
 Expect: locked. After TL1 approves (`/staff/tasks/sub-projects/{id}/decision`) it works.
 
-### PRJ-B02 Wrong Team Leader
+### PRJ-B02 Only that department's Team Leader approves
 Steps: TL2 tries to approve D1's sub-project (R9).
-Expect: refused.
+Expect: refused: "Only this department's Team Leader can approve this." A rejected sub-project cannot start work.
 
 ### PRJ-B03 PM project limit
 Steps: assign PM to projects until above the limit (set in agency settings).
@@ -1316,8 +1409,8 @@ Steps: set levels and skills for E1, E2 (`/admin/projects/workload`); put E1 on 
 Expect: E2 is chosen; nobody on leave is chosen.
 
 ### PRJ-B05 Hold
-Steps: 1. PM requests hold (`/hold`). 2. SA1 approves. 3. Wait, then end (`/end`).
-Expect: needs approval; deadlines move by the hold length; history shows it.
+Steps: 1. PM requests hold (`/hold`). 2. Request a second hold while the first is waiting or running. 3. SA1 approves (`/holds/{id}/decision`). 4. End it (`/end`). Try to end a hold that is not running.
+Expect: needs approval; only **one** hold at a time ("already has a hold that is waiting or running"); only a running hold can be ended; deadlines shift by the hold length; history kept.
 
 ### PRJ-B06 Dates go through the history
 Steps: change a task date, PM, and an assignee from the screen; look at R5 and the date history.
@@ -1340,8 +1433,8 @@ Steps: E1 flags (`/flag`); TL1 resolves.
 Expect: TL1 sees it; resolved status and notice.
 
 ### PRJ-B11 Recovery plan
-Steps: 1. TL1 writes a plan for a late project. 2. Approver decides by impact. 3. PM applies the new date. 4. Tick recovery actions.
-Expect: PM cannot apply before approval; first due date kept; logged.
+Steps: 1. E1 (not a TL) tries to write a plan: refused. 2. A TL of one of the project's departments (or SA) writes a plan with **at least one action**. 3. Try a second plan while one is open. 4. The approver decides by impact. 5. Try to apply as E1, then as the **Project Manager** or a Super Admin. 6. Tick actions as the action owner, the plan writer or a manager.
+Expect: only a TL of the project or a Super Admin writes; one open plan at a time; only an approved plan can be applied, and only by the PM or a Super Admin; first due date kept; changes logged.
 
 ### PRJ-B12 Waiting for the client
 Steps: PM marks "waiting for client" with reason; wait for the reminder; clear it.
@@ -1349,12 +1442,13 @@ Expect: reminders sent; deadline rule applied for waiting days; history entry.
 
 ### PRJ-B13 Deliverables flow
 Steps:
-1. E1 creates a deliverable and uploads version 1.
-2. TL1 reviews and releases (`/versions/{id}/review`).
-3. CL-A1 opens `/projects/{id}`: sees version 1 only after release.
-4. CL-A1 asks for changes with a reason.
-5. E1 uploads version 2, TL1 releases, CL-A1 approves.
-Expect: the client cannot see unreleased versions; revision count = 1; cause is recorded; approving ends the item. Emails go at release and at each decision.
+1. E1 creates a deliverable (choose a sub-project of this project) and uploads version 1.
+2. Try to upload version 2 now (before review). 
+3. Log in as the **Team Leader of the file's department** and review/release (`/versions/{id}/review`). Try the same as another department's TL.
+4. CL-A1 opens `/projects/{id}`: sees version 1 only after release.
+5. CL-A1 asks for changes; leave the reason empty first, then fill it in.
+6. E1 uploads version 2; TL releases; CL-A1 approves.
+Expect: step 2 refused ("still being reviewed or is with the client"; a new upload is only allowed after rejection or a change request); step 3 only the owning department's TL can review; step 5 refuses an empty reason ("Tell us what to change"); revision count = 1 and the cause is recorded; approving ends the item. Emails at release and at each decision.
 
 ### PRJ-B14 Client cannot download unreleased files
 Steps: R2 on `/projects/versions/{id}/download` for an unreleased version.
@@ -1364,9 +1458,9 @@ Expect: refused.
 Steps: staff create a share link (`/versions/{id}/share`); open it logged out; wait 31 minutes (R8); open again. Also add a Drive/WeTransfer link for a big file.
 Expect: works within 30 minutes, refused after; link type opens the outside address.
 
-### PRJ-B16 Delivered needs final files
-Steps: click "Mark delivered" with no final files; upload then click again.
-Expect: first refused; second works; client is emailed and may rate.
+### PRJ-B16 Delivered needs final files and the PM
+Steps: 1. As someone who is not the project manager click "Mark delivered". 2. As PM click it with a final file missing. 3. Upload every final file and click again.
+Expect: 1 refused ("Only the project manager can mark this delivered"); 2 refused ("Upload every final file first"); 3 works; client is emailed and may rate.
 
 ### PRJ-B17 Close and reopen
 Steps: close with an open checklist item; finish items; close; reopen with reason.
@@ -1436,8 +1530,9 @@ Steps: rearrange the home widgets; reload; log in elsewhere.
 Expect: layout remembered per person.
 
 ### STF-C02 Chat
-Steps: 1. E1 starts a one-to-one with E2 (`/staff/chat`). 2. TL1 creates a group, adds members. 3. Send text and a file. 4. A member leaves.
-Expect: unread count on the other side (R11); files visible only to members; a person who left sees no new messages.
+Where: Staff menu → Chat (`/staff/chat`)
+Steps: 1. E1 starts a one-to-one with E2. 2. E1 (not a Team Leader) tries to start a group. 3. TL1 creates a group and adds members; E1 (a member, not a leader) tries to add someone. 4. Send text and a file. 5. A member leaves the group.
+Expect: 1 works; unread count on the other side (R11); 2 refused ("Only a Team Leader can start a group"); 3 works for TL1, and refused for E1 ("Only a Team Leader can add people"); files visible only to members; 5 the person who left sees no new messages. A group needs at least one colleague.
 
 ### STF-C03 Presence and read receipts
 Steps: E2 reads a message; E1 looks.
@@ -1445,18 +1540,23 @@ Expect: read mark appears; online/on-break status correct.
 
 ### STF-C04 Calls
 Where: `/staff/call-check` first
-Steps: 1. Run the call check on each device. 2. One-to-one voice call, then video, then screen share. 3. Group call with 4 people, then try a 5th.
-Expect: works on real devices and networks; the 5th is refused; history lists the calls. Note: never tried before, expect issues.
+Steps: 1. Run the call check on each device. 2. One-to-one voice call, then video, then screen share. 3. Start a group call inviting 3 colleagues (4 people in all). 4. Try inviting 4 colleagues. 5. Try inviting someone who has left.
+Expect: works on real devices and networks; 4 refused (a call holds at most 4 people, caller included); 5 refused ("Choose colleagues who work here"); history lists the calls. Never tried before: expect issues.
 
 ### STF-C05 Meetings
-Where: `/staff/meetings`
-Steps: 1. Create a weekly repeating meeting with a staff member and a client attendee of **their own** project. 2. Invitees RSVP. 3. Write minutes. 4. Add an action item and turn it into a task. 5. Cancel one date.
-Expect: invitation emails and reminders; RSVPs shown; the task is created in the project; cancel notifies people.
+Where: Staff menu → Meetings (`/staff/meetings`)
+Steps: 1. Create a meeting with a time in the past. 2. Create a weekly repeating meeting with a staff member and a client attendee of **their own** project. 3. Add a client attendee of a project of another company. 4. Invitees RSVP. 5. The organizer writes minutes, adds an action item and turns it into a task (pick a part of the project). 6. A non-organizer tries to cancel or write minutes. 7. The organizer cancels.
+Expect: 1 refused ("Pick a time in the future"); 2 works, invitation emails and reminders; 3 refused ("Clients can only join a meeting about their own company's project"); 4 RSVPs shown; 5 task created in the project (an action not yet a task needs a project part chosen); 6 refused (403); 7 notifies people. Only invited people can open the meeting (others get 404).
 
 ### STF-C06 Announcements
-Where: `/staff/announcements` and `/admin/announcements`
-Steps: SA sends to all; HR sends to all; TL1 sends to own department; SA sends to chosen people and to all Team Leaders; turn on read tracking.
-Expect: each appears in the portal and by email; read tracking lists who read.
+Where: Staff menu → **News** (`/staff/announcements`) to write and read; admin side `/admin/announcements`
+Who may post what (from the code):
+- **Super Admin / full access / MA:** any group (all staff, departments, chosen people, all Team Leaders, clients).
+- **A person with the Announcements permission:** "all staff" only.
+- **A Team Leader:** their own department only.
+- Everyone else: cannot post.
+Steps: 1. SA1 posts to all, to one department, to chosen people, to all Team Leaders. 2. A person with the Announcements permission posts to all, then tries one department. 3. TL1 posts to D1, then to D2. 4. E1 tries to open the post form. 5. Turn on read tracking for one post and read it as E1.
+Expect: allowed combinations arrive in the portal (News) and by email; refused combinations show "You cannot send to that group"; read tracking lists who read.
 
 ### STF-C07 Alerts
 Where: `/staff/alerts`
@@ -1482,14 +1582,18 @@ Expect: arrives at once.
 
 ### STF-S01 Other people's chat
 Steps: R2 on `/staff/chat/{room}`, `/staff/chat/files/{id}`, `/staff/rooms/files/{id}` for rooms E3 is not part of.
-Expect: refused.
+Expect: refused (these answer 404 "not found" for non-members, which is fine).
 
 ### STF-S02 Calls
-Steps: replay `POST /staff/calls/{call}/join` and `/signal` as a person not invited (R9).
-Expect: 403.
+Steps: as a person who is not on the call replay `POST /staff/calls/{call}/join` and `/signal` (R9); also try to signal to someone not in the call, and join a call that has ended.
+Expect: 404 for non-members; 409 "The call has ended" for an ended call.
+
+### STF-S02b Meetings: wrong person
+Steps: E3 (not invited) opens `/staff/meetings/{id}`; E2 (invited, not organizer) replays minutes/cancel/add-action (R9); a person who is neither organizer nor assignee toggles an action.
+Expect: not invited = 404; invited non-organizer = 403; only the organizer or the action's assignee can toggle an action.
 
 ### STF-S03 Announcement scope
-Steps: TL1 replays a request to announce to another department (R9).
+Steps: TL1 replays a request to announce to another department, to "all staff", or to "all Team Leaders" (R9).
 Expect: refused.
 
 ### STF-S04 Script injection
@@ -1508,20 +1612,20 @@ Expect: handled or limited; no crash.
 
 ### EVL-C01 Criteria
 Who: HR · Where: `/admin/evaluations`
-Steps: add criteria and weights for D1 (for example Quality 40, Speed 30, Teamwork 30); edit one weight.
-Expect: weights must total the required figure (100) before scoring; message if not.
+Steps: add criteria and weights for D1 (for example Quality 40, Speed 30, Teamwork 30); edit one weight. Then try to score a department that has **no** criteria.
+Expect: criteria saved; scoring a department with none is refused ("HR has not set any criteria for this department yet").
 
 ### EVL-C02 Score a month
-Steps: TL1 opens `/staff/evaluations/team/{E1}`, scores each criterion, saves. SA1 scores TL1.
-Expect: saved as draft; employee sees nothing yet.
+Steps: 1. TL1 opens `/staff/evaluations/team/{E1}` and scores each criterion with a number **0 to 10**. Try 11, -1 and a blank. 2. TL1 tries to score themselves. 3. SA1 scores TL1. 4. Use the month format `YYYY-MM`.
+Expect: scores outside 0–10 are refused (message names the criterion); "People do not mark themselves"; saved as a draft/submitted evaluation; the employee sees nothing yet.
 
 ### EVL-C03 Extra markers
-Steps: add and remove a marker for E1 (`/markers`).
-Expect: counted in the score; removal updates it.
+Steps: add a marker for E1 (`/markers`) with 50% weight, then another with 50%; remove one.
+Expect: other markers may have **at most 90% together**; a marker who has not scored yet blocks publishing ("Another marker has not given their score yet. Wait for it or remove them"); removal updates the score.
 
 ### EVL-B01 Publish
-Steps: HR publishes (`/evaluations/{id}/publish`); E1 opens `/staff/evaluations`.
-Expect: E1 sees the result only after publishing.
+Steps: HR publishes (`/evaluations/{id}/publish`) a submitted evaluation; try to publish a draft; try to publish the same month again; E1 opens `/staff/evaluations`.
+Expect: only a **submitted** evaluation can be published; a published month cannot be published again ("HR can reopen it after an appeal"); E1 sees the result only after publishing.
 
 ### EVL-B02 Appeal once, in the window
 Steps: E1 appeals; try a second appeal; after the window closes (R8) try a new month's appeal.
@@ -1568,8 +1672,8 @@ Steps: add an allowance (+2,000) and a deduction (−500), toggle one off; give 
 Expect: shown on the next run; advance shows 3 repayments of 2,000.
 
 ### PAY-C03 Create a run
-Steps: create the run for a month with data (attendance, leave, advances).
-Expect: one payslip for each active employee.
+Steps: 1. Try to create a run for the **current** month (not yet ended). 2. Try a bad format. 3. Create it for a past month (format `2026-11`). 4. Run it again for the same month while it is still a draft. 5. After it is approved, try to generate it again.
+Expect: 1 refused ("Payroll runs after the month has ended"); 2 refused ("Use a month like 2026-11"); 3 gives one payslip for each active employee; 4 recalculates the draft; 5 refused ("already approved or paid").
 
 ### PAY-C04 Adjust and cash
 Steps: adjust one payslip with a one-off amount and reason; mark another "paid in cash".
@@ -1601,12 +1705,12 @@ Steps: run 3 months.
 Expect: the instalments stop after the last one; advance shows closed.
 
 ### PAY-B05 Approval order
-Steps: 1. Preparer submits for approval (`/approval`). 2. SA1 decides (`/decision`). 3. FIN marks paid (`/paid`). Try to click Paid before approval.
-Expect: paying an unapproved run is refused.
+Steps: 1. Click Send for approval on a run with no payslips: refused. 2. Send a normal run for approval (`/approval`). 3. A **Super Admin** decides (`/decision`, password asked). 4. Try Mark paid before step 3. 5. After approval FIN marks paid (`/paid`).
+Expect: status goes draft → approved → paid. Only a Super Admin can decide. Paying an unapproved run is refused ("Only an approved payroll can be marked as paid").
 
 ### PAY-B06 No self approval
-Steps: the person who prepared the run approves it.
-Expect: refused.
+Steps: a Super Admin sends the payroll for approval and tries to approve it; then check who can.
+Expect: a Super Admin's own request goes to the **mother admin**; they cannot approve their own.
 
 ### PAY-B07 Reopen a paid run
 Steps: request reopen (`/reopen`); SA1 decides (`/reopen/decision`); change a payslip; pay again.
@@ -1646,9 +1750,9 @@ Expect: one succeeds, no double ledger entry.
 ### L3. Expenses (EXP)
 
 ### EXP-C01 Claim
-Who: E1 · Where: `/staff/expenses`
-Steps: submit an expense with a receipt (R7).
-Expect: listed as pending; receipt opens for approvers only.
+Who: E1 · Where: Staff menu → **Expenses** (`/staff/expenses`)
+Steps: 1. Submit a claim of 800 BDT with no receipt. 2. Submit 1,500 BDT with no receipt. 3. Submit 1,500 BDT with a receipt (R7). 4. Choose a project you do not work on. 5. Leave the amount empty.
+Expect: 1 accepted; 2 refused ("A receipt is needed for amounts over 1000 BDT", live limit in agency settings); 3 accepted as pending, receipt viewable by approvers only; 4 refused ("Pick a project you work on"); 5 refused.
 
 ### EXP-C02 Categories, vendors, bills, petty cash
 Where: `/admin/expenses`
@@ -1714,12 +1818,12 @@ Steps: record a review sign-off (`/review`).
 Expect: kept with name/date; chart view works.
 
 ### ACC-B01 Close the year
-Steps: close through a date (`/close-year`); try to post a manual journal inside the closed period; post an automatic payment dated inside it.
-Expect: manual refused; automatic goes to the first open day.
+Steps: 1. Try to close the current, unfinished year. 2. As HR/FIN without Super Admin rights try to close a finished year. 3. If the setting "accountant sign-off before closing" is on, try without the sign-off, then record it (ACC-C07) and close. 4. As a Super Admin close through a date (`/close-year`, password asked). 5. Try to post a manual journal inside the closed period; post an automatic payment dated inside it.
+Expect: 1 refused ("A year can only be closed after it has ended"); 2 refused ("Only a Super Admin can close a year"); 3 follows the setting; 5 manual refused, automatic goes to the first open day.
 
 ### ACC-B02 Reopen books
 Steps: try as SA1, then as MA (password and reason).
-Expect: only MA can.
+Expect: "Only the mother admin can reopen closed books"; works for MA only.
 
 ### ACC-B03 Foreign currency
 Steps: pay a USD invoice; check the entry.
@@ -1761,7 +1865,7 @@ Steps: staff send an offer in the thread; client opens `/offer/{token}`; accepts
 Expect: accepts once; second accept refused; pending payments list matches.
 
 ### COM-C03 Contact form
-Where: public `/contact`
+Where: public contact page (`/contact`, which redirects to the old-site address under `/old-web`)
 Steps: send the form 6 times in a minute.
 Expect: message appears in `/admin/contacts`; the email is queued (not instant); the 6th is rate limited (429).
 
@@ -1847,12 +1951,17 @@ Steps: send one lead from a source.
 Expect: one auto-assignment, one alert, live refresh (R11).
 
 ### LED-S01 Agent visibility
-Steps: LA opens a lead not assigned to them from a source not opened to agents (R2).
-Expect: 404/403.
+Note: lead ids are long codes (ULID), not numbers, so R2 means copying the code of a lead the agent should not see.
+Steps: 1. LA opens a lead assigned to someone else. 2. LA opens an unassigned lead from a source **not** opened to agents, then from one that is opened (Lead settings → source → unassigned viewers). 3. A person with no lead role opens `/admin/leads`.
+Expect: 1 refused (403); 2 refused, then allowed; 3 sees no leads and is refused. A manager sees everything.
 
-### LED-S02 Manager pages
-Steps: R1 as LA on `/admin/lead-settings/*`.
-Expect: refused.
+### LED-S01b Manager-only actions
+Steps: as LA try (by address or R9): assign a lead, delete a lead, bulk delete, merge duplicates, delete a message or conversation, change sources and statuses, manage WhatsApp templates. Then as LM.
+Expect: agent refused (403) on each; manager allowed. An agent may create leads and update the ones they can see (notes, tasks, status, tags, messages). Converting to a client also needs the Client companies permission.
+
+### LED-S02 Lead settings pages
+Steps: R1 as LA and as LM on `/admin/lead-settings/general`, `/currencies`, `/statuses`, `/sources`, `/calling-app`.
+Expect: these screens are for the mother admin only: refused for LA and LM; MA can open them.
 
 ### LED-S03 Webhooks
 Steps: send a webhook with a wrong signature; send 100 quickly.
@@ -1877,9 +1986,10 @@ Who: MA · Where: `/admin/meal-management`
 Steps: change settings (window times), add an item, add a holiday, add a cancellation, delete them.
 Expect: saved in the meal database.
 
-### MEL-C02 Selection
-Who: an eligible admin · Steps: accept and decline inside the window.
-Expect: saved; MA's table updates live (R11).
+### MEL-C02 Select today's lunch
+Who: MEAL (or an admin with the Meal Management permission; **not** MA) · Where: `/admin/meal-management`
+Steps: 1. Inside the selection window press Accept. 2. Try to change to Decline. 3. As MA open the roster.
+Expect: saved for **today only** and **cannot be changed once made** ("You've already made your selection for today"); MA's roster updates live (R11).
 
 ### MEL-B01 Closed times
 Steps: try on a holiday, weekly off day, a cancelled day, outside the window.
@@ -1890,8 +2000,8 @@ Steps: leave one person unanswered; wait for the window to close (scheduler).
 Expect: auto-declined.
 
 ### MEL-B03 Who is eligible
-Steps: MA and an admin without meal permission.
-Expect: neither can select.
+Steps: MA tries to select; an admin without the meal permission tries to select (R9 on `POST /admin/meal-management/select`).
+Expect: both refused (403). Everything else on the page (settings, item, holidays, cancellations, override) is MA only.
 
 ### MEL-B04 Override
 Steps: MA overrides someone's selection (password).
@@ -1902,8 +2012,8 @@ Steps: download the monthly Excel.
 Expect: counts match.
 
 ### MEL-S01 Wrong person or day
-Steps: replay select with another admin's id or a closed date (R9).
-Expect: refused.
+Steps: replay `select` with extra fields `admin_id` and `date` (R9); replay `override` and holiday/cancellation requests as a MEAL admin.
+Expect: select ignores the extra fields (it always uses you and today); the others refused (403).
 
 ### MEL-S02 Channel
 Steps: subscribe to `admin.meal-management` as an admin without permission (Part P).
@@ -1922,9 +2032,16 @@ Steps: see COM-B01 and PRJ-B20/21.
 ### N5. Website CMS and other content
 
 ### CMS-C03 Content CRUD
-Where: `/admin/blogs`, `faqs`, `brands`, `testimonials`, `client-reviews`, `services`, `categories`, `sub-categories`, `portfolios`, `portfolio-credentials`, `portfolio-details`, `website-settings`
+Where: Admin → **Website** section: Blogs, FAQs, Brands, Testimonials, Review Control, Services, Categories, Sub Categories, Portfolios, Website settings (`/admin/blogs`, `faqs`, `brands`, `testimonials`, `client-reviews`, `services`, `categories`, `sub-categories`, `portfolios`, `website-settings`). Portfolio credentials and portfolio details (`/admin/portfolio-credentials`, `/admin/portfolio-details`) use the **Portfolios** permission. Home videos (`/admin/home-videos`) have their own permission (also move up/down).
 Steps: for each: create, edit, reorder where available, delete.
-Expect: saved; **after each change the public page updates** (cache cleared); sitemap updated for categories/blogs.
+Expect: saved; **after each change the public page updates** (cache cleared); the sitemap updates for categories, sub-categories and blogs.
+
+### CMS-C09 Home videos (new home page)
+Who: admin with the **Home videos** permission · Where: Admin → Website → Home videos (`/admin/home-videos`)
+Pre: the server has `ffmpeg` and `ffprobe` installed, and Horizon is running (conversion is a queued job).
+Steps: 1. Upload a video in any common format (for example MP4 or MOV) to the list **reels**. 2. Watch the row status. 3. Add videos until a list has 8, then try a 9th. 4. Repeat for the list **swarm**. 5. Move one up and down. 6. Deactivate one. 7. Upload a damaged file or a non-video file. 8. Open the home page `/` in a normal and a phone-size browser. 9. Delete all videos and reload `/`.
+Expect: 2 the row goes from converting to ready (a still image appears; the original is deleted); 3 a list holds at most 8; 5 order changes on the home page; 6 inactive videos do not show; 7 the row shows status "failed" with a reason; 8 only ready and active videos play, the page stays smooth on a phone; 9 an empty list falls back to the built-in clips, so the page looks like before.
+Security: R1 and R9 as NOPERM on `/admin/home-videos` (403); R7 with a non-video upload; the original upload is not reachable by a public address.
 
 ### CMS-C04 Jobs
 Where: `/admin/job-listings`, `/admin/job-applications`
@@ -1967,9 +2084,10 @@ Expect: refused or consistent.
 Tool: Postman or Bruno. Base address: the staging site + `/api/v1`.
 Get a token: `POST /api/v1/token` with email and password (JSON). Send it as header `Authorization: Bearer <token>`. Staff token: log in to `/staff` and use `POST /staff/api-token`.
 
-### API-C01 Token issue and revoke
-Steps: 1. Get a token. 2. Call `GET /api/v1/me`. 3. `DELETE /api/v1/token`. 4. Call `/me` again.
-Expect: step 2 shows the user; step 4 is 401.
+### API-C01 Tokens
+Client token: `POST /api/v1/token` with JSON `email`, `password`, optional `device`. Staff token: log in at `/staff`, open **My profile** (`/staff/profile`) and use the API token button (shown once, limit 5 a minute).
+Steps: 1. Get a client token. 2. Call `GET /api/v1/me`. 3. Try a token request with a wrong password, an unverified account, and **CL-IND** (an individual with no company). 4. `DELETE /api/v1/token`. 5. Call `/me` again. 6. Use a staff token on a client route and the reverse. 7. Ask for a staff token as an admin who is not an employee (for example SA1 without an employee record) and call the staff API.
+Expect: 2 shows the user; 3 each answers 422 "The details are not right." (same message, and individuals without a company cannot use the client API); 5 is 401; 6 refused; 7 refused (403 "This token cannot use the staff API"). Token requests are limited to 10 a minute.
 
 ### API-C02 Client API walk-through (same result as the web)
 Steps: using a client token call: `GET /services`, `POST /order-drafts`, `PUT /order-drafts/{id}`, `POST /order-drafts/{id}/submit`, `GET /order-requests`, `GET /quotations`, `GET /quotations/{ref}`, `POST /quotations/{ref}/approve`, `POST /quotations/{ref}/reject` (on another quotation), `GET /projects`, `GET /projects/{id}`, `POST /projects/{id}/messages`, `POST /projects/{id}/review`, `POST /deliverable-versions/{id}/decision`, `GET /invoices`, `DELETE /order-drafts/{id}`.
@@ -1983,9 +2101,9 @@ Expect: each matches the web result.
 Steps: through the API change a task status, request leave, post an expense.
 Expect: history rows and notices created exactly as from the web.
 
-### API-B02 Switches apply to the API
-Steps: with emergency "client portal off" or "orders paused" call the API.
-Expect: refused with a JSON message.
+### API-B02 Emergency switches and company features in the API
+Steps: with "client portal off", "orders paused" or "messaging paused" on (SAD-B01 to B03), call the **client** API. Switch a company feature off (CLI-B02) and call its API route.
+Expect: client API answers 503 (portal off) or 423 (orders/messaging paused); a switched-off feature answers 403. The **staff** API does not use these switches.
 
 ### API-B03 Validation errors
 Steps: send an empty body to a create route.
@@ -2000,8 +2118,8 @@ Steps: R2 for every `{id}`/`{reference}` route.
 Expect: 403/404.
 
 ### API-S03 Rate limits
-Steps: repeat one write route 100 times quickly; then try a different write route.
-Expect: 429 on the first; the second has its own separate allowance.
+Steps: call any route more than 120 times a minute; repeat one write route quickly; then try a different write route.
+Expect: 429 after the limit. Limits: all authenticated routes 120 a minute; token 10 a minute; drafts create/submit 10 a minute; quotation approve/reject 10; project messages 30; deliverable decision 20; leave request 10; attendance start/end 20; task status 60; expense 20; staff chat send 60. A different route has its own separate allowance.
 
 ### API-S04 Bad input
 Steps: send wrong types, a 10 MB body, `' OR 1=1 --`, extra fields (`is_admin=true`, `status=approved`).
@@ -2103,9 +2221,14 @@ Expect: refused as outdated, or approves only the current data.
 
 ### SEC-19 Realtime channels
 Who: a logged-in user trying to listen to channels they should not.
-Steps: ask the developer to give you a small test page or use the browser console with Echo to subscribe to each channel below as the wrong user:
-`App.Models.User.{another id}`, `conversations.{another company's id}`, `admin.conversations`, `admin.orders`, `admin.transactions`, `admin.tasks`, `admin.meal-management`, `admin.leads`, `admin.lead-notifications.{another admin id}`, `admin.lead-calls.{another admin id}`, and the staff chat/call/project room channels.
-Expect: every subscription is refused (403).
+Steps: ask the developer for a small test page, or use the browser console with Echo, and subscribe to each channel below as the **wrong** user, then as the right user:
+- `App.Models.User.{id}`: only that client (use another client's id).
+- `conversations.{id}`: a client only for **their own** conversation; an admin with the Customer Support permission may join **any** conversation by design; an admin without it is refused.
+- `admin.conversations`, `admin.orders`, `admin.transactions`, `admin.tasks`, `admin.meal-management`: admins who hold Customer Support, Website orders, Website payments, Client Workflow, Meal Management respectively; everyone else refused.
+- `admin.leads`: anyone with a lead role (the mother admin counts).
+- `admin.lead-notifications.{adminId}` and `admin.lead-calls.{adminId}`: only that admin, and only while they hold a lead role.
+- `staff.chat.{roomId}`: only members of that room. `staff.calls.{adminId}`: only that person.
+Expect: every wrong subscription is refused (403). There are **no** channels for project rooms or announcements; those update on page load only.
 
 ### SEC-20 Audit trail
 Steps: perform and then find in history (R5) these 11 actions: access change, salary change, invoice void, refund, payroll reopen, books reopen, restore, emergency switch, client anonymise, hold approval, discount approval.
@@ -2181,6 +2304,7 @@ Steps: see FIN-B13.
 ## PART R. Regression and sign-off
 
 ### REG-01 Smoke the older features
+Note: the **new home page is now at `/`**; the older public pages moved under `/old-web` and the old addresses redirect (301) there. Check that `/contact`, `/career`, `/portfolio`, `/blogs`, `/faq`, `/about-us` still arrive at the right page, that the sitemap points to working addresses, and that the home page works in a phone-size browser.
 Steps: open each and do one basic action: public pages, contact form, career apply, newsletter, portfolio, website checkout with SSLCommerz sandbox and Google Pay, old website orders and transactions, old Client Workflow, `/dashboard`, FAQ chat, `/sitemap.xml`, the error pages, storage clean-up, Pulse, Horizon, Health.
 Expect: all work as before.
 

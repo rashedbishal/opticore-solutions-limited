@@ -8,12 +8,16 @@ use App\Models\Department;
 use App\Models\Designation;
 use App\Models\Employee;
 use App\Models\EmploymentType;
+use App\Models\Role;
 use App\Support\AgencySettings;
+use App\Support\Audit\AuditLogger;
 use App\Support\Audit\SensitiveView;
+use App\Support\Permissions\PermissionCatalogue;
 use App\Support\Staff\OrgStructure;
 use App\Support\Staff\ProfileFields;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -98,7 +102,7 @@ class EmployeeController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Employee/Form', ['employee' => null] + $this->choices());
+        return Inertia::render('Admin/Employee/Form', ['employee' => null, 'roleOptions' => $this->mayGiveRoles() ? $this->roleOptions() : null] + $this->choices());
     }
 
     public function store(Request $request): RedirectResponse
@@ -106,11 +110,33 @@ class EmployeeController extends Controller
         $validated = $request->validate($this->rules() + [
             'email' => ['required', 'email', 'max:255', Rule::unique('admin.admins', 'email')],
             'password' => ['required', Password::defaults()],
+            'roles' => ['sometimes', 'array'],
+            'roles.*' => ['string', Rule::in($this->roleOptions())],
         ]);
+
+        $roles = array_values(array_unique($validated['roles'] ?? []));
+
+        if ($roles !== []) {
+            // Giving access is for the mother admin only, as on the Admins screen, and asks for the password again.
+            abort_unless($this->mayGiveRoles(), 403);
+
+            $confirmed = (int) $request->session()->get('password_confirmed_for_'.Auth::guard('admin')->id(), 0);
+
+            if (config('security.confirm_sensitive') && $confirmed < now()->subMinutes((int) config('security.confirm_minutes'))->getTimestamp()) {
+                $request->session()->put('confirm_return_to', url()->previous());
+
+                return redirect()->to('/screen/confirm-password', 303);
+            }
+        }
 
         $employee = $this->org->hire($validated['email'], $validated['password'], $this->profile($validated));
 
         $this->applyManagers($employee, $validated);
+
+        if ($roles !== [] && $employee->account !== null) {
+            $employee->account->setCustomRoles($roles);
+            app(AuditLogger::class)->record($employee->account, 'updated', [], ['access_changed_by' => Auth::guard('admin')->user()?->name], 'Given when the employee was added: '.implode(', ', $roles));
+        }
 
         return redirect()->route('admin.employees.edit', $employee)->with('success', "{$employee->full_name} was added. Give them CMS access under Admins if they need it.");
     }
@@ -297,6 +323,25 @@ class EmployeeController extends Controller
         $this->org->setManager($employee, $managerId === null ? null : Employee::findOrFail($managerId));
 
         $this->org->setSecondaryManagers($employee->refresh(), Employee::query()->whereIn('id', $validated['secondary_manager_ids'] ?? [])->get()->all());
+    }
+
+    private function mayGiveRoles(): bool
+    {
+        return (bool) Auth::guard('admin')->user()?->isMotherAdmin();
+    }
+
+    /**
+     * Roles made on the Roles screen (the empty per-section roles are not offered).
+     *
+     * @return array<int, string>
+     */
+    private function roleOptions(): array
+    {
+        PermissionCatalogue::ensure();
+
+        return Role::query()->orderBy('name')->pluck('name')
+            ->reject(fn (string $name): bool => PermissionCatalogue::isSectionRole($name))
+            ->values()->all();
     }
 
     /**
