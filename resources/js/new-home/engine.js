@@ -11,11 +11,90 @@
  */
 import Lenis from 'lenis-osl-demo';
 
+/** A small on-screen log for ?debug=1 (a no-op otherwise): device facts, started parts, errors, lost WebGL contexts. */
+function createDebugLog(enabled) {
+    if (!enabled) { const quiet = () => {}; quiet.stop = () => {}; return quiet; }
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;margin:0;padding:6px 8px;' +
+        'font:10px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.82);z-index:2147483647;white-space:pre-wrap;pointer-events:none;';
+    document.body.appendChild(box);
+    const lines = [];
+    const note = (text) => {
+        lines.push(((performance.now() / 1000).toFixed(1) + 's ').padStart(7) + text);
+        if (lines.length > 60) lines.shift();
+        box.textContent = lines.join('\n');
+        box.scrollTop = box.scrollHeight;
+    };
+    const onError = (e) => note('ERROR ' + e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno);
+    const onRejection = (e) => note('REJECTED ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+    const onLost = (e) => note('WEBGL LOST on canvas.' + (e.target && e.target.className));
+    const onRestored = (e) => note('webgl restored on canvas.' + (e.target && e.target.className));
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    window.addEventListener('webglcontextlost', onLost, true);
+    window.addEventListener('webglcontextrestored', onRestored, true);
+    const realError = console.error;
+    console.error = (...args) => { note('console.error ' + args.map(a => (a && a.message) || String(a)).join(' ').slice(0, 160)); realError.apply(console, args); };
+    note('UA ' + navigator.userAgent.slice(0, 140));
+    note('screen ' + innerWidth + 'x' + innerHeight + ' dpr ' + devicePixelRatio + ' mem ' + (navigator.deviceMemory || '?') + 'GB cores ' + (navigator.hardwareConcurrency || '?'));
+    try {
+        const probe = document.createElement('canvas');
+        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+        if (!gl) note('WebGL: NOT AVAILABLE');
+        else {
+            const info = gl.getExtension('WEBGL_debug_renderer_info');
+            note('WebGL ' + (gl instanceof WebGL2RenderingContext ? '2' : '1') + ' ' + (info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) + ' maxTex ' + gl.getParameter(gl.MAX_TEXTURE_SIZE));
+        }
+    } catch (error) { note('WebGL probe failed: ' + error.message); }
+    const timer = setInterval(() => {
+        const icon = document.querySelector('.oc-icon');
+        const heap = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + 'MB' : '?';
+        note('f=' + (icon && icon.logoState ? Math.round(icon.logoState.f) : '-') + ' canvases ' + document.querySelectorAll('canvas').length + ' videos ' + document.querySelectorAll('video').length + ' heap ' + heap);
+    }, 3000);
+    note.stop = () => {
+        clearInterval(timer);
+        window.removeEventListener('error', onError);
+        window.removeEventListener('unhandledrejection', onRejection);
+        window.removeEventListener('webglcontextlost', onLost, true);
+        window.removeEventListener('webglcontextrestored', onRestored, true);
+        console.error = realError;
+        box.remove();
+    };
+    return note;
+}
+
 export function startNewHome() {
     const cleanups = [];
     // Phones (a touch screen, small): the big full-screen layers are drawn at a lower resolution (pixel ratio 1.5
     // instead of up to 2), which cuts the graphics memory they need; desktops are not touched.
     const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 820;
+
+    // ---- how each part is started ----
+    // In the demo every script is its own <script>: one that fails does not stop the others. Here they share one
+    // function, so each part is started on its own, and an error in one is logged and the rest carry on.
+    // Diagnostics (for finding what breaks on a device), added to the address:
+    //   ?off=swarm,reels   leaves those parts out   (names: intro scroll wave button cone reels icons swarm glow
+    //                                                 story sprout clients modal)
+    //   ?lite=1            same as ?off=swarm,cone,reels,glow
+    //   ?debug=1           shows a small on-screen log: device facts, which parts started, errors, lost WebGL
+    const params = new URLSearchParams(location.search);
+    const OFF = new Set(
+        ((params.get('off') || '') + (params.get('lite') ? ',swarm,cone,reels,glow' : '')).split(',').filter(Boolean),
+    );
+    const note = createDebugLog(params.has('debug'));
+    cleanups.push(note.stop);
+    const run = (name, start) => {
+        if (OFF.has(name)) { note('skipped ' + name); return null; }
+        try {
+            const stop = start();
+            note('started ' + name);
+            return stop;
+        } catch (error) {
+            console.error('[new-home] ' + name + ' failed', error);
+            note('FAILED ' + name + ': ' + (error && error.message ? error.message : error));
+            return null;
+        }
+    };
     // ------------------------------------------------------------ script block 1
 
     /**
@@ -140,7 +219,7 @@ export function startNewHome() {
     // initLogoScroll looks the opening up there; inside this module that has to be done by hand)
     window.initLogoIntro = initLogoIntro;
     cleanups.push(() => { delete window.initLogoIntro; });
-    cleanups.push(initLogoIntro(document.querySelector('.oc-icon')));
+    cleanups.push(run('intro', () => initLogoIntro(document.querySelector('.oc-icon'))));
 
     // ------------------------------------------------------------ script block 2
 
@@ -502,7 +581,7 @@ export function startNewHome() {
         progress = target = 0; draw(); resumeIdle();
       };
     }
-    cleanups.push(initLogoScroll(document.querySelector('.oc-hero'), document.getElementById('serviceModal')));
+    cleanups.push(run('scroll', () => initLogoScroll(document.querySelector('.oc-hero'), document.getElementById('serviceModal'))));
 
     // ------------------------------------------------------------ script block 3
 
@@ -864,7 +943,7 @@ export function startNewHome() {
       };
     }
 
-    cleanups.push(initWaveBackground(document.getElementById('waveCanvas')));
+    cleanups.push(run('wave', () => initWaveBackground(document.getElementById('waveCanvas'))));
 
     // ------------------------------------------------------------ script block 4
 
@@ -1636,7 +1715,7 @@ export function startNewHome() {
     }
 
     // Must run after initWaveBackground, so each frame the waves are drawn first
-    cleanups.push(initLiquidButton(document.getElementById('startNow'), document.getElementById('waveCanvas')));
+    cleanups.push(run('button', () => initLiquidButton(document.getElementById('startNow'), document.getElementById('waveCanvas'))));
 
     // ------------------------------------------------------------ script block 5
 
@@ -1852,7 +1931,7 @@ export function startNewHome() {
       };
     }
     // after initWaveBackground, so each frame the waves are drawn before they are copied
-    cleanups.push(initConeGlass(document.querySelector('.oc-icon'), document.getElementById('waveCanvas')));
+    cleanups.push(run('cone', () => initConeGlass(document.querySelector('.oc-icon'), document.getElementById('waveCanvas'))));
 
     // ------------------------------------------------------------ script block 6
 
@@ -2167,7 +2246,7 @@ export function startNewHome() {
         canvas.remove();
       };
     }
-    cleanups.push(initLogoReels(document.querySelector('.oc-icon')));
+    cleanups.push(run('reels', () => initLogoReels(document.querySelector('.oc-icon'))));
 
     // ------------------------------------------------------------ script block 7
 
@@ -2377,7 +2456,7 @@ export function startNewHome() {
         box.remove();
       };
     }
-    cleanups.push(initServiceIcons(document.querySelector('.oc-icon'), document.getElementById('waveCanvas')));
+    cleanups.push(run('icons', () => initServiceIcons(document.querySelector('.oc-icon'), document.getElementById('waveCanvas'))));
 
     // ------------------------------------------------------------ script block 8
 
@@ -2636,7 +2715,7 @@ export function startNewHome() {
         canvas.remove();
       };
     }
-    cleanups.push(initVideoSwarm(document.querySelector('.oc-icon')));
+    cleanups.push(run('swarm', () => initVideoSwarm(document.querySelector('.oc-icon'))));
 
     // ------------------------------------------------------------ script block 9
 
@@ -2762,7 +2841,7 @@ export function startNewHome() {
       document.addEventListener('opticore:logomove', paint);
       return function destroy() { cancelAnimationFrame(frame); document.removeEventListener('opticore:logomove', paint); canvas.remove(); };
     }
-    cleanups.push(initLogoGlow(document.querySelector('.oc-icon')));
+    cleanups.push(run('glow', () => initLogoGlow(document.querySelector('.oc-icon'))));
 
     // ------------------------------------------------------------ script block 10
 
@@ -3047,7 +3126,7 @@ export function startNewHome() {
       };
     }
     // after initWaveBackground, so each frame the waves are drawn before they are copied
-    cleanups.push(initBrandStory(document.querySelector('.oc-icon'), document.getElementById('waveCanvas')));
+    cleanups.push(run('story', () => initBrandStory(document.querySelector('.oc-icon'), document.getElementById('waveCanvas'))));
 
     // ------------------------------------------------------------ script block 11
 
@@ -3271,7 +3350,7 @@ export function startNewHome() {
         root.remove();
       };
     }
-    cleanups.push(initSproutReveal(document.querySelector('.oc-icon'), '/new-home/sprout.mp4'));
+    cleanups.push(run('sprout', () => initSproutReveal(document.querySelector('.oc-icon'), '/new-home/sprout.mp4')));
 
     // ------------------------------------------------------------ script block 12
 
@@ -3449,7 +3528,7 @@ export function startNewHome() {
         root.remove();
       };
     }
-    cleanups.push(initClientsSection(document.querySelector('.oc-icon')));
+    cleanups.push(run('clients', () => initClientsSection(document.querySelector('.oc-icon'))));
 
     // ------------------------------------------------------------ script block 13
 
@@ -4912,8 +4991,8 @@ export function startNewHome() {
       };
     }
 
-    cleanups.push(initServiceModal(document.getElementById('startNow'), document.getElementById('serviceModal'),
-                     document.getElementById('waveCanvas')));
+    cleanups.push(run('modal', () => initServiceModal(document.getElementById('startNow'), document.getElementById('serviceModal'),
+                     document.getElementById('waveCanvas'))));
 
 
     return () => {

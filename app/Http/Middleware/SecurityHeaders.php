@@ -103,7 +103,7 @@ class SecurityHeaders
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com".($isSelfHostedDashboard ? ' https://fonts.bunny.net' : ''),
             "font-src 'self' https://fonts.gstatic.com".($isSelfHostedDashboard ? ' https://fonts.bunny.net' : ''),
             "img-src 'self' data: https:",
-            "media-src 'self' https:",
+            "media-src 'self' https: blob:",
             "connect-src 'self' https://pay.google.com {$reverbOrigin} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com {$cloudflareBeaconReport}",
             $frameSrc,
             "form-action 'self' https:",
