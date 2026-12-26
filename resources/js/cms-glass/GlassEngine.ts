@@ -2612,9 +2612,10 @@ export default class GlassEngine {
             const drag = item.draggable;
 
             // Drag: the glass follows the finger like a rubber band, keeping its shape with a hint of
-            // liquid stretch; on release it springs home (the demo's own numbers).
-            const FOLLOW_X = 2.0;
-            const FOLLOW_Y = 1.4;
+            // liquid stretch; on release it springs home. The travel is a third of the demo's (a button stays near
+            // its place).
+            const FOLLOW_X = 0.65;
+            const FOLLOW_Y = 0.45;
             const band = (d: number, limit: number) =>
                 Math.sign(d) *
                 limit *
@@ -2650,8 +2651,8 @@ export default class GlassEngine {
                 const give = dist / (dist + h * 1.35);
                 bx = band(dx, h * FOLLOW_X);
                 by = band(dy, h * FOLLOW_Y);
-                tx = (dx / dist) * give * h * 0.22;
-                ty = (dy / dist) * give * h * 0.35;
+                tx = (dx / dist) * give * h * 0.07;
+                ty = (dy / dist) * give * h * 0.11;
                 stretchX = (Math.abs(dx) / dist) * give * 0.6;
                 stretchY = (Math.abs(dy) / dist) * give * 0.6;
             } else if (drag && st.over && !sheet) {
