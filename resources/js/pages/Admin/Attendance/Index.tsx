@@ -239,7 +239,7 @@ export default function AttendanceIndex({
                 className={`${CARD} space-y-4`}
             >
                 <h2 className="text-lg font-bold text-white">Rules</h2>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid items-end gap-4 sm:grid-cols-3 [&>div]:flex [&>div]:flex-col [&>div]:justify-between">
                     <div>
                         <label htmlFor="office_start" className={LABEL}>
                             Office opens

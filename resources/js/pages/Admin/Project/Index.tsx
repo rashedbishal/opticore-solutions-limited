@@ -255,10 +255,13 @@ export default function ProjectIndex({
                 {errors.order && (
                     <p className="text-xs text-red-400">{errors.order}</p>
                 )}
-                <SaveAction
-                    label="Create project"
+                <button
+                    type="submit"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 text-sm font-semibold text-violet-300 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={form.processing || !form.data.service_order_id}
-                />
+                >
+                    Create project
+                </button>
             </form>
 
             <div className={CARD}>

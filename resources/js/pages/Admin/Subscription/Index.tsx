@@ -87,14 +87,7 @@ export default function SubscriptionIndex({ subscriptions }: Props) {
                 >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/50 to-transparent" />
                     <div className="flex items-start gap-4">
-                        <div
-                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-                            style={{
-                                background: 'rgba(124,58,237,0.12)',
-                                border: '1px solid rgba(124,58,237,0.3)',
-                                boxShadow: '0 0 24px rgba(124,58,237,0.15)',
-                            }}
-                        >
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-violet-500/25 bg-violet-500/10">
                             <ImageIcon className="h-5 w-5 text-violet-400" />
                         </div>
                         <div className="flex-1">
@@ -119,14 +112,7 @@ export default function SubscriptionIndex({ subscriptions }: Props) {
                 >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
                     <div className="flex items-start gap-4">
-                        <div
-                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-                            style={{
-                                background: 'rgba(6,182,212,0.1)',
-                                border: '1px solid rgba(6,182,212,0.28)',
-                                boxShadow: '0 0 24px rgba(6,182,212,0.12)',
-                            }}
-                        >
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-500/25 bg-cyan-500/10">
                             <AlignLeft className="h-5 w-5 text-cyan-400" />
                         </div>
                         <div className="flex-1">

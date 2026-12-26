@@ -198,6 +198,24 @@ management, admins, roles, configuration, emergency, storage clean-up, applicati
 signed-in devices, customer support, leads, announcements, chat archive, contacts, subscriptions, review control,
 categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, home videos (before the last fix).
 
+### Full CMS UI/UX pass, continued (2026-12-26)
+
+- Sections: fixed the phone card grid to one readable column at the narrow layout.
+- Operations: checked the section page, Invoices, Expenses and Accounting on screen; the existing layouts read cleanly
+  and preserve their content and actions.
+- Orders / Transactions: separated destructive actions into their own full-width right-aligned row on narrow layouts
+  and a divided action group on wider layouts; kept date controls aligned.
+- Transactions: removed the 2,550 px fixed table width, prioritised the essential columns at laptop widths, and hid
+  the gateway-detail columns until the wider layout has room. Verified no page-level horizontal overflow.
+- Leave: delete actions now use the destructive red tone; number spinners are removed from visible number controls.
+- Payroll: added explicit empty states for payroll runs and staff salaries.
+- Projects: replaced the lone icon-only create action with a labelled "Create project" button.
+- Attendance: rule fields now align to the bottom of their row when a two-line label makes one column taller.
+- Customer Support: replaced the leftover terminal labels with plain "Customer conversations" and
+  "Select a customer conversation" copy.
+- Removed the known inline violet glow overrides from the Client and Subscription icon tiles.
+- Validation: `npm run lint:check` and `npm run types:check` pass.
+
 **Left to do (continue here):**
 
 1. Check on screen: Home videos (after the poster fix), the Offer builder, Configuration and the new titles.
@@ -211,16 +229,14 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
    every Create / Edit / Show page (Task/Show, Client/Show, …), the employee portal (StaffLayout) and the client
    portal, and phone widths (375 px) for all of them.
 3. Known, not yet fixed:
-    - Orders / Transactions filter bars: the three destructive buttons (Erase Pending, Erase Failed, Clear All) sit
-      right beside Apply; separate them (e.g. a divider or their own group at the far right).
-    - Filter labels sit at different heights because the glass select (44 px) is taller than the date inputs.
-    - Transactions table scrolls sideways even at 1568 px.
-    - Leave page: the leave-type "Delete" buttons have no danger tone (use `data-tone="danger"` / the red look);
-      number spinners show on hover.
-    - Payroll: "Salaries (BDT, gross)" card is empty with no message; a stray dot before "Work out payslips".
-    - Projects: "Start a project from an order" shows a lone unlabelled check button.
-    - Attendance: a two-line label pushes one field lower than its row.
-    - Customer Support: leftover terminal copy ("Neural comms", "No channel selected" in mono capitals).
+    - ~~Orders / Transactions filter bars~~ Fixed 2026-12-26: destructive actions now have their own separated row/group.
+    - ~~Filter labels~~ Fixed 2026-12-26: date controls use the same 44 px height as glass dropdowns.
+    - ~~Transactions table~~ Fixed 2026-12-26: responsive column priority removes the 2,550 px fixed desktop table.
+    - ~~Leave page~~ Fixed 2026-12-26: destructive Delete tone added; number spinners hidden.
+    - ~~Payroll~~ Fixed 2026-12-26: empty payroll and salary states added.
+    - ~~Projects~~ Fixed 2026-12-26: create-project action has visible text.
+    - ~~Attendance~~ Fixed 2026-12-26: rule fields align to the bottom of the row.
+    - ~~Customer Support~~ Fixed 2026-12-26: terminal copy replaced with plain labels.
     - `pages/Admin/Auth/Login.tsx` (the sign-in page) is still the dark "terminal" design (inline styles); it sits
       outside the CMS frame, so decide with the lead before redesigning it.
     - Small inline violet glows (`boxShadow`) on icon tiles in Client/Show, Subscription, Task Create/Edit.

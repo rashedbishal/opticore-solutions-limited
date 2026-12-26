@@ -16,7 +16,7 @@ export default function Home({ sections }: HomeProps) {
     return (
         // auto-rows-fr: every card is as tall as the tallest, so the line above the module count sits at the same
         // height on all of them
-        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {sections.map((section, index) => (
                 // the entrance moves a wrapper: the card itself is glass and is moved by the glass layer's springs
                 <motion.div

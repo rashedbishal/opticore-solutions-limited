@@ -57,6 +57,43 @@
     }
 }
 
+/* Filter fields and glass dropdowns share a 44 px control height, so their labels sit on one baseline. */
+.cms-glass main input[type='date'] {
+    min-height: 44px;
+}
+.cms-glass main input[type='number'] {
+    -moz-appearance: textfield;
+}
+.cms-glass main input[type='number']::-webkit-inner-spin-button,
+.cms-glass main input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Transactions: gateway detail columns are secondary. Hide them at CMS widths until the page has room
+   for the full audit table, instead of forcing the page-wide card to scroll on every laptop screen. */
+@media (min-width: 768px) and (max-width: 1919px) {
+    .cms-glass .cms-transactions-table {
+        min-width: 0 !important;
+        table-layout: auto;
+    }
+    .cms-glass .cms-transactions-table :is(th, td) {
+        padding-inline: 8px;
+    }
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(6),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(7),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(8),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(9),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(10),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(11),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(12),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(13),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(14),
+    .cms-glass .cms-transactions-table :is(th, td):nth-child(15) {
+        display: none;
+    }
+}
+
 /* The intro strip above a page (PageIntro) is drawn at the layout's width, but many pages centre a narrower column
    of their own (forms read better short): the strip takes that column's width, so the two share their edges. */
 .cms-glass main > div:has(> .mx-auto.max-w-xl) > .cms-intro {

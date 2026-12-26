@@ -790,7 +790,7 @@ export default function Index() {
                 <div className="relative border-b border-violet-500/10 px-4 pt-4 pb-3">
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
                     <p className="mb-0.5 font-mono text-[9px] tracking-[0.28em] text-violet-400/40 uppercase">
-                        Neural Comms
+                        Customer conversations
                     </p>
                     <h2 className="mb-3 text-sm font-semibold tracking-wide text-white">
                         Customer Channels
@@ -1250,7 +1250,7 @@ export default function Index() {
                         </div>
                         <div className="text-center">
                             <p className="font-mono text-[10px] tracking-[0.25em] text-violet-400/40 uppercase">
-                                No Channel Selected
+                                Select a customer conversation
                             </p>
                             <p className="mt-1 text-xs text-slate-600">
                                 Select a customer channel to begin

@@ -139,7 +139,7 @@ export default function Leave({
                             </span>
                             <button
                                 type="button"
-                                className={BUTTON}
+                                className={`${BUTTON} border-red-500/30 text-red-400 hover:bg-red-500/10`}
                                 onClick={() =>
                                     router.put(
                                         routes.types.update.url(t.id),

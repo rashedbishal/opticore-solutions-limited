@@ -647,9 +647,6 @@ export default function ShowClient({
                         ) : (
                             <div
                                 className={`flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br ${avatarGradient(client.name)} text-2xl font-bold text-white`}
-                                style={{
-                                    boxShadow: '0 0 24px rgba(124,58,237,0.25)',
-                                }}
                             >
                                 {getInitials(client.name)}
                             </div>

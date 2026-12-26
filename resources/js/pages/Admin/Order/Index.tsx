@@ -405,7 +405,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex basis-full items-center justify-end gap-1.5 border-t border-white/10 pt-3 sm:ml-auto sm:basis-auto sm:justify-start sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
                             <button
                                 type="submit"
                                 className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-300 transition-colors hover:bg-violet-500/20"

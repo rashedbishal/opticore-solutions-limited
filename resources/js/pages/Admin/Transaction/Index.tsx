@@ -451,7 +451,7 @@ export default function TransactionIndex({
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex basis-full items-center justify-end gap-1.5 border-t border-white/10 pt-3 sm:ml-auto sm:basis-auto sm:justify-start sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
                             <button
                                 type="submit"
                                 className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-300 transition-colors hover:bg-violet-500/20"
@@ -851,7 +851,7 @@ export default function TransactionIndex({
 
             <div className="relative w-full overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
-                <table className="w-full" style={{ minWidth: '2550px' }}>
+                <table className="cms-transactions-table w-full">
                     <thead>
                         <tr className="border-b border-violet-500/10 bg-violet-500/5">
                             {HEADERS.map((h) => (
