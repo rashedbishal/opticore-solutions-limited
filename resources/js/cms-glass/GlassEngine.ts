@@ -3176,12 +3176,9 @@ export default class GlassEngine {
                     lensBudget--;
                     this.buildLens(view, ordered, oi, item);
 
-                    // a card that is held and moved over the page's text: that text (real page text, drawn above the
-                    // canvas) would stay sharp through the card next to the lens's soft copy of it
-                    if (
-                        item.kind === 'panel' &&
-                        el.hasAttribute('data-gl-lift')
-                    ) {
+                    // a card or button that is held and moved over the page's text: that text (real page text, drawn
+                    // above the canvas) would stay sharp through it next to the lens's soft copy of it
+                    if (el.hasAttribute('data-gl-lift')) {
                         this.holePageText(item, r);
                     }
 

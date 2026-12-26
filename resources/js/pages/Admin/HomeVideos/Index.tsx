@@ -371,8 +371,10 @@ export default function HomeVideosIndex({
                         type="button"
                         onClick={() => setTab(t.key)}
                         aria-pressed={tab === t.key}
-                        className={`rounded-full px-5 py-2 text-sm font-medium ${
-                            tab === t.key ? 'text-white' : 'text-zinc-400'
+                        className={`rounded-full px-5 py-2 text-sm ${
+                            tab === t.key
+                                ? 'font-bold text-white'
+                                : 'font-medium text-zinc-400'
                         }`}
                     >
                         {t.label} ({lists[t.key].length})
