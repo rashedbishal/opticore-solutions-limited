@@ -1,0 +1,568 @@
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* a single screen: nothing scrolls, bounces or shows a scrollbar */
+    html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+    body { background: #e2e3eb; }
+
+    /* Full-screen background layer. Page content goes above it. */
+    .wave-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh; /* stays steady when the mobile address bar hides */
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      /* Static fallback if WebGL is unavailable */
+      background: linear-gradient(165deg, #efeef2 0%, #e4e6ee 40%, #d6d9e5 75%, #d3d6e2 100%);
+    }
+
+    .wave-bg canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      height: 100dvh;   /* the part of a phone screen that is actually visible */
+      overflow: hidden;
+    }
+
+    /* ---------- Logo (proportions taken from the 2576 x 1449 mockup) ---------- */
+    .oc-hero {
+      /* mockup size on desktop, with a readable minimum on small screens */
+      --w: min(max(min(30.28vw, 53.8vh), min(78vw, 300px)), 120vh);
+      position: absolute;
+      left: 50%;                 /* the name sits on the centre line; the mark stays to its right */
+      top: 44.4%;
+      width: var(--w);
+      aspect-ratio: 780 / 547;
+      transform: translate(-50%, -50%);
+    }
+    .oc-icon {
+      position: absolute;
+      top: 0;
+      left: 45.38%;
+      width: 44.23%;
+      aspect-ratio: 1;
+      /* forms alone on the centre line, then slides straight right to its place the moment the
+         cone's shimmer reaches the centre circle and lights it (1.62s, see initLogoIntro) */
+      animation: oc-float 7s ease-in-out 2.75s infinite,
+                 oc-settle .9s cubic-bezier(.45, 0, .55, 1) 1.62s both;
+    }
+    .oc-mark {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      animation: oc-aura 7s ease-in-out 2.75s infinite;
+    }
+
+    /* expanding rings of light as the mark lands */
+    .oc-icon::before,
+    .oc-icon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(110, 90, 240, .45);
+      opacity: 0;
+      animation: oc-ring 1.2s cubic-bezier(.16, 1, .3, 1) 1.77s forwards;
+    }
+    .oc-icon::after { animation-delay: 1.95s; border-color: rgba(20, 170, 250, .4); }
+
+    .oc-part { transform-box: view-box; transform-origin: 702px 703px; }
+    /* turned by the scroll animation (initLogoScroll): the inner parts round the ring's centre,
+       the cone round the ball's centre, so its point always stays at the centre of the ball */
+    .oc-spin, .oc-follow { transform-box: view-box; transform-origin: 702px 703px; }
+    .oc-cone { transform-box: view-box; transform-origin: 830px 687px; }
+    .oc-spark    { fill: none; opacity: 0; }
+    .oc-wipe     { transform: translateX(1300px); }
+    .oc-pulse, .oc-dim { opacity: 0; }
+    .oc-glow     { transform-box: view-box; transform-origin: 830px 686px; opacity: .2; transform: scale(.8);
+                   animation: oc-breathe 4.5s ease-in-out 2.5s infinite; }
+
+    /* while the mark forms, separate layers play the intro (see initLogoIntro) */
+    .oc-forming .oc-mark { opacity: 0; }         /* not visibility: its masks must stay live */
+    .oc-stage, .oc-stage * { position: absolute; }
+    .oc-stage, .oc-layer { inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .oc-layer { will-change: transform, opacity; }
+    .oc-window { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 94%, transparent);
+                 mask-image: linear-gradient(90deg, #000 94%, transparent); }
+    .oc-beam { inset: 0; clip-path: polygon(6.11% 26.22%, 59.06% 47.35%, 60.6% 48.7%, 59.06% 49.9%, 6.04% 73.8%,
+                                            2% 64%, 0.4% 50%, 2% 36%); }
+    .oc-sweep { left: -23.8%; top: 20%; width: 19.1%; height: 59%; opacity: 0; will-change: transform;
+                background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); }
+    .oc-carrier { opacity: 0; }                 /* seen only while it travels */
+    .oc-streak { height: 1.1%; width: 17%; margin: -.55% 0 0 -8.5%; border-radius: 99px;
+                 background: linear-gradient(90deg, rgba(143,216,255,0), #bfe9ff 45%, #fff 75%, rgba(143,216,255,0));
+                 box-shadow: 0 0 10px 2px rgba(143,216,255,.55); }
+
+    .oc-name {
+      position: absolute;
+      left: 0;
+      top: 58.87%;
+      width: 100%;
+      aspect-ratio: 1023 / 337;
+    }
+    .oc-name span { position: absolute; inset: 0; }
+    .oc-name span::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--oc-name) center / 100% 100% no-repeat;
+    }
+    .oc-word { clip-path: polygon(-5% -20%, 105% -20%, 105% 66%, 40% 66%, 40% 105%, -5% 105%); }
+    .oc-tag  { clip-path: polygon(40% 66%, 105% 66%, 105% 105%, 40% 105%); }
+    .oc-word::before { animation: oc-rise 1.5s cubic-bezier(.16, 1, .3, 1) 2.55s both; }
+    .oc-tag::before  { animation: oc-track 1.4s cubic-bezier(.16, 1, .3, 1) 3s both; }
+
+    @keyframes oc-arrive {
+      from { opacity: 0; transform: scale(.72); filter: blur(14px); }
+      38%  { filter: blur(0); }
+      60%  { opacity: 1; }
+      to   { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes oc-turn-a { from { opacity: 0; transform: rotate(-150deg); } to { opacity: 1; transform: none; } }
+    @keyframes oc-turn-c { from { opacity: 0; transform: rotate(210deg); }  to { opacity: 1; transform: none; } }
+    @keyframes oc-pop    { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+    @keyframes oc-draw  { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes oc-spark {
+      from { opacity: 1; stroke-dashoffset: .24; }
+      75%  { opacity: 1; }
+      to   { opacity: 0; stroke-dashoffset: -.8; }
+    }
+    .oc-spark-halo { animation-name: oc-halo; }
+    @keyframes oc-halo {
+      from { opacity: .35; stroke-dashoffset: .24; }
+      75%  { opacity: .35; }
+      to   { opacity: 0; stroke-dashoffset: -.8; }
+    }
+    @keyframes oc-wipe  { from { transform: translateX(0); } to { transform: translateX(1300px); } }
+    @keyframes oc-flash {
+      0%   { opacity: 0; transform: scale(.2); }
+      30%  { opacity: 1; transform: scale(1.7); }
+      100% { opacity: .2; transform: scale(.8); }
+    }
+    @keyframes oc-breathe {
+      0%, 100% { opacity: .2; transform: scale(.8); }
+      50%      { opacity: .75; transform: scale(1.12); }
+    }
+    @keyframes oc-pulse {
+      from { opacity: 1; transform: translateX(0); }
+      80%  { opacity: 1; }
+      to   { opacity: 0; transform: translateX(1000px); }
+    }
+    @keyframes oc-ignite { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes oc-ring {
+      from { opacity: .9; transform: scale(.95); }
+      to   { opacity: 0; transform: scale(1.7); }
+    }
+    @keyframes oc-settle { from { translate: -39.555% 0; } to { translate: 0 0; } }
+    @keyframes oc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.2%); } }
+    @keyframes oc-aura {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 0 rgba(80, 60, 200, 0)); }
+      50%      { opacity: 1; filter: drop-shadow(0 14px 26px rgba(80, 60, 200, .24)); }
+    }
+    @keyframes oc-rise {
+      from { opacity: 0; transform: translateY(28%); filter: blur(12px); clip-path: inset(0 100% 0 0); }
+      to   { opacity: 1; transform: none; filter: blur(0); clip-path: inset(-20% -5% -20% -5%); }
+    }
+    @keyframes oc-track {
+      from { opacity: 0; transform: translateX(-5%); filter: blur(8px); }
+      to   { opacity: 1; transform: none; filter: blur(0); }
+    }
+
+    /* ---------- Start Now button (Liquid Glass) ---------- */
+    .lg-btn {
+      --w: clamp(232px, 15.37vw, 400px);
+      --mx: 50%;
+      --my: 0%;
+      position: absolute;
+      left: 50%;
+      top: 82.8%;
+      translate: -50% -50%;
+      width: var(--w);
+      height: calc(var(--w) / 3.96);
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 999px;
+      font: 550 calc(var(--w) * .093) / 1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      letter-spacing: .005em;
+      white-space: nowrap;
+      color: #151a28;
+      cursor: pointer;
+      isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.3) 55%, rgba(255,255,255,.38));
+      -webkit-backdrop-filter: blur(14px) saturate(1.1);
+      backdrop-filter: blur(14px) saturate(1.1);
+      box-shadow:
+        inset 0 -8px 12px -9px rgba(30, 30, 36, .14),
+        inset 0 2px 3px rgba(255,255,255,.9),
+        0 0 0 1px rgba(255,255,255,.55),
+        0 12px 26px -8px rgba(20, 20, 26, .22),
+        0 2px 5px rgba(20, 20, 26, .08);
+      transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .4s ease;
+      animation: lg-in 1.1s cubic-bezier(.16, 1, .3, 1) 3.3s backwards;
+    }
+
+    /* the two clear glass rims: bright where they catch the light, soft grey elsewhere */
+    .lg-btn::before,
+    .lg-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      pointer-events: none;
+      background: linear-gradient(135deg,
+        #fff 0%, rgba(255,255,255,.45) 28%, rgba(150,150,158,.35) 52%, rgba(255,255,255,.45) 74%, #fff 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    .lg-btn::after {
+      inset: calc(var(--w) * .012);
+      padding: 2px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 26%, rgba(255,255,255,0) 74%, rgba(255,255,255,.6));
+    }
+
+    /* soft light that follows the pointer */
+    .lg-light {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      opacity: 0;
+      background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.85), rgba(255,255,255,0) 55%);
+      transition: opacity .35s ease;
+    }
+
+    .lg-btn:hover {
+      transform: translateY(-2px) scale(1.035);
+      box-shadow:
+        inset 0 -8px 12px -9px rgba(30, 30, 36, .14),
+        inset 0 2px 3px #fff,
+        0 0 0 1px rgba(255,255,255,.6),
+        0 18px 34px -10px rgba(20, 20, 26, .28),
+        0 3px 8px rgba(20, 20, 26, .09);
+    }
+    .lg-btn:hover .lg-light { opacity: .75; }
+    .lg-btn:active {
+      transform: scale(.96);
+      transition-duration: .12s;
+    }
+    .lg-btn:active .lg-light { opacity: 1; }
+    .lg-btn.lg-away { visibility: hidden; }          /* covered by the modal's glass */
+    .lg-btn:focus-visible {
+      outline: 3px solid rgba(0, 113, 227, .75);
+      outline-offset: 4px;
+    }
+
+    /* more solid surface where blur is unsupported or transparency is reduced */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .lg-btn { background-color: rgba(255,255,255,.65); }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .lg-btn { background-color: rgba(255,255,255,.85); }
+    }
+
+    @keyframes lg-in {
+      from { opacity: 0; transform: translateY(26px) scale(.9); }
+      to   { opacity: 1; transform: none; }
+    }
+  
+
+    /* Name artwork, embedded so the page stays a single file */
+    :root { --oc-name: url("/new-home/name.webp"); }
+  
+
+    /* ---------- Liquid jelly behaviour (active only when WebGL is available) ---------- */
+    .lg-btn { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .lg-btn.lg-liquid,
+    .lg-btn.lg-liquid:hover,
+    .lg-btn.lg-liquid:active {
+      background: none;
+      box-shadow: none;
+      transform: none;               /* the button never moves, only its glass deforms */
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .lg-liquid::before,
+    .lg-liquid::after,
+    .lg-liquid .lg-light { display: none; }
+    .lg-glass {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .lg-label { display: block; will-change: transform, filter; }
+    .lg-label span { display: inline-block; white-space: pre; will-change: transform; }
+
+    /* ---------- Service buttons: round glass buttons on the purple ring (initServiceIcons) ---------- */
+    .oc-services { position: absolute; inset: 0; pointer-events: none; }
+    /* each item's box is large enough to hold its glass while it stretches, so masking it (when the
+       growing centre circle covers it) never cuts the glass; only the button itself takes the pointer */
+    .oc-svc { position: absolute; left: 0; top: 0; width: calc(var(--d) * 6.2); height: calc(var(--d) * 6.2);
+              translate: -50% -50%; display: grid; place-items: center; pointer-events: none; opacity: 0; }
+    .oc-svc .lg-btn.oc-svc-btn { position: relative; left: auto; top: auto; translate: none; animation: none;
+              width: var(--d); height: var(--d); padding: 0; border-radius: 50%; pointer-events: auto; z-index: 1; }   /* its glass over its label */
+    .oc-svc .oc-svc-icon { display: block; width: calc(var(--d) * .5); height: auto; opacity: 0; filter: brightness(1.45) saturate(1.1);
+              transition: opacity .3s ease; pointer-events: none; -webkit-user-drag: none; }
+    .oc-svc .oc-svc-label { position: absolute; left: 50%; top: calc(50% + var(--d) * .62); translate: -50% 0;
+              color: #fff; text-align: center; white-space: pre; pointer-events: none; opacity: 0;
+              font: 400 var(--fs) / 1.25 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+              transition: opacity .3s ease; z-index: 0; }
+    .oc-svc.on .oc-svc-icon, .oc-svc.on .oc-svc-label { opacity: 1; }
+    /* ---------- Brand story: headline, the rising curve and "friends" (initBrandStory) ---------- */
+    .oc-story { position: absolute; inset: 0; pointer-events: none; }
+    .oc-headline { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; text-align: center;
+                   white-space: nowrap; color: #ff5cf7; line-height: 1.12; transform-origin: 50% 50%;
+                   mix-blend-mode: overlay;   /* Photoshop-style Overlay: the text blends with whatever is behind it */
+                   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif; }
+    .oc-headline .oc-l1 { display: block; font-weight: 200; font-size: clamp(16px, 3.55vw, 7vh); letter-spacing: -.01em; }
+    .oc-headline .oc-l2 { display: block; font-weight: 800; font-size: clamp(24px, 5vw, 10vh); letter-spacing: -.015em; }
+    @media (orientation: portrait) {                      /* phones: a larger headline in its final place */
+      .oc-headline .oc-l1 { font-size: 4.4vw; }
+      .oc-headline .oc-l2 { font-size: 6.2vw; }
+    }
+    /* the particles form the words (see initBrandStory); the crisp text then simply fades in over them */
+    .oc-headline .oc-w { display: inline-block; opacity: var(--crisp, 0); }   /* (set with the scroll by the particle build) */
+    .oc-logos { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+    .oc-logos img { position: absolute; left: 0; top: 0; translate: -50% -50%; height: clamp(26px, 7vh, 6vw); width: auto;
+                    max-width: 14vw; -webkit-user-drag: none; }
+    .oc-friends { position: absolute; left: 50%; top: 0; translate: -50% 0; margin: 0; color: #000; font-weight: 900;
+                  font-size: clamp(40px, 7.6vw, 15vh); line-height: 1; letter-spacing: -.02em; white-space: nowrap; visibility: hidden;
+                  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif; }
+    .oc-svc:not(.on) .oc-svc-icon, .oc-svc:not(.on) .oc-svc-label { transition: opacity .14s ease; }   /* leaving: icon and label go first */
+    /* ---------- Clients Success: rises after the sprout view, after the user's sample (initClientsSection) ---------- */
+    .oc-clients { position: absolute; inset: 0; background: #fbfbfc; color: #0b3a91; translate: 0 100%; visibility: hidden;
+                  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+                  --pad: 4vw; overflow: hidden; }
+    .oc-clients .cs-head { position: absolute; left: var(--pad); right: var(--pad); top: 0; height: 35.4%;
+                           display: flex; align-items: center; justify-content: space-between; }
+    .oc-clients .cs-title { margin: 0; font-size: clamp(44px, 6.6vw, 15vh); line-height: 1; letter-spacing: -.045em; font-weight: 400; white-space: nowrap; }
+    .oc-clients .cs-title .c1 { color: #85858c; }
+    .oc-clients .cs-title .c2 { color: #0b3a91; font-weight: 500; }
+    .oc-clients .cs-nav { display: flex; align-items: center; gap: clamp(8px, .62vw, 14px); }
+    .oc-clients .cs-count { font-size: clamp(15px, 1.1vw, 22px); color: #0b3a91; margin-right: clamp(6px, .5vw, 12px); white-space: nowrap; }
+    .oc-clients .cs-count b { font-weight: 600; }
+    .oc-clients .cs-count span { color: #6b7fb0; }
+    .oc-clients .cs-arrow { width: clamp(42px, 2.95vw, 64px); height: clamp(42px, 2.95vw, 64px); border-radius: 50%; border: 1.5px solid #0b3a91;
+                            background: transparent; color: #0b3a91; display: grid; place-items: center; cursor: pointer; padding: 0;
+                            transition: background .25s ease, color .25s ease; }
+    .oc-clients .cs-arrow:hover, .oc-clients .cs-arrow:focus-visible { background: #0b3a91; color: #fff; outline: none; }
+    .oc-clients .cs-arrow svg { width: 42%; height: 42%; }
+    .oc-clients .cs-rule { position: absolute; left: 0; right: 0; top: 35.4%; height: 1px; background: #e4e5ea; }
+    .oc-clients .cs-rail { position: absolute; left: 0; right: 0; top: calc(35.4% + 1px); bottom: 0; overflow: hidden; }
+    .oc-clients .cs-track { position: absolute; left: 0; top: 0; bottom: 0; display: flex; will-change: transform; }
+    .oc-clients .cs-card { position: relative; width: 46.2vw; height: 100%; flex: none; border-right: 1px solid #e4e5ea;
+                           overflow: hidden; outline: none; }
+    .oc-clients .cs-fill { position: absolute; inset: 0; background: #0b3a91; transform-origin: 50% 100%; transform: scaleY(0);
+                           transition: transform .55s cubic-bezier(.65, 0, .35, 1); }
+    .oc-clients .cs-card.on .cs-fill { transform: scaleY(1); }
+    .oc-clients .cs-in { position: absolute; left: 3.75vw; right: 2vw; top: 11%; bottom: 8.5%; display: flex; flex-direction: column; }
+    .oc-clients .cs-label { font-size: clamp(14px, 1.06vw, 22px); color: #55565c; transition: color .4s ease; }
+    .oc-clients .cs-name { margin-top: 1.1em; font-size: clamp(22px, 2.3vw, 48px); line-height: 1.22; letter-spacing: -.01em; color: #0b3a91;
+                           transition: color .4s ease; }
+    .oc-clients .cs-name span { display: block; white-space: nowrap; }
+    .oc-clients .cs-tags { margin-top: auto; display: flex; gap: .85vw; }
+    .oc-clients .cs-tag { font-size: clamp(13px, 1.06vw, 22px); color: #55565c; border: 1px solid #cfd1d9; border-radius: 999px;
+                          padding: .55em 1.2em; white-space: nowrap; transition: color .4s ease, border-color .4s ease; }
+    .oc-clients .cs-card.on .cs-label, .oc-clients .cs-card.on .cs-name, .oc-clients .cs-card.on .cs-tag { color: #fff; }
+    .oc-clients .cs-card.on .cs-tag { border-color: rgba(255,255,255,.85); }
+    @media (max-width: 760px), (orientation: portrait) {   /* phones: one card at a time, swiped */
+      .oc-clients { --pad: 6vw; }
+      .oc-clients .cs-head { height: 26%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4vh; }
+      .oc-clients .cs-title { font-size: 12.5vw; }
+      .oc-clients .cs-rule { top: 26%; }
+      .oc-clients .cs-rail { top: calc(26% + 1px); }
+      .oc-clients .cs-card { width: 100vw; }
+      .oc-clients .cs-in { left: var(--pad); right: var(--pad); top: 8%; bottom: 20%; }
+      .oc-clients .cs-name { font-size: 7vw; }
+      .oc-clients .cs-name span { white-space: normal; display: inline; }
+      .oc-clients .cs-tags { gap: 2.5vw; flex-wrap: wrap; }
+    }
+    /* ---------- The sprout view: a circle grows from the centre, with "Make your" / "sales grow" (initSproutReveal) ---------- */
+    .oc-reveal { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+    .oc-reveal .oc-say, .oc-reveal .oc-view { position: absolute; inset: 0; }
+    .oc-reveal video { position: absolute; left: 0; top: 0; width: 0; height: 0; object-fit: cover;   /* (placed by initSproutReveal) */
+                       -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+                                           linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+                       -webkit-mask-composite: source-in;
+                               mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+                                           linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+                               mask-composite: intersect; }   /* (all four edges fade into the fill) */
+    .oc-reveal .oc-fill { position: absolute; inset: 0; width: 100%; height: 100%; background: #d4d4d4; }
+    .oc-reveal span { position: absolute; left: 0; top: 50%; translate: 0 -50%; white-space: nowrap; color: #1d3f8f;
+                              font: 400 clamp(22px, 4.2vw, 9vh) / 1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+                              letter-spacing: -.01em; }
+    .oc-reveal .oc-view span { color: #fff; }           /* (the same words, white, over the video) */
+    @media (orientation: portrait) { .oc-reveal span { font-size: 7vw; } }
+  
+
+    /* ---------- Service modal: the Start Now droplet grows into a glass sheet ---------- */
+    .om-layer { position: fixed; inset: 0; z-index: 10;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .om-layer[hidden] { display: none; }
+    /* only catches outside clicks: even a faint full-screen tint costs frames on modest graphics */
+    .om-shade { position: absolute; inset: 0; }
+    .om-lens { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+    .om-panel {
+      position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+      width: min(580px, calc(100vw - 28px)); height: min(260px, calc(100% - 28px));
+      border-radius: 54px; outline: none; color: #17163a;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    /* desktop: a larger sheet (its height is mirrored in setRoom) */
+    @media (min-width: 920px) {
+      .om-panel { width: min(820px, calc(100vw - 28px)); height: min(390px, calc(100% - 28px)); }
+    }
+    .om-content {
+      box-sizing: border-box; width: 100%; height: 100%; padding: 0 28px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .om-content > * { width: 100%; max-width: 380px; }
+    .om-ghost {
+      position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; opacity: 0;
+      font-weight: 600; font-size: clamp(21px, 1.43vw, 37px); color: #151a28;
+    }
+    /* plain glass where WebGL is unavailable or transparency is reduced */
+    .om-flat .om-lens { display: none; }
+    .om-flat .om-panel { background: rgba(244, 245, 252, .9); box-shadow: 0 18px 44px -20px rgba(20, 20, 26, .22);
+      -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+    .om-layer button { font: inherit; color: inherit; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+    .om-layer button:focus-visible { outline: 3px solid rgba(0,113,227,.75); outline-offset: 2px; }
+
+    /* the same glass as Start Now: milky body, clear white rim, neutral shadow, soft light under the pointer */
+    .om-glossy, .om-drop {
+      --mx: 50%; --my: 0%;
+      background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.1) 55%, rgba(255,255,255,.18));
+      box-shadow:
+        inset 0 -8px 12px -9px rgba(30,30,36,.12),
+        inset 0 1px 1px rgba(255,255,255,.6),
+        0 10px 22px -10px rgba(20,20,26,.22),
+        0 2px 5px rgba(20,20,26,.07);
+    }
+    .om-drop {
+      background: linear-gradient(180deg, rgba(255,255,255,.36), rgba(255,255,255,.18) 50%, rgba(255,255,255,.28));
+    }
+    .om-glossy::before, .om-drop::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 0.5px; pointer-events: none; opacity: .75;   /* a hairline rim */
+      background: linear-gradient(135deg,
+        #fff 0%, rgba(255,255,255,.45) 28%, rgba(150,150,158,.35) 52%, rgba(255,255,255,.45) 74%, #fff 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    .om-glossy { position: relative; isolation: isolate; border-radius: 999px;
+      transition: transform .45s cubic-bezier(.34,1.7,.5,1); }
+    .om-glossy::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.8), rgba(255,255,255,0) 28%);
+      transition: opacity .35s ease;
+    }
+    .om-glossy:hover:not(:disabled) { transform: scale(1.022); }
+    .om-glossy:hover:not(:disabled)::after { opacity: .85; }
+    .om-glossy:active:not(:disabled) { transform: scale(.965, .91); }
+
+    .om-field { position: relative; z-index: 2; }
+    .om-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+      height: 56px; padding: 0 24px; font-size: 17px !important; text-align: left; }
+    .om-select.om-empty .om-value { color: #565773; }
+    /* the same press light as Start Now: a soft disc under the pointer that washes out what is near it */
+    .om-layer .om-light { position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle 85px at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.9) 20%, rgba(255,255,255,0) 100%); }
+    /* held: lifted, so the shadow drops further */
+    .om-layer .om-held {
+      box-shadow:
+        inset 0 -8px 12px -9px rgba(30,30,36,.12),
+        inset 0 1px 1px rgba(255,255,255,.6),
+        0 16px 28px -12px rgba(20,20,26,.26),
+        0 3px 7px rgba(20,20,26,.07);
+    }
+    .om-chevron { flex: none; }
+
+    /* the list: the field bulges, turns into a bright drop, and the drop blooms into this */
+    .om-drop {
+      position: absolute; z-index: 3; left: 0; top: 0; visibility: hidden; border-radius: 36px; color: #151a28;
+      -webkit-backdrop-filter: blur(22px) saturate(1.1);
+      backdrop-filter: blur(22px) saturate(1.1);
+    }
+    .om-glow { position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none;
+      background: rgba(255,255,255,.97); box-shadow: 0 0 16px 2px rgba(255,255,255,.85); }
+    .om-bump { position: absolute; left: 24%; width: 52%; bottom: calc(100% - 3px); height: 17px; opacity: 0;
+      transform-origin: 50% 100%; pointer-events: none; fill: #fff; filter: drop-shadow(0 -1px 2px rgba(20,20,26,.14)); }
+    .om-drop-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+      font-size: 17px; white-space: nowrap; overflow: hidden; pointer-events: none; opacity: 0; }
+    .om-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+    .om-menu {
+      position: absolute; left: 50%; top: 50%; box-sizing: border-box;
+      margin: 0; padding: 10px; list-style: none; outline: none; transform: translate(-50%, -50%);
+    }
+    .om-option { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 16px; white-space: nowrap;
+      border-radius: 27px; font-size: 17px; cursor: pointer;
+      transition: background-color .18s ease, box-shadow .18s ease, transform .35s cubic-bezier(.34,1.7,.5,1); }
+    .om-option svg { flex: none; }
+    .om-option.om-active { background: rgba(255,255,255,.62);
+      box-shadow: inset 0 1px 1px #fff, 0 6px 14px -8px rgba(20,20,26,.28); }
+    .om-option:active { transform: scale(.97, .93); }
+    .om-option::after { content: ""; width: 6px; height: 11px; margin: 0 2px 3px auto; border: solid #4a32b8;
+      border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
+    .om-option[aria-selected="true"] { font-weight: 600; }
+    .om-option[aria-selected="true"]::after { opacity: 1; }
+
+    .om-row { display: flex; align-items: flex-start; }
+    /* below the field: a quieter glass button to move on without choosing */
+    .om-skip-row { display: flex; justify-content: center; margin-top: 16px; }
+    .om-layer .om-skip { width: 100%; height: 56px; padding: 0 26px; border-radius: 999px; font-size: 15px; font-weight: 500;
+      color: #3a3c52; white-space: nowrap; }                       /* as wide as the field above it */
+    .om-skip-label { position: relative; z-index: 1; }
+    .om-row .om-field { flex: 1; min-width: 0; }
+    .om-value { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .om-layer .om-continue { width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #151a28; }
+    .om-layer .om-continue svg { margin-left: 3px; }
+    .om-layer .om-continue:disabled { cursor: default; }
+    /* the round button separates from the select field like a drop of liquid, and flows back into it */
+    .om-next { position: relative; z-index: 1; flex: none; width: 0; height: 56px; visibility: hidden; }
+    .om-split { position: absolute; left: -56px; top: 0; width: 56px; height: 56px; }
+    .om-neck { position: absolute; left: 0; top: 0; width: 1px; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+    .om-neck-fill { fill: rgba(250,250,252,.78); filter: drop-shadow(0 2px 3px rgba(20,20,26,.16)); }
+    .om-neck-edge { fill: none; stroke: rgba(255,255,255,.9); stroke-width: 1.2; }
+    /* the three pills under the field, and the liquid necks that join them as they bud out */
+    .om-pills { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 1; pointer-events: none; }
+    .om-pill { position: absolute; left: 0; top: 0; width: 100%; box-sizing: border-box; display: flex; align-items: center;
+      justify-content: center; border-radius: 999px; font: inherit; font-size: 17px; color: #151a28; text-decoration: none;
+      visibility: hidden; transform-origin: 50% 50%; pointer-events: none; -webkit-tap-highlight-color: transparent; outline: none;
+      /* links, but they drag like the other glass controls: no browser link-drag or text selection */
+      -webkit-user-drag: none; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .om-pill:focus-visible { outline: 3px solid rgba(0,113,227,.75); outline-offset: 2px; }
+    .om-pill-label { position: relative; z-index: 1; }
+    /* the liquid surface: while pills are out it draws the field and the pills as one body of water,
+       so their own glass steps aside (it looks the same: clear body, white rim, soft shadow below) */
+    .om-goo { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none;
+      display: none; z-index: 0; }
+    .om-goo.on { display: block; }
+    .om-layer .om-select.om-goo-on, .om-layer .om-select.om-goo-on.om-held { background: none; box-shadow: none; }
+    .om-layer .om-select.om-goo-on::before { opacity: 0; }
+    .om-layer .om-pill.om-glossy, .om-layer .om-pill.om-held { background: none; box-shadow: none; }
+    .om-layer .om-pill.om-glossy::before { display: none; }
+    /* like a dropdown: the arrow turns while the pills are out */
+    .om-chevron { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+    .om-select.om-pills-open .om-chevron { transform: rotate(180deg); }
+    .om-layer .om-continue:disabled { cursor: default; }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .om-drop { background: #f4f4fb; }
+    }
+  

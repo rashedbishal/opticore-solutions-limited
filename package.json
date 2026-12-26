@@ -75,6 +75,7 @@
         "dompurify": "^3.4.11",
         "framer-motion": "^12.38.0",
         "gsap": "^3.14.2",
+        "lenis-osl-demo": "npm:@studio-freight/lenis@1.0.32",
         "lucide-react": "^1.8.0",
         "puppeteer": "^24.43.1",
         "radix-ui": "^1.4.3",

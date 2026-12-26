@@ -1,2 +1,5 @@
 resources/js/components/ui/*
 resources/views/mail/*
+resources/js/new-home/engine.js
+resources/js/new-home/markup.html
+resources/js/new-home/home.css

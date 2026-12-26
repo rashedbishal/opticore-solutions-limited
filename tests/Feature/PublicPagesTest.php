@@ -9,7 +9,7 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the homepage', function () {
-    $this->get(route('home'))
+    $this->get(route('oldWeb.home'))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page->component('Home/Index'));
 });

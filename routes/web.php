@@ -255,7 +255,8 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
-    Route::get('/', [HomeController::class, 'index'])->name('home');
+    // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
+    Route::get('/', fn () => view('new-home'))->name('home');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.

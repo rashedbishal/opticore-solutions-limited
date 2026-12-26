@@ -1,0 +1,172 @@
+<div class="wave-bg" aria-hidden="true">
+    <canvas id="waveCanvas"></canvas>
+  </div>
+
+  <main class="page">
+    <div class="oc-hero">
+      <div class="oc-icon oc-forming">
+        <svg class="oc-mark" viewBox="23 24 1358 1358" role="img" aria-label="Opticore logo">
+          <defs>
+            <mask id="ocHole" maskUnits="userSpaceOnUse" x="0" y="0" width="1404" height="1404"><rect width="1404" height="1404" fill="#fff"/><circle class="oc-spin" cx="722" cy="702.5" r="356.5" fill="#000"/></mask>
+            <clipPath id="ocOuter"><circle cx="702" cy="703" r="679"/></clipPath>
+            <linearGradient id="ocTop" gradientUnits="userSpaceOnUse" x1="300" y1="170" x2="1230" y2="300"><stop offset="0" stop-color="#0ba2e8"/><stop offset="0.2" stop-color="#1393dc"/><stop offset="0.38" stop-color="#1785d3"/><stop offset="0.65" stop-color="#1465c8"/><stop offset="1" stop-color="#0c47be"/></linearGradient>
+            <radialGradient id="ocTopDeep" gradientUnits="userSpaceOnUse" cx="430" cy="540" r="520"><stop offset="0" stop-color="#006bef"/><stop offset="0.22" stop-color="#006fee" stop-opacity="1"/><stop offset="1" stop-color="#0690f2" stop-opacity="0"/></radialGradient>
+            <radialGradient id="ocTopSky" gradientUnits="userSpaceOnUse" cx="60" cy="400" r="420"><stop offset="0" stop-color="#0399f5"/><stop offset="0.35" stop-color="#0399f5" stop-opacity="0.9"/><stop offset="1" stop-color="#0399f5" stop-opacity="0"/></radialGradient>
+            <linearGradient id="ocBot" gradientUnits="userSpaceOnUse" x1="294.5" y1="983" x2="410" y2="1369"><stop offset="0" stop-color="#002497"/><stop offset="0.95" stop-color="#03b6f9"/><stop offset="1" stop-color="#04bbfc"/></linearGradient>
+            <linearGradient id="ocBotRight" gradientUnits="userSpaceOnUse" x1="700" y1="0" x2="1240" y2="0"><stop offset="0" stop-color="#06b2f5" stop-opacity="0"/><stop offset="0.28" stop-color="#08abf0" stop-opacity="0.9"/><stop offset="0.55" stop-color="#0ca1e9"/><stop offset="0.83" stop-color="#1095e0"/><stop offset="1" stop-color="#1390da"/></linearGradient>
+            <radialGradient id="ocPurple" gradientUnits="userSpaceOnUse" cx="1370" cy="700" r="610"><stop offset="0" stop-color="#9c29fa"/><stop offset="0.17" stop-color="#9c29fa"/><stop offset="0.262" stop-color="#9229f5"/><stop offset="0.393" stop-color="#8129ed"/><stop offset="0.525" stop-color="#7129e5"/><stop offset="0.656" stop-color="#5c27d2"/><stop offset="0.787" stop-color="#4825c0"/><stop offset="1" stop-color="#3222ab"/></radialGradient>
+            <radialGradient id="ocBall" gradientUnits="userSpaceOnUse" cx="830" cy="687" r="146"><stop offset="0" stop-color="#fffff7"/><stop offset="0.08" stop-color="#f5dbff"/><stop offset="0.164" stop-color="#f0ccff"/><stop offset="0.247" stop-color="#e9a6ff"/><stop offset="0.33" stop-color="#df89fe"/><stop offset="0.41" stop-color="#d36ffc"/><stop offset="0.49" stop-color="#c657fa"/><stop offset="0.575" stop-color="#b842f8"/><stop offset="0.66" stop-color="#a83af1"/><stop offset="0.74" stop-color="#9932ea"/><stop offset="0.82" stop-color="#8a2ce3"/><stop offset="1" stop-color="#7425d7"/></radialGradient>
+            <radialGradient id="ocCone" gradientUnits="userSpaceOnUse" cx="826" cy="686" r="800"><stop offset="0" stop-color="#fffff5"/><stop offset="0.032" stop-color="#fffdf5"/><stop offset="0.08" stop-color="#ecc2ff"/><stop offset="0.16" stop-color="#ce6cfd"/><stop offset="0.285" stop-color="#a437f6"/><stop offset="0.51" stop-color="#3669e6"/><stop offset="0.75" stop-color="#319ff3"/><stop offset="0.97" stop-color="#30c9fe"/><stop offset="1" stop-color="#30c9fe"/></radialGradient>
+            <linearGradient id="ocEdge" gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="830" y2="0"><stop offset="0" stop-color="#35b4ff"/><stop offset="0.18" stop-color="#52b6ff"/><stop offset="0.4" stop-color="#9dbdff"/><stop offset="0.62" stop-color="#d8b9ff"/><stop offset="0.85" stop-color="#fbe8ff"/><stop offset="1" stop-color="#fffff6"/></linearGradient>
+            <radialGradient id="ocGlow" gradientUnits="userSpaceOnUse" cx="830" cy="686" r="150"><stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="0.25" stop-color="#f3d4ff" stop-opacity="0.55"/><stop offset="1" stop-color="#c25cff" stop-opacity="0"/></radialGradient>
+            <linearGradient id="ocSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <clipPath id="ocConeClip"><path d="M106 380 L825 667 Q852 685 825 702 L105 1026 A679 679 0 0 1 106 380 Z"/></clipPath>
+            <linearGradient id="ocLowerFade" gradientUnits="userSpaceOnUse" x1="420" y1="884" x2="330" y2="683"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+            <mask id="ocLower" maskUnits="userSpaceOnUse" x="0" y="0" width="1404" height="1404"><rect width="1404" height="1404" fill="url(#ocLowerFade)"/></mask>
+            <radialGradient id="ocBallDim" gradientUnits="userSpaceOnUse" cx="830" cy="687" r="146"><stop offset="0" stop-color="#a437f2" stop-opacity="1"/><stop offset="0.6" stop-color="#922eea" stop-opacity="1"/><stop offset="1" stop-color="#7425d7" stop-opacity="1"/></radialGradient>
+            <radialGradient id="ocConeDim" gradientUnits="userSpaceOnUse" cx="826" cy="686" r="240"><stop offset="0" stop-color="#a437f2" stop-opacity="1"/><stop offset="0.55" stop-color="#a437f4" stop-opacity="1"/><stop offset="1" stop-color="#a437f6" stop-opacity="0"/></radialGradient>
+            <clipPath id="ocBeamClip"><path d="M106 380 L825 667 Q852 685 825 702 L105 1026 A679 679 0 0 1 106 380 Z"/><circle cx="830" cy="687" r="146"/></clipPath>
+            <linearGradient id="ocFeather" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+            <mask id="ocFillMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1404" height="1404"><rect class="oc-wipe" x="-2400" y="0" width="2400" height="1404" fill="url(#ocFeather)"/></mask>
+            <mask id="ocRayTopMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1404" height="1404"><path class="oc-draw" d="M106 388 L830 672" pathLength="1" fill="none" stroke="#fff" stroke-width="56"/></mask>
+            <mask id="ocRayBotMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1404" height="1404"><path class="oc-draw" d="M105 1018 L830 697" pathLength="1" fill="none" stroke="#fff" stroke-width="56"/></mask>
+          </defs>
+
+          <!-- blue ring: one seamless disc that turns as a single piece.
+               The darker lower colour blends in softly, in the area the cone later covers -->
+          <g class="oc-part oc-ring">
+            <g mask="url(#ocHole)">
+              <circle cx="702" cy="703" r="679" fill="url(#ocTop)"/>
+              <circle cx="702" cy="703" r="679" fill="url(#ocTopDeep)"/>
+              <circle cx="702" cy="703" r="679" fill="url(#ocTopSky)"/>
+              <g mask="url(#ocLower)">
+                <circle cx="702" cy="703" r="679" fill="url(#ocBot)"/>
+                <circle cx="702" cy="703" r="679" fill="url(#ocBotRight)"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- purple crescent with its light rim -->
+          <g class="oc-part oc-crescent">
+            <g mask="url(#ocHole)" clip-path="url(#ocOuter)">
+              <circle class="oc-spin" cx="920" cy="700" r="523" fill="url(#ocPurple)"/>
+            </g>
+            <path class="oc-spin" d="M443 922 A523 523 0 0 0 920 1223 A523 523 0 0 0 1228 1132 C1142 1196 1035 1237 920 1237 C702 1237 515 1107 443 922 Z" fill="#8fd3ff"/>
+          </g>
+
+          <!-- core sphere -->
+          <g class="oc-part oc-ball">
+            <circle cx="830" cy="687" r="146" fill="url(#ocBall)"/>
+            <circle class="oc-dim" cx="830" cy="687" r="146.5" fill="url(#ocBallDim)"/>
+          </g>
+
+          <!-- light cone: two rays trace the edges, then the glass fills in softly -->
+          <g clip-path="url(#ocOuter)">   <!-- keeps the turning cone inside the logo's circle -->
+          <g class="oc-cone">
+            <g mask="url(#ocFillMask)">
+              <path d="M106 380 L825 667 Q852 685 825 702 L105 1026 A679 679 0 0 1 106 380 Z" fill="url(#ocCone)"/>
+              <path class="oc-dim" d="M106 380 L825 667 Q852 685 825 702 L105 1026 A679 679 0 0 1 106 380 Z" fill="url(#ocConeDim)"/>
+            </g>
+            <g mask="url(#ocRayTopMask)"><path d="M106 380 L828 668.5 L822 673.5 L98 397 Z" fill="url(#ocEdge)"/></g>
+            <g mask="url(#ocRayBotMask)"><path d="M105 1026 L828 700.5 L822 695.5 L97 1009 Z" fill="url(#ocEdge)"/></g>
+          </g>
+          </g>
+
+          <path class="oc-spark oc-spark-halo" d="M106 388 L830 672" pathLength="1"/>
+          <path class="oc-spark" d="M106 388 L830 672" pathLength="1"/>
+          <path class="oc-spark oc-spark-halo" d="M105 1018 L830 697" pathLength="1"/>
+          <path class="oc-spark" d="M105 1018 L830 697" pathLength="1"/>
+
+          <!-- shimmer that travels along the cone into the core -->
+          <g clip-path="url(#ocBeamClip)">
+            <rect class="oc-pulse" x="-300" y="300" width="260" height="800" fill="url(#ocSweep)"/>
+          </g>
+
+          <g class="oc-follow"><circle class="oc-glow" cx="830" cy="686" r="150" fill="url(#ocGlow)"/></g>   <!-- moves with the ball -->
+        </svg>
+      </div>
+      <h1 class="oc-name" role="img" aria-label="Opticore Solutions Ltd.">
+        <span class="oc-word"></span>
+        <span class="oc-tag"></span>
+      </h1>
+    </div>
+
+    <button type="button" class="lg-btn" id="startNow">
+      <span class="lg-light" aria-hidden="true"></span>
+      START NOW
+    </button>
+  </main>
+
+  <!-- data-style: "lens" = clear see-through glass, like Start Now; "frost" = soft blurred glass -->
+  <div class="om-layer" id="serviceModal" data-style="lens" hidden>
+    <div class="om-shade"></div>
+    <canvas class="om-lens" aria-hidden="true"></canvas>
+    <div class="om-ghost" aria-hidden="true">START NOW</div>
+    <div class="om-panel" role="dialog" aria-modal="true" aria-label="Select a service" tabindex="-1">
+        <div class="om-content">
+          <div class="om-row">
+          <div class="om-field">
+            <!-- one liquid surface for the field and its pills: shapes are blurred and sharpened again
+                 (metaballs), so they flow into each other, pinch, snap apart and join like water -->
+            <svg class="om-goo" aria-hidden="true">
+              <defs>
+                <filter id="omGoo" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>
+                  <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 22 -10" result="goo"/>
+                  <feMorphology in="goo" operator="erode" radius="0.8" result="core"/>
+                  <feComposite in="goo" in2="core" operator="out" result="rimA"/>
+                  <feFlood flood-color="#fff" flood-opacity=".6"/><feComposite in2="rimA" operator="in" result="rim"/>
+                  <feOffset in="goo" dy="1.2" result="down"/>
+                  <feComposite in="goo" in2="down" operator="out" result="topA"/>
+                  <feFlood flood-color="#fff" flood-opacity=".45"/><feComposite in2="topA" operator="in" result="top"/>
+                  <feFlood class="om-goo-body" flood-color="#fff" flood-opacity=".2"/><feComposite in2="goo" operator="in" result="body"/>
+                  <feGaussianBlur in="goo" stdDeviation="7" result="sb"/>
+                  <feOffset in="sb" dy="7" result="so"/>
+                  <feFlood flood-color="#14141a" flood-opacity=".15"/><feComposite in2="so" operator="in" result="sh"/>
+                  <feComposite in="sh" in2="goo" operator="out" result="shadow"/>
+                  <feMerge><feMergeNode in="shadow"/><feMergeNode in="body"/><feMergeNode in="rim"/><feMergeNode in="top"/></feMerge>
+                </filter>
+              </defs>
+              <g filter="url(#omGoo)"><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><path/><path/><path/></g>
+              <g filter="url(#omGoo)"><rect class="om-goo-solo"/></g>   <!-- a pill being held: on its own, so it never merges -->
+            </svg>
+            <button type="button" class="om-select om-glossy om-empty" aria-haspopup="listbox" aria-expanded="false" aria-controls="serviceList">
+              <span class="om-value">Select a service</span>
+              <span class="om-light" aria-hidden="true"></span>
+              <svg class="om-chevron" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="om-drop">
+              <svg class="om-bump" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C30 30 32 0 60 0S90 30 120 30Z"/></svg>
+              <span class="om-glow" aria-hidden="true"></span>
+              <span class="om-drop-label" aria-hidden="true"><span></span><svg width="16" height="10" viewBox="0 0 16 10"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="om-clip">
+              <ul class="om-menu" id="serviceList" role="listbox" aria-label="Select a service" tabindex="-1">
+                <li class="om-option" role="option" id="service-1" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2a2.1 2.1 0 013 0l.4.4a2.1 2.1 0 010 3L8.6 18.8 4 20zM14.5 6.1l3.4 3.4"/></svg><span>Graphic Design</span></li>
+                <li class="om-option" role="option" id="service-2" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg><span>Video Production</span></li>
+                <li class="om-option" role="option" id="service-3" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.4 5.5l-2.8 13"/></svg><span>Web Development</span></li>
+              </ul>
+              </div>
+            </div>
+            <!-- Company / Individual / Other's: pills that bud out of the field one after another
+                 (links later; for now they announce the choice with the "opticore:choose" event) -->
+            <div class="om-pills" id="servicePills" role="group" aria-label="Select a service">
+              <a class="om-pill om-glossy" href="#" data-choice="company" tabindex="-1" draggable="false"><span class="om-pill-label">Company</span><span class="om-light" aria-hidden="true"></span></a>
+              <a class="om-pill om-glossy" href="#" data-choice="individual" tabindex="-1" draggable="false"><span class="om-pill-label">Individual</span><span class="om-light" aria-hidden="true"></span></a>
+              <a class="om-pill om-glossy" href="#" data-choice="others" tabindex="-1" draggable="false"><span class="om-pill-label">Other's</span><span class="om-light" aria-hidden="true"></span></a>
+            </div>
+          </div>
+          <div class="om-next">
+            <svg class="om-neck" aria-hidden="true"><path class="om-neck-fill"/><path class="om-neck-edge"/></svg>
+            <div class="om-split">
+              <button type="button" class="om-continue om-glossy" aria-label="Continue" disabled>
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 001.5.86l10.2-6.4a1 1 0 000-1.72L9.500 4.74A1 1 0 008 5.600z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+          </div>
+          <div class="om-skip-row">
+            <button type="button" class="om-skip om-glossy"><span class="om-skip-label">Skip and continue</span><span class="om-light" aria-hidden="true"></span></button>
+          </div>
+        </div>
+    </div>
+  </div>
