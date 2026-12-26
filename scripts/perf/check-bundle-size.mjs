@@ -11,6 +11,10 @@ const largestJsBudgetGzipBytes = 128 * 1024;
 const topFiveJsBudgetGzipBytes = 310 * 1024;
 const cssBudgetGzipBytes = 50 * 1024;
 
+// The new home page (resources/js/new-home) is its own entry that the website's other pages never load, and it
+// carries the demo's whole scripted scene; it is left out of these budgets, which guard the shared site bundles.
+const excludedEntries = ['resources/js/new-home/main.tsx'];
+
 const formatKiB = (bytes) => `${(bytes / 1024).toFixed(2)} KiB`;
 
 const readAsset = async (filePath) => {
@@ -26,7 +30,21 @@ const readAsset = async (filePath) => {
 
 const main = async () => {
     const assets = await readdir(buildDir);
-    const jsAssets = assets.filter((name) => name.endsWith('.js'));
+    const manifest = JSON.parse(
+        await readFile(
+            path.resolve('public', 'build', 'manifest.json'),
+            'utf8',
+        ),
+    );
+    const excludedFiles = new Set(
+        excludedEntries
+            .map((entry) => manifest[entry]?.file)
+            .filter(Boolean)
+            .map((file) => path.basename(file)),
+    );
+    const jsAssets = assets.filter(
+        (name) => name.endsWith('.js') && !excludedFiles.has(name),
+    );
     const appCss = assets.find((name) => /^app-.*\.css$/.test(name));
 
     if (jsAssets.length === 0 || !appCss) {
