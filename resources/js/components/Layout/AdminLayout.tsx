@@ -8,6 +8,7 @@ import {
     m as motion,
 } from 'framer-motion';
 import {
+    Clapperboard,
     LayoutDashboard,
     LayoutGrid,
     Image,
@@ -250,6 +251,12 @@ const NAV_ITEMS = [
     },
     { name: 'Contacts', href: '/admin/contacts', icon: Mail, key: 'contacts' },
     { name: 'Brands', href: '/admin/brands', icon: Briefcase, key: 'brands' },
+    {
+        name: 'Home videos',
+        href: '/admin/home-videos',
+        icon: Clapperboard,
+        key: 'home-videos',
+    },
     { name: 'Admins', href: '/admin/users', icon: Users, key: 'users' },
     { name: 'Roles', href: '/admin/roles', icon: ShieldCheck, key: 'roles' },
     {

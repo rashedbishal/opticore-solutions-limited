@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\EvaluationController as AdminEvaluationController
 use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\HolidayController as AdminHolidayController;
+use App\Http\Controllers\Admin\HomeVideoController as AdminHomeVideoController;
 use App\Http\Controllers\Admin\HrPaperworkController as AdminHrPaperworkController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\JobApplicationController as AdminJobApplicationController;
@@ -167,6 +168,7 @@ use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\RedirectAdminToPanel;
 use App\Http\Middleware\TouchStaffPresence;
 use App\Http\Middleware\ViewAsEmployee;
+use App\Models\HomeVideo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
@@ -256,7 +258,7 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
-    Route::get('/', fn () => view('new-home'))->name('home');
+    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage()]))->name('home');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.
@@ -879,6 +881,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::resource('job-applications', AdminJobApplicationController::class)->only(['index', 'destroy']);
     Route::get('job-applications/{job_application}/resume', [AdminJobApplicationController::class, 'downloadResume'])->name('job-applications.resume');
     Route::resource('brands', BrandController::class)->except(['show', 'create', 'edit']);
+    Route::resource('home-videos', AdminHomeVideoController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['home-videos' => 'home_video']);
+    Route::post('home-videos/{home_video}/move', [AdminHomeVideoController::class, 'move'])->name('home-videos.move');
     Route::resource('chats', ChatSessionController::class)->only(['index', 'show', 'destroy']);
     Route::resource('contacts', AdminContactController::class)->only(['index', 'destroy']);
     Route::resource('users', UserController::class)->except(['show']);

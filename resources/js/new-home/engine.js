@@ -11,8 +11,11 @@
  */
 import Lenis from 'lenis-osl-demo';
 
-export function startNewHome() {
+export function startNewHome(videos) {
     const cleanups = [];
+    // The videos from the CMS (Website > Home videos): addresses of the reels' list and of the swarm's list. An empty
+    // list makes that part play the built-in clips below, as the page did before the CMS.
+    const VIDEOS = { reels: (videos && videos.reels) || [], swarm: (videos && videos.swarm) || [] };
     // Phones (a touch screen, small): the big full-screen layers are drawn at a lower resolution (pixel ratio 1.5
     // instead of up to 2), which cuts the graphics memory they need; desktops are not touched.
     const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 820;
@@ -1883,10 +1886,13 @@ export function startNewHome() {
      * Free stock from Mixkit, small 360p files; their server allows use in WebGL (CORS). Each user says
      * when it needs them (use(key, on)); they play while anyone does, and pause when no one does.
      */
-    function ocClipPool() {
-      if (ocClipPool.pool) return ocClipPool.pool;
-      const SOURCES = [1164, 1610, 2119, 3134, 4883, 5016, 9816, 34563]
-        .map(id => `https://assets.mixkit.co/videos/${id}/${id}-360.mp4`);
+    function ocClipPool(list) {
+      // each list from the CMS has its own pool; a part whose list is empty shares the built-in clips' pool
+      const key = list && VIDEOS[list] && VIDEOS[list].length ? list : 'default';
+      ocClipPool.pools = ocClipPool.pools || {};
+      if (ocClipPool.pools[key]) return ocClipPool.pools[key];
+      const SOURCES = key !== 'default' ? VIDEOS[key].slice(0, 8)
+        : [1164, 1610, 2119, 3134, 4883, 5016, 9816, 34563].map(id => `https://assets.mixkit.co/videos/${id}/${id}-360.mp4`);
       const videos = SOURCES.map(src => {
         const video = document.createElement('video');
         Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
@@ -1909,14 +1915,14 @@ export function startNewHome() {
         const now = users.size > 0;
         if (now !== was) videos.forEach(v => { if (now) v.play().catch(() => {}); else v.pause(); });
       };
-      return (ocClipPool.pool = { videos, use, load, active: () => users.size > 0 });
+      return (ocClipPool.pools[key] = { videos, use, load, active: () => users.size > 0 });
     }
 
     function initLogoReels(icon) {
       const hero = icon && icon.closest('.oc-hero'), page = hero && hero.parentElement;
       if (!page) return () => {};
       // sample clips (free stock from Mixkit, small 360p files; their server allows use in WebGL)
-      const pool = ocClipPool();
+      const pool = ocClipPool('reels');
       // the clips start downloading with the first notches of scroll (the reels slide in at frame 48)
       const LOAD_AT = 6;
       const loadClips = () => {
@@ -1947,7 +1953,7 @@ export function startNewHome() {
         uniform vec3 uHole, uCres;
         uniform float uDpr, uR, uIn, uHead, uLen, uAlpha, uTime;
         uniform vec2 uAspect[8];
-        const float TAU = 6.2831853, ARC = 6.2831853 / 8.0;
+        const float TAU = 6.2831853, ARC = 6.2831853 / ${N}.0;
         vec3 pick(int i, vec2 uv) {
           if (i == 0) return texture2D(uV0, uv).rgb;
           if (i == 1) return texture2D(uV1, uv).rgb;
@@ -1976,7 +1982,7 @@ export function startNewHome() {
           float back = mod(uHead - ang, TAU);                            // 0 at the band's front end
           if (back > uLen + 1.0 / max(r, 1.0)) { gl_FragColor = vec4(0.0); return; }
           float slot = back / ARC;
-          int i = int(mod(floor(slot), 8.0));
+          int i = int(mod(floor(slot), ${N}.0));
           float u = fract(slot);
           float t = clamp((r - uIn) / (uR - uIn), 0.0, 1.0);           // 0 inner, 1 outer (the top)
           // the clip fills its panel (cover), upright with its top facing outwards
@@ -2068,7 +2074,7 @@ export function startNewHome() {
             Math.hypot(x - geo.cres[0], y - geo.cres[1]) < geo.cresR) return -1;   // (the sky-blue part only)
         const TAU = Math.PI * 2, back = ((geo.head - Math.atan2(-vy, vx)) % TAU + TAU) % TAU;
         if (back > geo.len) return -1;                    // (not where the band is, while it slides in)
-        return Math.floor(back / (TAU / 8)) % 8;
+        return Math.floor(back / (TAU / N)) % N;
       };
       const onTop = el => el && el.closest && el.closest('button, a, input, select, textarea, #serviceModal, .oc-svc');
       const onMove = e => {
@@ -2477,8 +2483,16 @@ export function startNewHome() {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.clearColor(0, 0, 0, 0);
 
-      // the shared clips, each with its own texture here (only refreshed when the clip has a new picture)
-      const pool = ocClipPool();
+      // the swarm's own clips, each with its own texture here (only refreshed when the clip has a new picture)
+      const pool = ocClipPool('swarm');
+      // they start downloading with the first notches of scroll, as the reels' do (the swarm comes in at frame 197.5)
+      const loadSwarmClips = () => {
+        const state = icon.logoState;
+        if (state && state.f >= 6) { pool.load(); document.removeEventListener('opticore:logomove', loadSwarmClips); }
+      };
+      document.addEventListener('opticore:logomove', loadSwarmClips);
+      cleanups.push(() => document.removeEventListener('opticore:logomove', loadSwarmClips));
+      loadSwarmClips();
       const clips = pool.videos.map((video, i) => {
         const tex = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + i);
@@ -2502,8 +2516,10 @@ export function startNewHome() {
       let unit = 1, gap = 8, radius = 20, vw = 1, vh = 1;
       const rand = (a, b) => a + Math.random() * (b - a);
       const pickClip = () => {                             // random, but not the same as the last two
+        // (with only one or two videos there is nothing else to pick: remember at most one fewer than there are)
+        const memory = Math.min(2, clips.length - 1);
         let c; do { c = Math.floor(Math.random() * clips.length); } while (recent.includes(c));
-        recent.push(c); if (recent.length > 2) recent.shift();
+        recent.push(c); if (recent.length > memory) recent.shift();
         return c;
       };
       function measure() {

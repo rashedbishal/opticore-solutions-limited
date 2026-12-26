@@ -37,6 +37,7 @@ class AdminPermissions
             ['key' => 'chats', 'label' => 'Chat Archive'],
             ['key' => 'contacts', 'label' => 'Contacts'],
             ['key' => 'brands', 'label' => 'Brands'],
+            ['key' => 'home-videos', 'label' => 'Home videos'],
             ['key' => 'users', 'label' => 'Admins'],
             ['key' => 'employees', 'label' => 'Employees'],
             ['key' => 'projects', 'label' => 'Projects'],

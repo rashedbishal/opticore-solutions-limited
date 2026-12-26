@@ -133,6 +133,7 @@ class AdminSections
                     ['key' => 'blogs', 'label' => 'Blogs', 'href' => '/admin/blogs'],
                     ['key' => 'faqs', 'label' => 'FAQs', 'href' => '/admin/faqs'],
                     ['key' => 'brands', 'label' => 'Brands', 'href' => '/admin/brands'],
+                    ['key' => 'home-videos', 'label' => 'Home videos', 'href' => '/admin/home-videos'],
                     ['key' => 'testimonials', 'label' => 'Testimonials', 'href' => '/admin/testimonials'],
                     ['key' => 'client-reviews', 'label' => 'Review Control', 'href' => '/admin/client-reviews'],
                     ['key' => 'services', 'label' => 'Services', 'href' => '/admin/services'],
