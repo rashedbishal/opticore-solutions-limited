@@ -38,6 +38,7 @@ class HomeVideoConverter
             $this->encode($source, $target);
             $this->still($target, $poster);
             $info = $this->probe($target);
+            $this->shareWithWebServer([dirname($target) => 0775, $target => 0664, $poster => 0664]);
         } catch (\Throwable $e) {
             $disk->delete([$videoPath, $posterPath]);
 
@@ -58,6 +59,21 @@ class HomeVideoConverter
         // the converted video is all that is kept
         Storage::disk('local')->delete((string) $video->source_path);
         $video->update(['source_path' => null]);
+    }
+
+    /**
+     * The queue worker and the web server run as different users that share a group: what the worker makes must be
+     * group writable, or the CMS (the web server) could not delete or replace the video later.
+     *
+     * @param  array<string, int>  $modes  path => mode
+     */
+    private function shareWithWebServer(array $modes): void
+    {
+        foreach ($modes as $path => $mode) {
+            if (file_exists($path)) {
+                @chmod($path, $mode);
+            }
+        }
     }
 
     private function ensureToolsExist(): void
@@ -90,7 +106,10 @@ class HomeVideoConverter
             throw new RuntimeException('The file is not a video that can be read.');
         }
 
-        $duration = (float) ($stream['duration'] ?? $data['format']['duration'] ?? 0);
+        // (a WebM's stream has no duration, "N/A": the container's then tells it)
+        $duration = collect([$stream['duration'] ?? null, $data['format']['duration'] ?? null])
+            ->first(fn ($value) => is_numeric($value), 0);
+        $duration = (float) $duration;
 
         return ['width' => (int) $stream['width'], 'height' => (int) $stream['height'], 'duration' => round($duration, 2)];
     }
