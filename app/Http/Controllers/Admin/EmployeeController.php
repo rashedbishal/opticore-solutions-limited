@@ -311,7 +311,7 @@ class EmployeeController extends Controller
      */
     private function profile(array $validated): array
     {
-        return collect($validated)->except(['email', 'password', 'reports_to_employee_id', 'secondary_manager_ids'])->all();
+        return collect($validated)->except(['email', 'password', 'roles', 'reports_to_employee_id', 'secondary_manager_ids'])->all();
     }
 
     /**

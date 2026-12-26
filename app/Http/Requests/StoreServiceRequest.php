@@ -16,8 +16,18 @@ class StoreServiceRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'slug' => Str::slug((string) ($this->input('slug') ?: $this->input('name'))),
+            'slug' => Str::slug($this->textInput('slug') ?: $this->textInput('name')),
         ]);
+    }
+
+    /**
+     * A text field as a string; anything else (a list sent by mistake) counts as empty so validation can refuse it.
+     */
+    private function textInput(string $key): string
+    {
+        $value = $this->input($key);
+
+        return is_string($value) ? $value : '';
     }
 
     /**
