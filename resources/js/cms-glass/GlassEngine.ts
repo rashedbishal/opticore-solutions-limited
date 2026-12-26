@@ -80,6 +80,27 @@ export default class GlassEngine {
     private pageSpotsAt = 0;
     /** when the page last changed (content, fonts, size); marks read before this are out of date */
     private marksStaleAt = 0;
+    /** while the page is still settling after a change (a page switch, a sidebar sliding in) marks are read again often */
+    private settleFrom = 0;
+    private settleUntil = 0;
+
+    /**
+     * The page changed. Its text may keep moving for a moment (a page switch, the sidebar sliding in), so for
+     * a short while the marks are read again every few frames; otherwise the glass would keep a copy of the
+     * text where it used to be and show it as a ghost beside the real text.
+     */
+    private markStale() {
+        const now = performance.now();
+
+        this.marksStaleAt = now;
+
+        if (now > this.settleUntil + 1500) {
+            this.settleFrom = now;
+        }
+
+        this.settleUntil = Math.min(now + 700, this.settleFrom + 2500);
+        this.dirty = true;
+    }
     private proxy!: {
         tex: WebGLTexture;
         canvas: HTMLCanvasElement;
@@ -376,7 +397,7 @@ export default class GlassEngine {
         };
         this.observer = new MutationObserver((mutations) => {
             // the page changed: what the glass reflects has to be read again
-            this.marksStaleAt = performance.now();
+            this.markStale();
 
             // a modal that has just been added is picked up at once, before it is first painted, so it can
             // start as a small bead and bloom instead of flashing at full size
@@ -429,7 +450,7 @@ export default class GlassEngine {
             );
         };
         on(window, 'resize', () => {
-            this.marksStaleAt = performance.now();
+            this.markStale();
             this.resize();
         });
 
@@ -452,7 +473,7 @@ export default class GlassEngine {
         // the page's layout settles after load (grids reflow, images arrive): read what it holds again
         if (typeof ResizeObserver !== 'undefined') {
             const layout = new ResizeObserver(() => {
-                this.marksStaleAt = performance.now();
+                this.markStale();
                 this.dirty = true;
             });
             layout.observe(document.body);
@@ -462,11 +483,11 @@ export default class GlassEngine {
         // text wraps again once the page font has loaded
         if (document.fonts) {
             on(document.fonts as unknown as EventTarget, 'loadingdone', () => {
-                this.marksStaleAt = performance.now();
+                this.markStale();
                 this.dirty = true;
             });
             void document.fonts.ready.then(() => {
-                this.marksStaleAt = performance.now();
+                this.markStale();
                 this.dirty = true;
             });
         }
@@ -1422,6 +1443,7 @@ export default class GlassEngine {
             !this.pageSpots ||
             (this.pageSpotsAt < this.marksStaleAt &&
                 now - this.marksStaleAt > 150) ||
+            (now < this.settleUntil && now - this.pageSpotsAt > 60) ||
             (!this.active && now - this.pageSpotsAt > 4000)
         ) {
             this.pageSpots = this.capturePage();
@@ -1462,6 +1484,7 @@ export default class GlassEngine {
                 resized ||
                 ((item.spotsAt ?? 0) < this.marksStaleAt &&
                     now - this.marksStaleAt > 150) ||
+                (now < this.settleUntil && age > 60) ||
                 (item.spots.length === 0 && age > 300) ||
                 (!this.active && age > 4000)
             ) {
@@ -2278,7 +2301,7 @@ export default class GlassEngine {
 
         this.items = list;
         // which parts of the page are glass pieces has just been settled: what they and the page hold is read again
-        this.marksStaleAt = performance.now();
+        this.markStale();
         this.dirty = true;
     }
 

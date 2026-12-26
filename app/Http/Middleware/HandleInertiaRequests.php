@@ -38,6 +38,7 @@ class HandleInertiaRequests extends Middleware
     protected $withoutSsr = [
         'two-factor/*',
         'screen/*',
+        'admin',
         'admin/*',
         'staff',
         'staff/*',
