@@ -780,7 +780,7 @@ export default class GlassEngine {
         ) {
             if (
                 n.matches(
-                    "button, a, input, textarea, select, label, summary, [role='button'], [contenteditable='true']",
+                    "button, a, input, textarea, select, label, summary, [role='button'], [role='option'], [contenteditable='true']",
                 )
             ) {
                 return true;
