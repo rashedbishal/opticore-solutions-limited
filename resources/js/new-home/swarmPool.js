@@ -119,12 +119,16 @@ export function createSwarmPool() {
             return true;
         };
         const pickReserve = (except) => {
-            reserve = slots.findIndex((_, i) => i !== except && !used.has(i));
+            // (a free slot that does not hold the category being shown: one that does is for the tiles)
+            reserve = slots.findIndex(
+                (_, i) => i !== except && !used.has(i) && !matching(list, i),
+            );
         };
 
         // the reserve must be a slot no tile uses (tiles never pick it)
         if (!needReserve(list)) reserve = -1;
-        else if (reserve === -1 || used.has(reserve)) pickReserve(-1);
+        else if (reserve === -1 || used.has(reserve) || matching(list, reserve))
+            pickReserve(-1);
 
         // a choice is waiting: nothing usable holds the category yet, so the reserve loads its first item at once
         const usable = candidates(list, false).length > 0;
