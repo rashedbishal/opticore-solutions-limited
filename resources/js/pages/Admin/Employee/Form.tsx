@@ -1,6 +1,6 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -271,6 +271,23 @@ export default function EmployeeForm({
     });
     const errorMap = errors as Record<string, string | undefined>;
     const messages = Object.values(errorMap).filter(Boolean) as string[];
+    const errorBox = useRef<HTMLDivElement>(null);
+    const errorText = messages.join('|');
+
+    // The error box sits at the top of a long form: bring it into view when errors arrive.
+    useEffect(() => {
+        if (errorText !== '') {
+            errorBox.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+        }
+    }, [errorText]);
+
+    const fieldError = (id: string) =>
+        errorMap[id] ? (
+            <p className="mt-1 text-xs text-red-400">{errorMap[id]}</p>
+        ) : null;
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -299,9 +316,10 @@ export default function EmployeeForm({
                 type={type}
                 value={String(data[id] ?? '')}
                 onChange={(e) => setData(id, e.target.value as never)}
-                className={INPUT}
+                className={`${INPUT} ${errorMap[id] ? 'border-red-500/60' : ''}`}
                 {...extra}
             />
+            {fieldError(id)}
         </div>
     );
 
@@ -326,7 +344,7 @@ export default function EmployeeForm({
                             : Number(e.target.value)) as never,
                     )
                 }
-                className={INPUT}
+                className={`${INPUT} ${errorMap[id] ? 'border-red-500/60' : ''}`}
             >
                 {blank !== undefined && <option value="">{blank}</option>}
                 {options.map((option) => (
@@ -335,6 +353,7 @@ export default function EmployeeForm({
                     </option>
                 ))}
             </GlassSelect>
+            {fieldError(id)}
         </div>
     );
 
@@ -361,7 +380,14 @@ export default function EmployeeForm({
                 </div>
 
                 {messages.length > 0 && (
-                    <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+                    <div
+                        ref={errorBox}
+                        role="alert"
+                        className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300"
+                    >
+                        <p className="mb-1 font-semibold">
+                            Please fix these before saving:
+                        </p>
                         {messages.map((message) => (
                             <p key={message}>{message}</p>
                         ))}
