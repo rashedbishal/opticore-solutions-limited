@@ -123,7 +123,7 @@ it('shares site settings with the homepage and contact page', function () {
     ]);
     SiteSetting::forgetCache();
 
-    $this->get(route('home'))
+    $this->get(route('oldWeb.home'))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->where('siteSettings.email', 'shared@example.com')

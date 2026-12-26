@@ -198,7 +198,7 @@ it('only shows active testimonials on the homepage in sort order', function () {
     createTestimonial(['name' => 'Second Shown', 'is_active' => true, 'sort_order' => 2]);
     createTestimonial(['name' => 'First Shown', 'is_active' => true, 'sort_order' => 1]);
 
-    $this->get(route('home'))
+    $this->get(route('oldWeb.home'))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Home/Index')
