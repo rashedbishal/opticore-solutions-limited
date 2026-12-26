@@ -123,43 +123,15 @@ export default function OfferEmail() {
             </Link>
 
             {/* Card */}
-            <div
-                className="relative overflow-hidden rounded-2xl"
-                style={{
-                    background: 'linear-gradient(148deg, #0b1020, #070d1a)',
-                    border: '1px solid rgba(124,58,237,0.25)',
-                    boxShadow: '0 0 60px rgba(124,58,237,0.08)',
-                }}
-            >
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/60 to-transparent" />
-
+            <div className="relative rounded-2xl border border-violet-500/15 bg-[#060c1a]/80">
                 {/* Header */}
-                <div
-                    className="px-6 py-4"
-                    style={{
-                        background:
-                            'linear-gradient(90deg, rgba(124,58,237,0.12), rgba(124,58,237,0.04))',
-                        borderBottom: '1px solid rgba(124,58,237,0.15)',
-                    }}
-                >
-                    <div className="flex items-center gap-3">
-                        <div className="flex gap-1.5">
-                            <div
-                                className="h-2.5 w-2.5 rounded-full bg-violet-500"
-                                style={{
-                                    boxShadow: '0 0 6px rgba(124,58,237,0.7)',
-                                }}
-                            />
-                            <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/40" />
-                            <div className="h-2.5 w-2.5 rounded-full bg-green-500/25" />
-                        </div>
-                        <div className="flex items-center gap-2.5">
-                            <ImageIcon className="h-4 w-4 text-violet-400" />
-                            <span className="font-mono text-xs tracking-[0.18em] text-violet-300/80 uppercase">
-                                ◈ Offer Broadcast
-                            </span>
-                        </div>
+                <div className="flex items-center gap-3 border-b border-violet-500/10 px-6 py-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#007aff]/12 text-[#007aff]">
+                        <ImageIcon className="h-4 w-4" />
                     </div>
+                    <h1 className="text-lg font-bold text-white">
+                        Offer Broadcast
+                    </h1>
                 </div>
 
                 {/* Body */}
@@ -185,14 +157,8 @@ export default function OfferEmail() {
                                         : 'border-violet-500/20 bg-white/[0.02] hover:border-violet-400/40 hover:bg-violet-500/5'
                                 }`}
                             >
-                                <div
-                                    className="flex h-14 w-14 items-center justify-center rounded-xl"
-                                    style={{
-                                        background: 'rgba(124,58,237,0.1)',
-                                        border: '1px solid rgba(124,58,237,0.25)',
-                                    }}
-                                >
-                                    <Upload className="h-6 w-6 text-violet-400" />
+                                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#007aff]/12 text-[#007aff]">
+                                    <Upload className="h-6 w-6" />
                                 </div>
                                 <div className="text-center">
                                     <p className="text-sm font-medium text-white">
@@ -304,8 +270,6 @@ export default function OfferEmail() {
                         </motion.button>
                     </div>
                 </form>
-
-                <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
             </div>
         </div>
     );

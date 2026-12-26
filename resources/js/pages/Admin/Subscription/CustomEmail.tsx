@@ -124,43 +124,15 @@ export default function CustomEmail({ subscriberCount }: Props) {
             </Link>
 
             {/* Card */}
-            <div
-                className="relative overflow-hidden rounded-2xl"
-                style={{
-                    background: 'linear-gradient(148deg, #0b1020, #070d1a)',
-                    border: '1px solid rgba(6,182,212,0.2)',
-                    boxShadow: '0 0 60px rgba(6,182,212,0.06)',
-                }}
-            >
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-500/60 to-transparent" />
-
+            <div className="relative rounded-2xl border border-violet-500/15 bg-[#060c1a]/80">
                 {/* Header */}
-                <div
-                    className="px-6 py-4"
-                    style={{
-                        background:
-                            'linear-gradient(90deg, rgba(6,182,212,0.1), rgba(6,182,212,0.03))',
-                        borderBottom: '1px solid rgba(6,182,212,0.12)',
-                    }}
-                >
-                    <div className="flex items-center gap-3">
-                        <div className="flex gap-1.5">
-                            <div
-                                className="h-2.5 w-2.5 rounded-full bg-cyan-500"
-                                style={{
-                                    boxShadow: '0 0 6px rgba(6,182,212,0.7)',
-                                }}
-                            />
-                            <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/40" />
-                            <div className="h-2.5 w-2.5 rounded-full bg-green-500/25" />
-                        </div>
-                        <div className="flex items-center gap-2.5">
-                            <AlignLeft className="h-4 w-4 text-cyan-400" />
-                            <span className="font-mono text-xs tracking-[0.18em] text-cyan-300/80 uppercase">
-                                ◈ Custom Email Composer
-                            </span>
-                        </div>
+                <div className="flex items-center gap-3 border-b border-violet-500/10 px-6 py-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#007aff]/12 text-[#007aff]">
+                        <AlignLeft className="h-4 w-4" />
                     </div>
+                    <h1 className="text-lg font-bold text-white">
+                        Custom Email Composer
+                    </h1>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5 p-6">
@@ -335,8 +307,6 @@ export default function CustomEmail({ subscriberCount }: Props) {
                         </motion.button>
                     </div>
                 </form>
-
-                <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
             </div>
         </div>
     );

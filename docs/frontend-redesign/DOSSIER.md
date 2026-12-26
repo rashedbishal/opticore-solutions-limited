@@ -124,6 +124,23 @@ From your list (decisions in chat):
 - Not done yet: the Brands modal closing glitch (needs the CMS unlocked to see it); the page-built modal rewrite
   (C2); the full traversal of the CMS.
 
+### Merge, modal rewrite and the closing glitch (2026-12-26)
+
+- **Merged Rashed's 8 commits** (CMS home videos, reel captions, phone WebGL limits, no ?debug switches) into the
+  split new home: each change carried into its part (`clipPool.js` per-list pools with rolling, `parts/reelCaption.js`
+  new, reels, swarm, service icons, modal's lazy lens); every ported function compared to his version token by token.
+  Committed and pushed to both remotes (`b371fed8`).
+- **Brands modal closing glitch, fixed for every modal:** a glass card inside a modal (the logo drop zone) is a
+  sheet of its own; on close it grew with the magnified contents and never faded, so it ballooned out of the
+  pane. Its glass now fades with the other pieces inside (`GlassEngine.ts`, the sheet's `uFade`). One line.
+- **C2 / C4 done:** the terminal modals are on `CmsModal` with the shared `components/Admin/CmsDialog.tsx`
+  (`CmsDialogHead`, `CmsDialogActions`, `CmsPasswordField`, worded red/blue glass buttons): Client, Task,
+  Subscription, Meal override, Customer Chat, Order ×2, Transaction ×2, `PendingPaymentsModal`,
+  `CurrentOrdersModal` (both now inside `.cms-glass`, via the new `CmsModalFrame`), `CmsSuccessDialog`,
+  `DeleteLogFileDialog`; the Offer and Custom email pages' cards are the house panel. Texts, steps, fields and
+  handlers unchanged; the eyebrow lines ("Layer 1 of 2") folded into the text.
+- Local note: `public/hot` had gone (an earlier scratch build removes it), so the app served an old build; restored.
+
 ## Open items
 
 - [x] Document the new home (`theme/new-home.md`).
@@ -131,7 +148,10 @@ From your list (decisions in chat):
 - [x] Phase 0 for the CMS, phase 2 (CMS engine and CSS split).
 - [ ] Optional: split the `GlassEngine` class's methods (needs code changes, your decision).
 - [ ] Screenshots for `theme/components.md` (needs you to sign in in a Chrome tab).
-- [ ] CMS bug list (to be discussed).
+- [x] CMS bug list: first batch, modal rewrite and the closing glitch.
+- [ ] `components/Offer/CreateOfferModal.tsx`: its own slate design, portalled outside `.cms-glass`, steps slide with
+      transforms. Needs its own pass.
+- [ ] Full CMS traversal for other theme discrepancies.
 - [ ] Decisions in `known-issues.md` marked "decide" (the SF Pro licence).
 
 ## Points to remember
