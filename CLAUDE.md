@@ -190,6 +190,8 @@ Project milestones (`Projects/Milestones`), date history (`Projects/Deadlines`),
 - Phones have a WebGL context limit of about 9; don't add WebGL layers casually.
 - Videos and images come from the CMS (`home_videos`), are converted by a `low`-queue job and need ffmpeg/ffprobe. An empty list falls back to the built-in clips.
 
+- **Mushak-6.3 tax invoice** (`resources/views/pdf/service-invoice.blade.php`, switched on by the agency setting `invoicing.use_mushak`): follows the NBR form field by field, in Bangla only, in BDT. The registered person's BIN, legal name, challan issue address and the responsible person (name, designation) are `SiteSetting` fields edited under Website settings; a client company's optional BIN is `companies.bin` (client profile, and staff under Companies). It embeds `resources/fonts/NotoSansBengali-*.ttf` because the server has no Bengali font. Supply destination is the client's address, unit "সেবা", supplementary duty 0.
+
 ### Roadmap doc
 `docs/agencyos/` is the source of truth for the planned AgencyOS expansion (modules M1–M21, phases, decisions such as the three-section grouping), split into topic files indexed by `docs/agencyos/README.md`. Check it before building a new CMS module and update its statuses/decisions when one lands. `AGENTS.md` holds the Laravel Boost guidelines (package versions, which skills to activate per domain).
 

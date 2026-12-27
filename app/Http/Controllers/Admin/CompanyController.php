@@ -66,6 +66,7 @@ class CompanyController extends Controller
                     'has_licence' => $c->trade_licence_path !== null,
                     'billing_name' => $c->getAttribute('billing_name'),
                     'billing_email' => $c->getAttribute('billing_email'),
+                    'bin' => $c->getAttribute('bin'),
                 ])->all(),
         ]);
     }
@@ -132,11 +133,11 @@ class CompanyController extends Controller
      */
     public function billing(Request $request, string $company): RedirectResponse
     {
-        $validated = $request->validate(['billing_name' => ['nullable', 'string', 'max:255'], 'billing_email' => ['nullable', 'email', 'max:255']]);
+        $validated = $request->validate(['billing_name' => ['nullable', 'string', 'max:255'], 'billing_email' => ['nullable', 'email', 'max:255'], 'bin' => ['nullable', 'string', 'regex:/^[0-9]{9,13}$/']]);
 
-        $this->find($request, $company)->forceFill(['billing_name' => $validated['billing_name'] ?? null, 'billing_email' => $validated['billing_email'] ?? null])->save();
+        $this->find($request, $company)->forceFill(['billing_name' => $validated['billing_name'] ?? null, 'billing_email' => $validated['billing_email'] ?? null, 'bin' => $validated['bin'] ?? null])->save();
 
-        return back()->with('success', 'Billing contact saved.');
+        return back()->with('success', 'Billing details saved.');
     }
 
     public function storeIndustry(Request $request): RedirectResponse

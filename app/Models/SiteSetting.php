@@ -32,6 +32,12 @@ class SiteSetting extends Model
         'social_behance',
         'social_pinterest',
         'social_tiktok',
+        // the Mushak-6.3 tax invoice (never sent to the public pages)
+        'bin',
+        'legal_name',
+        'challan_address',
+        'responsible_name',
+        'responsible_designation',
     ];
 
     /**

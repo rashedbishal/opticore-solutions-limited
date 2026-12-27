@@ -33,6 +33,11 @@ interface SiteSettingData {
     social_behance: string | null;
     social_pinterest: string | null;
     social_tiktok: string | null;
+    bin?: string | null;
+    legal_name?: string | null;
+    challan_address?: string | null;
+    responsible_name?: string | null;
+    responsible_designation?: string | null;
 }
 
 interface Props {
@@ -120,6 +125,11 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
         social_behance: settings.social_behance ?? '',
         social_pinterest: settings.social_pinterest ?? '',
         social_tiktok: settings.social_tiktok ?? '',
+        bin: settings.bin ?? '',
+        legal_name: settings.legal_name ?? '',
+        challan_address: settings.challan_address ?? '',
+        responsible_name: settings.responsible_name ?? '',
+        responsible_designation: settings.responsible_designation ?? '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -369,6 +379,108 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                                 </div>
                             ),
                         )}
+                    </div>
+                </div>
+
+                <div className={CARD}>
+                    <div className={CARD_ACCENT} />
+                    <h2 className={SECTION_TITLE}>Tax invoice (Mushak-6.3)</h2>
+                    <p className="-mt-4 mb-6 text-xs text-zinc-500">
+                        Printed on the government tax invoice (switch it on
+                        under Configuration &gt; Agency, once the company is VAT
+                        registered). Leave empty until then.
+                    </p>
+                    <div className="grid gap-6 sm:grid-cols-2">
+                        <div>
+                            <label className={LABEL} htmlFor="ws-bin">
+                                BIN (13 digits)
+                            </label>
+                            <input
+                                id="ws-bin"
+                                aria-label="BIN"
+                                inputMode="numeric"
+                                maxLength={13}
+                                value={data.bin}
+                                onChange={(e) =>
+                                    setData(
+                                        'bin',
+                                        e.target.value.replace(/\D/g, ''),
+                                    )
+                                }
+                                className={INPUT}
+                            />
+                        </div>
+                        <div>
+                            <label className={LABEL} htmlFor="ws-legal-name">
+                                Registered person's name
+                            </label>
+                            <input
+                                id="ws-legal-name"
+                                aria-label="Registered person's name"
+                                value={data.legal_name}
+                                onChange={(e) =>
+                                    setData('legal_name', e.target.value)
+                                }
+                                placeholder="Opticore Solutions Limited"
+                                className={INPUT}
+                            />
+                        </div>
+                        <div className="sm:col-span-2">
+                            <label
+                                className={LABEL}
+                                htmlFor="ws-challan-address"
+                            >
+                                Challan issue address
+                            </label>
+                            <textarea
+                                id="ws-challan-address"
+                                aria-label="Challan issue address"
+                                rows={2}
+                                value={data.challan_address}
+                                onChange={(e) =>
+                                    setData('challan_address', e.target.value)
+                                }
+                                placeholder="Empty: the Bangladesh address above is used"
+                                className={INPUT}
+                            />
+                        </div>
+                        <div>
+                            <label
+                                className={LABEL}
+                                htmlFor="ws-responsible-name"
+                            >
+                                Responsible person's name
+                            </label>
+                            <input
+                                id="ws-responsible-name"
+                                aria-label="Responsible person's name"
+                                value={data.responsible_name}
+                                onChange={(e) =>
+                                    setData('responsible_name', e.target.value)
+                                }
+                                className={INPUT}
+                            />
+                        </div>
+                        <div>
+                            <label
+                                className={LABEL}
+                                htmlFor="ws-responsible-designation"
+                            >
+                                Designation
+                            </label>
+                            <input
+                                id="ws-responsible-designation"
+                                aria-label="Designation"
+                                value={data.responsible_designation}
+                                onChange={(e) =>
+                                    setData(
+                                        'responsible_designation',
+                                        e.target.value,
+                                    )
+                                }
+                                className={INPUT}
+                            />
+                        </div>
                     </div>
                 </div>
 

@@ -5,6 +5,7 @@ export interface CompanyInfo {
     name: string;
     phone: string | null;
     address: string | null;
+    bin?: string | null;
     has_licence: boolean;
 }
 
@@ -15,6 +16,7 @@ const FIELD =
 export default function CompanyCard({ company }: { company: CompanyInfo }) {
     const [phone, setPhone] = useState(company.phone ?? '');
     const [address, setAddress] = useState(company.address ?? '');
+    const [bin, setBin] = useState(company.bin ?? '');
     const [licence, setLicence] = useState<File | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -28,6 +30,7 @@ export default function CompanyCard({ company }: { company: CompanyInfo }) {
                     {
                         phone,
                         address,
+                        bin,
                         ...(licence ? { trade_licence: licence } : {}),
                     },
                     {
@@ -68,6 +71,22 @@ export default function CompanyCard({ company }: { company: CompanyInfo }) {
                     id="company_address"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
+                    className={FIELD}
+                />
+            </div>
+            <div>
+                <label
+                    htmlFor="company_bin"
+                    className="mb-1 block text-xs font-bold text-theme-muted"
+                >
+                    BIN (optional, 13 digits, printed on your tax invoices)
+                </label>
+                <input
+                    id="company_bin"
+                    inputMode="numeric"
+                    maxLength={13}
+                    value={bin}
+                    onChange={(e) => setBin(e.target.value.replace(/\D/g, ''))}
                     className={FIELD}
                 />
             </div>

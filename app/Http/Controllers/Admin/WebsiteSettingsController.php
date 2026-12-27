@@ -41,6 +41,12 @@ class WebsiteSettingsController extends Controller
             'social_behance' => ['nullable', 'url', 'max:500'],
             'social_pinterest' => ['nullable', 'url', 'max:500'],
             'social_tiktok' => ['nullable', 'url', 'max:500'],
+            // the Mushak-6.3 tax invoice: the company's BIN is 13 digits (9 or more are accepted)
+            'bin' => ['nullable', 'string', 'regex:/^[0-9]{9,13}$/'],
+            'legal_name' => ['nullable', 'string', 'max:255'],
+            'challan_address' => ['nullable', 'string', 'max:1000'],
+            'responsible_name' => ['nullable', 'string', 'max:255'],
+            'responsible_designation' => ['nullable', 'string', 'max:255'],
         ]);
 
         SiteSetting::current()->update($validated);

@@ -23,6 +23,7 @@ interface Company {
     disabled_features?: string[];
     has_licence?: boolean;
     billing_name?: string | null;
+    bin?: string | null;
     billing_email?: string | null;
 }
 
@@ -55,6 +56,7 @@ function CompanyRow({
     const [billingEmail, setBillingEmail] = useState(
         company.billing_email ?? '',
     );
+    const [bin, setBin] = useState(company.bin ?? '');
 
     return (
         <li className={`${CARD} flex flex-wrap items-center gap-3`}>
@@ -93,6 +95,15 @@ function CompanyRow({
                     onChange={(e) => setBillingEmail(e.target.value)}
                     className="rounded border border-white/10 bg-transparent px-2 py-1"
                 />
+                <input
+                    aria-label="Company BIN"
+                    inputMode="numeric"
+                    maxLength={13}
+                    placeholder="BIN (tax invoice)"
+                    value={bin}
+                    onChange={(e) => setBin(e.target.value.replace(/\D/g, ''))}
+                    className="rounded border border-white/10 bg-transparent px-2 py-1"
+                />
                 <SaveAction
                     label="Save"
                     type="button"
@@ -102,6 +113,7 @@ function CompanyRow({
                             {
                                 billing_name: billingName || null,
                                 billing_email: billingEmail || null,
+                                bin: bin || null,
                             },
                             { preserveScroll: true },
                         )

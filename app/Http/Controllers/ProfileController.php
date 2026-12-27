@@ -73,6 +73,7 @@ class ProfileController extends Controller
                 'name' => $user->company->name,
                 'phone' => $user->company->phone,
                 'address' => $user->company->address,
+                'bin' => $user->company->bin,
                 'has_licence' => $user->company->trade_licence_path !== null,
             ],
         ]);
@@ -89,10 +90,11 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'phone' => ['nullable', 'string', 'max:32'],
             'address' => ['nullable', 'string', 'max:1000'],
+            'bin' => ['nullable', 'string', 'regex:/^[0-9]{9,13}$/'],
             'trade_licence' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
-        $company->fill(['phone' => $validated['phone'] ?? null, 'address' => $validated['address'] ?? null]);
+        $company->fill(['phone' => $validated['phone'] ?? null, 'address' => $validated['address'] ?? null, 'bin' => $validated['bin'] ?? null]);
 
         if ($request->hasFile('trade_licence')) {
             $old = $company->trade_licence_path;
