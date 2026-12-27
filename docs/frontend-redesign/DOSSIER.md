@@ -68,6 +68,7 @@ instructions (2026-12-26); follow them in every interaction.
 | [`theme/components.md`](theme/components.md)   | Every piece, its component and behaviour; the demo comparison                                                        |
 | [`theme/new-home.md`](theme/new-home.md)       | The public home: parts, scroll timeline, how parts talk, glass, placeholders                                         |
 | [`known-issues.md`](known-issues.md)           | Issues and things that don't belong                                                                                  |
+| [`testing/`](testing/README.md)                | The frontend tests: manual and automated, same numbers, with progress and faults                                     |
 | [`UI-CHECKLIST.md`](UI-CHECKLIST.md)           | **Binding.** What has to be right on every page, in every part and state of it                                       |
 | [`brand.md`](brand.md)                         | The final brand guideline of December 2026: colours, typeface, logo rules                                            |
 

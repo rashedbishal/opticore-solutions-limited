@@ -209,6 +209,8 @@ an expert UI/UX researcher (accessibility, ease of use, keyboard, touch, empty a
 `docs/frontend-redesign/UI-CHECKLIST.md`; `node e2e/audit/open.mjs <area>` presses everything and judges what opens.
 Design improvements and bug fixes only: no backend change, no functionality change, and the core theme is never changed,
 only misuse of it is corrected. Floating things use `CmsModal`, `HeaderPanel` or `GlassSelect`, never glass inside glass.
+The frontend tests, manual and automated under the same numbers, are in `docs/frontend-redesign/testing/README.md`: mark them
+there, then run `node e2e/audit/test-progress.mjs`.
 
 **Brand:** the final guideline (December 2026) is summed up in `docs/frontend-redesign/brand.md`: colours, SF Pro, logo rules.
 

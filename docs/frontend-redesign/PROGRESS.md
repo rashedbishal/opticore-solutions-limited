@@ -35,17 +35,29 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 | 4   | Public pages outside `/old-web`   | 17    | 17       | fixed                     | done           |
 | 5   | All 37 sizes, including foldables | 191   | 191      | fixed                     | done           |
 | 5   | Everything that opens             | 174   | 174      | fixed                     | done           |
-| 6   | Automated frontend tests          | –     | –        | –                         | not started    |
-| 7   | Manual testing by hand            | –     | –        | –                         | not started    |
+| 6   | Automated frontend tests          | –     | –        | –                         | list written   |
+| 7   | Manual testing by hand            | –     | –        | –                         | list written   |
 
 "Measured" means opened by `e2e/audit` at 320, 375, 568×320, 768, 844×390, 1024, 1440 and 3840 px.
 
 ## Next
 
 1. Decide whether deletions that happen at once should ask first (C15 in [known-issues.md](known-issues.md)).
-2. Stage 6, the automated tests.
+2. Stage 6: write the automated tests, chapter by chapter, from [testing/README.md](testing/README.md). Its tables hold
+   the progress of stages 6 and 7.
 
 The pages under `/old-web` get no more work, and the new home page stays as it is (project lead, 2026-12-27).
+
+## Found and fixed by simulation (2026-12-27, ninth round: calls and the lock screen)
+
+`e2e/audit/calls.mjs` shows both call windows and the lock screen in 16 states, with a pretended server and line.
+
+- The incoming WhatsApp call box was see-through: its text lay on the page's text and Answer and Decline could not be
+  seen. It, the outgoing call, the running call and the error now use the theme's floating window.
+- The ringing box no longer grows and shrinks, which made its buttons move under the pointer.
+- The staff call window: 44 px buttons, Decline before Answer as in the CMS, framed videos, a readable error.
+- With a dialog open when the screen locked, Tab went to the hidden dialog. The lock window now keeps the keyboard.
+- Not simulated, left to manual testing: real sound, a real WhatsApp call, a real phone ringing.
 
 ## Found and fixed by eye (2026-12-27, second round)
 

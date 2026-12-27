@@ -1,0 +1,99 @@
+# Chapter 4: Public website (automated)
+
+Phase B: Website and accounts. [All chapters](../README.md) · [The same tests, manual](../manual/04-public-website.md)
+
+Marks: ☐ to be written · ◐ an existing test covers a part, finish it · ✅ written and passing · ❌ failing (add the fault number).
+
+## 4.1 Home page: opening and hero
+
+Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.ts`
+
+| Mark | Test | Steps | Must be true | Tool |
+| :-: | --- | --- | --- | --- |
+| ◐ | 4.1.2 | Compare each stage of the scroll with the saved pictures | It looks as before | Playwright |
+| ☐ | 4.1.6 | Reload halfway down the page | The page opens in a sensible place, complete | Playwright |
+| ☐ | 4.1.7 | Open it with Reduce Motion on | All content can be reached without the large movements | Playwright |
+
+## 4.2 Home page: videos, services, clients
+
+Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.ts`
+
+| Mark | Test | Steps | Must be true | Tool |
+| :-: | --- | --- | --- | --- |
+| ☐ | 4.2.3 | Press each of the six service buttons | The matching services or videos are shown | Playwright |
+| ☐ | 4.2.4 | Compare the service names and icons with Categories in the CMS | The same names, icons and order | Playwright |
+| ☐ | 4.2.5 | Read the Clients Success cards | They match Testimonials in the CMS; long quotes fit | Playwright |
+| ☐ | 4.2.6 | Switch off a testimonial or a video in the CMS, reload the home page | It is gone from the home page | Playwright |
+
+## 4.3 Home page: START NOW
+
+Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.ts`
+
+| Mark | Test | Steps | Must be true | Tool |
+| :-: | --- | --- | --- | --- |
+| ☐ | 4.3.1 | Press START NOW | The window opens from the button and is readable | Playwright |
+| ☐ | 4.3.2 | Choose a service, press Continue | The next step opens; going back keeps the choice | Playwright |
+| ☐ | 4.3.3 | Choose Company, Individual and Other's in turn | Each leads where it should | Playwright |
+| ☐ | 4.3.4 | Press Skip and continue | You go on without choosing | Playwright |
+| ☐ | 4.3.5 | Close the window with Escape and by pressing outside | It closes; the page can be scrolled again | Playwright |
+
+## 4.5 Search engines and sharing
+
+Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-seo.spec.ts`
+
+| Mark | Test | Steps | Must be true | Tool |
+| :-: | --- | --- | --- | --- |
+| ☐ | 4.5.1 | Look at the page source and the browser tab | A title, a description and a sharing picture | Playwright |
+| ☐ | 4.5.3 | Open /sitemap.xml and /robots.txt | Both open; the addresses in the sitemap work | Playwright |
+| ☐ | 4.5.4 | Open the home page with JavaScript off | A message or the basic content, not a white page | Playwright |
+
+## 4.6 Old public pages
+
+Signed in as: visitor. Start at: /old-web. Playwright file: `e2e/frontend/04-old-web.spec.ts`
+
+| Mark | Test | Steps | Must be true | Tool |
+| :-: | --- | --- | --- | --- |
+| ◐ | 4.6.1 | Open each page under /old-web | Each opens without an error (these pages get no design work) | Playwright |
+| ☐ | 4.6.2 | Open the old addresses (/contact, /faq, /portfolio and others) | Each leads to its page under /old-web | Playwright |
+| ◐ | 4.6.3 | Send the contact form with good values | A thank-you message | Playwright |
+| ◐ | 4.6.4 | Send it empty and with a wrong email address | Messages at the fields; nothing typed is lost | Vitest |
+| ☐ | 4.6.5 | Filter and search the portfolio, open an item | The right items; pictures and videos open | Playwright |
+| ☐ | 4.6.6 | Open a service page and a Hire Us package | Prices and packages match the CMS; the order button leads to checkout or sign-in | Playwright |
+| ☐ | 4.6.7 | Apply for a job with a PDF file | A confirmation; the application is in the CMS | Playwright |
+| ☐ | 4.6.8 | Read a blog post, filter the list by category | Text and pictures show; the filter works | Playwright |
+| ☐ | 4.6.9 | Subscribe to the newsletter | "Check your inbox"; the link in the email confirms | Playwright |
+| ☐ | 4.6.10 | Open the unsubscribe link | A clear confirmation | Playwright |
+
+## 4.7 Assistant chat for visitors
+
+Signed in as: visitor. Start at: /old-web. Playwright file: `e2e/frontend/04-chat-widget.spec.ts`
+
+| Mark | Test | Steps | Must be true | Tool |
+| :-: | --- | --- | --- | --- |
+| ◐ | 4.7.1 | Open the chat with its button, close it with Escape | It opens beside the button; focus returns | Vitest |
+| ☐ | 4.7.2 | Press a suggested question | It is asked and answered | Playwright |
+| ☐ | 4.7.4 | Send a very long text, an empty text and ten messages quickly | Handled calmly; a clear message when it is too much | Playwright |
+| ☐ | 4.7.5 | Reload and open the chat again | The conversation is still there | Playwright |
+
+## Left to manual testing
+
+| Test | What | Why a script cannot do it |
+| --- | --- | --- |
+| 4.1.1 | Open the home page for the first time on a laptop | Judging movement |
+| 4.1.3 | Scroll slowly from top to bottom, then back up | Judging movement |
+| 4.1.4 | Scroll very fast to the bottom, and drag the scrollbar | Judging movement |
+| 4.1.5 | Read all the text on the way | Reading |
+| 4.2.1 | Watch the ring of videos turn | Judging playback |
+| 4.2.2 | Watch the swarm of tiles | Judging playback |
+| 4.2.7 | Leave the home page open for ten minutes | Needs a real computer |
+| 4.3.6 | Go through it on a phone with your thumb | Real phone |
+| 4.3.7 | Drag and press the liquid button again and again | Judging movement |
+| 4.4.1 | Open it on a recent iPhone in Safari | Real iPhone |
+| 4.4.2 | Open it on a mid-range Android phone in Chrome | Real Android |
+| 4.4.3 | Open it on an old or slow phone | Old phone |
+| 4.4.4 | Turn the phone during a scene | Real phone |
+| 4.4.5 | Open it in the browser inside Facebook, Instagram and WhatsApp | Apps' own browsers |
+| 4.4.6 | Open it with the phone's battery saver on | Phone setting |
+| 4.5.2 | Share the address in WhatsApp and Facebook | Other companies' apps |
+| 4.7.3 | Ask your own question in English and in Bangla | Judging the answer |
+| 4.7.6 | Use it on a phone with the keyboard open | Phone keyboard |
