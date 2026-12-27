@@ -17,6 +17,7 @@ interface Named {
 }
 
 interface Props {
+    can?: { discipline: boolean };
     employee: {
         id: number;
         email: string;
@@ -229,6 +230,7 @@ function ExtraFields({
 }
 
 export default function EmployeeForm({
+    can,
     employee,
     departments,
     designations,
@@ -584,7 +586,7 @@ export default function EmployeeForm({
                     >
                         Back
                     </Link>
-                    {employee && (
+                    {employee && can?.discipline && (
                         <Link
                             href={adminRoutes.employees.offboarding.show.url(
                                 employee.id,

@@ -30,7 +30,6 @@
         <env name="DB_ADMIN_DRIVER" value="pgsql"/>
         <env name="DB_ADMIN_CONNECTION" value="pgsql"/>
         <env name="DB_ADMIN_DATABASE" value="opticore_admin_test"/>
-        <env name="DB_MEAL_DATABASE" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

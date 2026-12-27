@@ -20,7 +20,22 @@ how sure each part is:
 | **Fixed and re-tried with a throwaway test** (the same case that found the bug now behaves correctly; the test was then deleted) | PS-01, 02, 03, 04, 06, 07, 08, 09, 10, 11, 17, 19. PS-05: the form now refuses all seven days (the safety limit in the holiday loop was added but not run). The advance instalment limit (PS-21). Query counts after the fix: Employees 63 to 19, Meal Management 26 to 4, Payroll 16 to 5. |
 | **Fixed in code, covered only by the existing tests still passing** (not tried one by one) | PS-12, 13, 14, 15, 16, 18, 20, 22, 23, 24, 25, 27, the audit-history entries for manual attendance changes and remote days (PS-29), the password check on more payroll actions (PS-31), and in PS-28 the file path is no longer sent to the browser. Also the 16 new indexes, the one-open-leaving-process index, the `RESTRICT` delete rules, the cached attendance settings and the faster approver and counselor lookups (those also run on every CMS page). |
 | **Also changed** | Payslip "unpaid days" now keeps four decimals (a quarter day showed as 0.2 or 0.8; the money was always right). Overlapping seasonal hours are refused. Off days are limited to six, for the company and per person. A "New gross" hint on the Payroll salary row, and the Attendance "Day" label no longer overlaps its date field. |
-| **Not changed** | PS-26 (force a new password at first sign-in), PS-30 (split the `employees` permission), PS-32 (how long to keep résumés) and every item under "Missing features" in section 8: they are decisions or new features. **No permanent tests were added** (your rule: tests when you ask), so the 71 untested routes are still untested. |
+| **Decided and built afterwards** | PS-26 (the owner of an account made by HR must choose their own password at the first sign-in), PS-30 (the Employees permission is split: records, letters and documents stay with `employees`; creating, suspending and switching on accounts is `employees.accounts`; warnings and leaving is `employees.discipline`; everyone who held Employees was given both new ones, so nobody lost anything), PS-32 (job applications and their résumé files are deleted after 12 months, by a daily task at 04:30; change it with `CAREER_RETENTION_MONTHS`, `0` switches it off), and the missing features: job-application status and notes with search, Employees search and paging (25 at a time), and holiday editing (a holiday that has passed keeps its date and kind; only its name can change). |
+
+**Follow-up, same day: tests and a real walk-through.** About 95 permanent tests were added (`tests/Feature/Hr/PeopleStructureRegressionTest.php`
+for every fix, and `HrAdminScreensTest`, `AttendanceAdminTest`, `PayrollAdminTest`, `EvaluationAdminTest` for the screens and actions that had none),
+and the two new migrations were run down, up and up again on a database with data. Then the whole section was used in a browser as real people
+would (throwaway accounts, deleted afterwards): hiring, attendance sign-in, a payroll month from HR through a Super Admin's approval to the
+employee's payslip, a leave request approved by the manager, an evaluation from scoring to publishing, the employee's appeal, and a leaving
+process through to the final settlement and a blocked sign-in. All of it worked. It found three things:
+
+1. **A mistake in my own fix (corrected):** PS-10 had also blocked the final settlement after a leaving process is completed, which is the
+   only place the screen offers it. It is now refused only for a **cancelled** process.
+2. **Usability (fixed afterwards):** after the "confirm your password" step the page reloaded and **what the person typed was lost** (for example a salary
+   amount). The password is now asked in a box on the same page and the same change is sent again once it is right, so nothing is lost.
+   (The "reason" prompt for a few actions still uses its own page.)
+3. **Console noise, not fixed:** an HR user with limited permissions makes repeated `403` calls to `/broadcasting/auth`, because every CMS page asks to
+   listen to channels the person may not use. It does no harm but it is wasteful and fills the browser console.
 
 Whole check set after the fixes: Pint, PHPStan, ESLint, Prettier, TypeScript, 149 front-end tests, the server-side
 build, the bundle budget and all 1,934 PHP tests pass.
@@ -67,7 +82,7 @@ Super Admin, who sees the staff view there). Meal logic was covered by code read
 | ID | Where | What goes wrong | How found | Suggested fix |
 | --- | --- | --- | --- | --- |
 | PS-09 | Meal Management: `eligibleAdmins()` | The lunch roster, counts and the every-minute auto-decline include **suspended and former staff** (they show as "pending", get auto-declined, and inflate the totals). | *Reproduced* (both cases) | Exclude `disabled_at` accounts and employees whose status is `former`. |
-| PS-10 | Offboarding: `settlement()` | The final settlement can still be **edited after the leaving process was cancelled or completed** (only a paid one is locked). | *Reproduced* | Allow edits only while the process is open. |
+| PS-10 | Offboarding: `settlement()` | The final settlement can still be **edited after the leaving process was cancelled** (only a paid one is locked). It is meant to be entered while open or after completion, which is where the screen offers it. | *Reproduced* | Refuse it for a cancelled process. |
 | PS-11 | Evaluations: `mayScore()` | A full-access employee can **score themselves** (the "not yourself" rule is checked only for Team Leaders). | *Reproduced* | Apply the self check before the full-access shortcut. |
 | PS-12 | Letters and change requests: `decideChange()` | Approving a **name change** updates the employee but not the login name, so the two drift apart (the normal edit does update both). It also lets a change be applied to someone who has already left. The approval screen shows **NID and bank numbers in plain text** without an access record. | *By reading* | Update `admins.name` in the same transaction, refuse changes for former employees, mask sensitive values and record the view. |
 | PS-13 | Payroll: `markPaid()` | The status is checked **before** the transaction and the run is not locked. Two quick clicks (or two admins) can both pass and **take each advance instalment twice**. | *By reading* | `lockForUpdate()` the run inside the transaction and re-check its status. |

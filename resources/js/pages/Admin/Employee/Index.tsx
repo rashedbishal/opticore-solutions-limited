@@ -24,17 +24,53 @@ interface Row {
 const HEAD =
     'px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase';
 
+const STATUSES: Record<string, string> = {
+    active: 'Working',
+    offboarding: 'Leaving',
+    suspended: 'Suspended',
+    former: 'Left',
+};
+
 export default function EmployeeIndex({
     employees,
     departments,
     department,
+    filters,
+    paging,
+    can,
 }: {
     employees: Row[];
     departments: { id: number; name: string }[];
     department: number | null;
+    can: { accounts: boolean; discipline: boolean };
+    filters: { q: string; status: string };
+    paging: {
+        total: number;
+        from: number | null;
+        to: number | null;
+        links: { url: string | null; label: string; active: boolean }[];
+    };
 }) {
     const [picked, setPicked] = useState<number[]>([]);
     const [reason, setReason] = useState('');
+    const [search, setSearch] = useState(filters.q);
+    const apply = (next: {
+        q?: string;
+        status?: string;
+        department?: string;
+    }) => {
+        const query: Record<string, string> = {
+            q: next.q ?? search,
+            status: next.status ?? filters.status,
+            department: next.department ?? String(department ?? ''),
+        };
+
+        router.get(
+            adminRoutes.employees.index.url(),
+            Object.fromEntries(Object.entries(query).filter(([, v]) => v)),
+            { preserveState: true, replace: true },
+        );
+    };
 
     return (
         <div className="space-y-6">
@@ -53,12 +89,14 @@ export default function EmployeeIndex({
                     >
                         Staff chat archive
                     </Link>
-                    <Link
-                        href="/admin/employees/discipline"
-                        className="text-sm text-cyan-300"
-                    >
-                        Warnings
-                    </Link>
+                    {can.discipline && (
+                        <Link
+                            href="/admin/employees/discipline"
+                            className="text-sm text-cyan-300"
+                        >
+                            Warnings
+                        </Link>
+                    )}
                     <Link
                         href={adminRoutes.employees.paperwork.index.url()}
                         className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-zinc-200"
@@ -77,31 +115,40 @@ export default function EmployeeIndex({
                     >
                         <Settings className="h-4 w-4" /> Departments and titles
                     </Link>
-                    <AddAction
-                        href={adminRoutes.employees.create.url()}
-                        label="Add employee"
-                    />
+                    {can.accounts && (
+                        <AddAction
+                            href={adminRoutes.employees.create.url()}
+                            label="Add employee"
+                        />
+                    )}
                 </div>
             </div>
 
-            <div>
+            <form
+                className="flex flex-wrap items-center gap-3"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    apply({ q: search });
+                }}
+            >
+                <input
+                    type="search"
+                    aria-label="Search employees"
+                    placeholder="Search name, ID or e-mail"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="min-w-64 rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-sm text-white"
+                />
                 <label
                     htmlFor="department_filter"
-                    className="mr-2 text-sm text-zinc-400"
+                    className="text-sm text-zinc-400"
                 >
                     Department
                 </label>
                 <GlassSelect
                     id="department_filter"
                     value={department ?? ''}
-                    onChange={(e) =>
-                        router.get(
-                            adminRoutes.employees.index.url(),
-                            e.target.value
-                                ? { department: e.target.value }
-                                : {},
-                        )
-                    }
+                    onChange={(e) => apply({ department: e.target.value })}
                     className="rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-sm text-white"
                 >
                     <option value="">All</option>
@@ -111,9 +158,28 @@ export default function EmployeeIndex({
                         </option>
                     ))}
                 </GlassSelect>
-            </div>
+                <GlassSelect
+                    aria-label="Filter by status"
+                    value={filters.status}
+                    onChange={(e) => apply({ status: e.target.value })}
+                    className="rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-sm text-white"
+                >
+                    <option value="">Any status</option>
+                    {Object.entries(STATUSES).map(([key, label]) => (
+                        <option key={key} value={key}>
+                            {label}
+                        </option>
+                    ))}
+                </GlassSelect>
+                <button
+                    type="submit"
+                    className="rounded-lg border border-violet-400/30 bg-violet-600 px-4 py-2 text-sm font-semibold text-white"
+                >
+                    Search
+                </button>
+            </form>
 
-            {picked.length > 0 && (
+            {can.accounts && picked.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
                     {picked.length} selected
                     <input
@@ -185,7 +251,9 @@ export default function EmployeeIndex({
                                     colSpan={8}
                                     className="px-6 py-8 text-center text-sm text-zinc-500"
                                 >
-                                    No employees yet.
+                                    {filters.q || filters.status || department
+                                        ? 'Nobody matches.'
+                                        : 'No employees yet.'}
                                 </td>
                             </tr>
                         )}
@@ -197,6 +265,7 @@ export default function EmployeeIndex({
                                 <td className="px-6 py-2">
                                     <input
                                         type="checkbox"
+                                        disabled={!can.accounts}
                                         aria-label={`Select ${employee.name}`}
                                         checked={picked.includes(employee.id)}
                                         onChange={(e) =>
@@ -255,6 +324,43 @@ export default function EmployeeIndex({
                         ))}
                     </tbody>
                 </table>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-zinc-400">
+                <span>
+                    {paging.total === 0
+                        ? '0 employees'
+                        : `Showing ${paging.from}–${paging.to} of ${paging.total}`}
+                </span>
+                {paging.links.length > 3 && (
+                    <div className="flex flex-wrap gap-1">
+                        {paging.links.map((link, index) => {
+                            const label = link.label
+                                .replace('&laquo;', '«')
+                                .replace('&raquo;', '»')
+                                .replace('Previous', 'Previous')
+                                .replace('Next', 'Next');
+
+                            return link.url ? (
+                                <Link
+                                    key={index}
+                                    href={link.url}
+                                    preserveState
+                                    className={`rounded-lg px-3 py-1.5 ${link.active ? 'bg-violet-600 text-white' : 'border border-white/10 text-zinc-300'}`}
+                                >
+                                    {label}
+                                </Link>
+                            ) : (
+                                <span
+                                    key={index}
+                                    className="px-3 py-1.5 text-zinc-600"
+                                >
+                                    {label}
+                                </span>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </div>
     );

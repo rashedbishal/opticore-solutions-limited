@@ -67,6 +67,12 @@ class GuardStaffSession
             $confirmed = (int) $request->session()->get('password_confirmed_for_'.$admin->getKey(), 0);
 
             if ($confirmed < now()->subMinutes((int) config('security.confirm_minutes'))->getTimestamp()) {
+                // A screen of the CMS asks for the password in a box on the same page and then sends the change again,
+                // so nothing typed is lost; everything else is sent to the confirm page.
+                if ($request->header('X-Inertia')) {
+                    return response()->json(['password_confirmation_required' => true], 423);
+                }
+
                 // They come back to the page they were on and press the button again.
                 $request->session()->put('confirm_return_to', url()->previous());
 

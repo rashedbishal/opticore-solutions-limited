@@ -41,7 +41,9 @@ class EnsureAdminSessionIsCurrent
         $days = (int) config('security.password_days');
         $changed = $admin?->getAttribute('password_changed_at');
 
-        if ($admin && $days > 0 && $changed !== null && Carbon::parse($changed)->lt(now()->subDays($days))
+        $expired = $days > 0 && $changed !== null && Carbon::parse($changed)->lt(now()->subDays($days));
+
+        if ($admin && ($expired || $admin->must_change_password)
             && ! $request->is('two-factor/*', 'staff/password-expired', 'staff/logout', 'admin/logout')) {
             return redirect()->route('staff.password.expired');
         }

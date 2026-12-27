@@ -132,32 +132,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Old meal database (read only, only for the one-time move)
-    |--------------------------------------------------------------------------
-    |
-    | Meal management used to have its own database. It now lives in the main
-    | one; MealDataMover reads the old database from here once, to copy its rows
-    | over (see the copy_legacy_meal_data migration). It is not a connection
-    | anything else uses, and it can be deleted together with the DB_MEAL_*
-    | values once every environment has been moved.
-    |
-    */
-
-    'legacy_meal' => [
-        'host' => env('DB_MEAL_HOST', '127.0.0.1'),
-        'port' => env('DB_MEAL_PORT', '5432'),
-        'database' => env('DB_MEAL_DATABASE'),
-        'username' => env('DB_MEAL_USERNAME', 'postgres'),
-        'password' => env('DB_MEAL_PASSWORD', ''),
-        'charset' => 'utf8',
-        'prefix' => '',
-        'prefix_indexes' => true,
-        'schema' => 'public',
-        'sslmode' => 'prefer',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Migration Repository Table
     |--------------------------------------------------------------------------
     |

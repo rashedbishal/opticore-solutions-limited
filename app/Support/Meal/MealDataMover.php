@@ -3,48 +3,18 @@
 namespace App\Support\Meal;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Throwable;
 
 /**
- * Meal management used to live in its own database. It now lives in the main one, and this copies what the old database
- * held into the main database's meal_* tables (and its change history into audit_logs). It only ever READS the old
- * database, and it never copies over rows that are already there unless told to (a restore of an old backup).
+ * Meal management used to live in its own database. It now lives in the main one, and this copies the rows of an old meal
+ * database (an old backup's meal dump, loaded into a scratch database by RestoreBackup) into the main database's meal_*
+ * tables and its change history into audit_logs. It only ever READS the old database, and it never copies over rows that
+ * are already there unless told to.
  */
 class MealDataMover
 {
     /** @var list<string> */
     public const TABLES = ['meal_settings', 'meal_items', 'meal_holidays', 'meal_cancellations', 'meal_selections'];
-
-    private const LEGACY = 'legacy_meal';
-
-    /**
-     * Open the old meal database from `database.legacy_meal` (read only, kept just for this move).
-     *
-     * @return string|null the connection name, or null when it is not configured or cannot be reached
-     */
-    public function legacyConnection(): ?string
-    {
-        $config = config('database.legacy_meal');
-
-        if (! is_array($config) || blank($config['database'] ?? null)) {
-            return null;
-        }
-
-        config(['database.connections.'.self::LEGACY => $config + ['driver' => 'pgsql']]);
-        DB::purge(self::LEGACY);
-
-        try {
-            DB::connection(self::LEGACY)->getPdo();
-
-            return self::LEGACY;
-        } catch (Throwable $e) {
-            Log::warning('The old meal database could not be reached, so nothing was copied from it: '.$e->getMessage());
-
-            return null;
-        }
-    }
 
     /**
      * @param  string  $from  a connection holding the old meal tables

@@ -728,6 +728,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('attendance', [AdminAttendanceController::class, 'index'])->name('attendance.index');
     Route::get('attendance/holidays', [AdminHolidayController::class, 'index'])->name('attendance.holidays.index');
     Route::post('attendance/holidays', [AdminHolidayController::class, 'store'])->name('attendance.holidays.store');
+    Route::put('attendance/holidays/{holiday}', [AdminHolidayController::class, 'update'])->name('attendance.holidays.update');
     Route::delete('attendance/holidays/{holiday}', [AdminHolidayController::class, 'destroy'])->name('attendance.holidays.destroy');
     Route::get('attendance/leave', [AdminLeaveController::class, 'index'])->name('attendance.leave.index');
     Route::post('attendance/leave/types', [AdminLeaveController::class, 'storeType'])->name('attendance.leave.types.store');
@@ -889,7 +890,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::resource('blogs', AdminBlogController::class)->except(['show']);
     Route::resource('faqs', AdminFaqController::class);
     Route::resource('job-listings', AdminJobListingController::class);
-    Route::resource('job-applications', AdminJobApplicationController::class)->only(['index', 'destroy']);
+    Route::resource('job-applications', AdminJobApplicationController::class)->only(['index', 'update', 'destroy']);
     Route::get('job-applications/{job_application}/resume', [AdminJobApplicationController::class, 'downloadResume'])->name('job-applications.resume');
     Route::resource('brands', BrandController::class)->except(['show', 'create', 'edit']);
     Route::resource('home-videos', AdminHomeVideoController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['home-videos' => 'home_video']);

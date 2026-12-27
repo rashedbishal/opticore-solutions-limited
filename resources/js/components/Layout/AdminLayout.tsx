@@ -78,6 +78,7 @@ import LeadNavGroup, {
 } from '@/components/Admin/LeadNavGroup';
 import { Notice, Notices } from '@/components/Admin/Notices';
 import NotificationListener from '@/components/Admin/NotificationListener';
+import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
 import PageIntro from '@/components/Layout/PageIntro';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
@@ -787,6 +788,7 @@ export default function AdminLayout({
                 {title && <Head title={`${title} — CMS`} />}
 
                 <CmsLoadingOverlay />
+                <PasswordConfirmModal />
                 {/* the lock sits directly in the CMS area so it covers the sidebar and top bar too */}
                 <IdleLock />
                 <AskDialog />

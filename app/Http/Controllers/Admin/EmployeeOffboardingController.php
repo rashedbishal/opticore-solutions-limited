@@ -7,8 +7,11 @@ use App\Models\Employee;
 use App\Models\Offboarding as OffboardingRecord;
 use App\Models\OffboardingItem;
 use App\Support\Staff\Offboarding;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -17,9 +20,23 @@ use Inertia\Response;
 /**
  * HR: an employee leaving. Access is by the `employees` permission key.
  */
-class EmployeeOffboardingController extends Controller
+class EmployeeOffboardingController extends Controller implements HasMiddleware
 {
     public function __construct(private readonly Offboarding $offboarding) {}
+
+    /**
+     * Leaving the company is held apart from the Employees permission.
+     *
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array
+    {
+        return [new Middleware(function (Request $request, Closure $next) {
+            abort_unless($request->user('admin')?->canAccess('employees.discipline'), 403, 'You may not handle leaving.');
+
+            return $next($request);
+        })];
+    }
 
     public function show(Employee $employee): Response
     {
@@ -87,8 +104,10 @@ class EmployeeOffboardingController extends Controller
             'paid' => ['boolean'],
         ]);
 
-        if (! $offboarding->isOpen()) {
-            return back()->with('error', 'This leaving process is closed, so the settlement cannot be changed.');
+        // The settlement is worked out around the last day, so it can be entered while the process is open and after it
+        // is completed (that is where the screen offers it); a cancelled process means the person stayed, so none is due.
+        if ($offboarding->status === 'cancelled') {
+            return back()->with('error', 'This leaving process was cancelled, so there is no settlement to record.');
         }
 
         if ($offboarding->settlement_paid_at !== null) {

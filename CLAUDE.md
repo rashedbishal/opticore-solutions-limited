@@ -62,7 +62,7 @@ Appended to every web request in `bootstrap/app.php`: `ScanUploads` (virus scan 
 Three queues, served in order: `high` (payment invoice email, call pushes), `default`, `low` (bulk mail, imports, media conversion). Pick one with `onQueue()` in new jobs. Horizon's worker timeout is 60 s.
 
 ### Meal Management CMS
-Office lunch program under `/admin/meal-management`, `meal_*` tables in the main database (it used to have its own database; moved by the `copy_legacy_meal_data` migration); never join its tables against `User`/`Admin`/business tables. `MealScheduleService` is the single source of truth for whether selection is open (don't reimplement the window check), and `MealClock` holds the timezone. Details: [`docs/architecture/meal-management.md`](docs/architecture/meal-management.md).
+Office lunch program under `/admin/meal-management`, `meal_*` tables in the main database (it used to have its own database, moved in December 2026); never join its tables against `User`/`Admin`/business tables. `MealScheduleService` is the single source of truth for whether selection is open (don't reimplement the window check), and `MealClock` holds the timezone. Details: [`docs/architecture/meal-management.md`](docs/architecture/meal-management.md).
 
 ### Admin permission system
 `app/Support/AdminPermissions.php` is the **single source of truth** for grantable CMS sections. Each `key` must simultaneously match:

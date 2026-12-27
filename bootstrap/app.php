@@ -7,6 +7,7 @@ use App\Console\Commands\CloseAttendanceDays;
 use App\Console\Commands\ExpireOrderDrafts;
 use App\Console\Commands\ExpireQuotations;
 use App\Console\Commands\PostBooks;
+use App\Console\Commands\PruneJobApplications;
 use App\Console\Commands\PruneOrphanedCheckoutUploads;
 use App\Console\Commands\RehearseBackupRestore;
 use App\Console\Commands\RemindClientsToReply;
@@ -221,6 +222,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Payment reminders for unpaid invoices, once each, at 9 am Dhaka time.
         $schedule->command(SendInvoiceReminders::class)->dailyAt('09:00')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(CloseAttendanceDays::class)->everyTenMinutes()->withoutOverlapping();
+        $schedule->command(PruneJobApplications::class)->dailyAt('04:30')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(SendHrReminders::class)->dailyAt('08:45')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(SendMeetingReminders::class)->hourly()->withoutOverlapping();
         $schedule->command(PostBooks::class)->dailyAt('23:30')->timezone('Asia/Dhaka')->withoutOverlapping();
