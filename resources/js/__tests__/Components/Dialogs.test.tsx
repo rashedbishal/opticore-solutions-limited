@@ -9,10 +9,11 @@ import { domMax, LazyMotion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import AskDialog from '@/components/Admin/AskDialog';
+import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import CmsModal from '@/components/Admin/CmsModal';
 import HeaderPanel from '@/components/Admin/HeaderPanel';
 import { Notice, Notices } from '@/components/Admin/Notices';
-import { ask, askWhy } from '@/lib/ask';
+import { ask, askDelete, askWhy } from '@/lib/ask';
 
 function Form() {
     const [open, setOpen] = useState(false);
@@ -162,5 +163,39 @@ describe('Notice', () => {
         );
         fireEvent.click(screen.getByLabelText('Close message'));
         expect(close).toHaveBeenCalled();
+    });
+});
+
+describe('deleting', () => {
+    it('names the item and goes ahead only after the yes', async () => {
+        render(
+            <LazyMotion features={domMax}>
+                <AskDialog />
+            </LazyMotion>,
+        );
+        let answer = askDelete('Event film');
+        fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+        await expect(answer).resolves.toBe(false);
+
+        answer = askDelete('Event film', 'Remove');
+        expect(
+            await screen.findByRole('dialog', { name: 'Remove “Event film”?' }),
+        ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+        await expect(answer).resolves.toBe(true);
+    });
+
+    it('shows the name in the dialog of the lists', () => {
+        render(
+            <LazyMotion features={domMax}>
+                <CmsDeleteDialog
+                    open
+                    name="How do I pay?"
+                    onConfirm={() => {}}
+                    onCancel={() => {}}
+                />
+            </LazyMotion>,
+        );
+        expect(screen.getByText('Delete “How do I pay?”?')).toBeInTheDocument();
     });
 });

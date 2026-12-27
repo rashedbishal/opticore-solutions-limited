@@ -40,7 +40,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | Phase | Chapter | Tests | To write | Partly | Passing | Failing |
 | --- | --- | --: | --: | --: | --: | --: |
 | A | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md) | 38 | 30 | 8 | 0 | 0 |
-| A | [2. Components and interactions](automated/02-components-and-interactions.md) | 49 | 31 | 18 | 0 | 0 |
+| A | [2. Components and interactions](automated/02-components-and-interactions.md) | 49 | 30 | 18 | 1 | 0 |
 | A | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md) | 25 | 13 | 6 | 6 | 0 |
 | B | [4. Public website](automated/04-public-website.md) | 29 | 24 | 5 | 0 | 0 |
 | B | [5. Sign-in, accounts and security](automated/05-sign-in-accounts-and-security.md) | 47 | 39 | 6 | 2 | 0 |
@@ -53,7 +53,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](automated/12-cms-website-and-money.md) | 48 | 38 | 10 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](automated/13-whole-journeys-and-live-updates-between-people.md) | 17 | 17 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](automated/14-browsers-speed-faults-and-paper.md) | 15 | 13 | 0 | 2 | 0 |
-| | **All** | **582** | **484** | **83** | **15** | **0** |
+| | **All** | **582** | **483** | **83** | **16** | **0** |
 
 <!-- /automated -->
 

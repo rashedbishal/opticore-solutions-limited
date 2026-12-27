@@ -42,7 +42,7 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 ## Next
 
-1. Decide whether deletions that happen at once should ask first (C15 in [known-issues.md](known-issues.md)).
+1. Done: every delete asks first and names the item (decided 2026-12-27; C15 and C16 in [known-issues.md](known-issues.md)).
 2. Stage 6: write the automated tests, chapter by chapter, from [testing/README.md](testing/README.md). Its tables hold
    the progress of stages 6 and 7.
 

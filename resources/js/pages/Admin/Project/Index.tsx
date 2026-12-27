@@ -5,6 +5,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -73,7 +74,8 @@ function StatusRow({ status }: { status: Status }) {
             <button
                 type="button"
                 className={BUTTON}
-                onClick={() =>
+                onClick={async () =>
+                    (await askDelete(status.name, 'Remove')) &&
                     router.delete(routes.destroy.url(status.id), {
                         preserveScroll: true,
                     })

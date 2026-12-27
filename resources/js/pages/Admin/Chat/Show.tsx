@@ -29,7 +29,11 @@ interface Props {
 export default function ChatShow({ chatSession, sessions }: Props) {
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -39,13 +43,14 @@ export default function ChatShow({ chatSession, sessions }: Props) {
     const handleDelete = (id: number) => {
         requestDelete(() => {
             destroy(adminRoutes.chats.destroy.url(id));
-        });
+        }, chatSession.title ?? 'Untitled chat');
     };
 
     return (
         <>
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

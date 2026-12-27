@@ -53,7 +53,11 @@ export default function PortfolioSubCategoryIndex({
     const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -61,9 +65,12 @@ export default function PortfolioSubCategoryIndex({
     const cancelDelete = () => setDeleteTarget(null);
 
     const handleDelete = (slug: string) => {
-        requestDelete(() => {
-            destroy(adminRoutes.subCategories.destroy.url(slug));
-        });
+        requestDelete(
+            () => {
+                destroy(adminRoutes.subCategories.destroy.url(slug));
+            },
+            subCategories.data.find((item) => item.slug === slug)?.name,
+        );
     };
 
     const hasPagination =
@@ -73,6 +80,7 @@ export default function PortfolioSubCategoryIndex({
         <div className="space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

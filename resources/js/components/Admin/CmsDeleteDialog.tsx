@@ -4,6 +4,8 @@ import CmsModal from './CmsModal';
 
 interface Props {
     open: boolean;
+    /** what is deleted, shown in the question */
+    name?: string;
     message?: string;
     onConfirm: () => void;
     onCancel: () => void;
@@ -12,6 +14,7 @@ interface Props {
 /** "Are you sure?" before something is deleted: the CMS glass modal, with round icon-only Cancel and Delete. */
 export function CmsDeleteDialog({
     open,
+    name,
     message = 'This action cannot be undone.',
     onConfirm,
     onCancel,
@@ -30,9 +33,9 @@ export function CmsDeleteDialog({
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#ff383c]/15 text-[#ff383c]">
                     <Trash2 className="h-5 w-5" />
                 </div>
-                <div className="flex-1 pt-0.5">
-                    <h2 className="text-lg font-bold text-white">
-                        Delete this?
+                <div className="min-w-0 flex-1 pt-0.5">
+                    <h2 className="text-lg font-bold wrap-anywhere text-white">
+                        {name ? `Delete “${name}”?` : 'Delete this?'}
                     </h2>
                     <p className="mt-1 text-sm text-[#3a3f55]">{message}</p>
                 </div>

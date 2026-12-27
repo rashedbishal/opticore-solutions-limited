@@ -35,7 +35,8 @@ springs, material, colours, type). A part that misbehaves is corrected so that i
 ## Buttons, links, tabs, switches
 
 - [ ] Every state looks different: resting, pointed at, pressed, focused, chosen, busy, not available.
-- [ ] One main button per view. The chosen tab is unmistakable. Destructive actions are red, apart, and ask first.
+- [ ] One main button per view. The chosen tab is unmistakable. Destructive actions are red, apart, and ask first,
+      naming the item (`askDelete(name)`; `node e2e/audit/deletes.mjs <area>` checks it).
 - [ ] The words say what happens ("Save changes"). An icon alone has a name (`aria-label`).
 - [ ] At least 24 x 24 px, and 40 px or more for what is used often on a phone, with space between neighbours.
 - [ ] White text only on a filled colour. Check it inside dialogs too: they are tinted by other rules than the page.

@@ -40,6 +40,7 @@ export default function ServiceIndex({
         <div className="space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={services.find((s) => s.id === deleteTarget)?.name}
                 onConfirm={() => {
                     if (deleteTarget) {
                         destroy(adminRoutes.services.destroy.url(deleteTarget));

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
@@ -311,7 +312,8 @@ export default function Companies({
                             type="button"
                             title="Remove"
                             className={BUTTON}
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(i.name, 'Remove')) &&
                                 router.delete(
                                     routes.industries.destroy.url(i.id),
                                     { preserveScroll: true },

@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import { askDelete } from '@/lib/ask';
 import { shortDate } from '@/lib/money';
 import orderDrafts from '@/routes/order-drafts';
 
@@ -115,7 +116,8 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
                                 <button
                                     type="button"
                                     aria-label={`Delete ${draft.service} draft`}
-                                    onClick={() =>
+                                    onClick={async () =>
+                                        (await askDelete(draft.service)) &&
                                         destroy(
                                             orderDrafts.destroy.url(draft.id),
                                         )

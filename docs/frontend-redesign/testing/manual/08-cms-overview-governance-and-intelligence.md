@@ -80,7 +80,7 @@ Signed in as: mother admin. Start at: /admin/ai-assistant, /admin/automation
 | Mark | Test | Do this | You should see | |
 | :-: | --- | --- | --- | --- |
 | ☐ | 8.5.1 | Add information for the assistant, approve it | The visitor chat uses it |  |
-| ☐ | 8.5.2 | Edit and delete information | Works; note whether deleting asks first (C15) |  |
+| ☐ | 8.5.2 | Edit and delete information | Works; deleting asks first and names the item |  |
 | ☐ | 8.5.3 | Turn the assistant off | The website chat says so or hides |  |
 | ☐ | 8.5.4 | Read "What it has said" | Conversations are complete and in order |  |
 | ☐ | 8.5.5 | Judge ten answers about services, prices and complaints | True, polite, and handed to a person when needed | **Hand** |

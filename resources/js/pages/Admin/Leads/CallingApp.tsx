@@ -11,6 +11,7 @@ import {
 } from '@/components/Admin/Leads/ui';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { api } from '@/lib/apiFetch';
+import { askDelete } from '@/lib/ask';
 import { formatDateTime } from '@/lib/leadColors';
 import appRoutes from '@/routes/admin/leads/calling-app';
 
@@ -95,7 +96,11 @@ export default function CallingApp({ device, release }: Props) {
                             </button>
                             <button
                                 type="button"
-                                onClick={() =>
+                                onClick={async () =>
+                                    (await askDelete(
+                                        'this phone',
+                                        'Disconnect',
+                                    )) &&
                                     router.delete(appRoutes.disconnect.url(), {
                                         preserveScroll: true,
                                     })

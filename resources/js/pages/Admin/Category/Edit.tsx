@@ -95,7 +95,11 @@ const HEADING_SECTIONS: { id: keyof Headings; label: string }[] = [
 export default function CategoryEdit({ category, allowed_colors }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -220,14 +224,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
     };
 
     const removePortfolioItem = (itemId: number) => {
-        requestDelete(() => {
-            destroyItem(
-                adminRoutes.categories.gallery.destroy.url({
-                    category: category.id,
-                    item: itemId,
-                }),
-            );
-        });
+        requestDelete(
+            () => {
+                destroyItem(
+                    adminRoutes.categories.gallery.destroy.url({
+                        category: category.id,
+                        item: itemId,
+                    }),
+                );
+            },
+            category.portfolio_items.find((item) => item.id === itemId)?.title,
+        );
     };
 
     const uploadFloatingImages: FormEventHandler = (e) => {
@@ -255,7 +262,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     category.id,
                 ),
             );
-        });
+        }, 'Card images');
     };
 
     return (
@@ -266,6 +273,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
             />
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

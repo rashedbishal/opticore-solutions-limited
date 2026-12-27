@@ -49,7 +49,11 @@ export default function BrandIndex({ brands }: Props) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -128,9 +132,12 @@ export default function BrandIndex({ brands }: Props) {
     };
 
     const handleDelete = (id: number) => {
-        requestDelete(() => {
-            router.delete(`/admin/brands/${id}`);
-        });
+        requestDelete(
+            () => {
+                router.delete(`/admin/brands/${id}`);
+            },
+            brands.data.find((item) => item.id === id)?.name,
+        );
     };
 
     const hasPagination = brands.links.filter((l) => l.url !== null).length > 2;
@@ -143,6 +150,7 @@ export default function BrandIndex({ brands }: Props) {
             />
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

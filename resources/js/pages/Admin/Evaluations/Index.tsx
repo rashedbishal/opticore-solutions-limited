@@ -5,6 +5,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import WinnersCard from '@/components/Evaluations/WinnersCard';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -137,7 +138,8 @@ function Markers({
                         <button
                             type="button"
                             className="ml-2 text-red-300"
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(m.name, 'Remove')) &&
                                 router.delete(
                                     `/admin/evaluations/markers/${m.id}`,
                                     { preserveScroll: true },

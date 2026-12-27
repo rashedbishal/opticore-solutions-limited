@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -414,7 +415,8 @@ export default function AttendanceIndex({
                         <button
                             type="button"
                             className="text-xs text-red-300"
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(s.name, 'Remove')) &&
                                 router.delete(
                                     routes.seasons.destroy.url(s.id),
                                     {

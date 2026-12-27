@@ -48,7 +48,7 @@ Signed in as: mother admin. Start at: /admin/projects. Playwright file: `e2e/fro
 | ☐ | 10.3.3 | Add a task with hours, a person and a date | It is in the project and in their list | Playwright |
 | ☐ | 10.3.4 | Change a date | You are asked why; the history shows it | Playwright |
 | ☐ | 10.3.5 | Move a task between people | Both are told; the history shows it | Playwright |
-| ☐ | 10.3.6 | Delete a task | Note whether it asks first (C15) | Playwright |
+| ☐ | 10.3.6 | Delete a task | It asks first and names the task | Playwright |
 | ☐ | 10.3.7 | Add, finish and move a milestone | The client sees the right state | Playwright |
 | ☐ | 10.3.8 | Upload a version, share it with the client | They can open it; the version number goes up | Playwright |
 | ☐ | 10.3.9 | Add a link instead of a file | It opens in a new tab | Playwright |
@@ -69,7 +69,7 @@ Signed in as: mother admin. Start at: /admin/projects/templates. Playwright file
 | :-: | --- | --- | --- | --- |
 | ☐ | 10.4.1 | Make a template with tasks that wait for each other | The order is clear | Playwright |
 | ☐ | 10.4.2 | Trial run | Dates and people are shown; nothing is made | Playwright |
-| ☐ | 10.4.3 | Use it, duplicate it, delete it | Works; note whether deleting asks first (C15) | Playwright |
+| ☐ | 10.4.3 | Use it, duplicate it, delete it | Works; deleting asks first and names the item | Playwright |
 | ☐ | 10.4.4 | Add, rename and delete a status | Projects show it; one in use cannot be deleted | Playwright |
 | ☐ | 10.4.5 | Change the closing rules | The next closing follows them | Playwright |
 | ☐ | 10.4.6 | Workload | Who has too much stands out; the hours add up | Playwright |

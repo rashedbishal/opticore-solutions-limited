@@ -46,7 +46,11 @@ export default function ChatIndex({ sessions }: Props) {
     const { delete: destroy } = useForm();
     const [expandedId, setExpandedId] = useState<number | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -57,9 +61,13 @@ export default function ChatIndex({ sessions }: Props) {
         e.preventDefault();
         e.stopPropagation();
 
-        requestDelete(() => {
-            destroy(adminRoutes.chats.destroy.url(id));
-        });
+        requestDelete(
+            () => {
+                destroy(adminRoutes.chats.destroy.url(id));
+            },
+            sessions.data.find((item) => item.id === id)?.title ??
+                'Untitled chat',
+        );
     };
 
     const toggleExpand = (id: number) => {
@@ -73,6 +81,7 @@ export default function ChatIndex({ sessions }: Props) {
         <div className="mx-auto max-w-6xl space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

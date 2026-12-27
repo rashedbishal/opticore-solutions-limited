@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -128,7 +129,8 @@ export default function Automation({
                         <button
                             type="button"
                             className="text-xs text-red-300"
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(r.name)) &&
                                 router.delete(routes.destroy.url(r.id), {
                                     preserveScroll: true,
                                 })

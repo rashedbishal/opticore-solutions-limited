@@ -47,7 +47,11 @@ function decodePaginationLabel(label: string): string {
 export default function JobApplicationIndex({ jobApplications }: Props) {
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -55,9 +59,12 @@ export default function JobApplicationIndex({ jobApplications }: Props) {
     const cancelDelete = () => setDeleteTarget(null);
 
     const handleDelete = (id: number) => {
-        requestDelete(() => {
-            destroy(adminRoutes.jobApplications.destroy.url(id));
-        });
+        requestDelete(
+            () => {
+                destroy(adminRoutes.jobApplications.destroy.url(id));
+            },
+            jobApplications.data.find((item) => item.id === id)?.name,
+        );
     };
 
     const hasPagination =
@@ -67,6 +74,7 @@ export default function JobApplicationIndex({ jobApplications }: Props) {
         <div className="space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
                 message="This will permanently delete the application and its uploaded resume file."

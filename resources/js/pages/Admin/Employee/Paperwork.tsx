@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -100,7 +101,8 @@ export default function Paperwork({
                     <button
                         type="button"
                         className="text-xs text-red-300"
-                        onClick={() =>
+                        onClick={async () =>
+                            (await askDelete(t.title)) &&
                             router.delete(routes.templates.destroy.url(t.id), {
                                 preserveScroll: true,
                             })

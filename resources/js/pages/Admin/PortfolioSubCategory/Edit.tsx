@@ -80,7 +80,11 @@ export default function PortfolioSubCategoryEdit({
 }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -262,14 +266,18 @@ export default function PortfolioSubCategoryEdit({
     };
 
     const removeMedia = (portfolioId: number) => {
-        requestDelete(() => {
-            destroyMedia(
-                adminRoutes.subCategories.gallery.destroy.url({
-                    sub_category: subCategory.slug,
-                    portfolio: portfolioId,
-                }),
-            );
-        });
+        requestDelete(
+            () => {
+                destroyMedia(
+                    adminRoutes.subCategories.gallery.destroy.url({
+                        sub_category: subCategory.slug,
+                        portfolio: portfolioId,
+                    }),
+                );
+            },
+            subCategory.gallery.find((item) => item.id === portfolioId)?.alt ??
+                undefined,
+        );
     };
 
     return (
@@ -280,6 +288,7 @@ export default function PortfolioSubCategoryEdit({
             />
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

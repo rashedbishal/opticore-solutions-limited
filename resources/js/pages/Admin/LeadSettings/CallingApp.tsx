@@ -6,6 +6,7 @@ import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CARD, CARD_TITLE, INPUT, LABEL } from '@/components/Admin/Leads/ui';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { api } from '@/lib/apiFetch';
+import { askDelete } from '@/lib/ask';
 import { formatDateTime } from '@/lib/leadColors';
 import settings from '@/routes/admin/lead-settings/calling-app';
 
@@ -155,7 +156,11 @@ export default function CallingAppSettings({
                         {firebase && (
                             <button
                                 type="button"
-                                onClick={() =>
+                                onClick={async () =>
+                                    (await askDelete(
+                                        'the calling app key',
+                                        'Remove',
+                                    )) &&
                                     router.delete(
                                         settings.firebase.destroy.url(),
                                         { preserveScroll: true },
@@ -206,7 +211,11 @@ export default function CallingAppSettings({
                         {staffAppFirebase && (
                             <button
                                 type="button"
-                                onClick={() =>
+                                onClick={async () =>
+                                    (await askDelete(
+                                        'the staff app key',
+                                        'Remove',
+                                    )) &&
                                     router.delete(
                                         settings.staffAppFirebase.destroy.url(),
                                         { preserveScroll: true },
@@ -263,7 +272,11 @@ export default function CallingAppSettings({
                     {release && (
                         <button
                             type="button"
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(
+                                    'the app download',
+                                    'Remove',
+                                )) &&
                                 router.delete(settings.apk.destroy.url(), {
                                     preserveScroll: true,
                                 })

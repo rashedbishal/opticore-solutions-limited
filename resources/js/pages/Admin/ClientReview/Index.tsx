@@ -218,8 +218,11 @@ function ReviewCard({
 function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
     const [grouped, setGrouped] = useState(serverGrouped);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDeleteReview = (action: () => void) =>
+    const [deleteName, setDeleteName] = useState('');
+    const requestDeleteReview = (action: () => void, name = '') => {
+        setDeleteName(name);
         setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -285,25 +288,31 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
         subCategoryId: number,
         reviewId: number,
     ) => {
-        requestDeleteReview(() => {
-            setGrouped((prev) => ({
-                ...prev,
-                [catSlug]: prev[catSlug].map((sg) =>
-                    sg.sub_category_id === subCategoryId
-                        ? {
-                              ...sg,
-                              reviews: sg.reviews.filter(
-                                  (r) => r.id !== reviewId,
-                              ),
-                          }
-                        : sg,
-                ),
-            }));
+        const name = grouped[catSlug]
+            .find((sg) => sg.sub_category_id === subCategoryId)
+            ?.reviews.find((r) => r.id === reviewId)?.username;
+        requestDeleteReview(
+            () => {
+                setGrouped((prev) => ({
+                    ...prev,
+                    [catSlug]: prev[catSlug].map((sg) =>
+                        sg.sub_category_id === subCategoryId
+                            ? {
+                                  ...sg,
+                                  reviews: sg.reviews.filter(
+                                      (r) => r.id !== reviewId,
+                                  ),
+                              }
+                            : sg,
+                    ),
+                }));
 
-            router.delete(adminRoutes.clientReviews.destroy.url(reviewId), {
-                preserveScroll: true,
-            });
-        });
+                router.delete(adminRoutes.clientReviews.destroy.url(reviewId), {
+                    preserveScroll: true,
+                });
+            },
+            name && `Review by ${name}`,
+        );
     };
 
     const categoryKeys = Object.keys(grouped);
@@ -312,6 +321,7 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
         <AdminLayout title="Review Control">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

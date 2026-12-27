@@ -105,7 +105,11 @@ export default function UserIndex({
     const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -126,7 +130,7 @@ export default function UserIndex({
 
         requestDelete(() => {
             destroy(adminRoutes.users.destroy.url(user.id));
-        });
+        }, user.name);
     };
 
     const [search, setSearch] = useState(filters.search ?? '');
@@ -181,6 +185,7 @@ export default function UserIndex({
             />
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

@@ -51,3 +51,7 @@ export const ask = async (text: string, options: Options = {}) =>
 
 export const askWhy = (text: string, options: Options = {}) =>
     put(text, true, options);
+
+/** Before anything is deleted: names it, so a wrong click is seen. `verb` is the word on the button that was pressed. */
+export const askDelete = (name: string, verb = 'Delete') =>
+    ask(`${verb} “${name}”?`, { yes: verb, danger: true });

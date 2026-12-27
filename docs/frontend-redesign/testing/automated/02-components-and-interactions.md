@@ -74,7 +74,7 @@ Signed in as: mother admin. Start at: /admin/faqs and others. Playwright file: `
 | ◐ | 2.5.6 | Open a long dialog on a phone on its side | It scrolls and its last button can be reached | Audit script |
 | ☐ | 2.5.7 | Delete something, answer Cancel | Nothing is deleted | Playwright |
 | ☐ | 2.5.8 | Delete something, answer Delete | It disappears and a notice says so | Playwright |
-| ☐ | 2.5.9 | Look for deletions that happen without a question | Each one is noted under C15 of known-issues.md | Playwright |
+| ✅ | 2.5.9 | Press the delete button of every kind of item | Each asks first and names the item; nothing is deleted before the yes | Audit script |
 | ◐ | 2.5.10 | Save something | A green notice at the top right; a screen reader reads it; it can be closed | Vitest |
 | ◐ | 2.5.11 | Make an error happen | A red notice that says what to do; it stays until closed | Vitest |
 | ◐ | 2.5.12 | Open the notifications panel, then the call alerts panel | They open under their buttons; opening one closes the other | Audit script |

@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -155,7 +156,8 @@ export default function Leave({
                             <button
                                 type="button"
                                 className={`${BUTTON} border-red-500/30 text-red-400 hover:bg-red-500/10`}
-                                onClick={() =>
+                                onClick={async () =>
+                                    (await askDelete(t.name)) &&
                                     router.delete(
                                         routes.types.destroy.url(t.id),
                                         {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -67,7 +68,8 @@ export default function Holidays({ year, holidays }: Props) {
                                 <button
                                     type="button"
                                     className="text-xs text-red-300"
-                                    onClick={() =>
+                                    onClick={async () =>
+                                        (await askDelete(h.name, 'Remove')) &&
                                         router.delete(
                                             routes.destroy.url(h.id),
                                             {

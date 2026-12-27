@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useSyncExternalStore } from 'react';
+import AskDialog from '@/components/Admin/AskDialog';
 import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
 import AppLayout from '@/components/Layout/AppLayout';
 import CmsBackground from './CmsBackground';
@@ -34,6 +35,7 @@ export function ClientGlass({ children }: { children: ReactNode }) {
         return (
             <div className="client-glass-dark">
                 <CmsLoadingOverlay />
+                <AskDialog />
                 {children}
             </div>
         );
@@ -43,6 +45,7 @@ export function ClientGlass({ children }: { children: ReactNode }) {
         <div className="cms-glass client-glass">
             <CmsBackground scoped />
             <CmsLoadingOverlay />
+            <AskDialog />
             <div className="client-glass-content">{children}</div>
         </div>
     );

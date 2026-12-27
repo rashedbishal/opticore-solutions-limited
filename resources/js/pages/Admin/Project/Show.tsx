@@ -14,6 +14,7 @@ import ClosureCard, { ClientWaitCard } from '@/components/Projects/ClosureCard';
 import MilestonesPanel from '@/components/Projects/MilestonesPanel';
 import RecoveryPanel from '@/components/Projects/RecoveryPanel';
 import RoomPanel from '@/components/Projects/RoomPanel';
+import { askDelete } from '@/lib/ask';
 import { ask, askWhy } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
@@ -645,7 +646,8 @@ function TaskRow({
             <button
                 type="button"
                 className="text-xs text-red-300"
-                onClick={() =>
+                onClick={async () =>
+                    (await askDelete(task.title)) &&
                     go(() =>
                         router.delete(routes.tasks.destroy.url(task.id), {
                             preserveScroll: true,
@@ -1312,7 +1314,8 @@ export default function ProjectShow({
                                 type="button"
                                 title="Remove"
                                 className="rounded-full bg-violet-500/20 px-3 py-0.5 text-xs"
-                                onClick={() =>
+                                onClick={async () =>
+                                    (await askDelete(m.name, 'Remove')) &&
                                     router.delete(
                                         routes.roomMembers.destroy.url({
                                             project: project.id,

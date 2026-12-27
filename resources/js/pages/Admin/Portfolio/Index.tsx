@@ -59,7 +59,11 @@ export default function PortfolioIndex({
     const [editing, setEditing] = useState<EditablePortfolio | null>(null);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -67,9 +71,12 @@ export default function PortfolioIndex({
     const cancelDelete = () => setDeleteTarget(null);
 
     const handleDelete = (id: number) => {
-        requestDelete(() => {
-            destroy(adminRoutes.portfolios.destroy.url(id));
-        });
+        requestDelete(
+            () => {
+                destroy(adminRoutes.portfolios.destroy.url(id));
+            },
+            portfolios.data.find((item) => item.id === id)?.title,
+        );
     };
 
     const hasPagination =
@@ -79,6 +86,7 @@ export default function PortfolioIndex({
         <div className="space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

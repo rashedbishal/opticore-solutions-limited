@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
@@ -95,7 +96,8 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
                 <button
                     type="button"
                     className="text-xs text-red-300"
-                    onClick={() =>
+                    onClick={async () =>
+                        (await askDelete(entry.title)) &&
                         router.delete(routes.knowledge.destroy.url(entry.id), {
                             preserveScroll: true,
                         })

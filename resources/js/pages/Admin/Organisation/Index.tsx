@@ -4,6 +4,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -175,7 +176,9 @@ function NameRow({
             <button
                 type="button"
                 className={GHOST}
-                onClick={() => act('delete', deleteUrl)}
+                onClick={async () =>
+                    (await askDelete(item.name)) && act('delete', deleteUrl)
+                }
             >
                 Delete
             </button>
@@ -283,7 +286,8 @@ function DepartmentRow({ department }: { department: Department }) {
                 <button
                     type="button"
                     className={GHOST}
-                    onClick={() =>
+                    onClick={async () =>
+                        (await askDelete(department.name)) &&
                         act('delete', routes.destroy.url(department.id))
                     }
                 >
@@ -321,7 +325,10 @@ function StepRow({ step }: { step: Step }) {
             <button
                 type="button"
                 className={GHOST}
-                onClick={() => act('delete', routes.destroy.url(step.id))}
+                onClick={async () =>
+                    (await askDelete(step.title, 'Remove')) &&
+                    act('delete', routes.destroy.url(step.id))
+                }
             >
                 Remove
             </button>

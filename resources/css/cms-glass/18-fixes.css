@@ -255,6 +255,10 @@ html:not(.cms-gl)
     :is(button, a).bg-foreground:not(:disabled):not(.x) {
     background: #2452d9 !important;
 }
+/* and red for a delete */
+.client-glass-dark .to-rose-500 {
+    --main: #d92d31;
+}
 
 /* The client portal reads in SF Pro (09-font.css) with its real weights: the website makes bold lighter for its own
    heavier fonts. */
@@ -292,9 +296,10 @@ html:not(.cms-gl)
 .client-glass-dark.client-glass-dark
     :is(button, a[class*='rounded'][class*='px-']):is(
         .bg-foreground,
+        .to-rose-500,
         [data-state='active']
     ):not([data-plain], :disabled) {
-    background: #2452d9 !important;
+    background: var(--main, #2452d9) !important;
     color: #fff !important;
 }
 

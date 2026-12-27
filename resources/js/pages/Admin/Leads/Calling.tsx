@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { CARD } from '@/components/Admin/Leads/ui';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import calling from '@/routes/admin/leads/calling';
 
 interface Person {
@@ -83,7 +84,11 @@ export default function Calling({
                     {ringtone && (
                         <button
                             type="button"
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(
+                                    'the uploaded ringtone',
+                                    'Remove',
+                                )) &&
                                 router.delete(calling.ringtone.remove.url(), {
                                     preserveScroll: true,
                                 })
@@ -197,7 +202,11 @@ export default function Calling({
                                     App: {person.phone}
                                     <button
                                         type="button"
-                                        onClick={() =>
+                                        onClick={async () =>
+                                            (await askDelete(
+                                                person.phone ?? person.name,
+                                                'Disconnect',
+                                            )) &&
                                             router.delete(
                                                 calling.phones.disconnect.url(
                                                     person.id,
