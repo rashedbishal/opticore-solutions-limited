@@ -4,7 +4,7 @@ export default function Challenge() {
     const form = useForm({ code: '' });
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-28 pb-10 text-foreground">
             <Head title="Enter your code">
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
@@ -40,14 +40,14 @@ export default function Challenge() {
                 </button>
                 <button
                     type="button"
-                    className="w-full text-xs font-bold text-cyan-500"
+                    className="w-full py-2.5 text-xs font-bold text-cyan-700 dark:text-cyan-400"
                     onClick={() => router.post('/two-factor/email')}
                 >
                     Email me a code instead
                 </button>
                 <button
                     type="button"
-                    className="w-full text-xs text-theme-muted"
+                    className="w-full py-2.5 text-xs text-theme-muted"
                     onClick={() => router.post('/staff/logout')}
                 >
                     Sign out

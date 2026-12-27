@@ -42,13 +42,13 @@ export default function Login({ status }: { status?: string }) {
             </div>
 
             {status && (
-                <div className="mb-[min(2vh,1rem)] rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-bold text-emerald-400 sm:rounded-2xl [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[10px]">
+                <div className="mb-[min(2vh,1rem)] rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-bold text-emerald-400 sm:rounded-2xl [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[11px]">
                     {status}
                 </div>
             )}
 
             {(errors as Record<string, string | undefined>).social && (
-                <div className="mb-[min(2vh,1rem)] rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-center text-xs font-bold text-red-400 sm:rounded-2xl [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[10px]">
+                <div className="mb-[min(2vh,1rem)] rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-center text-xs font-bold text-red-400 sm:rounded-2xl [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[11px]">
                     {(errors as Record<string, string | undefined>).social}
                 </div>
             )}
@@ -92,7 +92,7 @@ export default function Login({ status }: { status?: string }) {
 
                 <div className="flex items-center gap-3 py-1 sm:gap-4 sm:py-2 [@media(max-height:500px)]:py-0.5">
                     <div className="flex-1 border-t border-theme"></div>
-                    <span className="text-[10px] font-bold tracking-widest text-theme-subtle uppercase sm:text-xs">
+                    <span className="text-[11px] font-bold tracking-widest text-theme-subtle uppercase sm:text-xs">
                         Or sign in with email or username
                     </span>
                     <div className="flex-1 border-t border-theme"></div>
@@ -164,13 +164,13 @@ export default function Login({ status }: { status?: string }) {
                             }
                             className="h-3.5 w-3.5 rounded border-theme bg-theme-surface text-cyan-500 focus:ring-offset-background sm:h-4 sm:w-4"
                         />
-                        <span className="text-[10px] font-bold tracking-widest text-theme-muted uppercase sm:text-xs">
+                        <span className="text-[11px] font-bold tracking-wide whitespace-nowrap text-theme-muted uppercase sm:text-xs sm:tracking-widest">
                             Remember Me
                         </span>
                     </label>
                     <Link
                         href="/forgot-password"
-                        className="text-[10px] font-bold tracking-widest text-theme-muted uppercase transition-colors hover:text-foreground sm:text-xs"
+                        className="-my-1.5 py-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap text-theme-muted uppercase transition-colors hover:text-foreground sm:text-xs sm:tracking-widest"
                     >
                         Forgot Password?
                     </Link>

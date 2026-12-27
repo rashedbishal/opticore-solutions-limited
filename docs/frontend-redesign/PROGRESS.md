@@ -32,8 +32,8 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 | 2   | CMS                               | 141   | 141      | fixed                     | done           |
 | 3   | Staff portal                      | 19    | 19       | fixed                     | done           |
 | 3   | Client portal                     | 14    | 14       | fixed                     | done           |
-| 4   | Public pages (`/` and `/old-web`) | 28    | 28       | fixed                     | 3              |
-| 5   | All 37 sizes, including foldables | 202   | 14       | client portal done        | –              |
+| 4   | Public pages outside `/old-web`   | 17    | 17       | fixed                     | done           |
+| 5   | All 37 sizes, including foldables | 191   | 31       | client and public done    | –              |
 | 6   | Automated frontend tests          | –     | –        | –                         | not started    |
 | 7   | Manual testing by hand            | –     | –        | –                         | not started    |
 
@@ -41,10 +41,10 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 ## Next
 
-1. The public pages by eye (PAGE-CHECKS.md), measured at all 37 sizes from the start. Known already: the 404 page is
-   still black and orange, and the footer's email and "View on map" links are small to press.
-2. One pass at all 37 sizes for the pages finished before that rule: the CMS (141) and the staff portal (19).
-3. Look at the other public forms: one sent before the page is ready is sent by the browser itself (see below).
+1. One pass at all 37 sizes for the pages finished before that rule: the CMS (141) and the staff portal (19).
+2. Then stage 6, the automated tests.
+
+The pages under `/old-web` get no more work, and the new home page stays as it is (project lead, 2026-12-27).
 
 ## Found and fixed by eye (2026-12-27, second round)
 
@@ -115,6 +115,18 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 Measure on a fresh build (`npm run build:ssr`, no `public/hot`): it is what goes live. A Vitest run deletes `public/hot`,
 and the pages then quietly come from the last build, however old it is.
+
+## Found and fixed by eye (2026-12-27, seventh round: sign-in, error and security pages at all 37 sizes)
+
+- The CMS sign-in could not scroll on a phone on its side: its button was below the edge of the screen, out of reach.
+- The website's error page (black and orange) and the CMS one are now one glass card, `cms-glass/GlassErrorPage.tsx`,
+  with the logo. "Go home" opens `/` instead of `/old-web`. "The route x could not be found" is no longer shown.
+- "Write down why" was a solid white sheet over the CMS glass.
+- Staff sign-in, password and two-factor cards slid under the header on small phones on their side.
+- Pale green and light blue text is readable; 8-10 px text is 11 px; small links and the show-password eye are larger to
+  press.
+- Checkout keeps its look: Google Pay draws its own button there and the glass would repaint it. Its text faults and
+  the empty step in its breadcrumb are fixed.
 
 ## Decided on 2026-12-27
 

@@ -5,7 +5,7 @@ export default function Reason({ action }: { action: string }) {
     const form = useForm({ reason: '' });
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+        <div className="flex items-center justify-center py-10 text-foreground">
             <Head title="Why?" />
             <form
                 onSubmit={(e) => {

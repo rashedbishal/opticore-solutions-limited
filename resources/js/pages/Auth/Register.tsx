@@ -56,13 +56,13 @@ export default function Register({
                 <h1 className="mb-[min(1vh,0.375rem)] text-[clamp(1.1rem,3.5vh,2rem)] font-black tracking-tighter text-foreground uppercase">
                     Start Your Journey
                 </h1>
-                <p className="text-[10px] font-medium text-theme-muted sm:text-sm [@media(max-height:400px)]:hidden">
+                <p className="text-[11px] font-medium text-theme-muted sm:text-sm [@media(max-height:400px)]:hidden">
                     Join 50+ brands and creators at Opticore.
                 </p>
             </div>
 
             {(errors as Record<string, string | undefined>).social && (
-                <div className="mb-[min(2vh,0.75rem)] rounded-xl border border-red-500/20 bg-red-500/10 p-2 text-center text-[10px] font-bold text-red-400 sm:p-4 sm:text-sm">
+                <div className="mb-[min(2vh,0.75rem)] rounded-xl border border-red-500/20 bg-red-500/10 p-2 text-center text-[11px] font-bold text-red-400 sm:p-4 sm:text-sm">
                     {(errors as Record<string, string | undefined>).social}
                 </div>
             )}
@@ -106,7 +106,7 @@ export default function Register({
 
                 <div className="flex items-center gap-3 py-0.5 sm:gap-4 sm:py-1 [@media(max-height:400px)]:hidden">
                     <div className="flex-1 border-t border-theme"></div>
-                    <span className="text-[10px] font-bold tracking-widest text-theme-subtle uppercase">
+                    <span className="text-[11px] font-bold tracking-widest text-theme-subtle uppercase">
                         Or sign up with email
                     </span>
                     <div className="flex-1 border-t border-theme"></div>
@@ -323,7 +323,7 @@ export default function Register({
                             <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
                                 <label
                                     htmlFor="trade_licence"
-                                    className="mb-1 ml-3 block text-[10px] text-theme-muted"
+                                    className="mb-1 ml-3 block text-[11px] text-theme-muted"
                                 >
                                     Trade licence (optional, PDF or image)
                                 </label>
@@ -433,7 +433,7 @@ export default function Register({
                             className="mt-0.5 h-3.5 w-3.5 rounded border-theme bg-theme-surface text-cyan-500 focus:ring-offset-background sm:h-4 sm:w-4"
                             required
                         />
-                        <span className="text-[10px] leading-tight text-theme-muted sm:text-xs sm:leading-relaxed">
+                        <span className="text-[11px] leading-tight text-theme-muted sm:text-xs sm:leading-relaxed">
                             I agree to the{' '}
                             <Link
                                 href="/old-web/terms-conditions"
