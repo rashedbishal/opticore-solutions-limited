@@ -43,7 +43,7 @@ From the notes in `scripts/deploy/deploy.sh` and `setup-vps.sh`:
 
 Copy `.env.example`, then set at least:
 
-- [ ] `APP_URL`, `APP_KEY` (new `php artisan key:generate`), `DB_*`, `DB_ADMIN_*` (`DB_MEAL_*` only if there is an old meal database to copy from, once).
+- [ ] `APP_URL`, `APP_KEY` (new `php artisan key:generate`), `DB_*`, `DB_ADMIN_*`.
 - [ ] `MAIL_*` (test inbox), `MAIL_FROM_ADDRESS`.
 - [ ] `REVERB_*`, `VITE_REVERB_*`, `BROADCAST_CONNECTION=reverb`.
 - [ ] `SSLCOMMERZ_*` sandbox values (do not change the SSLCommerz library or controller).

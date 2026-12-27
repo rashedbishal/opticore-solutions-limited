@@ -389,9 +389,7 @@ MAINTENANCE_ACTIVE=true
 # A single `migrate --force` handles BOTH connections: the admin-table
 # migrations declare `protected $connection = 'admin'` (also calling
 # Schema::connection(...) explicitly), so Laravel routes those to the right
-# database on its own. (Meal management lives in the main database now; the
-# copy_legacy_meal_data migration reads the old meal database once, using the
-# DB_MEAL_* values still in the shared .env.) Do NOT add a second
+# database on its own. (Meal management lives in the main database.) Do NOT add a second
 # `migrate --force --database=admin` pass here — that flag overrides the
 # *default* connection for the whole command, so every migration lacking an
 # explicit $connection (i.e. all the non-admin ones) would replay against that
