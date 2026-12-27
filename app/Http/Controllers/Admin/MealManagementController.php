@@ -70,7 +70,18 @@ class MealManagementController extends Controller
             ];
         })->values();
 
-        $holidays = MealHoliday::query()->orderByDesc('start_date')->limit(25)->get();
+        $holidays = MealHoliday::query()->orderByDesc('start_date')->limit(25)->get()->map(fn (MealHoliday $h): array => [
+            'id' => $h->id,
+            'start_date' => $h->start_date->toDateString(),
+            'end_date' => $h->end_date->toDateString(),
+            'note' => $h->note,
+        ])->all();
+        // Cancelled days: shown, so that one can be taken back (the cancellation also cleared that day's choices).
+        $cancellations = MealCancellation::query()->orderByDesc('date')->limit(25)->get()->map(fn (MealCancellation $c): array => [
+            'id' => $c->id,
+            'date' => $c->date->toDateString(),
+            'note' => $c->note,
+        ])->all();
 
         return Inertia::render('Admin/MealManagement/Overview', [
             'today' => $today,
@@ -89,6 +100,7 @@ class MealManagementController extends Controller
                 'pending' => $roster->where('status', 'pending')->count(),
             ],
             'holidays' => $holidays,
+            'cancellations' => $cancellations,
         ]);
     }
 

@@ -479,5 +479,7 @@ export default function AttendanceIndex({
 }
 
 AttendanceIndex.layout = (page: ReactNode) => (
-    <AdminLayout title="Attendance">{page}</AdminLayout>
+    <AdminLayout title="Attendance" showErrors>
+        {page}
+    </AdminLayout>
 );

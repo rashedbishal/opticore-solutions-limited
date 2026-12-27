@@ -100,6 +100,11 @@ interface AdminLayoutProps {
     fullWidth?: boolean;
     /** Hides the sidebar entirely (used by the three-card home). */
     hideSidebar?: boolean;
+    /**
+     * For a screen whose changes are sent with `router.post/put/delete` and that has no place of its own for what the
+     * server refused (a name already used, a value out of range, something still in use): show it as a notice.
+     */
+    showErrors?: boolean;
 }
 
 const CHAT_PAGE_PATH = '/admin/customer-conversations';
@@ -474,10 +479,14 @@ export default function AdminLayout({
     title,
     fullWidth,
     hideSidebar = false,
+    showErrors = false,
 }: AdminLayoutProps) {
     useCmsLight();
     const page = usePage<SharedPageProps>();
     const { auth, flash } = page.props;
+    const refused = (page.props as { errors?: Record<string, string> }).errors;
+    const refusedMessages =
+        showErrors && refused ? [...new Set(Object.values(refused))] : [];
     const visibleNavItems = NAV_ITEMS.filter(
         (item) =>
             (item.key === LEADS_GROUP_KEY
@@ -676,6 +685,7 @@ export default function AdminLayout({
     const [showToast, setShowToast] = useState(false);
     // the error message the person has closed (every visit brings a new `flash`)
     const [closedError, setClosedError] = useState<unknown>(null);
+    const [closedRefused, setClosedRefused] = useState<unknown>(null);
     const [msgToast, setMsgToast] = useState<{ show: boolean; name?: string }>({
         show: false,
     });
@@ -774,13 +784,15 @@ export default function AdminLayout({
                 <AskDialog />
 
                 {/* ── Echo / notification listener ── */}
-                {echoReady && (
-                    <NotificationListener
-                        isOnChatPage={isOnChatPage}
-                        onNewMessage={handleNewNotification}
-                    />
-                )}
-                {echoReady && (
+                {/* (only for people the channel lets in: otherwise every page asks the server and gets a 403) */}
+                {echoReady &&
+                    canAccessNavItem(auth.user, 'customer-conversations') && (
+                        <NotificationListener
+                            isOnChatPage={isOnChatPage}
+                            onNewMessage={handleNewNotification}
+                        />
+                    )}
+                {echoReady && canAccessNavItem(auth.user, 'transactions') && (
                     <PaymentNotificationListener
                         onNewPayment={handleNewPayment}
                     />
@@ -802,6 +814,17 @@ export default function AdminLayout({
                             {flash.success}
                         </Notice>
                     )}
+                    {refusedMessages.length > 0 &&
+                        closedRefused !== refused && (
+                            <Notice
+                                key="refused"
+                                error
+                                title="That was not saved"
+                                onClose={() => setClosedRefused(refused)}
+                            >
+                                {refusedMessages.join(' ')}
+                            </Notice>
+                        )}
                     {flash?.error && closedError !== flash && (
                         <Notice
                             key="error"

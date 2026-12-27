@@ -21,6 +21,7 @@ use App\Support\Attendance\AttendanceClock;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -82,14 +83,18 @@ class Payroll
             $skipped = [];
             $warnings = [];
 
-            foreach (Employee::query()->with('employmentType')->where('joined_on', '<=', $month->copy()->endOfMonth()->toDateString())->get() as $employee) {
+            $employees = Employee::query()->with('employmentType')->where('joined_on', '<=', $month->copy()->endOfMonth()->toDateString())->get();
+            // Everything a payslip needs is read once for all people, not once per person (600 people were 5,000+ queries).
+            $this->preload = $this->preloadFor($employees, $month, $run->id);
+
+            foreach ($employees as $employee) {
                 $end = $this->lastDay($employee, $month);
 
                 if ($end === null) {
                     continue;
                 }
 
-                $salary = $this->salaryOn($employee, $month->copy()->endOfMonth());
+                $salary = $this->preload['salaries'][$employee->id] ?? null;
 
                 if ($salary === null) {
                     $skipped[$employee->id] = "{$employee->full_name}: no salary set";
@@ -100,8 +105,44 @@ class Payroll
                 $run->payslips()->create($this->payslip($employee, $salary, $month, $end, $festivalBonus, $run->id, $warnings));
             }
 
+            $this->preload = null;
+
             return ['run' => $run, 'skipped' => array_values($skipped), 'warnings' => $warnings];
         });
+    }
+
+    /** What generate() has read for everyone at once; null outside a run. */
+    private ?array $preload = null;
+
+    /**
+     * @param  Collection<int, Employee>  $employees
+     * @return array<string, mixed>
+     */
+    private function preloadFor($employees, CarbonImmutable $month, int $runId): array
+    {
+        $ids = $employees->pluck('id')->all();
+        $last = $month->copy()->endOfMonth();
+        $salaries = [];
+
+        // Newest salary on or before the month's last day, per person (same order as salaryOn()).
+        foreach (Salary::query()->whereIn('employee_id', $ids)->where('effective_from', '<=', $last->toDateString())->orderByDesc('effective_from')->orderByDesc('id')->get() as $salary) {
+            $salaries[$salary->employee_id] ??= $salary;
+        }
+
+        $claims = DB::connection('admin')->table('optional_holiday_claims')->whereIn('employee_id', $ids)->get(['employee_id', 'company_holiday_id'])->groupBy('employee_id')->map(fn ($c) => $c->pluck('company_holiday_id')->all())->all();
+        $former = Offboarding::query()->whereIn('employee_id', $employees->where('status', 'former')->pluck('id'))->where('status', 'completed')->orderBy('id')->get()->keyBy('employee_id');
+
+        return [
+            'salaries' => $salaries,
+            'records' => AttendanceRecord::query()->whereIn('employee_id', $ids)->whereBetween('work_date', [$month, $last])->get()->groupBy('employee_id'),
+            'holidays' => CompanyHoliday::query()->whereBetween('holiday_on', [$month, $last])->get(),
+            'claims' => $claims,
+            'leaves' => LeaveRequest::query()->whereIn('employee_id', $ids)->whereIn('status', ['approved', 'cancel_requested'])->where('from_date', '<=', $last->toDateString())->where('to_date', '>=', $month->toDateString())->get()->groupBy('employee_id'),
+            'items' => PayItem::query()->whereIn('employee_id', $ids)->where('is_active', true)->get()->groupBy('employee_id'),
+            'adjustments' => PayrollAdjustment::query()->where('payroll_run_id', $runId)->whereIn('employee_id', $ids)->orderBy('id')->get()->groupBy('employee_id'),
+            'advances' => SalaryAdvance::query()->whereIn('employee_id', $ids)->where('status', 'active')->get()->groupBy('employee_id'),
+            'former' => $former,
+        ];
     }
 
     /**
@@ -127,7 +168,7 @@ class Payroll
         $end = $month->copy()->endOfMonth()->startOfDay();
 
         if ($employee->status === 'former') {
-            $left = Offboarding::query()->where('employee_id', $employee->id)->where('status', 'completed')->latest('id')->first()?->last_working_day;
+            $left = ($this->preload !== null ? ($this->preload['former'][$employee->id] ?? null) : Offboarding::query()->where('employee_id', $employee->id)->where('status', 'completed')->latest('id')->first())?->last_working_day;
 
             if ($left === null || $left->lt($month)) {
                 return null;
@@ -159,7 +200,7 @@ class Payroll
             $lines[] = ['label' => "Unpaid days: absence, half days, lateness ({$absent})", 'amount' => '-'.$cut];
         }
 
-        foreach (PayItem::query()->where('employee_id', $employee->id)->where('is_active', true)->get() as $item) {
+        foreach ($this->preload !== null ? ($this->preload['items'][$employee->id] ?? []) : PayItem::query()->where('employee_id', $employee->id)->where('is_active', true)->get() as $item) {
             $amount = BigDecimal::of($item->amount);
 
             if ($item->kind === 'allowance') {
@@ -186,7 +227,9 @@ class Payroll
         $offPercent = AgencySettings::int('attendance.off_day_pay_percent');
 
         if ($offPercent > 0) {
-            $worked = AttendanceRecord::query()->where('employee_id', $employee->id)->where('is_off_day', true)->whereBetween('work_date', [$month, $end])->count();
+            $worked = $this->preload !== null
+                ? collect($this->preload['records'][$employee->id] ?? [])->filter(fn (AttendanceRecord $r): bool => $r->is_off_day && $r->work_date->betweenIncluded($month, $end))->count()
+                : AttendanceRecord::query()->where('employee_id', $employee->id)->where('is_off_day', true)->whereBetween('work_date', [$month, $end])->count();
 
             if ($worked > 0) {
                 $perDay = BigDecimal::of($salary->gross)->dividedBy($daysInMonth, 4, RoundingMode::HalfUp);
@@ -197,7 +240,7 @@ class Payroll
         }
 
         // One-off changes an admin made for this month.
-        foreach (PayrollAdjustment::query()->where('payroll_run_id', $runId)->where('employee_id', $employee->id)->orderBy('id')->get() as $change) {
+        foreach ($this->preload !== null ? ($this->preload['adjustments'][$employee->id] ?? []) : PayrollAdjustment::query()->where('payroll_run_id', $runId)->where('employee_id', $employee->id)->orderBy('id')->get() as $change) {
             $amount = BigDecimal::of($change->amount);
             $amount->isNegative() ? $deduct = $deduct->plus($amount->negated()) : $allow = $allow->plus($amount);
             $lines[] = ['label' => $change->label, 'amount' => (string) $amount->toScale(2)];
@@ -211,7 +254,7 @@ class Payroll
             $warnings[] = "{$employee->full_name}: deductions are more than the pay, so the net is 0.";
         }
 
-        foreach (SalaryAdvance::query()->where('employee_id', $employee->id)->where('status', 'active')->get() as $advance) {
+        foreach ($this->preload !== null ? ($this->preload['advances'][$employee->id] ?? []) : SalaryAdvance::query()->where('employee_id', $employee->id)->where('status', 'active')->get() as $advance) {
             $due = BigDecimal::of($advance->installment)->isGreaterThan($advance->remaining) ? BigDecimal::of($advance->remaining) : BigDecimal::of($advance->installment);
             $room = $net->isPositive() ? $net : BigDecimal::zero();
             $take = $due->isGreaterThan($room) ? $room : $due;
@@ -251,13 +294,23 @@ class Payroll
     {
         $settings = AttendanceSetting::current();
         $offDays = $employee->offDays();
-        $records = AttendanceRecord::query()->where('employee_id', $employee->id)->whereBetween('work_date', [$start, $end])->get()->keyBy(fn (AttendanceRecord $r): string => $r->work_date->toDateString());
         $lates = 0;
-        $holidays = CompanyHoliday::query()->whereBetween('holiday_on', [$start, $end])
-            ->where(fn ($q) => $q->where('is_optional', false)->orWhereIn('id', DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->select('company_holiday_id')))
-            ->pluck('holiday_on')->map(fn ($d) => $d->toDateString())->all();
-        $leaves = LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', ['approved', 'cancel_requested'])
-            ->where('from_date', '<=', $end->toDateString())->where('to_date', '>=', $start->toDateString())->get();
+
+        if ($this->preload !== null) {
+            // (the same rules as the queries below, applied to what generate() read once for everyone)
+            $records = collect($this->preload['records'][$employee->id] ?? [])->filter(fn (AttendanceRecord $r): bool => $r->work_date->betweenIncluded($start, $end))->keyBy(fn (AttendanceRecord $r): string => $r->work_date->toDateString());
+            $claimed = $this->preload['claims'][$employee->id] ?? [];
+            $holidays = $this->preload['holidays']->filter(fn (CompanyHoliday $h): bool => $h->holiday_on->betweenIncluded($start, $end) && (! $h->is_optional || in_array($h->id, $claimed, true)))->map(fn (CompanyHoliday $h): string => $h->holiday_on->toDateString())->values()->all();
+            $leaves = collect($this->preload['leaves'][$employee->id] ?? [])->filter(fn (LeaveRequest $l): bool => $l->from_date->lte($end) && $l->to_date->gte($start))->values();
+        } else {
+            $records = AttendanceRecord::query()->where('employee_id', $employee->id)->whereBetween('work_date', [$start, $end])->get()->keyBy(fn (AttendanceRecord $r): string => $r->work_date->toDateString());
+            $holidays = CompanyHoliday::query()->whereBetween('holiday_on', [$start, $end])
+                ->where(fn ($q) => $q->where('is_optional', false)->orWhereIn('id', DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->select('company_holiday_id')))
+                ->pluck('holiday_on')->map(fn ($d) => $d->toDateString())->all();
+            $leaves = LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', ['approved', 'cancel_requested'])
+                ->where('from_date', '<=', $end->toDateString())->where('to_date', '>=', $start->toDateString())->get();
+        }
+
         $absent = 0.0;
 
         for ($day = $start; $day->lte($end); $day = $day->addDay()) {

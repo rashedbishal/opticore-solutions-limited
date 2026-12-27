@@ -167,9 +167,11 @@ class AttendanceClock
     {
         $settings = AttendanceSetting::current();
         $closed = 0;
+        $endOf = []; // (the office end time is the same for everyone on a date, so ask once per date, not once per person)
 
-        AttendanceRecord::query()->whereNull('ended_at')->each(function (AttendanceRecord $record) use ($settings, &$closed): void {
-            $end = Carbon::parse($record->work_date->toDateString().' '.$settings->hoursOn($record->work_date->toDateString())['end'], self::TIMEZONE);
+        AttendanceRecord::query()->whereNull('ended_at')->each(function (AttendanceRecord $record) use ($settings, &$closed, &$endOf): void {
+            $date = $record->work_date->toDateString();
+            $end = Carbon::parse($date.' '.($endOf[$date] ??= $settings->hoursOn($date)['end']), self::TIMEZONE);
 
             if (now()->lessThan($end)) {
                 return;

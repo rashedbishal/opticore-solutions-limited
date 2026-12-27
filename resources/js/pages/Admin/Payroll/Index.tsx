@@ -433,5 +433,7 @@ export default function PayrollIndex({
 }
 
 PayrollIndex.layout = (page: ReactNode) => (
-    <AdminLayout title="Payroll">{page}</AdminLayout>
+    <AdminLayout title="Payroll" showErrors>
+        {page}
+    </AdminLayout>
 );

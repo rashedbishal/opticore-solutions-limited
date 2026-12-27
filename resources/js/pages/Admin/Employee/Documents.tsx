@@ -30,6 +30,8 @@ export default function Documents({ employees, documents, policies }: Props) {
     const [employee, setEmployee] = useState('');
     const [title, setTitle] = useState('');
     const [file, setFile] = useState<File | null>(null);
+    // (a new key empties the file box once a document was saved)
+    const [fileKey, setFileKey] = useState(0);
     const [pTitle, setPTitle] = useState('');
     const [pBody, setPBody] = useState('');
 
@@ -90,6 +92,7 @@ export default function Documents({ employees, documents, policies }: Props) {
                         className={INPUT}
                     />
                     <input
+                        key={fileKey}
                         type="file"
                         aria-label="File"
                         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -109,6 +112,7 @@ export default function Documents({ employees, documents, policies }: Props) {
                                     onSuccess: () => {
                                         setTitle('');
                                         setFile(null);
+                                        setFileKey((k) => k + 1);
                                     },
                                 },
                             )
@@ -202,5 +206,7 @@ export default function Documents({ employees, documents, policies }: Props) {
 }
 
 Documents.layout = (page: ReactNode) => (
-    <AdminLayout title="Staff documents">{page}</AdminLayout>
+    <AdminLayout title="Staff documents" showErrors>
+        {page}
+    </AdminLayout>
 );

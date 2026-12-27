@@ -166,5 +166,7 @@ export default function Paperwork({
 }
 
 Paperwork.layout = (page: ReactNode) => (
-    <AdminLayout title="HR paperwork">{page}</AdminLayout>
+    <AdminLayout title="HR paperwork" showErrors>
+        {page}
+    </AdminLayout>
 );

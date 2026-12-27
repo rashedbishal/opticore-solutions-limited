@@ -282,9 +282,13 @@ export default function Leave({
                                                 )
                                             }
                                         >
-                                            {approve
-                                                ? 'Agree to cancel'
-                                                : 'Keep the leave'}
+                                            {r.status === 'pending'
+                                                ? approve
+                                                    ? 'Approve'
+                                                    : 'Reject'
+                                                : approve
+                                                  ? 'Agree to cancel'
+                                                  : 'Keep the leave'}
                                         </button>
                                     ))}
                                 </span>
@@ -305,5 +309,7 @@ export default function Leave({
 }
 
 Leave.layout = (page: ReactNode) => (
-    <AdminLayout title="Leave">{page}</AdminLayout>
+    <AdminLayout title="Leave" showErrors>
+        {page}
+    </AdminLayout>
 );

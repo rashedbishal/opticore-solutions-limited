@@ -181,5 +181,7 @@ export default function Discipline({
 }
 
 Discipline.layout = (page: ReactNode) => (
-    <AdminLayout title="Warnings">{page}</AdminLayout>
+    <AdminLayout title="Warnings" showErrors>
+        {page}
+    </AdminLayout>
 );

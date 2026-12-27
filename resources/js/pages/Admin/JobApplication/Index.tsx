@@ -380,5 +380,7 @@ export default function JobApplicationIndex({
 }
 
 JobApplicationIndex.layout = (page: ReactNode) => (
-    <AdminLayout title="Job Applications">{page}</AdminLayout>
+    <AdminLayout title="Job Applications" showErrors>
+        {page}
+    </AdminLayout>
 );

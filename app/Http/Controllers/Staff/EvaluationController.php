@@ -44,7 +44,7 @@ class EvaluationController extends Controller
                 'total' => $e->total_score,
                 'comment' => $e->comment,
                 'scores' => $e->scores->map(fn ($s): array => ['name' => $s->criterion_name, 'weight' => $s->weight, 'score' => $s->score])->all(),
-                'can_appeal' => $e->appeal === null && $e->published_at->addDays($windowDays)->isFuture(),
+                'can_appeal' => $e->appeal === null && $e->published_at?->addDays($windowDays)->isFuture() === true,
                 'appeal' => $e->appeal === null ? null : ['status' => $e->appeal->status, 'response' => $e->appeal->response],
             ])->all(),
             'rollups' => $this->evaluations->rollups($employee, (int) now()->year),

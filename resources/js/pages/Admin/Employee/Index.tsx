@@ -367,5 +367,7 @@ export default function EmployeeIndex({
 }
 
 EmployeeIndex.layout = (page: ReactNode) => (
-    <AdminLayout title="Employees">{page}</AdminLayout>
+    <AdminLayout title="Employees" showErrors>
+        {page}
+    </AdminLayout>
 );

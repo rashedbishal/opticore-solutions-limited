@@ -125,7 +125,7 @@ class LeaveController extends Controller
             isset($validated['hours']) ? (string) $validated['hours'] : null,
         );
 
-        return back()->with('success', 'Leave requested. Your manager has been asked to approve it.');
+        return back()->with('success', 'Leave requested. It has been sent for approval.');
     }
 
     public function cancel(Request $request, LeaveRequest $leave): RedirectResponse

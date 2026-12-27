@@ -70,7 +70,8 @@ class Employee extends Model
      */
     public function offDays(): array
     {
-        return $this->weekly_off_days ?? AttendanceSetting::current()->weekly_off_days;
+        // (an empty list is no choice at all, so the company's days apply: it never means "no weekly off day")
+        return $this->weekly_off_days ?: AttendanceSetting::current()->weekly_off_days;
     }
 
     /**

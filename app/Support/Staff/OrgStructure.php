@@ -55,8 +55,8 @@ class OrgStructure
             throw ValidationException::withMessages(['team_leader' => 'A Team Leader must work in the department they lead.']);
         }
 
-        if ($employee->status !== 'active') {
-            throw ValidationException::withMessages(['team_leader' => 'Only an active employee can be a Team Leader.']);
+        if ($employee->status !== 'active' || $employee->account?->disabled_at !== null) {
+            throw ValidationException::withMessages(['team_leader' => 'Only an active employee whose login is on can be a Team Leader.']);
         }
 
         $department->update(['team_leader_employee_id' => $employee->id]);
