@@ -168,6 +168,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
     const [bdtRate, setBdtRate] = useState<number | null>(null);
     const [rateLoading, setRateLoading] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [payError, setPayError] = useState('');
     const [missingFields, setMissingFields] = useState<string[]>([]);
     const sslBtnRef = useRef<HTMLButtonElement>(null);
     const sslScriptLoaded = useRef(false);
@@ -314,6 +315,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
         }
 
         setIsProcessing(true);
+        setPayError('');
 
         if (sslBtnRef.current) {
             (sslBtnRef.current as any).postdata = {
@@ -347,6 +349,14 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
             script.onload = () => {
                 sslScriptLoaded.current = true;
                 setTimeout(clickAndRelease, 300);
+            };
+            // the gateway's script did not load: free the button and say so, instead of spinning for ever
+            script.onerror = () => {
+                script.remove();
+                setIsProcessing(false);
+                setPayError(
+                    'The payment window could not open. Check your connection and try again, or contact us if it keeps happening.',
+                );
             };
             document.body.appendChild(script);
         }
@@ -823,7 +833,10 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
 
                                     {/* File upload */}
                                     <div>
-                                        <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                                        <label
+                                            htmlFor="pages-checkout-attachments-300-mb-max"
+                                            className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-300"
+                                        >
                                             <Paperclip className="h-3.5 w-3.5 text-violet-500" />
                                             Attachments
                                             <span className="ml-auto font-normal text-zinc-400">
@@ -845,6 +858,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         </button>
 
                                         <input
+                                            id="pages-checkout-attachments-300-mb-max"
                                             ref={fileInputRef}
                                             type="file"
                                             multiple
@@ -1056,6 +1070,15 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                             </span>
                                         )}
                                     </button>
+
+                                    {payError && (
+                                        <p
+                                            role="alert"
+                                            className="mt-3 text-center text-sm text-red-600 dark:text-red-400"
+                                        >
+                                            {payError}
+                                        </p>
+                                    )}
 
                                     {/* Hidden SSLCommerz trigger */}
                                     <button

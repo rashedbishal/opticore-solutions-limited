@@ -32,8 +32,8 @@ function ResultCard({ result }: { result: Result }) {
                 {result.period}: {result.total}/10
             </p>
             <ul className="mt-2 space-y-1">
-                {result.scores.map((s) => (
-                    <li key={s.name}>
+                {result.scores.map((s, i) => (
+                    <li key={`${s.name}-${i}`}>
                         {s.name}: {s.score}{' '}
                         <span className="text-xs text-theme-muted">
                             (weight {s.weight})

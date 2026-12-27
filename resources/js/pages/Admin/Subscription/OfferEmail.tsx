@@ -138,7 +138,10 @@ export default function OfferEmail() {
                 <form onSubmit={handleSubmit} className="space-y-6 p-6">
                     {/* Drop zone */}
                     <div>
-                        <label className="mb-3 block font-mono text-[10px] tracking-[0.22em] text-violet-400/60 uppercase">
+                        <label
+                            htmlFor="subscription-offer-email-offer-image"
+                            className="mb-3 block font-mono text-[10px] tracking-[0.22em] text-violet-400/60 uppercase"
+                        >
                             ◈ Offer Image
                         </label>
 
@@ -172,6 +175,7 @@ export default function OfferEmail() {
                                     </p>
                                 </div>
                                 <input
+                                    id="subscription-offer-email-offer-image"
                                     ref={fileRef}
                                     type="file"
                                     accept="image/*"

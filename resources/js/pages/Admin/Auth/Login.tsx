@@ -688,7 +688,7 @@ export default function Login({ successName }: { successName?: string }) {
                                         className="absolute inset-0 rounded-2xl bg-[#fdf8f0]/20 blur-sm"
                                     />
                                     <img
-                                        src="/images/logo/opticore-ring.svg"
+                                        src="/images/logo/opticore-icon.webp"
                                         alt="Opticore"
                                         decoding="async"
                                         width={44}
@@ -804,6 +804,11 @@ export default function Login({ successName }: { successName?: string }) {
                                         <button
                                             type="button"
                                             tabIndex={-1}
+                                            aria-label={
+                                                showPassword
+                                                    ? 'Hide password'
+                                                    : 'Show password'
+                                            }
                                             onClick={() =>
                                                 setShowPassword((v) => !v)
                                             }

@@ -150,6 +150,8 @@ export default function Profit({
 
     return (
         <div className="mx-auto max-w-4xl space-y-5 text-sm text-zinc-300">
+            <h1 className="text-2xl font-bold text-white">Profit</h1>
+
             <div className="flex flex-wrap items-center gap-3">
                 <Link href="/admin/accounting" className="text-cyan-300">
                     ← Accounting
@@ -182,28 +184,33 @@ export default function Profit({
                     </button>
                 ))}
             </div>
-            <table className="w-full text-left">
-                <thead className="text-xs text-zinc-500">
-                    <tr>
-                        <th className="py-2">{VIEWS[view]}</th>
-                        <th className="text-right">Received</th>
-                        <th className="text-right">Direct costs</th>
-                        <th className="text-right">Profit</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {views[view].map((row) => (
-                        <tr key={row.name} className="border-t border-white/5">
-                            <td className="py-2">{row.name}</td>
-                            <td className="text-right">{row.income}</td>
-                            <td className="text-right">{row.cost}</td>
-                            <td className="text-right font-bold text-white">
-                                {row.profit}
-                            </td>
+            <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                    <thead className="text-xs text-zinc-500">
+                        <tr>
+                            <th className="py-2">{VIEWS[view]}</th>
+                            <th className="text-right">Received</th>
+                            <th className="text-right">Direct costs</th>
+                            <th className="text-right">Profit</th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {views[view].map((row) => (
+                            <tr
+                                key={row.name}
+                                className="border-t border-white/5"
+                            >
+                                <td className="py-2">{row.name}</td>
+                                <td className="text-right">{row.income}</td>
+                                <td className="text-right">{row.cost}</td>
+                                <td className="text-right font-bold text-white">
+                                    {row.profit}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
             {views[view].length === 0 && <p>Nothing in these dates.</p>}
             <p className="text-xs text-zinc-500">
                 BDT only. Money counts on the day it arrives. Costs are expenses

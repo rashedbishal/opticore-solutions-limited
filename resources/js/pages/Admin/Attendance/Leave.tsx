@@ -93,38 +93,40 @@ export default function Leave({
                     Fixed each January to December. Unused days expire at the
                     end of the year. Click away from a box to save.
                 </p>
-                <table className="text-left text-sm text-zinc-300">
-                    <thead>
-                        <tr>
-                            <th className="pr-4">Employment type</th>
-                            {types.map((t) => (
-                                <th key={t.id} className="pr-4">
-                                    {t.name}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {employmentTypes.map((et) => (
-                            <tr key={et.id}>
-                                <td className="py-1 pr-4">{et.name}</td>
+                <div className="overflow-x-auto">
+                    <table className="text-left text-sm text-zinc-300">
+                        <thead>
+                            <tr>
+                                <th className="pr-4">Employment type</th>
                                 {types.map((t) => (
-                                    <td key={t.id} className="pr-4">
-                                        <Cell
-                                            employmentTypeId={et.id}
-                                            leaveTypeId={t.id}
-                                            value={
-                                                entitlements[
-                                                    `${et.id}:${t.id}`
-                                                ] ?? '0'
-                                            }
-                                        />
-                                    </td>
+                                    <th key={t.id} className="pr-4">
+                                        {t.name}
+                                    </th>
                                 ))}
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {employmentTypes.map((et) => (
+                                <tr key={et.id}>
+                                    <td className="py-1 pr-4">{et.name}</td>
+                                    {types.map((t) => (
+                                        <td key={t.id} className="pr-4">
+                                            <Cell
+                                                employmentTypeId={et.id}
+                                                leaveTypeId={t.id}
+                                                value={
+                                                    entitlements[
+                                                        `${et.id}:${t.id}`
+                                                    ] ?? '0'
+                                                }
+                                            />
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
                 <p className="mt-3 text-sm text-zinc-400">
                     Every allowance starts at 0 days. Staff cannot ask for a
                     kind of leave until you fill in its days for their

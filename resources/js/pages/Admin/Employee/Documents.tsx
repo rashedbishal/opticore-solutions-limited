@@ -43,7 +43,7 @@ export default function Documents({ employees, documents, policies }: Props) {
                 <ul className="mb-3 space-y-1 text-sm text-zinc-300">
                     {documents.map((d) => (
                         <li key={d.id} className="flex gap-3">
-                            <span className="flex-1">
+                            <span className="min-w-0 flex-1 wrap-anywhere">
                                 {d.employee}: {d.title}{' '}
                                 <a
                                     href={routes.download.url(d.id)}

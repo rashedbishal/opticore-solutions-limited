@@ -127,6 +127,7 @@ export default function EditTask({
             />
             <div className="flex items-center gap-4">
                 <Link
+                    aria-label="Back to tasks"
                     href={adminRoutes.tasks.index.url()}
                     className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-slate-400 transition-colors hover:bg-violet-500/10 hover:text-violet-400"
                 >
@@ -140,10 +141,14 @@ export default function EditTask({
                 <form onSubmit={submit} className="space-y-6">
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="task-edit-client-name"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Client Name
                             </label>
                             <input
+                                id="task-edit-client-name"
                                 aria-label="Client Name"
                                 type="text"
                                 name="client_name"
@@ -169,10 +174,14 @@ export default function EditTask({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="task-edit-category"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Category
                             </label>
                             <GlassSelect
+                                id="task-edit-category"
                                 aria-label="Category"
                                 name="category"
                                 value={data.category}
@@ -200,10 +209,14 @@ export default function EditTask({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="task-edit-sub-category"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Sub-Category
                             </label>
                             <GlassSelect
+                                id="task-edit-sub-category"
                                 aria-label="Sub-Category"
                                 name="sub_category_id"
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5 disabled:opacity-50"
@@ -232,10 +245,14 @@ export default function EditTask({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="task-edit-task-name"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Task Name
                             </label>
                             <input
+                                id="task-edit-task-name"
                                 aria-label="Task Name"
                                 type="text"
                                 name="task_name"
@@ -249,10 +266,14 @@ export default function EditTask({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="task-edit-date"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Date
                             </label>
                             <input
+                                id="task-edit-date"
                                 aria-label="Date"
                                 type="date"
                                 name="date"
@@ -275,10 +296,14 @@ export default function EditTask({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="task-edit-state"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 State
                             </label>
                             <GlassSelect
+                                id="task-edit-state"
                                 aria-label="State"
                                 name="state"
                                 value={data.state}
@@ -312,10 +337,14 @@ export default function EditTask({
                     {data.state === 'delivered' &&
                         task.state !== 'delivered' && (
                             <div>
-                                <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                <label
+                                    htmlFor="task-edit-your-admin-password"
+                                    className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                                >
                                     Your Admin Password
                                 </label>
                                 <input
+                                    id="task-edit-your-admin-password"
                                     aria-label="Your Admin Password"
                                     type="password"
                                     name="password"
@@ -389,7 +418,10 @@ export default function EditTask({
                     )}
 
                     <div className="space-y-3">
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="task-edit-task-image"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Task Image{' '}
                             <span className="text-zinc-500 normal-case">
                                 (Used as review image)
@@ -424,6 +456,7 @@ export default function EditTask({
                             </div>
                         )}
                         <input
+                            id="task-edit-task-image"
                             ref={imageInputRef}
                             type="file"
                             accept="image/*"

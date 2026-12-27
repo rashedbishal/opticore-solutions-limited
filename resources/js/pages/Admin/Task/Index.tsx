@@ -234,10 +234,14 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                     className="flex flex-wrap items-end gap-2"
                 >
                     <div className="shrink-0">
-                        <label className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                        <label
+                            htmlFor="task-index-status"
+                            className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                        >
                             Status
                         </label>
                         <GlassSelect
+                            id="task-index-status"
                             aria-label="Status"
                             value={stateFilter}
                             onChange={(e) => setStateFilter(e.target.value)}
@@ -251,12 +255,16 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                     </div>
 
                     <div className="min-w-48 flex-1">
-                        <label className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                        <label
+                            htmlFor="task-index-search"
+                            className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                        >
                             Search
                         </label>
                         <div className="relative">
                             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
                             <input
+                                id="task-index-search"
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -361,6 +369,7 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <GlassSelect
+                                        aria-label="Task status"
                                         value={task.state}
                                         onChange={(e) =>
                                             handleStateChange(
@@ -556,6 +565,7 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                         <form onSubmit={submitDelivery}>
                             <div className="relative mb-4">
                                 <input
+                                    aria-label="Your admin password"
                                     type={
                                         showDeliveryPassword
                                             ? 'text'

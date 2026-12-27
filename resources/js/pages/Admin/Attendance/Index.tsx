@@ -156,79 +156,83 @@ export default function AttendanceIndex({
             )}
 
             <div className={CARD}>
-                <table className="w-full text-left text-sm text-zinc-300">
-                    <thead>
-                        <tr className={LABEL}>
-                            <th className="py-2">Employee</th>
-                            <th>Started</th>
-                            <th>Ended</th>
-                            <th>Late</th>
-                            <th>Break</th>
-                            <th>From</th>
-                            <th>Remote day</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map((r) => (
-                            <tr
-                                key={r.employee_id}
-                                className="border-t border-white/5"
-                            >
-                                <td className="py-2">{r.name}</td>
-                                <td>{r.started ?? 'Absent'}</td>
-                                <td>
-                                    {r.ended
-                                        ? `${r.ended}${r.ended_by === 'system' ? ' (auto)' : ''}`
-                                        : r.started
-                                          ? 'Working'
-                                          : '—'}
-                                </td>
-                                <td>
-                                    {r.late_minutes
-                                        ? `${r.late_minutes} min`
-                                        : '—'}
-                                </td>
-                                <td
-                                    className={
-                                        (r.break_minutes ?? 0) >
-                                        settings.break_minutes
-                                            ? 'text-amber-300'
-                                            : undefined
-                                    }
-                                >
-                                    {r.break_minutes
-                                        ? `${r.break_minutes} min`
-                                        : '—'}
-                                </td>
-                                <td>
-                                    {r.source ?? '—'}
-                                    {r.is_off_day && ' · off day'}
-                                </td>
-                                <td>
-                                    <label className="flex items-center gap-2">
-                                        <input
-                                            type="checkbox"
-                                            aria-label={`Remote day for ${r.name}`}
-                                            checked={r.remote_day}
-                                            onChange={() =>
-                                                router.post(
-                                                    routes.remote.url(),
-                                                    {
-                                                        employee_id:
-                                                            r.employee_id,
-                                                        work_date: date,
-                                                    },
-                                                    { preserveScroll: true },
-                                                )
-                                            }
-                                        />
-                                        Allowed
-                                    </label>
-                                </td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm text-zinc-300">
+                        <thead>
+                            <tr className="font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                <th className="py-2">Employee</th>
+                                <th>Started</th>
+                                <th>Ended</th>
+                                <th>Late</th>
+                                <th>Break</th>
+                                <th>From</th>
+                                <th>Remote day</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {rows.map((r) => (
+                                <tr
+                                    key={r.employee_id}
+                                    className="border-t border-white/5"
+                                >
+                                    <td className="py-2">{r.name}</td>
+                                    <td>{r.started ?? 'Absent'}</td>
+                                    <td>
+                                        {r.ended
+                                            ? `${r.ended}${r.ended_by === 'system' ? ' (auto)' : ''}`
+                                            : r.started
+                                              ? 'Working'
+                                              : '—'}
+                                    </td>
+                                    <td>
+                                        {r.late_minutes
+                                            ? `${r.late_minutes} min`
+                                            : '—'}
+                                    </td>
+                                    <td
+                                        className={
+                                            (r.break_minutes ?? 0) >
+                                            settings.break_minutes
+                                                ? 'text-amber-300'
+                                                : undefined
+                                        }
+                                    >
+                                        {r.break_minutes
+                                            ? `${r.break_minutes} min`
+                                            : '—'}
+                                    </td>
+                                    <td>
+                                        {r.source ?? '—'}
+                                        {r.is_off_day && ' · off day'}
+                                    </td>
+                                    <td>
+                                        <label className="flex items-center gap-2">
+                                            <input
+                                                type="checkbox"
+                                                aria-label={`Remote day for ${r.name}`}
+                                                checked={r.remote_day}
+                                                onChange={() =>
+                                                    router.post(
+                                                        routes.remote.url(),
+                                                        {
+                                                            employee_id:
+                                                                r.employee_id,
+                                                            work_date: date,
+                                                        },
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
+                                            />
+                                            Allowed
+                                        </label>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <form

@@ -258,74 +258,79 @@ export default function EvaluationsIndex({
             ))}
 
             <div className={CARD}>
-                <table className="w-full text-left text-sm text-zinc-300">
-                    <thead className="text-xs text-zinc-500">
-                        <tr>
-                            <th className="py-2">Employee</th>
-                            <th>Department</th>
-                            <th>Status</th>
-                            <th>Score</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map((r) => (
-                            <tr
-                                key={r.employee_id}
-                                className="border-t border-white/5 align-top"
-                            >
-                                <td className="py-2">
-                                    {r.name}
-                                    {r.appeal && (
-                                        <AppealBox appeal={r.appeal} />
-                                    )}
-                                    <Markers
-                                        row={r}
-                                        period={period}
-                                        people={rows}
-                                    />
-                                </td>
-                                <td>{r.department}</td>
-                                <td>{r.status ?? 'not started'}</td>
-                                <td>{r.score ? `${r.score}/10` : '—'}</td>
-                                <td className="space-x-2 whitespace-nowrap">
-                                    {r.can_score &&
-                                        r.status !== 'published' && (
-                                            <Link
-                                                href={routes.score.url(
-                                                    { employee: r.employee_id },
-                                                    { query: { period } },
-                                                )}
-                                                className="text-cyan-300"
-                                            >
-                                                Score
-                                            </Link>
-                                        )}
-                                    {r.status === 'submitted' &&
-                                        r.evaluation_id && (
-                                            <button
-                                                type="button"
-                                                className={BUTTON}
-                                                onClick={() =>
-                                                    router.post(
-                                                        routes.publish.url(
-                                                            r.evaluation_id!,
-                                                        ),
-                                                        {},
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    )
-                                                }
-                                            >
-                                                Publish
-                                            </button>
-                                        )}
-                                </td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm text-zinc-300">
+                        <thead className="text-xs text-zinc-500">
+                            <tr>
+                                <th className="py-2">Employee</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                                <th />
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {rows.map((r) => (
+                                <tr
+                                    key={r.employee_id}
+                                    className="border-t border-white/5 align-top"
+                                >
+                                    <td className="py-2">
+                                        {r.name}
+                                        {r.appeal && (
+                                            <AppealBox appeal={r.appeal} />
+                                        )}
+                                        <Markers
+                                            row={r}
+                                            period={period}
+                                            people={rows}
+                                        />
+                                    </td>
+                                    <td>{r.department}</td>
+                                    <td>{r.status ?? 'not started'}</td>
+                                    <td>{r.score ? `${r.score}/10` : '—'}</td>
+                                    <td className="space-x-2 whitespace-nowrap">
+                                        {r.can_score &&
+                                            r.status !== 'published' && (
+                                                <Link
+                                                    href={routes.score.url(
+                                                        {
+                                                            employee:
+                                                                r.employee_id,
+                                                        },
+                                                        { query: { period } },
+                                                    )}
+                                                    className="text-cyan-300"
+                                                >
+                                                    Score
+                                                </Link>
+                                            )}
+                                        {r.status === 'submitted' &&
+                                            r.evaluation_id && (
+                                                <button
+                                                    type="button"
+                                                    className={BUTTON}
+                                                    onClick={() =>
+                                                        router.post(
+                                                            routes.publish.url(
+                                                                r.evaluation_id!,
+                                                            ),
+                                                            {},
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        )
+                                                    }
+                                                >
+                                                    Publish
+                                                </button>
+                                            )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div className={CARD}>

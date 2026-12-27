@@ -28,8 +28,8 @@
     .header-decor.one { width: 280px; height: 280px; top: -140px; right: -70px; background: #f5841f; }
     .header-decor.two { width: 200px; height: 200px; bottom: -120px; left: 30%; background: #06b6d4; }
     .header-row { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
-    .brand .logo-wrap { width: 254px; height: 50px; overflow: hidden; margin-bottom: 10px; }
-    .brand .logo-wrap img { display: block; height: 108px; margin-top: -26px; margin-left: -23px; }
+    .brand .logo-wrap { margin-bottom: 10px; }
+    .brand .logo-wrap img { display: block; height: 54px; }
     .brand-name { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 0.5px; margin-bottom: 10px; }
     .brand-contact { font-size: 11px; line-height: 1.9; color: #fff; }
     .header-right { text-align: right; }
@@ -146,7 +146,7 @@
     }
     .footer-decor { position: absolute; border-radius: 50%; opacity: .12; background: #f5841f; width: 220px; height: 220px; bottom: -140px; right: -60px; }
     .footer-brand { position: relative; }
-    .footer-brand img { height: 60px; display: block; }
+    .footer-brand img { height: 40px; display: block; }
     .footer-center { position: relative; flex: 1; text-align: center; }
     .footer-right { position: relative; text-align: right; }
 </style>
@@ -154,8 +154,8 @@
 <body>
 
 @php
-    $logoWhite = base64_encode(file_get_contents(public_path('images/logo/opticore-white.webp')));
-    $logoBlue = base64_encode(file_get_contents(public_path('images/logo/opticore.png')));
+    $logoOnDark = base64_encode(file_get_contents(public_path('images/logo/opticore-logo-dark.webp')));
+    $logoOnLight = base64_encode(file_get_contents(public_path('images/logo/opticore-logo.png')));
 @endphp
 
 <div class="header">
@@ -164,7 +164,7 @@
     <div class="header-row">
         <div class="brand">
             <div class="logo-wrap">
-                <img src="data:image/webp;base64,{{ $logoWhite }}" alt="Opticore Solutions Ltd">
+                <img src="data:image/webp;base64,{{ $logoOnDark }}" alt="Opticore Solutions Ltd">
             </div>
             <div class="brand-name">Opticore Solutions Limited</div>
             <div class="brand-contact">
@@ -189,7 +189,7 @@
 
 <div class="body">
 
-    <img class="watermark" src="data:image/png;base64,{{ $logoBlue }}" alt="">
+    <img class="watermark" src="data:image/png;base64,{{ $logoOnLight }}" alt="">
 
     <div class="bill-to">
         <div class="label">Bill To</div>
@@ -262,7 +262,7 @@
 <div class="footer">
     <div class="footer-decor"></div>
     <div class="footer-brand">
-        <img src="data:image/webp;base64,{{ $logoWhite }}" alt="Opticore Solutions Ltd">
+        <img src="data:image/webp;base64,{{ $logoOnDark }}" alt="Opticore Solutions Ltd">
     </div>
     <div class="footer-center">
         Thank you for choosing Opticore Solutions Ltd!<br>

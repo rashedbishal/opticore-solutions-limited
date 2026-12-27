@@ -26,7 +26,7 @@
                 '@@id' => url('/').'#organization',
                 'name' => config('app.name'),
                 'url' => url('/'),
-                'logo' => asset('images/logo/opticore.png'),
+                'logo' => asset('images/logo/opticore-logo.png'),
                 'email' => $siteSettings['email'],
                 'sameAs' => array_values(array_filter([
                     $siteSettings['socialFacebook'],

@@ -291,10 +291,14 @@ export default function PortfolioSubCategoryEdit({
                 <form onSubmit={submit} className="max-w-2xl space-y-6">
                     {/* Category */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-sub-category-edit-parent-category"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Parent Category
                         </label>
                         <GlassSelect
+                            id="portfolio-sub-category-edit-parent-category"
                             aria-label="Parent Category"
                             value={data.category_slug}
                             onChange={(e) =>
@@ -312,10 +316,14 @@ export default function PortfolioSubCategoryEdit({
 
                     {/* Name */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-sub-category-edit-name"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Name
                         </label>
                         <input
+                            id="portfolio-sub-category-edit-name"
                             aria-label="Name"
                             type="text"
                             value={data.name}
@@ -341,6 +349,7 @@ export default function PortfolioSubCategoryEdit({
                             </button>
                         </div>
                         <input
+                            aria-label="Slug"
                             type="text"
                             value={data.slug}
                             onChange={(e) => setData('slug', e.target.value)}
@@ -354,10 +363,14 @@ export default function PortfolioSubCategoryEdit({
 
                     {/* Description */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-sub-category-edit-description"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Description
                         </label>
                         <textarea
+                            id="portfolio-sub-category-edit-description"
                             aria-label="Description"
                             value={data.description}
                             onChange={(e) =>
@@ -369,10 +382,14 @@ export default function PortfolioSubCategoryEdit({
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-sub-category-edit-starting-price"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Starting Price
                         </label>
                         <input
+                            id="portfolio-sub-category-edit-starting-price"
                             aria-label="Starting Price"
                             type="text"
                             value={data.price}
@@ -383,10 +400,14 @@ export default function PortfolioSubCategoryEdit({
 
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-rating"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Rating
                             </label>
                             <input
+                                id="portfolio-sub-category-edit-rating"
                                 aria-label="Rating"
                                 type="number"
                                 min="0"
@@ -401,10 +422,14 @@ export default function PortfolioSubCategoryEdit({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-reviews-count"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Reviews Count
                             </label>
                             <input
+                                id="portfolio-sub-category-edit-reviews-count"
                                 aria-label="Reviews Count"
                                 type="number"
                                 min="0"
@@ -421,7 +446,10 @@ export default function PortfolioSubCategoryEdit({
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-sub-category-edit-thumbnail-image"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Thumbnail Image
                         </label>
                         {subCategory.image_url && (
@@ -434,6 +462,7 @@ export default function PortfolioSubCategoryEdit({
                             />
                         )}
                         <input
+                            id="portfolio-sub-category-edit-thumbnail-image"
                             type="file"
                             accept="image/*"
                             onChange={(e) =>
@@ -450,10 +479,14 @@ export default function PortfolioSubCategoryEdit({
 
                     {/* Sort Order */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-sub-category-edit-sort-order"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Sort Order
                         </label>
                         <input
+                            id="portfolio-sub-category-edit-sort-order"
                             aria-label="Sort Order"
                             type="number"
                             value={data.sort_order}
@@ -495,13 +528,17 @@ export default function PortfolioSubCategoryEdit({
                 <div className="grid gap-6">
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-meta-title"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
                                 Meta Title{' '}
                                 <span className="text-zinc-600 normal-case">
                                     (max 160)
                                 </span>
                             </label>
                             <input
+                                id="portfolio-sub-category-edit-meta-title"
                                 type="text"
                                 maxLength={160}
                                 value={data.meta_title}
@@ -513,13 +550,17 @@ export default function PortfolioSubCategoryEdit({
                             />
                         </div>
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-og-title"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
                                 OG Title{' '}
                                 <span className="text-zinc-600 normal-case">
                                     (social, max 160)
                                 </span>
                             </label>
                             <input
+                                id="portfolio-sub-category-edit-og-title"
                                 type="text"
                                 maxLength={160}
                                 value={data.og_title}
@@ -533,13 +574,17 @@ export default function PortfolioSubCategoryEdit({
                     </div>
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-meta-description"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
                                 Meta Description{' '}
                                 <span className="text-zinc-600 normal-case">
                                     (max 320)
                                 </span>
                             </label>
                             <textarea
+                                id="portfolio-sub-category-edit-meta-description"
                                 maxLength={320}
                                 rows={3}
                                 value={data.meta_description}
@@ -551,13 +596,17 @@ export default function PortfolioSubCategoryEdit({
                             />
                         </div>
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-og-description"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
                                 OG Description{' '}
                                 <span className="text-zinc-600 normal-case">
                                     (social, max 320)
                                 </span>
                             </label>
                             <textarea
+                                id="portfolio-sub-category-edit-og-description"
                                 maxLength={320}
                                 rows={3}
                                 value={data.og_description}
@@ -652,6 +701,7 @@ export default function PortfolioSubCategoryEdit({
                                                 className="flex items-center gap-1.5"
                                             >
                                                 <input
+                                                    aria-label="Features"
                                                     type="text"
                                                     value={feature}
                                                     onChange={(e) =>
@@ -750,6 +800,7 @@ export default function PortfolioSubCategoryEdit({
                                         <span className="text-red-400">*</span>
                                     </label>
                                     <input
+                                        aria-label="Label"
                                         type="text"
                                         value={point.label}
                                         onChange={(e) =>
@@ -981,13 +1032,17 @@ export default function PortfolioSubCategoryEdit({
                     </p>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                         <div className="flex-1">
-                            <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-file"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
                                 File{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
                                     (JPG, PNG, WEBP, GIF, MP4, MOV — max 300MB)
                                 </span>
                             </label>
                             <input
+                                id="portfolio-sub-category-edit-file"
                                 key={fileInputKey}
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-msvideo,video/webm"
@@ -1013,13 +1068,17 @@ export default function PortfolioSubCategoryEdit({
                             )}
                         </div>
                         <div className="sm:w-56">
-                            <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-caption"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
                                 Caption{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
                                     (shown in gallery)
                                 </span>
                             </label>
                             <input
+                                id="portfolio-sub-category-edit-caption"
                                 type="text"
                                 value={galleryData.caption}
                                 onChange={(e) =>

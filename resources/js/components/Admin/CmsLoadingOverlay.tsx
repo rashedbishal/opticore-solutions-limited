@@ -14,7 +14,7 @@ const POST_LABEL_OVERRIDES: Record<string, string> = {
     '/admin/subscriptions/offer-email': 'Sending Broadcasting Email',
     '/admin/subscriptions/custom-email': 'Sending Email',
 };
-const LOGO_SRC = '/images/logo/opticore-ring.svg';
+const LOGO_SRC = '/images/logo/opticore-icon.webp';
 
 const CORNER_BRACKETS = [
     'top-6 left-6 border-t border-l',
@@ -139,14 +139,14 @@ function HudRing() {
                 alt="Opticore"
                 className="relative h-11 w-11 object-contain"
                 initial={{
-                    filter: 'brightness(0) invert(1) drop-shadow(0 0 6px rgba(139,92,246,0.6)) drop-shadow(0 0 14px rgba(34,211,238,0.35))',
+                    filter: 'drop-shadow(0 0 6px rgba(139,92,246,0.6)) drop-shadow(0 0 14px rgba(34,211,238,0.35))',
                     scale: 1,
                 }}
                 animate={{
                     filter: [
-                        'brightness(0) invert(1) drop-shadow(0 0 6px rgba(139,92,246,0.6)) drop-shadow(0 0 14px rgba(34,211,238,0.35))',
-                        'brightness(0) invert(1) drop-shadow(0 0 16px rgba(139,92,246,0.95)) drop-shadow(0 0 32px rgba(34,211,238,0.65))',
-                        'brightness(0) invert(1) drop-shadow(0 0 6px rgba(139,92,246,0.6)) drop-shadow(0 0 14px rgba(34,211,238,0.35))',
+                        'drop-shadow(0 0 6px rgba(139,92,246,0.6)) drop-shadow(0 0 14px rgba(34,211,238,0.35))',
+                        'drop-shadow(0 0 16px rgba(139,92,246,0.95)) drop-shadow(0 0 32px rgba(34,211,238,0.65))',
+                        'drop-shadow(0 0 6px rgba(139,92,246,0.6)) drop-shadow(0 0 14px rgba(34,211,238,0.35))',
                     ],
                     scale: [1, 1.08, 1],
                 }}

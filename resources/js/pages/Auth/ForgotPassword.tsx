@@ -44,6 +44,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                         <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
                     <input
+                        aria-label="Email address"
                         type="email"
                         name="email"
                         value={data.email}

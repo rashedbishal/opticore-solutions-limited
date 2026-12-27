@@ -94,7 +94,7 @@ function ReviewCard({
                 transition={{
                     layout: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
                 }}
-                className="flex items-start gap-4 rounded-xl border border-violet-500/12 bg-[#060c1a]/60 p-4"
+                className="flex flex-wrap items-start gap-4 rounded-xl border border-violet-500/12 bg-[#060c1a]/60 p-4"
             >
                 {/* Sort controls */}
                 <div className="flex shrink-0 flex-col gap-1">
@@ -126,7 +126,7 @@ function ReviewCard({
                 </div>
 
                 {/* Content */}
-                <div className="min-w-0 flex-1 space-y-2">
+                <div className="order-last min-w-0 basis-full space-y-2 md:order-none md:flex-1 md:basis-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-white">
                             {review.username}

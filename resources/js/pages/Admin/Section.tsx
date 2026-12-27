@@ -12,7 +12,7 @@ interface SectionProps {
 }
 
 const tileClassName =
-    'group flex items-center justify-between rounded-xl border border-violet-500/15 bg-[#060c1a]/80 px-5 py-4 transition-colors hover:border-violet-500/40';
+    'group flex items-center justify-between rounded-xl border border-violet-500/15 bg-[#060c1a]/80 px-5 py-4 whitespace-normal! transition-colors hover:border-violet-500/40';
 
 export default function Section({ section, figures = [] }: SectionProps) {
     const { auth } = usePage<SharedPageProps>().props;

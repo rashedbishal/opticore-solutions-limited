@@ -272,12 +272,20 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
 
             {/* Basic + marketing-page details */}
             <form onSubmit={submit} className="space-y-6">
+                <h1 className="text-2xl font-bold text-white">Edit Category</h1>
+
                 <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8 backdrop-blur-sm">
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
                     <div className="grid gap-6">
                         <div>
-                            <label className={LABEL}>Slug</label>
+                            <label
+                                htmlFor="category-edit-slug"
+                                className={LABEL}
+                            >
+                                Slug
+                            </label>
                             <input
+                                id="category-edit-slug"
                                 aria-label="Slug"
                                 type="text"
                                 value={category.slug}
@@ -291,8 +299,14 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                             </p>
                         </div>
                         <div>
-                            <label className={LABEL}>Label</label>
+                            <label
+                                htmlFor="category-edit-label"
+                                className={LABEL}
+                            >
+                                Label
+                            </label>
                             <input
+                                id="category-edit-label"
                                 aria-label="Label"
                                 type="text"
                                 value={data.label}
@@ -304,7 +318,10 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>
+                            <label
+                                htmlFor="category-edit-description"
+                                className={LABEL}
+                            >
                                 Description{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
                                     (used on /hire-us and as the marketing
@@ -312,6 +329,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                 </span>
                             </label>
                             <textarea
+                                id="category-edit-description"
                                 value={data.description}
                                 onChange={(e) =>
                                     setData('description', e.target.value)
@@ -322,8 +340,14 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                         </div>
                         <div className="grid gap-6 sm:grid-cols-2">
                             <div>
-                                <label className={LABEL}>Sort Order</label>
+                                <label
+                                    htmlFor="category-edit-sort-order"
+                                    className={LABEL}
+                                >
+                                    Sort Order
+                                </label>
                                 <input
+                                    id="category-edit-sort-order"
                                     aria-label="Sort Order"
                                     type="number"
                                     min={0}
@@ -371,13 +395,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     <div className="grid gap-6">
                         <div className="grid gap-6 sm:grid-cols-2">
                             <div>
-                                <label className={LABEL}>
+                                <label
+                                    htmlFor="category-edit-meta-title"
+                                    className={LABEL}
+                                >
                                     Meta Title{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (max 160 chars)
                                     </span>
                                 </label>
                                 <input
+                                    id="category-edit-meta-title"
                                     type="text"
                                     maxLength={160}
                                     value={data.meta_title}
@@ -389,13 +417,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                 />
                             </div>
                             <div>
-                                <label className={LABEL}>
+                                <label
+                                    htmlFor="category-edit-og-title"
+                                    className={LABEL}
+                                >
                                     OG Title{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (social share title, max 160 chars)
                                     </span>
                                 </label>
                                 <input
+                                    id="category-edit-og-title"
                                     type="text"
                                     maxLength={160}
                                     value={data.og_title}
@@ -409,13 +441,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                         </div>
                         <div className="grid gap-6 sm:grid-cols-2">
                             <div>
-                                <label className={LABEL}>
+                                <label
+                                    htmlFor="category-edit-meta-description"
+                                    className={LABEL}
+                                >
                                     Meta Description{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (max 320 chars)
                                     </span>
                                 </label>
                                 <textarea
+                                    id="category-edit-meta-description"
                                     maxLength={320}
                                     rows={3}
                                     value={data.meta_description}
@@ -430,7 +466,10 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                 />
                             </div>
                             <div>
-                                <label className={LABEL}>
+                                <label
+                                    htmlFor="category-edit-og-description"
+                                    className={LABEL}
+                                >
                                     OG Description{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (social share description, max 320
@@ -438,6 +477,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                     </span>
                                 </label>
                                 <textarea
+                                    id="category-edit-og-description"
                                     maxLength={320}
                                     rows={3}
                                     value={data.og_description}
@@ -476,7 +516,10 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                 />
                             </div>
                             <div>
-                                <label className={LABEL}>
+                                <label
+                                    htmlFor="category-edit-color"
+                                    className={LABEL}
+                                >
                                     Color{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (Hire Us tab accent)
@@ -488,6 +531,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                         aria-hidden="true"
                                     />
                                     <GlassSelect
+                                        id="category-edit-color"
                                         value={data.color}
                                         onChange={(e) =>
                                             setData('color', e.target.value)
@@ -504,13 +548,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                             </div>
                         </div>
                         <div>
-                            <label className={LABEL}>
+                            <label
+                                htmlFor="category-edit-long-description"
+                                className={LABEL}
+                            >
                                 Long Description{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
                                     (hero paragraph on the marketing page)
                                 </span>
                             </label>
                             <textarea
+                                id="category-edit-long-description"
                                 value={data.long_description}
                                 onChange={(e) =>
                                     setData('long_description', e.target.value)
@@ -710,6 +758,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     </p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <input
+                            aria-label="Title"
                             type="text"
                             value={galleryData.title}
                             onChange={(e) =>
@@ -719,6 +768,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
                         />
                         <input
+                            aria-label="Category tag"
                             type="text"
                             value={galleryData.category}
                             onChange={(e) =>
@@ -729,6 +779,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                         />
                     </div>
                     <textarea
+                        aria-label="Description shown under the title"
                         value={galleryData.description}
                         onChange={(e) =>
                             setGalleryData('description', e.target.value)
@@ -739,13 +790,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     />
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                         <div className="flex-1">
-                            <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                            <label
+                                htmlFor="category-edit-image"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
                                 Image{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
                                     (max 4MB)
                                 </span>
                             </label>
                             <input
+                                id="category-edit-image"
                                 key={fileInputKey}
                                 type="file"
                                 accept="image/*"
@@ -838,8 +893,14 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label className={LABEL}>Card Title</label>
+                            <label
+                                htmlFor="category-edit-card-title"
+                                className={LABEL}
+                            >
+                                Card Title
+                            </label>
                             <input
+                                id="category-edit-card-title"
                                 aria-label="Card Title"
                                 type="text"
                                 value={data.floating_card_title}
@@ -854,13 +915,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>
+                            <label
+                                htmlFor="category-edit-sort-order-2"
+                                className={LABEL}
+                            >
                                 Sort Order{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
                                     (position among floating cards)
                                 </span>
                             </label>
                             <input
+                                id="category-edit-sort-order-2"
                                 type="number"
                                 min={0}
                                 value={data.floating_card_sort_order}
@@ -876,8 +941,14 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     </div>
 
                     <div>
-                        <label className={LABEL}>Card Description</label>
+                        <label
+                            htmlFor="category-edit-card-description"
+                            className={LABEL}
+                        >
+                            Card Description
+                        </label>
                         <textarea
+                            id="category-edit-card-description"
                             aria-label="Card Description"
                             value={data.floating_card_description}
                             onChange={(e) =>
@@ -976,13 +1047,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                         </p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                                <label
+                                    htmlFor="category-edit-full-image"
+                                    className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                                >
                                     Full Image{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (shown in modal — max 4MB)
                                     </span>
                                 </label>
                                 <input
+                                    id="category-edit-full-image"
                                     key={`img-${floatingImgKey}`}
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
@@ -996,13 +1071,17 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                 />
                             </div>
                             <div>
-                                <label className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                                <label
+                                    htmlFor="category-edit-thumbnail"
+                                    className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                                >
                                     Thumbnail{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (card preview — optional, max 2MB)
                                     </span>
                                 </label>
                                 <input
+                                    id="category-edit-thumbnail"
                                     key={`thumb-${floatingImgKey}`}
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
@@ -1096,6 +1175,7 @@ function TitledListSection({
                         </div>
                         <div className="space-y-3">
                             <input
+                                aria-label="Title"
                                 type="text"
                                 value={item.title}
                                 onChange={(e) =>
@@ -1105,6 +1185,7 @@ function TitledListSection({
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
                             />
                             <textarea
+                                aria-label="Description"
                                 value={item.description}
                                 onChange={(e) =>
                                     onUpdate(

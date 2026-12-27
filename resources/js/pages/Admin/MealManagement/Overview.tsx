@@ -472,8 +472,14 @@ export default function MealManagementOverview({
                     </h2>
                     <form onSubmit={saveItem} className="space-y-4">
                         <div>
-                            <label className={LABEL}>Item Name</label>
+                            <label
+                                htmlFor="meal-management-overview-item-name"
+                                className={LABEL}
+                            >
+                                Item Name
+                            </label>
                             <input
+                                id="meal-management-overview-item-name"
                                 aria-label="Item Name"
                                 type="text"
                                 value={itemForm.data.item_name}
@@ -520,8 +526,14 @@ export default function MealManagementOverview({
                     <form onSubmit={saveSettings} className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className={LABEL}>Opens At</label>
+                                <label
+                                    htmlFor="meal-management-overview-opens-at"
+                                    className={LABEL}
+                                >
+                                    Opens At
+                                </label>
                                 <input
+                                    id="meal-management-overview-opens-at"
                                     aria-label="Opens At"
                                     type="time"
                                     value={settingsForm.data.accept_start_time}
@@ -535,8 +547,14 @@ export default function MealManagementOverview({
                                 />
                             </div>
                             <div>
-                                <label className={LABEL}>Locks At</label>
+                                <label
+                                    htmlFor="meal-management-overview-locks-at"
+                                    className={LABEL}
+                                >
+                                    Locks At
+                                </label>
                                 <input
+                                    id="meal-management-overview-locks-at"
                                     aria-label="Locks At"
                                     type="time"
                                     value={settingsForm.data.lock_time}
@@ -551,8 +569,14 @@ export default function MealManagementOverview({
                             </div>
                         </div>
                         <div>
-                            <label className={LABEL}>Weekly Holiday</label>
+                            <label
+                                htmlFor="meal-management-overview-weekly-holiday"
+                                className={LABEL}
+                            >
+                                Weekly Holiday
+                            </label>
                             <GlassSelect
+                                id="meal-management-overview-weekly-holiday"
                                 aria-label="Weekly Holiday"
                                 value={settingsForm.data.weekly_holiday_day}
                                 onChange={(e) =>
@@ -669,8 +693,14 @@ export default function MealManagementOverview({
                     <form onSubmit={addHoliday} className="mb-6 space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className={LABEL}>Start Date</label>
+                                <label
+                                    htmlFor="meal-management-overview-start-date"
+                                    className={LABEL}
+                                >
+                                    Start Date
+                                </label>
                                 <input
+                                    id="meal-management-overview-start-date"
                                     aria-label="Start Date"
                                     type="date"
                                     value={holidayForm.data.start_date}
@@ -684,8 +714,14 @@ export default function MealManagementOverview({
                                 />
                             </div>
                             <div>
-                                <label className={LABEL}>End Date</label>
+                                <label
+                                    htmlFor="meal-management-overview-end-date"
+                                    className={LABEL}
+                                >
+                                    End Date
+                                </label>
                                 <input
+                                    id="meal-management-overview-end-date"
                                     aria-label="End Date"
                                     type="date"
                                     value={holidayForm.data.end_date}
@@ -700,6 +736,7 @@ export default function MealManagementOverview({
                             </div>
                         </div>
                         <input
+                            aria-label="Note (optional)"
                             type="text"
                             value={holidayForm.data.note}
                             onChange={(e) =>
@@ -761,8 +798,14 @@ export default function MealManagementOverview({
                     </h2>
                     <form onSubmit={cancelDay} className="space-y-4">
                         <div>
-                            <label className={LABEL}>Date</label>
+                            <label
+                                htmlFor="meal-management-overview-date"
+                                className={LABEL}
+                            >
+                                Date
+                            </label>
                             <input
+                                id="meal-management-overview-date"
                                 aria-label="Date"
                                 type="date"
                                 value={cancellationForm.data.date}
@@ -776,8 +819,14 @@ export default function MealManagementOverview({
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>Note</label>
+                            <label
+                                htmlFor="meal-management-overview-note"
+                                className={LABEL}
+                            >
+                                Note
+                            </label>
                             <textarea
+                                id="meal-management-overview-note"
                                 aria-label="Note"
                                 value={cancellationForm.data.note}
                                 onChange={(e) =>
@@ -815,6 +864,7 @@ export default function MealManagementOverview({
                 </h2>
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <GlassSelect
+                        aria-label="Month"
                         value={month}
                         onChange={(e) => setMonth(e.target.value)}
                         className={INPUT + ' sm:max-w-xs'}

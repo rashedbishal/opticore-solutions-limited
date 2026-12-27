@@ -286,29 +286,31 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
                 <h2 className="mb-3 text-lg font-bold text-white">
                     Trial balance
                 </h2>
-                <table className="w-full text-left">
-                    <thead className="text-xs text-zinc-500">
-                        <tr>
-                            <th>Account</th>
-                            <th className="text-right">Debit</th>
-                            <th className="text-right">Credit</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {trial_balance.map((r) => (
-                            <tr
-                                key={r.code}
-                                className="border-t border-white/5"
-                            >
-                                <td className="py-1">
-                                    {r.code} {r.name}
-                                </td>
-                                <td className="text-right">{r.debit}</td>
-                                <td className="text-right">{r.credit}</td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                        <thead className="text-xs text-zinc-500">
+                            <tr>
+                                <th>Account</th>
+                                <th className="text-right">Debit</th>
+                                <th className="text-right">Credit</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {trial_balance.map((r) => (
+                                <tr
+                                    key={r.code}
+                                    className="border-t border-white/5"
+                                >
+                                    <td className="py-1">
+                                        {r.code} {r.name}
+                                    </td>
+                                    <td className="text-right">{r.debit}</td>
+                                    <td className="text-right">{r.credit}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );

@@ -213,23 +213,23 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
             </div>
 
             <div className="glass-panel overflow-hidden rounded-[2.5rem] border border-white/5 bg-zinc-900/20">
-                <div className="flex items-center justify-between border-b border-white/5 p-8">
+                <div className="flex items-center justify-between border-b border-white/5 p-4 sm:p-8">
                     <div className="flex rounded-xl bg-black/40 p-1">
                         <button
                             onClick={() => setActiveTab('active')}
-                            className={`rounded-lg px-6 py-2 text-sm font-bold transition-all ${activeTab === 'active' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
+                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'active' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
                         >
                             Active
                         </button>
                         <button
                             onClick={() => setActiveTab('completed')}
-                            className={`rounded-lg px-6 py-2 text-sm font-bold transition-all ${activeTab === 'completed' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
+                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'completed' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
                         >
                             Completed
                         </button>
                         <button
                             onClick={() => setActiveTab('all')}
-                            className={`rounded-lg px-6 py-2 text-sm font-bold transition-all ${activeTab === 'all' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
+                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'all' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
                         >
                             All
                         </button>
@@ -417,6 +417,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                         Detailed Feedback
                                     </p>
                                     <textarea
+                                        aria-label="Your review"
                                         value={data.comment}
                                         onChange={(e) =>
                                             setData('comment', e.target.value)
@@ -441,6 +442,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                             </span>
                                         </p>
                                         <input
+                                            aria-label="Price range"
                                             type="text"
                                             value={data.price_range}
                                             onChange={(e) =>
@@ -461,6 +463,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                             </span>
                                         </p>
                                         <input
+                                            aria-label="Work duration"
                                             type="text"
                                             value={data.work_duration}
                                             onChange={(e) =>

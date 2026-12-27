@@ -37,6 +37,10 @@ export function ServiceForm({
             onSubmit={submit}
             className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
         >
+            {!onDone && (
+                <h1 className="text-2xl font-bold text-white">Add Service</h1>
+            )}
+
             <div
                 className={`grid gap-6 ${onDone ? '' : 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-8'}`}
             >

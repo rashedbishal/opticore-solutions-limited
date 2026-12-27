@@ -98,6 +98,7 @@ export default function ReplyBox({ leadId, messaging, onErrors }: Props) {
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <input
+                        aria-label="Attach a file"
                         ref={fileInput}
                         type="file"
                         accept={accept}

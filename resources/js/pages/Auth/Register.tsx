@@ -75,7 +75,7 @@ export default function Register({
                         className="flex items-center justify-center gap-2 rounded-xl border border-theme bg-theme-surface py-2.5 transition-colors hover:bg-theme-surface-hover sm:gap-3 sm:py-3 [@media(max-height:500px)]:py-2"
                     >
                         <img
-                            src="https://www.svgrepo.com/show/475656/google-color.svg"
+                            src="/images/icons/google.svg"
                             className="h-4 w-4 sm:h-5 sm:w-5"
                             alt="Google"
                             decoding="async"
@@ -116,6 +116,7 @@ export default function Register({
                                 <User className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Full name"
                                 type="text"
                                 name="name"
                                 value={data.name}
@@ -140,6 +141,7 @@ export default function Register({
                                 <Mail className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Email address"
                                 type="email"
                                 name="email"
                                 value={data.email}
@@ -165,6 +167,7 @@ export default function Register({
                             </div>
                             <div className="flex w-full overflow-hidden rounded-xl border border-theme bg-theme-surface transition-all focus-within:border-cyan-500/50">
                                 <select
+                                    aria-label="Country code"
                                     value={countryCode}
                                     onChange={(e) => {
                                         setCountryCode(e.target.value);
@@ -188,6 +191,7 @@ export default function Register({
                                     ))}
                                 </select>
                                 <input
+                                    aria-label="Phone number"
                                     type="tel"
                                     value={localPhone}
                                     onChange={(e) => {
@@ -223,6 +227,7 @@ export default function Register({
 
                     <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
                         <input
+                            aria-label="Username (optional)"
                             type="text"
                             name="username"
                             value={data.username}
@@ -289,6 +294,7 @@ export default function Register({
                                     className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2"
                                 >
                                     <input
+                                        aria-label={label}
                                         type="text"
                                         name={field}
                                         value={data[field]}
@@ -344,6 +350,7 @@ export default function Register({
                             </datalist>
                             <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
                                 <input
+                                    aria-label="Year established"
                                     type="number"
                                     name="established_year"
                                     value={data.established_year}
@@ -373,6 +380,7 @@ export default function Register({
                                 <Lock className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Create password"
                                 type="password"
                                 name="password"
                                 value={data.password}
@@ -397,6 +405,7 @@ export default function Register({
                                 <Lock className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Confirm password"
                                 type="password"
                                 name="password_confirmation"
                                 value={data.password_confirmation}

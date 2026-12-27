@@ -126,58 +126,67 @@ export default function ProjectIndex({
                 {projects.length === 0 ? (
                     <p className="text-sm text-zinc-400">No projects yet.</p>
                 ) : (
-                    <table className="w-full text-left text-sm text-zinc-300">
-                        <thead>
-                            <tr className={LABEL}>
-                                <th className="py-2">Project</th>
-                                <th>Order</th>
-                                <th>Status</th>
-                                <th>Project manager</th>
-                                <th>Done</th>
-                                <th>Due</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {projects.map((p) => (
-                                <tr
-                                    key={p.id}
-                                    className="border-t border-white/5"
-                                >
-                                    <td className="py-2">
-                                        <Link
-                                            href={adminRoutes.projects.show.url(
-                                                p.id,
-                                            )}
-                                            className="font-bold text-cyan-300"
-                                        >
-                                            {p.reference}
-                                        </Link>{' '}
-                                        {p.name}
-                                    </td>
-                                    <td>{p.order}</td>
-                                    <td>
-                                        <StatusChip status={p.status} />
-                                    </td>
-                                    <td>{p.pm ?? '—'}</td>
-                                    <td>
-                                        {p.progress}%
-                                        {p.risk && p.risk.level !== 'low' && (
-                                            <span
-                                                title={p.risk.reasons.join(
-                                                    ', ',
-                                                )}
-                                                className={`block text-xs ${p.risk.level === 'high' ? 'text-red-400' : 'text-amber-300'}`}
-                                            >
-                                                {p.risk.level} risk:{' '}
-                                                {p.risk.reasons.join(', ')}
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td>{p.due_on ?? '—'}</td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm text-zinc-300">
+                            <thead>
+                                <tr className="font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                    <th className="py-2">Project</th>
+                                    <th>Order</th>
+                                    <th>Status</th>
+                                    <th>Project manager</th>
+                                    <th>Done</th>
+                                    <th>Due</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {projects.map((p) => (
+                                    <tr
+                                        key={p.id}
+                                        className="border-t border-white/5"
+                                    >
+                                        <td className="min-w-56 py-2">
+                                            <Link
+                                                href={adminRoutes.projects.show.url(
+                                                    p.id,
+                                                )}
+                                                className="font-bold text-cyan-300"
+                                            >
+                                                {p.reference}
+                                            </Link>{' '}
+                                            {p.name}
+                                        </td>
+                                        <td className="whitespace-nowrap">
+                                            {p.order}
+                                        </td>
+                                        <td>
+                                            <StatusChip status={p.status} />
+                                        </td>
+                                        <td>{p.pm ?? '—'}</td>
+                                        <td>
+                                            {p.progress}%
+                                            {p.risk &&
+                                                p.risk.level !== 'low' && (
+                                                    <span
+                                                        title={p.risk.reasons.join(
+                                                            ', ',
+                                                        )}
+                                                        className={`block min-w-40 text-xs ${p.risk.level === 'high' ? 'text-red-400' : 'text-amber-300'}`}
+                                                    >
+                                                        {p.risk.level} risk:{' '}
+                                                        {p.risk.reasons.join(
+                                                            ', ',
+                                                        )}
+                                                    </span>
+                                                )}
+                                        </td>
+                                        <td className="whitespace-nowrap">
+                                            {p.due_on ?? '—'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
             </div>
 

@@ -67,6 +67,12 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                 onSubmit={submit}
                 className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
             >
+                {!onDone && (
+                    <h1 className="text-2xl font-bold text-white">
+                        Add Category
+                    </h1>
+                )}
+
                 <div
                     className={
                         onDone
@@ -95,6 +101,7 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                                 </span>
                             </label>
                             <input
+                                aria-label="Slug (auto-generated from the label — edit to customize)"
                                 type="text"
                                 value={data.slug}
                                 onChange={(e) => {
@@ -167,6 +174,7 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                                 </span>
                             </label>
                             <input
+                                aria-label="Meta Title (max 160 chars)"
                                 type="text"
                                 value={data.meta_title}
                                 onChange={(e) =>
@@ -185,6 +193,7 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                                 </span>
                             </label>
                             <input
+                                aria-label="OG Title (max 160 chars)"
                                 type="text"
                                 value={data.og_title}
                                 onChange={(e) =>
@@ -203,6 +212,7 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                                 </span>
                             </label>
                             <textarea
+                                aria-label="Meta Description (max 320 chars)"
                                 value={data.meta_description}
                                 onChange={(e) =>
                                     setData('meta_description', e.target.value)
@@ -221,6 +231,7 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                                 </span>
                             </label>
                             <textarea
+                                aria-label="OG Description (max 320 chars)"
                                 value={data.og_description}
                                 onChange={(e) =>
                                     setData('og_description', e.target.value)

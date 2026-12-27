@@ -145,6 +145,7 @@ export function PortfolioSubCategoryForm({
                             </span>
                         </label>
                         <input
+                            aria-label="Slug (auto-generated from name — edit to customize)"
                             type="text"
                             value={data.slug}
                             onChange={(e) => {
@@ -273,6 +274,7 @@ export function PortfolioSubCategoryForm({
                                     </span>
                                 </label>
                                 <input
+                                    aria-label="Meta Title (max 160 chars)"
                                     type="text"
                                     value={data.meta_title}
                                     onChange={(e) =>
@@ -291,6 +293,7 @@ export function PortfolioSubCategoryForm({
                                     </span>
                                 </label>
                                 <input
+                                    aria-label="OG Title (max 160 chars)"
                                     type="text"
                                     value={data.og_title}
                                     onChange={(e) =>
@@ -309,6 +312,7 @@ export function PortfolioSubCategoryForm({
                                     </span>
                                 </label>
                                 <textarea
+                                    aria-label="Meta Description (max 320 chars)"
                                     value={data.meta_description}
                                     onChange={(e) =>
                                         setData(
@@ -330,6 +334,7 @@ export function PortfolioSubCategoryForm({
                                     </span>
                                 </label>
                                 <textarea
+                                    aria-label="OG Description (max 320 chars)"
                                     value={data.og_description}
                                     onChange={(e) =>
                                         setData(

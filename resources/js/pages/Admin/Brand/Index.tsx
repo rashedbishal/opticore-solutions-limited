@@ -151,7 +151,7 @@ export default function BrandIndex({ brands }: Props) {
                 <AddAction label="Add Brand" onClick={openCreateModal} />
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
+            <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
                 <table className="min-w-full">
                     <thead>
@@ -328,7 +328,10 @@ export default function BrandIndex({ brands }: Props) {
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="brand-index-brand-logo"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Brand Logo
                             </label>
                             <div
@@ -336,6 +339,7 @@ export default function BrandIndex({ brands }: Props) {
                                 className="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/10 bg-white/2 p-8 transition-colors hover:border-violet-500/50 hover:bg-violet-500/5"
                             >
                                 <input
+                                    id="brand-index-brand-logo"
                                     type="file"
                                     ref={fileInputRef}
                                     className="hidden"

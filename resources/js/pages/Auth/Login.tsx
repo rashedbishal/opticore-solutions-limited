@@ -53,7 +53,7 @@ export default function Login({ status }: { status?: string }) {
                         className="flex items-center justify-center gap-2 rounded-xl border border-theme bg-theme-surface py-3 transition-colors hover:bg-theme-surface-hover sm:gap-3 sm:rounded-2xl sm:py-4 [@media(max-height:500px)]:py-2"
                     >
                         <img
-                            src="https://www.svgrepo.com/show/475656/google-color.svg"
+                            src="/images/icons/google.svg"
                             className="h-4 w-4 sm:h-5 sm:w-5"
                             alt="Google"
                             decoding="async"
@@ -93,6 +93,7 @@ export default function Login({ status }: { status?: string }) {
                             <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <input
+                            aria-label="Email or username"
                             type="text"
                             name="email"
                             value={data.email}
@@ -116,6 +117,7 @@ export default function Login({ status }: { status?: string }) {
                             <Lock className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <input
+                            aria-label="Password"
                             type="password"
                             name="password"
                             value={data.password}

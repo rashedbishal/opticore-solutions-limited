@@ -197,67 +197,72 @@ export default function Run({ run, payslips, totals }: Props) {
             )}
 
             <div className={CARD}>
-                <table className="w-full text-left text-sm text-zinc-300">
-                    <thead className="text-xs text-zinc-500">
-                        <tr>
-                            <th className="py-2">Employee</th>
-                            <th>Gross</th>
-                            <th>Unpaid days</th>
-                            <th>Net</th>
-                            <th>Paid by</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {payslips.map((p) => (
-                            <tr
-                                key={p.id}
-                                className="border-t border-white/5 align-top"
-                            >
-                                <td className="py-2">
-                                    {p.employee}
-                                    <ul className="text-xs text-zinc-500">
-                                        {p.lines.map((l) => (
-                                            <li key={l.label}>
-                                                {l.label}: {l.amount}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    {run.status === 'draft' &&
-                                        !run.awaiting && (
-                                            <Adjust
-                                                runId={run.id}
-                                                payslipId={p.id}
-                                            />
-                                        )}
-                                </td>
-                                <td>{p.gross}</td>
-                                <td>{p.absent}</td>
-                                <td className="font-bold">{p.net}</td>
-                                <td>
-                                    {p.pay_method}
-                                    {run.status === 'paid' &&
-                                        p.pay_method !== 'bank' && (
-                                            <label className="flex items-center gap-1 text-xs">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={!!p.cash_paid}
-                                                    onChange={() =>
-                                                        post(
-                                                            routes.cash.url({
-                                                                run: run.id,
-                                                                payslip: p.id,
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                                Cash handed over
-                                            </label>
-                                        )}
-                                </td>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm text-zinc-300">
+                        <thead className="text-xs text-zinc-500">
+                            <tr>
+                                <th className="py-2">Employee</th>
+                                <th>Gross</th>
+                                <th>Unpaid days</th>
+                                <th>Net</th>
+                                <th>Paid by</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {payslips.map((p) => (
+                                <tr
+                                    key={p.id}
+                                    className="border-t border-white/5 align-top"
+                                >
+                                    <td className="py-2">
+                                        {p.employee}
+                                        <ul className="text-xs text-zinc-500">
+                                            {p.lines.map((l) => (
+                                                <li key={l.label}>
+                                                    {l.label}: {l.amount}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        {run.status === 'draft' &&
+                                            !run.awaiting && (
+                                                <Adjust
+                                                    runId={run.id}
+                                                    payslipId={p.id}
+                                                />
+                                            )}
+                                    </td>
+                                    <td>{p.gross}</td>
+                                    <td>{p.absent}</td>
+                                    <td className="font-bold">{p.net}</td>
+                                    <td>
+                                        {p.pay_method}
+                                        {run.status === 'paid' &&
+                                            p.pay_method !== 'bank' && (
+                                                <label className="flex items-center gap-1 text-xs">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={!!p.cash_paid}
+                                                        onChange={() =>
+                                                            post(
+                                                                routes.cash.url(
+                                                                    {
+                                                                        run: run.id,
+                                                                        payslip:
+                                                                            p.id,
+                                                                    },
+                                                                ),
+                                                            )
+                                                        }
+                                                    />
+                                                    Cash handed over
+                                                </label>
+                                            )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <Link

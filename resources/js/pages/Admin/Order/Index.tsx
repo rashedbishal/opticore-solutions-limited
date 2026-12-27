@@ -327,8 +327,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                 <form onSubmit={applyFilters} className="space-y-3">
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="shrink-0">
-                            <label className={labelClasses}>Status</label>
+                            <label
+                                htmlFor="order-index-status"
+                                className={labelClasses}
+                            >
+                                Status
+                            </label>
                             <GlassSelect
+                                id="order-index-status"
                                 aria-label="Status"
                                 value={filterForm.status}
                                 onChange={(e) =>
@@ -355,8 +361,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                         </div>
 
                         <div className="w-40">
-                            <label className={labelClasses}>From</label>
+                            <label
+                                htmlFor="order-index-from"
+                                className={labelClasses}
+                            >
+                                From
+                            </label>
                             <input
+                                id="order-index-from"
                                 aria-label="From"
                                 type="date"
                                 value={filterForm.date_from}
@@ -371,8 +383,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                         </div>
 
                         <div className="w-40">
-                            <label className={labelClasses}>To</label>
+                            <label
+                                htmlFor="order-index-to"
+                                className={labelClasses}
+                            >
+                                To
+                            </label>
                             <input
+                                id="order-index-to"
                                 aria-label="To"
                                 type="date"
                                 value={filterForm.date_to}
@@ -387,10 +405,16 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                         </div>
 
                         <div className="min-w-40 flex-1">
-                            <label className={labelClasses}>Search</label>
+                            <label
+                                htmlFor="order-index-search"
+                                className={labelClasses}
+                            >
+                                Search
+                            </label>
                             <div className="relative">
                                 <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
                                 <input
+                                    id="order-index-search"
                                     type="text"
                                     value={filterForm.search}
                                     onChange={(e) =>
@@ -440,7 +464,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             )}
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                             <button
                                 type="button"
                                 onClick={() => openEraseFlow('Pending')}
@@ -448,9 +472,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-400 transition-colors hover:bg-amber-500/20"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    Erase Pending
-                                </span>
+                                Erase Pending
                             </button>
                             <button
                                 type="button"
@@ -459,11 +481,9 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/20"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    Erase Failed
-                                </span>
+                                Erase Failed
                             </button>
-                            <div className="h-5 w-px bg-white/10" />
+                            <div className="hidden h-5 w-px bg-white/10 sm:block" />
                             <button
                                 type="button"
                                 onClick={openClearAllFlow}
@@ -471,9 +491,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-red-600/40 bg-red-600/15 px-2.5 py-1.5 text-xs font-semibold text-red-300 transition-colors hover:bg-red-600/25"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    Clear All Orders
-                                </span>
+                                Clear All Orders
                             </button>
                         </div>
                     </div>
@@ -481,8 +499,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                     {showAdvanced && (
                         <div className="grid grid-cols-2 gap-2 border-t border-white/5 pt-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                             <div>
-                                <label className={labelClasses}>Customer</label>
+                                <label
+                                    htmlFor="order-index-customer"
+                                    className={labelClasses}
+                                >
+                                    Customer
+                                </label>
                                 <input
+                                    id="order-index-customer"
                                     aria-label="Customer"
                                     type="text"
                                     value={filterForm.customer}
@@ -498,10 +522,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="order-index-transaction-id"
+                                    className={labelClasses}
+                                >
                                     Transaction ID
                                 </label>
                                 <input
+                                    id="order-index-transaction-id"
                                     aria-label="Transaction ID"
                                     type="text"
                                     value={filterForm.transaction_id}
@@ -517,8 +545,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             </div>
 
                             <div>
-                                <label className={labelClasses}>Category</label>
+                                <label
+                                    htmlFor="order-index-category"
+                                    className={labelClasses}
+                                >
+                                    Category
+                                </label>
                                 <GlassSelect
+                                    id="order-index-category"
                                     aria-label="Category"
                                     value={filterForm.category}
                                     onChange={(e) =>
@@ -544,10 +578,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="order-index-subcategory"
+                                    className={labelClasses}
+                                >
                                     Subcategory
                                 </label>
                                 <GlassSelect
+                                    id="order-index-subcategory"
                                     aria-label="Subcategory"
                                     value={filterForm.subcategory_id}
                                     onChange={(e) =>
@@ -606,10 +644,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="order-index-amount-min"
+                                    className={labelClasses}
+                                >
                                     Amount Min
                                 </label>
                                 <input
+                                    id="order-index-amount-min"
                                     aria-label="Amount Min"
                                     type="number"
                                     value={filterForm.amount_min}
@@ -625,10 +667,14 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="order-index-amount-max"
+                                    className={labelClasses}
+                                >
                                     Amount Max
                                 </label>
                                 <input
+                                    id="order-index-amount-max"
                                     aria-label="Amount Max"
                                     type="number"
                                     value={filterForm.amount_max}

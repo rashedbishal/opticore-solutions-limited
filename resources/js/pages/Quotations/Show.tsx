@@ -234,6 +234,7 @@ export default function QuotationShow({ quotation, version }: Props) {
                 {open && declining && (
                     <div className="space-y-2">
                         <textarea
+                            aria-label="Reason (optional)"
                             value={reason}
                             onChange={(e) => setReason(e.target.value)}
                             placeholder="Tell us why (optional)"

@@ -56,16 +56,16 @@ export default function GuestLayout({
                         <div className="mb-[min(3vh,0.75rem)] flex justify-center [@media(max-height:400px)]:mb-2">
                             <Link href="/old-web">
                                 <img
-                                    src="/images/logo/opticore.webp"
+                                    src="/images/logo/opticore-logo.webp"
                                     alt="Opticore Solutions"
                                     decoding="async"
-                                    className="block h-10 w-auto sm:h-14 dark:hidden [@media(max-height:400px)]:h-6 [@media(max-height:600px)]:h-8"
+                                    className="block h-9 w-auto sm:h-11 dark:hidden [@media(max-height:400px)]:h-6 [@media(max-height:600px)]:h-8"
                                 />
                                 <img
-                                    src="/images/logo/opticore-white.webp"
+                                    src="/images/logo/opticore-logo-dark.webp"
                                     alt="Opticore Solutions"
                                     decoding="async"
-                                    className="hidden h-10 w-auto sm:h-14 dark:block [@media(max-height:400px)]:h-6 [@media(max-height:600px)]:h-8"
+                                    className="hidden h-9 w-auto sm:h-11 dark:block [@media(max-height:400px)]:h-6 [@media(max-height:600px)]:h-8"
                                 />
                             </Link>
                         </div>

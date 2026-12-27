@@ -6,7 +6,7 @@
 
 ## Current phase
 
-**Built, not deployed (2026-12-14).** All 456 planning questions are answered (sheets `12` to `15`), the blueprint PDF was compared with the code and then audited section by section, and everything buildable without an outside account or a decision is built. Left: a staging site and off-server backup (need a server), a native mobile app, a few open decisions, a real click-through, and the first deploy. See [16-progress-report.md](16-progress-report.md).
+**Built, deployed and manually tested; not yet in real use (2026-12-27).** All 456 planning questions are answered (sheets `12` to `15`), everything buildable without an outside account or a decision is built, and it went to the production server on 2026-12-14. The manual test run finished on 2026-12-27: 349 of 443 cases pass, 44 fail, and its exit criteria are **not met** (3 S1 and 10 S2 bugs open, see [testing/BUGS.md](testing/BUGS.md) and [testing/STATUS.md](testing/STATUS.md)). Left: those bugs, a staging site and off-server backup (need a server), a native mobile app and a few open decisions. The frontend redesign is tracked separately in [../frontend-redesign/PROGRESS.md](../frontend-redesign/PROGRESS.md).
 
 ## Documents
 
@@ -29,6 +29,7 @@
 | [17-decision-check.md](17-decision-check.md) | All 456 decisions marked against the code |
 | [18-blueprint-comparison.md](18-blueprint-comparison.md) | The blueprint PDF against the code: built, changed by your decision, still open |
 | [19-blueprint-audit.md](19-blueprint-audit.md) | Section-by-section audit of the PDF, the 13 gaps it found and how each was fixed |
+| [21-manual-test-plan.md](21-manual-test-plan.md) | Manual test plan; results in [testing/](testing/) |
 | [20-staging-deploy-checklist.md](20-staging-deploy-checklist.md) | Step-by-step checklist for the first staging deploy: server, environment, migrations, click-through, rollback, go/no-go |
 
 Section numbers are kept from the original single document so earlier references (for example "section 7") still match.

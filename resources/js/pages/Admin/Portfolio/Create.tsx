@@ -110,10 +110,14 @@ export default function PortfolioCreate({
                 <form onSubmit={submit} className="space-y-6">
                     {/* Title */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-create-title"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Title
                         </label>
                         <input
+                            id="portfolio-create-title"
                             aria-label="Title"
                             type="text"
                             value={data.title}
@@ -124,10 +128,14 @@ export default function PortfolioCreate({
 
                     {/* Category Selection (UI only, to filter sub-categories) */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-create-category"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Category
                         </label>
                         <GlassSelect
+                            id="portfolio-create-category"
                             aria-label="Category"
                             value={selectedCategory}
                             onChange={(e) =>
@@ -145,10 +153,14 @@ export default function PortfolioCreate({
 
                     {/* Sub-Category Selection (Actual field sent to server) */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-create-sub-category"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Sub-Category
                         </label>
                         <GlassSelect
+                            id="portfolio-create-sub-category"
                             aria-label="Sub-Category"
                             value={data.sub_category_id}
                             onChange={(e) =>
@@ -180,10 +192,14 @@ export default function PortfolioCreate({
 
                     {/* Alt / Description */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-create-alt-description"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Alt / Description
                         </label>
                         <input
+                            id="portfolio-create-alt-description"
                             aria-label="Alt / Description"
                             type="text"
                             value={data.alt}
@@ -230,7 +246,10 @@ export default function PortfolioCreate({
                     {/* File Upload (shown when source = file) */}
                     {mediaSource === 'file' && (
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                            <label
+                                htmlFor="portfolio-create-media"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                            >
                                 Media{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
                                     (Image or Video)
@@ -241,6 +260,7 @@ export default function PortfolioCreate({
                                 WEBM · Max 100MB
                             </p>
                             <input
+                                id="portfolio-create-media"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-msvideo,video/webm"
                                 onChange={(e) =>
@@ -257,7 +277,10 @@ export default function PortfolioCreate({
                     {/* YouTube URL (shown when source = youtube) */}
                     {mediaSource === 'youtube' && (
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-red-400/80 uppercase">
+                            <label
+                                htmlFor="portfolio-create-youtube-url"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-red-400/80 uppercase"
+                            >
                                 YouTube URL
                             </label>
                             <p className="mb-2 text-xs text-zinc-500">
@@ -266,6 +289,7 @@ export default function PortfolioCreate({
                                 https://www.youtube.com/watch?v=dQw4w9WgXcQ
                             </p>
                             <input
+                                id="portfolio-create-youtube-url"
                                 type="url"
                                 value={data.youtube_url}
                                 onChange={(e) =>

@@ -39,6 +39,8 @@ export default function Retainers({ retainers, orders, templates }: Props) {
             <Link href="/admin/service-orders" className="text-cyan-300">
                 ← Orders
             </Link>
+            <h1 className="text-2xl font-bold text-white">Retainers</h1>
+
             <form
                 onSubmit={(e) => {
                     e.preventDefault();

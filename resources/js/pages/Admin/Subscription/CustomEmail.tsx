@@ -151,6 +151,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
 
                     <Field label="◈ To" error={errors.to}>
                         <input
+                            aria-label="To"
                             type="text"
                             value={data.to}
                             onChange={(e) => setData('to', e.target.value)}
@@ -161,6 +162,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
 
                     <Field label="◈ CC" error={errors.cc}>
                         <input
+                            aria-label="CC"
                             type="text"
                             value={data.cc}
                             onChange={(e) => setData('cc', e.target.value)}
@@ -171,6 +173,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
 
                     <Field label="◈ BCC" error={errors.bcc}>
                         <input
+                            aria-label="BCC"
                             type="text"
                             value={data.bcc}
                             onChange={(e) => setData('bcc', e.target.value)}
@@ -181,6 +184,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
 
                     <Field label="◈ Subject" error={errors.subject}>
                         <input
+                            aria-label="Subject"
                             type="text"
                             value={data.subject}
                             onChange={(e) => setData('subject', e.target.value)}
@@ -191,6 +195,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
 
                     <Field label="◈ Email Title" error={errors.title}>
                         <input
+                            aria-label="Title"
                             type="text"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
@@ -201,6 +206,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
 
                     <Field label="◈ Body" error={errors.body}>
                         <textarea
+                            aria-label="Message"
                             value={data.body}
                             onChange={(e) => setData('body', e.target.value)}
                             rows={8}
@@ -211,7 +217,10 @@ export default function CustomEmail({ subscriberCount }: Props) {
 
                     {/* Attachments */}
                     <div>
-                        <label className="mb-2 block font-mono text-[10px] tracking-[0.22em] text-cyan-400/60 uppercase">
+                        <label
+                            htmlFor="subscription-custom-email-attachments"
+                            className="mb-2 block font-mono text-[10px] tracking-[0.22em] text-cyan-400/60 uppercase"
+                        >
                             ◈ Attachments
                         </label>
 
@@ -254,6 +263,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
                             Add Attachment
                         </button>
                         <input
+                            id="subscription-custom-email-attachments"
                             ref={attachRef}
                             type="file"
                             multiple

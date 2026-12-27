@@ -181,6 +181,7 @@ export default function RecoveryPanel({
             {open && !waiting && (
                 <div className="space-y-2">
                     <textarea
+                        aria-label="What went wrong, and what is the plan?"
                         className={`${INPUT} w-full`}
                         rows={3}
                         placeholder="What went wrong, and what is the plan?"
@@ -198,6 +199,7 @@ export default function RecoveryPanel({
                             />
                         </label>
                         <input
+                            aria-label="Extra cost"
                             type="number"
                             min="0"
                             step="0.01"
@@ -207,6 +209,7 @@ export default function RecoveryPanel({
                             onChange={(e) => setCost(e.target.value)}
                         />
                         <input
+                            aria-label="Extra hours"
                             type="number"
                             min="0"
                             step="0.25"
@@ -219,6 +222,7 @@ export default function RecoveryPanel({
                     {rows.map((r, i) => (
                         <div key={i} className="flex flex-wrap gap-2">
                             <input
+                                aria-label="Action"
                                 className={`${INPUT} min-w-56 flex-1`}
                                 placeholder="Action"
                                 value={r.title}

@@ -20,6 +20,8 @@ export default function Terms({
 
     return (
         <div className="mx-auto max-w-3xl space-y-5 text-sm text-zinc-300">
+            <h1 className="text-2xl font-bold text-white">General terms</h1>
+
             <p className="text-zinc-400">
                 These general terms go on every quotation when it is sent. A
                 quotation keeps the version it was sent with. Terms written on a

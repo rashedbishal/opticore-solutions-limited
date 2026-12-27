@@ -262,10 +262,14 @@ export default function Contact() {
                                         >
                                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
                                                 <div className="space-y-2">
-                                                    <label className="ml-1 text-sm font-semibold text-theme-muted">
+                                                    <label
+                                                        htmlFor="pages-contact-full-name"
+                                                        className="ml-1 text-sm font-semibold text-theme-muted"
+                                                    >
                                                         Full Name
                                                     </label>
                                                     <input
+                                                        id="pages-contact-full-name"
                                                         aria-label="Full Name"
                                                         type="text"
                                                         required
@@ -295,10 +299,14 @@ export default function Contact() {
                                                 </div>
 
                                                 <div className="space-y-2">
-                                                    <label className="ml-1 text-sm font-semibold text-theme-muted">
+                                                    <label
+                                                        htmlFor="pages-contact-email-address"
+                                                        className="ml-1 text-sm font-semibold text-theme-muted"
+                                                    >
                                                         Email Address
                                                     </label>
                                                     <input
+                                                        id="pages-contact-email-address"
                                                         aria-label="Email Address"
                                                         type="email"
                                                         required
@@ -324,10 +332,14 @@ export default function Contact() {
 
                                             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
                                                 <div className="space-y-2">
-                                                    <label className="ml-1 text-sm font-semibold text-theme-muted">
+                                                    <label
+                                                        htmlFor="pages-contact-phone"
+                                                        className="ml-1 text-sm font-semibold text-theme-muted"
+                                                    >
                                                         Phone (Optional)
                                                     </label>
                                                     <input
+                                                        id="pages-contact-phone"
                                                         aria-label="Phone (Optional)"
                                                         type="tel"
                                                         placeholder="+10000000000"
@@ -361,10 +373,14 @@ export default function Contact() {
                                                 </div>
 
                                                 <div className="space-y-2">
-                                                    <label className="ml-1 text-sm font-semibold text-theme-muted">
+                                                    <label
+                                                        htmlFor="pages-contact-subject"
+                                                        className="ml-1 text-sm font-semibold text-theme-muted"
+                                                    >
                                                         Subject
                                                     </label>
                                                     <input
+                                                        id="pages-contact-subject"
                                                         aria-label="Subject"
                                                         type="text"
                                                         required
@@ -395,10 +411,14 @@ export default function Contact() {
                                             </div>
 
                                             <div className="space-y-2">
-                                                <label className="ml-1 text-sm font-semibold text-theme-muted">
+                                                <label
+                                                    htmlFor="pages-contact-your-message"
+                                                    className="ml-1 text-sm font-semibold text-theme-muted"
+                                                >
                                                     Your Message
                                                 </label>
                                                 <textarea
+                                                    id="pages-contact-your-message"
                                                     aria-label="Your Message"
                                                     required
                                                     rows={5}

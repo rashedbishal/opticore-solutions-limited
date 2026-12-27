@@ -1,6 +1,6 @@
 # AgencyOS progress report
 
-**Last updated:** 2026-12-14 (after the blueprint audit, its 13 gap fixes and the test pass)
+**Last updated:** 2026-12-27 (manual test run recorded; the percentages below are from 2026-12-14)
 **Overall progress: about 97%** of the full plan is built in code (every item of the blueprint that needs no outside account or decision, plus the 456 planning decisions).
 **Deployed:** yes, to the production server on 2026-12-14 (release `01ed9cad`; 238 migrations run, none pending; backup taken first). **Used by real staff and clients: not yet**: no workflow has been clicked through with real people, departments and employees are still empty, `qpdf` is not installed, there is no off-server backup copy and the SSLCommerz keys are not set.
 
@@ -20,8 +20,8 @@ existing pieces.)
   video calls (up to four people), meetings, announcements, warnings and discipline records, and the
   Super Admin controls (approvals, written reasons, emergency stop, restore from backup).
 - Clients can pay invoices online, and an optional AI assistant answers client chat (off by default).
-- **Nothing is live.** The code is merged on the developer's computer only (185 commits ahead of the
-  published copy, about 94 new database migrations). It needs a first deploy.
+- **It is deployed (2026-12-14) but not in real use yet.** The manual test run of 2026-12-27 found 51
+  bugs (3 S1, 10 S2 still open): see `testing/BUGS.md` and `testing/STATUS.md`.
 
 - **Project milestones** (blueprint §9) are built: on the whole project and each sub-project, from templates or by hand, with kept date history, Team Leader / Project Manager sign-off and a client-visible list. See `18-blueprint-comparison.md`.
 
@@ -352,7 +352,7 @@ Total weight: 191. Points done: 177.4. Overall: 177.4 / 191 = **93%**.
 1. A real click-through in a browser and on a phone: milestones, recovery plans, date history, announcements,
    revenue shares, several-service orders and the 13 audit-gap screens have only been tested by code.
 2. Answer the open decisions above, and provide a server for the staging site and the off-server backup.
-3. Run the migrations and do a first deploy (the roles package is already installed; it cannot be rolled back
+3. Fix the open S1 and S2 bugs in `testing/BUGS.md` before real clients arrive. (The first deploy is done; the roles package is already installed; it cannot be rolled back
    once the old permission column is dropped; staff whose access changed are signed out once; 2FA is required
    for all staff by default).
 
@@ -459,3 +459,4 @@ and republished to the same link, so the link never changes.
 | 2026-12-13 | 95% | A separate Website section was added to the CMS: blogs, FAQs, brands, testimonials, review control, services, categories, sub categories and portfolios moved into it, with a new Website settings screen (contact details, addresses, social links) taken out of Configuration. Existing people keep their access through a migration. |
 | 2026-12-13 | 96% | Roles and permissions package adopted (roles, extra permissions, scoped permissions, old keys moved over) and the accountant review screen with the year-close gate built. Waiting on others: only the staging site and the off-server backup copy. |
 | 2026-12-14 | 97% | Blueprint comparison and a section-by-section audit against the PDF. Built: project milestones, original-deadline history, recovery plans, hourly leave, wider announcement audiences (staff and clients), the fuller mobile API, and the 13 audit gaps (several services per order behind a Super Admin switch, trade licence, task priority, reassignment history, template duplicate, quotation sections and prefilled lines, year-end winner, registration and order pauses, revenue shares by version, automation triggers, message search, always-instant alerts and on-break presence, HR profile sections and letter versions). 11 failing screen tests fixed. About 650 server tests added for new and older modules; six real bugs fixed. Server tests 1,913, screen tests 116. |
+| 2026-12-27 | 97% | Manual test run finished: 443 cases, 349 pass, 44 fail, 41 partial, 7 blocked, 2 not run. 51 bugs recorded, none fixed yet. |

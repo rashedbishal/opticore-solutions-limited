@@ -122,3 +122,38 @@
 .cms-glass main > div:has(> .mx-auto[class*='max-w-']) > .cms-intro {
     margin-inline: auto;
 }
+
+/* Without WebGL the main (blue) and delete (red) buttons lost their fallback colour: the plain glass button's rule is
+   more specific than the fallback in 15-tint.css, so their white label sat on white glass. Same colours, stronger
+   selector. */
+html:not(.cms-gl)
+    .cms-glass
+    :is(button, a, [role='button']):is(
+        [class*='from-violet-'],
+        [class*='from-cyan-'],
+        [class*='from-indigo-'],
+        [class*='from-blue-'],
+        [class*='from-purple-'],
+        [class*='from-emerald-'],
+        [class*='from-teal-']
+    ):not(.x):not(.y):not(.z) {
+    background: linear-gradient(
+        180deg,
+        rgba(64, 156, 255, 0.92),
+        rgba(0, 113, 227, 0.82)
+    ) !important;
+    color: #fff !important;
+}
+html:not(.cms-gl)
+    .cms-glass
+    :is(button, a, [role='button']):is(
+        [class*='from-red-'],
+        [class*='from-rose-']
+    ):not(.x):not(.y):not(.z) {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 100, 104, 0.94),
+        rgba(255, 56, 60, 0.88)
+    ) !important;
+    color: #fff !important;
+}

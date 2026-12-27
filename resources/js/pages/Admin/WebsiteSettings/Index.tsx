@@ -148,6 +148,10 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                 onClose={() => setErrorMessages([])}
             />
             <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
+                <h1 className="text-2xl font-bold text-white">
+                    Website settings
+                </h1>
+
                 <div className={CARD}>
                     <div className={CARD_ACCENT} />
                     <h2 className={SECTION_TITLE}>
@@ -156,8 +160,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                     </h2>
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div className="sm:col-span-2">
-                            <label className={LABEL}>Contact Email</label>
+                            <label
+                                htmlFor="website-settings-index-contact-email"
+                                className={LABEL}
+                            >
+                                Contact Email
+                            </label>
                             <input
+                                id="website-settings-index-contact-email"
                                 aria-label="Contact Email"
                                 type="email"
                                 value={data.contact_email}
@@ -169,8 +179,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>Phone (USA)</label>
+                            <label
+                                htmlFor="website-settings-index-phone"
+                                className={LABEL}
+                            >
+                                Phone (USA)
+                            </label>
                             <input
+                                id="website-settings-index-phone"
                                 aria-label="Phone (USA)"
                                 type="text"
                                 value={data.phone_usa}
@@ -182,8 +198,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>Phone (Bangladesh)</label>
+                            <label
+                                htmlFor="website-settings-index-phone-2"
+                                className={LABEL}
+                            >
+                                Phone (Bangladesh)
+                            </label>
                             <input
+                                id="website-settings-index-phone-2"
                                 aria-label="Phone (Bangladesh)"
                                 type="text"
                                 value={data.phone_bangladesh}
@@ -195,10 +217,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>
+                            <label
+                                htmlFor="website-settings-index-whatsapp"
+                                className={LABEL}
+                            >
                                 WhatsApp (project room button)
                             </label>
                             <input
+                                id="website-settings-index-whatsapp"
                                 aria-label="WhatsApp number"
                                 type="text"
                                 value={data.whatsapp_number}
@@ -219,8 +245,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                     </h2>
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div>
-                            <label className={LABEL}>USA Address</label>
+                            <label
+                                htmlFor="website-settings-index-usa-address"
+                                className={LABEL}
+                            >
+                                USA Address
+                            </label>
                             <textarea
+                                id="website-settings-index-usa-address"
                                 aria-label="USA Address"
                                 value={data.address_usa}
                                 onChange={(e) =>
@@ -234,10 +266,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>
+                            <label
+                                htmlFor="website-settings-index-usa-ndash-view-on-map-url"
+                                className={LABEL}
+                            >
                                 USA &ndash; View on Map URL
                             </label>
                             <input
+                                id="website-settings-index-usa-ndash-view-on-map-url"
                                 aria-label="USA &ndash; View on Map URL"
                                 type="url"
                                 value={data.address_usa_map_url}
@@ -252,8 +288,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>Bangladesh Address</label>
+                            <label
+                                htmlFor="website-settings-index-bangladesh-address"
+                                className={LABEL}
+                            >
+                                Bangladesh Address
+                            </label>
                             <textarea
+                                id="website-settings-index-bangladesh-address"
                                 aria-label="Bangladesh Address"
                                 value={data.address_bangladesh}
                                 onChange={(e) =>
@@ -270,10 +312,14 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                             />
                         </div>
                         <div>
-                            <label className={LABEL}>
+                            <label
+                                htmlFor="website-settings-index-bangladesh-view-on-map-url"
+                                className={LABEL}
+                            >
                                 Bangladesh &ndash; View on Map URL
                             </label>
                             <input
+                                id="website-settings-index-bangladesh-view-on-map-url"
                                 aria-label="Bangladesh &ndash; View on Map URL"
                                 type="url"
                                 value={data.address_bangladesh_map_url}
@@ -311,6 +357,7 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                                         </span>
                                     </label>
                                     <input
+                                        aria-label={label}
                                         type="url"
                                         value={data[key]}
                                         onChange={(e) =>

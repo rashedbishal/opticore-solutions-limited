@@ -37,6 +37,7 @@ Severity: S1 blocker, S2 major, S3 minor, S4 cosmetic (see section A2 of the tes
 - Steps: 1. Set a lock time and PIN. 2. Let the screen lock (or lock it) and reload any staff page.
 - Expected: a lock card over a dimmed, blurred page.
 - Actual: the whole page is shown normally, personal details readable. The lock dialog is in the page but at opacity 0. `LockModal` uses framer-motion `m.*` elements, and `StaffLayout` has no `LazyMotion` around them (`AdminLayout` does), so they never fade in. The server still refuses changes while locked.
+**Fixed in the frontend 2026-12-27, not yet released:** `StaffLayout` now loads the animation features; checked at 320 and 1440 px with the page in its locked state.
 
 ## BUG-007 (S4) There is no "Lock" button
 - Test: AUT-B21. The test plan says "click Lock". The screen only locks after the chosen idle time; `/screen/lock` is called by `IdleLock` alone.
@@ -181,6 +182,7 @@ Severity: S1 blocker, S2 major, S3 minor, S4 cosmetic (see section A2 of the tes
 
 ## BUG-044 (S3) Every blog post shows the same built-in filler section
 CMS-C03. `resources/js/pages/Blogs/Show.tsx` (around line 192) always appends "A Strategic Perspective" with fixed paragraphs and bullets under the article, whatever the editor wrote.
+**Fixed in the frontend 2026-12-27, not yet released:** the fixed section is removed.
 
 ## BUG-045 (S4) Sitemap lists switched-off categories
 CMS-C03. Create a category that is not active: `/{slug}` gives 404 but the sitemap lists `/{slug}`.
@@ -200,6 +202,10 @@ SEC-03. A bank name (or employee name) starting with `=` is written as is to `/a
 
 ## BUG-050 (S3) Website checkout can hang on "Opening payment…" for ever
 FIN-B14. With `SSLCZ_TESTMODE=true` the checkout loads `https://sandbox.sslcommerz.com/embed.min.js`, which answered 404 on 27 Dec 2026 (the live address answers 200). `resources/js/pages/Checkout.tsx` (`handlePay`) has no `onerror` for that script, so the button spins and the buyer sees no message. Check the address with SSLCommerz, and show an error when the script cannot load. (The payment itself was tested by calling the same `/pay-via-ajax` route and opening the gateway page.)
+**Fixed in the frontend 2026-12-27, not yet released:** the button is freed and a message is shown when the script cannot load (covered by a test). The sandbox address still needs checking with SSLCommerz.
 
 ## BUG-051 (S3) Paying an offer that has no category creates no task, order, project or invoice
 FIN-B14. Custom offer without a category (the category field is optional): BDT 62,467 paid successfully, transaction saved, but nothing else was created, so the team gets no work item. With a category the task, order, project, paid invoice and (after `books:post`) journal entry are all created.
+
+## BUG-052 (S3) About page: company credentials turn into blank cards
+Found by the frontend audit, 2026-12-27. With at least one active "Who Are We?" item, open `/old-web/about-us` twice. The first visit shows the item; later visits (for up to 60 minutes) show an empty card. Cause: `PageController::aboutUs()` (line 66) caches the `AgencyCredential` models, but `serializable_classes` in `config/cache.php` does not allow that class, so they come back as `__PHP_Incomplete_Class`. Caching plain arrays (`->toArray()`) would fix it.

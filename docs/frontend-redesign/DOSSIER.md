@@ -229,8 +229,8 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
 - Breadcrumb entries are now links: "CMS" goes to `/admin`, and the page/section crumb goes to the active
   CMS section.
 - The breadcrumb separator uses a vertically aligned Lucide chevron instead of a text `›`.
-- The CMS sidebar, admin sign-in mark and loading mark use the static ring mark from the live front-end
-  (`opticore-ring.svg`).
+- The CMS sidebar, admin sign-in mark and loading mark used a static ring mark. _Replaced on 2026-12-27 by the
+  corrected logo (`opticore-icon.webp`), see that day's entry._
 - The browser favicon, Apple touch icon and CMS manifest icon use the current OSL brand mark.
 - Verified the Employees page in browser: the CMS and section links are separate and clickable, and the chevron
   is one aligned 14 px icon.
@@ -244,13 +244,7 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
 - Recent commits:
     - `2660adab` — clickable/aligned breadcrumbs, CMS logo and favicon refresh.
     - `5b190a7f` — replacement of that brand mark with the static ring mark from the live front-end.
-- The static ring asset is [opticore-ring.svg](/media/saadman/data3/Projects/opticore-solutions-limited/public/images/logo/opticore-ring.svg).
-  It is intentionally a static compact representation of the live front-end SVG; it is not an animated copy.
-- CMS shell references now use `opticore-ring.svg` for the sidebar, loading overlay and admin sign-in mark.
-- Browser and app icons now use regenerated ring-based PNG/ICO files:
-  [favicon.ico](/media/saadman/data3/Projects/opticore-solutions-limited/public/favicon.ico),
-  [favicon-32x32.png](/media/saadman/data3/Projects/opticore-solutions-limited/public/favicon-32x32.png), and
-  [apple-touch-icon.png](/media/saadman/data3/Projects/opticore-solutions-limited/public/apple-touch-icon.png).
+- The ring mark and the icons made from it were replaced on 2026-12-27 (see that day's entry).
 
 **Verified this session**
 
@@ -271,10 +265,35 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
 3. Check desktop and 375 px widths.
 4. Keep field labels at normal letter spacing; preserve letter spacing only for real eyebrows, statuses and display
    headings.
-5. Preserve the ring mark and favicon as the CMS brand source unless the live front-end provides a newer static asset.
+5. The brand source is the logo set in `public/images/logo/` built by `scripts/brand/build_logos.py`.
 6. Before changing a shared theme rule, decide whether it is a misuse in markup or a real theme bug. Do not retune
    the glass engine, shaders or fixed theme colours.
 7. Do not add backend, route or migration changes. Do not add functionality.
+
+### Logo, layout and accessibility pass (2026-12-27)
+
+**Decided:** keep SF Pro; keep the current sign-in page; backend bugs are documented only. Order of work: finish the
+frontend fixes, then automated frontend tests, then manual testing. Counts are in [PROGRESS.md](PROGRESS.md).
+
+- **Logo:** the corrected logo, dark logo, icon and favicons are used on the website and in the CMS. Built by
+  `scripts/brand/build_logos.py`. PDF invoices still use the old logo (a backend template).
+- **Measuring tool:** `e2e/audit/` opens every page at up to 25 sizes (320 px to 4K, landscape, foldables) and lists
+  cut-off content, overlaps, unnamed fields and small targets. See its README. It cannot see everything: the Projects
+  headings below were found by looking at a screenshot.
+- **Tables:** 13 tables ran off their card on tablets; each now scrolls sideways inside it. The Projects and Attendance
+  headings did not line up with their columns (a `block` class on the heading row).
+- **Phones:** Payroll, client page, client reviews, templates, documents, project hold form, staff rooms, staff header,
+  client project page, dashboard tabs and portfolio search no longer cut or squeeze content. The three erase buttons on
+  Orders and Transactions show their names (they were three identical bins).
+- **Titles:** the CMS pages that had none now have one, named as in their breadcrumb. It is for screen readers only on
+  Sections, the two chat screens, Evaluate and a single lead, which already show their subject.
+- **Fields and buttons:** field labels are tied to their fields; fields and icon buttons without a name got one.
+- **Without WebGL** the main and delete buttons were white on white (rule order in `15-tint.css`); fixed in
+  `18-fixes.css` with the documented colours.
+- **Client sign-in** opened the home page inside a pop-up over the form; it now goes to the home page (`app.tsx`).
+- **Removed:** a stock sample video injected into the Hire Us reviews. The Google icon is now a local file.
+- **Documented bugs that were frontend code:** BUG-006, BUG-044 and BUG-050 fixed; BUG-052 (backend) added.
+- **Left alone:** the blog post hydration notice (its HTML is cleaned in the browser on purpose).
 
 **Left to do (continue here):**
 

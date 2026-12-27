@@ -144,10 +144,14 @@ export default function PortfolioEdit({
                 <form onSubmit={submit} className="space-y-6">
                     {/* Title */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-edit-title"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Title
                         </label>
                         <input
+                            id="portfolio-edit-title"
                             aria-label="Title"
                             type="text"
                             value={data.title}
@@ -158,10 +162,14 @@ export default function PortfolioEdit({
 
                     {/* Category Selection (UI only, to filter sub-categories) */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-edit-category"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Category
                         </label>
                         <GlassSelect
+                            id="portfolio-edit-category"
                             aria-label="Category"
                             value={selectedCategory}
                             onChange={(e) =>
@@ -179,10 +187,14 @@ export default function PortfolioEdit({
 
                     {/* Sub-Category Selection (Actual field sent to server) */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-edit-sub-category"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Sub-Category
                         </label>
                         <GlassSelect
+                            id="portfolio-edit-sub-category"
                             aria-label="Sub-Category"
                             value={data.sub_category_id}
                             onChange={(e) =>
@@ -214,10 +226,14 @@ export default function PortfolioEdit({
 
                     {/* Alt / Description */}
                     <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                        <label
+                            htmlFor="portfolio-edit-alt-description"
+                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        >
                             Alt / Description
                         </label>
                         <input
+                            id="portfolio-edit-alt-description"
                             aria-label="Alt / Description"
                             type="text"
                             value={data.alt}
@@ -294,7 +310,10 @@ export default function PortfolioEdit({
 
                             {/* Media Upload */}
                             <div>
-                                <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                <label
+                                    htmlFor="portfolio-edit-replace-media"
+                                    className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                                >
                                     Replace Media{' '}
                                     <span className="font-normal text-zinc-500 normal-case">
                                         (Leave empty to keep current)
@@ -305,6 +324,7 @@ export default function PortfolioEdit({
                                     AVI, WEBM · Max 100MB
                                 </p>
                                 <input
+                                    id="portfolio-edit-replace-media"
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-msvideo,video/webm"
                                     onChange={(e) =>
@@ -322,7 +342,10 @@ export default function PortfolioEdit({
                     {/* YouTube URL section */}
                     {mediaSource === 'youtube' && (
                         <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-red-400/80 uppercase">
+                            <label
+                                htmlFor="portfolio-edit-youtube-url"
+                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-red-400/80 uppercase"
+                            >
                                 YouTube URL
                             </label>
                             <p className="mb-2 text-xs text-zinc-500">
@@ -331,6 +354,7 @@ export default function PortfolioEdit({
                                 https://www.youtube.com/watch?v=dQw4w9WgXcQ
                             </p>
                             <input
+                                id="portfolio-edit-youtube-url"
                                 type="url"
                                 value={data.youtube_url}
                                 onChange={(e) =>

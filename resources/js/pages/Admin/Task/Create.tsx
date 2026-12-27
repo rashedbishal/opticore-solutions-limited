@@ -158,6 +158,7 @@ export function TaskForm({
             {!onDone && (
                 <div className="flex items-center gap-4">
                     <Link
+                        aria-label="Back to tasks"
                         href={adminRoutes.tasks.index.url()}
                         className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-slate-400 transition-colors hover:bg-violet-500/10 hover:text-violet-400"
                     >
@@ -354,6 +355,7 @@ export function TaskForm({
                             </span>
                         </label>
                         <input
+                            aria-label="Task Image (Optional — used as review image)"
                             ref={imageInputRef}
                             type="file"
                             accept="image/*"
@@ -403,6 +405,7 @@ export function TaskForm({
                         </label>
 
                         <input
+                            aria-label="Attachments (Optional — max 300 MB total, up to 10 files)"
                             ref={attachmentInputRef}
                             type="file"
                             multiple

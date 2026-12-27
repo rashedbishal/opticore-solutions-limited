@@ -12,7 +12,7 @@ export default function ResetPassword({
 }) {
     const { data, setData, post, processing, errors } = useForm({
         token: token,
-        email: email,
+        email: email ?? '',
         password: '',
         password_confirmation: '',
     });
@@ -50,6 +50,7 @@ export default function ResetPassword({
                             <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <input
+                            aria-label="Email address"
                             type="email"
                             name="email"
                             value={data.email}
@@ -70,6 +71,7 @@ export default function ResetPassword({
                             <Lock className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <input
+                            aria-label="New password"
                             type="password"
                             name="password"
                             value={data.password}
@@ -93,6 +95,7 @@ export default function ResetPassword({
                             <Lock className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <input
+                            aria-label="Confirm new password"
                             type="password"
                             name="password_confirmation"
                             value={data.password_confirmation}

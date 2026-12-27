@@ -73,6 +73,8 @@ export default function LeadShow({ lead, convertServices, ...options }: Props) {
     return (
         <div className="mx-auto max-w-5xl space-y-4">
             <LeadsLiveRefresh only={['lead']} />
+            <h1 className="sr-only">{lead.name}</h1>
+
             <Link
                 href={leadRoutes.index.url()}
                 className="inline-flex items-center gap-2 font-mono text-xs text-zinc-400 transition-colors hover:text-white"

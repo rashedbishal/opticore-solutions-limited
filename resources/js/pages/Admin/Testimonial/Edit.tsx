@@ -75,6 +75,12 @@ export function TestimonialForm({
                 onSubmit={submit}
                 className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
             >
+                {!onDone && (
+                    <h1 className="text-2xl font-bold text-white">
+                        {testimonial ? 'Edit Testimonial' : 'Add Testimonial'}
+                    </h1>
+                )}
+
                 <div
                     className={
                         onDone
@@ -187,6 +193,7 @@ export function TestimonialForm({
                             )}
                             <div className="rounded-lg border border-dashed border-white/10 bg-white/2 p-4 transition-colors hover:bg-white/4">
                                 <input
+                                    aria-label="Avatar image"
                                     type="file"
                                     accept="image/*"
                                     onChange={(e) =>

@@ -321,6 +321,7 @@ export function PortfolioFormModal({
                                 WEBM · Max 100MB
                             </p>
                             <input
+                                aria-label="Media file"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-msvideo,video/webm"
                                 onChange={(e) =>
@@ -346,6 +347,7 @@ export function PortfolioFormModal({
                                 https://www.youtube.com/watch?v=dQw4w9WgXcQ
                             </p>
                             <input
+                                aria-label="YouTube URL"
                                 type="url"
                                 value={data.youtube_url}
                                 onChange={(e) =>
