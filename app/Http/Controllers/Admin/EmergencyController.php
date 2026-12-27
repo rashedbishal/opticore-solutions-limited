@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
+use App\Support\Audit\AuditLogger;
 use App\Support\EmergencyControls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class EmergencyController extends Controller
                 'id' => $e->id,
                 'name' => $e->full_name,
                 'suspended' => $e->account?->disabled_at !== null,
-                'reason' => $e->account?->suspended_reason,
+                'reason' => $e->account?->suspension_reason,
             ])->all(),
         ]);
     }
@@ -61,8 +62,9 @@ class EmergencyController extends Controller
                 continue;
             }
 
-            $account->forceFill(['disabled_at' => now(), 'suspended_reason' => $validated['reason'], 'remember_token' => null])->save();
+            $account->forceFill(['disabled_at' => now(), 'suspension_reason' => $validated['reason'], 'remember_token' => null])->save();
             $account->tokens()->delete();
+            app(AuditLogger::class)->record($account, 'suspended', [], ['disabled_at' => now()->toDateTimeString()], $validated['reason']);
             $count++;
         }
 
@@ -75,9 +77,11 @@ class EmergencyController extends Controller
         $account = $employee->account;
 
         // Only a suspension can be lifted; someone who has left stays blocked.
-        abort_if($account === null || $account->suspended_reason === null || $employee->status === 'former', 422);
+        abort_if($account === null || $account->suspension_reason === null || $employee->status === 'former', 422);
 
-        $account->forceFill(['disabled_at' => null, 'suspended_reason' => null])->save();
+        $reason = $account->suspension_reason;
+        $account->forceFill(['disabled_at' => null, 'suspension_reason' => null])->save();
+        app(AuditLogger::class)->record($account, 'reinstated', ['suspension_reason' => $reason], [], 'Login restored from the emergency controls');
 
         return back()->with('success', 'Login restored.');
     }
