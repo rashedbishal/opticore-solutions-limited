@@ -1195,7 +1195,8 @@ body.cms-active #nprogress {
 /* ---------- Page-change loader (CmsLoadingOverlay): the macOS/iOS spinner on a frosted veil ----------
    Measured from the reference video: 12 rounded bars, inner radius 0.39 R, outer 0.95 R, thickness 0.09 of the
    diameter; the head moves clockwise, one bar every 1/12 s (one turn a second), and each bar fades linearly from
-   full to almost nothing over that second, which makes the trail. 160 px across (80 px radius). */
+   full to almost nothing over that second, which makes the trail. 60 px across on desktop (1024 px and wider), 160 px
+   on smaller screens. */
 .cms-spinner-veil {
     position: fixed;
     inset: 0;
@@ -1229,22 +1230,32 @@ body.cms-active #nprogress {
 }
 
 .cms-spinner {
+    /* the one size everything below follows: 160 px on small screens, 60 px on desktop */
+    --d: 160px;
+    --bar-w: calc(var(--d) * 0.0875);
+    --outer: calc(var(--d) * 0.475);
     position: relative;
-    width: 160px;
-    height: 160px;
+    width: var(--d);
+    height: var(--d);
+}
+
+@media (min-width: 1024px) {
+    .cms-spinner {
+        --d: 60px;
+    }
 }
 
 .cms-spinner > i {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 14px;
-    height: 45px;
-    margin-left: -7px;
-    margin-top: -76px;
-    border-radius: 7px;
+    width: var(--bar-w);
+    height: calc(var(--d) * 0.28125);
+    margin-left: calc(var(--bar-w) / -2);
+    margin-top: calc(var(--outer) * -1);
+    border-radius: calc(var(--bar-w) / 2);
     background: #1b1d2a;
-    transform-origin: 50% 76px;
+    transform-origin: 50% var(--outer);
     transform: rotate(calc(var(--i) * 30deg));
     opacity: 0.07;
     animation: cms-spinner-fade 1s linear infinite;
