@@ -103,7 +103,11 @@ export default function Payslips({
                             className="neo-panel rounded-2xl p-5 text-sm"
                         >
                             <p className="text-lg font-black">
-                                {p.period}: {p.net} BDT
+                                {p.period}:{' '}
+                                {Number(p.net).toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                })}{' '}
+                                BDT
                             </p>
                             <ul className="mt-2 space-y-1">
                                 {p.lines.map((l) => (

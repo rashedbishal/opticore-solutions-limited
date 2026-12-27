@@ -1145,6 +1145,31 @@ export default class GlassEngine {
         const nodes = root.querySelectorAll<HTMLElement>('*');
         const limit = Math.min(nodes.length, 260);
         let svgs = 0;
+        // what has been scrolled out of its own box (old chat messages) is not on the page: the glass must not
+        // show it, or it turns up as dark marks under buttons far away from that box
+        const boxes = new Map<Element, DOMRect | null>();
+        const scrollBox = (el: Element | null): DOMRect | null => {
+            if (!el || el === document.body) {
+                return null;
+            }
+
+            let found = boxes.get(el);
+
+            if (found === undefined) {
+                found = /auto|scroll/.test(getComputedStyle(el).overflowY)
+                    ? el.getBoundingClientRect()
+                    : scrollBox(el.parentElement);
+                boxes.set(el, found);
+            }
+
+            return found;
+        };
+        const scrolledAway = (el: Element, r: DOMRect) => {
+            const b = scrollBox(el);
+            const mid = r.top + r.height / 2;
+
+            return b !== null && (mid < b.top || mid > b.bottom);
+        };
 
         for (let i = 0; i < limit; i++) {
             const n = nodes[i];
@@ -1155,7 +1180,11 @@ export default class GlassEngine {
 
             const nr = n.getBoundingClientRect();
 
-            if (nr.width < 2 || nr.height < 2) {
+            if (
+                nr.width < 2 ||
+                nr.height < 2 ||
+                scrolledAway(n.parentElement ?? n, nr)
+            ) {
                 continue;
             }
 
@@ -1247,7 +1276,8 @@ export default class GlassEngine {
                 if (
                     text === '' ||
                     line.rect.width < 2 ||
-                    line.rect.height < 2
+                    line.rect.height < 2 ||
+                    scrolledAway(parent, line.rect)
                 ) {
                     continue;
                 }

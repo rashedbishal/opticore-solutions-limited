@@ -297,11 +297,13 @@ function TaskCard({
             {(leader ? task.flags.length > 0 : true) && (
                 <div className="flex gap-2">
                     <input
-                        aria-label={leader ? 'Your decision' : 'Problem'}
-                        placeholder={
+                        aria-label={
                             leader
                                 ? 'Your decision'
                                 : 'Something wrong? Tell your Team Leader'
+                        }
+                        placeholder={
+                            leader ? 'Your decision' : 'Tell your Team Leader…'
                         }
                         value={text}
                         onChange={(e) => setText(e.target.value)}

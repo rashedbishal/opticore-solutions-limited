@@ -149,25 +149,25 @@ fixed. The same list was measured by `e2e/audit` at 8 sizes. How to take the pic
 
 ## Staff portal (19)
 
-- [ ] `/staff`
-- [ ] `/staff/activity`
-- [ ] `/staff/alerts`
-- [ ] `/staff/announcements`
-- [ ] `/staff/attendance`
-- [ ] `/staff/call-check`
-- [ ] `/staff/chat`
-- [ ] `/staff/documents`
-- [ ] `/staff/evaluations`
-- [ ] `/staff/evaluations/team/5`
-- [ ] `/staff/expenses`
-- [ ] `/staff/leave`
-- [ ] `/staff/meetings`
-- [ ] `/staff/meetings/{id}`
-- [ ] `/staff/org-chart`
-- [ ] `/staff/payslips`
-- [ ] `/staff/profile`
-- [ ] `/staff/rooms/{id}`
-- [ ] `/staff/tasks`
+- [x] `/staff`
+- [x] `/staff/activity`
+- [x] `/staff/alerts`
+- [x] `/staff/announcements`
+- [x] `/staff/attendance`
+- [x] `/staff/call-check`
+- [x] `/staff/chat`
+- [x] `/staff/documents`
+- [x] `/staff/evaluations`
+- [x] `/staff/evaluations/team/5`
+- [x] `/staff/expenses`
+- [x] `/staff/leave`
+- [x] `/staff/meetings`
+- [x] `/staff/meetings/{id}`
+- [x] `/staff/org-chart`
+- [x] `/staff/payslips`
+- [x] `/staff/profile`
+- [x] `/staff/rooms/{id}`
+- [x] `/staff/tasks`
 
 ## Client portal (14)
 

@@ -21,6 +21,9 @@ export default function Activity({
                         {e.text}
                     </li>
                 ))}
+                {entries.length === 0 && (
+                    <li className="text-theme-muted">Nothing yet.</li>
+                )}
             </ul>
         </>
     );
