@@ -495,12 +495,7 @@ export default function Login({ successName }: { successName?: string }) {
                 )}
             </AnimatePresence>
 
-            {successName && (
-                <CmsLoadingOverlay
-                    forceVisible={signingIn}
-                    forceLabel={`Signing In ${successName}`}
-                />
-            )}
+            {successName && <CmsLoadingOverlay forceVisible={signingIn} />}
 
             <div className="relative flex h-[100dvh] items-center justify-center overflow-hidden bg-[#03050d] p-4 text-white">
                 {/* Grid */}
