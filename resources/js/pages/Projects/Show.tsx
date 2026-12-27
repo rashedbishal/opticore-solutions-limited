@@ -178,7 +178,7 @@ export default function ProjectShow({
         usePage<SharedPageProps>().props.siteSettings?.whatsappLink;
 
     return (
-        <div className="mx-auto max-w-2xl px-4 py-24">
+        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
             <Head title={project.name} />
             <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">

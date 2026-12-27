@@ -132,8 +132,8 @@ html:not(.cms-gl)
     ):not(.x):not(.y):not(.z) {
     background: linear-gradient(
         180deg,
-        rgba(64, 156, 255, 0.92),
-        rgba(0, 113, 227, 0.82)
+        rgba(92, 128, 232, 0.92),
+        rgba(36, 82, 217, 0.82)
     ) !important;
     color: #fff !important;
 }
@@ -191,8 +191,8 @@ html:not(.cms-gl)
         margin-right: 0.75rem;
         padding: 0.375rem 0.75rem;
         border-radius: 999px;
-        background: rgba(0, 122, 255, 0.12);
-        color: #0064d2;
+        background: rgba(36, 82, 217, 0.12);
+        color: #1c43b8;
         font-weight: 600;
     }
 }
@@ -247,18 +247,51 @@ html:not(.cms-gl)
         [data-plain],
         :disabled
     ) {
-    --gl-tint: 0 122 255;
+    --gl-tint: 0 50 198;
     color: #fff !important;
 }
 html:not(.cms-gl)
     .cms-glass
     :is(button, a).bg-foreground:not(:disabled):not(.x) {
-    background: #0071e3 !important;
+    background: #2452d9 !important;
+}
+
+/* The client portal reads in SF Pro (09-font.css) with its real weights: the website makes bold lighter for its own
+   heavier fonts. */
+.client-glass,
+.client-glass-dark {
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+    --font-weight-black: 900;
+}
+/* its short text links ("View", "Continue") can be pressed a little outside their letters */
+.client-glass a.text-cyan-500 {
+    position: relative;
+}
+.client-glass a.text-cyan-500::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+}
+/* a chosen tab is blue, like a chosen page */
+.cms-glass [role='tab'][data-state='active'] {
+    --gl-tint: 0 50 198;
+    color: #fff !important;
+}
+
+/* the dark portal: the same blue for the main button and the chosen tab, which looked like every other button */
+.client-glass-dark.client-glass-dark
+    :is(button, a[class*='rounded'][class*='px-']):is(
+        .bg-foreground,
+        [data-state='active']
+    ):not([data-plain], :disabled) {
+    background: #2452d9 !important;
+    color: #fff !important;
 }
 
 /* Unread counts: white on a blue dark enough to read. */
 .cms-glass .rounded-full.bg-cyan-500.text-white {
-    background: #0071e3;
+    background: #2452d9;
     color: #fff;
 }
 

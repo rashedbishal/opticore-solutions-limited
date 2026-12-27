@@ -185,7 +185,7 @@ export default function RoomPanel({
                             e.target.files?.[0] &&
                             form.setData('file', e.target.files[0])
                         }
-                        className="text-xs"
+                        className="min-h-10 max-w-full py-2.5 text-xs"
                     />
                     <VoiceButton
                         onRecorded={(file) => form.setData('file', file)}

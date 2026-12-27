@@ -195,6 +195,15 @@ Project milestones (`Projects/Milestones`), date history (`Projects/Deadlines`),
 ### Roadmap doc
 `docs/agencyos/` is the source of truth for the planned AgencyOS expansion (modules M1–M21, phases, decisions such as the three-section grouping), split into topic files indexed by `docs/agencyos/README.md`. Check it before building a new CMS module and update its statuses/decisions when one lands. `AGENTS.md` holds the Laravel Boost guidelines (package versions, which skills to activate per domain).
 
+### Screen sizes (binding)
+**Every UI change is checked at every screen size** (the project lead's standing order, 2026-12-27; it binds every
+session, every AI and every developer). Phones 320, 350, 375 and 425 px (and 390, 430), foldables and tablets, **each
+in portrait and in landscape**, then laptops, desktops, ultra-wide and 4K. The full list is `e2e/audit/sizes.mjs`
+(37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
+and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
+
+**Brand:** the final guideline (December 2026) is summed up in `docs/frontend-redesign/brand.md`: colours, SF Pro, logo rules.
+
 ### Stack versions
 PHP 8.3, Laravel 13, Inertia v3, React 19, Tailwind v4, Pest v4. These inform which API surface is current — e.g. `Inertia::optional()` replaces the removed `Inertia::lazy()`, and Tailwind v4 class names differ from v3.
 

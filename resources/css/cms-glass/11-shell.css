@@ -11,12 +11,12 @@
     background:
         radial-gradient(
             120% 60% at 0% 0%,
-            rgba(0, 122, 255, 0.28),
+            rgba(36, 82, 217, 0.28),
             transparent 60%
         ),
         radial-gradient(
             90% 50% at 100% 100%,
-            rgba(37, 99, 235, 0.3),
+            rgba(36, 82, 217, 0.3),
             transparent 65%
         ),
         linear-gradient(
@@ -55,7 +55,7 @@
 .cms-side-logo {
     background: linear-gradient(
         135deg,
-        rgba(0, 122, 255, 0.45),
+        rgba(36, 82, 217, 0.45),
         rgba(34, 211, 238, 0.25)
     );
 }
@@ -448,7 +448,7 @@ a.cms-side-label:hover {
 /* the icon tile + one-line description above a page title */
 .cms-intro-icon {
     color: #fff;
-    background: linear-gradient(135deg, #3d9bff, #0066d6);
+    background: linear-gradient(135deg, #3a65e0, #1c43b8);
     box-shadow:
         0 8px 18px -8px rgba(0, 106, 235, 0.7),
         inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -493,9 +493,9 @@ a.cms-side-label:hover {
     border-color: rgba(239, 68, 68, 0.3);
 }
 .cms-chip[data-tone='blue'] {
-    color: #1d4fd0;
-    background: rgba(59, 130, 246, 0.14);
-    border-color: rgba(59, 130, 246, 0.3);
+    color: #0a6590;
+    background: rgba(19, 169, 233, 0.14);
+    border-color: rgba(19, 169, 233, 0.3);
 }
 .cms-chip[data-tone='gray'] {
     color: #4b5263;

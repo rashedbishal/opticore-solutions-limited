@@ -65,7 +65,11 @@
 html.cms-glass-root,
 html.cms-glass-root *,
 html.cms-glass-root *::before,
-html.cms-glass-root *::after {
+html.cms-glass-root *::after,
+.client-glass,
+.client-glass *,
+.client-glass-dark,
+.client-glass-dark * {
     font-family:
         'SF Pro Display',
         -apple-system,

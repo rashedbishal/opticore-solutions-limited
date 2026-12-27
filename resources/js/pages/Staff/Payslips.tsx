@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import { money } from '@/lib/money';
 
 interface Props {
     emailing?: boolean;
@@ -103,11 +104,7 @@ export default function Payslips({
                             className="neo-panel rounded-2xl p-5 text-sm"
                         >
                             <p className="text-lg font-black">
-                                {p.period}:{' '}
-                                {Number(p.net).toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                })}{' '}
-                                BDT
+                                {p.period}: {money(p.net)} BDT
                             </p>
                             <ul className="mt-2 space-y-1">
                                 {p.lines.map((l) => (

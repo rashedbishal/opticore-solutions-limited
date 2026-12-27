@@ -19,7 +19,7 @@ export default function ResetPassword({
     const errors = form.errors as Record<string, string | undefined>;
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-28 pb-10 text-foreground">
             <Head title="New password">
                 <meta name="robots" content="noindex, nofollow" />
             </Head>

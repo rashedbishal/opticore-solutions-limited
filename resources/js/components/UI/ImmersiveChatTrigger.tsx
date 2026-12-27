@@ -124,7 +124,7 @@ export default function ImmersiveChatTrigger({
                             <motion.div
                                 initial={{ scale: 0, y: 5 }}
                                 animate={{ scale: 1, y: 0 }}
-                                className="absolute -top-4 -right-3 flex h-5 w-8 sm:h-6 sm:w-10 items-center justify-center rounded-full bg-white text-[9px] sm:text-[10px] font-black text-violet-600 shadow-[0_2px_0_#ddd,0_4px_8px_rgba(0,0,0,0.2)] border border-violet-100 z-20"
+                                className="absolute -top-4 -right-3 flex h-5 w-8 sm:h-6 sm:w-10 items-center justify-center rounded-full bg-white text-[11px] font-black text-violet-600 shadow-[0_2px_0_#ddd,0_4px_8px_rgba(0,0,0,0.2)] border border-violet-100 z-20"
                             >
                                 AI
                             </motion.div>

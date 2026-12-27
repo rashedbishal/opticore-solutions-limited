@@ -32,7 +32,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             </div>
 
             {status && (
-                <div className="mb-[min(2vh,1rem)] rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-bold text-emerald-400 sm:rounded-2xl [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[10px]">
+                <div className="mb-[min(2vh,1rem)] rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-bold text-emerald-400 sm:rounded-2xl [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[11px]">
                     {status}
                 </div>
             )}

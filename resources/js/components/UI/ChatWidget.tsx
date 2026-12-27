@@ -389,7 +389,7 @@ setSessionId(data.session_id);
                                     <div className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-500/10 border border-violet-500/20">
                                         <Bot size={11} className="text-violet-500" />
                                     </div>
-                                    <span className="text-violet-600 dark:text-violet-400 text-[10px] font-black tracking-widest uppercase">Opticore AI</span>
+                                    <span className="text-violet-600 dark:text-violet-400 text-[11px] font-black tracking-widest uppercase">Opticore AI</span>
                                 </div>
                                 <p className="text-theme text-[13.5px] font-semibold leading-relaxed">
                                     {teaserText}

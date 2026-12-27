@@ -70,7 +70,7 @@
         ),
         textarea
     ):focus-visible {
-    outline: 1px solid rgba(0, 113, 227, 0.7);
+    outline: 1px solid rgba(36, 82, 217, 0.7);
     outline-offset: 1px;
 }
 .cms-glass :is(input, textarea):disabled {

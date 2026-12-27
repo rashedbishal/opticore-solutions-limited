@@ -4,6 +4,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import StatusChip from '@/components/UI/StatusChip';
+import { money } from '@/lib/money';
 
 interface Expense {
     id: string;
@@ -26,9 +27,6 @@ interface Props {
     mine: Expense[];
     to_decide: Expense[];
 }
-
-const money = (amount: string | number) =>
-    Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
 
 const INPUT =
     'w-full rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';

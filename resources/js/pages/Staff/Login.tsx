@@ -13,7 +13,7 @@ export default function StaffLogin() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-28 pb-10 text-foreground">
             <Head title="Staff sign in">
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
@@ -76,7 +76,7 @@ export default function StaffLogin() {
                 </button>
                 <a
                     href="/staff/forgot-password"
-                    className="block text-center text-xs text-cyan-700 dark:text-cyan-400"
+                    className="block py-2.5 text-center text-xs text-cyan-700 dark:text-cyan-400"
                 >
                     Forgot your password?
                 </a>

@@ -112,9 +112,9 @@ export default function CurrentOrdersModal({
                             href={`/admin/tasks/${order.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group flex items-center gap-3 rounded-xl border border-violet-500/15 p-2.5 transition-colors hover:border-[#007aff]/40"
+                            className="group flex items-center gap-3 rounded-xl border border-violet-500/15 p-2.5 transition-colors hover:border-[#2452d9]/40"
                         >
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#007aff]/12 text-[#007aff]">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2452d9]/12 text-[#2452d9]">
                                 <Briefcase className="h-4 w-4" />
                             </div>
 
@@ -143,7 +143,7 @@ export default function CurrentOrdersModal({
                                 >
                                     {order.state}
                                 </span>
-                                <ExternalLink className="h-3.5 w-3.5 text-zinc-500 transition-colors group-hover:text-[#007aff]" />
+                                <ExternalLink className="h-3.5 w-3.5 text-zinc-500 transition-colors group-hover:text-[#2452d9]" />
                             </div>
                         </a>
                     ))}

@@ -9,7 +9,7 @@ export default function PasswordExpired() {
     const errors = form.errors as Record<string, string | undefined>;
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-28 pb-10 text-foreground">
             <Head title="Change your password" />
             <form
                 onSubmit={(e) => {
@@ -57,7 +57,7 @@ export default function PasswordExpired() {
                 <button
                     type="button"
                     onClick={() => router.post('/staff/logout')}
-                    className="w-full text-xs text-theme-muted"
+                    className="w-full py-2.5 text-xs text-theme-muted"
                 >
                     Sign out
                 </button>

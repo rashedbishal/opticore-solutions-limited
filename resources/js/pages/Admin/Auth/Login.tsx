@@ -174,7 +174,7 @@ function ErrorDialog({ messages, onClose }: ErrorDialogProps) {
                             <div className="h-2.5 w-2.5 rounded-full bg-yellow-500/40" />
                             <div className="h-2.5 w-2.5 rounded-full bg-green-500/25" />
                         </div>
-                        <span className="font-mono text-[9px] tracking-[0.25em] text-red-400/80 uppercase">
+                        <span className="font-mono text-[11px] tracking-[0.25em] text-red-400/80 uppercase">
                             ◈ System Alert
                         </span>
                     </div>
@@ -212,7 +212,7 @@ function ErrorDialog({ messages, onClose }: ErrorDialogProps) {
                         </div>
 
                         <div className="flex-1">
-                            <p className="mb-2 font-mono text-[9px] tracking-[0.22em] text-red-400/70 uppercase">
+                            <p className="mb-2 font-mono text-[11px] tracking-[0.22em] text-red-400/70 uppercase">
                                 Authentication Failed
                             </p>
                             <div className="space-y-1.5">
@@ -238,7 +238,7 @@ function ErrorDialog({ messages, onClose }: ErrorDialogProps) {
                         onClick={onClose}
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.97 }}
-                        className="relative overflow-hidden rounded-lg px-6 py-2 font-mono text-[10px] tracking-[0.22em] text-red-300 uppercase"
+                        className="relative overflow-hidden rounded-lg px-6 py-2 font-mono text-[11px] tracking-[0.22em] text-red-300 uppercase"
                         style={{
                             background:
                                 'linear-gradient(135deg, rgba(239,68,68,0.18), rgba(239,68,68,0.08))',
@@ -332,7 +332,7 @@ function SuccessDialog({
                                 }}
                             />
                         </div>
-                        <span className="font-mono text-[9px] tracking-[0.25em] text-green-400/80 uppercase">
+                        <span className="font-mono text-[11px] tracking-[0.25em] text-green-400/80 uppercase">
                             ◈ Access Granted
                         </span>
                     </div>
@@ -497,7 +497,7 @@ export default function Login({ successName }: { successName?: string }) {
 
             {successName && <CmsLoadingOverlay forceVisible={signingIn} />}
 
-            <div className="relative flex h-[100dvh] items-center justify-center overflow-hidden bg-[#03050d] p-4 text-white">
+            <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[#03050d] p-4 text-white">
                 {/* Grid */}
                 <GridBackground />
 
@@ -645,7 +645,7 @@ export default function Login({ successName }: { successName?: string }) {
                                         }}
                                         className="h-1.5 w-1.5 rounded-full bg-green-400"
                                     />
-                                    <span className="font-mono text-[10px] tracking-[0.22em] text-green-400 uppercase">
+                                    <span className="font-mono text-[11px] tracking-[0.22em] text-green-400 uppercase">
                                         System Online
                                     </span>
                                 </motion.div>
@@ -713,7 +713,7 @@ export default function Login({ successName }: { successName?: string }) {
                                     Opticore Solutions Limited
                                 </motion.h1>
 
-                                <p className="mt-1.5 font-mono text-[10px] tracking-[0.3em] text-violet-400/60 uppercase">
+                                <p className="mt-1.5 font-mono text-[11px] tracking-[0.3em] text-violet-400/60 uppercase">
                                     Neural Access Terminal
                                 </p>
 
@@ -731,7 +731,7 @@ export default function Login({ successName }: { successName?: string }) {
                                 <div className="group">
                                     <label
                                         htmlFor="email"
-                                        className="mb-2 block font-mono text-[10px] tracking-[0.22em] text-violet-400/70 uppercase"
+                                        className="mb-2 block font-mono text-[11px] tracking-[0.22em] text-violet-400/70 uppercase"
                                     >
                                         ◈ Access ID
                                     </label>
@@ -764,7 +764,7 @@ export default function Login({ successName }: { successName?: string }) {
                                 <div className="group">
                                     <label
                                         htmlFor="password"
-                                        className="mb-2 block font-mono text-[10px] tracking-[0.22em] text-violet-400/70 uppercase"
+                                        className="mb-2 block font-mono text-[11px] tracking-[0.22em] text-violet-400/70 uppercase"
                                     >
                                         ◈ Cipher Key
                                     </label>
@@ -807,7 +807,7 @@ export default function Login({ successName }: { successName?: string }) {
                                             onClick={() =>
                                                 setShowPassword((v) => !v)
                                             }
-                                            className="absolute top-1/2 right-3 -translate-y-1/2 text-white/25 transition-colors hover:text-violet-400"
+                                            className="absolute top-1/2 right-1 -translate-y-1/2 p-2.5 text-white/25 transition-colors hover:text-violet-400"
                                         >
                                             {showPassword ? (
                                                 <EyeOff className="h-4 w-4" />
@@ -863,7 +863,7 @@ export default function Login({ successName }: { successName?: string }) {
                             {/* Footer */}
                             <div className="mt-7 flex items-center gap-3">
                                 <div className="h-px flex-1 bg-white/5" />
-                                <p className="font-mono text-[9px] tracking-[0.18em] text-white/18 uppercase">
+                                <p className="font-mono text-[11px] tracking-[0.18em] text-white/18 uppercase">
                                     Opticore Solutions Limited
                                 </p>
                                 <div className="h-px flex-1 bg-white/5" />

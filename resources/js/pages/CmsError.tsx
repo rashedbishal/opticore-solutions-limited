@@ -1,6 +1,4 @@
-import { Head } from '@inertiajs/react';
-import CmsBackground from '@/cms-glass/CmsBackground';
-import useCmsLight from '@/cms-glass/useCmsLight';
+import GlassErrorPage, { readable } from '@/cms-glass/GlassErrorPage';
 
 interface CmsErrorProps {
     status: number;
@@ -24,44 +22,20 @@ const descriptions: Record<number, string> = {
     503: 'The system is being updated. Please check back in a few minutes.',
 };
 
-/** The error page for admin and staff screens: the CMS glass look instead of the website's dark page. */
+/** The error page for admin and staff screens: the shared glass card with the CMS's words. */
 export default function CmsError({ status, message, home }: CmsErrorProps) {
-    useCmsLight();
-
     return (
-        <div className="cms-glass flex min-h-screen items-center justify-center px-4 py-10">
-            <Head>
-                <title>{`${status} — ${titles[status] ?? 'Error'}`}</title>
-                <meta name="robots" content="noindex, nofollow" />
-            </Head>
-            <CmsBackground />
-            <section className="relative z-10 w-full max-w-md rounded-3xl border border-white/60 p-8 text-center sm:p-10">
-                <p className="text-7xl font-bold tracking-tight text-violet-600 sm:text-8xl">
-                    {status}
-                </p>
-                <h1 className="mt-3 text-2xl font-bold">
-                    {titles[status] ?? 'Error'}
-                </h1>
-                <p className="mt-3 text-sm text-zinc-600">
-                    {message || descriptions[status] || 'Something went wrong.'}
-                </p>
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                    <a
-                        href={home}
-                        className="rounded-full px-6 py-2.5 text-sm font-semibold"
-                    >
-                        Back to the CMS
-                    </a>
-                    <button
-                        type="button"
-                        onClick={() => window.history.back()}
-                        className="rounded-full px-6 py-2.5 text-sm font-semibold"
-                    >
-                        Go back
-                    </button>
-                </div>
-            </section>
-        </div>
+        <GlassErrorPage
+            status={status}
+            title={titles[status] ?? 'Error'}
+            description={
+                readable(message) ??
+                descriptions[status] ??
+                'Something went wrong.'
+            }
+            home={home}
+            homeLabel="Back to the CMS"
+        />
     );
 }
 

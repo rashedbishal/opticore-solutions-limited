@@ -42,6 +42,11 @@ instructions (2026-12-26); follow them in every interaction.
    `localhost:8000`; the CMS screen lock PIN is the lead's to give).
 8. **Git.** Commit and push only when asked, to both remotes (`origin` = GitLab, `github`).
 9. **Few, efficient iterations.** Each ends with a review; feedback and decisions are logged below.
+10. **Every UI change is checked at every screen size** (the project lead's standing order, 2026-12-27; it binds every
+    session, every AI and every developer). Phones 320, 350, 375 and 425 px (and 390, 430), foldables and tablets, **each
+    in portrait and in landscape**, then laptops, desktops, ultra-wide and 4K. The full list is `e2e/audit/sizes.mjs`
+    (37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
+    and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
 
 ## Documents
 
@@ -55,6 +60,7 @@ instructions (2026-12-26); follow them in every interaction.
 | [`theme/components.md`](theme/components.md)   | Every piece, its component and behaviour; the demo comparison                                                        |
 | [`theme/new-home.md`](theme/new-home.md)       | The public home: parts, scroll timeline, how parts talk, glass, placeholders                                         |
 | [`known-issues.md`](known-issues.md)           | Issues and things that don't belong                                                                                  |
+| [`brand.md`](brand.md)                         | The final brand guideline of December 2026: colours, typeface, logo rules                                            |
 
 ## Decisions log
 

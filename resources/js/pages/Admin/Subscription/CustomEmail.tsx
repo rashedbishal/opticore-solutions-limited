@@ -127,7 +127,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
             <div className="relative rounded-2xl border border-violet-500/15 bg-[#060c1a]/80">
                 {/* Header */}
                 <div className="flex items-center gap-3 border-b border-violet-500/10 px-6 py-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#007aff]/12 text-[#007aff]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2452d9]/12 text-[#2452d9]">
                         <AlignLeft className="h-4 w-4" />
                     </div>
                     <h1 className="text-lg font-bold text-white">

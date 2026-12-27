@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import GlassErrorPage, { readable } from '@/cms-glass/GlassErrorPage';
 
 interface ErrorPageProps {
     status: number;
@@ -6,11 +6,11 @@ interface ErrorPageProps {
 }
 
 const titles: Record<number, string> = {
-    403: 'Access Denied',
-    404: 'Page Not Found',
-    429: 'Too Many Requests',
-    500: 'Server Error',
-    503: 'Service Unavailable',
+    403: 'Access denied',
+    404: 'Page not found',
+    429: 'Too many requests',
+    500: 'Server error',
+    503: 'Under maintenance',
 };
 
 const descriptions: Record<number, string> = {
@@ -22,49 +22,18 @@ const descriptions: Record<number, string> = {
 };
 
 export default function Error({ status, message }: ErrorPageProps) {
-    const title = titles[status] || 'Error';
-    const description =
-        message || descriptions[status] || 'An unexpected error occurred.';
-
     return (
-        <>
-            <Head>
-                <title>{`${status} — ${title}`}</title>
-                <meta name="robots" content="noindex, nofollow" />
-            </Head>
-
-            <section className="flex min-h-screen items-center justify-center bg-zinc-950 px-6">
-                <div className="text-center">
-                    <p className="gradient-text text-8xl font-black tracking-tighter sm:text-9xl">
-                        {status}
-                    </p>
-
-                    <h1 className="mt-4 text-3xl font-bold text-white sm:text-4xl">
-                        {title}
-                    </h1>
-
-                    <p className="mx-auto mt-4 max-w-md text-lg text-zinc-400">
-                        {description}
-                    </p>
-
-                    <div className="mt-10 flex items-center justify-center gap-4">
-                        <a
-                            href="/old-web"
-                            className="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-violet-500"
-                        >
-                            Go Home
-                        </a>
-
-                        <button
-                            onClick={() => window.history.back()}
-                            className="rounded-xl border border-zinc-700 px-6 py-3 text-sm font-semibold text-zinc-300 transition hover:border-zinc-500 hover:text-white"
-                        >
-                            Go Back
-                        </button>
-                    </div>
-                </div>
-            </section>
-        </>
+        <GlassErrorPage
+            status={status}
+            title={titles[status] ?? 'Error'}
+            description={
+                readable(message) ??
+                descriptions[status] ??
+                'An unexpected error occurred.'
+            }
+            home="/"
+            homeLabel="Go home"
+        />
     );
 }
 

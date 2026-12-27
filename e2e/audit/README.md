@@ -1,7 +1,7 @@
 # Responsive audit
 
-Opens every screen (public site, client portal, staff portal, CMS) at 25 sizes from a 320 px phone to 4K, portrait,
-landscape and foldable, and lists layout faults: sideways scrolling, controls off the screen or cut off, clipped or
+Opens every screen (public site, client portal, staff portal, CMS) at 37 sizes from a 320 px phone to 4K and 5K ultra-wide,
+portrait, landscape and foldable, and lists layout faults: sideways scrolling, controls off the screen or cut off, clipped or
 squeezed text, tiny text, overlapping controls, small touch targets, missing labels, broken images and console errors.
 
 It uses **throwaway local databases** whose names contain `uiaudit`; `seed.php` refuses any other database except a
@@ -18,6 +18,12 @@ other websites are blocked, so no analytics or payment calls are made.
 | `crawl.mjs`   | `login`, `measure` or `shots` for one area; `AUDIT_SHARD=1/3` splits the work  |
 | `eye.mjs`     | Screenshots with the glass effects on, for looking at pages by hand            |
 | `report.mjs`  | Groups the results: the same fault on many pages is listed once                |
+
+**Every UI change is checked at every screen size** (the project lead's standing order, 2026-12-27; it binds every
+session, every AI and every developer). Phones 320, 350, 375 and 425 px (and 390, 430), foldables and tablets, **each
+in portrait and in landscape**, then laptops, desktops, ultra-wide and 4K. The full list is `e2e/audit/sizes.mjs`
+(37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
+and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
 
 ## Running it
 

@@ -90,7 +90,7 @@
     cursor: not-allowed;
 }
 .gs-glossy:focus-visible {
-    outline: 3px solid rgba(0, 113, 227, 0.75);
+    outline: 3px solid rgba(36, 82, 217, 0.75);
     outline-offset: 2px;
 }
 .gs-select {

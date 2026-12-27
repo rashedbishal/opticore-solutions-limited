@@ -217,19 +217,19 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                     <div className="flex rounded-xl bg-black/40 p-1">
                         <button
                             onClick={() => setActiveTab('active')}
-                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'active' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
+                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'active' ? 'bg-foreground text-background' : 'text-zinc-400 hover:text-zinc-300'}`}
                         >
                             Active
                         </button>
                         <button
                             onClick={() => setActiveTab('completed')}
-                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'completed' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
+                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'completed' ? 'bg-foreground text-background' : 'text-zinc-400 hover:text-zinc-300'}`}
                         >
                             Completed
                         </button>
                         <button
                             onClick={() => setActiveTab('all')}
-                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'all' ? 'bg-zinc-800 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-300'}`}
+                            className={`rounded-lg px-4 py-2 text-sm font-bold transition-all sm:px-6 ${activeTab === 'all' ? 'bg-foreground text-background' : 'text-zinc-400 hover:text-zinc-300'}`}
                         >
                             All
                         </button>
@@ -242,20 +242,20 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                             {filteredTasks.map((task) => (
                                 <div
                                     key={task.id}
-                                    className="group p-8 transition-colors hover:bg-white/[0.02]"
+                                    className="group p-4 transition-colors hover:bg-white/[0.02] sm:p-8"
                                 >
                                     <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                                        <div className="flex gap-6">
-                                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                                        <div className="flex flex-nowrap gap-4 sm:gap-6">
+                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
                                                 <Briefcase className="h-6 w-6 text-zinc-500 transition-colors group-hover:text-cyan-400" />
                                             </div>
                                             <div>
-                                                <div className="mb-1 flex items-center gap-3">
+                                                <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                                                     <h3 className="text-lg font-bold text-white">
                                                         {task.task_name}
                                                     </h3>
                                                     <span
-                                                        className={`rounded-md px-2 py-0.5 text-[10px] font-black tracking-widest uppercase ${stateClass(task)}`}
+                                                        className={`rounded-md px-2 py-0.5 text-[10px] font-black tracking-widest whitespace-nowrap uppercase ${stateClass(task)}`}
                                                     >
                                                         {stateLabel(task)}
                                                     </span>
@@ -280,7 +280,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                             {task.service_url && (
                                                 <Link
                                                     href={task.service_url}
-                                                    className="text-xs text-zinc-500 underline hover:text-cyan-400"
+                                                    className="text-sm font-bold text-cyan-500 hover:text-cyan-400"
                                                 >
                                                     View Service
                                                 </Link>
@@ -297,7 +297,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                                         <ArrowRight className="h-4 w-4" />
                                                     </button>
                                                 ) : (
-                                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 text-zinc-500">
+                                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 text-zinc-500 max-md:hidden">
                                                         <ChevronRight className="h-5 w-5" />
                                                     </div>
                                                 )}
@@ -598,7 +598,7 @@ export default function UserDashboard({ tasks, notices = [] }: Props) {
                     </div>
 
                     <div className="grid grid-cols-1 gap-12 lg:grid-cols-[280px_1fr]">
-                        <aside className="space-y-2">
+                        <aside className="flex gap-2 max-lg:overflow-visible lg:block lg:space-y-2">
                             {[
                                 {
                                     id: 'dashboard',
@@ -622,9 +622,9 @@ export default function UserDashboard({ tasks, notices = [] }: Props) {
                                 <Link
                                     key={item.id}
                                     href={item.href}
-                                    className={`flex w-full items-center gap-4 rounded-2xl px-6 py-4 font-bold transition-all ${item.id === 'dashboard' ? 'border border-white/10 bg-white/5 text-cyan-400' : 'text-zinc-400 hover:text-zinc-300'}`}
+                                    className={`flex flex-1 items-center justify-center gap-3 rounded-2xl px-3 py-3 text-sm font-bold transition-all lg:w-full lg:justify-start lg:px-6 lg:py-4 lg:text-base ${item.id === 'dashboard' ? 'bg-foreground text-background' : 'text-zinc-400 hover:text-zinc-300'}`}
                                 >
-                                    <item.icon className="h-5 w-5" />
+                                    <item.icon className="h-5 w-5 max-sm:hidden" />
                                     {item.label}
                                 </Link>
                             ))}

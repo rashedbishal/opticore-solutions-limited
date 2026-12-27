@@ -125,7 +125,7 @@ function MethodCard({ method }: { method: PaymentMethod }) {
                 className="h-7 w-auto max-w-[48px] object-contain"
                 draggable={false}
             />
-            <span className="text-[10px] leading-tight font-semibold text-zinc-500 dark:text-zinc-400">
+            <span className="text-[11px] leading-tight font-semibold text-zinc-500 dark:text-zinc-400">
                 {method.name}
             </span>
         </div>
@@ -152,7 +152,7 @@ function FlowDivider({ label }: { label: string }) {
     return (
         <div className="flex items-center gap-3 px-6 py-1">
             <div className="h-px flex-1 bg-zinc-100 dark:bg-zinc-800" />
-            <span className="text-[9px] font-bold tracking-[0.18em] text-zinc-400 uppercase dark:text-zinc-600">
+            <span className="text-[11px] font-bold tracking-[0.18em] text-zinc-500 uppercase dark:text-zinc-600">
                 {label}
             </span>
             <div className="h-px flex-1 bg-zinc-100 dark:bg-zinc-800" />
@@ -591,18 +591,22 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                 Hire Us
                             </Link>
                             <ChevronRight className="h-3.5 w-3.5 opacity-40" />
-                            <Link
-                                href={`/old-web/hire-us/${item.category}`}
-                                className="transition-colors hover:text-theme"
-                            >
-                                {categoryLabel}
-                            </Link>
-                            <ChevronRight className="h-3.5 w-3.5 opacity-40" />
+                            {categoryLabel && (
+                                <>
+                                    <Link
+                                        href={`/old-web/hire-us/${item.category}`}
+                                        className="transition-colors hover:text-theme"
+                                    >
+                                        {categoryLabel}
+                                    </Link>
+                                    <ChevronRight className="h-3.5 w-3.5 opacity-40" />
+                                </>
+                            )}
                             <span className="font-semibold text-theme">
                                 Checkout
                             </span>
                         </nav>
-                        <div className="mb-2 text-xs font-bold tracking-[0.2em] text-cyan-500 uppercase">
+                        <div className="mb-2 text-xs font-bold tracking-[0.2em] text-cyan-700 uppercase dark:text-cyan-400">
                             Secure Checkout
                         </div>
                         <h1 className="text-4xl font-black tracking-tight text-theme">
@@ -655,7 +659,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                 <div className="p-8">
                                     {/* Service identity */}
                                     <div className="mb-6">
-                                        <div className="mb-1.5 text-[10px] font-bold tracking-[0.2em] text-cyan-500 uppercase">
+                                        <div className="mb-1.5 text-[11px] font-bold tracking-[0.2em] text-cyan-700 uppercase dark:text-cyan-400">
                                             {categoryLabel}
                                         </div>
                                         <h3 className="text-2xl font-black tracking-tight text-theme">
@@ -674,7 +678,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         <div className="flex items-center gap-3 rounded-2xl border border-cyan-200/60 bg-gradient-to-b from-cyan-50 to-cyan-50/40 px-5 py-3 shadow-[0_2px_8px_rgba(34,211,238,0.1),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-cyan-800/50 dark:from-cyan-950/50 dark:to-cyan-950/20 dark:shadow-[0_2px_8px_rgba(34,211,238,0.08),inset_0_1px_0_rgba(255,255,255,0.04)]">
                                             <Zap className="h-4 w-4 text-cyan-500" />
                                             <div>
-                                                <div className="text-[9px] font-bold tracking-widest text-cyan-400 uppercase">
+                                                <div className="text-[11px] font-bold tracking-widest text-cyan-700 uppercase dark:text-cyan-400">
                                                     Plan
                                                 </div>
                                                 <div className="text-sm font-black text-cyan-700 dark:text-cyan-300">
@@ -685,7 +689,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         <div className="flex items-center gap-3 rounded-2xl border border-zinc-200/60 bg-gradient-to-b from-zinc-50 to-zinc-50/40 px-5 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-zinc-700/50 dark:from-zinc-800/50 dark:to-zinc-800/20 dark:shadow-[0_2px_8px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.04)]">
                                             <Clock className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
                                             <div>
-                                                <div className="text-[9px] font-bold tracking-widest text-zinc-400 uppercase">
+                                                <div className="text-[11px] font-bold tracking-widest text-zinc-500 uppercase">
                                                     Delivery
                                                 </div>
                                                 <div className="text-sm font-black text-zinc-700 dark:text-zinc-200">
@@ -699,7 +703,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
 
                                     {/* What's included */}
                                     <div className="mb-6">
-                                        <p className="mb-4 text-[10px] font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
+                                        <p className="mb-4 text-[11px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-500">
                                             What's Included
                                         </p>
                                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -758,14 +762,14 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         <h2 className="text-base font-bold text-theme">
                                             Your Order
                                         </h2>
-                                        <span className="rounded-lg bg-cyan-50 px-2.5 py-1 text-[10px] font-bold text-cyan-600 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.25)] dark:bg-cyan-950/40 dark:text-cyan-400">
+                                        <span className="rounded-lg bg-cyan-50 px-2.5 py-1 text-[11px] font-bold text-cyan-600 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.25)] dark:bg-cyan-950/40 dark:text-cyan-400">
                                             {item.plan} Plan
                                         </span>
                                     </div>
 
                                     {/* Service name */}
                                     <div className="mb-4 rounded-xl border border-zinc-100 bg-zinc-50/60 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-800/40">
-                                        <div className="text-[9px] font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
+                                        <div className="text-[11px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-500">
                                             Service
                                         </div>
                                         <div className="mt-0.5 text-sm font-bold text-theme">
@@ -778,7 +782,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         <div className="flex items-center gap-2 rounded-xl border border-cyan-100/70 bg-cyan-50/50 px-3 py-2.5 dark:border-cyan-900/50 dark:bg-cyan-950/30">
                                             <Zap className="h-3.5 w-3.5 shrink-0 text-cyan-500" />
                                             <div>
-                                                <div className="text-[8px] font-bold tracking-widest text-cyan-400 uppercase">
+                                                <div className="text-[11px] font-bold tracking-widest text-cyan-700 uppercase dark:text-cyan-400">
                                                     Plan
                                                 </div>
                                                 <div className="text-xs font-black text-cyan-700 dark:text-cyan-300">
@@ -789,7 +793,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         <div className="flex items-center gap-2 rounded-xl border border-zinc-100 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-800/40">
                                             <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
                                             <div>
-                                                <div className="text-[8px] font-bold tracking-widest text-zinc-400 uppercase">
+                                                <div className="text-[11px] font-bold tracking-widest text-zinc-500 uppercase">
                                                     Delivery
                                                 </div>
                                                 <div className="text-xs font-black text-zinc-700 dark:text-zinc-200">
@@ -825,7 +829,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                             className="placeholder-theme-muted block w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-3 text-xs text-zinc-800 transition-all outline-none focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-400/15 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-200 dark:focus:border-violet-600 dark:focus:bg-zinc-800"
                                         />
                                         {notes.length > 0 && (
-                                            <p className="mt-1 text-right text-[10px] text-zinc-400">
+                                            <p className="mt-1 text-right text-[11px] text-zinc-500">
                                                 {notes.length} / 5000
                                             </p>
                                         )}
@@ -886,7 +890,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                                             <span className="flex-1 truncate text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
                                                                 {file.name}
                                                             </span>
-                                                            <span className="shrink-0 text-[10px] text-zinc-400">
+                                                            <span className="shrink-0 text-[11px] text-zinc-500">
                                                                 {formatBytes(
                                                                     file.size,
                                                                 )}
@@ -912,7 +916,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         )}
 
                                         {selectedFiles.length > 0 && (
-                                            <p className="mt-1 text-right text-[10px] text-zinc-400">
+                                            <p className="mt-1 text-right text-[11px] text-zinc-500">
                                                 {formatBytes(
                                                     totalSelectedBytes,
                                                 )}{' '}
@@ -1004,14 +1008,14 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                                     {currency === 'BDT' &&
                                                         bdtRate !== null && (
                                                             <>
-                                                                <p className="text-[10px] text-zinc-500">
+                                                                <p className="text-[11px] text-zinc-500">
                                                                     1 USD = ৳
                                                                     {bdtRate.toFixed(
                                                                         2,
                                                                     )}
                                                                     *
                                                                 </p>
-                                                                <p className="mt-2 max-w-[220px] text-[10px] leading-relaxed text-zinc-400/90 dark:text-zinc-500">
+                                                                <p className="mt-2 max-w-[220px] text-[11px] leading-relaxed text-zinc-500/90 dark:text-zinc-500">
                                                                     *Indicative
                                                                     rate only.
                                                                     The final
@@ -1098,7 +1102,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         <div className="mt-4">
                                             <div className="mb-3 flex items-center gap-3">
                                                 <div className="h-px flex-1 bg-zinc-100 dark:bg-zinc-800" />
-                                                <span className="text-[10px] font-bold tracking-widest text-zinc-400 uppercase dark:text-zinc-600">
+                                                <span className="text-[11px] font-bold tracking-widest text-zinc-500 uppercase dark:text-zinc-600">
                                                     Or pay with
                                                 </span>
                                                 <div className="h-px flex-1 bg-zinc-100 dark:bg-zinc-800" />
@@ -1121,7 +1125,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                     )}
 
                                     {/* Security note */}
-                                    <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+                                    <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-500">
                                         <Lock className="h-3 w-3" />
                                         Payment held securely · released on
                                         delivery
@@ -1147,7 +1151,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                 <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
                                     Questions about your order?
                                 </p>
-                                <p className="mt-1 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                                <p className="mt-1 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-500">
                                     Our team is available 24/7. Open the chat
                                     widget or reach us via your dashboard.
                                 </p>
@@ -1212,7 +1216,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                     <div className="mb-6">
                                         <div className="mb-3 flex items-center gap-2">
                                             <div className="h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.6)]" />
-                                            <p className="text-[10px] font-bold tracking-widest text-blue-500 uppercase">
+                                            <p className="text-[11px] font-bold tracking-widest text-blue-500 uppercase">
                                                 Cards & International
                                             </p>
                                         </div>
@@ -1230,7 +1234,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                     <div className="mb-6">
                                         <div className="mb-3 flex items-center gap-2">
                                             <div className="h-1.5 w-1.5 rounded-full bg-violet-500 shadow-[0_0_6px_rgba(124,58,237,0.6)]" />
-                                            <p className="text-[10px] font-bold tracking-widest text-violet-500 uppercase">
+                                            <p className="text-[11px] font-bold tracking-widest text-violet-500 uppercase">
                                                 Mobile Banking
                                             </p>
                                         </div>
@@ -1245,7 +1249,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                                 <span className="text-[11px] leading-tight font-bold text-violet-400 dark:text-violet-500">
                                                     & more
                                                 </span>
-                                                <span className="text-[9px] leading-tight text-violet-300 dark:text-violet-600">
+                                                <span className="text-[11px] leading-tight text-violet-300 dark:text-violet-600">
                                                     via SSLCommerz
                                                 </span>
                                             </div>
@@ -1256,7 +1260,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                     <div className="mb-6">
                                         <div className="mb-3 flex items-center gap-2">
                                             <div className="h-1.5 w-1.5 rounded-full bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.6)]" />
-                                            <p className="text-[10px] font-bold tracking-widest text-amber-500 uppercase">
+                                            <p className="text-[11px] font-bold tracking-widest text-amber-500 uppercase">
                                                 QR Payments
                                             </p>
                                         </div>
@@ -1316,7 +1320,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                                 className="flex flex-col items-center gap-1.5 rounded-xl bg-white p-3 text-center shadow-[0_2px_8px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,1),inset_0_0_0_1px_rgba(0,0,0,0.04)] dark:bg-zinc-800/60 dark:shadow-[0_2px_8px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.05),inset_0_0_0_1px_rgba(255,255,255,0.04)]"
                                             >
                                                 <Icon className="h-4 w-4 text-cyan-500" />
-                                                <span className="text-[10px] leading-tight font-semibold text-zinc-500 dark:text-zinc-400">
+                                                <span className="text-[11px] leading-tight font-semibold text-zinc-500 dark:text-zinc-400">
                                                     {label}
                                                 </span>
                                             </div>

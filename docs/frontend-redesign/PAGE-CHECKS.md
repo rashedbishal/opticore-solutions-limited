@@ -171,48 +171,59 @@ fixed. The same list was measured by `e2e/audit` at 8 sizes. How to take the pic
 
 ## Client portal (14)
 
-- [ ] `/dashboard`
-- [ ] `/invoices`
-- [ ] `/invoices/{id}`
-- [ ] `/meetings`
-- [ ] `/offer/audit-offer-token`
-- [ ] `/order-drafts`
-- [ ] `/order-drafts/{id}`
-- [ ] `/order-requests`
-- [ ] `/order-requests/{id}`
-- [ ] `/profile`
-- [ ] `/projects`
-- [ ] `/projects/{id}`
-- [ ] `/quotations`
-- [ ] `/quotations/{id}`
+- [x] `/dashboard`
+- [x] `/invoices`
+- [x] `/invoices/{id}`
+- [x] `/meetings`
+- [x] `/offer/audit-offer-token`
+- [x] `/order-drafts`
+- [x] `/order-drafts/{id}`
+- [x] `/order-requests`
+- [x] `/order-requests/{id}`
+- [x] `/profile`
+- [x] `/projects`
+- [x] `/projects/{id}`
+- [x] `/quotations`
+- [x] `/quotations/{id}`
 
 ## Public pages (28)
 
-- [ ] `/`
-- [ ] `/admin/login`
-- [ ] `/forgot-password`
-- [ ] `/login`
-- [ ] `/old-web`
-- [ ] `/old-web/about-us`
-- [ ] `/old-web/blog/suscipit-voluptatem-eum-iusto-iusto-6b30b80e90819`
-- [ ] `/old-web/blogs`
-- [ ] `/old-web/career`
-- [ ] `/old-web/contact`
-- [ ] `/old-web/faq`
-- [ ] `/old-web/graphic-design`
-- [ ] `/old-web/hire-us`
-- [ ] `/old-web/hire-us/graphic-design/social-media-post-design`
-- [ ] `/old-web/message-from-md`
-- [ ] `/old-web/none/such/page/here`
-- [ ] `/old-web/portfolio`
-- [ ] `/old-web/portfolio-item/1`
-- [ ] `/old-web/portfolio-search`
-- [ ] `/old-web/portfolio/graphic-design`
-- [ ] `/old-web/portfolio/graphic-design/social-media-post-design`
-- [ ] `/old-web/privacy-policy`
-- [ ] `/old-web/terms-conditions`
-- [ ] `/register`
-- [ ] `/reset-password/audit-offer-token`
-- [ ] `/staff/forgot-password`
-- [ ] `/staff/login`
-- [ ] `/staff/reset-password/audit-offer-token`
+- [x] `/` (measured only: the new home stays as it is, project lead, 2026-12-27)
+- [x] `/admin/login`
+- [x] `/forgot-password`
+- [x] `/login`
+- [-] `/old-web`
+- [-] `/old-web/about-us`
+- [-] `/old-web/blog/suscipit-voluptatem-eum-iusto-iusto-6b30b80e90819`
+- [-] `/old-web/blogs`
+- [-] `/old-web/career`
+- [-] `/old-web/contact`
+- [-] `/old-web/faq`
+- [-] `/old-web/graphic-design`
+- [-] `/old-web/hire-us`
+- [-] `/old-web/hire-us/graphic-design/social-media-post-design`
+- [-] `/old-web/message-from-md`
+- [-] `/old-web/none/such/page/here`
+- [-] `/old-web/portfolio`
+- [-] `/old-web/portfolio-item/1`
+- [-] `/old-web/portfolio-search`
+- [-] `/old-web/portfolio/graphic-design`
+- [-] `/old-web/portfolio/graphic-design/social-media-post-design`
+- [-] `/old-web/privacy-policy`
+- [-] `/old-web/terms-conditions`
+- [x] `/register`
+- [x] `/reset-password/audit-offer-token`
+- [x] `/staff/forgot-password`
+- [x] `/staff/login`
+- [x] `/staff/reset-password/audit-offer-token`
+
+`[-]` = out of scope: the pages under `/old-web` get no more work (project lead, 2026-12-27).
+
+Pages outside `/old-web` that `pages.php` does not list, found on 2026-12-27:
+
+- [x] error pages (403, 404, 429, 500, 503) of the website, and of the CMS and staff portal
+- [x] `/checkout`
+- [x] `/verify-email`
+- [x] `/two-factor/challenge`
+- [x] `/screen/confirm-password`, `/screen/locked`, `/screen/reason`
+- [x] `/staff/password-expired`

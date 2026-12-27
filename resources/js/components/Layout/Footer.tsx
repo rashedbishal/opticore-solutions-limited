@@ -424,7 +424,7 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    <div className="mt-12 flex flex-col items-center justify-between gap-6 border-t border-theme pt-6 text-center text-sm text-theme-subtle sm:flex-row sm:text-left">
+                    <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-6 border-t border-theme pt-6 text-center text-sm text-theme-subtle sm:flex-row sm:text-left">
                         <p>
                             © 2026 Opticore Solutions Limited All rights
                             reserved.

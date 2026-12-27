@@ -37,23 +37,23 @@ Colour, type, layout and modes, as implemented in
 
 ### Accent and tints
 
-The CMS's base colour is **Apple system blue**. Every `violet-*`, `purple-*` and `indigo-*` Tailwind colour inside
+The CMS's base colour is the brand's **Electric Blue** (it was Apple's system blue until 2026-12-27). Every `violet-*` Tailwind colour inside
 `.cms-glass` is remapped to one blue scale ([`cms-glass/01-base.css:31`](../../../resources/css/cms-glass/01-base.css#L31)):
 
 | Step | 50        | 100       | 200       | 300       | 400       | 500       | **600**       | 700       | 800       | 900       | 950       |
 | ---- | --------- | --------- | --------- | --------- | --------- | --------- | ------------- | --------- | --------- | --------- | --------- |
-| Hex  | `#eef6ff` | `#dcecff` | `#b9d9ff` | `#8cc0ff` | `#4ea2ff` | `#1a8cff` | **`#007aff`** | `#0068dc` | `#0055b8` | `#003f8a` | `#002a5c` |
+| Hex  | `#eef2fd` | `#dce5fb` | `#b9caf7` | `#8fa9f0` | `#5c80e8` | `#3a65e0` | **`#2452d9`** | `#1c43b8` | `#173794` | `#122a70` | `#0b1a48` |
 
-`--cms-accent: #007aff`. Focus ring: `1px solid rgba(0,113,227,.7)`, offset 1 px.
+`--cms-accent: #2452d9`. Focus ring: `1px solid rgba(36,82,217,.7)`, offset 1 px.
 
 **Tint only two things** ([`cms-glass/15-tint.css:1`](../../../resources/css/cms-glass/15-tint.css#L1)):
 
-| Action                           | Tint                                  | Without WebGL                                          |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------------ |
-| Primary (Save, Add, main action) | `0 122 255` (`#007aff`), white text   | gradient `rgba(64,156,255,.92) → rgba(0,113,227,.82)`  |
-| Destructive (Delete)             | `255 56 60` (`#FF383C`), white text   | gradient `rgba(255,100,104,.94) → rgba(255,56,60,.88)` |
-| Delete icon in a table row       | icon `#ff383c` (`data-tone="danger"`) | same                                                   |
-| Add / Save icon                  | icon `#007aff` (`data-tone="accent"`) | same                                                   |
+| Action                           | Tint                                       | Without WebGL                                          |
+| -------------------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| Primary (Save, Add, main action) | `0 50 198` (seen as `#2452d9`), white text | gradient `rgba(92,128,232,.92) → rgba(36,82,217,.82)`  |
+| Destructive (Delete)             | `255 56 60` (`#FF383C`), white text        | gradient `rgba(255,100,104,.94) → rgba(255,56,60,.88)` |
+| Delete icon in a table row       | icon `#ff383c` (`data-tone="danger"`)      | same                                                   |
+| Add / Save icon                  | icon `#2452d9` (`data-tone="accent"`)      | same                                                   |
 
 ### Status chips
 
@@ -66,7 +66,7 @@ weight 600, capitalised, with a dot. `statusTone()` in
 | green | done, approved | `#0b7a4b` | emerald 14% | emerald 32% |
 | amber | waiting        | `#95590a` | amber 16%   | amber 34%   |
 | red   | late, failed   | `#b3242d` | red 13%     | red 30%     |
-| blue  | in progress    | `#1d4fd0` | blue 14%    | blue 30%    |
+| blue  | in progress    | `#0a6590` | blue 14%    | blue 30%    |
 | gray  | anything else  | `#4b5263` | slate 13%   | slate 28%   |
 
 ### Sidebar

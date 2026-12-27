@@ -35,7 +35,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
             </div>
 
             {status === 'verification-code-sent' && (
-                <div className="mb-[min(2vh,1rem)] rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-bold text-emerald-400 sm:rounded-2xl sm:p-4 sm:text-sm [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[10px]">
+                <div className="mb-[min(2vh,1rem)] rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-center text-xs font-bold text-emerald-700 sm:rounded-2xl sm:p-4 sm:text-sm dark:text-emerald-400 [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:text-[11px]">
                     A new code has been sent to your email address.
                 </div>
             )}
@@ -90,7 +90,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 <button
                     type="submit"
                     disabled={resendForm.processing}
-                    className="text-[10px] font-bold tracking-widest text-theme-muted uppercase transition-colors hover:text-foreground disabled:opacity-50 sm:text-xs"
+                    className="-my-1.5 px-3 py-2.5 text-[11px] font-bold tracking-widest text-theme-muted uppercase transition-colors hover:text-foreground disabled:opacity-50 sm:text-xs"
                 >
                     {resendForm.processing ? 'Sending...' : 'Send a new code'}
                 </button>
@@ -101,7 +101,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     href="/logout"
                     method="post"
                     as="button"
-                    className="mx-auto flex items-center justify-center gap-2 text-[10px] font-bold tracking-widest text-theme-muted uppercase transition-colors hover:text-foreground sm:text-xs"
+                    className="mx-auto -my-1.5 flex items-center justify-center gap-2 px-3 py-2.5 text-[11px] font-bold tracking-widest text-theme-muted uppercase transition-colors hover:text-foreground sm:text-xs"
                 >
                     <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     Sign Out

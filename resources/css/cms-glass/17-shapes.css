@@ -16,8 +16,8 @@
     button[class*='from-violet-']:not([data-plain]) {
     background: linear-gradient(
         180deg,
-        rgba(72, 156, 255, 0.95),
-        rgba(0, 113, 227, 0.88)
+        rgba(92, 128, 232, 0.95),
+        rgba(36, 82, 217, 0.88)
     ) !important;
     color: #fff !important;
     box-shadow:
@@ -57,7 +57,7 @@
     color: #ff383c !important;
 }
 .cms-glass :is(button, a)[data-tone='accent']:not(.x):not(.y) {
-    color: #007aff !important;
+    color: #2452d9 !important;
 }
 
 /* Modals never show a scrollbar (they still scroll with the wheel, touch or keys when they are taller than the screen).
