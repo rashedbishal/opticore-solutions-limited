@@ -17,7 +17,7 @@ class InvoiceGateway
      *
      * @param  array<string, string>  $customer  name, email, phone
      */
-    public function start(string $tranId, string $amount, string $currency, array $customer, string $productName): string
+    public function start(string $tranId, string $amount, string $currency, array $customer, string $productName, ?string $returnToken = null): string
     {
         $base = rtrim((string) config('app.url'), '/');
 
@@ -41,6 +41,8 @@ class InvoiceGateway
             'product_name' => $productName,
             'product_category' => 'Service',
             'product_profile' => 'general',
+            // (echoed back unchanged on the return: it proves the browser coming back is the one that started this payment)
+            'value_c' => $returnToken ?? '',
         ]);
 
         $url = $response->json('GatewayPageURL');

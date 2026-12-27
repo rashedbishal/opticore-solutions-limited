@@ -8,6 +8,7 @@ use App\Models\InvoicePaymentAttempt;
 use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Support\Orders\OrderNotifications;
+use App\Support\PaymentReturnToken;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -63,7 +64,7 @@ class OnlinePayments
                 'name' => (string) $user->name,
                 'email' => (string) $user->email,
                 'phone' => (string) $user->phone_number,
-            ], "Invoice {$invoice->reference}");
+            ], "Invoice {$invoice->reference}", PaymentReturnToken::generate($attempt->tran_id));
         } catch (Throwable $e) {
             $attempt->update(['status' => 'failed', 'failure_reason' => Str::limit($e->getMessage(), 250, '')]);
             Log::warning('Invoice online payment could not start', ['tran_id' => $attempt->tran_id, 'error' => $e->getMessage()]);

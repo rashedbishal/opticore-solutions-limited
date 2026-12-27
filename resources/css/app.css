@@ -1191,3 +1191,93 @@ label {
 body.cms-active #nprogress {
     display: none !important;
 }
+
+/* ---------- Page-change loader (CmsLoadingOverlay): the macOS/iOS spinner on a frosted veil ----------
+   Measured from the reference video: 12 rounded bars, inner radius 0.39 R, outer 0.95 R, thickness 0.09 of the
+   diameter; the head moves clockwise, one bar every 1/12 s (one turn a second), and each bar fades linearly from
+   full to almost nothing over that second, which makes the trail. 60 px across on desktop (1024 px and wider), 160 px
+   on smaller screens. */
+.cms-spinner-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    /* hidden: invisible, not clickable, and its bars stand still */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.2s ease,
+        visibility 0s linear 0.2s;
+}
+
+.cms-spinner-veil[data-shown='true'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+        opacity 0.2s ease,
+        visibility 0s;
+}
+
+.cms-spinner-veil[data-shown='false'] .cms-spinner > i {
+    animation-play-state: paused;
+}
+
+.cms-spinner {
+    /* the one size everything below follows: 160 px on small screens, 60 px on desktop */
+    --d: 160px;
+    --bar-w: calc(var(--d) * 0.0875);
+    --outer: calc(var(--d) * 0.475);
+    position: relative;
+    width: var(--d);
+    height: var(--d);
+}
+
+@media (min-width: 1024px) {
+    .cms-spinner {
+        --d: 60px;
+    }
+}
+
+.cms-spinner > i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--bar-w);
+    height: calc(var(--d) * 0.28125);
+    margin-left: calc(var(--bar-w) / -2);
+    margin-top: calc(var(--outer) * -1);
+    border-radius: calc(var(--bar-w) / 2);
+    background: #1b1d2a;
+    transform-origin: 50% var(--outer);
+    transform: rotate(calc(var(--i) * 30deg));
+    opacity: 0.07;
+    animation: cms-spinner-fade 1s linear infinite;
+    /* bar i is at full strength when the head reaches it, i/12 s into the turn */
+    animation-delay: calc(var(--i) * 0.0833333s - 1s);
+}
+
+@keyframes cms-spinner-fade {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.07;
+    }
+}
+
+/* the dark theme: a dark veil and light bars */
+.dark .cms-spinner-veil {
+    background: rgba(3, 5, 13, 0.62);
+}
+
+.dark .cms-spinner > i {
+    background: #f2f3fa;
+}

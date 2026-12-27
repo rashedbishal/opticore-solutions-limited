@@ -6,7 +6,7 @@ Severity: S1 blocker, S2 major, S3 minor, S4 cosmetic (see section A2 of the tes
 
 Every bug below was dealt with in one pass. **Fixed in code:** 001-008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 030, 031, 033, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046, 047, 048, 049, 050, 051.
 **Left as it is, by decision:** 029 (counselors may work on each other's requests: intended), 036 (a refused extra-time request moves the task date at once: kept).
-**Not a code change:** 032 (check `SESSION_SAME_SITE` and one payment on the live server; the gateway's cross-site return drops a `lax` cookie).
+**032 fixed too (27 Dec, after a sandbox test):** it was only the *invoice* online payment (the website checkout already signed the client back in). The return from the gateway is a cross-site POST that carries no session cookie, so the client landed on sign-in. The invoice payment now sends a one-time token with the payment and signs the client back in from it on return (success, fail, cancel). Tested with the SSLCommerz sandbox: paying, and a failed payment, both land on the invoice signed in.
 Rules chosen with the owner: off days count as leave only between leave days, never at the start or end, and a request of off days alone is refused (018); an approver on leave sends the request to their own manager, then to a Super Admin (020); an order-form file question takes a real upload (028); a claim above the project budget needs "Approve above budget" (041); a custom offer needs a category (051); the emergency switches ask for a reason (009).
 **Open:** 052 (found afterwards by the frontend audit).
 The old text of each bug follows.

@@ -5,6 +5,7 @@ import { Lock, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
+import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
 import CallCenter from '@/components/Calls/CallCenter';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
@@ -89,6 +90,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
         <LazyMotion features={domMax}>
             <div className="cms-glass min-h-screen">
                 <CmsBackground />
+                <CmsLoadingOverlay />
                 <IdleLock />
                 <ResponsiveTables />
                 <CallCenter />
