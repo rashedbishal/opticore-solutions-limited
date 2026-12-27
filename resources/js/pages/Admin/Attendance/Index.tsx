@@ -407,7 +407,7 @@ export default function AttendanceIndex({
                     Seasonal hours (for example Ramadan)
                 </h2>
                 {seasons.map((s) => (
-                    <p key={s.id} className="flex gap-3">
+                    <p key={s.id} className="flex items-center gap-3">
                         <span className="flex-1">
                             {s.name}: {s.from} to {s.to}, {s.start}–{s.end}
                         </span>

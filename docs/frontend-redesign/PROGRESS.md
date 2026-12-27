@@ -23,7 +23,7 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 | #   | Stage                             | Pages | Measured | Faults found by measuring | Checked by eye |
 | --- | --------------------------------- | ----- | -------- | ------------------------- | -------------- |
 | 1   | Logo, favicon, outdated docs      | –     | –        | –                         | done           |
-| 2   | CMS                               | 141   | 141      | fixed                     | 41 at 1440     |
+| 2   | CMS                               | 141   | 141      | fixed                     | all at 1440    |
 | 3   | Staff portal                      | 19    | 19       | fixed                     | 2              |
 | 3   | Client portal                     | 14    | 14       | fixed                     | 0              |
 | 4   | Public pages (`/` and `/old-web`) | 28    | 28       | fixed                     | 3              |
@@ -35,7 +35,7 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 
 ## Next
 
-1. The remaining CMS pages at 1440, then all of them at 375 (PAGE-CHECKS.md).
+1. The CMS pages at 375 (PAGE-CHECKS.md). All of them are done at 1440.
 2. The staff portal, client portal and public pages by eye.
 3. One pass at all 25 sizes.
 4. Look at the other public forms: one sent before the page is ready is sent by the browser itself (see below).
@@ -49,6 +49,18 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 - Links shaped like buttons had their text at the top; text buttons in tables had no side padding.
 - Smallest CMS text is now 11 px; section names and breadcrumbs are taller to press.
 - Invoice, order and staff numbers no longer break over two lines; accounting's header is in three clear rows.
+
+## Found and fixed by eye (2026-12-27, third round: the rest of the CMS at 1440)
+
+- Chat details and the Customer Support list were squeezed and centred: the theme's page-title rule also matched
+  headings that only screen readers see. It now skips `.sr-only`.
+- White text on solid blue (chat bubble, unread counts, "View Offer Details") was drawn in dark ink.
+- The colour swatches for lead tags and lead statuses had no colour, because they were drawn as glass buttons
+  (`data-plain` keeps a button out of the glass).
+- Client Workflow's table was wider than its card and hid the actions.
+- The delete button in Customer Support was invisible until hovered, but its glass circle showed. It is now visible.
+- Search icons sat on the text (Leads, Application Log); title links were spread across the page; forms that sat at
+  the left are centred; "Hide" was red and "Delete" was not (Leave); text buttons have side padding everywhere.
 
 ## Decided on 2026-12-27
 

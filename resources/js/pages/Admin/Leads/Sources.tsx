@@ -626,7 +626,7 @@ function SourceForm({
                                                             : 'text'
                                                     }
                                                     autoComplete="off"
-                                                    className={`${INPUT} ${field.sensitive ? 'pl-9' : ''}`}
+                                                    className={`${INPUT} ${field.sensitive ? 'pl-9!' : ''}`}
                                                     placeholder={
                                                         isSaved
                                                             ? 'Saved — leave blank to keep'

@@ -273,7 +273,7 @@ export default function PortfolioSubCategoryEdit({
     };
 
     return (
-        <div className="max-w-4xl space-y-8">
+        <div className="mx-auto max-w-4xl space-y-8">
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
@@ -343,7 +343,7 @@ export default function PortfolioSubCategoryEdit({
                                 onClick={() =>
                                     setData('slug', slugify(data.name))
                                 }
-                                className="text-[10px] font-medium text-violet-400/60 transition-colors hover:text-violet-300"
+                                className="text-[11px] font-medium text-violet-400/60 transition-colors hover:text-violet-300"
                             >
                                 ↺ Regenerate from name
                             </button>
@@ -741,8 +741,7 @@ export default function PortfolioSubCategoryEdit({
                 </div>
 
                 <p className="mt-4 text-xs text-zinc-500">
-                    Changes are saved when you click "Update Sub-Category"
-                    above.
+                    Save these with the blue tick above.
                 </p>
             </div>
 
@@ -820,8 +819,7 @@ export default function PortfolioSubCategoryEdit({
                 </div>
 
                 <p className="mt-4 text-xs text-zinc-500">
-                    Changes are saved when you click "Update Sub-Category"
-                    above.
+                    Save these with the blue tick above.
                 </p>
             </div>
 
@@ -918,8 +916,7 @@ export default function PortfolioSubCategoryEdit({
                 <AddAction label="Add FAQ" onClick={addFaq} />
 
                 <p className="mt-4 text-xs text-zinc-500">
-                    Changes are saved when you click "Update Sub-Category"
-                    above.
+                    Save these with the blue tick above.
                 </p>
             </div>
 

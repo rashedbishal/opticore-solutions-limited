@@ -71,7 +71,7 @@ export default function LeadFiltersBar({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search name, phone, email, number…"
-                    className={`${INPUT} pl-9`}
+                    className={`${INPUT} pl-9!`}
                     aria-label="Search leads"
                 />
             </div>

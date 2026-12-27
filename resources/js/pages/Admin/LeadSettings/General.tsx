@@ -232,7 +232,7 @@ export default function LeadGeneralSettings({
                             type="number"
                             min={1}
                             max={365}
-                            className={`${INPUT} w-24`}
+                            className={`${INPUT} w-24!`}
                             value={form.data.nurturing_inactive_days}
                             onChange={(e) =>
                                 form.setData(
@@ -341,7 +341,7 @@ function ReminderRow({
                 {label}
             </label>
             <label
-                className={`flex items-center gap-2 text-sm text-zinc-400 ${enabled ? '' : 'opacity-40'}`}
+                className={`flex items-center gap-2 text-sm text-zinc-400 sm:whitespace-nowrap ${enabled ? '' : 'opacity-40'}`}
             >
                 Start
                 <input
@@ -351,7 +351,7 @@ function ReminderRow({
                     disabled={!enabled}
                     value={days}
                     onChange={(e) => onDays(Number(e.target.value))}
-                    className={`${INPUT} w-20 text-center`}
+                    className={`${INPUT} w-20! text-center`}
                 />
                 {days === 0
                     ? 'days before (on the day)'

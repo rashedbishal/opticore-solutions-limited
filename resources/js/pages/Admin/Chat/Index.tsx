@@ -119,7 +119,7 @@ export default function ChatIndex({ sessions }: Props) {
                                             </div>
                                         </div>
 
-                                        <div className="grid min-w-0 flex-1 items-center gap-4 sm:grid-cols-[200px_1fr_auto]">
+                                        <div className="grid min-w-0 flex-1 items-center gap-4 sm:grid-cols-[minmax(10rem,18rem)_1fr_auto]">
                                             <div
                                                 className={`truncate text-[15px] font-semibold transition-colors ${isExpanded ? 'text-violet-300' : 'text-white'}`}
                                             >

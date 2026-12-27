@@ -172,7 +172,10 @@ function TemplateCard({
 
             <ol className="mt-3 space-y-1 text-sm text-zinc-300">
                 {template.tasks.map((row) => (
-                    <li key={row.id} className="flex flex-wrap gap-2">
+                    <li
+                        key={row.id}
+                        className="flex flex-wrap items-center gap-2"
+                    >
                         <span className="w-6 text-zinc-500">
                             {row.position}.
                         </span>
@@ -312,7 +315,10 @@ function TemplateCard({
             </h3>
             <ul className="mt-1 space-y-1 text-sm text-zinc-300">
                 {template.milestones.map((m) => (
-                    <li key={m.id} className="flex flex-wrap gap-2">
+                    <li
+                        key={m.id}
+                        className="flex flex-wrap items-center gap-2"
+                    >
                         <span className="min-w-40 flex-1">{m.name}</span>
                         <span className="text-xs text-zinc-500">
                             {m.due_offset_days !== null &&

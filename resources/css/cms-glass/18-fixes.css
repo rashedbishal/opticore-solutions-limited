@@ -204,9 +204,34 @@ html:not(.cms-gl)
     }
 }
 
-/* Text buttons are drawn as pills, but those written as plain text ("Cancel bill", "Delete") had no side padding. */
+/* Text buttons are drawn as pills, but those written as plain text ("Cancel bill", "Remove") had no side padding. */
 @layer base {
-    .cms-glass main td button:not([data-icon], [role]) {
+    .cms-glass
+        main
+        button:not(
+            [data-icon],
+            [role],
+            [data-plain],
+            [class*='w-'],
+            :has(svg)
+        ) {
         padding-inline: 0.75rem;
     }
+}
+
+/* A page title keeps the links beside it together at the right, however many there are. */
+.cms-glass main .justify-between > h1:first-child {
+    margin-inline-end: auto;
+}
+
+/* White text on a solid blue fill (chat bubbles, unread counts) stays white; elsewhere "white" means dark ink. */
+.cms-glass
+    main
+    :is(.bg-violet-600, .bg-indigo-600, .bg-emerald-600):not(
+        button,
+        a,
+        [role='button']
+    ):is(.text-white, :has(> .text-white)),
+.cms-glass main :is(.bg-indigo-600, .bg-emerald-600) > .text-white {
+    color: #fff;
 }

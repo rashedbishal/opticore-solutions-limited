@@ -51,7 +51,7 @@ export default function OrderRequestIndex({ requests }: { requests: Row[] }) {
                                 key={request.id}
                                 className="border-b border-white/4 last:border-0 hover:bg-violet-500/5"
                             >
-                                <td className="px-6 py-2 text-sm font-medium text-white">
+                                <td className="px-6 py-2 text-sm font-medium whitespace-nowrap text-white">
                                     <Link
                                         href={adminRoutes.orderRequests.show.url(
                                             request.id,

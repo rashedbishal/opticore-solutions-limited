@@ -412,7 +412,7 @@ export default function ApplicationLog({
                                     maxLength={200}
                                     placeholder="Search this file (message, stack trace, context)…"
                                     aria-label="Search log entries"
-                                    className={`${INPUT} pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden`}
+                                    className={`${INPUT} pr-9! pl-9! [&::-webkit-search-cancel-button]:hidden`}
                                 />
                                 {searchText !== '' && (
                                     <button

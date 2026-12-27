@@ -93,7 +93,7 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                 <div className="flex flex-1 flex-col bg-[#060c1a]/40">
                     {/* Chat Header */}
                     <div className="z-10 flex items-center justify-between border-b border-violet-500/10 bg-[#060c1a]/60 p-4 shadow-sm">
-                        <div>
+                        <div className="min-w-0">
                             <h2 className="text-lg font-bold text-white">
                                 {chatSession.title ||
                                     `Session: ${chatSession.session_id}`}
@@ -107,7 +107,7 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                         </div>
                         <button
                             onClick={() => handleDelete(chatSession.id)}
-                            className="flex items-center gap-2 rounded-lg bg-red-500/10 px-3 py-1.5 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/20"
+                            className="flex shrink-0 items-center gap-2 rounded-lg bg-red-500/10 px-3 py-1.5 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/20"
                         >
                             <Trash2 className="h-4 w-4" /> Delete
                         </button>
@@ -136,7 +136,7 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                                         {msg.content}
                                     </p>
                                     <p
-                                        className={`mt-2 text-[10px] opacity-50 ${msg.sender === 'user' ? 'text-right text-violet-200' : 'text-left text-zinc-400'}`}
+                                        className={`mt-2 text-[11px] ${msg.sender === 'user' ? 'text-right' : 'text-left text-zinc-400'}`}
                                     >
                                         {new Date(
                                             msg.created_at,

@@ -135,22 +135,22 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
 
     return (
         <>
-            <p className="mb-4 text-sm">
-                <Link
-                    href="/admin/portfolio-credentials"
-                    className="text-cyan-300"
-                >
-                    About page credentials →
-                </Link>
-            </p>
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}
             />
             <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
-                <h1 className="text-2xl font-bold text-white">
-                    Website settings
-                </h1>
+                <div>
+                    <h1 className="text-2xl font-bold text-white">
+                        Website settings
+                    </h1>
+                    <Link
+                        href="/admin/portfolio-credentials"
+                        className="text-sm text-cyan-300"
+                    >
+                        About page credentials →
+                    </Link>
+                </div>
 
                 <div className={CARD}>
                     <div className={CARD_ACCENT} />

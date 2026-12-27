@@ -62,11 +62,11 @@ export default function ConfigurationIndex() {
     };
 
     return (
-        <>
+        <div className="mx-auto max-w-3xl">
             <h1 className="mb-3 text-2xl font-bold text-white">
                 Configuration
             </h1>
-            <p className="mb-4 text-sm">
+            <p className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 <Link
                     href={adminRoutes.configuration.agency.edit.url()}
                     className="text-cyan-300"
@@ -75,20 +75,20 @@ export default function ConfigurationIndex() {
                 </Link>
                 <Link
                     href="/admin/configuration/messages"
-                    className="ml-4 text-cyan-300"
+                    className="text-cyan-300"
                 >
                     Email wording →
                 </Link>
                 <Link
                     href="/admin/configuration/terms"
-                    className="ml-4 text-cyan-300"
+                    className="text-cyan-300"
                 >
                     General terms →
                 </Link>
                 {isMother && (
                     <Link
                         href="/admin/configuration/modules"
-                        className="ml-4 text-cyan-300"
+                        className="text-cyan-300"
                     >
                         Module switches →
                     </Link>
@@ -96,7 +96,7 @@ export default function ConfigurationIndex() {
                 {isMother && (
                     <Link
                         href="/admin/configuration/restore"
-                        className="ml-4 text-cyan-300"
+                        className="text-cyan-300"
                     >
                         Restore a backup →
                     </Link>
@@ -107,7 +107,7 @@ export default function ConfigurationIndex() {
                 onClose={() => setBackupErrors([])}
             />
 
-            <div className={`max-w-3xl ${CARD} mt-6`}>
+            <div className={`${CARD} mt-6`}>
                 <div className={CARD_ACCENT} />
                 <h2 className={SECTION_TITLE}>
                     <DatabaseBackup className="h-4 w-4 text-violet-400" />{' '}
@@ -142,7 +142,7 @@ export default function ConfigurationIndex() {
                     )}
                 </button>
             </div>
-        </>
+        </div>
     );
 }
 
