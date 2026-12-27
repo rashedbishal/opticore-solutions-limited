@@ -179,8 +179,10 @@ function TemplateCard({
                         <span className="w-6 text-zinc-500">
                             {row.position}.
                         </span>
-                        <span className="min-w-40 flex-1">{row.title}</span>
-                        <span className="text-xs text-zinc-500">
+                        <span className="min-w-0 flex-1 basis-[calc(100%-2.5rem)] sm:min-w-40 sm:basis-0">
+                            {row.title}
+                        </span>
+                        <span className="flex-1 text-xs text-zinc-500 sm:flex-none">
                             {row.estimated_hours}h
                             {row.due_offset_days !== null &&
                                 ` · due +${row.due_offset_days}d`}
@@ -319,8 +321,10 @@ function TemplateCard({
                         key={m.id}
                         className="flex flex-wrap items-center gap-2"
                     >
-                        <span className="min-w-40 flex-1">{m.name}</span>
-                        <span className="text-xs text-zinc-500">
+                        <span className="min-w-0 flex-1 basis-full sm:min-w-40 sm:basis-0">
+                            {m.name}
+                        </span>
+                        <span className="flex-1 text-xs text-zinc-500 sm:flex-none">
                             {m.due_offset_days !== null &&
                                 `due +${m.due_offset_days}d`}
                             {m.client_facing && ' · client sees this'}

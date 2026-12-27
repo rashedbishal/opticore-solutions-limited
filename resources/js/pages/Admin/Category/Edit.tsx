@@ -670,7 +670,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     onUpdate={processHandlers.update}
                 />
 
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-wrap items-center gap-3">
                     <SaveAction
                         label="Update Category"
                         disabled={processing}

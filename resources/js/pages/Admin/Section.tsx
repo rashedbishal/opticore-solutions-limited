@@ -61,7 +61,7 @@ export default function Section({ section, figures = [] }: SectionProps) {
                             rel="noopener noreferrer"
                             className={tileClassName}
                         >
-                            <span className="text-sm font-medium text-white">
+                            <span className="text-center text-sm font-medium text-white">
                                 {module.label}
                             </span>
                         </a>
@@ -71,7 +71,7 @@ export default function Section({ section, figures = [] }: SectionProps) {
                             href={module.href}
                             className={tileClassName}
                         >
-                            <span className="text-sm font-medium text-white">
+                            <span className="text-center text-sm font-medium text-white">
                                 {module.label}
                             </span>
                         </Link>
@@ -83,7 +83,7 @@ export default function Section({ section, figures = [] }: SectionProps) {
                         href={link.href}
                         className={tileClassName}
                     >
-                        <span className="text-sm font-medium text-white">
+                        <span className="text-center text-sm font-medium text-white">
                             {link.name}
                         </span>
                     </a>

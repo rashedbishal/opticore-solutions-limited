@@ -861,7 +861,7 @@ export default function Index() {
                             </div>
 
                             <div className="min-w-0 flex-1">
-                                <div className="mb-0.5 flex items-center justify-between gap-2">
+                                <div className="mb-0.5 flex flex-nowrap items-center justify-between gap-2">
                                     <span className="truncate text-sm font-medium text-slate-200">
                                         {conv.user.name}
                                     </span>
@@ -876,7 +876,7 @@ export default function Index() {
                                         </span>
                                     )}
                                 </div>
-                                <div className="flex items-center justify-between gap-2">
+                                <div className="flex flex-nowrap items-center justify-between gap-2">
                                     <p className="truncate font-mono text-[11px] text-slate-500">
                                         {conv.last_message || 'No messages yet'}
                                     </p>

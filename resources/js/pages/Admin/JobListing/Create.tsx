@@ -176,7 +176,7 @@ export function JobListingForm({
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-wrap items-center gap-3">
                     <SaveAction
                         label={
                             isEditing

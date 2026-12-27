@@ -798,7 +798,7 @@ export default function ShowClient({
                     title="Workflows"
                     count={tasks.length}
                 />
-                <div className="max-h-64 overflow-auto">
+                <div className="overflow-auto md:max-h-64">
                     <table className="w-full">
                         <thead className="sticky top-0 z-10">
                             <tr className="border-b border-violet-500/10 bg-[#060c1a]">
@@ -893,7 +893,7 @@ export default function ShowClient({
                     title="Orders"
                     count={orders.length}
                 />
-                <div className="max-h-64 overflow-auto">
+                <div className="overflow-auto md:max-h-64">
                     <table className="w-full">
                         <thead className="sticky top-0 z-10">
                             <tr className="border-b border-violet-500/10 bg-[#060c1a]">
@@ -1001,7 +1001,7 @@ export default function ShowClient({
                     title="Transactions"
                     count={transactions.length}
                 />
-                <div className="max-h-64 overflow-auto">
+                <div className="overflow-auto md:max-h-64">
                     <table className="w-full" style={{ minWidth: '640px' }}>
                         <thead className="sticky top-0 z-10">
                             <tr className="border-b border-violet-500/10 bg-[#060c1a]">

@@ -421,7 +421,7 @@ export default function QuotationEdit({
                                         ),
                                     )
                                 }
-                                className="rounded p-2 text-red-400 hover:bg-red-500/10"
+                                className="justify-self-end rounded p-2 text-red-400 hover:bg-red-500/10"
                             >
                                 <Trash2 className="h-4 w-4" />
                             </button>
@@ -569,7 +569,7 @@ export default function QuotationEdit({
                                         ),
                                     )
                                 }
-                                className="rounded p-2 text-red-400 hover:bg-red-500/10"
+                                className="justify-self-end rounded p-2 text-red-400 hover:bg-red-500/10"
                             >
                                 <Trash2 className="h-4 w-4" />
                             </button>

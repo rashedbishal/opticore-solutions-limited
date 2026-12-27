@@ -550,7 +550,8 @@ export default function ApplicationLog({
                                                         )
                                                     }
                                                     aria-expanded={isOpen}
-                                                    className="flex min-w-0 flex-1 items-start gap-2 text-left"
+                                                    data-plain
+                                                    className="flex min-w-0 flex-1 items-start gap-2 text-left whitespace-normal!"
                                                 >
                                                     <ChevronDown
                                                         className={`mt-0.5 h-4 w-4 shrink-0 text-zinc-500 transition-transform ${

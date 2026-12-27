@@ -18,6 +18,12 @@ label {
    so its classes never add weight to the storefront/CMS stylesheet. */
 @source not '../js/design-lab';
 @source not '../js/pages/DesignLab';
+/* Documents and tests hold no page markup, but class names quoted in them were compiled into this file too. */
+@source not '../../docs';
+@source not '../../e2e';
+@source not '../../tests';
+@source not '../../*.md';
+@source not '../js/__tests__';
 
 /* Public-site fonts (Inter for body copy, Metropolis for headings), sourced
    from resources/fonts/Inter and resources/fonts/metropolis so Vite manages

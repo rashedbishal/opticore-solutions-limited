@@ -105,11 +105,13 @@ export default function PettyCash({ balance, entries }: Props) {
             <div className={CARD}>
                 <ul className="space-y-1 text-sm text-zinc-300">
                     {entries.map((e) => (
-                        <li key={e.id} className="flex gap-3">
-                            <span className="w-24 font-mono">{e.date}</span>
+                        <li key={e.id} className="flex flex-nowrap gap-3">
+                            <span className="w-20 font-mono sm:w-24">
+                                {e.date}
+                            </span>
                             <span className="flex-1">
                                 {e.description}
-                                <span className="ml-2 text-xs text-zinc-500">
+                                <span className="block text-xs text-zinc-500 sm:ml-2 sm:inline">
                                     {e.by}
                                 </span>
                             </span>

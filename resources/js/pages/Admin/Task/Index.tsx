@@ -233,7 +233,7 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                     onSubmit={applyFilters}
                     className="flex flex-wrap items-end gap-2"
                 >
-                    <div className="shrink-0">
+                    <div className="w-full shrink-0 sm:w-auto">
                         <label
                             htmlFor="task-index-status"
                             className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
