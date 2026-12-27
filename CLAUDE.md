@@ -25,7 +25,7 @@ A Laravel 13 + Inertia v3 + React 19 marketing site and client portal for Optico
 - `npm run lint` / `npm run lint:check` — ESLint (fix / check-only).
 - `npm run format` / `npm run format:check` — Prettier.
 - `npm run types:check` — TypeScript, no emit.
-- `npm run test` — Vitest unit tests (jsdom, config lives in the `test` block of `vite.config.ts`, setup in `resources/js/test-setup.js`; watch mode by default — use `npx vitest run <path>` for a single one-shot file). `npm run test:e2e` — Playwright specs in `e2e/` (single spec: `npx playwright test e2e/01-admin-login.spec.ts`).
+- `npm run test` — Vitest unit tests (jsdom, config lives in the `test` block of `vite.config.ts`, setup in `resources/js/test-setup.js`; watch mode by default — use `npx vitest run <path>` for a single one-shot file). `npm run test:frontend` — the numbered frontend tests in `e2e/frontend/` (see `docs/frontend-redesign/testing/README.md`). `npm run test:e2e` — the older Playwright specs in `e2e/` (single spec: `npx playwright test e2e/01-admin-login.spec.ts`).
 - `npm run perf:bundle-check` — fails the build if JS bundle size regresses (see `scripts/perf/check-bundle-size.mjs`).
 - `php artisan wayfinder:generate` — regenerate typed route/controller helpers in `resources/js/actions` and `resources/js/routes` after changing controllers or `routes/web.php`.
 

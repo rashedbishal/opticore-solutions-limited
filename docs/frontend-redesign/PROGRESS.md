@@ -26,24 +26,24 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 ## Stages
 
-| #   | Stage                             | Pages | Measured | Faults found by measuring | Checked by eye |
-| --- | --------------------------------- | ----- | -------- | ------------------------- | -------------- |
-| 1   | Logo, favicon, outdated docs      | –     | –        | –                         | done           |
-| 2   | CMS                               | 141   | 141      | fixed                     | done           |
-| 3   | Staff portal                      | 19    | 19       | fixed                     | done           |
-| 3   | Client portal                     | 14    | 14       | fixed                     | done           |
-| 4   | Public pages outside `/old-web`   | 17    | 17       | fixed                     | done           |
-| 5   | All 37 sizes, including foldables | 191   | 191      | fixed                     | done           |
-| 5   | Everything that opens             | 174   | 174      | fixed                     | done           |
-| 6   | Automated frontend tests          | –     | –        | –                         | list written   |
-| 7   | Manual testing by hand            | –     | –        | –                         | list written   |
+| #   | Stage                             | Pages | Measured | Faults found by measuring | Checked by eye       |
+| --- | --------------------------------- | ----- | -------- | ------------------------- | -------------------- |
+| 1   | Logo, favicon, outdated docs      | –     | –        | –                         | done                 |
+| 2   | CMS                               | 141   | 141      | fixed                     | done                 |
+| 3   | Staff portal                      | 19    | 19       | fixed                     | done                 |
+| 3   | Client portal                     | 14    | 14       | fixed                     | done                 |
+| 4   | Public pages outside `/old-web`   | 17    | 17       | fixed                     | done                 |
+| 5   | All 37 sizes, including foldables | 191   | 191      | fixed                     | done                 |
+| 5   | Everything that opens             | 174   | 174      | fixed                     | done                 |
+| 6   | Automated frontend tests          | –     | –        | –                         | chapter 1 of 14 done |
+| 7   | Manual testing by hand            | –     | –        | –                         | list written         |
 
 "Measured" means opened by `e2e/audit` at 320, 375, 568×320, 768, 844×390, 1024, 1440 and 3840 px.
 
 ## Next
 
 1. Done: every delete asks first and names the item (decided 2026-12-27; C15 and C16 in [known-issues.md](known-issues.md)).
-2. Stage 6: write the automated tests, chapter by chapter, from [testing/README.md](testing/README.md). Its tables hold
+2. Stage 6 (chapter 1 done 2026-12-27: 37 of 38 pass, 1.5.5 waits for BUG-053; next is chapter 2): write the automated tests, chapter by chapter, from [testing/README.md](testing/README.md). Its tables hold
    the progress of stages 6 and 7.
 
 The pages under `/old-web` get no more work, and the new home page stays as it is (project lead, 2026-12-27).

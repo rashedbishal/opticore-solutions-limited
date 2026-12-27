@@ -83,6 +83,7 @@ import PageIntro from '@/components/Layout/PageIntro';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
+import useEscapeKey from '@/hooks/useEscapeKey';
 import {
     accountLinks,
     GOVERNANCE_SECTION_KEY,
@@ -581,8 +582,16 @@ export default function AdminLayout({
                 ? morphPanel(panel, closedMenuRect.current ?? btn, 'close')
                 : null;
 
+        // on a phone or tablet the menu lies over the page: closed, the keyboard is back at its button
+        const returnFocus = () => {
+            if (sidebarVisible && window.innerWidth < 1024) {
+                menuBtnRef.current?.focus({ preventScroll: true });
+            }
+        };
+
         if (!fold) {
             commitSidebar();
+            returnFocus();
 
             return;
         }
@@ -590,6 +599,7 @@ export default function AdminLayout({
         sidebarMorphing.current = true;
         void fold.finished.then(() => {
             commitSidebar();
+            returnFocus();
             window.setTimeout(() => {
                 fold.cancel();
                 sidebarMorphing.current = false;
@@ -671,6 +681,16 @@ export default function AdminLayout({
             morphPanel(panel, btn, 'open');
         }
     }, [sidebarVisible]);
+
+    // over the page (phone, tablet) the menu closes with Escape, unless a panel or dialog on top of it is open
+    useEscapeKey(() => {
+        if (
+            window.innerWidth < 1024 &&
+            !document.querySelector('[role="dialog"]')
+        ) {
+            toggleSidebar();
+        }
+    }, sidebarVisible);
 
     const [showToast, setShowToast] = useState(false);
     // the error message the person has closed (every visit brings a new `flash`)

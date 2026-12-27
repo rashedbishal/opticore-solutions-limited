@@ -128,16 +128,19 @@ export default function Navbar() {
 
         return () => {
             document.removeEventListener('keydown', onKeyDown);
-            // the button is hidden while the menu is open, and takes a moment to fade back in
-            setTimeout(
-                () =>
-                    document
-                        .querySelector<HTMLElement>(
-                            'button[aria-label="Open navigation menu"]',
-                        )
-                        ?.focus({ preventScroll: true }),
-                100,
-            );
+            // the button is hidden while the menu is open, and takes a moment to fade back in (longer on a slow phone)
+            let tries = 0;
+            const giveBack = () => {
+                const button = document.querySelector<HTMLElement>(
+                    'button[aria-label="Open navigation menu"]',
+                );
+                button?.focus({ preventScroll: true });
+
+                if (document.activeElement !== button && ++tries < 10) {
+                    setTimeout(giveBack, 100);
+                }
+            };
+            setTimeout(giveBack, 100);
         };
     }, [open]);
     const { user } = props.auth;

@@ -215,3 +215,6 @@ FIN-B14. Custom offer without a category (the category field is optional): BDT 6
 
 ## BUG-052 (S3) About page: company credentials turn into blank cards
 Found by the frontend audit, 2026-12-27. With at least one active "Who Are We?" item, open `/old-web/about-us` twice. The first visit shows the item; later visits (for up to 60 minutes) show an empty card. Cause: `PageController::aboutUs()` (line 66) caches the `AgencyCredential` models, but `serializable_classes` in `config/cache.php` does not allow that class, so they come back as `__PHP_Incomplete_Class`. Caching plain arrays (`->toArray()`) would fix it.
+
+## BUG-053 (S4) CMS sign-in does not lead to the page that was asked for
+Found by the frontend tests (1.5.5), 2026-12-27. Signed out, open `/admin/expenses`, sign in, press Proceed: the section cards open instead of Expenses. `Admin/LoginController::store()` answers with the sign-in page itself (for the welcome window) and `resources/js/pages/Admin/Auth/Login.tsx` then opens `/admin`; the address kept in the session (`url.intended`) is never used. The page cannot read it, and `GET /admin/login` is caught by the `guest:admin` middleware. Fix: pass it along, e.g. `'next' => $request->session()->pull('url.intended', '/admin')`, and open that. Then remove `test.fail()` from test 1.5.5.

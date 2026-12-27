@@ -39,7 +39,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 
 | Phase | Chapter | Tests | To write | Partly | Passing | Failing |
 | --- | --- | --: | --: | --: | --: | --: |
-| A | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md) | 38 | 30 | 8 | 0 | 0 |
+| A | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md) | 38 | 0 | 0 | 37 | 1 |
 | A | [2. Components and interactions](automated/02-components-and-interactions.md) | 49 | 30 | 18 | 1 | 0 |
 | A | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md) | 25 | 13 | 6 | 6 | 0 |
 | B | [4. Public website](automated/04-public-website.md) | 29 | 24 | 5 | 0 | 0 |
@@ -53,7 +53,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](automated/12-cms-website-and-money.md) | 48 | 38 | 10 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](automated/13-whole-journeys-and-live-updates-between-people.md) | 17 | 17 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](automated/14-browsers-speed-faults-and-paper.md) | 15 | 13 | 0 | 2 | 0 |
-| | **All** | **582** | **483** | **83** | **16** | **0** |
+| | **All** | **582** | **453** | **75** | **53** | **1** |
 
 <!-- /automated -->
 
@@ -106,6 +106,11 @@ question when the answer is not clear, mark it, go on. The AI does the preparing
 - **Audit scripts** (`e2e/audit/`): the same check on every page and every size.
 - Find things as a person does, by role and name. Each test makes the data it needs and does not depend on another.
 - Use the test databases only. Never call the real WhatsApp, payment, email or Google: answer for them in the test.
+- Run them with `npm run test:frontend` (one chapter: `npx playwright test --project=frontend 01-`). They need the app on
+  port 8000 with the fake data and `AUDIT_PASSWORD` in `.env`. Use a fresh `npm run build` with `public/hot` moved aside;
+  on the Vite server many tests run out of time. Sign-ins are kept in `e2e/frontend/.sessions`. A CMS account may sign in
+  8 times an hour, so only tests about signing in or out may do it.
+- A known backend fault keeps its test, marked `test.fail()`: the run stays green and tells you when it was mended.
 - Mark ✅ only after the test was seen to pass, and to fail when the thing it checks is broken.
 - ◐ means that an older test or script touches this but was not checked against the line. Read it, finish it, run it.
 

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { SITE } from './e2e/frontend/helpers';
 
 export default defineConfig({
     testDir: './e2e',
@@ -28,7 +29,30 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
+            testIgnore: 'frontend/**',
             use: { ...devices['Desktop Chrome'] },
+        },
+        // The numbered tests of docs/frontend-redesign/testing: npm run test:frontend
+        {
+            name: 'frontend-sessions',
+            testMatch: 'frontend/sessions.setup.ts',
+            use: {
+                baseURL: SITE,
+                launchOptions: { args: ['--disable-3d-apis'] },
+            },
+        },
+        {
+            name: 'frontend',
+            testMatch: 'frontend/*.spec.ts',
+            timeout: 60_000,
+            dependencies: ['frontend-sessions'],
+            use: {
+                ...devices['Desktop Chrome'],
+                baseURL: SITE,
+                viewport: { width: 1440, height: 900 },
+                // the plain glass; the files that need the real one switch it on
+                launchOptions: { args: ['--disable-3d-apis'] },
+            },
         },
     ],
 });

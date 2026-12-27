@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { domMax, LazyMotion } from 'framer-motion';
 import { Lock, LogOut, Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
 import AskDialog from '@/components/Admin/AskDialog';
@@ -11,6 +11,7 @@ import { Notice, Notices } from '@/components/Admin/Notices';
 import CallCenter from '@/components/Calls/CallCenter';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
+import useEscapeKey from '@/hooks/useEscapeKey';
 
 const TABS = [
     { label: 'Home', href: '/staff' },
@@ -66,6 +67,8 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     // a new visit shows its own message even when the words are the same as last time
     const [visit, setVisit] = useState(0);
     const [menuOpen, setMenuOpen] = useState(false);
+    const header = useRef<HTMLElement>(null);
+    const menuButton = useRef<HTMLButtonElement>(null);
     const path = url.split('?')[0];
     const current = TABS.find(
         ({ href }) =>
@@ -73,6 +76,28 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     );
 
     useEffect(() => router.on('success', () => setVisit((v) => v + 1)), []);
+
+    // the phone's list of pages closes with Escape and by pressing outside it
+    useEscapeKey(() => {
+        setMenuOpen(false);
+        menuButton.current?.focus({ preventScroll: true });
+    }, menuOpen);
+
+    useEffect(() => {
+        if (!menuOpen) {
+            return;
+        }
+
+        const onDown = (event: PointerEvent) => {
+            if (!header.current?.contains(event.target as Node)) {
+                setMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('pointerdown', onDown);
+
+        return () => document.removeEventListener('pointerdown', onDown);
+    }, [menuOpen]);
 
     return (
         // (the lock card and other motion elements need LazyMotion, as in the admin layout, or they stay invisible)
@@ -105,10 +130,11 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                         </Link>
                     </p>
                 )}
-                <header className="border-b border-theme">
+                <header ref={header} className="border-b border-theme">
                     <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:flex-nowrap md:gap-4">
                         {/* phones: one button that names the page and opens the list, instead of six rows of links */}
                         <button
+                            ref={menuButton}
                             type="button"
                             aria-expanded={menuOpen}
                             aria-controls="staff-menu"
