@@ -112,7 +112,7 @@ export function AddAction({
     disabled?: boolean;
 }) {
     const cls =
-        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full px-0 py-0 text-[#007aff] disabled:opacity-50';
+        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full px-0 py-0 text-[#2452d9] disabled:opacity-50';
 
     if (href) {
         return (

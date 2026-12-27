@@ -84,7 +84,7 @@ What the CMS does compared with the original demo's Start Now button and modal (
 | Label sinks into the light near the fingertip                                               | Yes (a fade mask plus blur; the demo fades letter by letter)                                                    |
 | Space / Enter press it                                                                      | Yes                                                                                                             |
 | Pointer capture; release outside cancels the click                                          | Yes (not captured for touch)                                                                                    |
-| Focus ring                                                                                  | 1 px blue (`rgba(0,113,227,.7)`)                                                                                |
+| Focus ring                                                                                  | 1 px blue (`rgba(36,82,217,.7)`)                                                                                |
 | Water-ripple surface, per-letter floating                                                   | **Not ported**                                                                                                  |
 
 **Cards, tables, modals**

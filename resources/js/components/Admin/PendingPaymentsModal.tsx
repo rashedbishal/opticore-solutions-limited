@@ -210,7 +210,7 @@ export default function PendingPaymentsModal({
                                 key={payment.id}
                                 className="flex items-center gap-3 rounded-xl border border-violet-500/15 px-3 py-2.5"
                             >
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#007aff]/12 text-[#007aff]">
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2452d9]/12 text-[#2452d9]">
                                     <Banknote className="h-4 w-4" />
                                 </div>
                                 <div className="min-w-0 flex-1">

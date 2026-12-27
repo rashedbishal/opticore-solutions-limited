@@ -13,7 +13,7 @@ const TILE: Record<CmsDialogTone, string> = {
     danger: 'bg-[#ff383c]/15 text-[#ff383c]',
     warning: 'bg-amber-500/15 text-amber-600',
     success: 'bg-emerald-500/15 text-emerald-700',
-    info: 'bg-[#007aff]/12 text-[#007aff]',
+    info: 'bg-[#2452d9]/12 text-[#2452d9]',
 };
 
 export function CmsDialogHead({

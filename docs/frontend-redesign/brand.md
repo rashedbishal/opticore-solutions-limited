@@ -5,17 +5,17 @@ the repository in the folder "Opticore solutions design research".
 
 ## Colours
 
-| Group     | Name          | Hex       | Use                                                    |
-| --------- | ------------- | --------- | ------------------------------------------------------ |
-| Primary   | Optic Blue    | `#13A9E9` | Buttons, links and key elements                        |
-| Primary   | Electric Blue | `#2452D9` | Buttons, links and key elements                        |
-| Primary   | Core Purple   | `#7925E8` | Buttons, links and key elements                        |
-| Secondary | Midnight Navy | `#080B3A` | Backgrounds and headlines                              |
-| Secondary | Vivid Violet  | `#A52BFA` | Accents, sparingly                                     |
-| Secondary | Sky Cyan      | `#35D0F5` | Accents, sparingly                                     |
-| Neutral   | Pure White    | `#FFFFFF` | Backgrounds                                            |
-| Neutral   | Cloud Grey    | `#F2F4F8` | Backgrounds                                            |
-| Neutral   | Slate Grey    | `#68718A` | Body text and captions                                 |
+| Group     | Name          | Hex       | Use                             |
+| --------- | ------------- | --------- | ------------------------------- |
+| Primary   | Optic Blue    | `#13A9E9` | Buttons, links and key elements |
+| Primary   | Electric Blue | `#2452D9` | Buttons, links and key elements |
+| Primary   | Core Purple   | `#7925E8` | Buttons, links and key elements |
+| Secondary | Midnight Navy | `#080B3A` | Backgrounds and headlines       |
+| Secondary | Vivid Violet  | `#A52BFA` | Accents, sparingly              |
+| Secondary | Sky Cyan      | `#35D0F5` | Accents, sparingly              |
+| Neutral   | Pure White    | `#FFFFFF` | Backgrounds                     |
+| Neutral   | Cloud Grey    | `#F2F4F8` | Backgrounds                     |
+| Neutral   | Slate Grey    | `#68718A` | Body text and captions          |
 
 Gradient, sparingly, for hero moments: `#35D0F5 → #13A9E9 → #2452D9 → #7925E8 → #A52BFA`.
 
@@ -38,7 +38,13 @@ SF Pro, Thin to Heavy; −3% letter spacing if needed. Five steps (display, head
 - Dark ground: white wordmark with a cyan "solutions ltd." and the same icon.
 - Leave a generous margin around it. Never stretch, rotate, recolour, outline, add effects or shadows, or rearrange it.
 
-## Not applied yet
+## Applied (project lead's decision, 2026-12-27)
 
-The glass theme's own colours are fixed, so nothing was recoloured from this guideline. What to do with the main button
-blue (`#007AFF` today) and the tag colours (known issue C14) is the project lead's decision.
+- The base colour and main button of the CMS, staff portal and client portal are **Electric Blue** (was `#007AFF`). The
+  glass adds light, so `--gl-tint` is given a deeper blue (`0 50 198`) and the button on screen is Electric Blue.
+- Tags and statuses: blue is **Optic Blue**, indigo is **Electric Blue**, purple is **Core Purple**, sky is **Sky
+  Cyan** (it was almost the same as Optic Blue). Their text uses a darker step of the same colour, because Optic Blue and
+  Sky Cyan are too light to read. Green, amber, red and the rest keep their meaning.
+- The scales are at the top of `resources/css/cms-glass/01-base.css`.
+
+Not applied: the public pages, and the type steps.

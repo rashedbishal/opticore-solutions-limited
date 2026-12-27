@@ -28,44 +28,43 @@
     height: 100%;
 }
 
-/* The CMS's base colour is the blue of the primary buttons (Apple's system blue, #007AFF). The purple the pages were
-   written with (violet, purple and indigo in their class names) is remapped here to that blue, so labels, table
-   headers, links and accents all follow it without editing the pages. */
+/* The colours of the brand guideline (December 2026, docs/frontend-redesign/brand.md). The CMS's base colour is the
+   Electric Blue of the primary buttons; the violet the pages were written with is remapped to it, so labels, table
+   headers, links and accents follow without editing the pages. The tag colours: indigo is Electric Blue, purple is
+   Core Purple, blue is Optic Blue and sky is Sky Cyan (as fills; their text uses the darker 700). */
 .cms-glass {
-    --color-violet-50: #eef6ff;
-    --color-violet-100: #dcecff;
-    --color-violet-200: #b9d9ff;
-    --color-violet-300: #8cc0ff;
-    --color-violet-400: #4ea2ff;
-    --color-violet-500: #1a8cff;
-    --color-violet-600: #007aff;
-    --color-violet-700: #0068dc;
-    --color-violet-800: #0055b8;
-    --color-violet-900: #003f8a;
-    --color-violet-950: #002a5c;
-    --color-purple-50: #eef6ff;
-    --color-purple-100: #dcecff;
-    --color-purple-200: #b9d9ff;
-    --color-purple-300: #8cc0ff;
-    --color-purple-400: #4ea2ff;
-    --color-purple-500: #1a8cff;
-    --color-purple-600: #007aff;
-    --color-purple-700: #0068dc;
-    --color-purple-800: #0055b8;
-    --color-purple-900: #003f8a;
-    --color-purple-950: #002a5c;
-    --color-indigo-50: #eef6ff;
-    --color-indigo-100: #dcecff;
-    --color-indigo-200: #b9d9ff;
-    --color-indigo-300: #8cc0ff;
-    --color-indigo-400: #4ea2ff;
-    --color-indigo-500: #1a8cff;
-    --color-indigo-600: #007aff;
-    --color-indigo-700: #0068dc;
-    --color-indigo-800: #0055b8;
-    --color-indigo-900: #003f8a;
-    --color-indigo-950: #002a5c;
-    --cms-accent: #007aff;
+    --color-violet-50: #eef2fd;
+    --color-violet-100: #dce5fb;
+    --color-violet-200: #b9caf7;
+    --color-violet-300: #8fa9f0;
+    --color-violet-400: #5c80e8;
+    --color-violet-500: #3a65e0;
+    --color-violet-600: #2452d9;
+    --color-violet-700: #1c43b8;
+    --color-violet-800: #173794;
+    --color-violet-900: #122a70;
+    --color-violet-950: #0b1a48;
+    --color-indigo-300: #8fa9f0;
+    --color-indigo-400: #2452d9;
+    --color-indigo-500: #2452d9;
+    --color-indigo-600: #2452d9;
+    --color-indigo-700: #1c43b8;
+    --color-purple-300: #c4a0f5;
+    --color-purple-400: #7925e8;
+    --color-purple-500: #7925e8;
+    --color-purple-600: #7925e8;
+    --color-purple-700: #5f1abb;
+    --color-blue-300: #7fd0f3;
+    --color-blue-400: #13a9e9;
+    --color-blue-500: #13a9e9;
+    --color-blue-600: #0b76a6;
+    --color-blue-700: #0a6590;
+    --color-sky-300: #9ae8fa;
+    --color-sky-400: #35d0f5;
+    --color-sky-500: #35d0f5;
+    --color-sky-600: #0e8aa8;
+    --color-sky-700: #0b6b80;
+    --cms-accent: #2452d9;
 }
 
 .cms-glass {

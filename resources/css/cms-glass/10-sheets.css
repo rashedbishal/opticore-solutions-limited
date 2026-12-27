@@ -20,7 +20,7 @@ html.cms-gl [data-gl] {
 /* the demo's keyboard focus ring on glass controls */
 html.cms-gl [data-gl='ctl']:focus-visible,
 [data-gl-ov='ctl']:focus-visible {
-    outline: 1px solid rgba(0, 113, 227, 0.65) !important;
+    outline: 1px solid rgba(36, 82, 217, 0.65) !important;
     outline-offset: 1px;
 }
 

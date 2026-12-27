@@ -1,6 +1,7 @@
 /* ---------- Tint: colour for the primary action and for the destructive one (and nothing else) ----------
    The shared layer reads --gl-tint (r g b) and mixes the colour into the glass by how bright the ground
-   under it is, so the control stays glass. Without WebGL the same colours are a plain tinted gradient. */
+   under it is, so the control stays glass. The glass adds light, so the blue given here is deeper than the Electric
+   Blue (#2452D9) people see. Without WebGL the same colours are a plain tinted gradient. */
 .cms-glass
     :is(
         button,
@@ -15,7 +16,7 @@
         [class*='from-emerald-'],
         [class*='from-teal-']
     ):not([data-plain]) {
-    --gl-tint: 0 122 255;
+    --gl-tint: 0 50 198;
     color: #fff !important;
 }
 .cms-glass
@@ -50,8 +51,8 @@ html:not(.cms-gl)
     [class*='from-teal-']:is(button, a, [role='button']) {
     background: linear-gradient(
         180deg,
-        rgba(64, 156, 255, 0.92),
-        rgba(0, 113, 227, 0.82)
+        rgba(92, 128, 232, 0.92),
+        rgba(36, 82, 217, 0.82)
     ) !important;
 }
 html:not(.cms-gl)

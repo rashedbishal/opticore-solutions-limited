@@ -118,7 +118,8 @@ and the pages then quietly come from the last build, however old it is.
 
 ## Decided on 2026-12-27
 
-- Tag and status colours (known issue C14) wait for the designer's updated brand guideline. Do not change them.
+- The brand guideline's colours are applied: Electric Blue for the main button and accents, and four distinct tag
+  colours (known issue C14 closed). See [brand.md](brand.md).
 
 - Pushing to `main` is allowed for the first batch; the order of work stays fixes, automated tests, manual tests.
 - The smallest CMS text (9–10 px) may be raised and small tap areas enlarged.
