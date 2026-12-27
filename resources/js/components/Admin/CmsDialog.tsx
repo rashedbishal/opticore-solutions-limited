@@ -110,10 +110,9 @@ export function CmsPasswordField({
                 <button
                     type="button"
                     data-plain
-                    tabIndex={-1}
                     aria-label={shown ? 'Hide password' : 'Show password'}
                     onClick={onToggle}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 transition-colors hover:text-zinc-300"
+                    className="absolute top-1/2 right-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-zinc-500 transition-colors hover:text-zinc-300"
                 >
                     {shown ? (
                         <EyeOff className="h-4 w-4" />

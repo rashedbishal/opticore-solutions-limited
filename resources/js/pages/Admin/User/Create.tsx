@@ -170,12 +170,7 @@ export function UserForm({
                         }
                     />
 
-                    <div className="flex gap-4 border-t border-violet-500/10 pt-4">
-                        <SaveAction
-                            label="Save Admin"
-                            disabled={processing}
-                            processing={processing}
-                        />
+                    <div className="flex justify-end gap-4 border-t border-violet-500/10 pt-4">
                         {onDone ? (
                             <CancelAction onClick={onDone} label="Cancel" />
                         ) : (
@@ -184,6 +179,11 @@ export function UserForm({
                                 label="Cancel"
                             />
                         )}
+                        <SaveAction
+                            label="Save Admin"
+                            disabled={processing}
+                            processing={processing}
+                        />
                     </div>
                 </form>
             </div>

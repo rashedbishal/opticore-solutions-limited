@@ -33,7 +33,8 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 | 3   | Staff portal                      | 19    | 19       | fixed                     | done           |
 | 3   | Client portal                     | 14    | 14       | fixed                     | done           |
 | 4   | Public pages outside `/old-web`   | 17    | 17       | fixed                     | done           |
-| 5   | All 37 sizes, including foldables | 191   | 31       | client and public done    | –              |
+| 5   | All 37 sizes, including foldables | 191   | 191      | fixed                     | done           |
+| 5   | Everything that opens             | 174   | 174      | fixed                     | done           |
 | 6   | Automated frontend tests          | –     | –        | –                         | not started    |
 | 7   | Manual testing by hand            | –     | –        | –                         | not started    |
 
@@ -41,8 +42,8 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 ## Next
 
-1. One pass at all 37 sizes for the pages finished before that rule: the CMS (141) and the staff portal (19).
-2. Then stage 6, the automated tests.
+1. Decide whether deletions that happen at once should ask first (C15 in [known-issues.md](known-issues.md)).
+2. Stage 6, the automated tests.
 
 The pages under `/old-web` get no more work, and the new home page stays as it is (project lead, 2026-12-27).
 
@@ -127,6 +128,26 @@ and the pages then quietly come from the last build, however old it is.
   press.
 - Checkout keeps its look: Google Pay draws its own button there and the glass would repaint it. Its text faults and
   the empty step in its breadcrumb are fixed.
+
+## Found and fixed (2026-12-27, eighth round: everything that opens, CMS and staff at all 37 sizes)
+
+The rule and the checklist are in [UI-CHECKLIST.md](UI-CHECKLIST.md); `e2e/audit/open.mjs` presses every button on every
+page, up to three levels deep, and judges what opens.
+
+- The call-alert and notification panels were see-through and out of line. They sat inside the header, which is glass
+  itself, so their blur had nothing to work on. They are now drawn above the page (`HeaderPanel.tsx`), in line with each
+  other and with the page's edge.
+- Dialogs, everywhere: the keyboard moves into them and stays there, Escape closes them, focus returns to the button.
+  Ten hand-made dialogs moved onto `CmsModal`; all are named for screen readers and scroll on short screens.
+- The browser's own grey question boxes (24 of them) are now glass dialogs (`lib/ask.ts`).
+- "Done" and "That did not work" messages are one stack (`Notices.tsx`), announced to screen readers, with a button to
+  close them.
+- The chosen tab and main button in dialogs were white on white. Forms end with Cancel, then Save, at the right.
+- Dark client portal: the highlighted option in a dropdown was dark on dark, and the open list was too see-through.
+- Both chat windows close with Escape; their text is at least 11 px and their buttons are large enough to press.
+- Labels nearer than 8 px to their field left dark dashes on its glass edge (Orders, Tasks, Transactions and others).
+- A tablet turned upright kept the menu lying over the page. Add Lead's currency field pushed the amount out of view.
+- Text links and checkboxes have a larger area to press.
 
 ## Decided on 2026-12-27
 

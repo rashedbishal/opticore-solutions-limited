@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -207,12 +208,18 @@ export default function AiAssistant({
                     <button
                         type="button"
                         className={BUTTON}
-                        onClick={() =>
-                            window.confirm(
+                        onClick={async () =>
+                            (await ask(
                                 enabled
                                     ? 'Turn the assistant off?'
-                                    : 'Turn it on? Clients will get automatic answers.',
-                            ) &&
+                                    : 'Turn the assistant on?',
+                                {
+                                    detail: enabled
+                                        ? undefined
+                                        : 'Clients will get automatic answers.',
+                                    yes: enabled ? 'Turn off' : 'Turn on',
+                                },
+                            )) &&
                             router.post(
                                 routes.toggle.url(),
                                 { enabled: !enabled },

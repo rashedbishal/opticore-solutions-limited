@@ -1,6 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { AnimatePresence, m as motion } from 'framer-motion';
 import {
     AlertTriangle,
     Check,
@@ -16,6 +15,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import CmsModal from '@/components/Admin/CmsModal';
 import {
     INPUT,
     LABEL,
@@ -501,164 +501,127 @@ function SourceForm({
     };
 
     return (
-        <AnimatePresence>
-            {open && (
-                <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto p-4 sm:items-center">
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-                        onClick={onClose}
+        <CmsModal
+            open={open}
+            onClose={onClose}
+            label={source ? `Edit ${source.name}` : 'Add channel'}
+            className="max-w-lg"
+        >
+            <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white">
+                    {source ? `Edit ${source.name}` : 'Add Channel'}
+                </h2>
+                <button
+                    aria-label="Close"
+                    type="button"
+                    onClick={onClose}
+                    data-icon
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400"
+                >
+                    <X className="h-5 w-5" />
+                </button>
+            </div>
+            <form onSubmit={submit} className="space-y-4">
+                {!source && (
+                    <label className="block">
+                        <span className={LABEL}>Channel</span>
+                        <GlassSelect
+                            className={SELECT}
+                            value={form.data.type}
+                            onChange={(e) =>
+                                form.setData({
+                                    ...form.data,
+                                    type: e.target.value,
+                                    config: initialConfig(
+                                        fieldsFor(e.target.value),
+                                        null,
+                                    ),
+                                })
+                            }
+                        >
+                            {types.map((t) => (
+                                <option key={t.value} value={t.value}>
+                                    {t.label}
+                                </option>
+                            ))}
+                        </GlassSelect>
+                    </label>
+                )}
+                <label className="block">
+                    <span className={LABEL}>Name</span>
+                    <input
+                        className={INPUT}
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        placeholder="e.g. Opticore Facebook Page"
                     />
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.96, y: 20 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96, y: 20 }}
-                        className="relative my-8 w-full max-w-lg rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
-                    >
-                        <div className="mb-5 flex items-center justify-between">
-                            <h2 className="text-xl font-bold text-white">
-                                {source ? `Edit ${source.name}` : 'Add Channel'}
-                            </h2>
-                            <button
-                                aria-label="Close"
-                                type="button"
-                                onClick={onClose}
-                                className="text-zinc-400 hover:text-white"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
-                        <form onSubmit={submit} className="space-y-4">
-                            {!source && (
-                                <label className="block">
-                                    <span className={LABEL}>Channel</span>
-                                    <GlassSelect
-                                        className={SELECT}
-                                        value={form.data.type}
-                                        onChange={(e) =>
-                                            form.setData({
-                                                ...form.data,
-                                                type: e.target.value,
-                                                config: initialConfig(
-                                                    fieldsFor(e.target.value),
-                                                    null,
-                                                ),
-                                            })
-                                        }
-                                    >
-                                        {types.map((t) => (
-                                            <option
-                                                key={t.value}
-                                                value={t.value}
-                                            >
-                                                {t.label}
-                                            </option>
-                                        ))}
-                                    </GlassSelect>
-                                </label>
-                            )}
-                            <label className="block">
-                                <span className={LABEL}>Name</span>
-                                <input
-                                    className={INPUT}
-                                    value={form.data.name}
-                                    onChange={(e) =>
-                                        form.setData('name', e.target.value)
-                                    }
-                                    placeholder="e.g. Opticore Facebook Page"
-                                />
-                            </label>
-                            {fields.map((field) => {
-                                const saved = source?.config?.[field.key];
-                                const isSaved =
-                                    typeof saved === 'object' &&
-                                    saved !== null &&
-                                    saved.saved;
+                </label>
+                {fields.map((field) => {
+                    const saved = source?.config?.[field.key];
+                    const isSaved =
+                        typeof saved === 'object' &&
+                        saved !== null &&
+                        saved.saved;
 
-                                return (
-                                    <label key={field.key} className="block">
-                                        <span className={LABEL}>
-                                            {field.label}
-                                        </span>
-                                        {field.type === 'select' ? (
-                                            <GlassSelect
-                                                className={SELECT}
-                                                value={
-                                                    form.data.config[
-                                                        field.key
-                                                    ] ?? ''
-                                                }
-                                                onChange={(e) =>
-                                                    setConfig(
-                                                        field.key,
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            >
-                                                {Object.entries(
-                                                    field.options ?? {},
-                                                ).map(([value, label]) => (
-                                                    <option
-                                                        key={value}
-                                                        value={value}
-                                                    >
-                                                        {label}
-                                                    </option>
-                                                ))}
-                                            </GlassSelect>
-                                        ) : (
-                                            <div className="relative">
-                                                {field.sensitive && (
-                                                    <KeyRound className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-600" />
-                                                )}
-                                                <input
-                                                    type={
-                                                        field.sensitive
-                                                            ? 'password'
-                                                            : 'text'
-                                                    }
-                                                    autoComplete="off"
-                                                    className={`${INPUT} ${field.sensitive ? 'pl-9!' : ''}`}
-                                                    placeholder={
-                                                        isSaved
-                                                            ? 'Saved — leave blank to keep'
-                                                            : ''
-                                                    }
-                                                    value={
-                                                        form.data.config[
-                                                            field.key
-                                                        ] ?? ''
-                                                    }
-                                                    onChange={(e) =>
-                                                        setConfig(
-                                                            field.key,
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        )}
-                                    </label>
-                                );
-                            })}
-                            <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
-                                <CancelAction
-                                    label="Cancel"
-                                    onClick={onClose}
-                                />
-                                <SaveAction
-                                    label="Save"
-                                    disabled={form.processing}
-                                    processing={form.processing}
-                                />
-                            </div>
-                        </form>
-                    </motion.div>
+                    return (
+                        <label key={field.key} className="block">
+                            <span className={LABEL}>{field.label}</span>
+                            {field.type === 'select' ? (
+                                <GlassSelect
+                                    className={SELECT}
+                                    value={form.data.config[field.key] ?? ''}
+                                    onChange={(e) =>
+                                        setConfig(field.key, e.target.value)
+                                    }
+                                >
+                                    {Object.entries(field.options ?? {}).map(
+                                        ([value, label]) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ),
+                                    )}
+                                </GlassSelect>
+                            ) : (
+                                <div className="relative">
+                                    {field.sensitive && (
+                                        <KeyRound className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-600" />
+                                    )}
+                                    <input
+                                        type={
+                                            field.sensitive
+                                                ? 'password'
+                                                : 'text'
+                                        }
+                                        autoComplete="off"
+                                        className={`${INPUT} ${field.sensitive ? 'pl-9!' : ''}`}
+                                        placeholder={
+                                            isSaved
+                                                ? 'Saved — leave blank to keep'
+                                                : ''
+                                        }
+                                        value={
+                                            form.data.config[field.key] ?? ''
+                                        }
+                                        onChange={(e) =>
+                                            setConfig(field.key, e.target.value)
+                                        }
+                                    />
+                                </div>
+                            )}
+                        </label>
+                    );
+                })}
+                <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
+                    <CancelAction label="Cancel" onClick={onClose} />
+                    <SaveAction
+                        label="Save"
+                        disabled={form.processing}
+                        processing={form.processing}
+                    />
                 </div>
-            )}
-        </AnimatePresence>
+            </form>
+        </CmsModal>
     );
 }
 
@@ -670,65 +633,56 @@ function PermissionsDialog({
     onClose: () => void;
 }) {
     return (
-        <AnimatePresence>
+        <CmsModal
+            open={state !== null}
+            onClose={onClose}
+            label={'Meta permissions'}
+            className="max-w-md"
+        >
             {state && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-[150] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-                    onClick={onClose}
-                >
-                    <motion.div
-                        initial={{ scale: 0.95 }}
-                        animate={{ scale: 1 }}
-                        exit={{ scale: 0.95 }}
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-md rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6"
-                    >
-                        <h2 className="mb-4 text-lg font-bold text-white">
-                            Meta permissions — {state.source.name}
-                        </h2>
-                        {state.result === null ? (
-                            <Loader2 className="mx-auto h-6 w-6 animate-spin text-violet-400" />
-                        ) : state.result.error ? (
-                            <p className="text-sm text-red-300">
-                                {state.result.error}
-                            </p>
-                        ) : (
-                            <ul className="space-y-1.5">
-                                {Object.entries(
-                                    state.result.required_scopes ?? {},
-                                ).map(([scope, granted]) => (
-                                    <li
-                                        key={scope}
-                                        className="flex items-center justify-between font-mono text-xs"
-                                    >
-                                        <span className="text-zinc-300">
-                                            {scope}
-                                        </span>
-                                        {granted ? (
-                                            <Check className="h-4 w-4 text-emerald-400" />
-                                        ) : (
-                                            <X className="h-4 w-4 text-red-400" />
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        <div className="mt-6 flex justify-end">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className={SECONDARY_BUTTON}
-                            >
-                                Close
-                            </button>
-                        </div>
-                    </motion.div>
-                </motion.div>
+                <>
+                    <h2 className="mb-4 text-lg font-bold text-white">
+                        Meta permissions — {state.source.name}
+                    </h2>
+                    {state.result === null ? (
+                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-violet-400" />
+                    ) : state.result.error ? (
+                        <p className="text-sm text-red-300">
+                            {state.result.error}
+                        </p>
+                    ) : (
+                        <ul className="space-y-1.5">
+                            {Object.entries(
+                                state.result.required_scopes ?? {},
+                            ).map(([scope, granted]) => (
+                                <li
+                                    key={scope}
+                                    className="flex items-center justify-between font-mono text-xs"
+                                >
+                                    <span className="text-zinc-300">
+                                        {scope}
+                                    </span>
+                                    {granted ? (
+                                        <Check className="h-4 w-4 text-emerald-400" />
+                                    ) : (
+                                        <X className="h-4 w-4 text-red-400" />
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <div className="mt-6 flex justify-end">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className={SECONDARY_BUTTON}
+                        >
+                            Close
+                        </button>
+                    </div>
+                </>
             )}
-        </AnimatePresence>
+        </CmsModal>
     );
 }
 

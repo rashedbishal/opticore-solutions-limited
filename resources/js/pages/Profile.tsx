@@ -494,6 +494,7 @@ export default function Profile() {
         !!flash?.payment_success && paymentModalOpen,
     );
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [removalOpen, setRemovalOpen] = useState(false);
     const [tranIdCopied, setTranIdCopied] = useState(false);
 
     // Unlike the other two toggles, this one can also change from outside its
@@ -1691,16 +1692,7 @@ export default function Profile() {
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    window.confirm(
-                                                        'Ask us to remove your personal data?',
-                                                    ) &&
-                                                    router.post(
-                                                        '/profile/data-deletion',
-                                                        {},
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    )
+                                                    setRemovalOpen(true)
                                                 }
                                                 className="rounded-xl border border-theme px-4 py-2 text-xs font-bold"
                                             >
@@ -1708,6 +1700,46 @@ export default function Profile() {
                                             </button>
                                         )}
                                     </div>
+
+                                    <Modal
+                                        open={removalOpen}
+                                        title="Remove my data"
+                                        onClose={() => setRemovalOpen(false)}
+                                    >
+                                        <p className="text-sm text-theme">
+                                            Ask us to remove your personal data?
+                                            Orders and invoices are kept, as the
+                                            law needs, without your name.
+                                        </p>
+                                        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                className="rounded-xl"
+                                                onClick={() =>
+                                                    setRemovalOpen(false)
+                                                }
+                                            >
+                                                Cancel
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                className="rounded-xl"
+                                                onClick={() => {
+                                                    setRemovalOpen(false);
+                                                    router.post(
+                                                        '/profile/data-deletion',
+                                                        {},
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    );
+                                                }}
+                                            >
+                                                Ask for removal
+                                            </Button>
+                                        </div>
+                                    </Modal>
 
                                     {/* Delete account confirmation modal */}
                                     <Modal

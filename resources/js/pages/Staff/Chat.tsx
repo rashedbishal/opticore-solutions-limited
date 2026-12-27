@@ -7,6 +7,7 @@ import { startCall } from '@/components/Calls/CallCenter';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import MessageSearch from '@/components/MessageSearch';
 import useEchoReady from '@/hooks/useEchoReady';
+import { ask } from '@/lib/ask';
 
 interface Props {
     me: number;
@@ -360,10 +361,11 @@ export default function StaffChat({
                                     <button
                                         type="button"
                                         className="font-bold text-red-500"
-                                        onClick={() =>
-                                            window.confirm(
-                                                'Leave this group?',
-                                            ) &&
+                                        onClick={async () =>
+                                            (await ask('Leave this group?', {
+                                                yes: 'Leave group',
+                                                danger: true,
+                                            })) &&
                                             router.post(
                                                 `/staff/chat/${room.id}/leave`,
                                             )

@@ -184,13 +184,14 @@ for (const path of queue) {
     } catch (e) {
         report.push({ path, failed: String(e).slice(0, 300) });
     }
-}
 
-if (mode === 'measure') {
-    writeFileSync(
-        `${OUT}/${area}.${TAG}${part}.json`,
-        JSON.stringify(report, null, 1),
-    );
+    // saved after every page, so a long run can be read and stopped
+    if (mode === 'measure') {
+        writeFileSync(
+            `${OUT}/${area}.${TAG}${part}.json`,
+            JSON.stringify(report, null, 1),
+        );
+    }
 }
 
 console.log(

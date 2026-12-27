@@ -537,93 +537,85 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                 )}
             </CmsModal>
 
-            {deliveryTarget !== null && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-                    <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl">
-                        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent" />
+            <CmsModal
+                open={deliveryTarget !== null}
+                onClose={closeDeliveryModal}
+                label="Confirm delivery"
+                className="max-w-md"
+            >
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent" />
 
-                        <div className="mb-5 flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/15">
-                                <CheckCircle className="h-5 w-5 text-emerald-400" />
-                            </div>
-                            <div>
-                                <h3 className="font-semibold text-white">
-                                    Confirm Delivery
-                                </h3>
-                                <p className="text-xs text-zinc-500">
-                                    This notifies the client
-                                </p>
-                            </div>
-                        </div>
-
-                        <p className="mb-4 text-sm text-zinc-300">
-                            Marking this task as delivered will notify the
-                            client and start their 24-hour review window. Enter
-                            your admin password to confirm.
+                <div className="mb-5 flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/15">
+                        <CheckCircle className="h-5 w-5 text-emerald-400" />
+                    </div>
+                    <div>
+                        <h3 className="font-semibold text-white">
+                            Confirm Delivery
+                        </h3>
+                        <p className="text-xs text-zinc-500">
+                            This notifies the client
                         </p>
-
-                        <form onSubmit={submitDelivery}>
-                            <div className="relative mb-4">
-                                <input
-                                    aria-label="Your admin password"
-                                    type={
-                                        showDeliveryPassword
-                                            ? 'text'
-                                            : 'password'
-                                    }
-                                    value={deliveryForm.data.password}
-                                    onChange={(e) =>
-                                        deliveryForm.setData(
-                                            'password',
-                                            e.target.value,
-                                        )
-                                    }
-                                    placeholder="Your admin password"
-                                    autoFocus
-                                    className="block w-full rounded-lg border border-white/8 bg-white/4 py-2.5 pr-10 pl-4 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-emerald-500/50 focus:bg-emerald-500/5"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setShowDeliveryPassword((p) => !p)
-                                    }
-                                    className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
-                                >
-                                    {showDeliveryPassword ? (
-                                        <EyeOff className="h-4 w-4" />
-                                    ) : (
-                                        <Eye className="h-4 w-4" />
-                                    )}
-                                </button>
-                                {deliveryForm.errors.password && (
-                                    <p className="mt-1.5 font-mono text-[10px] text-red-400">
-                                        {deliveryForm.errors.password}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div className="flex gap-3">
-                                <CancelAction
-                                    label="Cancel"
-                                    onClick={closeDeliveryModal}
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={
-                                        deliveryForm.processing ||
-                                        !deliveryForm.data.password
-                                    }
-                                    className="relative flex-1 overflow-hidden rounded-lg border border-emerald-500/30 bg-gradient-to-br from-emerald-600 to-teal-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_18px_rgba(16,185,129,0.28),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-emerald-400/50 hover:from-emerald-500 hover:to-teal-400 hover:shadow-[0_0_28px_rgba(16,185,129,0.5),inset_0_1px_0_rgba(255,255,255,0.15)] hover:before:translate-x-full disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    {deliveryForm.processing
-                                        ? 'Confirming...'
-                                        : 'Mark as Delivered'}
-                                </button>
-                            </div>
-                        </form>
                     </div>
                 </div>
-            )}
+
+                <p className="mb-4 text-sm text-zinc-300">
+                    Marking this task as delivered will notify the client and
+                    start their 24-hour review window. Enter your admin password
+                    to confirm.
+                </p>
+
+                <form onSubmit={submitDelivery}>
+                    <div className="relative mb-4">
+                        <input
+                            aria-label="Your admin password"
+                            type={showDeliveryPassword ? 'text' : 'password'}
+                            value={deliveryForm.data.password}
+                            onChange={(e) =>
+                                deliveryForm.setData('password', e.target.value)
+                            }
+                            placeholder="Your admin password"
+                            autoFocus
+                            className="block w-full rounded-lg border border-white/8 bg-white/4 py-2.5 pr-10 pl-4 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-emerald-500/50 focus:bg-emerald-500/5"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowDeliveryPassword((p) => !p)}
+                            className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                        >
+                            {showDeliveryPassword ? (
+                                <EyeOff className="h-4 w-4" />
+                            ) : (
+                                <Eye className="h-4 w-4" />
+                            )}
+                        </button>
+                        {deliveryForm.errors.password && (
+                            <p className="mt-1.5 font-mono text-[10px] text-red-400">
+                                {deliveryForm.errors.password}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="flex gap-3">
+                        <CancelAction
+                            label="Cancel"
+                            onClick={closeDeliveryModal}
+                        />
+                        <button
+                            type="submit"
+                            disabled={
+                                deliveryForm.processing ||
+                                !deliveryForm.data.password
+                            }
+                            className="relative flex-1 overflow-hidden rounded-lg border border-emerald-500/30 bg-gradient-to-br from-emerald-600 to-teal-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_18px_rgba(16,185,129,0.28),inset_0_1px_0_rgba(255,255,255,0.1)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-emerald-400/50 hover:from-emerald-500 hover:to-teal-400 hover:shadow-[0_0_28px_rgba(16,185,129,0.5),inset_0_1px_0_rgba(255,255,255,0.15)] hover:before:translate-x-full disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {deliveryForm.processing
+                                ? 'Confirming...'
+                                : 'Mark as Delivered'}
+                        </button>
+                    </div>
+                </form>
+            </CmsModal>
         </div>
     );
 }

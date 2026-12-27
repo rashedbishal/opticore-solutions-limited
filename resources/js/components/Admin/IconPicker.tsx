@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 /**
  * The icon field for a category: a dropdown panel with a search box and a grid of every Lucide icon, each drawn in
@@ -75,6 +75,7 @@ export default function IconPicker({
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [shown, setShown] = useState(PAGE);
+    const field = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         let alive = true;
@@ -101,6 +102,7 @@ export default function IconPicker({
     const choose = (name: string) => {
         onChange(name);
         setOpen(false);
+        field.current?.focus();
     };
     const onKey = (name: string) => (e: KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -139,6 +141,7 @@ export default function IconPicker({
             </svg>
 
             <button
+                ref={field}
                 id={id}
                 type="button"
                 aria-haspopup="listbox"
@@ -166,6 +169,13 @@ export default function IconPicker({
             {open && (
                 <div
                     data-plain
+                    onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                            e.stopPropagation();
+                            setOpen(false);
+                            field.current?.focus();
+                        }
+                    }}
                     className="mt-2 rounded-xl border border-white/10 p-3"
                 >
                     <div className="relative mb-3">

@@ -670,15 +670,15 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     onUpdate={processHandlers.update}
                 />
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    <CancelAction
+                        href={adminRoutes.categories.index.url()}
+                        label="Cancel"
+                    />
                     <SaveAction
                         label="Update Category"
                         disabled={processing}
                         processing={processing}
-                    />
-                    <CancelAction
-                        href={adminRoutes.categories.index.url()}
-                        label="Cancel"
                     />
                 </div>
             </form>
@@ -1166,7 +1166,7 @@ function TitledListSection({
                             <button
                                 type="button"
                                 onClick={() => onRemove(index)}
-                                className="shrink-0 rounded p-1 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
+                                className="shrink-0 rounded p-2 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
                                 title="Remove"
                             >
                                 <Minus className="h-3.5 w-3.5" />

@@ -58,6 +58,39 @@ export function measure() {
             visibilityProperty: true,
         }) ?? true;
     const targets = [];
+    // A control that no amount of scrolling brings into view, such as a button below a page that cannot scroll.
+    const unreachable = (el) => {
+        let r = el.getBoundingClientRect();
+        let fixed = false;
+
+        for (let p = el; p && p !== document.body; p = p.parentElement) {
+            const s = css(p);
+
+            if (p !== el && s.overflowY !== 'visible') {
+                const c = p.getBoundingClientRect();
+
+                if (c.height < 2) {
+                    return false; // a closed panel
+                }
+
+                if (['auto', 'scroll'].includes(s.overflowY)) {
+                    r = c;
+                } else if (r.top > c.bottom - 4 || r.bottom < c.top + 4) {
+                    return true;
+                }
+            }
+
+            if (s.position === 'fixed') {
+                fixed = true;
+                break;
+            }
+        }
+
+        const y = fixed ? 0 : window.scrollY;
+        const end = fixed ? window.innerHeight : root.scrollHeight;
+
+        return r.top + y > end - 4 || r.bottom + y < 4;
+    };
 
     for (const el of document.body.querySelectorAll('*')) {
         if (el.closest('svg') && el.tagName !== 'svg') {
@@ -156,7 +189,21 @@ export function measure() {
                 : r;
             const inline = el.tagName === 'A' && s.display === 'inline';
 
-            if (!inline && (box.width < 24 || box.height < 24)) {
+            if (!el.closest('[aria-hidden=true],[inert]') && unreachable(el)) {
+                add('unreachable', el, `top ${Math.round(r.top)}`);
+            }
+
+            // an invisible edge (::after) that widens what can be pressed
+            const after = getComputedStyle(el, '::after');
+            const edge =
+                after.content !== 'none' && after.position === 'absolute'
+                    ? Math.max(0, -parseFloat(after.top) || 0)
+                    : 0;
+
+            if (
+                !inline &&
+                (box.width + edge * 2 < 24 || box.height + edge * 2 < 24)
+            ) {
                 add(
                     'small-target',
                     el,

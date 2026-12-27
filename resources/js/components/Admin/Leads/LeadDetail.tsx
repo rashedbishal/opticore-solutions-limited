@@ -1046,7 +1046,7 @@ export function MoneyInput({
                     aria-label={`${label} currency`}
                     value={currencyId}
                     onChange={(e) => onCurrency(e.target.value)}
-                    className={`${SELECT} w-24 shrink-0`}
+                    className={`${SELECT} w-24! shrink-0`}
                 >
                     <option value="">—</option>
                     {currencies.map((c) => (

@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import { ask } from '@/lib/ask';
 
 interface Props {
     extra_fields?: { id: number; label: string; value: string }[];
@@ -160,10 +161,11 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                 <button
                     type="button"
                     className="mt-2 block font-bold text-cyan-700 dark:text-cyan-400"
-                    onClick={() =>
-                        window.confirm(
-                            'Make a personal API token? It is shown once. Anyone with it can read your tasks, alerts, leave and payslips.',
-                        ) && router.post('/staff/api-token')
+                    onClick={async () =>
+                        (await ask('Make a personal API token?', {
+                            detail: 'It is shown once. Anyone with it can read your tasks, alerts, leave and payslips.',
+                            yes: 'Make token',
+                        })) && router.post('/staff/api-token')
                     }
                 >
                     Make a personal API token

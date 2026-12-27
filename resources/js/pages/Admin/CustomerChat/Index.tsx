@@ -41,6 +41,7 @@ import AdminLayout from '@/components/Layout/AdminLayout';
 import CreateOfferModal from '@/components/Offer/CreateOfferModal';
 import useEchoReady from '@/hooks/useEchoReady';
 import { api } from '@/lib/apiFetch';
+import { ask } from '@/lib/ask';
 import { resolveCategoryLabel } from '@/lib/offerCategory';
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
@@ -220,9 +221,11 @@ function OfferCard({
 
     const handleDelete = async () => {
         if (
-            !window.confirm(
-                'Delete this offer? The client will no longer see it.',
-            )
+            !(await ask('Delete this offer?', {
+                detail: 'The client will no longer see it.',
+                yes: 'Delete offer',
+                danger: true,
+            }))
         ) {
             return;
         }
@@ -1142,7 +1145,8 @@ export default function Index() {
                                             initial={{ opacity: 0, y: -6 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: -6 }}
-                                            className="absolute -top-14 left-0 z-20 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/15 px-3 py-2 text-xs text-red-400 shadow-xl"
+                                            role="alert"
+                                            className="flex items-center gap-2 rounded-lg bg-red-500/15 py-1 pr-1 pl-3 text-xs text-red-400"
                                         >
                                             <span className="flex-1">
                                                 {attachmentError}
@@ -1153,7 +1157,8 @@ export default function Index() {
                                                 onClick={() =>
                                                     setAttachmentError(null)
                                                 }
-                                                className="mt-0.5 shrink-0 hover:text-red-300"
+                                                data-plain
+                                                className="flex h-9 w-9 shrink-0 items-center justify-center hover:text-red-300"
                                             >
                                                 <X size={12} />
                                             </button>
@@ -1168,16 +1173,19 @@ export default function Index() {
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: 10 }}
-                                            className="absolute -top-12 left-0 z-10 flex w-fit items-center justify-between gap-4 rounded-lg border border-violet-500/20 bg-[#060c1a]/95 px-3 py-1.5 text-xs text-slate-300 shadow-xl backdrop-blur-sm"
+                                            className="flex w-fit max-w-full items-center gap-3 rounded-lg bg-violet-500/10 py-1 pr-1 pl-3 text-xs text-slate-300"
                                         >
                                             <Paperclip
                                                 size={13}
                                                 className="shrink-0 text-cyan-400"
                                             />
-                                            <span className="max-w-[200px] truncate">
+                                            <span
+                                                className="min-w-0 truncate"
+                                                title={attachment.name}
+                                            >
                                                 {attachment.name}
                                             </span>
-                                            <span className="shrink-0 text-[10px] text-slate-500">
+                                            <span className="shrink-0 text-[11px] text-slate-500">
                                                 {(
                                                     attachment.size /
                                                     1024 /
@@ -1189,7 +1197,8 @@ export default function Index() {
                                                 aria-label="Close"
                                                 type="button"
                                                 onClick={handleRemoveAttachment}
-                                                className="text-slate-400 hover:text-red-400"
+                                                data-plain
+                                                className="flex h-9 w-9 shrink-0 items-center justify-center text-slate-400 hover:text-red-400"
                                             >
                                                 <X size={14} />
                                             </button>

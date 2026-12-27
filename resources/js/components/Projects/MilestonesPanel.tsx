@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const routes = adminRoutes.projects.milestones;
@@ -147,8 +148,11 @@ function Row({
                     <button
                         type="button"
                         className={BUTTON}
-                        onClick={() =>
-                            confirm(`Remove "${m.name}"?`) &&
+                        onClick={async () =>
+                            (await ask(`Remove "${m.name}"?`, {
+                                yes: 'Remove',
+                                danger: true,
+                            })) &&
                             router.delete(routes.destroy.url(m.id), {
                                 preserveScroll: true,
                             })

@@ -8,16 +8,17 @@ It uses **throwaway local databases** whose names contain `uiaudit`; `seed.php` 
 developer's own (`_saadman`). Requests to
 other websites are blocked, so no analytics or payment calls are made.
 
-| File          | What it does                                                                   |
-| ------------- | ------------------------------------------------------------------------------ |
-| `sizes.mjs`   | The screen sizes                                                               |
-| `seed.php`    | Fills the databases with long names, large amounts and every state             |
-| `demo.php`    | Adds plenty of fake data on top of `seed.php`: a year of business, with images |
-| `pages.php`   | Lists every screen with a real id from those databases                         |
-| `measure.mjs` | The checks, run inside the page                                                |
-| `crawl.mjs`   | `login`, `measure` or `shots` for one area; `AUDIT_SHARD=1/3` splits the work  |
-| `eye.mjs`     | Screenshots with the glass effects on, for looking at pages by hand            |
-| `report.mjs`  | Groups the results: the same fault on many pages is listed once                |
+| File          | What it does                                                                    |
+| ------------- | ------------------------------------------------------------------------------- |
+| `sizes.mjs`   | The screen sizes                                                                |
+| `seed.php`    | Fills the databases with long names, large amounts and every state              |
+| `demo.php`    | Adds plenty of fake data on top of `seed.php`: a year of business, with images  |
+| `pages.php`   | Lists every screen with a real id from those databases                          |
+| `measure.mjs` | The checks, run inside the page                                                 |
+| `crawl.mjs`   | `login`, `measure` or `shots` for one area; `AUDIT_SHARD=1/3` splits the work   |
+| `open.mjs`    | Presses everything on every page, blocks saving and deleting, judges what opens |
+| `eye.mjs`     | Screenshots with the glass effects on, for looking at pages by hand             |
+| `report.mjs`  | Groups the results: the same fault on many pages is listed once                 |
 
 **Every UI change is checked at every screen size** (the project lead's standing order, 2026-12-27; it binds every
 session, every AI and every developer). Phones 320, 350, 375 and 425 px (and 390, 430), foldables and tablets, **each

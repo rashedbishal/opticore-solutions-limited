@@ -176,7 +176,15 @@ export function JobListingForm({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    {onDone ? (
+                        <CancelAction onClick={onDone} label="Cancel" />
+                    ) : (
+                        <CancelAction
+                            href={adminRoutes.jobListings.index.url()}
+                            label="Cancel"
+                        />
+                    )}
                     <SaveAction
                         label={
                             isEditing
@@ -186,14 +194,6 @@ export function JobListingForm({
                         disabled={processing}
                         processing={processing}
                     />
-                    {onDone ? (
-                        <CancelAction onClick={onDone} label="Cancel" />
-                    ) : (
-                        <CancelAction
-                            href={adminRoutes.jobListings.index.url()}
-                            label="Cancel"
-                        />
-                    )}
                 </div>
             </form>
         </>

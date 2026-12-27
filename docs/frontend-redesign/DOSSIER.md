@@ -48,6 +48,14 @@ instructions (2026-12-26); follow them in every interaction.
     (37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
     and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
 
+11. **Everything in the interface counts, not only pages at rest** (the project lead's standing order, 2026-12-27). Every
+    component, element, menu, panel, dialog, dropdown, notice, form, state, interaction and animation that a person can
+    see or use is checked and has to be right: its glass, its place, its behaviour with mouse, touch and keyboard, its
+    accessibility and its ease of use. [`UI-CHECKLIST.md`](UI-CHECKLIST.md) is the list; go through it for every page.
+    Work as an expert UI/UX researcher, with today's principles of accessibility and usability, not as a programmer who
+    only makes it run. Rules 4 and 5 still hold: no backend change, no functionality change, and the core theme is
+    not changed; only what misbehaves is corrected.
+
 ## Documents
 
 | File                                           | Contents                                                                                                             |
@@ -60,6 +68,7 @@ instructions (2026-12-26); follow them in every interaction.
 | [`theme/components.md`](theme/components.md)   | Every piece, its component and behaviour; the demo comparison                                                        |
 | [`theme/new-home.md`](theme/new-home.md)       | The public home: parts, scroll timeline, how parts talk, glass, placeholders                                         |
 | [`known-issues.md`](known-issues.md)           | Issues and things that don't belong                                                                                  |
+| [`UI-CHECKLIST.md`](UI-CHECKLIST.md)           | **Binding.** What has to be right on every page, in every part and state of it                                       |
 | [`brand.md`](brand.md)                         | The final brand guideline of December 2026: colours, typeface, logo rules                                            |
 
 ## Decisions log

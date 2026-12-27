@@ -105,6 +105,41 @@ export default function Navbar() {
     const [visible, setVisible] = useState(true);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const lastScrollY = useRef(0);
+    const openRow = useRef<HTMLDivElement>(null);
+
+    // The keyboard follows the phone menu: focus goes to its close button (the next Tab is the menu's first link),
+    // Escape closes it, and focus returns to the button that opened it.
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        openRow.current
+            ?.querySelector<HTMLElement>('[aria-label^="Close"]')
+            ?.focus({ preventScroll: true });
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            // the button is hidden while the menu is open, and takes a moment to fade back in
+            setTimeout(
+                () =>
+                    document
+                        .querySelector<HTMLElement>(
+                            'button[aria-label="Open navigation menu"]',
+                        )
+                        ?.focus({ preventScroll: true }),
+                100,
+            );
+        };
+    }, [open]);
     const { user } = props.auth;
 
     useEffect(() => {
@@ -331,7 +366,10 @@ export default function Navbar() {
                 the close button is actually visible/clickable above the open
                 menu; the real header (and its logo) stays behind it. */}
             {open && (
-                <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] px-4 pt-4 sm:px-6 md:px-4 2xl:px-8 [&_button]:pointer-events-auto">
+                <div
+                    ref={openRow}
+                    className="pointer-events-none fixed inset-x-0 top-0 z-[70] px-4 pt-4 sm:px-6 md:px-4 2xl:px-8 [&_button]:pointer-events-auto"
+                >
                     {renderNavRow(true)}
                 </div>
             )}

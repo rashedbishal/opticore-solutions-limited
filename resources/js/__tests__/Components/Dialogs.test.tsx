@@ -1,0 +1,166 @@
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
+import { domMax, LazyMotion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import AskDialog from '@/components/Admin/AskDialog';
+import CmsModal from '@/components/Admin/CmsModal';
+import HeaderPanel from '@/components/Admin/HeaderPanel';
+import { Notice, Notices } from '@/components/Admin/Notices';
+import { ask, askWhy } from '@/lib/ask';
+
+function Form() {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <LazyMotion features={domMax}>
+            <div className="cms-glass">
+                <button onClick={() => setOpen(true)}>Edit</button>
+                <CmsModal
+                    open={open}
+                    onClose={() => setOpen(false)}
+                    label="Edit brand"
+                >
+                    <button>Name</button>
+                    <button>Save</button>
+                </CmsModal>
+            </div>
+        </LazyMotion>
+    );
+}
+
+describe('CmsModal', () => {
+    it('takes the focus, keeps Tab inside, closes with Escape and gives the focus back', async () => {
+        // jsdom has no layout: every element counts as shown
+        vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([
+            {},
+        ] as unknown as DOMRectList);
+        render(<Form />);
+        const opener = screen.getByText('Edit');
+        opener.focus();
+        fireEvent.click(opener);
+        const dialog = screen.getByRole('dialog', { name: 'Edit brand' });
+        expect(dialog).toHaveFocus();
+
+        screen.getByText('Save').focus();
+        fireEvent.keyDown(document, { key: 'Tab' });
+        expect(screen.getByText('Name')).toHaveFocus();
+        fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+        expect(screen.getByText('Save')).toHaveFocus();
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+            timeout: 3000,
+        });
+        expect(opener).toHaveFocus();
+        vi.restoreAllMocks();
+    });
+});
+
+describe('ask', () => {
+    const host = () =>
+        render(
+            <LazyMotion features={domMax}>
+                <AskDialog />
+            </LazyMotion>,
+        );
+
+    it('answers yes only when the person agrees', async () => {
+        host();
+        let answer = ask('Delete the role?', { yes: 'Delete role' });
+        fireEvent.click(await screen.findByText('Delete role'));
+        await expect(answer).resolves.toBe(true);
+
+        act(() => {
+            answer = ask('Suspend the company?');
+        });
+        fireEvent.click(await screen.findByText('Cancel'));
+        await expect(answer).resolves.toBe(false);
+    });
+
+    it('returns the reason, or null when it is cancelled', async () => {
+        host();
+        let why = askWhy('Why erase this?', { yes: 'Erase' });
+        fireEvent.change(await screen.findByRole('textbox'), {
+            target: { value: 'Made twice' },
+        });
+        fireEvent.click(screen.getByText('Erase'));
+        await expect(why).resolves.toBe('Made twice');
+
+        act(() => {
+            why = askWhy('Why is this changing?');
+        });
+        await screen.findByText('Why is this changing?');
+        fireEvent.keyDown(document, { key: 'Escape' });
+        await expect(why).resolves.toBeNull();
+    });
+});
+
+describe('HeaderPanel', () => {
+    function Bar() {
+        const [open, setOpen] = useState(false);
+        const button = useRef<HTMLButtonElement>(null);
+
+        return (
+            <LazyMotion features={domMax}>
+                <header>
+                    <button ref={button} onClick={() => setOpen(!open)}>
+                        Bell
+                    </button>
+                    <HeaderPanel
+                        open={open}
+                        onClose={() => setOpen(false)}
+                        label="Notifications"
+                        button={button}
+                    >
+                        <a href="/x">Open</a>
+                    </HeaderPanel>
+                </header>
+            </LazyMotion>
+        );
+    }
+
+    it('opens outside the blurred bar and closes when the page is pressed', async () => {
+        const area = document.createElement('div');
+        area.className = 'cms-glass';
+        document.body.append(area);
+        render(<Bar />, { container: area });
+        // the bar finds the CMS area once it is on the page
+        fireEvent.click(screen.getByText('Bell'));
+        const panel = await screen.findByRole('dialog', {
+            name: 'Notifications',
+        });
+        expect(panel.closest('header')).toBeNull();
+
+        fireEvent.pointerDown(document.body);
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+            timeout: 3000,
+        });
+        area.remove();
+    });
+});
+
+describe('Notice', () => {
+    it('announces an error and can be closed', () => {
+        const close = vi.fn();
+        render(
+            <LazyMotion features={domMax}>
+                <Notices>
+                    <Notice error title="That did not work" onClose={close}>
+                        The file is too large.
+                    </Notice>
+                </Notices>
+            </LazyMotion>,
+        );
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'The file is too large.',
+        );
+        fireEvent.click(screen.getByLabelText('Close message'));
+        expect(close).toHaveBeenCalled();
+    });
+});

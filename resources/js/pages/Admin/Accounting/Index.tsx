@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask, askWhy } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -106,20 +107,25 @@ function YearClose({ lock }: { lock?: Lock }) {
             <button
                 type="button"
                 className="text-cyan-300"
-                onClick={() => {
+                onClick={async () => {
                     if (
-                        !window.confirm(
-                            `Close the books through ${lock.year_end}? Nothing can then be posted on or before that date.`,
-                        )
+                        !(await ask(
+                            `Close the books through ${lock.year_end}?`,
+                            {
+                                detail: 'Nothing can then be posted on or before that date.',
+                                yes: 'Close the books',
+                            },
+                        ))
                     ) {
                         return;
                     }
 
                     // the accountant has not signed off: only the mother admin can close, with a reason
                     const override = lock.signoff_blocks
-                        ? window.prompt(
-                              'The accountant has not signed off the chart of accounts and the statements. Why close the year anyway?',
-                          )
+                        ? await askWhy('Why close the year anyway?', {
+                              detail: 'The accountant has not signed off the chart of accounts and the statements.',
+                              yes: 'Close the books',
+                          })
                         : undefined;
 
                     if (lock.signoff_blocks && !override) {

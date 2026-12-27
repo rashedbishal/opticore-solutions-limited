@@ -5,7 +5,9 @@ import { Lock, LogOut, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
+import AskDialog from '@/components/Admin/AskDialog';
 import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
+import { Notice, Notices } from '@/components/Admin/Notices';
 import CallCenter from '@/components/Calls/CallCenter';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
@@ -37,36 +39,18 @@ function FlashNotice({
 }) {
     const [open, setOpen] = useState(true);
 
-    if (!open) {
-        return null;
-    }
-
     return (
-        <div
-            role={kind === 'error' ? 'alert' : 'status'}
-            className="fixed top-4 right-4 z-[60] flex max-w-md items-start gap-3 rounded-2xl border border-theme bg-white/90 px-4 py-3 text-sm text-theme shadow-lg backdrop-blur"
-        >
-            <span
-                className={
-                    kind === 'error'
-                        ? 'font-semibold text-red-600'
-                        : 'font-semibold text-emerald-700'
-                }
-            >
-                {kind === 'error' ? 'Error' : 'Done'}
-            </span>
-            <span className="min-w-0 flex-1 break-words select-text">
-                {text}
-            </span>
-            <button
-                type="button"
-                aria-label="Close message"
-                onClick={() => setOpen(false)}
-                className="text-theme-muted"
-            >
-                ×
-            </button>
-        </div>
+        <Notices>
+            {open && (
+                <Notice
+                    error={kind === 'error'}
+                    title={kind === 'error' ? 'That did not work' : 'Done'}
+                    onClose={() => setOpen(false)}
+                >
+                    {text}
+                </Notice>
+            )}
+        </Notices>
     );
 }
 
@@ -97,6 +81,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                 <CmsBackground />
                 <CmsLoadingOverlay />
                 <IdleLock />
+                <AskDialog />
                 <ResponsiveTables />
                 <CallCenter />
                 {notice && (

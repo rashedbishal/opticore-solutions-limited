@@ -14,6 +14,7 @@ import ClosureCard, { ClientWaitCard } from '@/components/Projects/ClosureCard';
 import MilestonesPanel from '@/components/Projects/MilestonesPanel';
 import RecoveryPanel from '@/components/Projects/RecoveryPanel';
 import RoomPanel from '@/components/Projects/RoomPanel';
+import { ask, askWhy } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -540,13 +541,14 @@ function TaskRow({
             <GlassSelect
                 aria-label={`Add someone to ${task.title}`}
                 value=""
-                onChange={(e) =>
+                onChange={async (e) =>
                     e.target.value &&
                     router.put(
                         routes.tasks.update.url(task.id),
                         {
                             assignees: [...mine, Number(e.target.value)],
-                            reason: mine.length > 0 ? askWhy() : undefined,
+                            reason:
+                                mine.length > 0 ? await askReason() : undefined,
                         },
                         { preserveScroll: true },
                     )
@@ -568,12 +570,12 @@ function TaskRow({
                     type="button"
                     title="Remove"
                     className="rounded-full bg-violet-500/20 px-2 py-0.5 text-xs text-violet-200"
-                    onClick={() =>
+                    onClick={async () =>
                         router.put(
                             routes.tasks.update.url(task.id),
                             {
                                 assignees: mine.filter((id) => id !== a.id),
-                                reason: askWhy(),
+                                reason: await askReason(),
                             },
                             { preserveScroll: true },
                         )
@@ -657,10 +659,12 @@ function TaskRow({
     );
 }
 
-const askWhy = () =>
-    window.prompt(
-        'Why is this changing? (needed when someone already has it)',
-    ) ?? undefined;
+const askReason = async () =>
+    (await askWhy('Why is this changing?', {
+        detail: 'Needed when someone already has it.',
+        yes: 'Save',
+        no: 'Skip',
+    })) ?? undefined;
 
 function SubProjectCard({
     sub,
@@ -900,11 +904,11 @@ export default function ProjectShow({
                     Project manager
                     <GlassSelect
                         value={project.pm_employee_id ?? ''}
-                        onChange={(e) =>
+                        onChange={async (e) =>
                             save({
                                 pm_employee_id: e.target.value || null,
                                 reason: project.pm_employee_id
-                                    ? (askWhy() ?? null)
+                                    ? ((await askReason()) ?? null)
                                     : null,
                             })
                         }
@@ -1279,8 +1283,10 @@ export default function ProjectShow({
                     <button
                         type="button"
                         className={BUTTON}
-                        onClick={() =>
-                            window.confirm('Mark this project as delivered?') &&
+                        onClick={async () =>
+                            (await ask('Mark this project as delivered?', {
+                                yes: 'Mark as delivered',
+                            })) &&
                             router.post(
                                 routes.delivered.url(project.id),
                                 {},

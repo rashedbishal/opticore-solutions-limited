@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
+import { ask } from '@/lib/ask';
 
 interface Request {
     id: number;
@@ -29,10 +30,15 @@ function Row({ item }: { item: Request }) {
                     <button
                         type="button"
                         className="rounded-lg border border-red-500/40 px-3 py-1.5 text-red-300"
-                        onClick={() =>
-                            window.confirm(
-                                "Remove this client's personal details? This cannot be undone. Orders and invoices stay.",
-                            ) &&
+                        onClick={async () =>
+                            (await ask(
+                                "Remove this client's personal details?",
+                                {
+                                    detail: 'This cannot be undone. Orders and invoices stay.',
+                                    yes: 'Remove details',
+                                    danger: true,
+                                },
+                            )) &&
                             router.post(
                                 `/admin/clients/deletion-requests/${item.id}/anonymise`,
                                 {},

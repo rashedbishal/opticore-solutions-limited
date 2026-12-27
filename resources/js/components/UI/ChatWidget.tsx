@@ -145,7 +145,16 @@ setSessionId(data.session_id);
     };
 
     return (
-        <div className="fixed right-2 bottom-2 z-50 sm:right-5 flex flex-col items-end gap-4">
+        <div
+            className="fixed right-2 bottom-2 z-50 sm:right-5 flex flex-col items-end gap-4"
+            onKeyDown={(e) => {
+                if (e.key === "Escape" && isOpen) {
+                    onOpenChange(false);
+                    // the round button that opened it
+                    [...e.currentTarget.querySelectorAll("button")].at(-1)?.focus();
+                }
+            }}
+        >
             {/* Chat Window */}
             <AnimatePresence>
                 {isOpen && (
@@ -191,7 +200,7 @@ setSessionId(data.session_id);
                                     </div>
                                     <button aria-label="Close"
                                         onClick={() => onOpenChange(false)}
-                                        className="p-1 text-white/50 hover:text-white transition-colors"
+                                        className="-mr-1.5 p-2 text-white/80 hover:text-white transition-colors"
                                     >
                                         <X size={18} />
                                     </button>
@@ -284,7 +293,7 @@ setSessionId(data.session_id);
                                             </motion.div>
                                             {isLastInGroup && (
                                                 <p className={cn(
-                                                    "mt-1 mb-1 text-[10px] text-theme-subtle/60 px-1",
+                                                    "mt-1 mb-1 text-[11px] text-theme-subtle/60 px-1",
                                                     isUser ? "text-right pr-11" : "text-left pl-11"
                                                 )}>
                                                     {msg.sentAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}

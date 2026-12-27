@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import { askWhy } from '@/lib/ask';
 
 interface Task {
     id: string;
@@ -71,16 +72,18 @@ function TaskCard({
     const [why, setWhy] = useState('');
     const [target, setTarget] = useState('');
     const [because, setBecause] = useState('');
-    const assign = (assignees: number[]) =>
+    const assign = async (assignees: number[]) =>
         router.put(
             `/staff/tasks/${task.id}/assignees`,
             {
                 assignees,
                 reason:
                     task.assignee_ids.length > 0
-                        ? (window.prompt(
-                              'Why is this changing? (the people involved are told)',
-                          ) ?? undefined)
+                        ? ((await askWhy('Why is this changing?', {
+                              detail: 'The people involved are told.',
+                              yes: 'Save',
+                              no: 'Skip',
+                          })) ?? undefined)
                         : undefined,
             },
             { preserveScroll: true },

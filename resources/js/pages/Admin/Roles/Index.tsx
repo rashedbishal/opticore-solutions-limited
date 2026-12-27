@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask } from '@/lib/ask';
 
 interface Role {
     id: number;
@@ -119,10 +120,15 @@ export default function RolesIndex({
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => {
+                                    onClick={async () => {
                                         if (
-                                            confirm(
-                                                `Delete the role "${role.name}"? ${role.people} people hold it.`,
+                                            await ask(
+                                                `Delete the role "${role.name}"?`,
+                                                {
+                                                    detail: `${role.people} people hold it.`,
+                                                    yes: 'Delete role',
+                                                    danger: true,
+                                                },
                                             )
                                         ) {
                                             router.delete(

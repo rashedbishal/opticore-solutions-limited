@@ -1,9 +1,9 @@
 import type { PropsWithChildren } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import useEscapeKey from '@/hooks/useEscapeKey';
+import useDialogKeys from '@/hooks/useDialogKeys';
 import { useLenis } from '@/hooks/useLenis';
 
 type Accent = 'emerald' | 'red';
@@ -77,7 +77,7 @@ export default function Modal({
     accent,
     children,
 }: ModalProps) {
-    useEscapeKey(onClose, open);
+    const dialog = useRef<HTMLDivElement>(null);
     const lenis = useLenis();
 
     const mounted = useSyncExternalStore(
@@ -98,6 +98,8 @@ export default function Modal({
         };
     }, [open, lenis]);
 
+    useDialogKeys(dialog, onClose, open && mounted);
+
     if (!mounted) {
         return null;
     }
@@ -110,10 +112,12 @@ export default function Modal({
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     style={{ zIndex: 999999 }}
+                    ref={dialog}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-label={title}
-                    className="site-typography fixed inset-0 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/80 dark:backdrop-blur-md"
+                    className="site-typography fixed inset-0 outline-none flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/80 dark:backdrop-blur-md"
                     onClick={onClose}
                 >
                     <motion.div
@@ -121,7 +125,7 @@ export default function Modal({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 24, scale: 0.96 }}
                         transition={{ duration: 0.3 }}
-                        className="neo-panel-elevated relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto overflow-x-hidden p-5 sm:p-7"
+                        className="neo-panel-elevated relative flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-y-auto overflow-x-hidden p-5 sm:p-7"
                         style={
                             accent
                                 ? {

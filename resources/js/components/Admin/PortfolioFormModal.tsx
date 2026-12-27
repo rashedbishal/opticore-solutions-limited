@@ -376,7 +376,8 @@ export function PortfolioFormModal({
                         </div>
                     )}
 
-                    <div className="flex gap-4 border-t border-violet-500/10 pt-4">
+                    <div className="flex justify-end gap-4 border-t border-violet-500/10 pt-4">
+                        <CancelAction onClick={onClose} label="Cancel" />
                         <SaveAction
                             label={
                                 isEditing
@@ -386,7 +387,6 @@ export function PortfolioFormModal({
                             disabled={processing}
                             processing={processing}
                         />
-                        <CancelAction onClick={onClose} label="Cancel" />
                     </div>
                 </form>
             </div>

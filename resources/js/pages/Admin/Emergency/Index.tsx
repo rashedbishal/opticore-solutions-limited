@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askWhy } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const CARD = 'rounded-xl border border-red-500/20 bg-[#060c1a]/80 p-6';
@@ -84,9 +85,16 @@ export default function Emergency({ switches, employees }: Props) {
                         <button
                             type="button"
                             className={BUTTON}
-                            onClick={() => {
-                                const why = window.prompt(
-                                    `${off ? 'Turn back on' : 'Switch off'} ${s.label.toLowerCase()}? Write why (it is kept in the settings history):`,
+                            onClick={async () => {
+                                const why = await askWhy(
+                                    `${off ? 'Turn back on' : 'Switch off'} ${s.label.toLowerCase()}?`,
+                                    {
+                                        detail: 'Write why. It is kept in the settings history.',
+                                        yes: off
+                                            ? 'Turn back on'
+                                            : 'Switch off',
+                                        danger: !off,
+                                    },
                                 );
 
                                 if (why && why.trim() !== '') {

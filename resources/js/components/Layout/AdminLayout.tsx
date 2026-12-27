@@ -41,8 +41,6 @@ import {
     FolderKanban,
     ListChecks,
     Star,
-    CheckCircle2,
-    AlertCircle,
     HelpCircle,
     FileUser,
     ShoppingCart,
@@ -71,12 +69,14 @@ import useCmsLight from '@/cms-glass/useCmsLight';
 import useSelectionPill from '@/cms-glass/useSelectionPill';
 import useSidebarSpill from '@/cms-glass/useSidebarSpill';
 import AdminNotificationBell from '@/components/Admin/AdminNotificationBell';
+import AskDialog from '@/components/Admin/AskDialog';
 import CallAlertsButton from '@/components/Admin/Calling/CallAlertsButton';
 import Softphone from '@/components/Admin/Calling/Softphone';
 import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
 import LeadNavGroup, {
     visibleLeadNavLinks,
 } from '@/components/Admin/LeadNavGroup';
+import { Notice, Notices } from '@/components/Admin/Notices';
 import NotificationListener from '@/components/Admin/NotificationListener';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
 import PageIntro from '@/components/Layout/PageIntro';
@@ -535,6 +535,20 @@ export default function AdminLayout({
         return stored === null ? true : stored === 'open';
     });
 
+    // a tablet turned upright: the menu that stood beside the page would now lie over it
+    useEffect(() => {
+        const wide = window.matchMedia('(min-width: 1024px)');
+        const onChange = () =>
+            setSidebarOpen(
+                wide.matches &&
+                    localStorage.getItem('cms-sidebar') !== 'closed',
+            );
+
+        wide.addEventListener('change', onChange);
+
+        return () => wide.removeEventListener('change', onChange);
+    }, []);
+
     const sidebarVisible = sidebarOpen && !hideSidebar;
 
     const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -659,6 +673,8 @@ export default function AdminLayout({
     }, [sidebarVisible]);
 
     const [showToast, setShowToast] = useState(false);
+    // the error message the person has closed (every visit brings a new `flash`)
+    const [closedError, setClosedError] = useState<unknown>(null);
     const [msgToast, setMsgToast] = useState<{ show: boolean; name?: string }>({
         show: false,
     });
@@ -753,6 +769,7 @@ export default function AdminLayout({
                 <CmsLoadingOverlay />
                 {/* the lock sits directly in the CMS area so it covers the sidebar and top bar too */}
                 <IdleLock />
+                <AskDialog />
 
                 {/* ── Echo / notification listener ── */}
                 {echoReady && (
@@ -772,210 +789,61 @@ export default function AdminLayout({
                     <Softphone adminId={auth.user.id} echoReady={echoReady} />
                 )}
 
-                {/* ── Toast notifications ── */}
-                <AnimatePresence>
+                {/* ── Short messages ── */}
+                <Notices>
                     {showToast && flash?.success && (
-                        <motion.div
-                            key="toast-success"
-                            initial={{ opacity: 0, y: -16, scale: 0.95 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{
-                                opacity: 0,
-                                y: -8,
-                                scale: 0.95,
-                                transition: { duration: 0.2 },
-                            }}
-                            className="fixed top-5 right-5 z-[200] flex max-w-sm min-w-[300px] items-start gap-3 overflow-hidden rounded-xl border border-emerald-500/25 bg-[#060c1a]/95 p-4 shadow-2xl backdrop-blur-xl"
-                            style={{
-                                boxShadow: '0 0 40px rgba(16,185,129,0.12)',
-                            }}
+                        <Notice
+                            key="success"
+                            title="Done"
+                            onClose={() => setShowToast(false)}
                         >
-                            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/60 to-transparent" />
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15">
-                                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <p className="font-mono text-[10px] tracking-[0.2em] text-emerald-400 uppercase">
-                                    Success
-                                </p>
-                                <p className="mt-0.5 text-sm text-slate-200">
-                                    {flash.success}
-                                </p>
-                            </div>
-                            <button
-                                aria-label="Close"
-                                onClick={() => setShowToast(false)}
-                                className="shrink-0 text-slate-500 hover:text-slate-300"
-                            >
-                                <X className="h-4 w-4" />
-                            </button>
-                        </motion.div>
+                            {flash.success}
+                        </Notice>
                     )}
-                    {flash?.error && (
-                        <motion.div
-                            key="toast-error"
-                            initial={{ opacity: 0, y: -16, scale: 0.95 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{
-                                opacity: 0,
-                                scale: 0.95,
-                                transition: { duration: 0.2 },
-                            }}
-                            className="fixed top-5 right-5 z-[200] flex max-w-sm min-w-[300px] items-start gap-3 overflow-hidden rounded-xl border border-red-500/25 bg-[#060c1a]/95 p-4 shadow-2xl backdrop-blur-xl"
-                            style={{
-                                boxShadow: '0 0 40px rgba(239,68,68,0.1)',
-                            }}
+                    {flash?.error && closedError !== flash && (
+                        <Notice
+                            key="error"
+                            error
+                            title="That did not work"
+                            onClose={() => setClosedError(flash)}
                         >
-                            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-500/60 to-transparent" />
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-500/15">
-                                <AlertCircle className="h-4 w-4 text-red-400" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <p className="font-mono text-[10px] tracking-[0.2em] text-red-400 uppercase">
-                                    Error
-                                </p>
-                                <p className="mt-0.5 text-sm text-slate-200">
-                                    {flash.error}
-                                </p>
-                            </div>
-                        </motion.div>
+                            {flash.error}
+                        </Notice>
                     )}
-
-                    {/* ── New message notification toast ── */}
                     {msgToast.show && (
-                        <motion.div
-                            key="toast-new-message"
-                            initial={{ opacity: 0, x: 60, scale: 0.95 }}
-                            animate={{ opacity: 1, x: 0, scale: 1 }}
-                            exit={{
-                                opacity: 0,
-                                x: 60,
-                                scale: 0.95,
-                                transition: { duration: 0.25 },
-                            }}
-                            className="fixed top-20 right-5 z-[200] w-80 overflow-hidden rounded-xl border border-cyan-500/30 bg-[#060c1a]/98 shadow-2xl backdrop-blur-xl"
-                            style={{
-                                boxShadow:
-                                    '0 0 50px rgba(6,182,212,0.18), 0 0 100px rgba(6,182,212,0.06)',
-                            }}
+                        <Notice
+                            key="message"
+                            icon={MessageSquare}
+                            title="New chat message"
+                            href={CHAT_PAGE_PATH}
+                            onClose={() => setMsgToast({ show: false })}
                         >
-                            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/80 to-transparent" />
-                            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
-                            <Link
-                                href={CHAT_PAGE_PATH}
-                                onClick={() => setMsgToast({ show: false })}
-                                className="flex items-start gap-3 p-4"
-                            >
-                                <div className="relative shrink-0">
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/15">
-                                        <MessageSquare className="h-4 w-4 text-cyan-400" />
-                                    </div>
-                                    <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5 items-center justify-center">
-                                        <span className="absolute inline-flex h-2.5 w-2.5 animate-ping rounded-full bg-cyan-400 opacity-60" />
-                                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-400" />
-                                    </span>
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-mono text-[9px] tracking-[0.25em] text-cyan-400/80 uppercase">
-                                        Incoming Transmission
-                                    </p>
-                                    <p className="mt-0.5 text-sm font-medium text-white">
-                                        {msgToast.name
-                                            ? msgToast.name
-                                            : 'A customer'}{' '}
-                                        <span className="font-normal text-slate-300">
-                                            sent a message
-                                        </span>
-                                    </p>
-                                    <p className="mt-1.5 font-mono text-[9px] tracking-[0.18em] text-violet-400/60 uppercase">
-                                        Tap to open channel →
-                                    </p>
-                                </div>
-                            </Link>
-                            <button
-                                aria-label="Close"
-                                onClick={() => setMsgToast({ show: false })}
-                                className="absolute top-3 right-3 rounded p-0.5 text-slate-600 transition-colors hover:text-slate-300"
-                            >
-                                <X className="h-3.5 w-3.5" />
-                            </button>
-                        </motion.div>
+                            {msgToast.name || 'A customer'} sent a message. Open
+                            the chat.
+                        </Notice>
                     )}
-
-                    {/* ── New payment notification toast ── */}
                     {paymentToast.show && (
-                        <motion.div
-                            key="toast-new-payment"
-                            initial={{ opacity: 0, x: 60, scale: 0.95 }}
-                            animate={{ opacity: 1, x: 0, scale: 1 }}
-                            exit={{
-                                opacity: 0,
-                                x: 60,
-                                scale: 0.95,
-                                transition: { duration: 0.25 },
-                            }}
-                            className="fixed top-48 right-5 z-[200] w-80 overflow-hidden rounded-xl border border-emerald-500/30 bg-[#060c1a]/98 shadow-2xl backdrop-blur-xl"
-                            style={{
-                                boxShadow:
-                                    '0 0 50px rgba(16,185,129,0.18), 0 0 100px rgba(16,185,129,0.06)',
-                            }}
+                        <Notice
+                            key="payment"
+                            icon={DollarSign}
+                            title="Payment received"
+                            href="/admin/transactions"
+                            onClose={() => setPaymentToast({ show: false })}
                         >
-                            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent" />
-                            <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
-                            <Link
-                                href="/admin/transactions"
-                                onClick={() => setPaymentToast({ show: false })}
-                                className="flex items-start gap-3 p-4"
-                            >
-                                <div className="relative shrink-0">
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15">
-                                        <DollarSign className="h-4 w-4 text-emerald-400" />
-                                    </div>
-                                    <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5 items-center justify-center">
-                                        <span className="absolute inline-flex h-2.5 w-2.5 animate-ping rounded-full bg-emerald-400 opacity-60" />
-                                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                                    </span>
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-mono text-[9px] tracking-[0.25em] text-emerald-400/80 uppercase">
-                                        Payment Received
-                                    </p>
-                                    <p className="mt-0.5 text-sm font-medium text-white">
-                                        {paymentToast.name
-                                            ? paymentToast.name
-                                            : 'A customer'}{' '}
-                                        <span className="font-normal text-slate-300">
-                                            paid
-                                        </span>{' '}
-                                        {paymentToast.amount && (
-                                            <span className="font-semibold text-emerald-400">
-                                                {paymentToast.currency}{' '}
-                                                {Number(
-                                                    paymentToast.amount,
-                                                ).toLocaleString()}
-                                            </span>
-                                        )}
-                                    </p>
-                                    {paymentToast.service && (
-                                        <p className="mt-0.5 truncate text-xs text-slate-400">
-                                            {paymentToast.service}
-                                        </p>
-                                    )}
-                                    <p className="mt-1.5 font-mono text-[9px] tracking-[0.18em] text-violet-400/60 uppercase">
-                                        Tap to view transaction →
-                                    </p>
-                                </div>
-                            </Link>
-                            <button
-                                aria-label="Close"
-                                onClick={() => setPaymentToast({ show: false })}
-                                className="absolute top-3 right-3 rounded p-0.5 text-slate-600 transition-colors hover:text-slate-300"
-                            >
-                                <X className="h-3.5 w-3.5" />
-                            </button>
-                        </motion.div>
+                            {paymentToast.name || 'A customer'} paid{' '}
+                            {paymentToast.amount && (
+                                <strong>
+                                    {paymentToast.currency}{' '}
+                                    {Number(
+                                        paymentToast.amount,
+                                    ).toLocaleString()}
+                                </strong>
+                            )}
+                            {paymentToast.service &&
+                                ` for ${paymentToast.service}`}
+                        </Notice>
                     )}
-                </AnimatePresence>
+                </Notices>
 
                 {/* ── Mobile overlay ── */}
                 <AnimatePresence>

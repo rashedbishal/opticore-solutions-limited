@@ -269,12 +269,7 @@ export function BlogForm({
                         />
                     </div>
 
-                    <div className="flex gap-4 border-t border-violet-500/10 pt-4">
-                        <SaveAction
-                            label={isEditing ? 'Update Blog' : 'Save Post'}
-                            disabled={processing}
-                            processing={processing}
-                        />
+                    <div className="flex justify-end gap-4 border-t border-violet-500/10 pt-4">
                         {onDone ? (
                             <CancelAction onClick={onDone} label="Cancel" />
                         ) : (
@@ -283,6 +278,11 @@ export function BlogForm({
                                 label="Cancel"
                             />
                         )}
+                        <SaveAction
+                            label={isEditing ? 'Update Blog' : 'Save Post'}
+                            disabled={processing}
+                            processing={processing}
+                        />
                     </div>
                 </form>
             </div>

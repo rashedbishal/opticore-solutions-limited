@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 interface Props {
@@ -48,8 +49,11 @@ export default function Files({ project, folders, files }: Props) {
                                 <button
                                     type="button"
                                     className="text-xs text-red-300"
-                                    onClick={() =>
-                                        window.confirm(`Delete ${f.name}?`) &&
+                                    onClick={async () =>
+                                        (await ask(`Delete ${f.name}?`, {
+                                            yes: 'Delete file',
+                                            danger: true,
+                                        })) &&
                                         router.delete(
                                             routes.destroy.url(f.id),
                                             {

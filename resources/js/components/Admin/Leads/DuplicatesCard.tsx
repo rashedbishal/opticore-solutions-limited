@@ -1,8 +1,9 @@
 import type { LeadDetail, LeadDuplicate } from '@/types/leads';
 import { Link, router } from '@inertiajs/react';
-import { AnimatePresence, m as motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { Copy, GitMerge } from 'lucide-react';
 import { useState } from 'react';
+import { CmsModalFrame } from '@/components/Admin/CmsModal';
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '@/components/Admin/Leads/ui';
 import { CancelAction } from '@/components/Admin/RowActions';
 import { formatDate } from '@/lib/leadColors';
@@ -125,141 +126,128 @@ function MergeDialog({
     };
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            onClick={onClose}
+        <CmsModalFrame
+            onClose={onClose}
+            label="Merge two leads"
+            className="max-w-xl"
         >
-            <motion.div
-                initial={{ scale: 0.96, y: 8 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.96, y: 8 }}
-                onClick={(e) => e.stopPropagation()}
-                className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-violet-500/25 bg-[#070a17] p-5 shadow-2xl"
-            >
-                <h2 className="text-lg font-semibold text-white">
-                    Merge two leads
-                </h2>
-                <p className="mt-1 text-sm text-zinc-400">
-                    Notes, messages, deals, tasks, tags, consents and history
-                    all move to the lead you keep. The other one is hidden, not
-                    deleted.
-                </p>
+            <h2 className="text-lg font-semibold text-white">
+                Merge two leads
+            </h2>
+            <p className="mt-1 text-sm text-zinc-400">
+                Notes, messages, deals, tasks, tags, consents and history all
+                move to the lead you keep. The other one is hidden, not deleted.
+            </p>
 
-                <p className="mt-4 mb-2 text-xs font-medium tracking-wide text-zinc-400 uppercase">
-                    Which lead do you keep?
-                </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {(
+            <p className="mt-4 mb-2 text-xs font-medium tracking-wide text-zinc-400 uppercase">
+                Which lead do you keep?
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {(
+                    [
+                        ['this', lead.identifier, lead.name],
                         [
-                            ['this', lead.identifier, lead.name],
-                            [
-                                'other',
-                                duplicate.other.identifier,
-                                duplicate.other.name,
-                            ],
-                        ] as const
-                    ).map(([value, identifier, name]) => (
-                        <button
-                            key={value}
-                            type="button"
-                            onClick={() => {
-                                setKeep(value);
-                                setChoices({});
-                            }}
-                            className={`rounded-lg border px-3 py-2 text-left ${
-                                keep === value
-                                    ? 'border-violet-400/60 bg-violet-500/10'
-                                    : 'border-white/10 hover:border-white/20'
-                            }`}
-                        >
-                            <p className="font-mono text-xs text-cyan-300">
-                                {identifier}
-                            </p>
-                            <p className="truncate text-sm text-white">
-                                {name}
-                            </p>
-                        </button>
-                    ))}
-                </div>
-
-                {Object.keys(conflicts).length > 0 && (
-                    <>
-                        <p className="mt-5 mb-2 text-xs font-medium tracking-wide text-zinc-400 uppercase">
-                            These details differ — pick one of each
-                        </p>
-                        <div className="space-y-3">
-                            {Object.entries(conflicts).map(([key, c]) => (
-                                <div key={key}>
-                                    <p className="mb-1 text-xs text-zinc-500">
-                                        {c.label}
-                                    </p>
-                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                        {(
-                                            [
-                                                [
-                                                    'survivor',
-                                                    c.survivor,
-                                                    kept.identifier,
-                                                ],
-                                                [
-                                                    'loser',
-                                                    c.loser,
-                                                    removed.identifier,
-                                                ],
-                                            ] as const
-                                        ).map(([side, value, from]) => {
-                                            const selected =
-                                                (choices[key] ?? 'survivor') ===
-                                                side;
-
-                                            return (
-                                                <button
-                                                    key={side}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setChoices({
-                                                            ...choices,
-                                                            [key]: side,
-                                                        })
-                                                    }
-                                                    className={`rounded-lg border px-3 py-2 text-left text-sm ${
-                                                        selected
-                                                            ? 'border-violet-400/60 bg-violet-500/10 text-white'
-                                                            : 'border-white/10 text-zinc-400 hover:border-white/20'
-                                                    }`}
-                                                >
-                                                    <span className="block break-words">
-                                                        {value || '—'}
-                                                    </span>
-                                                    <span className="font-mono text-[10px] text-zinc-500">
-                                                        from {from}
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                )}
-
-                <div className="mt-6 flex justify-end gap-2">
-                    <CancelAction label="Cancel" onClick={onClose} />
+                            'other',
+                            duplicate.other.identifier,
+                            duplicate.other.name,
+                        ],
+                    ] as const
+                ).map(([value, identifier, name]) => (
                     <button
+                        key={value}
                         type="button"
-                        disabled={processing}
-                        onClick={submit}
-                        className={PRIMARY_BUTTON}
+                        onClick={() => {
+                            setKeep(value);
+                            setChoices({});
+                        }}
+                        className={`rounded-lg border px-3 py-2 text-left ${
+                            keep === value
+                                ? 'border-violet-400/60 bg-violet-500/10'
+                                : 'border-white/10 hover:border-white/20'
+                        }`}
                     >
-                        <GitMerge className="h-4 w-4" /> Merge into{' '}
-                        {kept.identifier}
+                        <p className="font-mono text-xs text-cyan-300">
+                            {identifier}
+                        </p>
+                        <p className="truncate text-sm text-white">{name}</p>
                     </button>
-                </div>
-            </motion.div>
-        </motion.div>
+                ))}
+            </div>
+
+            {Object.keys(conflicts).length > 0 && (
+                <>
+                    <p className="mt-5 mb-2 text-xs font-medium tracking-wide text-zinc-400 uppercase">
+                        These details differ — pick one of each
+                    </p>
+                    <div className="space-y-3">
+                        {Object.entries(conflicts).map(([key, c]) => (
+                            <div key={key}>
+                                <p className="mb-1 text-xs text-zinc-500">
+                                    {c.label}
+                                </p>
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    {(
+                                        [
+                                            [
+                                                'survivor',
+                                                c.survivor,
+                                                kept.identifier,
+                                            ],
+                                            [
+                                                'loser',
+                                                c.loser,
+                                                removed.identifier,
+                                            ],
+                                        ] as const
+                                    ).map(([side, value, from]) => {
+                                        const selected =
+                                            (choices[key] ?? 'survivor') ===
+                                            side;
+
+                                        return (
+                                            <button
+                                                key={side}
+                                                type="button"
+                                                onClick={() =>
+                                                    setChoices({
+                                                        ...choices,
+                                                        [key]: side,
+                                                    })
+                                                }
+                                                className={`rounded-lg border px-3 py-2 text-left text-sm ${
+                                                    selected
+                                                        ? 'border-violet-400/60 bg-violet-500/10 text-white'
+                                                        : 'border-white/10 text-zinc-400 hover:border-white/20'
+                                                }`}
+                                            >
+                                                <span className="block break-words">
+                                                    {value || '—'}
+                                                </span>
+                                                <span className="font-mono text-[10px] text-zinc-500">
+                                                    from {from}
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </>
+            )}
+
+            <div className="mt-6 flex justify-end gap-2">
+                <CancelAction label="Cancel" onClick={onClose} />
+                <button
+                    type="button"
+                    disabled={processing}
+                    onClick={submit}
+                    className={PRIMARY_BUTTON}
+                >
+                    <GitMerge className="h-4 w-4" /> Merge into{' '}
+                    {kept.identifier}
+                </button>
+            </div>
+        </CmsModalFrame>
     );
 }

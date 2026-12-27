@@ -97,12 +97,7 @@ export function ServiceForm({
                     />
                 </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-                <SaveAction
-                    label="Create and add questions"
-                    disabled={processing}
-                    processing={processing}
-                />
+            <div className="flex flex-wrap items-center justify-end gap-3">
                 {onDone ? (
                     <CancelAction onClick={onDone} label="Cancel" />
                 ) : (
@@ -111,6 +106,11 @@ export function ServiceForm({
                         label="Cancel"
                     />
                 )}
+                <SaveAction
+                    label="Create and add questions"
+                    disabled={processing}
+                    processing={processing}
+                />
             </div>
         </form>
     );
