@@ -160,6 +160,13 @@ class Evaluations
 
         $evaluation->update(['status' => 'published', 'published_at' => now(), 'total_score' => $this->finalScore($evaluation)]);
 
+        // The employee is told their result is published (and that they may appeal it).
+        $account = $evaluation->employee?->account;
+
+        if ($account !== null) {
+            rescue(fn () => app(OrderNotifications::class)->toStaff($account, "Your evaluation for {$evaluation->period} is published", 'Your evaluation is ready', ["Your evaluation for {$evaluation->period} is published. You can read it and, if you disagree, appeal it within the appeal window."], 'Open my evaluations', url('/staff/evaluations')));
+        }
+
         return $evaluation;
     }
 
@@ -277,6 +284,13 @@ class Evaluations
                 Evaluation::query()->whereKey($appeal->evaluation_id)->update(['status' => 'draft', 'published_at' => null]);
             }
         });
+
+        // The employee is told how their appeal was answered.
+        $account = Evaluation::query()->with('employee.account')->find($appeal->evaluation_id)?->employee?->account;
+
+        if ($account !== null) {
+            rescue(fn () => app(OrderNotifications::class)->toStaff($account, 'Your evaluation appeal was answered', 'Your appeal was answered', [$reopen ? 'HR is reviewing your evaluation again.' : 'HR looked at your appeal and the result stands.', "HR's answer: {$response}"], 'Open my evaluations', url('/staff/evaluations')));
+        }
 
         return $appeal;
     }

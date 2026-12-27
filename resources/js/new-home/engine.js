@@ -26,10 +26,10 @@ import { initSproutReveal } from './parts/sproutReveal.js';
 import { initClientsSection } from './parts/clientsSection.js';
 import { initServiceModal } from './parts/serviceModal.js';
 
-export function startNewHome(videos, services) {
+export function startNewHome(videos, services, brands) {
     // the values the parts share (cleanups, PHONE, the CMS's videos, the clip pools) are made afresh for this start
     // (shared.js)
-    const cleanups = beginStart(videos, services);
+    const cleanups = beginStart(videos, services, brands);
 
     // ---- how each part is started ----
     // In the demo every script is its own <script>: one that fails does not stop the others. Here they share one

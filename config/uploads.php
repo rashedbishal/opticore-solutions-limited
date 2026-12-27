@@ -22,6 +22,9 @@ return [
     // HR documents about one employee.
     'hr_document' => ['extensions' => ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'], 'max_kb' => 20480],
 
+    // A file a client attaches to a 'file' question of a service order form.
+    'order_form' => ['extensions' => [...$documents, 'zip'], 'max_kb' => 20480],
+
     // Pictures and a PDF attached to an offer email.
     'email_attachment' => ['extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif'], 'max_kb' => 10240],
 ];

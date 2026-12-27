@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Expense;
+use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\OrderRefund;
 use App\Models\OrderRequest;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Money received and direct project costs, grouped five ways (FIN-16). Income
  * counts when it arrives (FIN-06); staff time is not a project cost (FIN-07).
- * BDT only, like the books.
+ * In BDT, worked out like the books: foreign payments at the invoice's rate, VAT left out of income.
  */
 class ProfitBreakdown
 {
@@ -100,14 +101,37 @@ class ProfitBreakdown
         $zero = BigDecimal::zero();
         $event = fn (?string $order, string $date, BigDecimal $income, BigDecimal $cost): array => ['order' => $order, 'month' => substr($date, 0, 7), 'income' => $income, 'cost' => $cost];
 
+        // Income is worked out as the books do (BookKeeping): a payment in a foreign currency at the invoice's own
+        // rate, and without the VAT in it (VAT is not income).
         $payments = InvoicePayment::withoutGlobalScopes()->with(['invoice' => fn ($q) => $q->withoutGlobalScopes()])->whereBetween('received_on', [$from, $to])->get()
-            ->filter(fn (InvoicePayment $p): bool => $p->invoice?->currency === 'BDT')
-            ->map(fn (InvoicePayment $p): array => $event($p->invoice->service_order_id, (string) $p->received_on, BigDecimal::of($p->amount)->plus($p->tax_withheld), $zero));
+            ->map(function (InvoicePayment $p) use ($event, $zero): ?array {
+                $invoice = $p->invoice;
+
+                if ($invoice === null) {
+                    return null;
+                }
+
+                $rate = $invoice->currency === 'BDT' ? BigDecimal::one() : BigDecimal::of((string) ($invoice->getAttribute('exchange_rate') ?? '0'));
+
+                if ($rate->isLessThanOrEqualTo(0)) {
+                    return null; // (no rate was entered: the books leave it for the accountant too)
+                }
+
+                $total = BigDecimal::of($p->amount)->multipliedBy($rate)->toScale(2, RoundingMode::HalfUp)->plus(BigDecimal::of($p->tax_withheld)->multipliedBy($rate)->toScale(2, RoundingMode::HalfUp));
+                $vat = BigDecimal::of($invoice->amount)->isZero() ? $zero : $total->multipliedBy($invoice->vat_amount)->dividedBy($invoice->amount, 2, RoundingMode::HalfUp);
+
+                return $event($invoice->service_order_id, (string) $p->received_on, $total->minus($vat), $zero);
+            })->filter();
 
         $refunds = OrderRefund::query()->whereBetween('refunded_on', [$from, $to])->get();
-        $bdt = ServiceOrder::withoutGlobalScopes()->whereIn('id', $refunds->pluck('service_order_id'))->where('currency', 'BDT')->pluck('id')->flip();
-        $refunds = $refunds->filter(fn (OrderRefund $r): bool => $bdt->has($r->service_order_id))
-            ->map(fn (OrderRefund $r): array => $event($r->service_order_id, $r->refunded_on->toDateString(), $zero->minus($r->amount), $zero));
+        $currencies = ServiceOrder::withoutGlobalScopes()->whereIn('id', $refunds->pluck('service_order_id'))->pluck('currency', 'id');
+        $rates = Invoice::withoutGlobalScopes()->whereIn('service_order_id', $refunds->pluck('service_order_id'))->whereNotNull('exchange_rate')->orderBy('issued_at')->pluck('exchange_rate', 'service_order_id');
+        $refunds = $refunds->map(function (OrderRefund $r) use ($event, $zero, $currencies, $rates): ?array {
+            $currency = $currencies[$r->service_order_id] ?? null;
+            $rate = $currency === 'BDT' ? '1' : ($rates[$r->service_order_id] ?? null);
+
+            return $currency === null || $rate === null ? null : $event($r->service_order_id, $r->refunded_on->toDateString(), $zero->minus(BigDecimal::of($r->amount)->multipliedBy($rate)->toScale(2, RoundingMode::HalfUp)), $zero);
+        })->filter();
 
         $expenses = Expense::query()->whereNotNull('project_id')->whereIn('status', ['approved', 'reimbursed'])->whereBetween('spent_on', [$from, $to])->get();
         $orderOf = Project::withoutGlobalScopes()->whereIn('id', $expenses->pluck('project_id'))->pluck('service_order_id', 'id');

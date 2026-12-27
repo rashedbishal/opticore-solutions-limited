@@ -26,7 +26,8 @@ class OrderDrafts
             throw new LogicException('This service cannot be ordered yet.');
         }
 
-        $open = OrderDraft::withoutGlobalScopes()->where('company_id', $company->id)->count();
+        // (open = not deleted: withoutGlobalScopes() also removes the soft-delete filter, so it has to be put back)
+        $open = OrderDraft::withoutGlobalScopes()->where('company_id', $company->id)->whereNull('deleted_at')->count();
 
         if ($open >= (int) config('orders.max_open_drafts')) {
             throw new LogicException('You have reached the limit of open drafts. Finish or delete one first.');
@@ -67,7 +68,7 @@ class OrderDrafts
             throw new LogicException('This service cannot be ordered yet.');
         }
 
-        $count = OrderDraft::withoutGlobalScopes()->where('parent_draft_id', $main->id)->count() + 1;
+        $count = OrderDraft::withoutGlobalScopes()->where('parent_draft_id', $main->id)->whereNull('deleted_at')->count() + 1;
 
         if ($count >= (int) config('orders.max_services_per_order')) {
             throw new LogicException('That is the most services one order can hold.');
@@ -94,6 +95,21 @@ class OrderDrafts
     public function save(OrderDraft $draft, array $answers): array
     {
         $this->syncToLatestForm($draft);
+
+        // A file answer is the stored file's path: only one inside this company's own folder, that really exists.
+        $fileErrors = [];
+
+        foreach ($draft->formVersion->form()->fields() as $field) {
+            $value = $answers[$field['key']] ?? null;
+
+            if ($field['type'] === 'file' && is_string($value) && $value !== '' && (! OrderFiles::belongsTo($value, (string) $draft->company_id) || ! OrderFiles::exists($value))) {
+                $fileErrors[$field['key']] = "{$field['label']}: that file is not available. Upload it again.";
+            }
+        }
+
+        if ($fileErrors !== []) {
+            return $fileErrors;
+        }
 
         $result = $draft->formVersion->form()->validate($answers, partial: true);
 

@@ -21,8 +21,8 @@ class EmergencyControls
         return (AgencySettings::all()[$key] ?? '0') === '1';
     }
 
-    public static function set(string $key, bool $on): void
+    public static function set(string $key, bool $on, ?string $reason = null): void
     {
-        AgencySettings::set($key, $on ? 1 : 0);
+        AgencySettings::set($key, $on ? 1 : 0, $reason);
     }
 }

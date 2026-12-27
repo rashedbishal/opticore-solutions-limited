@@ -19,7 +19,7 @@ class ProjectMilestoneController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'sub_project_id' => ['nullable', 'string'],
             'due_on' => ['nullable', 'date'],
-            'owner_employee_id' => ['nullable', 'integer', 'exists:employees,id'],
+            'owner_employee_id' => ['nullable', 'integer', 'exists:admin.employees,id'],
             'client_facing' => ['boolean'],
         ]);
         $sub = isset($validated['sub_project_id']) ? $project->subProjects()->findOrFail($validated['sub_project_id']) : null;
@@ -34,7 +34,7 @@ class ProjectMilestoneController extends Controller
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
             'due_on' => ['sometimes', 'nullable', 'date'],
-            'owner_employee_id' => ['sometimes', 'nullable', 'integer', 'exists:employees,id'],
+            'owner_employee_id' => ['sometimes', 'nullable', 'integer', 'exists:admin.employees,id'],
             'client_facing' => ['sometimes', 'boolean'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);

@@ -417,7 +417,8 @@ export default function CreateOfferModal({
                             className="p-6"
                         >
                             <p className="mb-4 text-sm font-medium text-zinc-300">
-                                Select the service category (optional)
+                                Select the service category (required: the paid
+                                offer becomes the order and project in it)
                             </p>
 
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -1140,7 +1141,10 @@ export default function CreateOfferModal({
                                 goTo(3);
                             }
                         }}
-                        disabled={step === 2 && paymentType === null}
+                        disabled={
+                            (step === 1 && categorySlug === null) ||
+                            (step === 2 && paymentType === null)
+                        }
                         className={DIALOG_PRIMARY_BUTTON}
                     >
                         Continue

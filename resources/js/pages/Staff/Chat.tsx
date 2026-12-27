@@ -22,6 +22,7 @@ interface Props {
     messages: {
         id: number;
         mine: boolean;
+        seen_by?: string[];
         sender: string;
         body: string;
         file?: string | null;
@@ -376,6 +377,15 @@ export default function StaffChat({
                                         <p className="whitespace-pre-wrap">
                                             {m.body}
                                         </p>
+                                        {m.mine &&
+                                            (m.seen_by?.length ?? 0) > 0 && (
+                                                <p className="text-[10px] text-theme-muted">
+                                                    Seen
+                                                    {room?.is_group
+                                                        ? ` by ${m.seen_by?.join(', ')}`
+                                                        : ''}
+                                                </p>
+                                            )}
                                         {m.file && (
                                             <a
                                                 href={`/staff/chat/files/${m.id}`}

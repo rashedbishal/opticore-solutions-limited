@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\AdminPermissions;
+use App\Support\AdminSections;
 use App\Support\ModuleFlags;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,8 +15,8 @@ class EnsureAdminHasPermission
     /**
      * Derive the CMS section permission key from the current route name
      * (the segment immediately following `admin.`) and ensure the
-     * authenticated admin can access it. Dashboard, and any route whose
-     * derived key isn't a registered section, are always allowed.
+     * authenticated admin can access it. Any route whose derived key isn't a
+     * registered section is allowed; the dashboard needs at least one section.
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -53,7 +54,15 @@ class EnsureAdminHasPermission
             return $next($request);
         }
 
-        if ($key === 'dashboard' || ! AdminPermissions::isValidKey($key)) {
+        // The dashboard (revenue, applications, client workflow) lives in Overview, which belongs to anyone who holds
+        // some CMS section. A staff account with no section at all (an ordinary employee) is refused.
+        if ($key === 'dashboard') {
+            abort_if(AdminSections::rolesFor($admin) === [], 403);
+
+            return $next($request);
+        }
+
+        if (! AdminPermissions::isValidKey($key)) {
             return $next($request);
         }
 

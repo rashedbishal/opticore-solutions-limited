@@ -4,13 +4,15 @@ Opens every screen (public site, client portal, staff portal, CMS) at 25 sizes f
 landscape and foldable, and lists layout faults: sideways scrolling, controls off the screen or cut off, clipped or
 squeezed text, tiny text, overlapping controls, small touch targets, missing labels, broken images and console errors.
 
-It uses **throwaway local databases** whose names contain `uiaudit`; `seed.php` refuses any other database. Requests to
+It uses **throwaway local databases** whose names contain `uiaudit`; `seed.php` refuses any other database except a
+developer's own (`_saadman`). Requests to
 other websites are blocked, so no analytics or payment calls are made.
 
 | File          | What it does                                                                  |
 | ------------- | ----------------------------------------------------------------------------- |
 | `sizes.mjs`   | The screen sizes                                                              |
 | `seed.php`    | Fills the databases with long names, large amounts and every state            |
+| `demo.php`    | Adds plenty of fake data on top of `seed.php`: a year of business, with images |
 | `pages.php`   | Lists every screen with a real id from those databases                        |
 | `measure.mjs` | The checks, run inside the page                                               |
 | `crawl.mjs`   | `login`, `measure` or `shots` for one area; `AUDIT_SHARD=1/3` splits the work |
@@ -28,3 +30,11 @@ other websites are blocked, so no analytics or payment calls are made.
 5. `node e2e/audit/crawl.mjs login admin` (also `staff`, `client`), then
    `node e2e/audit/crawl.mjs measure admin`, then `node e2e/audit/report.mjs`.
    A third argument limits it to matching pages: `measure admin '^/admin/invoices$'`.
+
+## A database full of fake data, for looking at the app by hand
+
+`opticoresolutions_saadman`, `_saadman_admin` and `_saadman_meal` on the shared Postgres server hold it. To rebuild:
+export the `DB_*` names as above with an empty set of databases, then run step 2 followed by
+`php artisan tinker --execute "require base_path('e2e/audit/demo.php');"`. All people and companies are invented and
+every address ends in `example.test`. The accounts are `audit-admin@example.test` (CMS), `audit-staff@example.test`
+(staff portal) and `audit-client@example.test` (client); their shared password is `AUDIT_PASSWORD`.

@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { PHONE } from '../shared.js';
+import { PHONE, BRAND_LOGOS, LOGO_COLS, LOGO_EXTRA_FRAMES } from '../shared.js';
 
 /**
  * The brand story, after the purple circle has covered the screen (the user's sample):
@@ -28,33 +28,13 @@ export function initBrandStory(icon, backdrop) {
         SHRINK = [265, 295],
         CURVE = [295, 375],
         FRIENDS = [375, 425],
-        LOGOS_UP = [425, 525];
-    const CLEAR = [525, 545]; // at the end the curve rises on and sweeps the purple and headline away   // frames (see initLogoScroll)
-    // the logos: a 4-column grid in the cells of the sample's imaginary grid below the curve (columns
-    // across the middle 83% of the width; rows 24% of the height apart, the first centred 63.7% down)
-    const LOGOS = [
-        'google',
-        'apple',
-        'netflix',
-        'spotify',
-        'meta',
-        'samsung',
-        'intel',
-        'nvidia',
-        'airbnb',
-        'uber',
-        'paypal',
-        'shopify',
-        'dropbox',
-        'figma',
-        'tesla',
-        'youtube',
-        'github',
-        'visa',
-        'stripe',
-        'zoom',
-    ];
-    const COLS = 4,
+        LOGOS_UP = [425, 525 + LOGO_EXTRA_FRAMES]; // (longer with more than 20 logos, see shared.js)
+    const CLEAR = [525 + LOGO_EXTRA_FRAMES, 545 + LOGO_EXTRA_FRAMES]; // at the end the curve rises on and sweeps the purple and headline away   // frames (see initLogoScroll)
+    // the logos: a grid of the brands' logos from the CMS (Admin > Brands, newest first), in the cells of the sample's
+    // imaginary grid below the curve (columns across the middle 83% of the width; rows 24% of the height apart, the
+    // first centred 63.7% down). As many rows as the logos need; a last row that is not full is centred.
+    const LOGOS = BRAND_LOGOS;
+    const COLS = LOGO_COLS,
         GRID_X = [0.083, 0.917],
         ROW_1 = 0.637,
         ROW_PITCH = 0.242;
@@ -110,17 +90,16 @@ export function initBrandStory(icon, backdrop) {
     dots.style.cssText =
         'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:overlay;'; // (Overlay, like the text)
     const dctx = dots.getContext('2d');
-    // famous brand logos as placeholders (Simple Icons, free logo icons in their brand colours, self-hosted
-    // copies in public/new-home/logos), to be replaced by real clients' logos
+    // the brands' logos (WebP files made by the CMS); with none, the strip stays empty
     const logos = document.createElement('div');
     logos.className = 'oc-logos';
     logos.setAttribute('aria-hidden', 'true');
-    const logoImgs = LOGOS.map((slug) => {
+    const logoImgs = LOGOS.map((brand) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.alt = '';
         img.draggable = false;
-        img.src = `/new-home/logos/${slug}.svg`;
+        img.src = brand.logo;
         logos.appendChild(img);
         return img;
     });
@@ -423,10 +402,14 @@ export function initBrandStory(icon, backdrop) {
             logoImgs.forEach((img, i) => {
                 const col = i % COLS,
                     row = Math.floor(i / COLS);
+                // (a last row that is not full is centred)
+                const inRow = Math.min(COLS, logoImgs.length - row * COLS);
                 const x =
                     W *
                     (GRID_X[0] +
-                        ((GRID_X[1] - GRID_X[0]) * (col + 0.5)) / COLS);
+                        ((GRID_X[1] - GRID_X[0]) *
+                            (col + (COLS - inRow) / 2 + 0.5)) /
+                            COLS);
                 const y = H * (ROW_1 + row * ROW_PITCH) + shift;
                 img.style.left = x.toFixed(1) + 'px';
                 img.style.top = y.toFixed(1) + 'px';

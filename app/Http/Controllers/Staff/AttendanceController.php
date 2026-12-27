@@ -88,7 +88,7 @@ class AttendanceController extends Controller
     public function overtime(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'work_date' => ['required', 'date', 'before_or_equal:today'],
+            'work_date' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'hours' => ['required', 'numeric', 'between:0.25,16'],
             'note' => ['required', 'string', 'max:255'],
         ]);

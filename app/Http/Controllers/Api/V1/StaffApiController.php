@@ -19,6 +19,7 @@ use App\Models\ProjectTask;
 use App\Models\StaffChatMessage;
 use App\Models\StaffChatRoom;
 use App\Models\StaffNotice;
+use App\Rules\GenuineUpload;
 use App\Support\AgencySettings;
 use App\Support\Announcements\Announcements;
 use App\Support\Attendance\AttendanceClock;
@@ -269,7 +270,7 @@ class StaffApiController extends Controller
         $validated = $request->validate([
             'expense_category_id' => ['required', 'integer', 'exists:expense_categories,id'],
             'amount' => ['required', 'numeric', 'min:1', 'max:100000000'],
-            'spent_on' => ['required', 'date', 'before_or_equal:today'],
+            'spent_on' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'description' => ['required', 'string', 'max:500'],
             'project_id' => ['nullable', 'string'],
             'receipt' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,pdf'],
@@ -322,7 +323,7 @@ class StaffApiController extends Controller
         $e = $this->employee($request);
         $model = StaffChatRoom::query()->findOrFail($room);
         abort_unless($chat->isMember($model, $e), 404);
-        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'extensions:'.implode(',', config('uploads.chat.extensions')), 'max:'.config('uploads.chat.max_kb')]]);
+        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'extensions:'.implode(',', config('uploads.chat.extensions')), new GenuineUpload, 'max:'.config('uploads.chat.max_kb')]]);
 
         $message = $chat->send($model, $e, (string) ($validated['body'] ?? ''), $request->file('file'));
 

@@ -83,7 +83,7 @@ it('does not create a duplicate task for the same transaction', function () {
     expect(Task::where('transaction_id', 'txn-duplicate')->count())->toBe(1);
 });
 
-it('does not create a task when the transaction has no category', function () {
+it('gives an offer paid without a category its work item under General', function () {
     User::factory()->create(['email' => 'client@example.com']);
 
     $transaction = createTaskGeneratorTransaction([
@@ -92,8 +92,8 @@ it('does not create a task when the transaction has no category', function () {
         'transaction_id' => 'txn-no-category',
     ]);
 
-    expect(TaskGenerator::createFromTransaction($transaction))->toBeNull();
-    $this->assertDatabaseMissing('tasks', ['transaction_id' => 'txn-no-category']);
+    expect(TaskGenerator::createFromTransaction($transaction))->not->toBeNull();
+    $this->assertDatabaseHas('tasks', ['transaction_id' => 'txn-no-category', 'category' => 'general']);
 });
 
 it('does not create a task when no user matches the transaction email', function () {

@@ -192,6 +192,9 @@ class UserController extends Controller
 
         $validated = $request->validate($rules);
         $payload = [];
+        $newRoles = [];
+        $newDirect = [];
+        $accessBefore = [];
 
         if ($canEditProfile) {
             $payload['name'] = $validated['name'];
@@ -220,6 +223,8 @@ class UserController extends Controller
             sort($newRoles);
             $newDirect = $permissions;
             sort($newDirect);
+            // what the access was before, for the change history (the reason alone does not say what changed)
+            $accessBefore = ['full_access' => (bool) $user->full_access, 'roles' => $user->customRoleNames(), 'extra_permissions' => $user->directPermissionNames(), 'sections' => $user->section_roles ?? [], 'lead_role' => $user->lead_role];
             $accessChanged = $payload['full_access'] !== (bool) $user->full_access
                 || $newDirect != $user->directPermissionNames()
                 || ($payload['section_roles'] ?? []) != ($user->section_roles ?? [])
@@ -235,11 +240,12 @@ class UserController extends Controller
         $user->update($payload);
 
         if ($canEditPermissions && ! $user->isMotherAdmin()) {
-            $user->setCustomRoles($newRoles ?? []);
+            $user->setCustomRoles($newRoles);
         }
 
         if (($accessChanged ?? false) === true) {
-            app(AuditLogger::class)->record($user, 'updated', [], ['access_changed_by' => $actor->name], $validated['reason']);
+            $accessAfter = ['full_access' => $payload['full_access'], 'roles' => $newRoles, 'extra_permissions' => $newDirect, 'sections' => $payload['section_roles'] ?? [], 'lead_role' => $payload['lead_role']];
+            app(AuditLogger::class)->record($user, 'updated', ['access' => $accessBefore], ['access' => $accessAfter, 'access_changed_by' => $actor->name], $validated['reason']);
             app(OrderNotifications::class)->toStaff($user, 'Your access was changed', 'Your access changed', ["{$actor->name} changed what you can open. Reason: {$validated['reason']}"], 'Open', url('/admin'));
         }
 

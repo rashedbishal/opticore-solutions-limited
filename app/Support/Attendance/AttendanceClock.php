@@ -29,7 +29,7 @@ class AttendanceClock
      * Called right after a correct password. Returns a message when this
      * person may not sign in from here today, otherwise records the start.
      */
-    public function onSignIn(Admin $admin, ?string $ip): ?string
+    public function onSignIn(Admin $admin, ?string $ip, bool $record = true): ?string
     {
         $employee = Employee::query()->where('admin_id', $admin->getKey())->first();
 
@@ -43,7 +43,10 @@ class AttendanceClock
             return 'You can only sign in from the office network, or on a remote day approved by HR.';
         }
 
-        $this->start($employee, $ip, $source);
+        // (with a two-step code still to come, the start is written once the code is right, not at the password)
+        if ($record) {
+            $this->start($employee, $ip, $source);
+        }
 
         return null;
     }

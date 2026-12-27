@@ -121,6 +121,11 @@ class Meetings
             throw ValidationException::withMessages(['assignee_employee_id' => 'Choose an active employee.']);
         }
 
+        // Only someone invited can be given an action: they must be able to open the meeting and tick it.
+        if ($assigneeId !== null && ! $meeting->attendees()->where('employee_id', $assigneeId)->exists()) {
+            throw ValidationException::withMessages(['assignee_employee_id' => 'Give the action to someone invited to this meeting.']);
+        }
+
         return $meeting->actions()->create(['title' => $title, 'assignee_employee_id' => $assigneeId, 'due_on' => $dueOn]);
     }
 

@@ -22,14 +22,13 @@ Backend bugs are only documented, in [BUGS.md](../agencyos/testing/BUGS.md).
 2. The staff portal, client portal and public pages by eye.
 3. One pass at all 25 sizes.
 
-## Waiting for a decision
+## Decided on 2026-12-27
 
-- Pushing to `main` (it deploys to the live site).
-- Small text: 9–10 px on 122 CMS pages. The type scale belongs to the fixed theme.
-- Small touch targets: sidebar section names and breadcrumbs are 15 px tall, text links 20 px.
-- The old logo on PDF invoices (a backend template).
+- Pushing to `main` is allowed for the first batch; the order of work stays fixes, automated tests, manual tests.
+- The smallest CMS text (9–10 px) may be raised and small tap areas enlarged.
+- PDF invoices use the new logo. Invoices already made are cached files and keep the old one.
+- The user's own fake data lives in a separate database, `opticoresolutions_saadman`.
 
-## Documented bugs that were in frontend code
+## Open backend bug found by this work
 
-BUG-006 (staff lock screen invisible), BUG-044 (filler text under every blog post) and BUG-050 (payment button spins
-for ever) are fixed on 2026-12-27, not yet released.
+BUG-052 (blank credential cards on the About page).

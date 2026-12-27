@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Leave. Year is January to December; allowance is fixed per employment type
- * and unused days expire. Holidays and off days inside a leave period count.
+ * and unused days expire. Holidays and weekly off days inside a leave period count; off days at its start or end do not.
  * The direct manager approves; a Team Leader's leave goes to a Super Admin.
  * Cancelling approved leave needs HR, and only then do the days come back.
  */
@@ -73,7 +73,25 @@ class Leaves
             throw ValidationException::withMessages(['from_date' => 'That date is too far in the past.']);
         }
 
-        $days = $halfDay ? '0.5' : (string) ($from->diffInDays($to) + 1);
+        // A weekly off day counts as leave only when it lies between leave days: off days at the start or the end of
+        // the period are not leave, and a period made only of off days is refused.
+        $offDays = $employee->offDays();
+        $start = $from->copy()->startOfDay();
+        $end = $to->copy()->startOfDay();
+
+        while ($start->lte($end) && in_array($start->dayOfWeek, $offDays, true)) {
+            $start->addDay();
+        }
+
+        while ($end->gte($start) && in_array($end->dayOfWeek, $offDays, true)) {
+            $end->subDay();
+        }
+
+        if ($start->gt($end)) {
+            throw ValidationException::withMessages(['from_date' => 'Those days are your weekly off days, so there is nothing to take leave for.']);
+        }
+
+        $days = $halfDay ? '0.5' : (string) ($start->diffInDays($end) + 1);
 
         if ($hours !== null) {
             $days = $this->hourlyDays($setting, $hours, $halfDay, $from, $to);
@@ -88,7 +106,9 @@ class Leaves
             throw ValidationException::withMessages(['from_date' => 'You already have leave on some of those days.']);
         }
 
-        return DB::connection('admin')->transaction(function () use ($employee, $leaveTypeId, $from, $to, $halfDay, $reason, $days, $hours): LeaveRequest {
+        $approverAccount = null;
+
+        $created = DB::connection('admin')->transaction(function () use ($employee, $leaveTypeId, $from, $to, $halfDay, $reason, $days, $hours, &$approverAccount): LeaveRequest {
             if (BigDecimal::of($this->balance($employee, $leaveTypeId, $from->year))->isLessThan($days)) {
                 throw ValidationException::withMessages(['leave_type_id' => 'You do not have enough days left of this leave this year.']);
             }
@@ -105,18 +125,85 @@ class Leaves
                 'status' => 'pending',
             ]);
 
-            $approver = $this->org->leaveApprover($employee)?->account;
+            // The approver is the direct manager; if they are on approved leave today, it goes to their own manager, and
+            // so on up, and to a Super Admin when nobody is left.
+            $approverEmployee = $this->org->leaveApprover($employee);
+            $away = false;
+
+            for ($step = 0; $approverEmployee !== null && $step < 6 && $this->onLeaveToday($approverEmployee); $step++) {
+                $away = true;
+                $approverEmployee = $this->org->leaveApprover($approverEmployee);
+            }
+
+            $approver = $approverEmployee?->account;
+            $approverAccount = $approver;
             $approval = $this->approvals->request(
                 $leave,
                 'leave',
                 $employee->account,
                 [$approver !== null ? 'admin:'.$approver->getKey() : 'super_admin'],
-                $hours === null ? "{$employee->full_name}: {$days} day(s) from {$from->toDateString()}" : "{$employee->full_name}: {$hours} hour(s) on {$from->toDateString()}",
+                ($hours === null ? "{$employee->full_name}: {$days} day(s) from {$from->toDateString()}" : "{$employee->full_name}: {$hours} hour(s) on {$from->toDateString()}").($away ? ' (the usual approver is on leave)' : ''),
             );
             $leave->update(['approval_request_id' => $approval->id]);
 
             return $leave;
         });
+
+        // The approver is told (by email and in the portal): an approval waiting for them.
+        $this->tell($this->approvers($approverAccount), 'Leave approval waiting for you', 'A leave request needs your decision', [
+            "{$employee->full_name} asks for {$days} day(s) of leave, from {$from->format('d M Y')} to {$to->format('d M Y')}.".($reason ? " Reason: {$reason}" : ''),
+        ], url('/staff/leave'), $employee->account);
+
+        return $created;
+    }
+
+    /**
+     * Who is asked to decide: the chosen approver, or the Super Admins (and the mother admin when there are none).
+     *
+     * @return array<int, Admin>
+     */
+    private function approvers(?Admin $approver): array
+    {
+        if ($approver !== null) {
+            return [$approver];
+        }
+
+        $supers = Admin::query()->where('is_super_admin', false)->where('full_access', true)->get();
+
+        return ($supers->isNotEmpty() ? $supers : Admin::query()->where('is_super_admin', true)->get())->all();
+    }
+
+    /**
+     * @param  array<int, Admin>  $to
+     * @param  array<int, string>  $lines
+     */
+    private function tell(array $to, string $subject, string $headline, array $lines, string $url, ?Admin $except = null): void
+    {
+        foreach ($to as $admin) {
+            if ($except !== null && $admin->is($except)) {
+                continue;
+            }
+
+            rescue(fn () => $this->notifications->toStaff($admin, $subject, $headline, $lines, 'Open', $url));
+        }
+    }
+
+    /** The employee is told how their request was decided. */
+    private function tellEmployee(LeaveRequest $leave, string $subject, string $headline, string $line): void
+    {
+        $account = $leave->employee?->account;
+
+        if ($account !== null) {
+            $this->tell([$account], $subject, $headline, [$line], url('/staff/leave'));
+        }
+    }
+
+    private function onLeaveToday(Employee $employee): bool
+    {
+        $today = now(config('app.timezone'))->toDateString();
+
+        return LeaveRequest::query()->where('employee_id', $employee->id)->where('status', 'approved')
+            ->whereDate('from_date', '<=', $today)->whereDate('to_date', '>=', $today)->exists();
     }
 
     /**
@@ -169,8 +256,20 @@ class Leaves
         }
 
         if ($leave->status === 'pending') {
-            $this->approvals->cancel(ApprovalRequest::on('admin')->findOrFail($leave->approval_request_id), $by->account);
+            $approval = ApprovalRequest::on('admin')->findOrFail($leave->approval_request_id);
+            $rule = (string) $approval->steps()->where('status', 'pending')->value('rule');
+            $this->approvals->cancel($approval, $by->account);
             $leave->update(['status' => 'cancelled']);
+
+            // The approver is told it was withdrawn.
+            $this->tell(
+                $this->approvers(str_starts_with($rule, 'admin:') ? Admin::query()->find((int) substr($rule, 6)) : null),
+                "{$by->full_name} withdrew a leave request",
+                'Leave request withdrawn',
+                ["{$by->full_name} withdrew the leave request from {$leave->from_date->format('d M Y')} to {$leave->to_date->format('d M Y')}."],
+                url('/staff/leave'),
+                $by->account,
+            );
 
             return $leave;
         }
@@ -196,16 +295,20 @@ class Leaves
             if ($result === ApprovalRequest::APPROVED) {
                 $leave->update(['status' => 'approved']);
                 $this->alertTeamLeader($leave);
+                $this->tellEmployee($leave, 'Your leave request was approved', 'Leave approved', "Your leave from {$leave->from_date->format('d M Y')} to {$leave->to_date->format('d M Y')} was approved.");
             } elseif ($result === ApprovalRequest::REJECTED) {
                 $leave->update(['status' => 'rejected']);
+                $this->tellEmployee($leave, 'Your leave request was refused', 'Leave refused', "Your leave from {$leave->from_date->format('d M Y')} to {$leave->to_date->format('d M Y')} was not approved.");
             }
         } elseif ($leave->status === 'cancel_requested') {
             $result = ApprovalRequest::on('admin')->find($leave->cancel_approval_request_id)?->status;
 
             if ($result === ApprovalRequest::APPROVED) {
                 $leave->update(['status' => 'cancelled']);
+                $this->tellEmployee($leave, 'Your leave was cancelled', 'Leave cancelled', "Your leave from {$leave->from_date->format('d M Y')} was cancelled and the days are back.");
             } elseif ($result === ApprovalRequest::REJECTED) {
                 $leave->update(['status' => 'approved']);
+                $this->tellEmployee($leave, 'Your cancellation was refused', 'Leave stays', "Your request to cancel the leave from {$leave->from_date->format('d M Y')} was refused; the leave stays.");
             }
         }
 

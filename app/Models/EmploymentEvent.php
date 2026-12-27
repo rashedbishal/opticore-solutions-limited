@@ -52,6 +52,11 @@ class EmploymentEvent extends Model
             $add('type', 'Employment type: '.$employee->employmentType()->value('name'), $today);
         }
 
+        if ($employee->wasChanged('reports_to_employee_id')) {
+            $manager = $employee->reports_to_employee_id === null ? null : Employee::query()->whereKey($employee->reports_to_employee_id)->value('full_name');
+            $add('manager', $manager === null ? 'Reports to nobody now' : 'Now reports to '.$manager, $today);
+        }
+
         if ($employee->wasChanged('status')) {
             $add('status', 'Status: '.$employee->status, $today);
         }

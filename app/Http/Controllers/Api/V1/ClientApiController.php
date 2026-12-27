@@ -262,6 +262,10 @@ class ClientApiController extends Controller
         abort_unless($project->delivered_at !== null && $room->isClientMember($project->id, $request->user()->id), 403);
         $validated = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:2000']]);
 
+        if (DB::table('project_reviews')->where('project_id', $project->id)->exists()) {
+            return response()->json(['message' => 'This project has already been reviewed.'], 409);
+        }
+
         DB::table('project_reviews')->insertOrIgnore(['project_id' => $project->id, 'user_id' => $request->user()->id, 'rating' => $validated['rating'], 'comment' => $validated['comment'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
 
         return response()->json(['data' => ['ok' => true]], 201);

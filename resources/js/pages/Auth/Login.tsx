@@ -2,16 +2,26 @@ import type { ReactNode } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import GuestLayout from '@/components/Layout/GuestLayout';
+import useHydrated from '@/hooks/useHydrated';
 
 export default function Login({ status }: { status?: string }) {
-    const { data, setData, post, processing, errors } = useForm({
+    const ready = useHydrated();
+    const { data, setData, post, transform, processing, errors } = useForm({
         email: '',
         password: '',
         remember: false,
     });
 
-    const submit = (e: React.FormEvent) => {
+    const submit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        // the browser can fill the fields before the page is ready, without
+        // telling React: send what the boxes really hold
+        const typed = new FormData(e.currentTarget);
+        transform((form) => ({
+            ...form,
+            email: String(typed.get('email') ?? form.email),
+            password: String(typed.get('password') ?? form.password),
+        }));
         post('/login');
     };
 
@@ -44,6 +54,7 @@ export default function Login({ status }: { status?: string }) {
             )}
 
             <form
+                method="post"
                 onSubmit={submit}
                 className="space-y-3 sm:space-y-5 [@media(max-height:500px)]:space-y-2"
             >
@@ -88,48 +99,54 @@ export default function Login({ status }: { status?: string }) {
                 </div>
 
                 <div className="space-y-2 sm:space-y-3 [@media(max-height:500px)]:space-y-1.5">
-                    <div className="group relative">
-                        <div className="absolute top-1/2 left-4 -translate-y-1/2 text-theme-muted transition-colors group-focus-within:text-cyan-400 sm:left-5">
-                            <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <div className="group">
+                        <div className="relative">
+                            <div className="absolute top-1/2 left-4 -translate-y-1/2 text-theme-muted transition-colors group-focus-within:text-cyan-400 sm:left-5">
+                                <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
+                            </div>
+                            <input
+                                aria-label="Email or username"
+                                type="text"
+                                name="email"
+                                value={data.email}
+                                onChange={(e) =>
+                                    setData('email', e.target.value)
+                                }
+                                placeholder="Email or Username"
+                                autoComplete="username"
+                                autoCapitalize="none"
+                                className="w-full rounded-xl border border-theme bg-theme-surface py-3 pr-5 pl-12 text-sm text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:rounded-2xl sm:py-4 sm:pr-6 sm:pl-14 sm:text-base [@media(max-height:500px)]:py-2"
+                                required
+                                autoFocus
+                            />
                         </div>
-                        <input
-                            aria-label="Email or username"
-                            type="text"
-                            name="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            placeholder="Email or Username"
-                            autoComplete="username"
-                            autoCapitalize="none"
-                            className="w-full rounded-xl border border-theme bg-theme-surface py-3 pr-5 pl-12 text-sm text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:rounded-2xl sm:py-4 sm:pr-6 sm:pl-14 sm:text-base [@media(max-height:500px)]:py-2"
-                            required
-                            autoFocus
-                        />
                         {errors.email && (
-                            <p className="mt-1 ml-4 text-[10px] text-red-500">
+                            <p className="mt-1 ml-4 text-xs text-red-600 dark:text-red-400">
                                 {errors.email}
                             </p>
                         )}
                     </div>
 
-                    <div className="group relative">
-                        <div className="absolute top-1/2 left-4 -translate-y-1/2 text-theme-muted transition-colors group-focus-within:text-violet-400 sm:left-5">
-                            <Lock className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <div className="group">
+                        <div className="relative">
+                            <div className="absolute top-1/2 left-4 -translate-y-1/2 text-theme-muted transition-colors group-focus-within:text-violet-400 sm:left-5">
+                                <Lock className="h-4 w-4 sm:h-5 sm:w-5" />
+                            </div>
+                            <input
+                                aria-label="Password"
+                                type="password"
+                                name="password"
+                                value={data.password}
+                                onChange={(e) =>
+                                    setData('password', e.target.value)
+                                }
+                                placeholder="Password"
+                                className="w-full rounded-xl border border-theme bg-theme-surface py-3 pr-5 pl-12 text-sm text-foreground transition-all placeholder:text-theme-subtle focus:border-violet-500/50 focus:outline-none sm:rounded-2xl sm:py-4 sm:pr-6 sm:pl-14 sm:text-base [@media(max-height:500px)]:py-2"
+                                required
+                            />
                         </div>
-                        <input
-                            aria-label="Password"
-                            type="password"
-                            name="password"
-                            value={data.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
-                            }
-                            placeholder="Password"
-                            className="w-full rounded-xl border border-theme bg-theme-surface py-3 pr-5 pl-12 text-sm text-foreground transition-all placeholder:text-theme-subtle focus:border-violet-500/50 focus:outline-none sm:rounded-2xl sm:py-4 sm:pr-6 sm:pl-14 sm:text-base [@media(max-height:500px)]:py-2"
-                            required
-                        />
                         {errors.password && (
-                            <p className="mt-1 ml-4 text-[10px] text-red-500">
+                            <p className="mt-1 ml-4 text-xs text-red-600 dark:text-red-400">
                                 {errors.password}
                             </p>
                         )}
@@ -161,7 +178,7 @@ export default function Login({ status }: { status?: string }) {
 
                 <button
                     type="submit"
-                    disabled={processing}
+                    disabled={processing || !ready}
                     className="group flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase shadow-lg transition-all hover:bg-cyan-400 hover:text-white sm:rounded-2xl sm:py-4 sm:text-sm sm:shadow-2xl [@media(max-height:500px)]:py-2"
                 >
                     {processing ? (

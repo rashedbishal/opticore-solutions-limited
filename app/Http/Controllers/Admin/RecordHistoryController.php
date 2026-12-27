@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Employee;
@@ -33,6 +34,7 @@ class RecordHistoryController extends Controller
         'service' => [Service::class, 'pgsql'],
         'expense' => [Expense::class, 'pgsql'],
         'employee' => [Employee::class, 'admin'],
+        'admin' => [Admin::class, 'admin'],
     ];
 
     public function show(Request $request, string $type, string $id): Response
@@ -54,8 +56,8 @@ class RecordHistoryController extends Controller
                     'reason' => $log->reason,
                     'changes' => collect($log->new_values ?? $log->old_values ?? [])->keys()->map(fn ($key): array => [
                         'field' => (string) $key,
-                        'from' => Str::limit((string) json_encode($log->old_values[$key] ?? null), 120),
-                        'to' => Str::limit((string) json_encode($log->new_values[$key] ?? null), 120),
+                        'from' => Str::limit((string) json_encode($log->old_values[$key] ?? null), 400),
+                        'to' => Str::limit((string) json_encode($log->new_values[$key] ?? null), 400),
                     ])->values()->all(),
                 ])->all(),
         ]);

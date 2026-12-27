@@ -23,17 +23,18 @@ class BrandController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:brands,name',
-            'logo' => 'nullable|image|max:2048',
+            'logo' => ['nullable', 'image:allow_svg', 'max:2048'],
         ]);
 
         if ($request->hasFile('logo')) {
-            $path = ImageUploadOptimizer::store($request->file('logo'), 'brands', 400);
+            $path = ImageUploadOptimizer::store($request->file('logo'), 'brands', 400, convertAll: true);
             $validated['logo_path'] = '/storage/'.$path;
         }
 
         Brand::create($validated);
 
         Cache::forget('home.brands');
+        Cache::forget(Brand::NEW_HOME_CACHE_KEY);
 
         return back()->with('success', 'Brand added successfully.');
     }
@@ -43,7 +44,7 @@ class BrandController extends Controller
         // Inertia sends multipart/form-data as POST with _method=PUT
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:brands,name,'.$brand->id,
-            'logo' => 'nullable|image|max:2048',
+            'logo' => ['nullable', 'image:allow_svg', 'max:2048'],
         ]);
 
         if ($request->hasFile('logo')) {
@@ -53,13 +54,14 @@ class BrandController extends Controller
                 Storage::disk('public')->delete($oldPath);
             }
 
-            $path = ImageUploadOptimizer::store($request->file('logo'), 'brands', 400);
+            $path = ImageUploadOptimizer::store($request->file('logo'), 'brands', 400, convertAll: true);
             $validated['logo_path'] = '/storage/'.$path;
         }
 
         $brand->update($validated);
 
         Cache::forget('home.brands');
+        Cache::forget(Brand::NEW_HOME_CACHE_KEY);
 
         return back()->with('success', 'Brand updated successfully.');
     }
@@ -74,6 +76,7 @@ class BrandController extends Controller
         $brand->delete();
 
         Cache::forget('home.brands');
+        Cache::forget(Brand::NEW_HOME_CACHE_KEY);
 
         return back()->with('success', 'Brand deleted successfully.');
     }

@@ -177,7 +177,7 @@
             <div class="invoice-title">INVOICE</div>
             <div class="invoice-number"># {{ $transaction->invoice_number }}</div>
             <div class="invoice-meta">
-                Issue Date: <strong>{{ $transaction->created_at->format('d M, Y') }}</strong>
+                Issue Date: <strong>{{ $transaction->created_at->timezone('Asia/Dhaka')->format('d M, Y') }}</strong>
                 @if($transaction->order_number)
                     <br>Order No: <strong>{{ $transaction->order_number }}</strong>
                 @endif

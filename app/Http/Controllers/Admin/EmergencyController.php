@@ -40,9 +40,9 @@ class EmergencyController extends Controller
     public function toggle(Request $request): RedirectResponse
     {
         $this->onlyMotherAdmin($request);
-        $validated = $request->validate(['switch' => ['required', 'in:client_portal,client_chat,registration,orders'], 'on' => ['required', 'boolean']]);
+        $validated = $request->validate(['switch' => ['required', 'in:client_portal,client_chat,registration,orders'], 'on' => ['required', 'boolean'], 'reason' => ['required', 'string', 'max:255']]);
 
-        EmergencyControls::set(self::SWITCHES[$validated['switch']], (bool) $validated['on']);
+        EmergencyControls::set(self::SWITCHES[$validated['switch']], (bool) $validated['on'], trim($validated['reason']));
 
         return back()->with('success', $validated['on'] ? 'Switched on. It stays on until you turn it off again.' : 'Back on.');
     }

@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Mail, Lock, User, Phone, ArrowRight, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import GuestLayout from '@/components/Layout/GuestLayout';
+import useHydrated from '@/hooks/useHydrated';
 
 export default function Register({
     industries = [],
@@ -22,6 +23,7 @@ export default function Register({
         { code: '+65', label: 'SG (+65)' },
         { code: '+49', label: 'DE (+49)' },
     ];
+    const ready = useHydrated();
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
@@ -66,6 +68,7 @@ export default function Register({
             )}
 
             <form
+                method="post"
                 onSubmit={submit}
                 className="space-y-2.5 sm:space-y-3 [@media(max-height:500px)]:space-y-1.5"
             >
@@ -129,7 +132,7 @@ export default function Register({
                             />
                         </div>
                         {errors.name && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.name}
                             </p>
                         )}
@@ -154,7 +157,7 @@ export default function Register({
                             />
                         </div>
                         {errors.email && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.email}
                             </p>
                         )}
@@ -219,7 +222,7 @@ export default function Register({
                             </div>
                         </div>
                         {errors.phone_number && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.phone_number}
                             </p>
                         )}
@@ -242,7 +245,7 @@ export default function Register({
                             className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
                         />
                         {errors.username && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.username}
                             </p>
                         )}
@@ -311,7 +314,7 @@ export default function Register({
                                         className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
                                     />
                                     {errors[field] && (
-                                        <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                        <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                             {errors[field]}
                                         </p>
                                     )}
@@ -338,7 +341,7 @@ export default function Register({
                                     className="w-full text-xs text-foreground"
                                 />
                                 {errors.trade_licence && (
-                                    <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                    <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                         {errors.trade_licence}
                                     </p>
                                 )}
@@ -366,7 +369,7 @@ export default function Register({
                                     className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
                                 />
                                 {errors.established_year && (
-                                    <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                    <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                         {errors.established_year}
                                     </p>
                                 )}
@@ -393,7 +396,7 @@ export default function Register({
                             />
                         </div>
                         {errors.password && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.password}
                             </p>
                         )}
@@ -452,7 +455,7 @@ export default function Register({
 
                 <button
                     type="submit"
-                    disabled={processing}
+                    disabled={processing || !ready}
                     className="group flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase shadow-lg transition-all hover:bg-cyan-400 hover:text-white sm:py-3.5 sm:text-sm [@media(max-height:500px)]:py-2"
                 >
                     {processing ? (

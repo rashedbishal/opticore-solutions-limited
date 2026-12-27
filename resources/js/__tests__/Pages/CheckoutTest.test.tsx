@@ -142,7 +142,7 @@ describe('Checkout', () => {
         script?.dispatchEvent(new Event('error'));
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
-            /payment window could not open/i,
+            /payment window could not be loaded/i,
         );
         expect(screen.getByRole('button', { name: /pay now/i })).toBeEnabled();
     });

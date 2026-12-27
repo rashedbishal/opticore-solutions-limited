@@ -9,6 +9,7 @@ use App\Models\Expense;
 use App\Models\Project;
 use App\Support\AgencySettings;
 use App\Support\Approvals\ApprovalEngine;
+use App\Support\Audit\AuditLogger;
 use App\Support\DocumentNumbers;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Collection;
@@ -80,7 +81,31 @@ class Expenses
         return Project::withoutGlobalScopes()->where(fn ($q) => $q->whereIn('id', $assigned)->orWhere('pm_employee_id', $employee->id))->orderBy('reference')->get();
     }
 
-    public function decide(Expense $expense, bool $approve, ?string $comment, Admin $by): Expense
+    /**
+     * A sentence when approving this claim takes its project over the project's budget, else null.
+     */
+    public function overBudgetWarning(Expense $expense): ?string
+    {
+        if ($expense->project_id === null) {
+            return null;
+        }
+
+        $project = Project::withoutGlobalScopes()->find($expense->project_id);
+
+        if ($project === null || $project->budget === null) {
+            return null;
+        }
+
+        $spent = BigDecimal::of(app(Budgets::class)->summary($project)['spent']);
+        // (a claim that is already approved is in "spent")
+        $after = in_array($expense->status, ['approved', 'reimbursed'], true) ? $spent : $spent->plus($expense->amount);
+
+        return $after->isGreaterThan($project->budget)
+            ? "Above the project budget: with this claim {$project->reference} would have {$after->toScale(2)} BDT spent against a budget of {$project->budget} BDT."
+            : null;
+    }
+
+    public function decide(Expense $expense, bool $approve, ?string $comment, Admin $by, bool $aboveBudget = false): Expense
     {
         $approval = ApprovalRequest::query()->find($expense->approval_request_id);
         $step = $approval?->steps()->where('status', 'pending')->first();
@@ -89,7 +114,18 @@ class Expenses
             throw ValidationException::withMessages(['expense' => 'You cannot decide this expense.']);
         }
 
+        // Approving a claim that takes the project over its budget needs one more, deliberate confirmation.
+        $warning = $approve ? $this->overBudgetWarning($expense) : null;
+
+        if ($warning !== null && ! $aboveBudget) {
+            throw ValidationException::withMessages(['expense' => "{$warning} Tick \"Approve above budget\" to approve it anyway."]);
+        }
+
         $approve ? $this->approvals->approve($approval, $by, $comment) : $this->approvals->reject($approval, $by, $comment);
+
+        if ($warning !== null) {
+            app(AuditLogger::class)->record($expense, 'updated', [], ['approved_above_budget' => true], $warning);
+        }
 
         $result = $approval->refresh()->status;
         $result === ApprovalRequest::APPROVED && $expense->update(['status' => 'approved']);

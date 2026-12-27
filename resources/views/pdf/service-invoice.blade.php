@@ -34,7 +34,7 @@
 @else
     <h1>Invoice {{ $invoice->reference }}</h1>
     <p class="muted">Opticore Solutions Limited &middot; Order {{ $order->reference }}
-        @if($invoice->issued_at) &middot; issued {{ $invoice->issued_at->format('d M Y') }} @endif
+        @if($invoice->issued_at) &middot; issued {{ $invoice->issued_at->timezone('Asia/Dhaka')->format('d M Y') }} @endif
         @if($invoice->due_on) &middot; due {{ $invoice->due_on->format('d M Y') }} @endif</p>
     <p><strong>Billed to:</strong> {{ $company->name }}</p>
     <p><span class="status">{{ str_replace('_', ' ', $invoice->status) }}</span></p>

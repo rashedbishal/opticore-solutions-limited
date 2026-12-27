@@ -3,6 +3,7 @@
 namespace App\Support\Security;
 
 use App\Models\Admin;
+use App\Support\Audit\AuditLogger;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -32,6 +33,8 @@ class AccountLock
         Admin::query()->whereKey($admin->getKey())->toBase()->update(['failed_logins' => $failures] + ($lock ? ['locked_at' => now()] : []));
 
         if ($lock) {
+            // (a query-builder update is not seen by the automatic history, so it is written here)
+            rescue(fn () => app(AuditLogger::class)->record($admin, 'locked', [], ['locked_at' => now()->toDateTimeString()], "Locked after {$failures} wrong passwords"));
             rescue(fn () => $this->notifications->sendNow(
                 $admin->email, $admin->name, 'Your account is locked', 'Account locked',
                 ['There were '.$failures.' wrong passwords, so your account is locked. If it was you, open the link below within a day. If it was not, tell an administrator.'],
@@ -47,8 +50,15 @@ class AccountLock
         }
     }
 
-    public static function unlock(Admin $admin): void
+    /** @param  string  $how  who or what opened it, for the history */
+    public static function unlock(Admin $admin, string $how = 'Unlocked'): void
     {
+        $wasLocked = $admin->getAttribute('locked_at') !== null;
+
         Admin::query()->whereKey($admin->getKey())->toBase()->update(['failed_logins' => 0, 'locked_at' => null]);
+
+        if ($wasLocked) {
+            rescue(fn () => app(AuditLogger::class)->record($admin, 'unlocked', ['locked_at' => (string) $admin->getAttribute('locked_at')], [], $how));
+        }
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AccountantReview;
 use App\Models\LedgerAccount;
 use App\Support\Finance\AccountantSignOff;
+use App\Support\SpreadsheetSafe;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,7 +60,7 @@ class AccountantReviewController extends Controller
             fputcsv($out, ['Code', 'Name', 'Type', 'Active', 'System account']);
 
             foreach (LedgerAccount::query()->orderBy('code')->get() as $a) {
-                fputcsv($out, [$a->code, $a->name, $a->type, $a->is_active ? 'yes' : 'no', $a->system_key ?? '']);
+                fputcsv($out, [SpreadsheetSafe::text($a->code), SpreadsheetSafe::text($a->name), $a->type, $a->is_active ? 'yes' : 'no', $a->system_key ?? '']);
             }
 
             fclose($out);

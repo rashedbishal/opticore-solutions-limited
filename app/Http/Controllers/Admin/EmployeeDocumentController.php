@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\Policy;
+use App\Rules\GenuineUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +47,7 @@ class EmployeeDocumentController extends Controller
 
     public function store(Request $request, Employee $employee): RedirectResponse
     {
-        $validated = $request->validate(['title' => ['required', 'string', 'max:160'], 'file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.hr_document.extensions')), 'max:'.config('uploads.hr_document.max_kb')]]);
+        $validated = $request->validate(['title' => ['required', 'string', 'max:160'], 'file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.hr_document.extensions')), new GenuineUpload, 'max:'.config('uploads.hr_document.max_kb')]]);
         $file = $request->file('file');
 
         EmployeeDocument::create([

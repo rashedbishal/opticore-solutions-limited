@@ -31,6 +31,7 @@ use App\Http\Middleware\EnsureAdminSessionIsCurrent;
 use App\Http\Middleware\EnsureClientCompanyIsActive;
 use App\Http\Middleware\GuardStaffSession;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\StaffApiUser;
@@ -86,8 +87,17 @@ return Application::configure(basePath: dirname(__DIR__))
             headers: Request::HEADER_X_FORWARDED_HOST
                 | Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO
-                | Request::HEADER_X_FORWARDED_PREFIX
-                | Request::HEADER_X_FORWARDED_AWS_ELB,
+                | Request::HEADER_X_FORWARDED_PREFIX,
+            // (not HEADER_X_FORWARDED_AWS_ELB: that group contains the X-Forwarded-For bit, so it would trust a
+            // client's forged X-Forwarded-For after all)
+        );
+
+        // The maintenance-mode check that lets the payment callbacks through (`deploy.sh` switches maintenance mode on
+        // for every deploy; without this the gateway's /success and /ipn would answer 503). Laravel's own class is
+        // replaced by ours, which carries the list of addresses that stay reachable.
+        $middleware->replace(
+            Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance::class,
+            PreventRequestsDuringMaintenance::class,
         );
 
         // Exclude the broadcasting auth endpoint from CSRF so the Pusher.js
@@ -139,6 +149,11 @@ return Application::configure(basePath: dirname(__DIR__))
         Integration::handles($exceptions);
 
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            // (the API and anything asking for JSON gets Laravel's own JSON answer, never a web page)
+            if ($request->is('api/*') || ($request->expectsJson() && ! $request->header('X-Inertia'))) {
+                return $response;
+            }
+
             if ($exception instanceof HttpExceptionInterface && in_array($exception->getStatusCode(), [403, 404, 429, 500, 503])) {
                 $cms = $request->is('admin', 'admin/*', 'staff', 'staff/*');
 

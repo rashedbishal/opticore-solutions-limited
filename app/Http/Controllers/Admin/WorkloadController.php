@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
 use App\Models\Employee;
 use App\Support\AgencySettings;
 use Illuminate\Http\RedirectResponse;
@@ -29,9 +30,13 @@ class WorkloadController extends Controller
             ->selectRaw('project_task_assignees.employee_id as id, count(*) as tasks, sum(project_tasks.estimated_hours) as hours')
             ->get()->keyBy('id');
 
+        // A person can belong to more than one department: the main one first, then the others they are also in.
+        $names = Department::query()->pluck('name', 'id');
+        $also = DB::connection('admin')->table('employee_departments')->get()->groupBy('employee_id');
+
         return Inertia::render('Admin/Project/Workload', [
             'usual' => $usual,
-            'rows' => Employee::query()->where('status', 'active')->with('department')->orderBy('full_name')->get()->map(function (Employee $e) use ($open, $usual): array {
+            'rows' => Employee::query()->where('status', 'active')->with('department')->orderBy('full_name')->get()->map(function (Employee $e) use ($open, $usual, $names, $also): array {
                 $own = $e->getAttribute('weekly_capacity_hours');
                 $capacity = (int) ($own ?? $usual);
                 $hours = (float) ($open[$e->id]->hours ?? 0);
@@ -39,7 +44,9 @@ class WorkloadController extends Controller
                 return [
                     'id' => $e->id,
                     'name' => $e->full_name,
-                    'department' => $e->department->name,
+                    'department' => collect([$e->department->name])
+                        ->merge(($also[$e->id] ?? collect())->pluck('department_id')->reject(fn ($id): bool => (int) $id === (int) $e->department_id)->map(fn ($id) => $names[$id] ?? null)->filter())
+                        ->unique()->implode(', '),
                     'tasks' => (int) ($open[$e->id]->tasks ?? 0),
                     'hours' => round($hours, 1),
                     'capacity' => $own,

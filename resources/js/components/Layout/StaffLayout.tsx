@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { domMax, LazyMotion } from 'framer-motion';
-import { LogOut } from 'lucide-react';
+import { Lock, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
@@ -75,6 +75,8 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     useCmsLight();
     const { url, props } = usePage();
     const unread = Number(props.staffUnread ?? 0);
+    // (the Lock button needs a PIN: the idle lock time is set together with it)
+    const lockMinutes = Number(props.screenLockMinutes ?? 0);
     const flash = (props.flash ?? {}) as { success?: string; error?: string };
     const notice = flash.error ?? flash.success ?? null;
     // a new visit shows its own message even when the words are the same as last time
@@ -83,7 +85,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     useEffect(() => router.on('success', () => setVisit((v) => v + 1)), []);
 
     return (
-        // the lock screen, calls and dialogs use `m.*` pieces, which stay invisible without this
+        // (the lock card and other motion elements need LazyMotion, as in the admin layout, or they stay invisible)
         <LazyMotion features={domMax}>
             <div className="cms-glass min-h-screen">
                 <CmsBackground />
@@ -149,14 +151,29 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                 );
                             })}
                         </nav>
-                        <Link
-                            href="/staff/logout"
-                            method="post"
-                            as="button"
-                            className="flex shrink-0 items-center gap-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
-                        >
-                            <LogOut className="h-4 w-4" /> Sign out
-                        </Link>
+                        <div className="flex shrink-0 items-center gap-4">
+                            {lockMinutes > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        window.dispatchEvent(
+                                            new Event('opticore:lock-screen'),
+                                        )
+                                    }
+                                    className="flex items-center gap-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                                >
+                                    <Lock className="h-4 w-4" /> Lock
+                                </button>
+                            )}
+                            <Link
+                                href="/staff/logout"
+                                method="post"
+                                as="button"
+                                className="flex items-center gap-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                            >
+                                <LogOut className="h-4 w-4" /> Sign out
+                            </Link>
+                        </div>
                     </div>
                 </header>
                 <main className="relative z-10 mx-auto max-w-3xl px-4 py-10">

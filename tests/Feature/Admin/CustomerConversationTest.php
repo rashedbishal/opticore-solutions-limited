@@ -5,6 +5,7 @@ use App\Events\MessageSent;
 use App\Events\OfferDeleted;
 use App\Mail\ChatMessageReceivedMail;
 use App\Models\Admin;
+use App\Models\Category;
 use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -212,6 +213,7 @@ it('creates a single-payment offer in the conversation and broadcasts it', funct
 
     $response = $this->actingAs($this->admin, 'admin')
         ->postJson(route('admin.customer-conversations.offer.store', $conversation), [
+            'category_slug' => Category::factory()->create()->slug,
             'payment_type' => 'single',
             'description' => 'A complete brand package',
             'request_requirements' => true,
@@ -240,6 +242,7 @@ it('creates a milestone offer with milestones in the conversation', function () 
 
     $response = $this->actingAs($this->admin, 'admin')
         ->postJson(route('admin.customer-conversations.offer.store', $conversation), [
+            'category_slug' => Category::factory()->create()->slug,
             'payment_type' => 'milestone',
             'description' => 'A multi-phase web project',
             'request_requirements' => true,

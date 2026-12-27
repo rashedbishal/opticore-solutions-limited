@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\ProjectFile;
+use App\Rules\GenuineUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -36,7 +37,7 @@ class ProjectFileController extends Controller
 
     public function store(Request $request, Project $project): RedirectResponse
     {
-        $validated = $request->validate(['folder' => ['required', Rule::in(array_keys(ProjectFile::FOLDERS))], 'file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.project_file.extensions')), 'max:'.config('uploads.project_file.max_kb')]]);
+        $validated = $request->validate(['folder' => ['required', Rule::in(array_keys(ProjectFile::FOLDERS))], 'file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.project_file.extensions')), new GenuineUpload, 'max:'.config('uploads.project_file.max_kb')]]);
         $file = $request->file('file');
 
         ProjectFile::create([

@@ -98,7 +98,7 @@ class PortfolioSubCategoryController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);
 
-        $validated['slug'] = $validated['slug']
+        $validated['slug'] = ($validated['slug'] ?? null)
             ? Str::slug($validated['slug'])
             : Str::slug($validated['name']);
 
@@ -216,7 +216,7 @@ class PortfolioSubCategoryController extends Controller
             'description_points.*.icon' => ['required', 'string', Rule::in(self::ALLOWED_ICONS)],
         ]);
 
-        $validated['slug'] = $validated['slug']
+        $validated['slug'] = ($validated['slug'] ?? null)
             ? Str::slug($validated['slug'])
             : Str::slug($validated['name']);
 

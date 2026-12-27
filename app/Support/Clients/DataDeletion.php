@@ -69,7 +69,29 @@ class DataDeletion
 
     public function refuse(int $requestId, string $note, Admin $by): void
     {
-        DB::table('data_deletion_requests')->where('id', $requestId)->where('status', 'pending')
+        // As with anonymising: only a Super Admin decides a deletion request.
+        if (! ($by->is_super_admin || $by->full_access)) {
+            throw ValidationException::withMessages(['request' => 'Only a Super Admin can decide this.']);
+        }
+
+        $row = DB::table('data_deletion_requests')->where('id', $requestId)->where('status', 'pending')->first();
+
+        if ($row === null) {
+            return;
+        }
+
+        DB::table('data_deletion_requests')->where('id', $requestId)
             ->update(['status' => 'refused', 'decision_note' => $note, 'decided_by_name' => $by->name, 'decided_at' => now(), 'updated_at' => now()]);
+
+        // The client is told the answer and why.
+        $user = User::withTrashed()->find($row->user_id);
+
+        if ($user instanceof User) {
+            rescue(fn () => app(OrderNotifications::class)->toPerson(
+                (string) $user->email, (string) $user->name, 'About your data deletion request', 'Your request was not approved',
+                ['We looked at your request to delete your data and could not approve it.', "Reason: {$note}", 'If you have questions, reply to us or contact our support.'],
+                'Open my profile', url('/profile'),
+            ));
+        }
     }
 }

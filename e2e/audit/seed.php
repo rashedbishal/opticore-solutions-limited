@@ -3,7 +3,7 @@
 /*
  * Fills a THROWAWAY database with data for the responsive audit: long names, big
  * amounts and every state. See README.md here. It refuses any database whose name
- * does not contain "uiaudit".
+ * does not contain "uiaudit" or "_saadman" (a developer's own database).
  */
 
 use App\Leads\Models\Lead;
@@ -22,8 +22,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 foreach (['pgsql', 'admin', 'meal'] as $c) {
-    if (! str_contains(DB::connection($c)->getDatabaseName(), 'uiaudit')) {
-        throw new RuntimeException("Refusing: {$c} is not an audit database.");
+    if (! preg_match('/uiaudit|_saadman/', DB::connection($c)->getDatabaseName())) {
+        throw new RuntimeException("Refusing: {$c} is not an audit or personal database.");
     }
     DB::connection($c)->statement('SET session_replication_role = replica');
 }

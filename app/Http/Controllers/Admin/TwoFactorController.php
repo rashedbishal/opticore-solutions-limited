@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Security\Totp;
 use App\Support\Security\TwoFactor;
@@ -120,6 +121,11 @@ class TwoFactorController extends Controller
 
         $request->session()->regenerate();
         TwoFactor::markPassed($request, $admin);
+
+        // A staff-portal sign-in waited for this code before starting the day's attendance.
+        if ($request->session()->pull('attendance_start_after_code')) {
+            app(AttendanceClock::class)->onSignIn($admin, $request->ip());
+        }
 
         return redirect()->intended(route('admin.home'));
     }

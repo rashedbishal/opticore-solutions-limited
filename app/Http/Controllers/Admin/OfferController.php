@@ -21,7 +21,7 @@ class OfferController extends Controller
         $categoryKeys = array_keys(Category::configShape());
 
         $validated = $request->validate([
-            'category_slug' => ['nullable', 'string', 'in:'.implode(',', $categoryKeys)],
+            'category_slug' => ['required', 'string', 'in:'.implode(',', $categoryKeys)],
             'payment_type' => 'required|in:single,milestone',
             'description' => 'required|string|max:5000',
             'request_requirements' => 'boolean',
@@ -41,7 +41,7 @@ class OfferController extends Controller
 
         $offer = $conversation->offers()->create([
             'sub_category_id' => null,
-            'category_slug' => $validated['category_slug'] ?? null,
+            'category_slug' => $validated['category_slug'],
             'payment_type' => $validated['payment_type'],
             'description' => $validated['description'],
             'request_requirements' => $validated['request_requirements'] ?? true,

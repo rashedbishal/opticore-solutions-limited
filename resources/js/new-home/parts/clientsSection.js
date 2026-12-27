@@ -3,6 +3,8 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
+import { LOGO_EXTRA_FRAMES } from '../shared.js';
+
 // ---- Clients Success, after the user's sample: after the sprout view, scrolling on (frames 605-665, about 6 notches)
 // raises this white section from the bottom while the plant video moves up with it, as one page scrolling. A row of
 // cards (the sample's 4, looping) with the counter and round arrows; hovering a card fills it with deep blue from the
@@ -14,8 +16,9 @@ export function initClientsSection(icon) {
         page = hero && hero.parentElement;
     const start = document.getElementById('startNow');
     if (!page || !start) return () => {};
-    const RISE = [605, 665],
-        LEAVE = [665, 725]; // (it rises, then the next scroll carries it up and away)
+    const X = LOGO_EXTRA_FRAMES; // (moved on with more than 20 logos, see shared.js)
+    const RISE = [605 + X, 665 + X],
+        LEAVE = [665 + X, 725 + X]; // (it rises, then the next scroll carries it up and away)
     const CASES = [
         [
             'Liquor company',

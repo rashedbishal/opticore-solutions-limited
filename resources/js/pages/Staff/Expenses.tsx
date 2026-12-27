@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import StatusChip from '@/components/UI/StatusChip';
@@ -15,6 +16,7 @@ interface Expense {
     status: string;
     has_receipt: boolean;
     duplicate_warning: string | null;
+    over_budget_warning?: string | null;
 }
 
 interface Props {
@@ -51,6 +53,8 @@ export default function StaffExpenses({
         project_id: '',
     });
     const errors = usePage().props.errors as Record<string, string | undefined>;
+    // claims the approver chose to approve above the project budget
+    const [above, setAbove] = useState<Record<string, boolean>>({});
 
     return (
         <>
@@ -81,6 +85,26 @@ export default function StaffExpenses({
                                         {e.duplicate_warning}
                                     </p>
                                 )}
+                                {e.over_budget_warning && (
+                                    <p className="text-xs text-red-500">
+                                        {e.over_budget_warning}
+                                    </p>
+                                )}
+                                {e.over_budget_warning && (
+                                    <label className="text-xs">
+                                        <input
+                                            type="checkbox"
+                                            checked={!!above[e.id]}
+                                            onChange={(ev) =>
+                                                setAbove({
+                                                    ...above,
+                                                    [e.id]: ev.target.checked,
+                                                })
+                                            }
+                                        />{' '}
+                                        Approve above budget
+                                    </label>
+                                )}
                                 <span className="ml-3 inline-flex gap-2">
                                     {[true, false].map((approve) => (
                                         <button
@@ -90,7 +114,11 @@ export default function StaffExpenses({
                                             onClick={() =>
                                                 router.post(
                                                     `/staff/expenses/${e.id}/decision`,
-                                                    { approve },
+                                                    {
+                                                        approve,
+                                                        above_budget:
+                                                            !!above[e.id],
+                                                    },
                                                     { preserveScroll: true },
                                                 )
                                             }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Deliverable;
 use App\Models\DeliverableVersion;
 use App\Models\Project;
+use App\Rules\GenuineUpload;
 use App\Support\Projects\Deliverables;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ class DeliverableController extends Controller
 
     public function upload(Request $request, Deliverable $deliverable): RedirectResponse
     {
-        $request->validate(['file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.deliverable.extensions')), 'max:'.config('uploads.deliverable.max_kb')]]);
+        $request->validate(['file' => ['required', 'file', 'extensions:'.implode(',', config('uploads.deliverable.extensions')), new GenuineUpload, 'max:'.config('uploads.deliverable.max_kb')]]);
 
         $this->deliverables->upload($deliverable, $request->file('file'), $request->user('admin'));
 

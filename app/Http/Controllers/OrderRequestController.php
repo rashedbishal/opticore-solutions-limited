@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrderRequest;
+use App\Support\Orders\OrderFileDownload;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * A client's sent orders. Limited to the signed-in client's company by the
@@ -39,7 +42,13 @@ class OrderRequestController extends Controller
                 'counselor' => $orderRequest->counselor_name,
             ],
             'summary' => $orderRequest->answerSummary(),
-            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['service' => $item->service->name, 'summary' => $item->answerSummary()])->all(),
+            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['id' => $item->id, 'service' => $item->service->name, 'summary' => $item->answerSummary()])->all(),
         ]);
+    }
+
+    /** A file the client attached to a question of their own request (or of one of its other services). */
+    public function file(Request $request, OrderRequest $orderRequest, string $key): StreamedResponse
+    {
+        return OrderFileDownload::send($orderRequest, $key, $request->integer('item') ?: null);
     }
 }

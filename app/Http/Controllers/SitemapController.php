@@ -31,7 +31,12 @@ class SitemapController extends Controller
         }
 
         // ── Service pages  /{slug} ────────────────────────────────────────
+        // (only categories whose page is published: a switched-off one answers 404)
         foreach ($categorySlugs as $slug) {
+            if (! ($categories[$slug]['is_active'] ?? true)) {
+                continue;
+            }
+
             $urls[] = $this->url("{$base}/{$slug}", 'monthly', '0.9');
         }
 

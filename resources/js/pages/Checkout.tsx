@@ -168,8 +168,8 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
     const [bdtRate, setBdtRate] = useState<number | null>(null);
     const [rateLoading, setRateLoading] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
-    const [payError, setPayError] = useState('');
     const [missingFields, setMissingFields] = useState<string[]>([]);
+    const [payError, setPayError] = useState<string | null>(null);
     const sslBtnRef = useRef<HTMLButtonElement>(null);
     const sslScriptLoaded = useRef(false);
 
@@ -314,8 +314,8 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
             return;
         }
 
+        setPayError(null);
         setIsProcessing(true);
-        setPayError('');
 
         if (sslBtnRef.current) {
             (sslBtnRef.current as any).postdata = {
@@ -350,12 +350,12 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                 sslScriptLoaded.current = true;
                 setTimeout(clickAndRelease, 300);
             };
-            // the gateway's script did not load: free the button and say so, instead of spinning for ever
+            // (without this the button would spin for ever when the payment script cannot be loaded)
             script.onerror = () => {
                 script.remove();
                 setIsProcessing(false);
                 setPayError(
-                    'The payment window could not open. Check your connection and try again, or contact us if it keeps happening.',
+                    'The payment window could not be loaded. Please check your connection and try again in a moment.',
                 );
             };
             document.body.appendChild(script);
@@ -1074,7 +1074,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                     {payError && (
                                         <p
                                             role="alert"
-                                            className="mt-3 text-center text-sm text-red-600 dark:text-red-400"
+                                            className="mt-3 text-center text-xs font-bold text-red-500"
                                         >
                                             {payError}
                                         </p>

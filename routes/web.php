@@ -168,6 +168,7 @@ use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\RedirectAdminToPanel;
 use App\Http\Middleware\TouchStaffPresence;
 use App\Http\Middleware\ViewAsEmployee;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\HomeVideo;
 use Illuminate\Http\Request;
@@ -259,7 +260,7 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
-    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons()]))->name('home');
+    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome()]))->name('home');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.
@@ -339,18 +340,23 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         Route::post('/email/verification-notification', [VerifyEmailController::class, 'resend'])->middleware('throttle:6,1')->name('verification.send');
         Route::post('/email/verify-code', [VerifyEmailController::class, 'verifyCode'])->middleware('throttle:20,1')->name('verification.code');
 
-        // User Dashboard
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::post('/dashboard/notices/{announcement}/dismiss', [DashboardController::class, 'dismissNotice'])->whereNumber('announcement')->name('dashboard.notices.dismiss');
+        // The dashboard and the profile are for verified clients only (a client who has not entered the emailed code is
+        // sent back to the verify screen)
+        Route::middleware('verified')->group(function () {
+            // User Dashboard
+            Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+            Route::post('/dashboard/notices/{announcement}/dismiss', [DashboardController::class, 'dismissNotice'])->whereNumber('announcement')->name('dashboard.notices.dismiss');
 
-        // Profile
-        Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
-        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-        Route::post('/profile/company', [ProfileController::class, 'updateCompany'])->middleware('throttle:20,1')->name('profile.company');
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-        Route::patch('/profile/preferences', [ProfileController::class, 'updatePreferences'])->name('profile.preferences');
-        Route::delete('/profile', [ProfileController::class, 'deleteAccount'])->name('profile.delete');
-        Route::post('/profile/data-deletion', [ProfileController::class, 'requestDataDeletion'])->middleware('throttle:3,1')->name('profile.data-deletion');
+            // Profile
+            Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+            Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+            Route::post('/profile/company', [ProfileController::class, 'updateCompany'])->middleware('throttle:20,1')->name('profile.company');
+            Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+            Route::patch('/profile/preferences', [ProfileController::class, 'updatePreferences'])->name('profile.preferences');
+            Route::delete('/profile', [ProfileController::class, 'deleteAccount'])->name('profile.delete');
+            Route::post('/profile/data-deletion', [ProfileController::class, 'requestDataDeletion'])->middleware('throttle:3,1')->name('profile.data-deletion');
+        });
+
         Route::get('/orders/{transaction}/invoice', [ProfileController::class, 'downloadInvoice'])->name('orders.invoice');
         Route::get('/orders/invoice/verify/{token}', [ProfileController::class, 'verifyInvoice'])->name('orders.invoice.verify');
 
@@ -360,6 +366,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::post('/', [OrderDraftController::class, 'store'])->name('store');
             Route::get('/{draft}', [OrderDraftController::class, 'show'])->name('show');
             Route::put('/{draft}', [OrderDraftController::class, 'update'])->middleware('throttle:120,1')->name('update');
+            Route::post('/{draft}/files', [OrderDraftController::class, 'upload'])->middleware('throttle:30,1')->name('files');
             Route::post('/{draft}/submit', [OrderDraftController::class, 'submit'])->middleware('throttle:10,1')->name('submit');
             Route::delete('/{draft}', [OrderDraftController::class, 'destroy'])->name('destroy');
         });
@@ -403,6 +410,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
         Route::middleware('verified')->prefix('order-requests')->name('order-requests.')->group(function () {
             Route::get('/', [OrderRequestController::class, 'index'])->name('index');
             Route::get('/{orderRequest}', [OrderRequestController::class, 'show'])->name('show');
+            Route::get('/{orderRequest}/files/{key}', [OrderRequestController::class, 'file'])->name('files');
         });
 
         // Checkout
@@ -866,6 +874,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('invoices/{invoice}/payments/{payment}/certificate', [AdminInvoiceController::class, 'certificate'])->name('invoices.payments.certificate');
     Route::resource('order-requests', AdminOrderRequestController::class)->only(['index', 'show']);
     Route::post('order-requests/{order_request}/assign', [AdminOrderRequestController::class, 'assign'])->name('order-requests.assign');
+    Route::get('order-requests/{order_request}/files/{key}', [AdminOrderRequestController::class, 'file'])->name('order-requests.files');
     Route::resource('order-requests.quotations', AdminQuotationController::class)->only(['create', 'store', 'show', 'update']);
     Route::post('order-requests/{order_request}/quotations/{quotation}/send', [AdminQuotationController::class, 'send'])->name('order-requests.quotations.send');
     Route::post('order-requests/{order_request}/quotations/{quotation}/confirm-delivery', [AdminQuotationController::class, 'confirmDelivery'])->name('order-requests.quotations.confirm-delivery');
