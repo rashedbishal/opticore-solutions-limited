@@ -46,7 +46,11 @@ export default function ChatIndex({ sessions }: Props) {
     const { delete: destroy } = useForm();
     const [expandedId, setExpandedId] = useState<number | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -57,9 +61,13 @@ export default function ChatIndex({ sessions }: Props) {
         e.preventDefault();
         e.stopPropagation();
 
-        requestDelete(() => {
-            destroy(adminRoutes.chats.destroy.url(id));
-        });
+        requestDelete(
+            () => {
+                destroy(adminRoutes.chats.destroy.url(id));
+            },
+            sessions.data.find((item) => item.id === id)?.title ??
+                'Untitled chat',
+        );
     };
 
     const toggleExpand = (id: number) => {
@@ -73,6 +81,7 @@ export default function ChatIndex({ sessions }: Props) {
         <div className="mx-auto max-w-6xl space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
@@ -119,7 +128,7 @@ export default function ChatIndex({ sessions }: Props) {
                                             </div>
                                         </div>
 
-                                        <div className="grid min-w-0 flex-1 items-center gap-1 sm:grid-cols-[minmax(10rem,18rem)_1fr_auto] sm:gap-4">
+                                        <div className="grid min-w-0 flex-1 items-center gap-1 sm:grid-cols-[1fr_auto] sm:gap-4 md:grid-cols-[minmax(10rem,18rem)_1fr_auto]">
                                             <div
                                                 className={`text-[15px] font-semibold transition-colors sm:truncate ${isExpanded ? 'text-violet-300' : 'text-white'}`}
                                             >
@@ -127,10 +136,13 @@ export default function ChatIndex({ sessions }: Props) {
                                                     `Session ${session.session_id.substring(0, 8)}`}
                                             </div>
 
-                                            <div className="hidden truncate pr-4 text-sm text-slate-400 sm:block">
+                                            <div className="hidden truncate pr-4 text-sm text-slate-400 md:block">
                                                 <span className="mr-2 rounded border border-white/10 bg-black/40 px-2 py-0.5 text-[11px] font-medium tracking-wider text-slate-300 uppercase">
                                                     {session.messages_count}{' '}
-                                                    msgs
+                                                    {session.messages_count ===
+                                                    1
+                                                        ? 'message'
+                                                        : 'messages'}
                                                 </span>
                                                 {session.messages?.[
                                                     session.messages.length - 1

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -171,10 +173,15 @@ function CompanyRow({
                         type="button"
                         className={BUTTON}
                         disabled={!into || typed !== company.name}
-                        onClick={() =>
-                            window.confirm(
-                                'Move everything and suspend this one? This cannot be undone.',
-                            ) &&
+                        onClick={async () =>
+                            (await ask(
+                                'Move everything and suspend this one?',
+                                {
+                                    detail: 'This cannot be undone.',
+                                    yes: 'Merge',
+                                    danger: true,
+                                },
+                            )) &&
                             router.post(
                                 routes.merge.url(company.id),
                                 { into, confirm_name: typed },
@@ -232,8 +239,11 @@ function CompanyRow({
                         type="button"
                         className={BUTTON}
                         disabled={!reason}
-                        onClick={() =>
-                            window.confirm(`Suspend ${company.name}?`) &&
+                        onClick={async () =>
+                            (await ask(`Suspend ${company.name}?`, {
+                                yes: 'Suspend',
+                                danger: true,
+                            })) &&
                             router.post(
                                 routes.suspend.url(company.id),
                                 { reason },
@@ -302,7 +312,8 @@ export default function Companies({
                             type="button"
                             title="Remove"
                             className={BUTTON}
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(i.name, 'Remove')) &&
                                 router.delete(
                                     routes.industries.destroy.url(i.id),
                                     { preserveScroll: true },

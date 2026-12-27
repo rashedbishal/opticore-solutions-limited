@@ -383,15 +383,15 @@ export default function PortfolioEdit({
                         </div>
                     )}
 
-                    <div className="flex gap-4 border-t border-violet-500/10 pt-4">
+                    <div className="flex justify-end gap-4 border-t border-violet-500/10 pt-4">
+                        <CancelAction
+                            href={adminRoutes.portfolios.index.url()}
+                            label="Cancel"
+                        />
                         <SaveAction
                             label="Update Portfolio"
                             disabled={processing}
                             processing={processing}
-                        />
-                        <CancelAction
-                            href={adminRoutes.portfolios.index.url()}
-                            label="Cancel"
                         />
                     </div>
                 </form>

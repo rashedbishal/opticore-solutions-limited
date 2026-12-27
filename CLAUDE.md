@@ -202,6 +202,16 @@ in portrait and in landscape**, then laptops, desktops, ultra-wide and 4K. The f
 (37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
 and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
 
+### Everything in the interface (binding)
+The project lead's standing order, 2026-12-27; it binds every session. Not only pages at rest: **every component, menu,
+panel, dialog, dropdown, notice, form, state, interaction and animation** is checked and corrected, from the point of view of
+an expert UI/UX researcher (accessibility, ease of use, keyboard, touch, empty and error states). Follow
+`docs/frontend-redesign/UI-CHECKLIST.md`; `node e2e/audit/open.mjs <area>` presses everything and judges what opens.
+Design improvements and bug fixes only: no backend change, no functionality change, and the core theme is never changed,
+only misuse of it is corrected. Floating things use `CmsModal`, `HeaderPanel` or `GlassSelect`, never glass inside glass.
+The frontend tests, manual and automated under the same numbers, are in `docs/frontend-redesign/testing/README.md`: mark them
+there, then run `node e2e/audit/test-progress.mjs`.
+
 **Brand:** the final guideline (December 2026) is summed up in `docs/frontend-redesign/brand.md`: colours, SF Pro, logo rules.
 
 ### Stack versions

@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { securityLayout } from '@/cms-glass/securityLayout';
+import { askWhy } from '@/lib/ask';
 
 interface Props {
     records: {
@@ -50,9 +51,14 @@ export default function RecycleBin({ records }: Props) {
                             <button
                                 type="button"
                                 className="rounded-lg border border-red-500/40 px-3 py-1 text-xs font-bold text-red-500"
-                                onClick={() => {
-                                    const reason = window.prompt(
-                                        'Why erase this for good? It cannot be undone.',
+                                onClick={async () => {
+                                    const reason = await askWhy(
+                                        'Why erase this for good?',
+                                        {
+                                            detail: 'It cannot be undone. Write at least 5 characters.',
+                                            yes: 'Erase',
+                                            danger: true,
+                                        },
                                     );
 
                                     if (reason && reason.trim().length >= 5) {

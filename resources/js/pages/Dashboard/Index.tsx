@@ -17,8 +17,9 @@ import {
     ArrowRight,
     CheckCircle,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
+import useDialogKeys from '@/hooks/useDialogKeys';
 
 interface SubCategory {
     id: number;
@@ -131,6 +132,8 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
         setSelectedTask(null);
         setHoverRating(0);
     };
+    const reviewPane = useRef<HTMLDivElement>(null);
+    useDialogKeys(reviewPane, closeReview, isReviewModalOpen);
 
     const submitReview: FormEventHandler = (e) => {
         e.preventDefault();
@@ -332,10 +335,15 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                             className="absolute inset-0 bg-black/90 backdrop-blur-md"
                         />
                         <motion.div
+                            ref={reviewPane}
+                            tabIndex={-1}
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Submit your review"
                             initial={{ opacity: 0, scale: 0.9, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                            className="glass-panel relative w-full max-w-2xl overflow-hidden rounded-[3rem] border border-white/10 bg-zinc-900 p-8 md:p-12"
+                            className="glass-panel relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-zinc-900 p-6 outline-none md:p-10"
                         >
                             <div className="absolute top-0 left-0 h-2 w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500" />
 
@@ -362,14 +370,19 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
 
                             <form onSubmit={submitReview} className="space-y-8">
                                 <div className="flex flex-col items-center rounded-3xl border border-white/5 bg-white/5 py-6">
-                                    <p className="mb-6 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
+                                    <p className="mb-6 text-xs font-bold text-zinc-500">
                                         Your Rating
                                     </p>
-                                    <div className="flex gap-4">
+                                    <div className="flex gap-1 sm:gap-4">
                                         {[1, 2, 3, 4, 5].map((star) => (
                                             <button
                                                 key={star}
                                                 type="button"
+                                                data-plain
+                                                aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
+                                                aria-pressed={
+                                                    data.rating === star
+                                                }
                                                 onMouseEnter={() =>
                                                     setHoverRating(star)
                                                 }
@@ -379,10 +392,10 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                                 onClick={() =>
                                                     setData('rating', star)
                                                 }
-                                                className="transition-transform hover:scale-125"
+                                                className="p-1"
                                             >
                                                 <Star
-                                                    className={`h-12 w-12 transition-colors ${
+                                                    className={`h-9 w-9 transition-colors sm:h-12 sm:w-12 ${
                                                         (hoverRating ||
                                                             data.rating) >= star
                                                             ? 'fill-current text-amber-400'
@@ -413,7 +426,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                 </div>
 
                                 <div className="space-y-4">
-                                    <p className="px-4 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
+                                    <p className="px-4 text-xs font-bold text-zinc-500">
                                         Detailed Feedback
                                     </p>
                                     <textarea
@@ -433,9 +446,9 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                     )}
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid gap-4 sm:grid-cols-2">
                                     <div>
-                                        <p className="mb-2 px-1 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
+                                        <p className="mb-2 px-1 text-xs font-bold text-zinc-500">
                                             Price Range{' '}
                                             <span className="text-zinc-600 normal-case">
                                                 (optional)
@@ -456,7 +469,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                         />
                                     </div>
                                     <div>
-                                        <p className="mb-2 px-1 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
+                                        <p className="mb-2 px-1 text-xs font-bold text-zinc-500">
                                             Work Duration{' '}
                                             <span className="text-zinc-600 normal-case">
                                                 (optional)

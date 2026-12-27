@@ -10,10 +10,11 @@ import {
     ArrowDown,
     User,
 } from 'lucide-react';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import useDialogKeys from '@/hooks/useDialogKeys';
 import adminRoutes from '@/routes/admin';
 
 interface Review {
@@ -82,6 +83,8 @@ function ReviewCard({
     isLast: boolean;
 }) {
     const [lightboxOpen, setLightboxOpen] = useState(false);
+    const lightbox = useRef<HTMLDivElement>(null);
+    useDialogKeys(lightbox, () => setLightboxOpen(false), lightboxOpen);
 
     return (
         <>
@@ -185,10 +188,15 @@ function ReviewCard({
             <AnimatePresence>
                 {lightboxOpen && review.image_url && (
                     <motion.div
+                        ref={lightbox}
+                        tabIndex={-1}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Work proof image"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+                        className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md outline-none"
                         onClick={() => setLightboxOpen(false)}
                     >
                         <motion.img
@@ -197,7 +205,7 @@ function ReviewCard({
                             exit={{ scale: 0.9 }}
                             src={review.image_url}
                             alt="Work proof"
-                            className="max-h-[85vh] max-w-4xl rounded-2xl object-contain shadow-2xl"
+                            className="max-h-[85dvh] max-w-full rounded-2xl object-contain shadow-2xl lg:max-w-4xl"
                             onClick={(e) => e.stopPropagation()}
                         />
                     </motion.div>
@@ -210,8 +218,11 @@ function ReviewCard({
 function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
     const [grouped, setGrouped] = useState(serverGrouped);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDeleteReview = (action: () => void) =>
+    const [deleteName, setDeleteName] = useState('');
+    const requestDeleteReview = (action: () => void, name = '') => {
+        setDeleteName(name);
         setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -277,25 +288,31 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
         subCategoryId: number,
         reviewId: number,
     ) => {
-        requestDeleteReview(() => {
-            setGrouped((prev) => ({
-                ...prev,
-                [catSlug]: prev[catSlug].map((sg) =>
-                    sg.sub_category_id === subCategoryId
-                        ? {
-                              ...sg,
-                              reviews: sg.reviews.filter(
-                                  (r) => r.id !== reviewId,
-                              ),
-                          }
-                        : sg,
-                ),
-            }));
+        const name = grouped[catSlug]
+            .find((sg) => sg.sub_category_id === subCategoryId)
+            ?.reviews.find((r) => r.id === reviewId)?.username;
+        requestDeleteReview(
+            () => {
+                setGrouped((prev) => ({
+                    ...prev,
+                    [catSlug]: prev[catSlug].map((sg) =>
+                        sg.sub_category_id === subCategoryId
+                            ? {
+                                  ...sg,
+                                  reviews: sg.reviews.filter(
+                                      (r) => r.id !== reviewId,
+                                  ),
+                              }
+                            : sg,
+                    ),
+                }));
 
-            router.delete(adminRoutes.clientReviews.destroy.url(reviewId), {
-                preserveScroll: true,
-            });
-        });
+                router.delete(adminRoutes.clientReviews.destroy.url(reviewId), {
+                    preserveScroll: true,
+                });
+            },
+            name && `Review by ${name}`,
+        );
     };
 
     const categoryKeys = Object.keys(grouped);
@@ -304,6 +321,7 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
         <AdminLayout title="Review Control">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

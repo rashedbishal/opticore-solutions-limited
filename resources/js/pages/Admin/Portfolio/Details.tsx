@@ -47,28 +47,30 @@ function Row({ item }: { item: Item }) {
                 />
                 Show name publicly
             </label>
-            <input
-                aria-label={`Keywords for ${item.title}`}
-                placeholder="Keywords"
-                value={keywords}
-                onChange={(e) => setKeywords(e.target.value)}
-                className={`${INPUT} flex-1`}
-            />
-            <SaveAction
-                label="Save"
-                type="button"
-                onClick={() =>
-                    router.put(
-                        adminRoutes.portfolios.details.update.url(item.id),
-                        {
-                            client_name: client || null,
-                            show_client_name: show,
-                            keywords: keywords || null,
-                        },
-                        { preserveScroll: true },
-                    )
-                }
-            />
+            <div className="flex min-w-0 flex-1 basis-60 items-center gap-2">
+                <input
+                    aria-label={`Keywords for ${item.title}`}
+                    placeholder="Keywords"
+                    value={keywords}
+                    onChange={(e) => setKeywords(e.target.value)}
+                    className={`${INPUT} min-w-0 flex-1`}
+                />
+                <SaveAction
+                    label="Save"
+                    type="button"
+                    onClick={() =>
+                        router.put(
+                            adminRoutes.portfolios.details.update.url(item.id),
+                            {
+                                client_name: client || null,
+                                show_client_name: show,
+                                keywords: keywords || null,
+                            },
+                            { preserveScroll: true },
+                        )
+                    }
+                />
+            </div>
         </li>
     );
 }

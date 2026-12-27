@@ -351,12 +351,7 @@ export function PortfolioSubCategoryForm({
                         </div>
                     </div>
 
-                    <div className="flex gap-4 border-t border-violet-500/10 pt-4">
-                        <SaveAction
-                            label="Create Sub-Category"
-                            disabled={processing}
-                            processing={processing}
-                        />
+                    <div className="flex justify-end gap-4 border-t border-violet-500/10 pt-4">
                         {onDone ? (
                             <CancelAction onClick={onDone} label="Cancel" />
                         ) : (
@@ -365,6 +360,11 @@ export function PortfolioSubCategoryForm({
                                 label="Cancel"
                             />
                         )}
+                        <SaveAction
+                            label="Create Sub-Category"
+                            disabled={processing}
+                            processing={processing}
+                        />
                     </div>
                 </form>
             </div>

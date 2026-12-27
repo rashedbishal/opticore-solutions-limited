@@ -18,11 +18,11 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { router, useForm } from '@inertiajs/react';
-import { AnimatePresence, m as motion } from 'framer-motion';
 import { GripVertical, Lock, X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import CmsModal from '@/components/Admin/CmsModal';
 import {
     AddAction,
     CancelAction,
@@ -241,120 +241,95 @@ export default function LeadStatusesIndex({ statuses, colorOptions }: Props) {
                 )}
             </div>
 
-            <AnimatePresence>
-                {modalOpen && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-                            onClick={closeModal}
+            <CmsModal
+                open={modalOpen}
+                onClose={closeModal}
+                label={editing ? 'Edit status' : 'Add status'}
+                className="max-w-lg"
+            >
+                <div className="mb-6 flex items-center justify-between">
+                    <h2 className="text-xl font-bold text-white">
+                        {editing ? 'Edit Status' : 'Add Status'}
+                    </h2>
+                    <button
+                        aria-label="Close"
+                        type="button"
+                        onClick={closeModal}
+                        data-icon
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400"
+                    >
+                        <X className="h-5 w-5" />
+                    </button>
+                </div>
+
+                <form onSubmit={submit} className="space-y-5">
+                    <div>
+                        <label htmlFor="status-name" className={LABEL}>
+                            Name
+                        </label>
+                        <input
+                            id="status-name"
+                            type="text"
+                            value={form.data.name}
+                            onChange={(e) =>
+                                form.setData('name', e.target.value)
+                            }
+                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
+                            placeholder="e.g. Proposal Sent"
+                            autoComplete="off"
+                            autoFocus
                         />
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
-                        >
-                            <div className="mb-6 flex items-center justify-between">
-                                <h2 className="text-xl font-bold text-white">
-                                    {editing ? 'Edit Status' : 'Add Status'}
-                                </h2>
-                                <button
-                                    aria-label="Close"
-                                    type="button"
-                                    onClick={closeModal}
-                                    className="text-zinc-400 transition-colors hover:text-white"
-                                >
-                                    <X className="h-5 w-5" />
-                                </button>
-                            </div>
-
-                            <form onSubmit={submit} className="space-y-5">
-                                <div>
-                                    <label
-                                        htmlFor="status-name"
-                                        className={LABEL}
-                                    >
-                                        Name
-                                    </label>
-                                    <input
-                                        id="status-name"
-                                        type="text"
-                                        value={form.data.name}
-                                        onChange={(e) =>
-                                            form.setData('name', e.target.value)
-                                        }
-                                        className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                                        placeholder="e.g. Proposal Sent"
-                                        autoComplete="off"
-                                        autoFocus
-                                    />
-                                </div>
-
-                                <div>
-                                    <span className={LABEL}>Colour</span>
-                                    <div className="flex flex-wrap gap-2">
-                                        {colorOptions.map((color) => (
-                                            <button
-                                                key={color}
-                                                type="button"
-                                                data-plain
-                                                onClick={() =>
-                                                    form.setData('color', color)
-                                                }
-                                                aria-label={color}
-                                                aria-pressed={
-                                                    form.data.color === color
-                                                }
-                                                className={`h-8 w-8 rounded-full ${SWATCH[color] ?? 'bg-zinc-400'} ring-offset-2 ring-offset-white ${
-                                                    form.data.color === color
-                                                        ? 'ring-2 ring-violet-600'
-                                                        : ''
-                                                }`}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <label className="flex items-start gap-3 rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2.5">
-                                    <input
-                                        type="checkbox"
-                                        checked={form.data.is_closed}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'is_closed',
-                                                e.target.checked,
-                                            )
-                                        }
-                                        className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/5 accent-violet-500"
-                                    />
-                                    <span className="text-sm text-zinc-300">
-                                        Final status
-                                        <span className="block text-xs text-zinc-500">
-                                            A lead in this status is finished
-                                            (like Won, Lost or Unqualified).
-                                        </span>
-                                    </span>
-                                </label>
-
-                                <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
-                                    <CancelAction
-                                        label="Cancel"
-                                        onClick={closeModal}
-                                    />
-                                    <SaveAction
-                                        label="Save Status"
-                                        disabled={form.processing}
-                                        processing={form.processing}
-                                    />
-                                </div>
-                            </form>
-                        </motion.div>
                     </div>
-                )}
-            </AnimatePresence>
+
+                    <div>
+                        <span className={LABEL}>Colour</span>
+                        <div className="flex flex-wrap gap-2">
+                            {colorOptions.map((color) => (
+                                <button
+                                    key={color}
+                                    type="button"
+                                    data-plain
+                                    onClick={() => form.setData('color', color)}
+                                    aria-label={color}
+                                    aria-pressed={form.data.color === color}
+                                    className={`h-8 w-8 rounded-full ${SWATCH[color] ?? 'bg-zinc-400'} ring-offset-2 ring-offset-white ${
+                                        form.data.color === color
+                                            ? 'ring-2 ring-violet-600'
+                                            : ''
+                                    }`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+
+                    <label className="flex items-start gap-3 rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2.5">
+                        <input
+                            type="checkbox"
+                            checked={form.data.is_closed}
+                            onChange={(e) =>
+                                form.setData('is_closed', e.target.checked)
+                            }
+                            className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/5 accent-violet-500"
+                        />
+                        <span className="text-sm text-zinc-300">
+                            Final status
+                            <span className="block text-xs text-zinc-500">
+                                A lead in this status is finished (like Won,
+                                Lost or Unqualified).
+                            </span>
+                        </span>
+                    </label>
+
+                    <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
+                        <CancelAction label="Cancel" onClick={closeModal} />
+                        <SaveAction
+                            label="Save Status"
+                            disabled={form.processing}
+                            processing={form.processing}
+                        />
+                    </div>
+                </form>
+            </CmsModal>
         </div>
     );
 }

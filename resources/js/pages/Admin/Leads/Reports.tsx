@@ -320,7 +320,7 @@ export default function Reports({
                         <div className="flex gap-2">
                             <GlassSelect
                                 aria-label="Currency"
-                                className={`${SELECT} w-24`}
+                                className={`${SELECT} w-24!`}
                                 value={spendForm.data.currency_id}
                                 onChange={(e) =>
                                     spendForm.setData(

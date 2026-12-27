@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -80,10 +81,12 @@ function OrderCard({ order }: { order: Order }) {
                                 type="button"
                                 className={BUTTON}
                                 disabled={!reason}
-                                onClick={() =>
-                                    window.confirm(
-                                        `Cancel ${order.reference}?`,
-                                    ) &&
+                                onClick={async () =>
+                                    (await ask(`Cancel ${order.reference}?`, {
+                                        yes: 'Cancel order',
+                                        no: 'Keep it',
+                                        danger: true,
+                                    })) &&
                                     post(routes.cancel.url(order.id), {
                                         reason,
                                     })

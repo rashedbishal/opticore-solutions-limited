@@ -58,7 +58,11 @@ export default function ContactIndex({ contacts }: Props) {
     const [expandedId, setExpandedId] = useState<number | null>(null);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -66,9 +70,12 @@ export default function ContactIndex({ contacts }: Props) {
     const cancelDelete = () => setDeleteTarget(null);
 
     const handleDelete = (id: number) => {
-        requestDelete(() => {
-            destroy(adminRoutes.contacts.destroy.url(id));
-        });
+        requestDelete(
+            () => {
+                destroy(adminRoutes.contacts.destroy.url(id));
+            },
+            contacts.data.find((item) => item.id === id)?.name,
+        );
     };
 
     const toggleExpand = (id: number) => {
@@ -82,6 +89,7 @@ export default function ContactIndex({ contacts }: Props) {
         <div className="space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

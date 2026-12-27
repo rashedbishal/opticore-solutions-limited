@@ -15,7 +15,6 @@ import {
     X,
 } from 'lucide-react';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { CancelAction } from '@/components/Admin/RowActions';
 import leadRoutes from '@/routes/admin/leads';
 import { AnswerSession } from './AnswerSession';
 import { callInApp, isAppPhone } from './appHandoff';
@@ -30,6 +29,14 @@ const RECEIVING_AS: Record<string, string> = {
     manager_fallback: 'Ringing managers',
     none: '',
 };
+
+// The theme's floating window (a dialog that leaves the page usable) and its buttons: the main one blue, the one that
+// ends the call red.
+const PANE = 'rounded-2xl border bg-[#060c1a] p-4';
+const BUTTON =
+    'flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold';
+const GO = `${BUTTON} bg-gradient-to-r from-violet-600 to-cyan-500 text-white`;
+const STOP = `${BUTTON} bg-gradient-to-r from-red-600 to-red-500 text-white`;
 
 type Session = AnswerSession | OutboundSession;
 
@@ -429,15 +436,20 @@ export default function Softphone({
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 24 }}
-                        className="fixed right-4 bottom-4 left-4 z-[150] space-y-2 sm:left-auto sm:w-80"
+                        className="pointer-events-none fixed right-0 bottom-0 left-0 z-[150] max-h-dvh space-y-2 overflow-y-auto overscroll-contain p-4 *:pointer-events-auto sm:left-auto sm:w-96"
                     >
                         {notice && (
-                            <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-[#0b1024]/95 p-3 text-sm text-zinc-200 shadow-xl backdrop-blur">
-                                <span className="flex-1">{notice}</span>
+                            <div
+                                role="alert"
+                                data-gl-keep
+                                className="flex items-start gap-2 rounded-2xl border bg-[#060c1a] py-2 pr-2 pl-4 text-sm text-zinc-200"
+                            >
+                                <span className="flex-1 py-2">{notice}</span>
                                 <button
                                     type="button"
+                                    data-plain
                                     onClick={() => setNotice(null)}
-                                    className="text-zinc-500 hover:text-white"
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-400 hover:text-zinc-200"
                                     aria-label="Dismiss"
                                 >
                                     <X className="h-4 w-4" />
@@ -446,10 +458,14 @@ export default function Softphone({
                         )}
 
                         {active && (
-                            <div className="rounded-2xl border border-emerald-400/30 bg-[#06121a]/95 p-4 shadow-2xl backdrop-blur">
+                            <div
+                                role="dialog"
+                                aria-label="WhatsApp call"
+                                className={PANE}
+                            >
                                 {active instanceof OutboundSession &&
                                     active.phase !== 'connected' && (
-                                        <p className="font-mono text-[10px] tracking-[0.2em] text-emerald-300 uppercase">
+                                        <p className="text-sm text-zinc-300">
                                             Calling on WhatsApp
                                         </p>
                                     )}
@@ -463,11 +479,14 @@ export default function Softphone({
                                 />
                                 {active.phase === 'connected' ? (
                                     <>
-                                        <p className="mt-1 font-mono text-2xl text-emerald-300">
+                                        <p className="mt-1 text-2xl font-semibold text-emerald-300 tabular-nums">
                                             {clock(active.connectedAt)}
                                         </p>
                                         {active.reconnecting && (
-                                            <p className="text-xs text-amber-300">
+                                            <p
+                                                role="status"
+                                                className="text-sm text-amber-300"
+                                            >
                                                 Reconnecting…
                                             </p>
                                         )}
@@ -477,7 +496,7 @@ export default function Softphone({
                                                 onClick={() =>
                                                     void active.enableAudio()
                                                 }
-                                                className="mt-2 inline-flex items-center gap-1.5 text-xs text-cyan-300 hover:underline"
+                                                className={`${BUTTON} mt-3 w-full`}
                                             >
                                                 <Volume2 className="h-3.5 w-3.5" />
                                                 Tap to hear the caller
@@ -491,11 +510,8 @@ export default function Softphone({
                                                         !active.muted,
                                                     )
                                                 }
-                                                className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm ${
-                                                    active.muted
-                                                        ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
-                                                        : 'border-white/10 text-zinc-200 hover:bg-white/5'
-                                                }`}
+                                                aria-pressed={active.muted}
+                                                className={`${BUTTON} ${active.muted ? 'text-amber-300' : ''}`}
                                             >
                                                 {active.muted ? (
                                                     <MicOff className="h-4 w-4" />
@@ -512,11 +528,7 @@ export default function Softphone({
                                                     onClick={() =>
                                                         void toggleSpeaker()
                                                     }
-                                                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm ${
-                                                        speakerOn
-                                                            ? 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200'
-                                                            : 'border-white/10 text-zinc-200 hover:bg-white/5'
-                                                    }`}
+                                                    className={`${BUTTON} ${speakerOn ? 'text-cyan-300' : ''}`}
                                                 >
                                                     <Volume2 className="h-4 w-4" />
                                                     {speakerOn
@@ -527,7 +539,7 @@ export default function Softphone({
                                             <button
                                                 type="button"
                                                 onClick={() => void hangup()}
-                                                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500"
+                                                className={STOP}
                                             >
                                                 <PhoneOff className="h-4 w-4" />
                                                 Hang up
@@ -536,7 +548,10 @@ export default function Softphone({
                                     </>
                                 ) : active.phase === 'failed' ? (
                                     <>
-                                        <p className="mt-2 text-sm text-red-300">
+                                        <p
+                                            role="alert"
+                                            className="mt-2 text-sm text-red-300"
+                                        >
                                             {active.error?.message ??
                                                 'The call could not be answered.'}
                                         </p>
@@ -547,7 +562,7 @@ export default function Softphone({
                                                     onClick={() =>
                                                         void active.retry()
                                                     }
-                                                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-sm text-zinc-200 hover:bg-white/5"
+                                                    className={GO}
                                                 >
                                                     <RotateCw className="h-4 w-4" />
                                                     Try again
@@ -558,7 +573,7 @@ export default function Softphone({
                                                 onClick={() =>
                                                     void dismissFailed()
                                                 }
-                                                className="flex flex-1 items-center justify-center rounded-xl border border-white/10 px-3 py-2 text-sm text-zinc-300 hover:bg-white/5"
+                                                className={BUTTON}
                                             >
                                                 Close
                                             </button>
@@ -566,7 +581,10 @@ export default function Softphone({
                                     </>
                                 ) : (
                                     <>
-                                        <p className="mt-2 flex items-center gap-2 text-sm text-zinc-300">
+                                        <p
+                                            role="status"
+                                            className="mt-2 mb-3 flex items-center gap-2 text-sm text-zinc-300"
+                                        >
                                             <Loader2 className="h-4 w-4 animate-spin" />
                                             {active instanceof
                                                 OutboundSession &&
@@ -576,12 +594,16 @@ export default function Softphone({
                                                   'Connecting…')}
                                         </p>
                                         {active instanceof OutboundSession && (
-                                            <CancelAction
-                                                label="Cancel"
+                                            <button
+                                                type="button"
                                                 onClick={() =>
                                                     void cancelOutgoing()
                                                 }
-                                            />
+                                                className={`${STOP} w-full`}
+                                            >
+                                                <PhoneOff className="h-4 w-4" />
+                                                Cancel
+                                            </button>
                                         )}
                                     </>
                                 )}
@@ -590,25 +612,27 @@ export default function Softphone({
 
                         {!active &&
                             ringing.map((call) => (
-                                <motion.div
+                                <div
                                     key={call.id}
-                                    initial={{ scale: 0.96 }}
-                                    animate={{ scale: [1, 1.015, 1] }}
-                                    transition={{
-                                        repeat: Infinity,
-                                        duration: 1.6,
-                                    }}
-                                    className="rounded-2xl border border-cyan-400/40 bg-[#06121a]/95 p-4 shadow-[0_0_30px_rgba(34,211,238,0.25)] backdrop-blur"
+                                    role="dialog"
+                                    aria-label="Incoming WhatsApp call"
+                                    className={PANE}
                                 >
-                                    <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-cyan-300 uppercase">
-                                        <Phone className="h-3.5 w-3.5 animate-pulse" />
+                                    <p
+                                        role="alert"
+                                        className="flex items-center gap-2 text-sm text-cyan-300"
+                                    >
+                                        <Phone
+                                            aria-hidden="true"
+                                            className="h-4 w-4 motion-safe:animate-pulse"
+                                        />
                                         Incoming WhatsApp call
                                     </p>
                                     <CallerLine
                                         call={call}
                                         fallback="Unknown caller"
                                     />
-                                    <p className="text-xs text-zinc-500">
+                                    <p className="mt-1 text-xs text-zinc-400">
                                         {[
                                             RECEIVING_AS[call.receiving_as],
                                             call.assignee_name &&
@@ -622,7 +646,7 @@ export default function Softphone({
                                             .join(' · ')}
                                     </p>
                                     {soundBlocked && (
-                                        <p className="mt-1 text-[11px] text-amber-300">
+                                        <p className="mt-1 text-xs text-amber-300">
                                             Click anywhere on the page to hear
                                             the ring.
                                         </p>
@@ -631,7 +655,7 @@ export default function Softphone({
                                         <button
                                             type="button"
                                             onClick={() => void decline(call)}
-                                            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500"
+                                            className={STOP}
                                         >
                                             <PhoneOff className="h-4 w-4" />
                                             Decline
@@ -639,13 +663,13 @@ export default function Softphone({
                                         <button
                                             type="button"
                                             onClick={() => void answer(call)}
-                                            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500"
+                                            className={GO}
                                         >
                                             <Phone className="h-4 w-4" />
                                             Answer
                                         </button>
                                     </div>
-                                </motion.div>
+                                </div>
                             ))}
                     </motion.div>
                 )}
@@ -677,7 +701,7 @@ function CallerLine({
             >
                 {call.lead.name ?? fallback}
             </Link>
-            <p className="truncate font-mono text-xs text-zinc-400">
+            <p className="truncate text-xs text-zinc-400 tabular-nums">
                 {[
                     call.lead.identifier,
                     call.lead.phone && `+${call.lead.phone}`,

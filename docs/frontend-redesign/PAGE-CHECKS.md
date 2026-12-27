@@ -1,7 +1,8 @@
 # Page checks by eye
 
 One line per page. Tick a page once it has been looked at with real-looking data at 1440 and 375 px and its faults are
-fixed. The same list was measured by `e2e/audit` at 8 sizes. How to take the pictures: `e2e/audit/README.md`.
+fixed. The same list is measured by `e2e/audit` at all 37 screen sizes (`e2e/audit/sizes.mjs`), and everything on it that opens is
+pressed by `e2e/audit/open.mjs`. How to take the pictures: `e2e/audit/README.md`.
 
 ## CMS (141)
 

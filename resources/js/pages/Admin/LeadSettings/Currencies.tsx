@@ -1,10 +1,10 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { AnimatePresence, m as motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import CmsModal from '@/components/Admin/CmsModal';
 import {
     AddAction,
     CancelAction,
@@ -167,97 +167,76 @@ export default function LeadCurrenciesIndex({ currencies }: Props) {
                 </table>
             </div>
 
-            <AnimatePresence>
-                {modalOpen && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-                            onClick={closeModal}
+            <CmsModal
+                open={modalOpen}
+                onClose={closeModal}
+                label={editing ? 'Edit currency' : 'Add currency'}
+                className="max-w-lg"
+            >
+                <div className="mb-6 flex items-center justify-between">
+                    <h2 className="text-xl font-bold text-white">
+                        {editing ? 'Edit Currency' : 'Add Currency'}
+                    </h2>
+                    <button
+                        aria-label="Close"
+                        type="button"
+                        onClick={closeModal}
+                        data-icon
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400"
+                    >
+                        <X className="h-5 w-5" />
+                    </button>
+                </div>
+
+                <form onSubmit={submit} className="space-y-5">
+                    <div>
+                        <label htmlFor="currency-code" className={LABEL}>
+                            Code
+                        </label>
+                        <input
+                            id="currency-code"
+                            type="text"
+                            value={form.data.code}
+                            onChange={(e) =>
+                                form.setData(
+                                    'code',
+                                    e.target.value.toUpperCase(),
+                                )
+                            }
+                            className={`${INPUT} font-mono uppercase`}
+                            placeholder="e.g. EUR"
+                            maxLength={10}
+                            autoComplete="off"
+                            autoFocus
                         />
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl"
-                        >
-                            <div className="mb-6 flex items-center justify-between">
-                                <h2 className="text-xl font-bold text-white">
-                                    {editing ? 'Edit Currency' : 'Add Currency'}
-                                </h2>
-                                <button
-                                    aria-label="Close"
-                                    type="button"
-                                    onClick={closeModal}
-                                    className="text-zinc-400 transition-colors hover:text-white"
-                                >
-                                    <X className="h-5 w-5" />
-                                </button>
-                            </div>
-
-                            <form onSubmit={submit} className="space-y-5">
-                                <div>
-                                    <label
-                                        htmlFor="currency-code"
-                                        className={LABEL}
-                                    >
-                                        Code
-                                    </label>
-                                    <input
-                                        id="currency-code"
-                                        type="text"
-                                        value={form.data.code}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'code',
-                                                e.target.value.toUpperCase(),
-                                            )
-                                        }
-                                        className={`${INPUT} font-mono uppercase`}
-                                        placeholder="e.g. EUR"
-                                        maxLength={10}
-                                        autoComplete="off"
-                                        autoFocus
-                                    />
-                                </div>
-                                <div>
-                                    <label
-                                        htmlFor="currency-name"
-                                        className={LABEL}
-                                    >
-                                        Name
-                                    </label>
-                                    <input
-                                        id="currency-name"
-                                        type="text"
-                                        value={form.data.name}
-                                        onChange={(e) =>
-                                            form.setData('name', e.target.value)
-                                        }
-                                        className={INPUT}
-                                        placeholder="e.g. Euro"
-                                        autoComplete="off"
-                                    />
-                                </div>
-
-                                <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
-                                    <CancelAction
-                                        label="Cancel"
-                                        onClick={closeModal}
-                                    />
-                                    <SaveAction
-                                        label="Save Currency"
-                                        disabled={form.processing}
-                                        processing={form.processing}
-                                    />
-                                </div>
-                            </form>
-                        </motion.div>
                     </div>
-                )}
-            </AnimatePresence>
+                    <div>
+                        <label htmlFor="currency-name" className={LABEL}>
+                            Name
+                        </label>
+                        <input
+                            id="currency-name"
+                            type="text"
+                            value={form.data.name}
+                            onChange={(e) =>
+                                form.setData('name', e.target.value)
+                            }
+                            className={INPUT}
+                            placeholder="e.g. Euro"
+                            autoComplete="off"
+                        />
+                    </div>
+
+                    <div className="flex justify-end gap-3 border-t border-violet-500/10 pt-4">
+                        <CancelAction label="Cancel" onClick={closeModal} />
+                        <SaveAction
+                            label="Save Currency"
+                            disabled={form.processing}
+                            processing={form.processing}
+                        />
+                    </div>
+                </form>
+            </CmsModal>
         </div>
     );
 }

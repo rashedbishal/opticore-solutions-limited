@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import { ask } from '@/lib/ask';
 
 interface Props {
     meeting: {
@@ -105,10 +106,15 @@ export default function StaffMeeting({
                         <button
                             type="button"
                             className="ml-auto text-xs font-bold text-red-500"
-                            onClick={() =>
-                                window.confirm(
+                            onClick={async () =>
+                                (await ask(
                                     'Cancel this and all later meetings?',
-                                ) &&
+                                    {
+                                        yes: 'Cancel meetings',
+                                        no: 'Keep them',
+                                        danger: true,
+                                    },
+                                )) &&
                                 router.post(`${base}/cancel`, {
                                     and_later: true,
                                 })
@@ -121,9 +127,12 @@ export default function StaffMeeting({
                         <button
                             type="button"
                             className="ml-auto text-xs font-bold text-red-500"
-                            onClick={() =>
-                                window.confirm('Cancel this meeting?') &&
-                                post(`${base}/cancel`)
+                            onClick={async () =>
+                                (await ask('Cancel this meeting?', {
+                                    yes: 'Cancel meeting',
+                                    no: 'Keep it',
+                                    danger: true,
+                                })) && post(`${base}/cancel`)
                             }
                         >
                             Cancel meeting

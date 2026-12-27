@@ -400,6 +400,7 @@ export default function HomeVideosIndex({
         <div className="space-y-6">
             <CmsDeleteDialog
                 open={deleting !== null}
+                name={deleting?.title ?? undefined}
                 onConfirm={confirmDelete}
                 onCancel={() => setDeleting(null)}
             />

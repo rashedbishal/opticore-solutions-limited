@@ -487,7 +487,9 @@ export default function ShowClient({
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        // the message list only: scrolling the end into view moved the whole page down to the chat
+        const list = messagesEndRef.current?.parentElement;
+        list?.scrollTo?.({ top: list.scrollHeight });
     }, [messages]);
 
     const handleNewMessage = (msg: ChatMessage) => {

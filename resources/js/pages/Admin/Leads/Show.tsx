@@ -10,6 +10,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import LeadDetail from '@/components/Admin/Leads/LeadDetail';
 import LeadsLiveRefresh from '@/components/Admin/Leads/LeadsLiveRefresh';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask } from '@/lib/ask';
 import leadRoutes from '@/routes/admin/leads';
 
 interface Props extends LeadDetailOptions {
@@ -49,10 +50,11 @@ function ConvertCard({
             <button
                 type="button"
                 className="rounded-lg border border-white/10 px-3 py-1.5"
-                onClick={() =>
-                    window.confirm(
+                onClick={async () =>
+                    (await ask(
                         'Create a client account and email them an invitation?',
-                    ) &&
+                        { yes: 'Create and send' },
+                    )) &&
                     router.post(
                         `/admin/leads/${leadId}/convert`,
                         service ? { service_id: service } : {},

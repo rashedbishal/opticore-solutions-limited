@@ -37,7 +37,11 @@ export default function BlogIndex({ blogs, categories }: Props) {
     const [editing, setEditing] = useState<BlogData | null>(null);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -45,9 +49,12 @@ export default function BlogIndex({ blogs, categories }: Props) {
     const cancelDelete = () => setDeleteTarget(null);
 
     const handleDelete = (id: number) => {
-        requestDelete(() => {
-            destroy(adminRoutes.blogs.destroy.url(id));
-        });
+        requestDelete(
+            () => {
+                destroy(adminRoutes.blogs.destroy.url(id));
+            },
+            blogs.data.find((item) => item.id === id)?.title,
+        );
     };
 
     const hasPagination = blogs.links.filter((l) => l.url !== null).length > 2;
@@ -56,6 +63,7 @@ export default function BlogIndex({ blogs, categories }: Props) {
         <div className="space-y-6">
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />

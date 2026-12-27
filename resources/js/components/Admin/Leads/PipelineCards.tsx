@@ -382,7 +382,7 @@ function DealForm({
                 <div className="flex gap-2">
                     <GlassSelect
                         aria-label="Currency"
-                        className={`${SELECT} w-24`}
+                        className={`${SELECT} w-24!`}
                         value={form.data.currency_id}
                         onChange={(e) =>
                             form.setData('currency_id', e.target.value)

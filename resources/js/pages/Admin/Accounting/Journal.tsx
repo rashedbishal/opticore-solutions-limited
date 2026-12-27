@@ -3,6 +3,7 @@ import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -191,10 +192,11 @@ export default function Journal({ accounts, types, entries }: Props) {
                                 <button
                                     type="button"
                                     className="text-xs text-red-300"
-                                    onClick={() =>
-                                        window.confirm(
-                                            `Reverse ${e.reference}?`,
-                                        ) &&
+                                    onClick={async () =>
+                                        (await ask(`Reverse ${e.reference}?`, {
+                                            yes: 'Reverse',
+                                            danger: true,
+                                        })) &&
                                         router.post(
                                             routes.journal.reverse.url(e.id),
                                             {},

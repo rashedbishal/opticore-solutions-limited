@@ -39,6 +39,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
+import { ask } from '@/lib/ask';
 
 interface RosterEntry {
     admin_id: number;
@@ -312,13 +313,16 @@ export default function MealManagementOverview({
         });
     };
 
-    const cancelDay: FormEventHandler = (e) => {
+    const cancelDay: FormEventHandler = async (e) => {
         e.preventDefault();
 
         if (
-            !confirm(
-                'This clears any selections already made for that date and excludes it from the report. Continue?',
-            )
+            !(await ask('Cancel this day?', {
+                detail: 'This clears any selections already made for that date and excludes it from the report.',
+                yes: 'Cancel the day',
+                no: 'Go back',
+                danger: true,
+            }))
         ) {
             return;
         }

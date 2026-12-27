@@ -63,7 +63,7 @@
 }
 
 /* Filter fields and glass dropdowns share a 44 px control height, so their labels sit on one baseline. */
-.cms-glass main input[type='date'] {
+.cms-glass main :is(input[type='date'], .lucide-search ~ input) {
     min-height: 44px;
 }
 .cms-glass main input[type='number'] {
@@ -164,7 +164,7 @@ html:not(.cms-gl)
     padding-block: 0.375rem;
 }
 @media (pointer: coarse), (max-width: 767px) {
-    .cms-glass main input:is([type='checkbox'], [type='radio']) {
+    .cms-glass input:is([type='checkbox'], [type='radio']) {
         width: 1.5rem;
         height: 1.5rem;
     }
@@ -187,7 +187,7 @@ html:not(.cms-gl)
 
 /* File fields that style nothing themselves get a readable "Choose file" button (a page's own file: classes win). */
 @layer base {
-    .cms-glass main input[type='file']::file-selector-button {
+    .cms-glass input[type='file']::file-selector-button {
         margin-right: 0.75rem;
         padding: 0.375rem 0.75rem;
         border-radius: 999px;
@@ -255,6 +255,10 @@ html:not(.cms-gl)
     :is(button, a).bg-foreground:not(:disabled):not(.x) {
     background: #2452d9 !important;
 }
+/* and red for a delete */
+.client-glass-dark .to-rose-500 {
+    --main: #d92d31;
+}
 
 /* The client portal reads in SF Pro (09-font.css) with its real weights: the website makes bold lighter for its own
    heavier fonts. */
@@ -264,14 +268,23 @@ html:not(.cms-gl)
     --font-weight-extrabold: 800;
     --font-weight-black: 900;
 }
-/* its short text links ("View", "Continue") can be pressed a little outside their letters */
+/* short text links ("View", "Back") can be pressed a little outside their letters */
+.cms-glass
+    main
+    a:is([class*='text-cyan-'], .inline-flex.font-mono, :not([class])),
 .client-glass a.text-cyan-500 {
     position: relative;
 }
+.cms-glass
+    main
+    a:is([class*='text-cyan-'], .inline-flex.font-mono, :not([class]))::after,
 .client-glass a.text-cyan-500::after {
     content: '';
     position: absolute;
-    inset: -12px -8px;
+    inset: -6px;
+}
+.cms-glass label:has(> :is([type='checkbox'], [type='radio'])) {
+    min-height: 1.75rem;
 }
 /* a chosen tab is blue, like a chosen page */
 .cms-glass [role='tab'][data-state='active'] {
@@ -283,9 +296,10 @@ html:not(.cms-gl)
 .client-glass-dark.client-glass-dark
     :is(button, a[class*='rounded'][class*='px-']):is(
         .bg-foreground,
+        .to-rose-500,
         [data-state='active']
     ):not([data-plain], :disabled) {
-    background: #2452d9 !important;
+    background: var(--main, #2452d9) !important;
     color: #fff !important;
 }
 
@@ -296,8 +310,14 @@ html:not(.cms-gl)
 }
 
 /* A label 4 px above its field is caught in the glass edge as dark marks; the CMS forms use 8 px. */
-.cms-glass main label.block.mb-1 {
+.cms-glass label.block:is(.mb-1, .mb-0\.5),
+.cms-glass p.mb-1:has(+ :is(.gs-field, input)) {
     margin-bottom: 0.5rem;
+}
+.cms-glass
+    label
+    > :is(.gs-field, input, textarea):first-child:is(.mt-1, .w-full) {
+    margin-top: 0.5rem;
 }
 
 @media (max-width: 767px) {

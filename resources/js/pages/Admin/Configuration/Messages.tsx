@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { ask } from '@/lib/ask';
 
 interface Template {
     key: string;
@@ -73,7 +74,12 @@ function Editor({ template }: { template: Template }) {
             {template.changed && (
                 <button
                     type="button"
-                    onClick={() =>
+                    onClick={async () =>
+                        (await ask('Use the standard wording again?', {
+                            detail: 'Your own wording of this email is lost.',
+                            yes: 'Use the standard wording',
+                            danger: true,
+                        })) &&
                         router.delete(url, {
                             onSuccess: () => router.visit(window.location.href),
                         })

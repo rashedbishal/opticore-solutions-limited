@@ -1,7 +1,7 @@
 import type { PushState } from './push';
-import { AnimatePresence, m as motion } from 'framer-motion';
 import { BellRing, PhoneIncoming } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import HeaderPanel from '../HeaderPanel';
 import { callApi } from './callApi';
 import { disablePush, enablePush, pushState } from './push';
 
@@ -23,6 +23,8 @@ export default function CallAlertsButton() {
     const [state, setState] = useState<PushState | null>(null);
     const [keyMissing, setKeyMissing] = useState(false);
     const [busy, setBusy] = useState(false);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const close = useCallback(() => setOpen(false), []);
 
     const toggleOpen = async () => {
         const next = !open;
@@ -58,53 +60,55 @@ export default function CallAlertsButton() {
     };
 
     return (
-        <div className="relative">
+        <>
             <button
+                ref={buttonRef}
+                aria-expanded={open}
+                aria-haspopup="dialog"
+                aria-label="WhatsApp call alerts"
                 type="button"
                 onClick={() => void toggleOpen()}
                 title="WhatsApp call alerts"
-                className="relative flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
+                className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
             >
                 <PhoneIncoming className="h-5 w-5" />
             </button>
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        className="absolute right-0 z-[120] mt-2 w-72 rounded-xl border border-white/10 bg-[#0b1024] p-4 shadow-2xl"
+            <HeaderPanel
+                open={open}
+                onClose={close}
+                label="Call alerts on this device"
+                button={buttonRef}
+                className="p-5"
+            >
+                <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                    <BellRing className="h-4 w-4 text-cyan-300" />
+                    Call alerts on this device
+                </p>
+                <p
+                    aria-live="polite"
+                    className="mt-2 text-[13px] leading-relaxed text-zinc-400"
+                >
+                    {keyMissing
+                        ? 'Call alerts aren’t set up yet. The mother admin turns them on in Lead Settings → General.'
+                        : state
+                          ? TEXT[state]
+                          : 'Checking…'}
+                </p>
+                {(state === 'on' || state === 'off') && !keyMissing && (
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void change()}
+                        className={`mt-4 min-h-10 w-full rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 ${
+                            state === 'on'
+                                ? 'border border-white/10 text-zinc-200 hover:bg-white/5'
+                                : 'bg-gradient-to-br from-violet-600 to-purple-600 text-white'
+                        }`}
                     >
-                        <p className="flex items-center gap-2 text-sm font-semibold text-white">
-                            <BellRing className="h-4 w-4 text-cyan-300" />
-                            Call alerts on this device
-                        </p>
-                        <p className="mt-2 text-xs text-zinc-400">
-                            {keyMissing
-                                ? 'Call alerts aren’t set up yet. The mother admin turns them on in Lead Settings → General.'
-                                : state
-                                  ? TEXT[state]
-                                  : 'Checking…'}
-                        </p>
-                        {(state === 'on' || state === 'off') && !keyMissing && (
-                            <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => void change()}
-                                className={`mt-3 w-full rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 ${
-                                    state === 'on'
-                                        ? 'border border-white/10 text-zinc-200 hover:bg-white/5'
-                                        : 'bg-emerald-600 text-white hover:bg-emerald-500'
-                                }`}
-                            >
-                                {state === 'on'
-                                    ? 'Turn off on this device'
-                                    : 'Turn on'}
-                            </button>
-                        )}
-                    </motion.div>
+                        {state === 'on' ? 'Turn off on this device' : 'Turn on'}
+                    </button>
                 )}
-            </AnimatePresence>
-        </div>
+            </HeaderPanel>
+        </>
     );
 }

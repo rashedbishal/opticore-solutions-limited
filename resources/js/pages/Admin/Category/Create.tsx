@@ -245,12 +245,7 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <SaveAction
-                        label="Save Category"
-                        disabled={processing}
-                        processing={processing}
-                    />
+                <div className="flex flex-wrap items-center justify-end gap-3">
                     {onDone ? (
                         <CancelAction onClick={onDone} label="Cancel" />
                     ) : (
@@ -259,6 +254,11 @@ export function CategoryForm({ onDone }: { onDone?: () => void }) {
                             label="Cancel"
                         />
                     )}
+                    <SaveAction
+                        label="Save Category"
+                        disabled={processing}
+                        processing={processing}
+                    />
                 </div>
             </form>
         </>

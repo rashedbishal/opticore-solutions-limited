@@ -4,6 +4,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -154,7 +155,8 @@ function TemplateCard({
                 <button
                     type="button"
                     className="text-xs text-red-300"
-                    onClick={() =>
+                    onClick={async () =>
+                        (await askDelete(template.name)) &&
                         router.delete(routes.destroy.url(template.id), {
                             preserveScroll: true,
                         })
@@ -194,7 +196,8 @@ function TemplateCard({
                         <button
                             type="button"
                             className="text-xs text-red-300"
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(row.title, 'Remove')) &&
                                 router.delete(
                                     routes.tasks.destroy.url({
                                         template: template.id,
@@ -332,7 +335,8 @@ function TemplateCard({
                         <button
                             type="button"
                             className="text-xs text-red-300"
-                            onClick={() =>
+                            onClick={async () =>
+                                (await askDelete(m.name, 'Remove')) &&
                                 router.delete(
                                     routes.milestones.destroy.url({
                                         template: template.id,

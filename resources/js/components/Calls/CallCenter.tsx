@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import useEchoReady from '@/hooks/useEchoReady';
 
@@ -89,9 +90,13 @@ function RemoteView({ remote, video }: { remote: Remote; video: boolean }) {
                 ref={element}
                 autoPlay
                 playsInline
-                className={video ? 'w-full rounded-lg' : 'h-0 w-0'}
+                className={
+                    video
+                        ? 'aspect-video w-full rounded-lg bg-black object-cover'
+                        : 'h-0 w-0'
+                }
             />
-            <figcaption className="text-xs text-zinc-400">
+            <figcaption className="mt-1 truncate text-xs text-zinc-400">
                 {remote.name}
             </figcaption>
         </figure>
@@ -388,7 +393,8 @@ export default function CallCenter() {
         return () => window.clearTimeout(timer);
     }, [call]);
 
-    const button = 'rounded-lg px-4 py-2 text-xs font-bold';
+    const button =
+        'inline-flex h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap';
 
     return (
         <>
@@ -401,23 +407,32 @@ export default function CallCenter() {
                 />
             )}
             {problem && !call && (
-                <p
-                    role="alert"
-                    className="fixed right-4 bottom-4 z-50 rounded-xl bg-red-600 px-4 py-2 text-xs text-white"
-                >
-                    {problem}{' '}
-                    <button type="button" onClick={() => setProblem('')}>
-                        ×
-                    </button>
-                </p>
+                <div className="fixed right-4 bottom-4 left-4 z-50 sm:left-auto sm:w-88">
+                    <div
+                        role="alert"
+                        data-gl-keep
+                        className="flex items-start gap-2 rounded-2xl border bg-[#060c1a] py-2 pr-2 pl-4 text-sm"
+                    >
+                        <span className="flex-1 py-2">{problem}</span>
+                        <button
+                            type="button"
+                            data-plain
+                            aria-label="Close message"
+                            onClick={() => setProblem('')}
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    </div>
+                </div>
             )}
             <div
                 role="dialog"
                 aria-label="Call"
                 hidden={!call}
-                className="fixed right-4 bottom-4 z-50 max-h-[80vh] w-80 space-y-2 overflow-y-auto rounded-2xl bg-zinc-900 p-4 text-sm text-white shadow-2xl"
+                className="fixed right-4 bottom-4 left-4 z-50 max-h-[calc(100dvh-2rem)] space-y-3 overflow-y-auto overscroll-contain rounded-2xl border bg-[#060c1a] p-4 text-sm text-white sm:left-auto sm:w-88"
             >
-                <p className="font-bold">
+                <p aria-live="assertive" className="text-base font-semibold">
                     {call?.state === 'incoming' &&
                         `${call.title} is calling (${call.video ? 'video' : 'voice'})`}
                     {call?.state === 'calling' && `Calling ${call.title}…`}
@@ -425,7 +440,9 @@ export default function CallCenter() {
                         `In a call (${remotes.length + 1} people)`}
                 </p>
                 {problem && call && (
-                    <p className="text-xs text-red-400">{problem}</p>
+                    <p role="alert" className="text-sm text-red-400">
+                        {problem}
+                    </p>
                 )}
                 <div
                     className={
@@ -445,23 +462,18 @@ export default function CallCenter() {
                     autoPlay
                     playsInline
                     muted
-                    className={call?.video ? 'w-24 rounded-lg' : 'hidden'}
+                    className={
+                        call?.video
+                            ? 'aspect-video w-24 rounded-lg bg-black object-cover'
+                            : 'hidden'
+                    }
                 />
                 <div className="flex flex-wrap gap-2">
-                    {call?.state === 'incoming' && (
-                        <button
-                            type="button"
-                            onClick={() => void accept()}
-                            className={`${button} bg-emerald-600`}
-                        >
-                            Answer
-                        </button>
-                    )}
                     {call?.state === 'connected' && call.video && (
                         <button
                             type="button"
                             onClick={() => void share()}
-                            className={`${button} bg-zinc-700`}
+                            className={button}
                         >
                             {sharing ? 'Stop sharing' : 'Share screen'}
                         </button>
@@ -469,10 +481,19 @@ export default function CallCenter() {
                     <button
                         type="button"
                         onClick={hangUp}
-                        className={`${button} bg-red-600`}
+                        className={`${button} bg-gradient-to-r from-red-600 to-red-500 text-white`}
                     >
                         {call?.state === 'incoming' ? 'Decline' : 'End'}
                     </button>
+                    {call?.state === 'incoming' && (
+                        <button
+                            type="button"
+                            onClick={() => void accept()}
+                            className={`${button} bg-gradient-to-r from-violet-600 to-cyan-500 text-white`}
+                        >
+                            Answer
+                        </button>
+                    )}
                 </div>
             </div>
         </>

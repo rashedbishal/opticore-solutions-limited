@@ -1,5 +1,4 @@
 import { Check, CheckCircle } from 'lucide-react';
-import useEscapeKey from '@/hooks/useEscapeKey';
 import CmsModal from './CmsModal';
 
 interface Props {
@@ -9,8 +8,6 @@ interface Props {
 
 /** Something was done: the CMS glass modal, with one round icon-only button to dismiss it. */
 export function CmsSuccessDialog({ message, onClose }: Props) {
-    useEscapeKey(onClose, Boolean(message));
-
     return (
         <CmsModal
             open={Boolean(message)}

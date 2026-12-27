@@ -80,7 +80,11 @@ export default function PortfolioSubCategoryEdit({
 }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
-    const requestDelete = (action: () => void) => setDeleteTarget(() => action);
+    const [deleteName, setDeleteName] = useState('');
+    const requestDelete = (action: () => void, name = '') => {
+        setDeleteName(name);
+        setDeleteTarget(() => action);
+    };
     const confirmDelete = () => {
         deleteTarget?.();
         setDeleteTarget(null);
@@ -262,14 +266,18 @@ export default function PortfolioSubCategoryEdit({
     };
 
     const removeMedia = (portfolioId: number) => {
-        requestDelete(() => {
-            destroyMedia(
-                adminRoutes.subCategories.gallery.destroy.url({
-                    sub_category: subCategory.slug,
-                    portfolio: portfolioId,
-                }),
-            );
-        });
+        requestDelete(
+            () => {
+                destroyMedia(
+                    adminRoutes.subCategories.gallery.destroy.url({
+                        sub_category: subCategory.slug,
+                        portfolio: portfolioId,
+                    }),
+                );
+            },
+            subCategory.gallery.find((item) => item.id === portfolioId)?.alt ??
+                undefined,
+        );
     };
 
     return (
@@ -280,6 +288,7 @@ export default function PortfolioSubCategoryEdit({
             />
             <CmsDeleteDialog
                 open={deleteTarget !== null}
+                name={deleteName}
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
@@ -500,15 +509,15 @@ export default function PortfolioSubCategoryEdit({
                         />
                     </div>
 
-                    <div className="flex gap-4 border-t border-violet-500/10 pt-4">
+                    <div className="flex justify-end gap-4 border-t border-violet-500/10 pt-4">
+                        <CancelAction
+                            href={adminRoutes.subCategories.index.url()}
+                            label="Cancel"
+                        />
                         <SaveAction
                             label="Update Sub-Category"
                             disabled={processing}
                             processing={processing}
-                        />
-                        <CancelAction
-                            href={adminRoutes.subCategories.index.url()}
-                            label="Cancel"
                         />
                     </div>
                 </form>
@@ -723,7 +732,7 @@ export default function PortfolioSubCategoryEdit({
                                                             i,
                                                         )
                                                     }
-                                                    className="shrink-0 rounded p-1 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
+                                                    className="shrink-0 rounded p-2 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
                                                 >
                                                     <Minus className="h-3.5 w-3.5" />
                                                 </button>
@@ -855,7 +864,7 @@ export default function PortfolioSubCategoryEdit({
                                 <button
                                     type="button"
                                     onClick={() => removeFaq(index)}
-                                    className="shrink-0 rounded p-1 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
+                                    className="shrink-0 rounded p-2 text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
                                     title="Remove FAQ"
                                 >
                                     <Minus className="h-3.5 w-3.5" />

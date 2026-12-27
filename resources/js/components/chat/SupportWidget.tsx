@@ -335,6 +335,7 @@ export default function SupportWidget({
     const fileInputRef = useRef<HTMLInputElement>(null);
     const isOpenRef = useRef(isOpen);
     isOpenRef.current = isOpen;
+    const toggleRef = useRef<HTMLButtonElement>(null);
 
     const scrollToBottom = useCallback(() => {
         setTimeout(() => {
@@ -578,7 +579,15 @@ export default function SupportWidget({
     const latestOutgoingMessageId = getLatestOutgoingMessageId(messages);
 
     return (
-        <div className="fixed bottom-2 left-2 z-[55] flex flex-col items-start sm:left-5">
+        <div
+            className="fixed bottom-2 left-2 z-[55] flex flex-col items-start sm:left-5"
+            onKeyDown={(e) => {
+                if (e.key === 'Escape' && isOpen) {
+                    onOpenChange(false);
+                    toggleRef.current?.focus();
+                }
+            }}
+        >
             {conversation && echoReady && (
                 <SupportWidgetEchoListener
                     conversation={conversation}
@@ -601,6 +610,8 @@ export default function SupportWidget({
                             ease: [0.22, 1, 0.36, 1],
                         }}
                         data-lenis-prevent
+                        role="region"
+                        aria-label="Customer support chat"
                         className="glass-panel mb-4 flex h-[min(520px,calc(100dvh-9rem))] w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-[2rem] border border-cyan-200/40 bg-background [background-image:linear-gradient(135deg,rgba(6,182,212,0.025)_0%,transparent_50%)] shadow-[0_0_0_1px_rgba(6,182,212,0.08),0_8px_24px_rgba(0,0,0,0.1),0_32px_64px_rgba(0,0,0,0.06)] sm:w-[360px] dark:border-cyan-800/25 dark:[background-image:linear-gradient(135deg,rgba(6,182,212,0.05)_0%,transparent_50%)] dark:shadow-[0_0_0_1px_rgba(6,182,212,0.15),0_8px_24px_rgba(0,0,0,0.45),0_32px_64px_rgba(0,0,0,0.3)]"
                     >
                         {/* Header */}
@@ -613,14 +624,14 @@ export default function SupportWidget({
                                     <h3 className="text-sm font-bold text-theme">
                                         Customer Support
                                     </h3>
-                                    <span className="text-[10px] font-bold tracking-widest text-emerald-500 uppercase">
+                                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                                         Typically replies in minutes
                                     </span>
                                 </div>
                             </div>
                             <button
                                 onClick={() => onOpenChange(false)}
-                                className="text-theme-muted transition-colors hover:text-theme"
+                                className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-theme-muted transition-colors hover:text-theme"
                                 aria-label="Close chat"
                             >
                                 <X className="h-5 w-5" />
@@ -760,7 +771,7 @@ export default function SupportWidget({
                                             </p>
                                         ) : (
                                             isLastInGroup && (
-                                                <p className="text-theme-subtle/60 mt-1 px-1 text-[10px]">
+                                                <p className="text-theme-subtle/60 mt-1 px-1 text-[11px]">
                                                     {formatMessageTime(
                                                         msg.created_at,
                                                     )}
@@ -810,7 +821,7 @@ export default function SupportWidget({
                         )}
 
                         {supportHours && !clientChatOff && (
-                            <p className="px-4 py-1 text-center text-[10px] text-theme-muted">
+                            <p className="px-4 py-1 text-center text-[11px] text-theme-muted">
                                 {counselorOnline
                                     ? 'A counselor is online now. '
                                     : 'No counselor is online right now. '}
@@ -842,7 +853,7 @@ export default function SupportWidget({
                                                 onClick={() =>
                                                     setAttachmentError(null)
                                                 }
-                                                className="mt-0.5 shrink-0 hover:text-red-300"
+                                                className="-my-1.5 -mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:text-red-300"
                                             >
                                                 <X size={12} />
                                             </button>
@@ -866,7 +877,7 @@ export default function SupportWidget({
                                             <span className="flex-1 truncate text-xs text-theme-muted">
                                                 {attachment.name}
                                             </span>
-                                            <span className="shrink-0 text-[10px] text-theme-subtle">
+                                            <span className="shrink-0 text-[11px] text-theme-subtle">
                                                 {(
                                                     attachment.size /
                                                     1024 /
@@ -875,10 +886,10 @@ export default function SupportWidget({
                                                 MB
                                             </span>
                                             <button
-                                                aria-label="Close"
+                                                aria-label="Remove the file"
                                                 type="button"
                                                 onClick={handleRemoveAttachment}
-                                                className="shrink-0 text-theme-muted transition hover:text-red-400"
+                                                className="-my-1.5 -mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-theme-muted transition hover:text-red-400"
                                             >
                                                 <X size={14} />
                                             </button>
@@ -901,7 +912,7 @@ export default function SupportWidget({
                                         onClick={() =>
                                             fileInputRef.current?.click()
                                         }
-                                        className={`absolute top-1/2 left-3 -translate-y-1/2 transition-colors ${attachment ? 'text-cyan-500' : 'text-theme-muted hover:text-cyan-500'}`}
+                                        className={`absolute top-1/2 left-0.5 flex h-10 w-10 -translate-y-1/2 items-center justify-center transition-colors ${attachment ? 'text-cyan-500' : 'text-theme-muted hover:text-cyan-500'}`}
                                     >
                                         <Paperclip size={18} />
                                     </button>
@@ -920,12 +931,12 @@ export default function SupportWidget({
                                             isSending ||
                                             (!newMessage.trim() && !attachment)
                                         }
-                                        className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg bg-cyan-500 text-white transition-colors hover:bg-cyan-600 disabled:opacity-40"
+                                        className="absolute top-1/2 right-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg bg-cyan-500 text-white transition-colors hover:bg-cyan-600 disabled:opacity-40"
                                     >
                                         <Send className="h-4 w-4" />
                                     </button>
                                 </div>
-                                <p className="mt-1 text-center text-[9px] font-bold tracking-[0.2em] text-theme-subtle uppercase">
+                                <p className="mt-1 text-center text-[11px] text-theme-subtle">
                                     Direct Team Chat
                                 </p>
                             </form>
@@ -936,6 +947,7 @@ export default function SupportWidget({
 
             {/* Toggle button */}
             <motion.button
+                ref={toggleRef}
                 type="button"
                 onClick={() => onOpenChange(!isOpen)}
                 variants={buttonVariants}
@@ -950,6 +962,7 @@ export default function SupportWidget({
                         ? 'bg-foreground text-background ring-1 ring-white/10 ring-inset'
                         : 'bg-linear-to-br from-cyan-500 via-cyan-600 to-indigo-600 text-white ring-1 ring-cyan-400/40 ring-inset',
                 )}
+                aria-expanded={isOpen}
                 aria-label={isOpen ? 'Close chat' : 'Open chat'}
             >
                 {/* Surface Shine */}

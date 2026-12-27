@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
-import { AnimatePresence, m as motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import {
     Bell,
     CheckCheck,
@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/apiFetch';
 import leadNotifications from '@/routes/admin/leads/notifications';
+import HeaderPanel from './HeaderPanel';
 
 interface LeadNotification {
     id: string;
@@ -61,7 +62,11 @@ export default function AdminNotificationBell({
     const [leadsLoaded, setLeadsLoaded] = useState(false);
     const [leadsLoading, setLeadsLoading] = useState(false);
     const [confirmingClear, setConfirmingClear] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const close = useCallback(() => {
+        setOpen(false);
+        setConfirmingClear(false);
+    }, []);
 
     const supportCount = showSupport && !isOnChatPage ? chatCount : 0;
     const total = supportCount + (showLeads ? leadUnread : 0);
@@ -90,33 +95,6 @@ export default function AdminNotificationBell({
     useEffect(() => {
         void loadLeads();
     }, [loadLeads]);
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        const onPointerDown = (event: PointerEvent) => {
-            if (!containerRef.current?.contains(event.target as Node)) {
-                setOpen(false);
-                setConfirmingClear(false);
-            }
-        };
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setOpen(false);
-                setConfirmingClear(false);
-            }
-        };
-
-        document.addEventListener('pointerdown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
-
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown);
-            document.removeEventListener('keydown', onKeyDown);
-        };
-    }, [open]);
 
     const toggle = () => {
         const next = !open;
@@ -194,7 +172,7 @@ export default function AdminNotificationBell({
     const activeTab = tabs.some((t) => t.key === tab) ? tab : tabs[0]?.key;
 
     return (
-        <div ref={containerRef} className="relative">
+        <>
             {echoReady && showLeads && (
                 <LeadNotificationListener
                     adminId={adminId}
@@ -203,11 +181,12 @@ export default function AdminNotificationBell({
             )}
 
             <button
+                ref={buttonRef}
                 type="button"
                 onClick={toggle}
                 aria-expanded={open}
                 aria-haspopup="dialog"
-                className={`relative -m-2 rounded-lg p-2 transition-colors ${
+                className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
                     total > 0
                         ? 'text-violet-400 hover:text-violet-300'
                         : 'text-slate-500 hover:text-violet-400'
@@ -221,7 +200,7 @@ export default function AdminNotificationBell({
                         <motion.span
                             animate={{ scale: [1, 1.1, 1] }}
                             transition={{ duration: 1.0, repeat: Infinity }}
-                            className="relative flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-0.5 font-mono text-[9px] font-bold text-white"
+                            className="relative flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-0.5 text-[11px] leading-none font-bold text-white"
                             style={{
                                 boxShadow:
                                     '0 0 10px rgba(244,63,94,0.9), 0 0 20px rgba(244,63,94,0.4)',
@@ -233,193 +212,197 @@ export default function AdminNotificationBell({
                 )}
             </button>
 
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        role="dialog"
-                        aria-label="Notifications"
-                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute right-0 z-50 mt-3 w-[min(22rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-xl border border-violet-500/20 bg-[#070a17]/95 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl"
-                    >
-                        {tabs.length === 0 ? (
-                            <p className="px-4 py-8 text-center text-sm text-slate-500">
-                                No notifications.
-                            </p>
-                        ) : (
-                            <>
-                                {tabs.length > 1 && (
-                                    <div className="flex border-b border-white/5 p-1">
-                                        {tabs.map((t) => (
-                                            <button
-                                                key={t.key}
-                                                type="button"
-                                                onClick={() => {
-                                                    setTab(t.key);
-                                                    setConfirmingClear(false);
-                                                }}
-                                                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-                                                    activeTab === t.key
-                                                        ? 'bg-violet-500/15 text-violet-100'
-                                                        : 'text-slate-500 hover:text-slate-200'
-                                                }`}
-                                            >
-                                                <t.icon className="h-3.5 w-3.5" />
-                                                {t.label}
-                                                {t.count > 0 && (
-                                                    <span className="rounded-full bg-rose-500/90 px-1.5 font-mono text-[9px] font-bold text-white">
-                                                        {t.count > 99
-                                                            ? '99+'
-                                                            : t.count}
-                                                    </span>
-                                                )}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {activeTab === 'support' && (
-                                    <div className="space-y-4 px-4 py-6 text-center">
-                                        <MessageSquare className="mx-auto h-6 w-6 text-violet-400/70" />
-                                        <p className="text-sm text-slate-300">
-                                            {supportCount > 0
-                                                ? `You have ${supportCount} new chat ${supportCount === 1 ? 'message' : 'messages'}.`
-                                                : 'No new chat messages.'}
-                                        </p>
-                                        <Link
-                                            href={chatPagePath}
-                                            onClick={() => setOpen(false)}
-                                            className="inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/15 px-4 py-2 text-xs font-semibold text-violet-100 transition-colors hover:bg-violet-500/25"
-                                        >
-                                            Open Customer Support
-                                        </Link>
-                                    </div>
-                                )}
-
-                                {activeTab === 'leads' && (
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 border-b border-white/5 px-4 py-2">
-                                            <span className="font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
-                                                Lead alerts
+            <HeaderPanel
+                open={open}
+                onClose={close}
+                label="Notifications"
+                button={buttonRef}
+            >
+                {tabs.length === 0 ? (
+                    <p className="px-4 py-8 text-center text-sm text-slate-500">
+                        No notifications.
+                    </p>
+                ) : (
+                    <>
+                        {tabs.length > 1 && (
+                            <div
+                                role="tablist"
+                                aria-label="Kind of notification"
+                                className="flex shrink-0 gap-2 border-b border-white/5 p-3"
+                            >
+                                {tabs.map((t) => (
+                                    <button
+                                        key={t.key}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === t.key}
+                                        data-state={
+                                            activeTab === t.key
+                                                ? 'active'
+                                                : 'inactive'
+                                        }
+                                        onClick={() => {
+                                            setTab(t.key);
+                                            setConfirmingClear(false);
+                                        }}
+                                        className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium"
+                                    >
+                                        <t.icon className="h-3.5 w-3.5" />
+                                        {t.label}
+                                        {t.count > 0 && (
+                                            <span className="rounded-full bg-rose-500/90 px-1.5 text-[11px] font-bold text-white">
+                                                {t.count > 99 ? '99+' : t.count}
                                             </span>
-                                            <div className="flex items-center gap-1">
-                                                <button
-                                                    type="button"
-                                                    onClick={markAllRead}
-                                                    disabled={leadUnread === 0}
-                                                    title="Mark all as read"
-                                                    className="rounded-md p-1.5 text-slate-500 transition-colors hover:text-violet-300 disabled:opacity-30"
-                                                >
-                                                    <CheckCheck className="h-4 w-4" />
-                                                </button>
-                                                {confirmingClear ? (
-                                                    <button
-                                                        type="button"
-                                                        onClick={clearAll}
-                                                        className="rounded-md bg-rose-500/15 px-2 py-1 text-[11px] font-semibold text-rose-300 transition-colors hover:bg-rose-500/25"
-                                                    >
-                                                        Clear all?
-                                                    </button>
-                                                ) : (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setConfirmingClear(
-                                                                true,
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            leadItems.length ===
-                                                            0
-                                                        }
-                                                        title="Clear all"
-                                                        className="rounded-md p-1.5 text-slate-500 transition-colors hover:text-rose-300 disabled:opacity-30"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <div className="max-h-96 overflow-y-auto">
-                                            {!leadsLoaded && leadsLoading ? (
-                                                <div className="flex justify-center py-8">
-                                                    <Loader2 className="h-5 w-5 animate-spin text-violet-400/70" />
-                                                </div>
-                                            ) : leadItems.length === 0 ? (
-                                                <p className="px-4 py-8 text-center text-sm text-slate-500">
-                                                    No lead alerts yet.
-                                                </p>
-                                            ) : (
-                                                <ul className="divide-y divide-white/5">
-                                                    {leadItems.map((item) => (
-                                                        <li
-                                                            key={item.id}
-                                                            className="group relative"
-                                                        >
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setOpen(
-                                                                        false,
-                                                                    );
-                                                                    router.visit(
-                                                                        leadNotifications.open.url(
-                                                                            item.id,
-                                                                        ),
-                                                                    );
-                                                                }}
-                                                                className="block w-full px-4 py-3 pr-10 text-left transition-colors hover:bg-white/[0.03]"
-                                                            >
-                                                                <p
-                                                                    className={`text-sm ${item.read ? 'text-slate-400' : 'font-semibold text-white'}`}
-                                                                >
-                                                                    {item.title}
-                                                                </p>
-                                                                {item.message && (
-                                                                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
-                                                                        {
-                                                                            item.message
-                                                                        }
-                                                                    </p>
-                                                                )}
-                                                                {item.created_at && (
-                                                                    <p className="mt-1 font-mono text-[10px] text-slate-600">
-                                                                        {timeAgo(
-                                                                            item.created_at,
-                                                                        )}
-                                                                    </p>
-                                                                )}
-                                                            </button>
-                                                            {!item.read && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        markRead(
-                                                                            item.id,
-                                                                        )
-                                                                    }
-                                                                    title="Mark as read"
-                                                                    className="absolute top-4 right-4 flex h-4 w-4 items-center justify-center"
-                                                                >
-                                                                    <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.9)]" />
-                                                                </button>
-                                                            )}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-                            </>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
                         )}
-                    </motion.div>
+
+                        {activeTab === 'support' && (
+                            <div
+                                role="tabpanel"
+                                aria-label="Support chats"
+                                className="space-y-4 px-4 py-6 text-center"
+                            >
+                                <MessageSquare className="mx-auto h-6 w-6 text-violet-400/70" />
+                                <p className="text-sm text-slate-300">
+                                    {supportCount > 0
+                                        ? `You have ${supportCount} new chat ${supportCount === 1 ? 'message' : 'messages'}.`
+                                        : 'No new chat messages.'}
+                                </p>
+                                <Link
+                                    href={chatPagePath}
+                                    onClick={() => setOpen(false)}
+                                    className="inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/15 px-4 py-2 text-xs font-semibold text-violet-100 transition-colors hover:bg-violet-500/25"
+                                >
+                                    Open Customer Support
+                                </Link>
+                            </div>
+                        )}
+
+                        {activeTab === 'leads' && (
+                            <div
+                                role="tabpanel"
+                                aria-label="Leads"
+                                className="flex min-h-0 flex-col"
+                            >
+                                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/5 px-4 py-2">
+                                    <span className="text-xs font-semibold text-violet-300">
+                                        Lead alerts
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={markAllRead}
+                                            disabled={leadUnread === 0}
+                                            title="Mark all as read"
+                                            aria-label="Mark all as read"
+                                            className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:text-violet-300 disabled:opacity-30"
+                                        >
+                                            <CheckCheck className="h-4 w-4" />
+                                        </button>
+                                        {confirmingClear ? (
+                                            <button
+                                                type="button"
+                                                onClick={clearAll}
+                                                className="min-h-9 rounded-md bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/25"
+                                            >
+                                                Clear all?
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setConfirmingClear(true)
+                                                }
+                                                disabled={
+                                                    leadItems.length === 0
+                                                }
+                                                title="Clear all"
+                                                aria-label="Clear all"
+                                                className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:text-rose-300 disabled:opacity-30"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="max-h-96 min-h-0 overflow-y-auto">
+                                    {!leadsLoaded && leadsLoading ? (
+                                        <div className="flex justify-center py-8">
+                                            <Loader2 className="h-5 w-5 animate-spin text-violet-400/70" />
+                                        </div>
+                                    ) : leadItems.length === 0 ? (
+                                        <p className="px-4 py-8 text-center text-sm text-slate-500">
+                                            No lead alerts yet.
+                                        </p>
+                                    ) : (
+                                        <ul className="divide-y divide-white/5">
+                                            {leadItems.map((item) => (
+                                                <li
+                                                    key={item.id}
+                                                    className="group relative"
+                                                >
+                                                    <button
+                                                        type="button"
+                                                        data-plain
+                                                        onClick={() => {
+                                                            setOpen(false);
+                                                            router.visit(
+                                                                leadNotifications.open.url(
+                                                                    item.id,
+                                                                ),
+                                                            );
+                                                        }}
+                                                        className="block w-full px-4 py-3 pr-12 text-left transition-colors hover:bg-white/[0.03]"
+                                                    >
+                                                        <p
+                                                            className={`text-sm ${item.read ? 'text-slate-400' : 'font-semibold text-white'}`}
+                                                        >
+                                                            {item.title}
+                                                        </p>
+                                                        {item.message && (
+                                                            <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
+                                                                {item.message}
+                                                            </p>
+                                                        )}
+                                                        {item.created_at && (
+                                                            <p className="mt-1 text-[11px] text-slate-600">
+                                                                {timeAgo(
+                                                                    item.created_at,
+                                                                )}
+                                                            </p>
+                                                        )}
+                                                    </button>
+                                                    {!item.read && (
+                                                        <button
+                                                            type="button"
+                                                            data-plain
+                                                            aria-label={`Mark "${item.title}" as read`}
+                                                            onClick={() =>
+                                                                markRead(
+                                                                    item.id,
+                                                                )
+                                                            }
+                                                            title="Mark as read"
+                                                            className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center"
+                                                        >
+                                                            <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.9)]" />
+                                                        </button>
+                                                    )}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </>
                 )}
-            </AnimatePresence>
-        </div>
+            </HeaderPanel>
+        </>
     );
 }
 

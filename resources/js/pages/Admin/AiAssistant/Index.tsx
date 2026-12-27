@@ -3,6 +3,8 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { askDelete } from '@/lib/ask';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -94,7 +96,8 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
                 <button
                     type="button"
                     className="text-xs text-red-300"
-                    onClick={() =>
+                    onClick={async () =>
+                        (await askDelete(entry.title)) &&
                         router.delete(routes.knowledge.destroy.url(entry.id), {
                             preserveScroll: true,
                         })
@@ -207,12 +210,18 @@ export default function AiAssistant({
                     <button
                         type="button"
                         className={BUTTON}
-                        onClick={() =>
-                            window.confirm(
+                        onClick={async () =>
+                            (await ask(
                                 enabled
                                     ? 'Turn the assistant off?'
-                                    : 'Turn it on? Clients will get automatic answers.',
-                            ) &&
+                                    : 'Turn the assistant on?',
+                                {
+                                    detail: enabled
+                                        ? undefined
+                                        : 'Clients will get automatic answers.',
+                                    yes: enabled ? 'Turn off' : 'Turn on',
+                                },
+                            )) &&
                             router.post(
                                 routes.toggle.url(),
                                 { enabled: !enabled },

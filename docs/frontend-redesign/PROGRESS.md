@@ -33,18 +33,31 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 | 3   | Staff portal                      | 19    | 19       | fixed                     | done           |
 | 3   | Client portal                     | 14    | 14       | fixed                     | done           |
 | 4   | Public pages outside `/old-web`   | 17    | 17       | fixed                     | done           |
-| 5   | All 37 sizes, including foldables | 191   | 31       | client and public done    | –              |
-| 6   | Automated frontend tests          | –     | –        | –                         | not started    |
-| 7   | Manual testing by hand            | –     | –        | –                         | not started    |
+| 5   | All 37 sizes, including foldables | 191   | 191      | fixed                     | done           |
+| 5   | Everything that opens             | 174   | 174      | fixed                     | done           |
+| 6   | Automated frontend tests          | –     | –        | –                         | list written   |
+| 7   | Manual testing by hand            | –     | –        | –                         | list written   |
 
 "Measured" means opened by `e2e/audit` at 320, 375, 568×320, 768, 844×390, 1024, 1440 and 3840 px.
 
 ## Next
 
-1. One pass at all 37 sizes for the pages finished before that rule: the CMS (141) and the staff portal (19).
-2. Then stage 6, the automated tests.
+1. Done: every delete asks first and names the item (decided 2026-12-27; C15 and C16 in [known-issues.md](known-issues.md)).
+2. Stage 6: write the automated tests, chapter by chapter, from [testing/README.md](testing/README.md). Its tables hold
+   the progress of stages 6 and 7.
 
 The pages under `/old-web` get no more work, and the new home page stays as it is (project lead, 2026-12-27).
+
+## Found and fixed by simulation (2026-12-27, ninth round: calls and the lock screen)
+
+`e2e/audit/calls.mjs` shows both call windows and the lock screen in 16 states, with a pretended server and line.
+
+- The incoming WhatsApp call box was see-through: its text lay on the page's text and Answer and Decline could not be
+  seen. It, the outgoing call, the running call and the error now use the theme's floating window.
+- The ringing box no longer grows and shrinks, which made its buttons move under the pointer.
+- The staff call window: 44 px buttons, Decline before Answer as in the CMS, framed videos, a readable error.
+- With a dialog open when the screen locked, Tab went to the hidden dialog. The lock window now keeps the keyboard.
+- Not simulated, left to manual testing: real sound, a real WhatsApp call, a real phone ringing.
 
 ## Found and fixed by eye (2026-12-27, second round)
 
@@ -127,6 +140,31 @@ and the pages then quietly come from the last build, however old it is.
   press.
 - Checkout keeps its look: Google Pay draws its own button there and the glass would repaint it. Its text faults and
   the empty step in its breadcrumb are fixed.
+
+## Found and fixed (2026-12-27, eighth round: everything that opens, CMS and staff at all 37 sizes)
+
+The rule and the checklist are in [UI-CHECKLIST.md](UI-CHECKLIST.md); `e2e/audit/open.mjs` presses every button on every
+page, up to three levels deep, and judges what opens.
+
+- The call-alert and notification panels were see-through and out of line. They sat inside the header, which is glass
+  itself, so their blur had nothing to work on. They are now drawn above the page (`HeaderPanel.tsx`), in line with each
+  other and with the page's edge.
+- Dialogs, everywhere: the keyboard moves into them and stays there, Escape closes them, focus returns to the button.
+  Ten hand-made dialogs moved onto `CmsModal`; all are named for screen readers and scroll on short screens.
+- The browser's own grey question boxes (24 of them) are now glass dialogs (`lib/ask.ts`).
+- "Done" and "That did not work" messages are one stack (`Notices.tsx`), announced to screen readers, with a button to
+  close them.
+- The chosen tab and main button in dialogs were white on white. Forms end with Cancel, then Save, at the right.
+- Dark client portal: the highlighted option in a dropdown was dark on dark, and the open list was too see-through.
+- Both chat windows close with Escape; their text is at least 11 px and their buttons are large enough to press.
+- Labels nearer than 8 px to their field left dark dashes on its glass edge (Orders, Tasks, Transactions and others).
+- A tablet turned upright kept the menu lying over the page. Add Lead's currency field pushed the amount out of view.
+- Text links and checkboxes have a larger area to press.
+- A client's profile opened scrolled down to its chat. Search fields are as tall as the fields beside them, so their
+  labels line up.
+
+Pages were measured at all 37 sizes. What opens was pressed at 1440x900, 375x667 and 844x390, not at all 37
+(`AUDIT_EVERY_SIZE=1` does that). Incoming-call windows need a real call, so they are left for manual testing.
 
 ## Decided on 2026-12-27
 

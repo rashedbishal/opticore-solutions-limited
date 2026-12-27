@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import useDialogKeys from '@/hooks/useDialogKeys';
 import {
     MODAL_BACKDROP_STYLE,
     MODAL_ENTER,
@@ -20,7 +22,7 @@ interface FrameProps {
 
 /**
  * A form modal for the CMS, built like the screen lock: the same dimmed and blurred backdrop, the same way in and
- * out, the same glass pane. Clicking the backdrop closes it.
+ * out, the same glass pane. Clicking the backdrop or pressing Escape closes it.
  */
 export default function CmsModal({
     open,
@@ -44,6 +46,9 @@ export function CmsModalFrame({
     z = 'z-[100]',
     children,
 }: FrameProps) {
+    const pane = useRef<HTMLDivElement>(null);
+    useDialogKeys(pane, onClose);
+
     const modal = (
         <div
             className={`fixed inset-0 ${z} flex items-center justify-center p-4`}
@@ -58,13 +63,15 @@ export function CmsModalFrame({
                 onClick={onClose}
             />
             <motion.div
+                ref={pane}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-label={label}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, transition: MODAL_ENTER }}
                 exit={MODAL_EXIT}
-                className={`relative w-full ${className} rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl`}
+                className={`relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto overscroll-contain outline-none ${className} rounded-2xl border border-violet-500/20 bg-[#060c1a] p-6 shadow-2xl`}
             >
                 {children}
             </motion.div>

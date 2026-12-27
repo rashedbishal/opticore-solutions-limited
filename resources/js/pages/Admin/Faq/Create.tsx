@@ -144,12 +144,7 @@ export function FaqForm({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <SaveAction
-                        label={isEditing ? 'Update FAQ' : 'Save FAQ'}
-                        disabled={processing}
-                        processing={processing}
-                    />
+                <div className="flex flex-wrap items-center justify-end gap-3">
                     {onDone ? (
                         <CancelAction onClick={onDone} label="Cancel" />
                     ) : (
@@ -158,6 +153,11 @@ export function FaqForm({
                             label="Cancel"
                         />
                     )}
+                    <SaveAction
+                        label={isEditing ? 'Update FAQ' : 'Save FAQ'}
+                        disabled={processing}
+                        processing={processing}
+                    />
                 </div>
             </form>
         </>
