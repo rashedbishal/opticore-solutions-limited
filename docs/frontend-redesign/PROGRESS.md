@@ -7,6 +7,12 @@ Backend bugs are only documented, in [BUGS.md](../agencyos/testing/BUGS.md).
 chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry on at the first unticked page in
 [PAGE-CHECKS.md](PAGE-CHECKS.md). Write findings and decisions here or in the dossier as they happen.
 
+**Every UI change is checked at every screen size** (the project lead's standing order, 2026-12-27; it binds every
+session, every AI and every developer). Phones 320, 350, 375 and 425 px (and 390, 430), foldables and tablets, **each
+in portrait and in landscape**, then laptops, desktops, ultra-wide and 4K. The full list is `e2e/audit/sizes.mjs`
+(37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
+and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
+
 ## Resume in five minutes
 
 1. Data: the local `.env` uses the user's own databases (`opticoresolutions_saadman`, `_admin`, `_meal`), full of fake
@@ -25,9 +31,9 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 | 1   | Logo, favicon, outdated docs      | –     | –        | –                         | done           |
 | 2   | CMS                               | 141   | 141      | fixed                     | done           |
 | 3   | Staff portal                      | 19    | 19       | fixed                     | done           |
-| 3   | Client portal                     | 14    | 14       | fixed                     | 0              |
+| 3   | Client portal                     | 14    | 14       | fixed                     | done           |
 | 4   | Public pages (`/` and `/old-web`) | 28    | 28       | fixed                     | 3              |
-| 5   | All 25 sizes, including foldables | 202   | 8 sizes  | –                         | –              |
+| 5   | All 37 sizes, including foldables | 202   | 14       | client portal done        | –              |
 | 6   | Automated frontend tests          | –     | –        | –                         | not started    |
 | 7   | Manual testing by hand            | –     | –        | –                         | not started    |
 
@@ -35,10 +41,9 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 
 ## Next
 
-1. The client portal and public pages by eye (PAGE-CHECKS.md). The CMS and the staff portal are done at 1440 and 375.
-   Already seen in the client portal: it uses another font than the CMS, its Yes / No buttons on My meetings are small,
-   and its tabs sit close under the header on desktop.
-2. One pass at all 25 sizes.
+1. The public pages by eye (PAGE-CHECKS.md), measured at all 37 sizes from the start. Known already: the 404 page is
+   still black and orange, and the footer's email and "View on map" links are small to press.
+2. One pass at all 37 sizes for the pages finished before that rule: the CMS (141) and the staff portal (19).
 3. Look at the other public forms: one sent before the page is ready is sent by the browser itself (see below).
 
 ## Found and fixed by eye (2026-12-27, second round)
@@ -93,6 +98,23 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
   faint trace is left, which is how the fixed theme bends what is next to it.
 - Unread counts are white on blue; "3.0000 days" reads "3 days"; amounts have thousands separators; My activity says
   when it is empty.
+
+## Found and fixed by eye (2026-12-27, sixth round: the client portal at all 37 sizes)
+
+- From 768 to 1023 px (tablets, phones on their side) the website header crushed the logo to a sliver. The menu button
+  now stays until 1024 px. This is the shared header, so the old public pages gain it too.
+- On a tall screen (4K) a short page ended early and left a coloured strip under the footer. The page now fills the
+  screen. The footer's last line keeps the width of the rest of the footer.
+- The order pages' tabs took four rows on phones; they are now one button that names the page (`OrderTabs.tsx`).
+- The portal uses SF Pro like the CMS. Pages start clear of the header.
+- The chosen tab and the main button are blue, also in the dark theme, where nothing showed which tab was chosen.
+- Quotation lines are readable on phones (quantity and price under the item). Amounts have separators and cents
+  everywhere (`lib/money.ts`).
+- The offer page sits in the glass like the rest of the portal.
+- Notification switches show on and off by colour and sit beside their text; they had been long empty boxes.
+
+Measure on a fresh build (`npm run build:ssr`, no `public/hot`): it is what goes live. A Vitest run deletes `public/hot`,
+and the pages then quietly come from the last build, however old it is.
 
 ## Decided on 2026-12-27
 

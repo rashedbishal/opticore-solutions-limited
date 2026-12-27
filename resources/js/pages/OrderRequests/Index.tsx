@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import { shortDate } from '@/lib/money';
 import orderRequests from '@/routes/order-requests';
 
 interface Row {
@@ -19,7 +20,7 @@ const STATUS: Record<string, string> = {
 
 export default function OrderRequestsIndex({ requests }: { requests: Row[] }) {
     return (
-        <div className="mx-auto max-w-3xl px-4 py-24">
+        <div className="mx-auto max-w-3xl px-4 pt-28 pb-24 md:pt-36">
             <Head title="My requests" />
             <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
@@ -41,10 +42,8 @@ export default function OrderRequestsIndex({ requests }: { requests: Row[] }) {
                                     {request.reference} · {request.service}
                                 </p>
                                 <p className="text-xs text-theme-muted">
-                                    {new Date(
-                                        request.submitted_at,
-                                    ).toLocaleDateString()}{' '}
-                                    · {STATUS[request.status] ?? request.status}
+                                    {shortDate(request.submitted_at)} ·{' '}
+                                    {STATUS[request.status] ?? request.status}
                                 </p>
                             </div>
                             <Link

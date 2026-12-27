@@ -171,20 +171,20 @@ fixed. The same list was measured by `e2e/audit` at 8 sizes. How to take the pic
 
 ## Client portal (14)
 
-- [ ] `/dashboard`
-- [ ] `/invoices`
-- [ ] `/invoices/{id}`
-- [ ] `/meetings`
-- [ ] `/offer/audit-offer-token`
-- [ ] `/order-drafts`
-- [ ] `/order-drafts/{id}`
-- [ ] `/order-requests`
-- [ ] `/order-requests/{id}`
-- [ ] `/profile`
-- [ ] `/projects`
-- [ ] `/projects/{id}`
-- [ ] `/quotations`
-- [ ] `/quotations/{id}`
+- [x] `/dashboard`
+- [x] `/invoices`
+- [x] `/invoices/{id}`
+- [x] `/meetings`
+- [x] `/offer/audit-offer-token`
+- [x] `/order-drafts`
+- [x] `/order-drafts/{id}`
+- [x] `/order-requests`
+- [x] `/order-requests/{id}`
+- [x] `/profile`
+- [x] `/projects`
+- [x] `/projects/{id}`
+- [x] `/quotations`
+- [x] `/quotations/{id}`
 
 ## Public pages (28)
 

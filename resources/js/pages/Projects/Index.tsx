@@ -17,7 +17,7 @@ interface Props {
 
 export default function ProjectsIndex({ projects }: Props) {
     return (
-        <div className="mx-auto max-w-3xl px-4 py-24">
+        <div className="mx-auto max-w-3xl px-4 pt-28 pb-24 md:pt-36">
             <Head title="My projects" />
             <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">

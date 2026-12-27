@@ -18,7 +18,7 @@ interface Props {
 
 export default function Meetings({ meetings }: Props) {
     return (
-        <div className="mx-auto max-w-2xl px-4 py-24">
+        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
             <Head title="My meetings" />
             <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
@@ -56,7 +56,7 @@ export default function Meetings({ meetings }: Props) {
                         {m.status === 'cancelled' ? (
                             <p className="mt-2 text-red-500">Cancelled</p>
                         ) : (
-                            <p className="mt-2 flex items-center gap-2">
+                            <p className="mt-3 flex items-center gap-3">
                                 Will you come?
                                 {(['yes', 'no'] as const).map((response) => (
                                     <button
@@ -70,7 +70,7 @@ export default function Meetings({ meetings }: Props) {
                                                 { preserveScroll: true },
                                             )
                                         }
-                                        className={`rounded-lg border border-theme px-3 py-1 text-xs font-bold ${m.response === response ? 'bg-foreground text-background' : ''}`}
+                                        className={`rounded-lg border border-theme px-4 py-2 text-xs font-bold ${m.response === response ? 'bg-foreground text-background' : ''}`}
                                     >
                                         {response === 'yes' ? 'Yes' : 'No'}
                                     </button>

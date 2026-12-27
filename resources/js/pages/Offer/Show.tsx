@@ -25,10 +25,12 @@ import {
     XCircle,
 } from 'lucide-react';
 import { useCallback, useState } from 'react';
+import { ClientGlass } from '@/cms-glass/ClientGlass';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import AppLayout from '@/components/Layout/AppLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 import { api } from '@/lib/apiFetch';
+import { money } from '@/lib/money';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -349,10 +351,7 @@ function ClientView({
                                 <div
                                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${catMeta.color}`}
                                 >
-                                    <catMeta.Icon
-                                        size={18}
-                                        className="text-white/80"
-                                    />
+                                    <catMeta.Icon size={18} color="#fff" />
                                 </div>
                             ) : (
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-700">
@@ -381,7 +380,7 @@ function ClientView({
                         <span className="flex items-center gap-1.5">
                             <DollarSign size={12} className="text-green-400" />
                             <span className="font-semibold text-white">
-                                ${price.toFixed(2)}
+                                ${money(price)}
                             </span>
                         </span>
                         <span className="flex items-center gap-1.5">
@@ -452,7 +451,7 @@ function ClientView({
                                     className="mb-1.5 text-green-400"
                                 />
                                 <p className="text-lg font-bold text-white">
-                                    ${parseFloat(offer.price ?? '0').toFixed(2)}
+                                    ${money(offer.price ?? '0')}
                                 </p>
                                 <p className="text-xs text-slate-500">
                                     Total Price
@@ -501,7 +500,7 @@ function ClientView({
                                 >
                                     <div className="mb-2 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-600/20 text-[10px] font-bold text-cyan-400">
+                                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-600/20 text-xs font-bold text-cyan-400">
                                                 {i + 1}
                                             </span>
                                             <span className="text-sm font-semibold text-white">
@@ -509,7 +508,7 @@ function ClientView({
                                             </span>
                                         </div>
                                         <span className="text-sm font-bold text-green-400">
-                                            ${parseFloat(m.price).toFixed(2)}
+                                            ${money(m.price)}
                                         </span>
                                     </div>
                                     {m.description && (
@@ -541,7 +540,7 @@ function ClientView({
                                 </div>
                             ))}
                         </div>
-                        <div className="mt-4 flex items-center justify-between rounded-xl border border-white/5 bg-slate-800/40 px-4 py-3">
+                        <div className="mt-4 flex items-center justify-between border-t border-white/10 px-4 pt-4">
                             <span className="text-sm text-slate-400">
                                 Total
                             </span>
@@ -550,7 +549,7 @@ function ClientView({
                                     <Clock size={12} /> {days} days
                                 </span>
                                 <span className="font-bold text-white">
-                                    ${price.toFixed(2)}
+                                    ${money(price)}
                                 </span>
                             </div>
                         </div>
@@ -1361,14 +1360,16 @@ export default function OfferShow({ offer: initial, isAdmin }: Props) {
             {offerHead}
             {echoListener}
             <AppLayout>
-                <ClientView
-                    offer={offer}
-                    isDeleted={isDeleted}
-                    onAccept={handleAccept}
-                    onDecline={handleDecline}
-                    isAccepting={isAccepting}
-                    isDeclining={isDeclining}
-                />
+                <ClientGlass>
+                    <ClientView
+                        offer={offer}
+                        isDeleted={isDeleted}
+                        onAccept={handleAccept}
+                        onDecline={handleDecline}
+                        isAccepting={isAccepting}
+                        isDeclining={isDeclining}
+                    />
+                </ClientGlass>
             </AppLayout>
         </>
     );

@@ -49,6 +49,7 @@ import { Label } from '@/components/UI/label';
 import Modal, { ModalBody, ModalFooter } from '@/components/UI/Modal';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/UI/tabs';
 import useEchoReady from '@/hooks/useEchoReady';
+import { money } from '@/lib/money';
 import ordersRoutes from '@/routes/orders';
 
 interface WorkflowTask {
@@ -346,8 +347,7 @@ function OrderCard({ order }: { order: Order }) {
                     <div className="flex items-center gap-2 text-[10px] text-theme-muted sm:text-xs">
                         <span className="flex items-center gap-1">
                             <CreditCard className="h-2.5 w-2.5 text-cyan-500 sm:h-3 sm:w-3" />
-                            {order.currency}{' '}
-                            {Number(order.amount).toLocaleString()}
+                            {order.currency} {money(order.amount)}
                         </span>
                         {formattedDate && (
                             <span className="hidden items-center gap-1 sm:flex">
@@ -415,8 +415,7 @@ function PendingOrderCard({ order }: { order: PendingOrder }) {
                         <div className="flex items-center gap-2 text-[10px] text-theme-muted sm:text-xs">
                             <span className="flex items-center gap-1">
                                 <CreditCard className="h-2.5 w-2.5 text-amber-500 sm:h-3 sm:w-3" />
-                                {order.currency}{' '}
-                                {Number(order.amount).toLocaleString()}
+                                {order.currency} {money(order.amount)}
                             </span>
                             {formattedDate && (
                                 <span className="hidden items-center gap-1 sm:flex">
@@ -600,7 +599,7 @@ export default function Profile() {
                 <div className="pointer-events-none absolute top-0 right-0 h-[600px] w-[600px] bg-radial from-cyan-500/5 to-transparent" />
                 <div className="pointer-events-none absolute bottom-0 left-0 h-[600px] w-[600px] bg-radial from-violet-600/5 to-transparent" />
 
-                <div className="relative mx-auto max-w-5xl px-4 pt-20 sm:pt-32">
+                <div className="relative mx-auto max-w-5xl px-4 pt-24 sm:pt-32">
                     <motion.div
                         variants={stagger}
                         initial="hidden"
@@ -835,8 +834,8 @@ export default function Profile() {
 
                         <Tabs defaultValue={initialTab} className="w-full">
                             <div className="relative mb-8">
-                                <div className="-my-4 overflow-x-auto overflow-y-hidden py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                                    <TabsList className="flex h-auto w-full min-w-max gap-2 bg-transparent p-1">
+                                <div className="pt-4">
+                                    <TabsList className="flex h-auto! w-full flex-wrap gap-2 bg-transparent p-1">
                                         {/* L3 — Tab triggers: 3D buttons atop the bar */}
                                         {(
                                             [
@@ -883,7 +882,7 @@ export default function Profile() {
                                                     <TabsTrigger
                                                         key={value}
                                                         value={value}
-                                                        className="profile-tab group neo-btn-ghost relative flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-600 transition-all duration-300 after:!hidden hover:-translate-y-0.5 hover:text-zinc-900 active:scale-95 data-[state=active]:border-transparent data-[state=active]:bg-gradient-to-b data-[state=active]:from-cyan-400 data-[state=active]:to-cyan-600 data-[state=active]:text-white data-[state=active]:shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] data-[state=active]:hover:translate-y-0 sm:px-6 sm:py-3.5 sm:text-sm dark:text-zinc-400 dark:hover:text-white"
+                                                        className="profile-tab group neo-btn-ghost relative flex h-auto! shrink-0 items-center justify-center gap-2 overflow-hidden rounded-2xl px-4 py-2.5 text-xs font-semibold text-zinc-600 transition-all duration-300 after:!hidden hover:-translate-y-0.5 hover:text-zinc-900 active:scale-95 data-[state=active]:border-transparent data-[state=active]:bg-cyan-600 data-[state=active]:text-white data-[state=active]:hover:translate-y-0 sm:px-6 sm:py-3.5 sm:text-sm dark:text-zinc-400 dark:hover:text-white"
                                                     >
                                                         <Icon className="h-4 w-4 shrink-0" />
                                                         <span>
@@ -1180,7 +1179,7 @@ export default function Profile() {
                                     )}
 
                                     <div className="grid gap-6 sm:grid-cols-2">
-                                        <div className="space-y-2">
+                                        <div className="space-y-3">
                                             <Label
                                                 htmlFor="name"
                                                 className="text-theme"
@@ -1199,7 +1198,7 @@ export default function Profile() {
                                                 className="neo-field rounded-xl"
                                             />
                                         </div>
-                                        <div className="space-y-2">
+                                        <div className="space-y-3">
                                             <Label
                                                 htmlFor="email"
                                                 className="text-theme"
@@ -1214,7 +1213,7 @@ export default function Profile() {
                                                 className="neo-field rounded-xl opacity-60"
                                             />
                                         </div>
-                                        <div className="space-y-2">
+                                        <div className="space-y-3">
                                             <Label
                                                 htmlFor="phone_number"
                                                 className="flex items-center gap-1.5 text-theme"
@@ -1236,7 +1235,7 @@ export default function Profile() {
                                                 className="neo-field rounded-xl"
                                             />
                                         </div>
-                                        <div className="space-y-2">
+                                        <div className="space-y-3">
                                             <Label
                                                 htmlFor="country"
                                                 className="flex items-center gap-1.5 text-theme"
@@ -1257,7 +1256,7 @@ export default function Profile() {
                                                 className="neo-field rounded-xl"
                                             />
                                         </div>
-                                        <div className="space-y-2 sm:col-span-2">
+                                        <div className="space-y-3 sm:col-span-2">
                                             <Label
                                                 htmlFor="address"
                                                 className="flex items-center gap-1.5 text-theme"
@@ -1344,7 +1343,7 @@ export default function Profile() {
                                             )}
 
                                             <div className="max-w-md space-y-6">
-                                                <div className="space-y-2">
+                                                <div className="space-y-3">
                                                     <Label
                                                         htmlFor="current_password"
                                                         className="text-theme"
@@ -1373,7 +1372,7 @@ export default function Profile() {
                                                         </p>
                                                     )}
                                                 </div>
-                                                <div className="space-y-2">
+                                                <div className="space-y-3">
                                                     <Label
                                                         htmlFor="new_password"
                                                         className="text-theme"
@@ -1398,7 +1397,7 @@ export default function Profile() {
                                                         </p>
                                                     )}
                                                 </div>
-                                                <div className="space-y-2">
+                                                <div className="space-y-3">
                                                     <Label
                                                         htmlFor="confirm_password"
                                                         className="text-theme"
@@ -1476,7 +1475,7 @@ export default function Profile() {
 
                                         <div className="space-y-4">
                                             {/* L2 — Notification rows: inner cards */}
-                                            <div className="neo-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="neo-row flex flex-nowrap items-center justify-between gap-4 p-4">
                                                 <div>
                                                     <div className="text-sm font-bold text-theme">
                                                         Order Updates
@@ -1503,7 +1502,10 @@ export default function Profile() {
                                                             },
                                                         );
                                                     }}
-                                                    className={`transition-colors ${orderUpdates ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
+                                                    role="switch"
+                                                    aria-checked={orderUpdates}
+                                                    aria-label="Order Updates"
+                                                    className={`shrink-0 p-1.5 transition-colors ${orderUpdates ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
                                                 >
                                                     {orderUpdates ? (
                                                         <ToggleRight className="h-8 w-8" />
@@ -1513,7 +1515,7 @@ export default function Profile() {
                                                 </button>
                                             </div>
 
-                                            <div className="neo-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="neo-row flex flex-nowrap items-center justify-between gap-4 p-4">
                                                 <div>
                                                     <div className="text-sm font-bold text-theme">
                                                         One daily summary
@@ -1526,7 +1528,6 @@ export default function Profile() {
                                                 </div>
                                                 <button
                                                     type="button"
-                                                    aria-label="One daily summary"
                                                     onClick={() => {
                                                         const next = !digest;
                                                         setDigest(next);
@@ -1541,7 +1542,10 @@ export default function Profile() {
                                                             },
                                                         );
                                                     }}
-                                                    className={`transition-colors ${digest ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
+                                                    role="switch"
+                                                    aria-checked={digest}
+                                                    aria-label="One daily summary"
+                                                    className={`shrink-0 p-1.5 transition-colors ${digest ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
                                                 >
                                                     {digest ? (
                                                         <ToggleRight className="h-8 w-8" />
@@ -1551,7 +1555,7 @@ export default function Profile() {
                                                 </button>
                                             </div>
 
-                                            <div className="neo-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="neo-row flex flex-nowrap items-center justify-between gap-4 p-4">
                                                 <div>
                                                     <div className="text-sm font-bold text-theme">
                                                         Promotional Emails
@@ -1578,7 +1582,10 @@ export default function Profile() {
                                                             },
                                                         );
                                                     }}
-                                                    className={`transition-colors ${promoEmails ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
+                                                    role="switch"
+                                                    aria-checked={promoEmails}
+                                                    aria-label="Promotional Emails"
+                                                    className={`shrink-0 p-1.5 transition-colors ${promoEmails ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
                                                 >
                                                     {promoEmails ? (
                                                         <ToggleRight className="h-8 w-8" />
@@ -1588,7 +1595,7 @@ export default function Profile() {
                                                 </button>
                                             </div>
 
-                                            <div className="neo-row flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                            <div className="neo-row flex flex-nowrap items-center justify-between gap-4 p-4">
                                                 <div>
                                                     <div className="text-sm font-bold text-theme">
                                                         Security Alerts
@@ -1616,7 +1623,12 @@ export default function Profile() {
                                                             },
                                                         );
                                                     }}
-                                                    className={`transition-colors ${securityAlerts ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
+                                                    role="switch"
+                                                    aria-checked={
+                                                        securityAlerts
+                                                    }
+                                                    aria-label="Security Alerts"
+                                                    className={`shrink-0 p-1.5 transition-colors ${securityAlerts ? 'drop-icon-emerald text-emerald-500' : 'text-theme-muted'}`}
                                                 >
                                                     {securityAlerts ? (
                                                         <ToggleRight className="h-8 w-8" />
@@ -1737,7 +1749,7 @@ export default function Profile() {
 
                                             {/* Password confirmation — only for non-social accounts */}
                                             {!isSocialAccount && (
-                                                <div className="space-y-2">
+                                                <div className="space-y-3">
                                                     <Label
                                                         htmlFor="delete_password"
                                                         className="text-theme"

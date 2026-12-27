@@ -256,6 +256,39 @@ html:not(.cms-gl)
     background: #0071e3 !important;
 }
 
+/* The client portal reads in SF Pro (09-font.css) with its real weights: the website makes bold lighter for its own
+   heavier fonts. */
+.client-glass,
+.client-glass-dark {
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+    --font-weight-black: 900;
+}
+/* its short text links ("View", "Continue") can be pressed a little outside their letters */
+.client-glass a.text-cyan-500 {
+    position: relative;
+}
+.client-glass a.text-cyan-500::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+}
+/* a chosen tab is blue, like a chosen page */
+.cms-glass [role='tab'][data-state='active'] {
+    --gl-tint: 0 122 255;
+    color: #fff !important;
+}
+
+/* the dark portal: the same blue for the main button and the chosen tab, which looked like every other button */
+.client-glass-dark.client-glass-dark
+    :is(button, a[class*='rounded'][class*='px-']):is(
+        .bg-foreground,
+        [data-state='active']
+    ):not([data-plain], :disabled) {
+    background: #0071e3 !important;
+    color: #fff !important;
+}
+
 /* Unread counts: white on a blue dark enough to read. */
 .cms-glass .rounded-full.bg-cyan-500.text-white {
     background: #0071e3;

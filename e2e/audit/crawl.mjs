@@ -25,13 +25,24 @@ const LOGIN = {
 const PAGES = JSON.parse(readFileSync(`${OUT}/pages.json`, 'utf8'));
 
 // Nothing leaves this machine: no analytics hits, no payment or social scripts.
-const stayLocal = (context) =>
-    context.route(
+const stayLocal = async (context) => {
+    await context.route(
         (url) =>
             !/^(127\.0\.0\.1|localhost|192\.168\.)/.test(url.hostname) ||
             url.pathname.startsWith('/_boost'),
         (route) => route.abort(),
     );
+    // Vite sometimes points the site's own fonts at its own address, where they do not exist.
+    await context.route(/\/fonts\/sf-pro\//, (route) =>
+        route.fulfill({
+            path: `public${new URL(route.request().url()).pathname}`,
+            headers: {
+                'access-control-allow-origin': '*',
+                'content-type': 'font/woff2',
+            },
+        }),
+    );
+};
 
 async function signIn(context, [url, email]) {
     const page = await context.newPage();

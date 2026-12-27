@@ -371,7 +371,7 @@ label {
 
 @layer components {
     .app-shell {
-        @apply relative min-h-screen text-foreground;
+        @apply relative flex min-h-screen flex-col text-foreground;
         width: 100%;
         overflow-x: hidden;
         background-color: transparent;
@@ -379,6 +379,15 @@ label {
         @variant dark {
             background-color: var(--background);
         }
+    }
+
+    /* a short page on a tall screen: the page fills the room, so the footer ends at the bottom */
+    .app-shell > main {
+        flex: 1 0 auto;
+    }
+    .app-shell > main:has(> .client-glass) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     /* Scopes the public-site fonts (see the @font-face block above) to the

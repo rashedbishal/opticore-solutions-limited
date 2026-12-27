@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import { shortDate } from '@/lib/money';
 import orderDrafts from '@/routes/order-drafts';
 
 interface Draft {
@@ -19,14 +20,6 @@ interface Props {
     limit: number;
 }
 
-function formatDate(value: string): string {
-    return new Date(value).toLocaleDateString(undefined, {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    });
-}
-
 export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         service_id: services[0]?.id ?? '',
@@ -39,7 +32,7 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
     };
 
     return (
-        <div className="mx-auto max-w-3xl px-4 py-24">
+        <div className="mx-auto max-w-3xl px-4 pt-28 pb-24 md:pt-36">
             <Head title="Start an order" />
             <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
@@ -108,8 +101,8 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
                                     {draft.service}
                                 </p>
                                 <p className="text-xs text-theme-muted">
-                                    Saved {formatDate(draft.last_saved_at)} ·
-                                    kept until {formatDate(draft.expires_at)}
+                                    Saved {shortDate(draft.last_saved_at)} ·
+                                    kept until {shortDate(draft.expires_at)}
                                 </p>
                             </div>
                             <div className="flex items-center gap-3">
@@ -127,7 +120,8 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
                                             orderDrafts.destroy.url(draft.id),
                                         )
                                     }
-                                    className="text-red-400 hover:text-red-300"
+                                    data-icon
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-red-400 hover:text-red-300"
                                 >
                                     <Trash2 className="h-4 w-4" />
                                 </button>

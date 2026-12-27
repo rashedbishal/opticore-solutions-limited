@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import { money } from '@/lib/money';
 import invoiceRoutes from '@/routes/invoices';
 
 interface Props {
@@ -35,7 +36,7 @@ export default function InvoiceShow({ invoice, payments }: Props) {
     const canPayOnline = !paid && invoice.currency === 'BDT';
 
     return (
-        <div className="mx-auto max-w-2xl px-4 py-24">
+        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
             <Head title={`Invoice ${invoice.reference}`} />
             <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
@@ -53,7 +54,7 @@ export default function InvoiceShow({ invoice, payments }: Props) {
                 <p className="mb-6 rounded-xl border border-theme p-4 text-sm text-theme">
                     Still to pay:{' '}
                     <strong>
-                        {invoice.outstanding} {invoice.currency}
+                        {money(invoice.outstanding)} {invoice.currency}
                     </strong>
                     {invoice.due_on && ` by ${invoice.due_on}`}. You can pay
                     online below, or by bank transfer or cash (tell your
@@ -102,32 +103,32 @@ export default function InvoiceShow({ invoice, payments }: Props) {
                 <div className="flex justify-between">
                     <dt>Invoice amount</dt>
                     <dd>
-                        {invoice.amount} {invoice.currency}
+                        {money(invoice.amount)} {invoice.currency}
                     </dd>
                 </div>
                 <div className="flex justify-between">
                     <dt>VAT included</dt>
-                    <dd>{invoice.vat_amount}</dd>
+                    <dd>{money(invoice.vat_amount)}</dd>
                 </div>
                 <div className="flex justify-between">
                     <dt>Received</dt>
-                    <dd>{invoice.paid_amount}</dd>
+                    <dd>{money(invoice.paid_amount)}</dd>
                 </div>
                 {Number(invoice.tax_withheld_amount) > 0 && (
                     <div className="flex justify-between">
                         <dt>Tax you withheld</dt>
-                        <dd>{invoice.tax_withheld_amount}</dd>
+                        <dd>{money(invoice.tax_withheld_amount)}</dd>
                     </div>
                 )}
                 {Number(invoice.credited_amount ?? 0) > 0 && (
                     <div className="flex justify-between">
                         <dt>Credit given</dt>
-                        <dd>{invoice.credited_amount}</dd>
+                        <dd>{money(invoice.credited_amount ?? 0)}</dd>
                     </div>
                 )}
                 <div className="flex justify-between border-t border-theme pt-2 font-bold">
                     <dt>Balance</dt>
-                    <dd>{invoice.outstanding}</dd>
+                    <dd>{money(invoice.outstanding)}</dd>
                 </div>
             </dl>
 
@@ -139,7 +140,7 @@ export default function InvoiceShow({ invoice, payments }: Props) {
                     <ul className="space-y-1 text-sm text-theme">
                         {payments.map((payment) => (
                             <li key={payment.id}>
-                                {payment.received_on} · {payment.amount}{' '}
+                                {payment.received_on} · {money(payment.amount)}{' '}
                                 {invoice.currency} ·{' '}
                                 {payment.method.replace('_', ' ')} ·{' '}
                                 <a
@@ -157,7 +158,7 @@ export default function InvoiceShow({ invoice, payments }: Props) {
                 </>
             )}
 
-            <div className="mt-8 flex gap-6 text-sm font-bold">
+            <div className="mt-8 flex flex-wrap gap-6 text-sm font-bold">
                 <a
                     href={invoiceRoutes.pdf.url(invoice.id)}
                     className="text-cyan-500 hover:text-cyan-400"

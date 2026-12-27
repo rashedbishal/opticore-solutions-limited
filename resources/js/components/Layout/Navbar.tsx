@@ -64,7 +64,7 @@ function NavLink({
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             className={cn(
-                'group relative flex h-10 items-center gap-2 rounded-full px-5 transition-all duration-300 hover:scale-105',
+                'group relative flex h-10 items-center gap-2 rounded-full px-4 transition-all duration-300 hover:scale-105 xl:px-5',
                 active ? 'neo-btn-primary' : 'neo-btn-ghost',
             )}
         >
@@ -195,7 +195,7 @@ export default function Navbar() {
                 {/* Center Side: Nav Items */}
                 <div
                     className={cn(
-                        'hidden flex-none items-center justify-center md:flex md:gap-3 2xl:gap-4',
+                        'hidden flex-none items-center justify-center lg:flex lg:gap-2 xl:gap-3 2xl:gap-4',
                         ghost && 'invisible',
                     )}
                 >
@@ -208,7 +208,7 @@ export default function Navbar() {
                 <div className="flex flex-1 items-center justify-end gap-3">
                     <div
                         className={cn(
-                            'hidden items-center gap-3 md:flex',
+                            'hidden items-center gap-3 lg:flex',
                             ghost && 'invisible',
                         )}
                     >
@@ -291,7 +291,7 @@ export default function Navbar() {
                                 : 'Open navigation menu'
                         }
                         className={cn(
-                            'neo-btn-ghost group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-300 hover:scale-105 md:hidden',
+                            'neo-btn-ghost group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-300 hover:scale-105 lg:hidden',
                             !ghost && open && 'invisible',
                         )}
                         onClick={() => {

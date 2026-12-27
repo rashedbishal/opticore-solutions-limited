@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import { money } from '@/lib/money';
 import quotationRoutes from '@/routes/quotations';
 
 interface Props {
@@ -49,7 +50,7 @@ export default function QuotationShow({ quotation, version }: Props) {
     const open = quotation.status === 'sent';
 
     return (
-        <div className="mx-auto max-w-2xl px-4 py-24">
+        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
             <Head title={`Quotation ${quotation.reference}`} />
             <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
@@ -107,23 +108,33 @@ export default function QuotationShow({ quotation, version }: Props) {
                     <thead>
                         <tr className="text-left text-xs text-theme-muted">
                             <th className="pb-2">Item</th>
-                            <th className="pb-2 text-right">Qty</th>
-                            <th className="pb-2 text-right">Price</th>
-                            <th className="pb-2 text-right">Amount</th>
+                            <th className="hidden pb-2 pl-4 text-right sm:table-cell">
+                                Qty
+                            </th>
+                            <th className="hidden pb-2 pl-4 text-right sm:table-cell">
+                                Price
+                            </th>
+                            <th className="pb-2 pl-4 text-right">Amount</th>
                         </tr>
                     </thead>
                     <tbody>
                         {version.lines.map((line, i) => (
                             <tr key={i} className="border-t border-theme">
-                                <td className="py-2">{line.description}</td>
-                                <td className="py-2 text-right">
-                                    {line.quantity}
+                                <td className="py-2">
+                                    {line.description}
+                                    <span className="block text-xs text-theme-muted sm:hidden">
+                                        {Number(line.quantity)} ×{' '}
+                                        {money(line.unit_price)}
+                                    </span>
                                 </td>
-                                <td className="py-2 text-right">
-                                    {line.unit_price}
+                                <td className="hidden py-2 pl-4 text-right sm:table-cell">
+                                    {Number(line.quantity)}
                                 </td>
-                                <td className="py-2 text-right">
-                                    {line.amount}
+                                <td className="hidden py-2 pl-4 text-right sm:table-cell">
+                                    {money(line.unit_price)}
+                                </td>
+                                <td className="py-2 pl-4 text-right align-top">
+                                    {money(line.amount)}
                                 </td>
                             </tr>
                         ))}
@@ -132,12 +143,12 @@ export default function QuotationShow({ quotation, version }: Props) {
                 <dl className="mt-4 ml-auto max-w-xs space-y-1 text-sm text-theme">
                     <div className="flex justify-between">
                         <dt>Subtotal</dt>
-                        <dd>{version.subtotal}</dd>
+                        <dd>{money(version.subtotal)}</dd>
                     </div>
                     {Number(version.discount_amount) > 0 && (
                         <div className="flex justify-between">
                             <dt>Discount</dt>
-                            <dd>−{version.discount_amount}</dd>
+                            <dd>−{money(version.discount_amount)}</dd>
                         </div>
                     )}
                     <div className="flex justify-between">
@@ -145,11 +156,11 @@ export default function QuotationShow({ quotation, version }: Props) {
                             VAT {Number(version.vat_rate)}%
                             {version.prices_include_vat && ' (included)'}
                         </dt>
-                        <dd>{version.vat_amount}</dd>
+                        <dd>{money(version.vat_amount)}</dd>
                     </div>
                     <div className="flex justify-between border-t border-theme pt-1 font-bold">
                         <dt>Total ({version.currency})</dt>
-                        <dd>{version.total}</dd>
+                        <dd>{money(version.total)}</dd>
                     </div>
                 </dl>
             </div>
@@ -160,8 +171,8 @@ export default function QuotationShow({ quotation, version }: Props) {
             <ul className="space-y-1 text-sm text-theme">
                 {version.payment_terms.map((term, i) => (
                     <li key={i}>
-                        {term.label}: {Number(term.percent)}% ({term.amount}{' '}
-                        {version.currency})
+                        {term.label}: {Number(term.percent)}% (
+                        {money(term.amount)} {version.currency})
                     </li>
                 ))}
             </ul>
@@ -255,7 +266,7 @@ export default function QuotationShow({ quotation, version }: Props) {
                         </button>
                     </div>
                 )}
-                <div className="flex gap-6 text-sm font-bold">
+                <div className="flex flex-wrap gap-6 text-sm font-bold">
                     <a
                         href={quotationRoutes.pdf.url(quotation.id)}
                         className="text-cyan-500 hover:text-cyan-400"

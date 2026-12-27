@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import { money } from '@/lib/money';
 import quotationRoutes from '@/routes/quotations';
 
 interface Row {
@@ -22,7 +23,7 @@ const STATUS: Record<string, string> = {
 
 export default function QuotationsIndex({ quotations }: { quotations: Row[] }) {
     return (
-        <div className="mx-auto max-w-3xl px-4 py-24">
+        <div className="mx-auto max-w-3xl px-4 pt-28 pb-24 md:pt-36">
             <Head title="My quotations" />
             <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
@@ -47,7 +48,8 @@ export default function QuotationsIndex({ quotations }: { quotations: Row[] }) {
                                         ` · ${quotation.service}`}
                                 </p>
                                 <p className="text-xs text-theme-muted">
-                                    {quotation.total} {quotation.currency} ·{' '}
+                                    {money(quotation.total)}{' '}
+                                    {quotation.currency} ·{' '}
                                     {STATUS[quotation.status] ??
                                         quotation.status}
                                     {quotation.status === 'sent' &&

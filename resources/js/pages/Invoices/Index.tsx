@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
+import { money } from '@/lib/money';
 import invoiceRoutes from '@/routes/invoices';
 
 interface Row {
@@ -24,7 +25,7 @@ const STATUS: Record<string, string> = {
 
 export default function InvoicesIndex({ invoices }: { invoices: Row[] }) {
     return (
-        <div className="mx-auto max-w-3xl px-4 py-24">
+        <div className="mx-auto max-w-3xl px-4 pt-28 pb-24 md:pt-36">
             <Head title="My invoices" />
             <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
@@ -49,7 +50,7 @@ export default function InvoicesIndex({ invoices }: { invoices: Row[] }) {
                                 <p
                                     className={`text-xs ${invoice.overdue ? 'text-red-500' : 'text-theme-muted'}`}
                                 >
-                                    {invoice.amount} {invoice.currency} ·{' '}
+                                    {money(invoice.amount)} {invoice.currency} ·{' '}
                                     {STATUS[invoice.status] ?? invoice.status}
                                     {invoice.status !== 'paid' &&
                                         invoice.due_on &&

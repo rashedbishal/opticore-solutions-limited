@@ -186,7 +186,7 @@ export const inertiaMock = {
         visit: vi.fn(),
         reload: vi.fn(),
         replace: vi.fn(),
-        on: vi.fn(),
+        on: vi.fn(() => () => {}),
         cancel: vi.fn(),
     },
 };

@@ -5,6 +5,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import { api } from '@/lib/apiFetch';
+import { money, shortDate } from '@/lib/money';
 import orderDrafts from '@/routes/order-drafts';
 
 interface Option {
@@ -185,35 +186,32 @@ export default function OrderDraftShow({
     const fields = visibleFields(form.fields, answers);
 
     return (
-        <div className="mx-auto max-w-2xl px-4 py-24">
+        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
             <Head title={`Order: ${draft.service}`} />
             <OrderTabs />
-            <div className="mb-6 flex items-center justify-between gap-4">
-                <h1 className="text-3xl font-black text-foreground">
-                    {draft.service}
-                </h1>
-                {estimate &&
-                    (estimate.price_from !== null ||
-                        estimate.days_from !== null) && (
-                        <p className="mb-6 rounded-xl border border-theme p-3 text-sm text-theme">
-                            Estimate only:
-                            {estimate.price_from !== null &&
-                                ` BDT ${estimate.price_from}${estimate.price_to ? ` to ${estimate.price_to}` : ''}`}
-                            {estimate.days_from !== null &&
-                                `, ${estimate.days_from}${estimate.days_to ? ` to ${estimate.days_to}` : ''} days`}
-                            . Your quotation gives the real figures.
-                        </p>
-                    )}
-                <span
-                    role="status"
-                    className={`text-xs font-bold ${status === 'error' ? 'text-red-500' : 'text-theme-muted'}`}
-                >
-                    {status === 'saving' && 'Saving…'}
-                    {status === 'saved' && 'All changes saved'}
-                    {status === 'error' &&
-                        'Not saved — fix the highlighted answer'}
-                </span>
-            </div>
+            <h1 className="text-3xl font-black text-foreground">
+                {draft.service}
+            </h1>
+            <p
+                role="status"
+                className={`mt-1 mb-6 min-h-4 text-xs font-bold ${status === 'error' ? 'text-red-500' : 'text-theme-muted'}`}
+            >
+                {status === 'saving' && 'Saving…'}
+                {status === 'saved' && 'All changes saved'}
+                {status === 'error' && 'Not saved — fix the highlighted answer'}
+            </p>
+            {estimate &&
+                (estimate.price_from !== null ||
+                    estimate.days_from !== null) && (
+                    <p className="mb-6 rounded-xl border border-theme p-3 text-sm text-theme">
+                        Estimate only:
+                        {estimate.price_from !== null &&
+                            ` BDT ${money(estimate.price_from, 0)}${estimate.price_to ? ` to ${money(estimate.price_to, 0)}` : ''}`}
+                        {estimate.days_from !== null &&
+                            `, ${estimate.days_from}${estimate.days_to ? ` to ${estimate.days_to}` : ''} days`}
+                        . Your quotation gives the real figures.
+                    </p>
+                )}
 
             {droppedAnswers.length > 0 && (
                 <p className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-500">
@@ -487,9 +485,8 @@ export default function OrderDraftShow({
             )}
 
             <p className="mt-10 text-xs text-theme-muted">
-                This draft is kept until{' '}
-                {new Date(draft.expires_at).toLocaleDateString()}. Any change
-                you make keeps it longer.
+                This draft is kept until {shortDate(draft.expires_at)}. Any
+                change you make keeps it longer.
             </p>
             <Link
                 href={orderDrafts.index.url()}
