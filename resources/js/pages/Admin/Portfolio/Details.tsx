@@ -37,7 +37,7 @@ function Row({ item }: { item: Item }) {
                 placeholder="Client"
                 value={client}
                 onChange={(e) => setClient(e.target.value)}
-                className={`${INPUT} w-40`}
+                className={`${INPUT} w-52`}
             />
             <label className="flex items-center gap-1 text-xs">
                 <input

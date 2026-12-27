@@ -47,15 +47,21 @@ export default function useSelectionPill(
                 return null;
             }
 
-            const nr = n.getBoundingClientRect();
-            const r = a.getBoundingClientRect();
+            // layout sizes, not getBoundingClientRect: the sidebar can still be scaled by its opening animation,
+            // and the pill would keep that shrunken size
+            let t = 0;
+            let l = 0;
 
-            return {
-                t: r.top - nr.top,
-                b: r.bottom - nr.top,
-                l: r.left - nr.left,
-                w: r.width,
-            };
+            for (
+                let e: HTMLElement | null = a;
+                e && e !== n;
+                e = e.offsetParent as HTMLElement | null
+            ) {
+                t += e.offsetTop;
+                l += e.offsetLeft;
+            }
+
+            return { t, b: t + a.offsetHeight, l, w: a.offsetWidth };
         };
 
         const draw = () => {

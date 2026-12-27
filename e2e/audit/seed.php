@@ -196,7 +196,8 @@ foreach (range(0, 7) as $i) {
     $put('vendor_bills', ['vendor_id' => $vendor, 'bill_number' => "B-{$i}", 'description' => 'Camera and lighting rental', 'amount' => 98765.4, 'issued_on' => $day(-20), 'due_on' => $day($i), 'status' => 'unpaid']);
     $put('petty_cash_entries', ['kind' => $i % 3 ? 'spend' : 'topup', 'amount' => 2500, 'entry_on' => $day(-$i), 'description' => 'Office supplies', 'recorded_by_name' => $people[3]]);
 }
-$accounts = DB::table('ledger_accounts')->pluck('id')->all() ?: [$put('ledger_accounts', ['code' => '1000', 'name' => 'Bank', 'type' => 'asset']), $put('ledger_accounts', ['code' => '4000', 'name' => 'Service income', 'type' => 'income'])];
+$account = fn (string $code, string $name, string $type) => DB::table('ledger_accounts')->where('code', $code)->value('id') ?? $put('ledger_accounts', ['code' => $code, 'name' => $name, 'type' => $type]);
+$accounts = [$account('1010', 'Bank', 'asset'), $account('4000', 'Service income', 'income')];
 foreach (range(1, 8) as $i) {
     $je = $put('journal_entries', ['reference' => "JE-{$i}", 'entry_on' => $day(-$i), 'description' => 'Payment received from Bengal International Trading & Logistics Corporation Limited', 'source_key' => "audit:{$i}", 'created_by_name' => 'System']);
     $put('journal_lines', ['journal_entry_id' => $je, 'ledger_account_id' => $accounts[0], 'debit' => 682576.45]);

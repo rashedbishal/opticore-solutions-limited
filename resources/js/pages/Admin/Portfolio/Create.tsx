@@ -97,7 +97,7 @@ export default function PortfolioCreate({
     };
 
     return (
-        <div className="max-w-2xl">
+        <div className="mx-auto max-w-2xl">
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}

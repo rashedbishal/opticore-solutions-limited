@@ -1,0 +1,218 @@
+# Page checks by eye
+
+One line per page. Tick a page once it has been looked at with real-looking data at 1440 and 375 px and its faults are
+fixed. The same list was measured by `e2e/audit` at 8 sizes. How to take the pictures: `e2e/audit/README.md`.
+
+## CMS (141)
+
+- [x] `/admin`
+- [x] `/admin/accounting`
+- [ ] `/admin/accounting/bank` (1440 done, 375 left)
+- [ ] `/admin/accounting/journal` (1440 done, 375 left)
+- [ ] `/admin/accounting/profit` (1440 done, 375 left)
+- [ ] `/admin/accounting/review` (1440 done, 375 left)
+- [ ] `/admin/agency-overview` (1440 done, 375 left)
+- [ ] `/admin/ai-assistant` (1440 done, 375 left)
+- [ ] `/admin/announcements` (1440 done, 375 left)
+- [ ] `/admin/application-log`
+- [ ] `/admin/attendance`
+- [ ] `/admin/attendance/holidays`
+- [ ] `/admin/attendance/leave`
+- [ ] `/admin/automation` (1440 done, 375 left)
+- [ ] `/admin/blogs`
+- [ ] `/admin/blogs/1/edit`
+- [ ] `/admin/blogs/create`
+- [ ] `/admin/brands`
+- [ ] `/admin/categories` (1440 done, 375 left)
+- [ ] `/admin/categories/1/edit` (1440 done, 375 left)
+- [ ] `/admin/categories/create` (1440 done, 375 left)
+- [ ] `/admin/change-history` (1440 done, 375 left)
+- [ ] `/admin/chats`
+- [ ] `/admin/chats/1`
+- [ ] `/admin/client-reviews`
+- [ ] `/admin/clients`
+- [ ] `/admin/clients/2`
+- [ ] `/admin/clients/deletion-requests`
+- [ ] `/admin/companies` (1440 done, 375 left)
+- [x] `/admin/configuration`
+- [ ] `/admin/configuration/agency`
+- [ ] `/admin/configuration/modules`
+- [ ] `/admin/configuration/restore`
+- [ ] `/admin/configuration/terms`
+- [ ] `/admin/contacts`
+- [ ] `/admin/customer-conversations`
+- [x] `/admin/dashboard`
+- [ ] `/admin/emergency` (1440 done, 375 left)
+- [ ] `/admin/employee-setup`
+- [ ] `/admin/employees` (1440 done, 375 left)
+- [ ] `/admin/employees/1/edit`
+- [ ] `/admin/employees/1/offboarding`
+- [ ] `/admin/employees/create`
+- [ ] `/admin/employees/discipline`
+- [ ] `/admin/employees/documents`
+- [ ] `/admin/employees/paperwork`
+- [ ] `/admin/evaluations`
+- [ ] `/admin/evaluations/employees/1`
+- [ ] `/admin/evaluations/ranking`
+- [ ] `/admin/expenses` (1440 done, 375 left)
+- [ ] `/admin/expenses/petty-cash` (1440 done, 375 left)
+- [ ] `/admin/expenses/vendors` (1440 done, 375 left)
+- [ ] `/admin/faqs`
+- [ ] `/admin/faqs/1/edit`
+- [ ] `/admin/faqs/create`
+- [ ] `/admin/history/invoice/{id}`
+- [ ] `/admin/home-videos` (1440 done, 375 left)
+- [x] `/admin/invoices`
+- [ ] `/admin/invoices/{id}`
+- [ ] `/admin/job-applications`
+- [ ] `/admin/job-listings`
+- [ ] `/admin/job-listings/1/edit`
+- [ ] `/admin/job-listings/create`
+- [ ] `/admin/lead-settings/calling-app`
+- [ ] `/admin/lead-settings/currencies`
+- [ ] `/admin/lead-settings/general`
+- [ ] `/admin/lead-settings/sources/{id}/permissions`
+- [ ] `/admin/lead-settings/statuses`
+- [ ] `/admin/leads`
+- [ ] `/admin/leads/01mav4xykpgyphywr2wj3p9mbt`
+- [ ] `/admin/leads/ad-sources/{id}`
+- [ ] `/admin/leads/calling`
+- [ ] `/admin/leads/calling-app`
+- [ ] `/admin/leads/custom-fields`
+- [ ] `/admin/leads/imports`
+- [ ] `/admin/leads/notifications`
+- [ ] `/admin/leads/reports`
+- [ ] `/admin/leads/scoring-rules`
+- [ ] `/admin/leads/sources`
+- [ ] `/admin/leads/tags`
+- [ ] `/admin/leads/templates`
+- [ ] `/admin/locked-accounts` (1440 done, 375 left)
+- [ ] `/admin/meal-management`
+- [ ] `/admin/order-requests`
+- [ ] `/admin/order-requests/{id}`
+- [ ] `/admin/order-requests/{id}/quotations/{id}`
+- [ ] `/admin/order-requests/{id}/quotations/create`
+- [ ] `/admin/orders`
+- [ ] `/admin/payroll`
+- [x] `/admin/payroll/runs/1`
+- [ ] `/admin/portfolio-credentials` (1440 done, 375 left)
+- [ ] `/admin/portfolio-details` (1440 done, 375 left)
+- [x] `/admin/portfolios`
+- [ ] `/admin/portfolios/1/edit` (1440 done, 375 left)
+- [ ] `/admin/portfolios/create` (1440 done, 375 left)
+- [ ] `/admin/projects`
+- [ ] `/admin/projects/{id}`
+- [ ] `/admin/projects/{id}/files`
+- [ ] `/admin/projects/closure-rules`
+- [ ] `/admin/projects/templates`
+- [ ] `/admin/projects/templates/1/simulate`
+- [ ] `/admin/projects/workload`
+- [ ] `/admin/retainers`
+- [ ] `/admin/roles`
+- [ ] `/admin/sections/communication`
+- [ ] `/admin/sections/governance`
+- [ ] `/admin/sections/intelligence`
+- [ ] `/admin/sections/operations-control` (1440 done, 375 left)
+- [ ] `/admin/sections/overview`
+- [ ] `/admin/sections/people-structure`
+- [ ] `/admin/sections/production`
+- [ ] `/admin/sections/website`
+- [ ] `/admin/service-orders`
+- [ ] `/admin/services` (1440 done, 375 left)
+- [ ] `/admin/services/{id}/edit` (1440 done, 375 left)
+- [ ] `/admin/services/create` (1440 done, 375 left)
+- [ ] `/admin/staff-chat` (1440 done, 375 left)
+- [ ] `/admin/storage-cleanup`
+- [ ] `/admin/sub-categories`
+- [ ] `/admin/sub-categories/create`
+- [ ] `/admin/sub-categories/social-media-post-design/edit`
+- [ ] `/admin/subscriptions`
+- [ ] `/admin/subscriptions/custom-email`
+- [ ] `/admin/subscriptions/offer-email`
+- [ ] `/admin/tasks`
+- [ ] `/admin/tasks/1`
+- [ ] `/admin/tasks/1/edit`
+- [ ] `/admin/tasks/create`
+- [ ] `/admin/testimonials`
+- [ ] `/admin/testimonials/1/edit`
+- [ ] `/admin/testimonials/create`
+- [ ] `/admin/transactions`
+- [ ] `/admin/users`
+- [ ] `/admin/users/33/edit`
+- [ ] `/admin/users/create`
+- [ ] `/admin/website-settings`
+- [ ] `/screen/edit-approvals` (1440 done, 375 left)
+- [ ] `/screen/reasons` (1440 done, 375 left)
+- [ ] `/screen/recycle-bin` (1440 done, 375 left)
+- [ ] `/screen/sessions` (1440 done, 375 left)
+- [ ] `/two-factor/setup` (1440 done, 375 left)
+
+## Staff portal (19)
+
+- [ ] `/staff`
+- [ ] `/staff/activity`
+- [ ] `/staff/alerts`
+- [ ] `/staff/announcements`
+- [ ] `/staff/attendance`
+- [ ] `/staff/call-check`
+- [ ] `/staff/chat`
+- [ ] `/staff/documents`
+- [ ] `/staff/evaluations`
+- [ ] `/staff/evaluations/team/5`
+- [ ] `/staff/expenses`
+- [ ] `/staff/leave`
+- [ ] `/staff/meetings`
+- [ ] `/staff/meetings/{id}`
+- [ ] `/staff/org-chart`
+- [ ] `/staff/payslips`
+- [ ] `/staff/profile`
+- [ ] `/staff/rooms/{id}`
+- [ ] `/staff/tasks`
+
+## Client portal (14)
+
+- [ ] `/dashboard`
+- [ ] `/invoices`
+- [ ] `/invoices/{id}`
+- [ ] `/meetings`
+- [ ] `/offer/audit-offer-token`
+- [ ] `/order-drafts`
+- [ ] `/order-drafts/{id}`
+- [ ] `/order-requests`
+- [ ] `/order-requests/{id}`
+- [ ] `/profile`
+- [ ] `/projects`
+- [ ] `/projects/{id}`
+- [ ] `/quotations`
+- [ ] `/quotations/{id}`
+
+## Public pages (28)
+
+- [ ] `/`
+- [ ] `/admin/login`
+- [ ] `/forgot-password`
+- [ ] `/login`
+- [ ] `/old-web`
+- [ ] `/old-web/about-us`
+- [ ] `/old-web/blog/suscipit-voluptatem-eum-iusto-iusto-6b30b80e90819`
+- [ ] `/old-web/blogs`
+- [ ] `/old-web/career`
+- [ ] `/old-web/contact`
+- [ ] `/old-web/faq`
+- [ ] `/old-web/graphic-design`
+- [ ] `/old-web/hire-us`
+- [ ] `/old-web/hire-us/graphic-design/social-media-post-design`
+- [ ] `/old-web/message-from-md`
+- [ ] `/old-web/none/such/page/here`
+- [ ] `/old-web/portfolio`
+- [ ] `/old-web/portfolio-item/1`
+- [ ] `/old-web/portfolio-search`
+- [ ] `/old-web/portfolio/graphic-design`
+- [ ] `/old-web/portfolio/graphic-design/social-media-post-design`
+- [ ] `/old-web/privacy-policy`
+- [ ] `/old-web/terms-conditions`
+- [ ] `/register`
+- [ ] `/reset-password/audit-offer-token`
+- [ ] `/staff/forgot-password`
+- [ ] `/staff/login`
+- [ ] `/staff/reset-password/audit-offer-token`

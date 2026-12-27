@@ -212,7 +212,7 @@ export default function EmployeeIndex({
                                         }
                                     />
                                 </td>
-                                <td className="px-6 py-2 text-sm text-zinc-400">
+                                <td className="px-6 py-2 text-sm whitespace-nowrap text-zinc-400">
                                     {employee.code}
                                 </td>
                                 <td className="px-6 py-2 text-sm">

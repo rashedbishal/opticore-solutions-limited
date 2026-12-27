@@ -169,7 +169,7 @@ export default function Automation({
                         </option>
                     ))}
                 </GlassSelect>
-                <label className="flex items-center gap-1">
+                <label className="flex items-center gap-3 whitespace-nowrap">
                     <input
                         type="number"
                         min={0}

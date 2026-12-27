@@ -41,7 +41,7 @@ function Adjust({ runId, payslipId }: { runId: number; payslipId: number }) {
         'rounded-lg border border-white/8 bg-white/4 px-2 py-1 text-xs text-white';
 
     return (
-        <div className="mt-1 flex flex-wrap gap-1">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
             <input
                 aria-label="What the one-off is for"
                 placeholder="One-off for…"
@@ -55,11 +55,11 @@ function Adjust({ runId, payslipId }: { runId: number; payslipId: number }) {
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className={`${field} w-24`}
+                className={`${field} w-32`}
             />
             <button
                 type="button"
-                className="text-xs text-cyan-300 disabled:opacity-40"
+                className="px-3 text-xs text-cyan-300 disabled:opacity-40"
                 disabled={!label || !amount}
                 onClick={() =>
                     router.post(

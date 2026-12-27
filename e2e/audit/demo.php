@@ -190,10 +190,10 @@ foreach (range(13, 130) as $i) {
     $u = $pick($users);
     $s = $pick($subs->all());
     $when = now()->subDays(mt_rand(0, 360))->subMinutes(mt_rand(0, 1400));
-    $common = ['name' => $u->name, 'email' => $u->email, 'phone' => '+8801700000000', 'amount' => mt_rand(20, 900) * 100, 'currency' => 'BDT', 'status' => $pick(['Complete', 'Complete', 'Complete', 'Pending', 'Failed']), 'category' => $s->category_slug, 'subcategory_id' => $s->id, 'transaction_id' => $tran = 'OSL'.strtoupper(Str::random(14)), 'address' => 'Dhaka', 'created_at' => $when, 'updated_at' => $when];
+    $common = ['name' => $u->name, 'email' => $u->email, 'phone' => '+8801700000000', 'amount' => mt_rand(20, 900) * 100, 'currency' => 'BDT', 'status' => $pick(['Processing', 'Processing', 'Processing', 'Pending', 'Failed']), 'category' => $s->category_slug, 'subcategory_id' => $s->id, 'transaction_id' => $tran = 'OSL'.strtoupper(Str::random(14)), 'address' => 'Dhaka', 'created_at' => $when, 'updated_at' => $when];
     $put('orders', $common);
-    $put('transactions', $common + ['invoice_number' => "WEB-{$i}", 'card_type' => $pick(['VISA-Dutch Bangla', 'BKASH-BKash', 'MASTER-City Bank']), 'tran_date' => $when->toDateTimeString()]);
-    if ($common['status'] === 'Complete') {
+    $put('transactions', $common + ['store_amount' => $common['amount'], 'invoice_number' => "WEB-{$i}", 'card_type' => $pick(['VISA-Dutch Bangla', 'BKASH-BKash', 'MASTER-City Bank']), 'tran_date' => $when->toDateTimeString()]);
+    if ($common['status'] === 'Processing') {
         $task = $put('tasks', ['client_name' => $u->name, 'user_id' => $u->id, 'category' => $s->category_slug, 'sub_category_id' => $s->id, 'task_name' => $s->name, 'date' => $when->copy()->addDays(14)->toDateString(), 'state' => $when->lt(now()->subDays(30)) ? 'delivered' : $pick(['pending', 'in progress']), 'transaction_id' => $tran, 'notes' => null]);
         if ($i % 4 === 0) {
             $put('client_reviews', ['task_id' => $task, 'user_id' => $u->id, 'sub_category_id' => $s->id, 'category_slug' => $s->category_slug, 'username' => $u->name, 'rating' => $pick([5, 5, 4, 4, 3]), 'comment' => $pick(['Fast, friendly and exactly what we asked for.', 'Very good work, one round of changes was needed.', $lorem])]);

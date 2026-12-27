@@ -42,7 +42,7 @@ function BillRow({ bill }: { bill: Bill }) {
     const [method, setMethod] = useState('bank_transfer');
 
     return (
-        <tr className="border-t border-white/5 align-top">
+        <tr className="border-t border-white/5 align-middle">
             <td className="py-2">
                 <strong>{bill.vendor}</strong>{' '}
                 {bill.bill_number && `#${bill.bill_number}`}

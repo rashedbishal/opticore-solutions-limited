@@ -73,7 +73,7 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
                             {expenses.map((e) => (
                                 <tr
                                     key={e.id}
-                                    className="border-t border-white/5 align-top"
+                                    className="border-t border-white/5 align-middle"
                                 >
                                     <td className="py-2">
                                         <strong>{e.reference}</strong>{' '}
