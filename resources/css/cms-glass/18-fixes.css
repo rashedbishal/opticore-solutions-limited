@@ -240,6 +240,33 @@ html:not(.cms-gl)
     box-shadow: none;
 }
 
+/* The staff, client and security pages mark their main button and their chosen tab with bg-foreground, which the
+   glass did not know: both looked like every other button. They take the main (blue) tint of 15-tint.css. */
+.cms-glass
+    :is(button, a[class*='rounded'][class*='px-']).bg-foreground:not(
+        [data-plain],
+        :disabled
+    ) {
+    --gl-tint: 0 122 255;
+    color: #fff !important;
+}
+html:not(.cms-gl)
+    .cms-glass
+    :is(button, a).bg-foreground:not(:disabled):not(.x) {
+    background: #0071e3 !important;
+}
+
+/* Unread counts: white on a blue dark enough to read. */
+.cms-glass .rounded-full.bg-cyan-500.text-white {
+    background: #0071e3;
+    color: #fff;
+}
+
+/* A label 4 px above its field is caught in the glass edge as dark marks; the CMS forms use 8 px. */
+.cms-glass main label.block.mb-1 {
+    margin-bottom: 0.5rem;
+}
+
 @media (max-width: 767px) {
     /* Rows of controls wrap on phones (11-shell.css), but a checkbox or an icon stays beside its own words, and a
        single round button beside its title. */
@@ -280,6 +307,10 @@ html:not(.cms-gl)
     .cms-glass table[data-cards='on'] td .truncate {
         max-width: 100%;
         white-space: normal;
+    }
+    /* A table of short values stays a table on phones (data-cards="off"), with narrower gaps. */
+    .cms-glass table[data-cards='off'] :is(th, td):not(:first-child) {
+        padding-inline: 0.375rem 0;
     }
     .cms-glass table[data-cards='on'] tr:has(> [data-expand]:empty),
     .cms-glass table[data-cards='on'] td:empty {

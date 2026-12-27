@@ -57,7 +57,7 @@ function CallButtons({ people }: { people: { id: number; name: string }[] }) {
     }
 
     return (
-        <div className="my-1 space-y-1 text-xs">
+        <div className="my-3 space-y-3 text-xs">
             {choosing && (
                 <details>
                     <summary className="cursor-pointer">
@@ -150,8 +150,10 @@ export default function StaffChat({
             <h1 className="text-3xl font-black">Chat</h1>
             {echoReady && room && <Listener roomId={room.id} />}
 
-            <div className="mt-6 grid gap-6 sm:grid-cols-[14rem_1fr]">
-                <aside className="space-y-3 text-sm">
+            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                <aside
+                    className={`space-y-3 text-sm ${room ? 'max-sm:hidden' : ''}`}
+                >
                     <label className="flex items-center gap-2">
                         My status
                         <GlassSelect
@@ -199,9 +201,9 @@ export default function StaffChat({
                                     aria-current={
                                         room?.id === r.id ? 'page' : undefined
                                     }
-                                    className={`flex justify-between rounded-lg px-3 py-2 ${room?.id === r.id ? 'bg-theme-surface font-bold' : ''}`}
+                                    className={`flex flex-nowrap items-center justify-between! gap-2 rounded-lg px-4 py-2 whitespace-normal! ${room?.id === r.id ? 'bg-foreground font-bold text-background' : ''}`}
                                 >
-                                    <span>{r.title}</span>
+                                    <span className="min-w-0">{r.title}</span>
                                     {r.unread > 0 && (
                                         <span className="rounded-full bg-cyan-500 px-2 text-xs font-bold text-white">
                                             {r.unread}
@@ -297,6 +299,13 @@ export default function StaffChat({
                         </p>
                     ) : (
                         <>
+                            {/* phones show the list or the conversation, not both */}
+                            <Link
+                                href="/staff/chat"
+                                className="text-sm font-bold text-cyan-700 sm:hidden dark:text-cyan-400"
+                            >
+                                ← All chats
+                            </Link>
                             <h2 className="font-bold">{room.title}</h2>
                             <CallButtons
                                 key={room.id}
@@ -310,7 +319,7 @@ export default function StaffChat({
                                 {room.members.join(', ')}
                             </p>
                             {room.is_group && (
-                                <div className="mb-2 flex flex-wrap items-center gap-3 text-xs">
+                                <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
                                     {is_team_leader && (
                                         <GlassSelect
                                             aria-label="Add a colleague to this group"
@@ -365,7 +374,7 @@ export default function StaffChat({
                                 </div>
                             )}
                             <MessageSearch param="chat_q" />
-                            <ul className="neo-panel flex max-h-[28rem] flex-col-reverse gap-2 overflow-y-auto rounded-2xl p-4 text-sm">
+                            <ul className="neo-panel mt-3 flex max-h-[28rem] flex-col-reverse gap-2 overflow-y-auto rounded-2xl p-4 text-sm">
                                 {[...messages].reverse().map((m) => (
                                     <li
                                         key={m.id}
@@ -420,7 +429,7 @@ export default function StaffChat({
                                         form.processing ||
                                         (!form.data.body && !form.data.file)
                                     }
-                                    className="rounded-xl bg-foreground px-5 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                                    className="self-end rounded-xl bg-foreground px-5 py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
                                 >
                                     Send
                                 </button>

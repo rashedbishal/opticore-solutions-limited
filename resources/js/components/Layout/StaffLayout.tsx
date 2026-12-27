@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { domMax, LazyMotion } from 'framer-motion';
-import { Lock, LogOut } from 'lucide-react';
+import { Lock, LogOut, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
@@ -26,8 +26,6 @@ const TABS = [
     { label: 'Expenses', href: '/staff/expenses' },
     { label: 'My profile', href: '/staff/profile' },
 ];
-
-/** Plain shell for the employee portal: name, two pages and sign out. */
 
 /** A message from the server (saved, refused, a one-time token): stays until it is closed. */
 function FlashNotice({
@@ -72,6 +70,7 @@ function FlashNotice({
     );
 }
 
+/** Plain shell for the employee portal: its pages and sign out. */
 export default function StaffLayout({ children }: { children: ReactNode }) {
     useCmsLight();
     const { url, props } = usePage();
@@ -82,6 +81,12 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     const notice = flash.error ?? flash.success ?? null;
     // a new visit shows its own message even when the words are the same as last time
     const [visit, setVisit] = useState(0);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const path = url.split('?')[0];
+    const current = TABS.find(
+        ({ href }) =>
+            path === href || (href !== '/staff' && path.startsWith(`${href}/`)),
+    );
 
     useEffect(() => router.on('success', () => setVisit((v) => v + 1)), []);
 
@@ -116,44 +121,58 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                     </p>
                 )}
                 <header className="border-b border-theme">
-                    <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-                        <nav
-                            aria-label="Staff portal"
-                            className="flex flex-wrap gap-2"
+                    <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:flex-nowrap md:gap-4">
+                        {/* phones: one button that names the page and opens the list, instead of six rows of links */}
+                        <button
+                            type="button"
+                            aria-expanded={menuOpen}
+                            aria-controls="staff-menu"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                            className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold md:hidden"
                         >
-                            {TABS.map((tab) => {
-                                const path = url.split('?')[0];
-                                const active =
-                                    tab.href === '/staff'
-                                        ? path === tab.href
-                                        : path === tab.href ||
-                                          path.startsWith(`${tab.href}/`);
-
-                                return (
-                                    <Link
-                                        key={tab.href}
-                                        href={tab.href}
-                                        aria-current={
-                                            active ? 'page' : undefined
-                                        }
-                                        className={`rounded-full px-4 py-2 text-xs font-bold ${
-                                            active
-                                                ? 'bg-foreground text-background'
-                                                : 'text-theme-muted hover:text-foreground'
-                                        }`}
-                                    >
-                                        {tab.label}
-                                        {tab.href === '/staff/alerts' &&
-                                            unread > 0 && (
-                                                <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
-                                                    {unread}
-                                                </span>
-                                            )}
-                                    </Link>
-                                );
-                            })}
+                            {menuOpen ? (
+                                <X className="h-4 w-4" />
+                            ) : (
+                                <Menu className="h-4 w-4" />
+                            )}
+                            {current?.label ?? 'Menu'}
+                            {unread > 0 && !menuOpen && (
+                                <span className="rounded-full bg-cyan-500 px-1.5 text-xs text-white">
+                                    {unread}
+                                    <span className="sr-only"> new alerts</span>
+                                </span>
+                            )}
+                        </button>
+                        <nav
+                            id="staff-menu"
+                            aria-label="Staff portal"
+                            className={`order-last w-full grid-cols-2 gap-2 md:order-none md:flex md:w-auto md:flex-wrap ${menuOpen ? 'grid' : 'hidden'}`}
+                        >
+                            {TABS.map((tab) => (
+                                <Link
+                                    key={tab.href}
+                                    href={tab.href}
+                                    aria-current={
+                                        tab === current ? 'page' : undefined
+                                    }
+                                    onClick={() => setMenuOpen(false)}
+                                    className={`rounded-full px-4 py-2 text-xs font-bold ${
+                                        tab === current
+                                            ? 'bg-foreground text-background'
+                                            : 'text-theme-muted hover:text-foreground'
+                                    }`}
+                                >
+                                    {tab.label}
+                                    {tab.href === '/staff/alerts' &&
+                                        unread > 0 && (
+                                            <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
+                                                {unread}
+                                            </span>
+                                        )}
+                                </Link>
+                            ))}
                         </nav>
-                        <div className="flex shrink-0 items-center gap-4">
+                        <div className="flex shrink-0 items-center gap-2">
                             {lockMinutes > 0 && (
                                 <button
                                     type="button"
@@ -162,7 +181,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                             new Event('opticore:lock-screen'),
                                         )
                                     }
-                                    className="flex items-center gap-2 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                                    className="flex items-center gap-2 px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
                                 >
                                     <Lock className="h-4 w-4" /> Lock
                                 </button>
@@ -171,14 +190,14 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                 href="/staff/logout"
                                 method="post"
                                 as="button"
-                                className="flex items-center gap-2 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                                className="flex items-center gap-2 px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
                             >
                                 <LogOut className="h-4 w-4" /> Sign out
                             </Link>
                         </div>
                     </div>
                 </header>
-                <main className="relative z-10 mx-auto max-w-3xl px-4 py-10">
+                <main className="relative z-10 mx-auto max-w-3xl px-4 py-6 md:py-10">
                     {children}
                 </main>
             </div>

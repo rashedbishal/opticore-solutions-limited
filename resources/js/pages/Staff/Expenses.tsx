@@ -27,6 +27,9 @@ interface Props {
     to_decide: Expense[];
 }
 
+const money = (amount: string | number) =>
+    Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
+
 const INPUT =
     'w-full rounded-xl border border-theme bg-theme-surface px-3 py-2 text-sm';
 
@@ -70,8 +73,9 @@ export default function StaffExpenses({
                                 key={e.id}
                                 className="neo-panel rounded-2xl p-4"
                             >
-                                <strong>{e.employee}</strong>: {e.amount} BDT,{' '}
-                                {e.category} on {e.spent_on} — {e.description}
+                                <strong>{e.employee}</strong>: {money(e.amount)}{' '}
+                                BDT, {e.category} on {e.spent_on} —{' '}
+                                {e.description}
                                 {e.has_receipt && (
                                     <a
                                         href={`/staff/expenses/${e.id}/receipt`}
@@ -300,7 +304,7 @@ export default function StaffExpenses({
                 <ul className="space-y-1 text-sm">
                     {mine.map((e) => (
                         <li key={e.id}>
-                            {e.reference}: {e.amount} BDT, {e.category},{' '}
+                            {e.reference}: {money(e.amount)} BDT, {e.category},{' '}
                             {e.spent_on} — <StatusChip status={e.status} />
                         </li>
                     ))}

@@ -42,7 +42,9 @@ const STATUS: Record<string, string> = {
 };
 
 const length = (l: { days: string; hours?: string | null }) =>
-    l.hours ? `${Number(l.hours)} hours` : `${l.days} days`;
+    l.hours
+        ? `${Number(l.hours)} hours`
+        : `${Number(l.days)} ${Number(l.days) === 1 ? 'day' : 'days'}`;
 
 export default function StaffLeave({
     year,
@@ -110,9 +112,9 @@ export default function StaffLeave({
                         <p className="text-xs font-bold text-theme-muted">
                             {b.name}
                         </p>
-                        <p className="text-2xl font-black">{b.left}</p>
+                        <p className="text-2xl font-black">{Number(b.left)}</p>
                         <p className="text-xs text-theme-muted">
-                            of {b.entitled} days left
+                            of {Number(b.entitled)} days left
                         </p>
                     </li>
                 ))}

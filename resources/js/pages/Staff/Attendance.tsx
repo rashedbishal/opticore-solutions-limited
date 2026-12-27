@@ -99,7 +99,7 @@ export default function StaffAttendance({
             )}
 
             <div className="mt-6 overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table data-cards="off" className="w-full text-left text-sm">
                     <thead className="text-xs text-theme-muted">
                         <tr>
                             <th className="py-2">Day</th>

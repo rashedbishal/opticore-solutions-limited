@@ -24,7 +24,7 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 | --- | --------------------------------- | ----- | -------- | ------------------------- | -------------- |
 | 1   | Logo, favicon, outdated docs      | –     | –        | –                         | done           |
 | 2   | CMS                               | 141   | 141      | fixed                     | done           |
-| 3   | Staff portal                      | 19    | 19       | fixed                     | 2              |
+| 3   | Staff portal                      | 19    | 19       | fixed                     | done           |
 | 3   | Client portal                     | 14    | 14       | fixed                     | 0              |
 | 4   | Public pages (`/` and `/old-web`) | 28    | 28       | fixed                     | 3              |
 | 5   | All 25 sizes, including foldables | 202   | 8 sizes  | –                         | –              |
@@ -35,7 +35,9 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 
 ## Next
 
-1. The staff portal, client portal and public pages by eye (PAGE-CHECKS.md). The CMS is done at 1440 and 375.
+1. The client portal and public pages by eye (PAGE-CHECKS.md). The CMS and the staff portal are done at 1440 and 375.
+   Already seen in the client portal: it uses another font than the CMS, its Yes / No buttons on My meetings are small,
+   and its tabs sit close under the header on desktop.
 2. One pass at all 25 sizes.
 3. Look at the other public forms: one sent before the page is ready is sent by the browser itself (see below).
 
@@ -63,7 +65,6 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 
 - The new page-change spinner (Rashed's `9a785aad`) had been lost in merge `ce0a83be`; its component is restored.
 - The generated admin route list is a file of its own, so public pages no longer load it (about 40 KiB less).
-- For the staff stage: on a phone the staff menu takes six rows, about half the first screen.
 
 ## Found and fixed by eye (2026-12-27, fourth round: the whole CMS at 375)
 
@@ -78,7 +79,24 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 - Chat details shows one column with a back link; journal, bank, petty cash and overview rows are readable; amounts no
   longer break in the middle; log messages wrap; initials on coloured circles are white.
 
+## Found and fixed by eye (2026-12-27, fifth round: the staff portal at 1440 and 375)
+
+- The phone menu took six rows. It is now one button that names the page and opens the list (`StaffLayout.tsx`).
+- The current page, the chosen tab and the main button looked like every other button: these pages mark them with
+  `bg-foreground`, which the glass did not know. 18-fixes.css gives it the theme's blue, also in the client portal and
+  on the security pages. A disabled button stays plain.
+- The glass showed text that had been scrolled out of its box (old chat messages) as dark marks under other buttons,
+  even in the header. The engine now skips it.
+- An open chat ran off the right edge on phones; phones now show the list or the conversation, with a link back.
+- Attendance is a small table on phones instead of 31 tall cards (`data-cards="off"`).
+- Labels stand 8 px above their fields, as in the CMS. At 4 px the glass edge showed them as dark marks; at 8 px a
+  faint trace is left, which is how the fixed theme bends what is next to it.
+- Unread counts are white on blue; "3.0000 days" reads "3 days"; amounts have thousands separators; My activity says
+  when it is empty.
+
 ## Decided on 2026-12-27
+
+- Tag and status colours (known issue C14) wait for the designer's updated brand guideline. Do not change them.
 
 - Pushing to `main` is allowed for the first batch; the order of work stays fixes, automated tests, manual tests.
 - The smallest CMS text (9–10 px) may be raised and small tap areas enlarged.

@@ -156,17 +156,17 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
             <Head title="My profile" />
             <h1 className="text-3xl font-black">My profile</h1>
             <p className="mt-2 text-xs text-theme-muted">
-                For the mobile app or your own scripts:{' '}
+                For the mobile app or your own scripts:
                 <button
                     type="button"
-                    className="font-bold text-cyan-700 dark:text-cyan-400"
+                    className="mt-2 block font-bold text-cyan-700 dark:text-cyan-400"
                     onClick={() =>
                         window.confirm(
                             'Make a personal API token? It is shown once. Anyone with it can read your tasks, alerts, leave and payslips.',
                         ) && router.post('/staff/api-token')
                     }
                 >
-                    make a personal API token
+                    Make a personal API token
                 </button>
             </p>
 
