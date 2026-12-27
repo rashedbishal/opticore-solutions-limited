@@ -34,6 +34,10 @@ test.describe('in the CMS', () => {
         expect(before).toBeGreaterThan(200);
         await last.click();
         await expect(page).toHaveURL(/\/admin\/invoices\/01/);
+        await expect(page.locator('main h1')).toBeInViewport();
+        // Inertia notes the place 100 ms after the last scroll. Going back sooner than that, which no person can, would
+        // write the new page's place over the list's.
+        await page.waitForTimeout(400);
         await page.goBack();
         await expect(page).toHaveURL(filtered);
         await expect(rows.first()).toBeAttached();
