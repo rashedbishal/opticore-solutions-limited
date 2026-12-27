@@ -16,9 +16,11 @@ class EnforceEmergencyControls
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('dashboard', 'dashboard/*', 'order-drafts', 'order-drafts/*', 'order-requests', 'order-requests/*', 'quotations', 'quotations/*', 'invoices', 'invoices/*', 'projects', 'projects/*', 'meetings', 'meetings/*')
+        // (the web portal and the client API are one portal)
+        if ($request->is('dashboard', 'dashboard/*', 'profile', 'profile/*', 'order-drafts', 'order-drafts/*', 'order-requests', 'order-requests/*', 'quotations', 'quotations/*', 'invoices', 'invoices/*', 'projects', 'projects/*', 'meetings', 'meetings/*',
+            'api/v1/me', 'api/v1/projects', 'api/v1/projects/*', 'api/v1/quotations', 'api/v1/quotations/*', 'api/v1/invoices', 'api/v1/invoices/*', 'api/v1/order-drafts', 'api/v1/order-drafts/*', 'api/v1/order-requests', 'api/v1/order-requests/*', 'api/v1/meetings', 'api/v1/meetings/*', 'api/v1/deliverable-versions/*')
             && EmergencyControls::on(EmergencyControls::CLIENT_PORTAL_OFF)) {
-            abort(503, 'The client portal is switched off for the moment. Please try again later.');
+            return $this->refuse($request, 503, 'The client portal is switched off for the moment. Please try again later.');
         }
 
         if ($request->isMethod('post') && $request->is('register') && EmergencyControls::on(EmergencyControls::REGISTRATION_PAUSED)) {
@@ -33,22 +35,33 @@ class EnforceEmergencyControls
                 : abort(503, 'New orders are paused for the moment. Your saved drafts are safe; please try again later.');
         }
 
-        $company = $request->user('web')?->company_id;
+        // (a web client, or a client signing in with an API token)
+        $company = ($request->user('web') ?? $request->user('sanctum'))?->company_id;
 
         if ($company !== null) {
             foreach (ClientFeatures::FEATURES as $feature => $definition) {
                 if ($request->is(...$definition['paths']) && ClientFeatures::off($company, $feature)) {
-                    abort(403, 'This feature is not switched on for your company. Please contact us.');
+                    return $this->refuse($request, 403, 'This feature is not switched on for your company. Please contact us.');
                 }
             }
         }
 
         // History stays readable; only new messages are refused (SA-15).
-        if ($request->isMethod('post') && $request->is('user-chat/*/message', 'admin/api/customer-conversations/*/message')
+        if ($request->isMethod('post') && $request->is('user-chat/*/message', 'admin/api/customer-conversations/*/message', 'projects/*/messages', 'api/v1/projects/*/messages')
             && EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF)) {
             return response()->json(['message' => 'Messaging is paused for the moment. You can still read your earlier messages.'], 423);
         }
 
         return $next($request);
+    }
+
+    /** A page for the web, JSON for the API. */
+    private function refuse(Request $request, int $status, string $message): Response
+    {
+        if ($request->is('api/*') || $request->expectsJson()) {
+            return response()->json(['message' => $message], $status);
+        }
+
+        abort($status, $message);
     }
 }

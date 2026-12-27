@@ -90,6 +90,8 @@ class HandleInertiaRequests extends Middleware
             }),
             // True when this client's company has "Remove Ads" switched on (CLI-20).
             'hidePromotions' => fn (): bool => ClientFeatures::off($request->user('web')?->company_id, 'promotions'),
+            // The portal features switched off for this client's company (CLI-B02): their menu entries are left out.
+            'disabledFeatures' => fn (): array => ($companyId = $request->user('web')?->company_id) === null ? [] : ClientFeatures::disabled($companyId),
             'clientChatOff' => fn (): bool => EmergencyControls::on(EmergencyControls::CLIENT_CHAT_OFF),
             'name' => config('app.name'),
             'flash' => [

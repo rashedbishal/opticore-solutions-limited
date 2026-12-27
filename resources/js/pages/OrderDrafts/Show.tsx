@@ -138,6 +138,50 @@ export default function OrderDraftShow({
         setAnswers((current) => ({ ...current, [key]: value }));
     };
 
+    // A file question: the file is sent at once and its stored reference becomes the answer.
+    const [uploading, setUploading] = useState<string | null>(null);
+    const fileName = (value: string | string[] | undefined): string | null =>
+        typeof value === 'string' && value !== ''
+            ? value
+                  .split('/')
+                  .pop()!
+                  .replace(/^[A-Za-z0-9]{10}-/, '')
+            : null;
+    const upload = async (key: string, file: File) => {
+        const body = new FormData();
+
+        body.append('field', key);
+        body.append('file', file);
+        setUploading(key);
+
+        try {
+            const { data } = await api.post<{ path: string }>(
+                orderDrafts.files.url(draft.id),
+                body,
+            );
+
+            setAnswers((current) => ({ ...current, [key]: data.path }));
+            setErrors((current) => {
+                const next = { ...current };
+
+                delete next[key];
+
+                return next;
+            });
+        } catch (e) {
+            const data = (e as { responseData?: { message?: string } })
+                .responseData;
+
+            setErrors((current) => ({
+                ...current,
+                [key]:
+                    data?.message ?? 'The file could not be sent. Try again.',
+            }));
+        } finally {
+            setUploading(null);
+        }
+    };
+
     const fields = visibleFields(form.fields, answers);
 
     return (
@@ -314,10 +358,29 @@ export default function OrderDraftShow({
                             )}
 
                             {field.type === 'file' && (
-                                <p className="text-sm text-theme-muted">
-                                    File uploads will be available here soon.
-                                    For now, describe the files in your brief.
-                                </p>
+                                <div className="space-y-2">
+                                    <input
+                                        type="file"
+                                        disabled={uploading === field.key}
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+
+                                            if (file) {
+                                                void upload(field.key, file);
+                                            }
+
+                                            e.target.value = '';
+                                        }}
+                                        className="block w-full text-sm"
+                                    />
+                                    <p className="text-xs text-theme-muted">
+                                        {uploading === field.key
+                                            ? 'Sending the file…'
+                                            : fileName(answers[field.key])
+                                              ? `Attached: ${fileName(answers[field.key])} (choose another file to replace it)`
+                                              : 'Documents, pictures or a zip file, up to 20 MB.'}
+                                    </p>
+                                </div>
                             )}
 
                             {errors[field.key] && (

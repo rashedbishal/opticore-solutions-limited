@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SendCustomEmail;
 use App\Jobs\SendSubscriptionOfferEmail;
 use App\Models\Subscription;
+use App\Rules\GenuineUpload;
 use Illuminate\Bus\Batch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,7 +97,7 @@ class SubscriptionController extends Controller
             'cc' => ['nullable', 'string', $emailList],
             'bcc' => ['nullable', 'string', $emailList],
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['file', 'extensions:'.implode(',', config('uploads.email_attachment.extensions')), 'max:'.config('uploads.email_attachment.max_kb')],
+            'attachments.*' => ['file', 'extensions:'.implode(',', config('uploads.email_attachment.extensions')), new GenuineUpload, 'max:'.config('uploads.email_attachment.max_kb')],
         ]);
 
         $parseEmails = fn (?string $raw): array => array_values(

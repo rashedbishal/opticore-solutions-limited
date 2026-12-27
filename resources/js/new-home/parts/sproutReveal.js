@@ -3,6 +3,8 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
+import { LOGO_EXTRA_FRAMES } from '../shared.js';
+
 // ---- the sprout view, after the user's demo: once the curve has cleared the screen, scrolling on grows a
 // circle from a dot in the screen's centre until it covers the screen. Inside it the sprout video is scrubbed
 // by the scroll (the plant grows as you scroll on, and back as you scroll back). "Make your" and "sales grow"
@@ -15,7 +17,7 @@ export function initSproutReveal(icon, src) {
         page = hero && hero.parentElement;
     const start = document.getElementById('startNow');
     if (!page || !start) return () => {};
-    const REVEAL = [545, 605];
+    const REVEAL = [545 + LOGO_EXTRA_FRAMES, 605 + LOGO_EXTRA_FRAMES]; // (moved on with more than 20 logos, see shared.js)
     const VIDEO_H = 0.7; // the video's fixed height, as a share of the screen's (the user's choice)
     const SEED = [0.475, 0.69],
         SOFT = 30; // where the seed comes up in the clip (fractions), and the smoothing (px)

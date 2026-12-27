@@ -2,6 +2,14 @@
 
 Severity: S1 blocker, S2 major, S3 minor, S4 cosmetic (see section A2 of the test plan). Environment unless said otherwise: local dev (`composer dev`), Chrome desktop.
 
+## Fix status (27 Dec 2026)
+
+Every bug below was dealt with in one pass. **Fixed in code:** 001-008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 030, 031, 033, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046, 047, 048, 049, 050, 051.
+**Left as it is, by decision:** 029 (counselors may work on each other's requests: intended), 036 (a refused extra-time request moves the task date at once: kept).
+**Not a code change:** 032 (check `SESSION_SAME_SITE` and one payment on the live server; the gateway's cross-site return drops a `lax` cookie).
+Rules chosen with the owner: off days count as leave only between leave days, never at the start or end, and a request of off days alone is refused (018); an approver on leave sends the request to their own manager, then to a Super Admin (020); an order-form file question takes a real upload (028); a claim above the project budget needs "Approve above budget" (041); a custom offer needs a category (051); the emergency switches ask for a reason (009).
+The old text of each bug follows.
+
 ## BUG-001 (S3) Workload page shows only a person's main department
 - Test: HRM-B03. Logged in as: mother admin.
 - Steps: 1. Add D2 to E1's departments (main D1). 2. Open `/admin/projects/workload`.

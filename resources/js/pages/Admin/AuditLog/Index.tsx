@@ -15,6 +15,7 @@ interface Props {
         at: string;
         who: string;
         action: string;
+        reason: string | null;
         record: string;
         changes: { field: string; from: string; to: string }[];
     }[];
@@ -95,6 +96,11 @@ export default function AuditLogIndex({
                                 {e.action} {e.record}
                             </summary>
                             <ul className="mt-1 pl-4 text-xs text-zinc-400">
+                                {e.reason && (
+                                    <li className="break-words">
+                                        Reason: {e.reason}
+                                    </li>
+                                )}
                                 {e.changes.map((c) => (
                                     <li key={c.field} className="break-all">
                                         {c.field}: {c.from} → {c.to}

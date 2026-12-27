@@ -44,6 +44,7 @@ class ExpenseController extends Controller
             'status' => $e->status,
             'has_receipt' => $e->receipt_path !== null,
             'duplicate_warning' => $e->duplicate_warning,
+            'over_budget_warning' => $e->status === 'pending' ? $this->expenses->overBudgetWarning($e) : null,
         ];
 
         return Inertia::render('Staff/Expenses', [
@@ -61,7 +62,7 @@ class ExpenseController extends Controller
         $validated = $request->validate([
             'expense_category_id' => ['required', 'integer', 'exists:expense_categories,id'],
             'amount' => ['required', 'numeric', 'min:1', 'max:100000000'],
-            'spent_on' => ['required', 'date', 'before_or_equal:today'],
+            'spent_on' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'description' => ['required', 'string', 'max:500'],
             'project_id' => ['nullable', 'string'],
             'receipt' => ['nullable', 'file', 'max:10240', 'mimes:jpg,jpeg,png,pdf'],
@@ -69,14 +70,17 @@ class ExpenseController extends Controller
 
         $this->expenses->submit($this->employee($request) ?? abort(403), $validated['expense_category_id'], (string) $validated['amount'], $validated['spent_on'], $validated['description'], $request->file('receipt'), $validated['project_id'] ?? null);
 
-        return back()->with('success', 'Expense sent for approval.');
+        $sent = Expense::query()->where('employee_id', $this->employee($request)->id ?? 0)->latest('id')->first();
+        $warning = $sent === null ? null : $this->expenses->overBudgetWarning($sent);
+
+        return back()->with('success', 'Expense sent for approval.'.($warning ? " Note: {$warning}" : ''));
     }
 
     public function decide(Request $request, Expense $expense): RedirectResponse
     {
-        $validated = $request->validate(['approve' => ['required', 'boolean'], 'comment' => ['nullable', 'string', 'max:255']]);
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'comment' => ['nullable', 'string', 'max:255'], 'above_budget' => ['nullable', 'boolean']]);
 
-        $this->expenses->decide($expense, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'));
+        $this->expenses->decide($expense, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'), (bool) ($validated['above_budget'] ?? false));
 
         return back()->with('success', 'Done.');
     }

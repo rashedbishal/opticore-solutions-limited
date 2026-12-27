@@ -3,8 +3,16 @@
 use App\Models\Admin;
 use Inertia\Testing\AssertableInertia as Assert;
 
-it('always allows the dashboard regardless of permissions', function () {
+it('refuses the dashboard to an account that holds no section at all', function () {
     $admin = Admin::factory()->regular()->create();
+
+    $this->actingAs($admin, 'admin')
+        ->get(route('admin.dashboard'))
+        ->assertForbidden();
+});
+
+it('opens the dashboard to anyone who holds some section', function () {
+    $admin = Admin::factory()->withPermissions(['blogs'])->create();
 
     $this->actingAs($admin, 'admin')
         ->get(route('admin.dashboard'))

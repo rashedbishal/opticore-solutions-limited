@@ -109,7 +109,11 @@ class ClientProjectController extends Controller
         abort_unless($project->delivered_at !== null && $request->user()->company_id !== null && (string) $request->user()->company_id === (string) $project->company_id, 403);
         $validated = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:2000']]);
 
-        // Once: a second answer is ignored.
+        // Once: a second answer is refused, not silently thanked.
+        if (DB::table('project_reviews')->where('project_id', $project->id)->exists()) {
+            return back()->withErrors(['rating' => 'This project has already been reviewed.']);
+        }
+
         DB::table('project_reviews')->insertOrIgnore(['project_id' => $project->id, 'user_id' => $request->user()->id, 'rating' => $validated['rating'], 'comment' => $validated['comment'] ?? null, 'created_at' => now(), 'updated_at' => now()]);
 
         return back()->with('success', 'Thank you for your review.');

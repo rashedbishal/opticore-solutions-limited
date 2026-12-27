@@ -127,6 +127,17 @@ class Invoices
                 throw new LogicException('Payments can only be recorded on an issued invoice that is not yet paid.');
             }
 
+            // The same payment sent twice (a repeated request, two tabs, a retry on a slow network) is recorded once: an
+            // identical one from the same person in the last half minute is the same click.
+            // (only for a person recording by hand: the online and automatic ways have their own once-only checks)
+            $duplicate = $by !== null && InvoicePayment::withoutGlobalScopes()->where('invoice_id', $locked->id)
+                ->where('method', $data['method'])->where('amount', (string) $amount->toScale(2))->where('tax_withheld', (string) $withheld->toScale(2))
+                ->where('recorded_by_admin_id', $by->getKey())->where('created_at', '>=', now()->subSeconds(30))->exists();
+
+            if ($duplicate) {
+                throw new LogicException('That payment was just recorded. Check the payments list before recording it again.');
+            }
+
             $outstanding = BigDecimal::of($locked->outstanding());
 
             if ($amount->plus($withheld)->isGreaterThan($outstanding)) {

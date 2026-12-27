@@ -26,8 +26,16 @@ class ViewAsController extends Controller
         return redirect()->route('staff.home');
     }
 
-    public function stop(Request $request): RedirectResponse
+    public function stop(Request $request, AuditLogger $audit): RedirectResponse
     {
+        // (the start is written down, so the end is too)
+        $targetId = $request->session()->get(ViewAsEmployee::KEY);
+        $employee = $targetId === null ? null : Employee::query()->whereHas('account', fn ($q) => $q->whereKey($targetId))->first();
+
+        if ($employee !== null) {
+            $audit->record($employee, 'viewed_as_ended');
+        }
+
         $request->session()->forget(ViewAsEmployee::KEY);
 
         return redirect()->route('admin.employees.index');

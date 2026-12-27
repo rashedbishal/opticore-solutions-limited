@@ -24,6 +24,7 @@ interface Props {
         status: string;
         has_receipt: boolean;
         duplicate_warning: string | null;
+        over_budget_warning?: string | null;
         can_decide: boolean;
     }[];
 }
@@ -32,6 +33,8 @@ const routes = adminRoutes.expenses;
 
 export default function ExpensesIndex({ categories, expenses }: Props) {
     const [name, setName] = useState('');
+    // claims the approver chose to approve above the project budget
+    const [above, setAbove] = useState<Record<string, boolean>>({});
     const errors = usePage().props.errors as Record<string, string | undefined>;
 
     return (
@@ -82,6 +85,11 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
                                             {e.duplicate_warning}
                                         </p>
                                     )}
+                                    {e.over_budget_warning && (
+                                        <p className="text-xs text-red-300">
+                                            {e.over_budget_warning}
+                                        </p>
+                                    )}
                                     {e.has_receipt && (
                                         <a
                                             href={routes.receipt.url(e.id)}
@@ -96,6 +104,22 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
                                     <StatusChip status={e.status} />
                                 </td>
                                 <td className="space-x-2 whitespace-nowrap">
+                                    {e.can_decide && e.over_budget_warning && (
+                                        <label className="mr-2 text-xs">
+                                            <input
+                                                type="checkbox"
+                                                checked={!!above[e.id]}
+                                                onChange={(ev) =>
+                                                    setAbove({
+                                                        ...above,
+                                                        [e.id]: ev.target
+                                                            .checked,
+                                                    })
+                                                }
+                                            />{' '}
+                                            Approve above budget
+                                        </label>
+                                    )}
                                     {e.can_decide &&
                                         [true, false].map((approve) => (
                                             <button
@@ -105,7 +129,11 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
                                                 onClick={() =>
                                                     router.post(
                                                         routes.decide.url(e.id),
-                                                        { approve },
+                                                        {
+                                                            approve,
+                                                            above_budget:
+                                                                !!above[e.id],
+                                                        },
                                                         {
                                                             preserveScroll: true,
                                                         },

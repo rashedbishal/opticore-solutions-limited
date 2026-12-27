@@ -21,7 +21,8 @@ beforeEach(function () {
     $this->type = insertRow('leave_types', ['name' => 'Casual', 'is_active' => true]);
     insertRow('leave_entitlements', ['employment_type_id' => $this->employee->employment_type_id, 'leave_type_id' => $this->type, 'days' => 10]);
     $this->hr = Admin::factory()->withPermissions(['attendance'])->create();
-    $this->day = Carbon::now()->addDays(4);
+    // (a Saturday: Friday, the usual weekly off day, is no day to ask for leave on its own)
+    $this->day = Carbon::now()->addDays(5);
 });
 
 afterEach(fn () => Carbon::setTestNow());
@@ -61,7 +62,7 @@ describe('asking for leave', function () {
     it('refuses more days than are left', function () {
         askLeave($this, $this->day, $this->day->copy()->addDays(8)); // 9 days
 
-        askLeave($this, $this->day->copy()->addDays(20), $this->day->copy()->addDays(21));
+        askLeave($this, $this->day->copy()->addDays(21), $this->day->copy()->addDays(22)); // Sunday and Monday: 2 days, 1 left
     })->throws(ValidationException::class);
 
     it('refuses days that overlap leave already asked for', function () {

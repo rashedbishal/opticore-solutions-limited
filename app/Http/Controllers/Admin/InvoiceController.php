@@ -123,7 +123,7 @@ class InvoiceController extends Controller
             'method' => ['required', Rule::in(InvoicePayment::METHODS)],
             'amount' => ['required', 'numeric', 'min:0', 'max:1000000000'],
             'tax_withheld' => ['nullable', 'numeric', 'min:0', 'max:1000000000'],
-            'received_on' => ['nullable', 'date', 'before_or_equal:today'],
+            'received_on' => ['nullable', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'note' => ['nullable', 'string', 'max:255'],
             // The client's tax deduction certificate (Tier 1 BIL-04 A): required when tax was withheld.
             'certificate' => [Rule::requiredIf(fn () => (float) $request->input('tax_withheld') > 0), 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],

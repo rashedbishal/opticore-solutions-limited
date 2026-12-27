@@ -22,10 +22,11 @@ interface Props {
         };
         submitted_by: { name: string; email: string } | null;
     };
-    summary: { label: string; answer: string }[];
+    summary: { label: string; answer: string; file?: string | null }[];
     extras?: {
+        id?: number;
         service: string;
-        summary: { label: string; answer: string }[];
+        summary: { label: string; answer: string; file?: string | null }[];
     }[];
     counselors: { id: number; name: string }[];
     quotations: {
@@ -167,7 +168,16 @@ export default function OrderRequestShow({
                                 {row.label}
                             </dt>
                             <dd className="text-sm whitespace-pre-line text-zinc-200">
-                                {row.answer}
+                                {row.file ? (
+                                    <a
+                                        href={`/admin/order-requests/${request.id}/files/${row.file}`}
+                                        className="underline"
+                                    >
+                                        {row.answer}
+                                    </a>
+                                ) : (
+                                    row.answer
+                                )}
                             </dd>
                         </div>
                     ))}
@@ -186,7 +196,16 @@ export default function OrderRequestShow({
                                     {row.label}
                                 </dt>
                                 <dd className="text-sm whitespace-pre-line text-zinc-200">
-                                    {row.answer}
+                                    {row.file ? (
+                                        <a
+                                            href={`/admin/order-requests/${request.id}/files/${row.file}?item=${extra.id}`}
+                                            className="underline"
+                                        >
+                                            {row.answer}
+                                        </a>
+                                    ) : (
+                                        row.answer
+                                    )}
                                 </dd>
                             </div>
                         ))}

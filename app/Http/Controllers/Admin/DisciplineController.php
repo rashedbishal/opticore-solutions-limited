@@ -34,7 +34,7 @@ class DisciplineController extends Controller
             'kind' => ['required', Rule::in(array_keys(DisciplinaryRecord::KINDS))],
             'subject' => ['required', 'string', 'max:200'],
             'details' => ['required', 'string', 'max:5000'],
-            'issued_on' => ['required', 'date', 'before_or_equal:today'],
+            'issued_on' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
         ]);
         $employee = Employee::query()->findOrFail($validated['employee_id']);
 

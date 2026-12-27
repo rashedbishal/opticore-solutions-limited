@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Support\Attendance\AttendanceClock;
+use App\Support\Security\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,12 +40,21 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        if ($message = app(AttendanceClock::class)->onSignIn(Auth::guard('admin')->user(), $request->ip())) {
+        // Someone who still has a two-step code to enter is checked now (the office rule), but their day starts only once
+        // the code is right (TwoFactorController::verify).
+        $admin = Auth::guard('admin')->user();
+        $codeToCome = TwoFactor::enrolled($admin) && ! TwoFactor::passed($request, $admin);
+
+        if ($message = app(AttendanceClock::class)->onSignIn($admin, $request->ip(), ! $codeToCome)) {
             Auth::guard('admin')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return back()->withErrors(['email' => $message])->onlyInput('email');
+        }
+
+        if ($codeToCome) {
+            $request->session()->put('attendance_start_after_code', true);
         }
 
         $email = Str::lower($request->string('email'));

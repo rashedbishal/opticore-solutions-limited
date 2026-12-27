@@ -37,7 +37,7 @@ class PettyCashController extends Controller
         $validated = $request->validate([
             'kind' => ['required', 'in:topup,spend'],
             'amount' => ['required', 'numeric', 'min:0.01', 'max:100000000', 'decimal:0,2'],
-            'entry_on' => ['required', 'date', 'before_or_equal:today'],
+            'entry_on' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'description' => ['required', 'string', 'max:255'],
         ]);
 

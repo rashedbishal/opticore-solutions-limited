@@ -31,9 +31,8 @@ class TaskGenerator
      */
     public static function createFromTransaction(Transaction $transaction): ?Task
     {
-        if (! $transaction->category) {
-            return null;
-        }
+        // (an older offer saved without a category still produces its work item, under "General")
+        $category = $transaction->category ?: 'general';
 
         if (Task::where('transaction_id', $transaction->transaction_id)->exists()) {
             return null;
@@ -55,9 +54,9 @@ class TaskGenerator
         $task = Task::create([
             'client_name' => $transaction->name,
             'user_id' => $user->id,
-            'category' => $transaction->category,
+            'category' => $category,
             'sub_category_id' => $transaction->subcategory_id,
-            'task_name' => self::taskName($transaction->category, $transaction->subcategory_id),
+            'task_name' => self::taskName($category, $transaction->subcategory_id),
             'date' => now()->toDateString(),
             'state' => 'pending',
             'transaction_id' => $transaction->transaction_id,
@@ -84,7 +83,7 @@ class TaskGenerator
                 return;
             }
 
-            $name = $task?->task_name ?? self::taskName((string) $transaction->category, $transaction->subcategory_id);
+            $name = $task?->task_name ?? self::taskName($transaction->category ?: 'general', $transaction->subcategory_id);
 
             /** @var ServiceOrder $order */
             $order = DocumentNumbers::create(ServiceOrder::class, 'SO', [

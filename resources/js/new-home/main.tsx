@@ -1,4 +1,4 @@
-import type { HomeVideos, ServiceButton } from './NewHome';
+import type { BrandLogo, HomeVideos, ServiceButton } from './NewHome';
 import { createRoot } from 'react-dom/client';
 import './home.css';
 import NewHome from './NewHome';
@@ -23,5 +23,16 @@ if (root) {
         // (unreadable: the page then shows its built-in buttons)
     }
 
-    createRoot(root).render(<NewHome videos={videos} services={services} />);
+    let brands: BrandLogo[] = [];
+
+    try {
+        const parsed = JSON.parse(root.dataset.brands ?? '[]');
+        brands = Array.isArray(parsed) ? parsed : [];
+    } catch {
+        // (unreadable: the logo area then stays empty)
+    }
+
+    createRoot(root).render(
+        <NewHome videos={videos} services={services} brands={brands} />,
+    );
 }

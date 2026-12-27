@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\OrderRequest;
 use App\Models\Quotation;
+use App\Support\Orders\OrderFileDownload;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Orders\OrderRequests;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use LogicException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Staff view of submitted order requests, and counselor assignment (Tier 1
@@ -72,7 +74,7 @@ class OrderRequestController extends Controller
                 'submitted_by' => $orderRequest->submittedBy?->only(['name', 'email']),
             ],
             'summary' => $orderRequest->answerSummary(),
-            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['service' => $item->service->name, 'summary' => $item->answerSummary()])->all(),
+            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['id' => $item->id, 'service' => $item->service->name, 'summary' => $item->answerSummary()])->all(),
             'quotations' => $orderRequest->quotations()->get()->map(fn (Quotation $quotation): array => [
                 'id' => $quotation->id,
                 'reference' => $quotation->reference,
@@ -97,5 +99,11 @@ class OrderRequestController extends Controller
         }
 
         return back()->with('success', 'Counselor assigned.');
+    }
+
+    /** A file the client attached to a question of the request (or of one of its other services). */
+    public function file(Request $request, OrderRequest $orderRequest, string $key): StreamedResponse
+    {
+        return OrderFileDownload::send($orderRequest, $key, $request->integer('item') ?: null);
     }
 }

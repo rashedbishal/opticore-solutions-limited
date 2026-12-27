@@ -21,6 +21,7 @@ interface Change {
     old: string | null;
     new: string;
     by: string | null;
+    reason?: string | null;
     at: string;
 }
 
@@ -119,6 +120,7 @@ export default function Agency({
                             <li key={`${c.key}-${c.at}-${i}`}>
                                 {c.at} · {c.by}: {c.label} {c.old ?? 'not set'}{' '}
                                 → {c.new}
+                                {c.reason ? ` (${c.reason})` : ''}
                             </li>
                         ))}
                     </ul>

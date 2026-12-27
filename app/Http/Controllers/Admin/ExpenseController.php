@@ -39,6 +39,7 @@ class ExpenseController extends Controller
                 'status' => $e->status,
                 'has_receipt' => $e->receipt_path !== null,
                 'duplicate_warning' => $e->duplicate_warning,
+                'over_budget_warning' => $e->status === 'pending' ? $this->expenses->overBudgetWarning($e) : null,
                 'can_decide' => $this->expenses->mayDecide($e, $admin),
             ])->all(),
         ]);
@@ -46,9 +47,9 @@ class ExpenseController extends Controller
 
     public function decide(Request $request, Expense $expense): RedirectResponse
     {
-        $validated = $request->validate(['approve' => ['required', 'boolean'], 'comment' => ['nullable', 'string', 'max:255']]);
+        $validated = $request->validate(['approve' => ['required', 'boolean'], 'comment' => ['nullable', 'string', 'max:255'], 'above_budget' => ['nullable', 'boolean']]);
 
-        $this->expenses->decide($expense, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'));
+        $this->expenses->decide($expense, (bool) $validated['approve'], $validated['comment'] ?? null, $request->user('admin'), (bool) ($validated['above_budget'] ?? false));
 
         return back()->with('success', 'Done.');
     }

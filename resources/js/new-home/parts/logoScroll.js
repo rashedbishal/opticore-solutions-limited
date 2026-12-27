@@ -4,6 +4,7 @@
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
 import Lenis from 'lenis-osl-demo';
+import { LOGO_EXTRA_FRAMES } from '../shared.js';
 
 /**
  * Scroll-driven logo animation, following the reference video frame by frame (measured from it).
@@ -59,7 +60,9 @@ export function initLogoScroll(hero, modal) {
     const spinT = fill(SPIN, 19, -43.4, SPIN_END);
     const VIDEO_END = 205; // the reference video ends here
     const BALL_END = 245; // then the ball grows over the screen (frames 205-245)
-    const FRAMES = 725; // (then the sprout view grows from a dot in the centre, 545-605, the Clients Success section rises, 605-665, and leaves upwards, 665-725, after which everything restarts) then the brand story: the headline builds (245-265), shrinks into place (265-295), the curve (295-375), "friends" (375-425), the logos (425-525), the curve clears the screen (525-545)
+    // (with more than 20 logos the logos' part is longer, and every frame after it moves on by this much; see shared.js)
+    const EXTRA = LOGO_EXTRA_FRAMES;
+    const FRAMES = 725 + EXTRA; // (then the sprout view grows from a dot in the centre, 545-605, the Clients Success section rises, 605-665, and leaves upwards, 665-725, after which everything restarts) then the brand story: the headline builds (245-265), shrinks into place (265-295), the curve (295-375), "friends" (375-425), the logos (425-525), the curve clears the screen (525-545)
     // where the ring's centre and radius go, as fractions of the screen (width for x and size, height for y)
     const HOLD = { x: 0.891, y: 0.83, r: 0.349 },
         END = { x: 0.509, y: 0.96, r: 0.35 };
@@ -72,7 +75,7 @@ export function initLogoScroll(hero, modal) {
     // ([205, 0.69]: a rest of about 3 notches at the video's end, where nothing changes, before the ball grows)
     // (ball: about 10 notches; then the curve rises over about 8 and "friends" leaves over about 5)
     // ([245, 0.69]: a rest of about 3 notches with only the headline showing, before the curve rises)
-    const PARTS = [
+    const BASE_PARTS = [
         [48, 2.74],
         [145, 1.0],
         [205, 2.0],
@@ -89,6 +92,16 @@ export function initLogoScroll(hero, modal) {
         [665, 0.69],
         [725, 1.38],
     ]; // ([665, 0.69]: a rest of about 3 notches with the Clients Success section in place, the user's choice)   // (last: the sprout view, about 12 notches)
+    // The logos' part ([525, 2.3], frames 425-525) grows with the extra frames at the same pace per frame, and every part
+    // after it ends EXTRA frames later; with no extra frames this is exactly the table above.
+    const PARTS = BASE_PARTS.map(([to, secs]) =>
+        to === 525
+            ? [to + EXTRA, (secs * (100 + EXTRA)) / 100]
+            : to > 525
+              ? [to + EXTRA, secs]
+              : [to, secs],
+    );
+    const BASE_PLAY_TIME = BASE_PARTS.reduce((t, p) => t + p[1], 0);
     const PLAY_TIME = PARTS.reduce((t, p) => t + p[1], 0); // (the parts' total, used to share the scroll out)
     const upTo = (n) =>
         PARTS.slice(0, n).reduce((t, p) => t + p[1], 0) / PLAY_TIME;
@@ -132,9 +145,10 @@ export function initLogoScroll(hero, modal) {
     };
 
     // ---- input: progress moves towards a target, and eases there ----
-    const TOUCH_SCREENS = 7.24; // a finger travels this many screen heights for the whole way
+    const TOUCH_SCREENS = (7.24 * PLAY_TIME) / BASE_PLAY_TIME; // a finger travels this many screen heights for the whole way
     const LERP = 0.1; // share of the remaining way covered each 60 fps frame (as Lenis on otisbay.studio)
-    const WHEEL_TOTAL = 10200; // about 102 mouse-wheel notches: 25 for the video (12 of them the zoom), 3 at rest, 10 for the ball, 37 for the story, 12 for the sprout view, 6 + 3 at rest + 6 for the Clients Success section
+    const WHEEL_TOTAL = Math.round((10200 * PLAY_TIME) / BASE_PLAY_TIME); // (10200 for 20 logos or fewer; longer pages scale it, so a notch of the wheel moves the page as far as it always did)
+    // (for 20 logos or fewer: about 102 mouse-wheel notches: 25 for the video (12 of them the zoom), 3 at rest, 10 for the ball, 37 for the story, 12 for the sprout view, 6 + 3 at rest + 6 for the Clients Success section — notches counted for the whole page)
     let target = 0,
         progress = 0,
         ready = false,

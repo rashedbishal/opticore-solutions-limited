@@ -148,6 +148,11 @@ class CompanyController extends Controller
 
     public function destroyIndustry(Industry $industry): RedirectResponse
     {
+        // (a company keeps the industry as its name, so an industry in use is not removed from under it)
+        if (Company::query()->where('industry', $industry->name)->exists()) {
+            return back()->with('error', 'That industry is in use by a company. Change those companies first.');
+        }
+
         $industry->delete();
 
         return back();

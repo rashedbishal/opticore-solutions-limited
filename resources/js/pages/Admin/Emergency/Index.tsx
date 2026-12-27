@@ -84,16 +84,23 @@ export default function Emergency({ switches, employees }: Props) {
                         <button
                             type="button"
                             className={BUTTON}
-                            onClick={() =>
-                                window.confirm(
-                                    `${off ? 'Turn back on' : 'Switch off'} ${s.label.toLowerCase()}?`,
-                                ) &&
-                                router.post(
-                                    routes.toggle.url(),
-                                    { switch: s.key, on: !off },
-                                    { preserveScroll: true },
-                                )
-                            }
+                            onClick={() => {
+                                const why = window.prompt(
+                                    `${off ? 'Turn back on' : 'Switch off'} ${s.label.toLowerCase()}? Write why (it is kept in the settings history):`,
+                                );
+
+                                if (why && why.trim() !== '') {
+                                    router.post(
+                                        routes.toggle.url(),
+                                        {
+                                            switch: s.key,
+                                            on: !off,
+                                            reason: why.trim(),
+                                        },
+                                        { preserveScroll: true },
+                                    );
+                                }
+                            }}
                         >
                             {off ? 'Turn back on' : 'Switch off'}
                         </button>

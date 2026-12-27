@@ -62,12 +62,12 @@ class AgencySettings
         return Cache::rememberForever('agency_settings', fn (): array => DB::table('agency_settings')->pluck('value', 'key')->all());
     }
 
-    public static function set(string $key, int $value): void
+    public static function set(string $key, int $value, ?string $reason = null): void
     {
-        self::setText($key, (string) $value);
+        self::setText($key, (string) $value, $reason);
     }
 
-    public static function setText(string $key, string $value): void
+    public static function setText(string $key, string $value, ?string $reason = null): void
     {
         $old = DB::table('agency_settings')->where('key', $key)->value('value');
 
@@ -76,21 +76,22 @@ class AgencySettings
 
         // Only a real change is written down, with who made it (ARC-18).
         $default = config(self::FIELDS[$key][0] ?? $key);
-        $defaultText = is_array($default) ? implode(',', $default) : (string) $default;
+        // (a switch's default is true/false in the config, but is stored as 1/0)
+        $defaultText = is_array($default) ? implode(',', $default) : (is_bool($default) ? ($default ? '1' : '0') : (string) $default);
 
-        if ($old !== $value && ($old !== null || $value !== $defaultText)) {
-            DB::table('setting_changes')->insert(['key' => $key, 'old_value' => $old, 'new_value' => mb_substr($value, 0, 255), 'changed_by_name' => auth('admin')->user()?->name ?? 'the system', 'changed_at' => now()]);
+        if (($old ?? $defaultText) !== $value) {
+            DB::table('setting_changes')->insert(['key' => $key, 'old_value' => $old, 'new_value' => mb_substr($value, 0, 255), 'changed_by_name' => auth('admin')->user()?->name ?? 'the system', 'reason' => $reason === null ? null : mb_substr($reason, 0, 255), 'changed_at' => now()]);
         }
     }
 
     /**
-     * @return array<int, array{key: string, label: string, old: string|null, new: string, by: string|null, at: string}>
+     * @return array<int, array{key: string, label: string, old: string|null, new: string, by: string|null, reason: string|null, at: string}>
      */
     public static function recentChanges(int $limit = 30): array
     {
         return DB::table('setting_changes')->orderByDesc('id')->limit($limit)->get()->map(fn ($c): array => [
             'key' => $c->key, 'label' => self::FIELDS[$c->key][1] ?? $c->key, 'old' => $c->old_value, 'new' => $c->new_value,
-            'by' => $c->changed_by_name, 'at' => substr((string) $c->changed_at, 0, 16),
+            'by' => $c->changed_by_name, 'reason' => $c->reason ?? null, 'at' => substr((string) $c->changed_at, 0, 16),
         ])->all();
     }
 }

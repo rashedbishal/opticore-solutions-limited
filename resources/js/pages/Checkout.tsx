@@ -169,6 +169,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
     const [rateLoading, setRateLoading] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
     const [missingFields, setMissingFields] = useState<string[]>([]);
+    const [payError, setPayError] = useState<string | null>(null);
     const sslBtnRef = useRef<HTMLButtonElement>(null);
     const sslScriptLoaded = useRef(false);
 
@@ -313,6 +314,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
             return;
         }
 
+        setPayError(null);
         setIsProcessing(true);
 
         if (sslBtnRef.current) {
@@ -347,6 +349,14 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
             script.onload = () => {
                 sslScriptLoaded.current = true;
                 setTimeout(clickAndRelease, 300);
+            };
+            // (without this the button would spin for ever when the payment script cannot be loaded)
+            script.onerror = () => {
+                script.remove();
+                setIsProcessing(false);
+                setPayError(
+                    'The payment window could not be loaded. Please check your connection and try again in a moment.',
+                );
             };
             document.body.appendChild(script);
         }
@@ -1056,6 +1066,15 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                             </span>
                                         )}
                                     </button>
+
+                                    {payError && (
+                                        <p
+                                            role="alert"
+                                            className="mt-3 text-center text-xs font-bold text-red-500"
+                                        >
+                                            {payError}
+                                        </p>
+                                    )}
 
                                     {/* Hidden SSLCommerz trigger */}
                                     <button

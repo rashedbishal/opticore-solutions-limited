@@ -5,6 +5,7 @@ import orderRequests from '@/routes/order-requests';
 
 interface Props {
     request: {
+        id: string;
         reference: string;
         service: string;
         status: string;
@@ -12,10 +13,11 @@ interface Props {
         submitted_at: string;
         counselor: string | null;
     };
-    summary: { label: string; answer: string }[];
+    summary: { label: string; answer: string; file?: string | null }[];
     extras?: {
+        id?: number;
         service: string;
-        summary: { label: string; answer: string }[];
+        summary: { label: string; answer: string; file?: string | null }[];
     }[];
 }
 
@@ -48,7 +50,16 @@ export default function OrderRequestShow({
                             {row.label}
                         </dt>
                         <dd className="text-sm whitespace-pre-line text-theme">
-                            {row.answer}
+                            {row.file ? (
+                                <a
+                                    href={`/order-requests/${request.id}/files/${row.file}`}
+                                    className="underline"
+                                >
+                                    {row.answer}
+                                </a>
+                            ) : (
+                                row.answer
+                            )}
                         </dd>
                     </div>
                 ))}
@@ -66,7 +77,16 @@ export default function OrderRequestShow({
                                     {row.label}
                                 </dt>
                                 <dd className="text-sm whitespace-pre-line text-theme">
-                                    {row.answer}
+                                    {row.file ? (
+                                        <a
+                                            href={`/order-requests/${request.id}/files/${row.file}?item=${extra.id}`}
+                                            className="underline"
+                                        >
+                                            {row.answer}
+                                        </a>
+                                    ) : (
+                                        row.answer
+                                    )}
                                 </dd>
                             </div>
                         ))}

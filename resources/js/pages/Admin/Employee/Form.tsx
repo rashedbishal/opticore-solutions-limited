@@ -56,7 +56,6 @@ interface Props {
     employmentTypes: Named[];
     bloodGroups: string[];
     colleagues: { id: number; name: string; code: string }[];
-    roleOptions?: string[] | null;
 }
 
 function OtherDepartments({
@@ -236,14 +235,12 @@ export default function EmployeeForm({
     employmentTypes,
     bloodGroups,
     colleagues,
-    roleOptions = null,
     hidden_fields = [],
 }: Props) {
     const editing = employee !== null;
     const { data, setData, post, put, processing, errors } = useForm({
         email: '',
         password: '',
-        roles: [] as string[],
         employee_code: employee?.employee_code ?? '',
         full_name: employee?.full_name ?? '',
         personal_email: employee?.personal_email ?? '',
@@ -413,54 +410,6 @@ export default function EmployeeForm({
                                 required: true,
                                 autoComplete: 'new-password',
                             })}
-                            {roleOptions !== null && (
-                                <fieldset className="sm:col-span-2">
-                                    <legend className={LABEL}>Roles</legend>
-                                    {roleOptions.length === 0 ? (
-                                        <p className="text-sm text-zinc-400">
-                                            No roles yet. Make them under
-                                            Governance, Roles, then come back.
-                                        </p>
-                                    ) : (
-                                        <div className="flex flex-wrap gap-4">
-                                            {roleOptions.map((role) => (
-                                                <label
-                                                    key={role}
-                                                    className="flex items-center gap-2 text-sm text-zinc-200"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={data.roles.includes(
-                                                            role,
-                                                        )}
-                                                        onChange={(e) =>
-                                                            setData(
-                                                                'roles',
-                                                                e.target.checked
-                                                                    ? [
-                                                                          ...data.roles,
-                                                                          role,
-                                                                      ]
-                                                                    : data.roles.filter(
-                                                                          (r) =>
-                                                                              r !==
-                                                                              role,
-                                                                      ),
-                                                            )
-                                                        }
-                                                    />
-                                                    {role}
-                                                </label>
-                                            ))}
-                                        </div>
-                                    )}
-                                    <p className="mt-1 text-xs text-zinc-500">
-                                        Only the mother admin sees this. The
-                                        password is asked again when a role is
-                                        chosen.
-                                    </p>
-                                </fieldset>
-                            )}
                         </>
                     )}
                 </div>

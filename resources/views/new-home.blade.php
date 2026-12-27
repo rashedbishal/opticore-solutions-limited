@@ -103,6 +103,6 @@
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P6NS89RJ"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         {{-- End Google Tag Manager (noscript) --}}
-  <div id="new-home-root" data-videos="{{ json_encode($videos) }}" data-services="{{ json_encode($services) }}"></div>
+  <div id="new-home-root" data-videos="{{ json_encode($videos) }}" data-services="{{ json_encode($services) }}" data-brands="{{ json_encode($brands) }}"></div>
 </body>
 </html>

@@ -79,8 +79,8 @@ it('pauses new orders in the mobile API too, with a plain message', function () 
 it('lets the mother admin switch the two pauses', function () {
     $mother = Admin::factory()->create(['is_super_admin' => true, 'full_access' => true]);
 
-    $this->actingAs($mother, 'admin')->post(route('admin.emergency.toggle'), ['switch' => 'registration', 'on' => true])->assertRedirect();
-    $this->actingAs($mother, 'admin')->post(route('admin.emergency.toggle'), ['switch' => 'orders', 'on' => true])->assertRedirect();
+    $this->actingAs($mother, 'admin')->post(route('admin.emergency.toggle'), ['switch' => 'registration', 'on' => true, 'reason' => 'Test'])->assertRedirect();
+    $this->actingAs($mother, 'admin')->post(route('admin.emergency.toggle'), ['switch' => 'orders', 'on' => true, 'reason' => 'Test'])->assertRedirect();
 
     expect(EmergencyControls::on(EmergencyControls::REGISTRATION_PAUSED))->toBeTrue()
         ->and(EmergencyControls::on(EmergencyControls::ORDERS_PAUSED))->toBeTrue();

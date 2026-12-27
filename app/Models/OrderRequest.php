@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\BelongsToCompany;
+use App\Support\Orders\OrderFiles;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,7 +51,7 @@ class OrderRequest extends Model
     /**
      * The answers with their questions, in form order, as the client gave them.
      *
-     * @return array<int, array{label: string, answer: string}>
+     * @return array<int, array{label: string, answer: string, file: ?string}>
      */
     public function answerSummary(): array
     {
@@ -69,7 +70,9 @@ class OrderRequest extends Model
                 $values = array_map(fn ($item): string => (string) ($labels[$item] ?? $item), $values);
             }
 
-            $rows[] = ['label' => $field['label'], 'answer' => implode(', ', array_map('strval', $values))];
+            // (a file answer shows the file's name; 'file' is the question key to download it by)
+            $isFile = $field['type'] === 'file';
+            $rows[] = ['label' => $field['label'], 'answer' => $isFile ? OrderFiles::displayName((string) $value) : implode(', ', array_map('strval', $values)), 'file' => $isFile ? $field['key'] : null];
         }
 
         return $rows;
@@ -123,5 +126,14 @@ class OrderRequest extends Model
     public function submittedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by_user_id')->withTrashed();
+    }
+
+    /** The stored path of a file answer, or null when the question is not a file question or has no file. */
+    public function filePath(string $key): ?string
+    {
+        $field = collect($this->formVersion->form()->fields())->first(fn (array $f): bool => $f['key'] === $key && $f['type'] === 'file');
+        $path = $field === null ? null : ($this->answers[$key] ?? null);
+
+        return is_string($path) && $path !== '' && OrderFiles::belongsTo($path, (string) $this->company_id) ? $path : null;
     }
 }

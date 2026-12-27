@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\StaffCall;
 use App\Models\StaffChatMessage;
 use App\Models\StaffChatRoom;
+use App\Rules\GenuineUpload;
 use App\Support\Chat\StaffChat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,7 @@ class ChatController extends Controller
         abort_if($room !== null && ! $this->chat->isMember($room, $employee), 404);
 
         $messages = collect();
+        $readers = collect();
 
         if ($room !== null) {
             $q = trim((string) $request->query('chat_q', ''));
@@ -38,6 +40,11 @@ class ChatController extends Controller
                 ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('body', 'ilike', '%'.addcslashes($q, '%_\\').'%')->orWhere('attachment_name', 'ilike', '%'.addcslashes($q, '%_\\').'%')))
                 ->latest('id')->limit(100)->get()->reverse()->values();
             $q === '' && $messages->isNotEmpty() && $this->chat->markRead($room, $employee, $messages->last()->id);
+
+            // What each other member has read so far.
+            $readers = DB::connection('admin')->table('staff_chat_members')->where('staff_chat_room_id', $room->id)->where('employee_id', '!=', $employee->id)
+                ->get(['employee_id', 'last_read_message_id'])
+                ->map(fn ($row): array => ['name' => (string) Employee::query()->withTrashed()->whereKey($row->employee_id)->value('full_name'), 'upTo' => (int) $row->last_read_message_id]);
         }
 
         $rooms = StaffChatRoom::query()->with('members')->whereHas('members', fn ($q) => $q->where('employees.id', $employee->id))
@@ -62,6 +69,8 @@ class ChatController extends Controller
             'messages' => $messages->map(fn (StaffChatMessage $m): array => [
                 'id' => $m->id,
                 'mine' => $m->employee_id === $employee->id,
+                // (who has read it: shown to the sender under their own messages)
+                'seen_by' => $m->employee_id === $employee->id ? $readers->filter(fn (array $r): bool => $r['upTo'] >= $m->id)->pluck('name')->values()->all() : [],
                 'sender' => $m->sender_name,
                 'body' => $m->body,
                 'file' => $m->attachment_name,
@@ -112,7 +121,7 @@ class ChatController extends Controller
 
     public function send(Request $request, StaffChatRoom $room): RedirectResponse
     {
-        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'extensions:'.implode(',', config('uploads.chat.extensions')), 'max:'.config('uploads.chat.max_kb')]]);
+        $validated = $request->validate(['body' => ['required_without:file', 'nullable', 'string', 'max:5000'], 'file' => ['nullable', 'file', 'extensions:'.implode(',', config('uploads.chat.extensions')), new GenuineUpload, 'max:'.config('uploads.chat.max_kb')]]);
         $this->chat->send($room, $this->employee($request), (string) ($validated['body'] ?? ''), $request->file('file'));
 
         return back();

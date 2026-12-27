@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\MealSelection;
 use App\Support\MealClock;
+use App\Support\SpreadsheetSafe;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -94,7 +96,7 @@ class MealReportController extends Controller
 
         $row = 5;
         foreach ($rows as $entry) {
-            $sheet->setCellValue("A{$row}", $entry['name']);
+            $sheet->setCellValueExplicit("A{$row}", (string) SpreadsheetSafe::text($entry['name']), DataType::TYPE_STRING);
             $sheet->setCellValue("B{$row}", $entry['total']);
             $row++;
         }

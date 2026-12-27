@@ -70,7 +70,7 @@ class ServiceOrderController extends Controller
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.01', 'decimal:0,2'],
             'method' => ['required', 'in:cash,bank_transfer,online'],
-            'refunded_on' => ['required', 'date', 'before_or_equal:today'],
+            'refunded_on' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'reason' => ['required', 'string', 'max:500'],
         ]);
 

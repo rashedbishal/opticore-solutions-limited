@@ -115,8 +115,8 @@ it('shows the client their request with the questions and answers', function () 
     $this->actingAs($this->client)->get(route('order-requests.show', $request))
         ->assertInertia(fn (Assert $page) => $page
             ->component('OrderRequests/Show')
-            ->where('summary.0', ['label' => 'Platform', 'answer' => 'YouTube'])
-            ->where('summary.1', ['label' => 'Brief', 'answer' => 'Launch reel'])
+            ->where('summary.0', ['label' => 'Platform', 'answer' => 'YouTube', 'file' => null])
+            ->where('summary.1', ['label' => 'Brief', 'answer' => 'Launch reel', 'file' => null])
             ->where('request.counselor', null));
 });
 

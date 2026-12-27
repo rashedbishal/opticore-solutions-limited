@@ -188,44 +188,6 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
                                             __html: sanitizedContent,
                                         }}
                                     />
-
-                                    {/* Generic Rich Content Example */}
-                                    <div className="mt-8 space-y-6 md:mt-12 md:space-y-8">
-                                        <h3 className="text-xl md:text-3xl">
-                                            A Strategic Perspective
-                                        </h3>
-                                        <p>
-                                            In the digital era, the boundaries
-                                            between medium and message have
-                                            blurred. A brand’s technical
-                                            performance is now as much a part of
-                                            its identity as its visual language.
-                                            When we talk about "premium" digital
-                                            work, we are talking about the
-                                            seamless integration of speed,
-                                            security, and aesthetics.
-                                        </p>
-                                        <ul className="space-y-3 md:space-y-4">
-                                            <li>
-                                                Consistency across all digital
-                                                touchpoints
-                                            </li>
-                                            <li>
-                                                Performance-first engineering
-                                                principles
-                                            </li>
-                                            <li>
-                                                Data-driven creative decision
-                                                making
-                                            </li>
-                                        </ul>
-                                        <p>
-                                            As we look toward the next decade,
-                                            the challenge for brands will be to
-                                            maintain this high standard of
-                                            execution at scale.
-                                        </p>
-                                    </div>
                                 </motion.div>
                             </div>
 

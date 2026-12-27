@@ -65,7 +65,7 @@ class AccountSecurityController extends Controller
             $validated + ['disabled_at' => null, 'is_super_admin' => false],
             function (Admin $admin, string $password): void {
                 $admin->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60), 'password_changed_at' => now()])->save();
-                AccountLock::unlock($admin);
+                AccountLock::unlock($admin, 'Unlocked by a password reset');
             },
         );
 
@@ -78,7 +78,7 @@ class AccountSecurityController extends Controller
 
     public function unlock(Request $request, int $admin): RedirectResponse
     {
-        AccountLock::unlock(Admin::query()->findOrFail($admin));
+        AccountLock::unlock(Admin::query()->findOrFail($admin), 'Unlocked by its owner with the emailed link');
 
         return redirect()->route('staff.login')->with('success', 'Your account is unlocked.');
     }
@@ -123,7 +123,7 @@ class AccountSecurityController extends Controller
     {
         abort_unless($request->user('admin')->isMotherAdmin() || $request->user('admin')->full_access, 403);
 
-        AccountLock::unlock(Admin::query()->findOrFail($admin));
+        AccountLock::unlock(Admin::query()->findOrFail($admin), 'Unlocked by '.$request->user('admin')->name);
 
         return back()->with('success', 'Unlocked.');
     }

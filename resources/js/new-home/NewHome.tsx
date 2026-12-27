@@ -26,14 +26,25 @@ export interface ServiceButton {
     svg: string;
 }
 
+/** A brand's logo for the strip under "friends" (Admin > Brands): its name and the WebP address. */
+export interface BrandLogo {
+    name: string;
+    logo: string;
+}
+
 export default function NewHome({
     videos,
     services,
+    brands,
 }: {
     videos: HomeVideos;
     services: ServiceButton[];
+    brands: BrandLogo[];
 }) {
-    useEffect(() => startNewHome(videos, services), [videos, services]);
+    useEffect(
+        () => startNewHome(videos, services, brands),
+        [videos, services, brands],
+    );
 
     return (
         <div

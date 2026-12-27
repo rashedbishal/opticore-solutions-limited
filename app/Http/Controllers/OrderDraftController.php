@@ -6,6 +6,7 @@ use App\Models\OrderDraft;
 use App\Models\Service;
 use App\Models\User;
 use App\Support\Orders\OrderDrafts;
+use App\Support\Orders\OrderFiles;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Orders\OrderRequests;
 use Illuminate\Http\JsonResponse;
@@ -129,6 +130,41 @@ class OrderDraftController extends Controller
             'last_saved_at' => $draft->last_saved_at->toIso8601String(),
             'expires_at' => $draft->expires_at->toIso8601String(),
         ]);
+    }
+
+    /**
+     * The client attaches a file to a 'file' question. It is stored privately and becomes that question's answer
+     * (an earlier file of the same question is replaced).
+     */
+    public function upload(Request $request, OrderDraft $draft, OrderFiles $files): JsonResponse
+    {
+        $validated = $request->validate(['field' => ['required', 'string', 'max:64']] + OrderFiles::rules());
+
+        $this->drafts->syncToLatestForm($draft);
+        $field = collect($draft->formVersion->form()->fields())->first(fn (array $f): bool => $f['key'] === $validated['field'] && $f['type'] === 'file');
+
+        if ($field === null) {
+            return response()->json(['message' => 'That question does not take a file.'], 422);
+        }
+
+        $answers = $draft->answers ?? [];
+        $old = $answers[$field['key']] ?? null;
+        $path = $files->store($draft, $request->file('file'));
+        $answers[$field['key']] = $path;
+
+        $errors = $this->drafts->save($draft, $answers);
+
+        if ($errors !== []) {
+            $files->delete($path, (string) $draft->company_id);
+
+            return response()->json(['message' => (string) collect($errors)->first(), 'errors' => $errors], 422);
+        }
+
+        if (is_string($old) && $old !== $path) {
+            $files->delete($old, (string) $draft->company_id);
+        }
+
+        return response()->json(['path' => $path, 'name' => OrderFiles::displayName($path)]);
     }
 
     public function submit(Request $request, OrderDraft $draft, OrderRequests $requests, OrderNotifications $notifications): RedirectResponse

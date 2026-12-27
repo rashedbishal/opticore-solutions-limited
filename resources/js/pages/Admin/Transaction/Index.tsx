@@ -233,9 +233,11 @@ export default function TransactionIndex({
     const eraseForm = useForm<{
         status: ErasableStatus | '';
         password: string;
+        reason: string;
     }>({
         status: '',
         password: '',
+        reason: '',
     });
 
     const hasPagination =
@@ -303,9 +305,11 @@ export default function TransactionIndex({
     const clearAllForm = useForm<{
         admin_password: string;
         mother_password: string;
+        reason: string;
     }>({
         admin_password: '',
         mother_password: '',
+        reason: '',
     });
 
     // If the mother-admin password fails, bounce back to the admin step so
@@ -1090,6 +1094,28 @@ export default function TransactionIndex({
                         </CmsDialogHead>
 
                         <form onSubmit={submitErase} className="mt-5">
+                            <label
+                                htmlFor="transaction-erase-reason"
+                                className="mb-1 block text-xs font-bold"
+                            >
+                                Why are you erasing them? (kept in the change
+                                history)
+                            </label>
+                            <input
+                                id="transaction-erase-reason"
+                                type="text"
+                                maxLength={255}
+                                value={eraseForm.data.reason}
+                                onChange={(e) =>
+                                    eraseForm.setData('reason', e.target.value)
+                                }
+                                className="mb-4 block w-full text-sm"
+                            />
+                            {eraseForm.errors.reason && (
+                                <p className="mb-3 text-xs text-red-400">
+                                    {eraseForm.errors.reason}
+                                </p>
+                            )}
                             <CmsPasswordField
                                 id="transaction-erase-password"
                                 label="Mother admin password"
@@ -1112,7 +1138,8 @@ export default function TransactionIndex({
                                     type="submit"
                                     disabled={
                                         eraseForm.processing ||
-                                        !eraseForm.data.password
+                                        !eraseForm.data.password ||
+                                        !eraseForm.data.reason.trim()
                                     }
                                     className={DIALOG_DANGER_BUTTON}
                                 >
@@ -1228,6 +1255,31 @@ export default function TransactionIndex({
                             , linked orders, and tasks.
                         </CmsDialogHead>
                         <form onSubmit={submitClearAll} className="mt-5">
+                            <label
+                                htmlFor="clear-all-reason"
+                                className="mb-1 block text-xs font-bold"
+                            >
+                                Why are you clearing everything? (kept in the
+                                change history)
+                            </label>
+                            <input
+                                id="clear-all-reason"
+                                type="text"
+                                maxLength={255}
+                                value={clearAllForm.data.reason}
+                                onChange={(e) =>
+                                    clearAllForm.setData(
+                                        'reason',
+                                        e.target.value,
+                                    )
+                                }
+                                className="mb-4 block w-full text-sm"
+                            />
+                            {clearAllForm.errors.reason && (
+                                <p className="mb-3 text-xs text-red-400">
+                                    {clearAllForm.errors.reason}
+                                </p>
+                            )}
                             <CmsPasswordField
                                 id="clear-all-mother-password"
                                 label="Mother admin password"
@@ -1251,7 +1303,8 @@ export default function TransactionIndex({
                                     type="submit"
                                     disabled={
                                         clearAllForm.processing ||
-                                        !clearAllForm.data.mother_password
+                                        !clearAllForm.data.mother_password ||
+                                        !clearAllForm.data.reason.trim()
                                     }
                                     className={DIALOG_DANGER_BUTTON}
                                 >

@@ -57,8 +57,28 @@ export function selectCategory(slug) {
     );
 }
 
-export function beginStart(videos, services) {
+// The brands' logos from the CMS (Admin > Brands), newest first: each with its name and the address of its WebP.
+// Empty: the strip under "friends" shows nothing.
+export let BRAND_LOGOS = [];
+
+// The logo strip is a grid of LOGO_COLS columns; the page was timed for LOGO_BASE_ROWS rows. Each row beyond that
+// lengthens the scroll by LOGO_FRAMES_PER_ROW frames, so the logos rise at the pace they always had.
+export const LOGO_COLS = 4;
+export const LOGO_BASE_ROWS = 5;
+export const LOGO_FRAMES_PER_ROW = 18;
+/** The frames every part after the logos is moved on by, for this start's number of logos (0 for 20 or fewer). */
+export let LOGO_EXTRA_FRAMES = 0;
+
+export function beginStart(videos, services, brands) {
     cleanups = [];
+    BRAND_LOGOS = (Array.isArray(brands) ? brands : []).filter(
+        (b) => b && b.logo,
+    );
+    LOGO_EXTRA_FRAMES =
+        Math.max(
+            0,
+            Math.ceil(BRAND_LOGOS.length / LOGO_COLS) - LOGO_BASE_ROWS,
+        ) * LOGO_FRAMES_PER_ROW;
     SERVICE_BUTTONS = Array.isArray(services) ? services : [];
     VIDEOS = {
         reels: normalize(videos && videos.reels),

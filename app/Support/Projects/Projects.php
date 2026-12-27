@@ -159,6 +159,11 @@ class Projects
             throw ValidationException::withMessages(['delivered' => 'Upload every final file first.']);
         }
 
+        // A file the client cannot see yet (uploaded but still waiting for review or release) is not delivered.
+        if ($files->contains(fn (Deliverable $d): bool => $d->versions->first()?->released_at === null)) {
+            throw ValidationException::withMessages(['delivered' => 'A final file is still waiting for review. Review and release every final file first.']);
+        }
+
         $project->update(['delivered_at' => now(), 'delivered_by_name' => $by->name]);
 
         // Asked once, after final delivery (EXI-07).

@@ -25,7 +25,7 @@ class ProjectRecoveryController extends Controller
             'extra_hours' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'actions' => ['required', 'array', 'min:1', 'max:30'],
             'actions.*.title' => ['required', 'string', 'max:255'],
-            'actions.*.owner_employee_id' => ['nullable', 'integer', 'exists:employees,id'],
+            'actions.*.owner_employee_id' => ['nullable', 'integer', 'exists:admin.employees,id'],
             'actions.*.due_on' => ['nullable', 'date'],
         ]);
 

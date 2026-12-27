@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { LogOut } from 'lucide-react';
+import { domMax, LazyMotion } from 'framer-motion';
+import { Lock, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
@@ -74,6 +75,8 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     useCmsLight();
     const { url, props } = usePage();
     const unread = Number(props.staffUnread ?? 0);
+    // (the Lock button needs a PIN: the idle lock time is set together with it)
+    const lockMinutes = Number(props.screenLockMinutes ?? 0);
     const flash = (props.flash ?? {}) as { success?: string; error?: string };
     const notice = flash.error ?? flash.success ?? null;
     // a new visit shows its own message even when the words are the same as last time
@@ -82,81 +85,101 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     useEffect(() => router.on('success', () => setVisit((v) => v + 1)), []);
 
     return (
-        <div className="cms-glass min-h-screen">
-            <CmsBackground />
-            <IdleLock />
-            <ResponsiveTables />
-            <CallCenter />
-            {notice && (
-                <FlashNotice
-                    key={`${visit}:${notice}`}
-                    kind={flash.error ? 'error' : 'success'}
-                    text={notice}
-                />
-            )}
-            {typeof props.viewingAs === 'string' && (
-                <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">
-                    You are viewing as {props.viewingAs}. Nothing can be
-                    changed.
-                    <Link
-                        href="/staff/view-as/stop"
-                        method="post"
-                        as="button"
-                        className="underline"
-                    >
-                        Stop viewing
-                    </Link>
-                </p>
-            )}
-            <header className="border-b border-theme">
-                <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-                    <nav
-                        aria-label="Staff portal"
-                        className="flex flex-wrap gap-2"
-                    >
-                        {TABS.map((tab) => {
-                            const path = url.split('?')[0];
-                            const active =
-                                tab.href === '/staff'
-                                    ? path === tab.href
-                                    : path === tab.href ||
-                                      path.startsWith(`${tab.href}/`);
+        // (the lock card and other motion elements need LazyMotion, as in the admin layout, or they stay invisible)
+        <LazyMotion features={domMax}>
+            <div className="cms-glass min-h-screen">
+                <CmsBackground />
+                <IdleLock />
+                <ResponsiveTables />
+                <CallCenter />
+                {notice && (
+                    <FlashNotice
+                        key={`${visit}:${notice}`}
+                        kind={flash.error ? 'error' : 'success'}
+                        text={notice}
+                    />
+                )}
+                {typeof props.viewingAs === 'string' && (
+                    <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">
+                        You are viewing as {props.viewingAs}. Nothing can be
+                        changed.
+                        <Link
+                            href="/staff/view-as/stop"
+                            method="post"
+                            as="button"
+                            className="underline"
+                        >
+                            Stop viewing
+                        </Link>
+                    </p>
+                )}
+                <header className="border-b border-theme">
+                    <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+                        <nav
+                            aria-label="Staff portal"
+                            className="flex flex-wrap gap-2"
+                        >
+                            {TABS.map((tab) => {
+                                const path = url.split('?')[0];
+                                const active =
+                                    tab.href === '/staff'
+                                        ? path === tab.href
+                                        : path === tab.href ||
+                                          path.startsWith(`${tab.href}/`);
 
-                            return (
-                                <Link
-                                    key={tab.href}
-                                    href={tab.href}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={`rounded-full px-4 py-2 text-xs font-bold ${
-                                        active
-                                            ? 'bg-foreground text-background'
-                                            : 'text-theme-muted hover:text-foreground'
-                                    }`}
+                                return (
+                                    <Link
+                                        key={tab.href}
+                                        href={tab.href}
+                                        aria-current={
+                                            active ? 'page' : undefined
+                                        }
+                                        className={`rounded-full px-4 py-2 text-xs font-bold ${
+                                            active
+                                                ? 'bg-foreground text-background'
+                                                : 'text-theme-muted hover:text-foreground'
+                                        }`}
+                                    >
+                                        {tab.label}
+                                        {tab.href === '/staff/alerts' &&
+                                            unread > 0 && (
+                                                <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
+                                                    {unread}
+                                                </span>
+                                            )}
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                        <div className="flex items-center gap-4">
+                            {lockMinutes > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        window.dispatchEvent(
+                                            new Event('opticore:lock-screen'),
+                                        )
+                                    }
+                                    className="flex items-center gap-2 text-xs font-bold text-theme-muted hover:text-foreground"
                                 >
-                                    {tab.label}
-                                    {tab.href === '/staff/alerts' &&
-                                        unread > 0 && (
-                                            <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
-                                                {unread}
-                                            </span>
-                                        )}
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                    <Link
-                        href="/staff/logout"
-                        method="post"
-                        as="button"
-                        className="flex items-center gap-2 text-xs font-bold text-theme-muted hover:text-foreground"
-                    >
-                        <LogOut className="h-4 w-4" /> Sign out
-                    </Link>
-                </div>
-            </header>
-            <main className="relative z-10 mx-auto max-w-3xl px-4 py-10">
-                {children}
-            </main>
-        </div>
+                                    <Lock className="h-4 w-4" /> Lock
+                                </button>
+                            )}
+                            <Link
+                                href="/staff/logout"
+                                method="post"
+                                as="button"
+                                className="flex items-center gap-2 text-xs font-bold text-theme-muted hover:text-foreground"
+                            >
+                                <LogOut className="h-4 w-4" /> Sign out
+                            </Link>
+                        </div>
+                    </div>
+                </header>
+                <main className="relative z-10 mx-auto max-w-3xl px-4 py-10">
+                    {children}
+                </main>
+            </div>
+        </LazyMotion>
     );
 }

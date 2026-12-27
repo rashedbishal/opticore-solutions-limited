@@ -76,6 +76,7 @@ export interface SharedPageProps {
     clientChatOff?: boolean;
     counselorOnline?: boolean | null;
     hidePromotions?: boolean;
+    disabledFeatures?: string[];
     supportHours?: string;
     flash: FlashProps;
     meta?: SiteMeta;

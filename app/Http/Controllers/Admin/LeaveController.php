@@ -35,17 +35,27 @@ class LeaveController extends Controller
             'min_unit' => (string) AttendanceSetting::current()->leave_min_unit,
             'hour_step' => AttendanceSetting::current()->leave_hour_step === null ? '' : (string) AttendanceSetting::current()->leave_hour_step,
             'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
-            'requests' => LeaveRequest::query()->with(['employee', 'type'])->latest()->limit(50)->get()->map(fn (LeaveRequest $l): array => [
-                'id' => $l->id,
-                'employee' => $l->employee->full_name,
-                'type' => $l->type->name,
-                'from' => $l->from_date->toDateString(),
-                'to' => $l->to_date->toDateString(),
-                'days' => $l->days,
-                'hours' => $l->getAttribute('hours'),
-                'status' => $l->status,
-                'can_decide' => $l->status === 'cancel_requested' && $this->leaves->mayDecide($l, $admin),
-            ])->all(),
+            // A person whose leave approval covers only their own team sees only their team's requests.
+            'requests' => LeaveRequest::query()->with(['employee', 'type'])->latest()
+                ->when($admin->scopeFor('leave.approve') === 'team', function ($query) use ($admin): void {
+                    $meId = $admin->employee->id ?? 0;
+
+                    $query->whereHas('employee', fn ($employee) => $employee->where('id', '!=', $meId)->where(fn ($q) => $q
+                        ->where('reports_to_employee_id', $meId)
+                        ->orWhereExists(fn ($sub) => $sub->from('employee_secondary_managers')->whereColumn('employee_secondary_managers.employee_id', 'employees.id')->where('employee_secondary_managers.manager_employee_id', $meId))
+                        ->orWhereIn('department_id', DB::connection('admin')->table('departments')->where('team_leader_employee_id', $meId)->select('id'))));
+                })
+                ->limit(50)->get()->map(fn (LeaveRequest $l): array => [
+                    'id' => $l->id,
+                    'employee' => $l->employee->full_name,
+                    'type' => $l->type->name,
+                    'from' => $l->from_date->toDateString(),
+                    'to' => $l->to_date->toDateString(),
+                    'days' => $l->days,
+                    'hours' => $l->getAttribute('hours'),
+                    'status' => $l->status,
+                    'can_decide' => $l->status === 'cancel_requested' && $this->leaves->mayDecide($l, $admin),
+                ])->all(),
         ]);
     }
 

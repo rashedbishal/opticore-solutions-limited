@@ -118,11 +118,23 @@ it('lists only announcements meant for this person', function () {
     $this->getJson('/api/v1/staff/announcements')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'For all');
 });
 
+/** A day some days ahead that is not the Friday weekly off day (leave on an off day alone is refused). */
+function leaveDay(int $ahead): Carbon
+{
+    $day = Carbon::now()->addDays($ahead);
+
+    while ($day->dayOfWeek === 5) {
+        $day->addDay();
+    }
+
+    return $day;
+}
+
 describe('leave', function () {
     beforeEach(function () {
         $this->type = insertRow('leave_types', ['name' => 'Casual', 'is_active' => true]);
         insertRow('leave_entitlements', ['employment_type_id' => $this->me->employment_type_id, 'leave_type_id' => $this->type, 'days' => 10]);
-        $this->leave = app(Leaves::class)->request($this->me, $this->type, Carbon::now()->addDays(5), Carbon::now()->addDays(5), false, null)->id;
+        $this->leave = app(Leaves::class)->request($this->me, $this->type, leaveDay(5), leaveDay(5), false, null)->id;
     });
 
     it('lists the person\'s own requests only', function () {
@@ -148,7 +160,7 @@ describe('leave', function () {
     it('takes hourly leave when the office allows it', function () {
         AttendanceSetting::current()->forceFill(['leave_hour_step' => 0.5, 'leave_hours_per_day' => 8, 'leave_min_unit' => 0.5])->save();
         asStaff($this->account);
-        $day = now()->addDays(9)->toDateString();
+        $day = leaveDay(9)->toDateString();
 
         $this->postJson('/api/v1/staff/leave-requests', ['leave_type_id' => $this->type, 'from' => $day, 'to' => $day, 'hours' => 2])->assertCreated();
 

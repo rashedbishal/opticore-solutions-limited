@@ -171,7 +171,7 @@ it('rejects erasing transactions with an incorrect mother admin password', funct
     $transaction = createTestTransaction(['status' => 'Failed']);
 
     $this->actingAs($this->motherAdmin, 'admin')
-        ->delete(route('admin.transactions.erase'), ['status' => 'Failed', 'password' => 'wrong-password'])
+        ->delete(route('admin.transactions.erase'), ['status' => 'Failed', 'password' => 'wrong-password', 'reason' => 'Test'])
         ->assertSessionHasErrors(['password']);
 
     $this->assertDatabaseHas('transactions', ['id' => $transaction->id]);
@@ -206,7 +206,7 @@ it('erases failed transactions and their linked orders using the mother admin pa
     ]);
 
     $this->actingAs($regularAdmin, 'admin')
-        ->delete(route('admin.transactions.erase'), ['status' => 'Failed', 'password' => 'mother-secret'])
+        ->delete(route('admin.transactions.erase'), ['status' => 'Failed', 'password' => 'mother-secret', 'reason' => 'Test'])
         ->assertRedirect();
 
     $this->assertDatabaseMissing('transactions', ['id' => $failedTransaction->id]);
@@ -223,7 +223,7 @@ it('rejects clearing all transactions with an incorrect admin password', functio
     $this->actingAs($regularAdmin, 'admin')
         ->delete(route('admin.transactions.clear-all'), [
             'admin_password' => 'wrong-password',
-            'mother_password' => 'mother-secret',
+            'mother_password' => 'mother-secret', 'reason' => 'Test',
         ])
         ->assertSessionHasErrors(['admin_password']);
 
@@ -238,7 +238,7 @@ it('rejects clearing all transactions with an incorrect mother admin password', 
     $this->actingAs($regularAdmin, 'admin')
         ->delete(route('admin.transactions.clear-all'), [
             'admin_password' => 'regular-secret',
-            'mother_password' => 'wrong-password',
+            'mother_password' => 'wrong-password', 'reason' => 'Test',
         ])
         ->assertSessionHasErrors(['mother_password']);
 
@@ -266,7 +266,7 @@ it('clears all transactions and their linked orders and tasks using double authe
     $this->actingAs($regularAdmin, 'admin')
         ->delete(route('admin.transactions.clear-all'), [
             'admin_password' => 'regular-secret',
-            'mother_password' => 'mother-secret',
+            'mother_password' => 'mother-secret', 'reason' => 'Test',
         ])
         ->assertRedirect();
 
@@ -281,7 +281,7 @@ it('allows the mother admin to clear all transactions using their own password t
     $this->actingAs($this->motherAdmin, 'admin')
         ->delete(route('admin.transactions.clear-all'), [
             'admin_password' => 'mother-secret',
-            'mother_password' => 'mother-secret',
+            'mother_password' => 'mother-secret', 'reason' => 'Test',
         ])
         ->assertRedirect();
 
@@ -300,7 +300,7 @@ it('busts the monthly payment dashboard cache when transactions are bulk-cleared
     $this->actingAs($this->motherAdmin, 'admin')
         ->delete(route('admin.transactions.clear-all'), [
             'admin_password' => 'mother-secret',
-            'mother_password' => 'mother-secret',
+            'mother_password' => 'mother-secret', 'reason' => 'Test',
         ])
         ->assertRedirect();
 
@@ -339,8 +339,8 @@ it('does not cache the invoice pdf for a transaction that has no invoice number 
 
 it('blocks guests from transaction management routes', function () {
     $this->get(route('admin.transactions.index'))->assertRedirect(route('admin.login'));
-    $this->delete(route('admin.transactions.erase'), ['status' => 'Failed', 'password' => 'mother-secret'])
+    $this->delete(route('admin.transactions.erase'), ['status' => 'Failed', 'password' => 'mother-secret', 'reason' => 'Test'])
         ->assertRedirect(route('admin.login'));
-    $this->delete(route('admin.transactions.clear-all'), ['admin_password' => 'mother-secret', 'mother_password' => 'mother-secret'])
+    $this->delete(route('admin.transactions.clear-all'), ['admin_password' => 'mother-secret', 'mother_password' => 'mother-secret', 'reason' => 'Test'])
         ->assertRedirect(route('admin.login'));
 });

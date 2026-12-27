@@ -314,8 +314,12 @@ export default function SupportWidget({
     isOpen,
     onOpenChange,
 }: SupportWidgetProps) {
-    const { auth, clientChatOff, supportHours, counselorOnline } =
+    const { auth, supportHours, counselorOnline, ...shared } =
         usePage<SharedPageProps>().props;
+    // paused for everyone, or switched off for this client's company
+    const clientChatOff =
+        shared.clientChatOff ||
+        (shared.disabledFeatures ?? []).includes('messaging');
     const echoReady = useEchoReady();
     const [conversation, setConversation] = useState<Conversation | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);

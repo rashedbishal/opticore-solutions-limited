@@ -71,6 +71,30 @@ export default function IdleLock() {
         };
     }, [minutes, locked]);
 
+    // the Lock button of the staff portal locks the screen at once
+    useEffect(() => {
+        const lockNow = async () => {
+            try {
+                const r = await post('/screen/lock');
+                const data = (await r.json()) as { locked?: boolean };
+
+                if (data.locked) {
+                    setSecret('');
+                    setError(undefined);
+                    setUnlockedHere(false);
+                    setLockedHere(true);
+                }
+            } catch {
+                // no connection: the next request will be sent to the lock screen by the server
+            }
+        };
+
+        window.addEventListener('opticore:lock-screen', lockNow);
+
+        return () =>
+            window.removeEventListener('opticore:lock-screen', lockNow);
+    }, []);
+
     useEffect(() => {
         // once the server says the screen is open again, a later lock from a reload shows normally
         if (!serverLocked) {

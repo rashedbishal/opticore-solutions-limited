@@ -13,6 +13,7 @@ use App\Models\SalaryAdvance;
 use App\Support\Audit\SensitiveView;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Payroll\Payroll;
+use App\Support\SpreadsheetSafe;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -121,7 +122,7 @@ class PayrollController extends Controller
             fputcsv($out, ['Employee', 'Bank', 'Account number', 'Net pay (BDT)']);
 
             foreach ($run->payslips->where('pay_method', '!=', 'cash') as $slip) {
-                fputcsv($out, [$slip->employee->full_name, $slip->employee->bank_name, $slip->employee->bank_account_number, $slip->net]);
+                fputcsv($out, [SpreadsheetSafe::text($slip->employee->full_name), SpreadsheetSafe::text($slip->employee->bank_name), SpreadsheetSafe::text($slip->employee->bank_account_number), $slip->net]);
             }
 
             fclose($out);

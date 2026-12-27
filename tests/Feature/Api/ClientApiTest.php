@@ -126,16 +126,19 @@ describe('reviews', function () {
 
     it('refuses a client who is not in the project room', function () {
         $this->built['project']->update(['delivered_at' => now()]);
+        // (a room that already has its own client members: only they are in it)
+        $other = User::factory()->create(['company_id' => $this->client->company_id]);
+        DB::table('project_room_members')->insert(['project_id' => $this->built['project']->id, 'user_id' => $other->id, 'created_at' => now(), 'updated_at' => now()]);
 
         $this->postJson("/api/v1/projects/{$this->built['project']->id}/review", ['rating' => 5])->assertForbidden();
     });
 
-    it('keeps one review from a client in the room and ignores a second', function () {
+    it('keeps one review from a client in the room and refuses a second', function () {
         $this->built['project']->update(['delivered_at' => now()]);
         DB::table('project_room_members')->insert(['project_id' => $this->built['project']->id, 'user_id' => $this->client->id, 'created_at' => now(), 'updated_at' => now()]);
 
         $this->postJson("/api/v1/projects/{$this->built['project']->id}/review", ['rating' => 5, 'comment' => 'Great'])->assertCreated();
-        $this->postJson("/api/v1/projects/{$this->built['project']->id}/review", ['rating' => 1])->assertCreated();
+        $this->postJson("/api/v1/projects/{$this->built['project']->id}/review", ['rating' => 1])->assertStatus(409);
 
         expect(DB::table('project_reviews')->count())->toBe(1)->and(DB::table('project_reviews')->value('rating'))->toBe(5);
     });

@@ -22,7 +22,41 @@ class ProjectRoom
 
     public function isClientMember(string $projectId, int $userId): bool
     {
-        return DB::table('project_room_members')->where('project_id', $projectId)->where('user_id', $userId)->exists();
+        if (DB::table('project_room_members')->where('project_id', $projectId)->where('user_id', $userId)->exists()) {
+            return true;
+        }
+
+        // A project nobody from the client was ever added to (made from an order): the people of the owning company
+        // are its client members, so they can write and be reminded.
+        if ($this->ensureClientMembers($projectId)) {
+            return DB::table('project_room_members')->where('project_id', $projectId)->where('user_id', $userId)->exists();
+        }
+
+        return false;
+    }
+
+    /**
+     * Adds the owning company's people to a room that has no client member yet. Returns true when it did.
+     */
+    public function ensureClientMembers(string $projectId): bool
+    {
+        if (DB::table('project_room_members')->where('project_id', $projectId)->whereNotNull('user_id')->exists()) {
+            return false;
+        }
+
+        $companyId = Project::withoutGlobalScopes()->whereKey($projectId)->value('company_id');
+
+        if ($companyId === null) {
+            return false;
+        }
+
+        $users = User::query()->where('company_id', $companyId)->pluck('id');
+
+        foreach ($users as $userId) {
+            DB::table('project_room_members')->insertOrIgnore(['project_id' => $projectId, 'user_id' => $userId, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        return $users->isNotEmpty();
     }
 
     public function isStaffMember(string $projectId, int $employeeId): bool

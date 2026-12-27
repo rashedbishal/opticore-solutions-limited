@@ -9,8 +9,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Staff merge duplicate companies (CLI-15). Everything the duplicate owns moves
- * to the company that is kept; the duplicate and its login are suspended, since
- * there is one login per company.
+ * to the company that is kept, its people included; the emptied duplicate is
+ * suspended.
  */
 class CompanyMerge
 {
@@ -37,6 +37,13 @@ class CompanyMerge
                 if ($count > 0) {
                     $moved[$table] = $count;
                 }
+            }
+
+            // The people of the duplicate move too (they were refused at sign-in otherwise: their company is now suspended).
+            $people = DB::table('users')->where('company_id', $duplicate->id)->update(['company_id' => $keep->id]);
+
+            if ($people > 0) {
+                $moved['users'] = $people;
             }
 
             $duplicate->suspend("Merged into {$keep->name}");

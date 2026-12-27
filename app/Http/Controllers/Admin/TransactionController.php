@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Task;
 use App\Models\Transaction;
+use App\Support\Audit\AuditLogger;
 use App\Support\InvoicePdfBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -127,6 +128,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:Pending,Failed'],
             'password' => ['required', 'string'],
+            'reason' => ['required', 'string', 'max:255'],
         ]);
 
         $motherAdmin = Admin::motherAdmin();
@@ -138,6 +140,8 @@ class TransactionController extends Controller
         DB::transaction(function () use ($validated) {
             $transactionIds = Transaction::where('status', $validated['status'])
                 ->pluck('transaction_id');
+
+            $this->writeDown('erased', ['status' => $validated['status'], 'transactions' => $transactionIds->count()], $validated['reason']);
 
             Transaction::where('status', $validated['status'])->delete();
 
@@ -161,6 +165,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'admin_password' => ['required', 'string'],
             'mother_password' => ['required', 'string'],
+            'reason' => ['required', 'string', 'max:255'],
         ]);
 
         $admin = Auth::guard('admin')->user();
@@ -175,8 +180,10 @@ class TransactionController extends Controller
             return back()->withErrors(['mother_password' => 'The password you entered is incorrect.']);
         }
 
-        DB::transaction(function () {
+        DB::transaction(function () use ($validated) {
             $transactionIds = Transaction::query()->whereNotNull('transaction_id')->pluck('transaction_id');
+
+            $this->writeDown('cleared', ['transactions' => Transaction::query()->count(), 'linked_tasks' => Task::whereIn('transaction_id', $transactionIds)->count()], $validated['reason']);
 
             Transaction::query()->delete();
 
@@ -192,5 +199,19 @@ class TransactionController extends Controller
         TransactionUpdated::dispatch();
 
         return back()->with('success', 'All transactions and their linked orders and tasks were cleared successfully.');
+    }
+
+    /**
+     * A bulk deletion is written in the change history, with who did it, how many and why (a mass delete is not seen by
+     * the automatic history).
+     *
+     * @param  array<string, mixed>  $facts
+     */
+    private function writeDown(string $action, array $facts, string $reason): void
+    {
+        $subject = new Transaction;
+        $subject->forceFill(['id' => 0]);
+
+        app(AuditLogger::class)->record($subject, $action, $facts, [], $reason);
     }
 }

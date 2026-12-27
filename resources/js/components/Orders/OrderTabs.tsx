@@ -1,8 +1,18 @@
 import { Link, usePage } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
 
-const TABS = [
-    { label: 'Start an order', href: '/order-drafts', prefix: '/order-drafts' },
+const TABS: {
+    label: string;
+    href: string;
+    prefix: string;
+    feature?: string;
+}[] = [
+    {
+        label: 'Start an order',
+        href: '/order-drafts',
+        prefix: '/order-drafts',
+        feature: 'ordering',
+    },
     {
         label: 'My requests',
         href: '/order-requests',
@@ -11,7 +21,12 @@ const TABS = [
     { label: 'My quotations', href: '/quotations', prefix: '/quotations' },
     { label: 'My invoices', href: '/invoices', prefix: '/invoices' },
     { label: 'My projects', href: '/projects', prefix: '/projects' },
-    { label: 'My meetings', href: '/meetings', prefix: '/meetings' },
+    {
+        label: 'My meetings',
+        href: '/meetings',
+        prefix: '/meetings',
+        feature: 'meetings',
+    },
     {
         label: 'Our portfolio',
         href: '/old-web/portfolio',
@@ -26,14 +41,19 @@ const TABS = [
 
 /** Shared sub-navigation for the client's ordering pages. */
 export default function OrderTabs() {
-    const { url = '' } = usePage();
+    const { url = '', props } = usePage();
+    // features switched off for this company are left out of the menu
+    const off = ((props as { disabledFeatures?: string[] }).disabledFeatures ??
+        []) as string[];
 
     return (
         <nav
             aria-label="Ordering"
             className="mb-8 flex flex-wrap gap-2 border-b border-theme pb-3"
         >
-            {TABS.map((tab) => {
+            {TABS.filter(
+                (tab) => !tab.feature || !off.includes(tab.feature),
+            ).map((tab) => {
                 const active =
                     url === tab.prefix || url.startsWith(`${tab.prefix}/`);
 
