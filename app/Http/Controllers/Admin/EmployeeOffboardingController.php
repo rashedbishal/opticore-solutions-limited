@@ -87,8 +87,10 @@ class EmployeeOffboardingController extends Controller
             'paid' => ['boolean'],
         ]);
 
-        if (! $offboarding->isOpen()) {
-            return back()->with('error', 'This leaving process is closed, so the settlement cannot be changed.');
+        // The settlement is worked out around the last day, so it can be entered while the process is open and after it
+        // is completed (that is where the screen offers it); a cancelled process means the person stayed, so none is due.
+        if ($offboarding->status === 'cancelled') {
+            return back()->with('error', 'This leaving process was cancelled, so there is no settlement to record.');
         }
 
         if ($offboarding->settlement_paid_at !== null) {

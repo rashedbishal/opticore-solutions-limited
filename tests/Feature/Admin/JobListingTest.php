@@ -102,3 +102,9 @@ it('deletes a job listing and clears the public career cache', function () {
     $this->assertDatabaseMissing('job_listings', ['id' => $jobListing->id]);
     expect(Cache::get('career.jobListings'))->toBeNull();
 });
+
+it('sends the show address of a job listing to its edit page', function () {
+    $listing = JobListing::factory()->create();
+
+    $this->actingAs($this->admin, 'admin')->get(route('admin.job-listings.show', $listing))->assertRedirect(route('admin.job-listings.edit', $listing));
+});
