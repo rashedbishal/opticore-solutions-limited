@@ -15,7 +15,7 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 3. A build or a Vitest run deletes `public/hot`; without it the pages load without the dev server. Write the Vite
    address back into it (`http://<this computer's address>:5173`) while `npm run dev` runs.
 4. Before a push: ESLint, Prettier on `resources/`, `tsc`, Vitest, `npm run build:ssr`, `npm run perf:bundle-check`
-   (the CSS budget is nearly used up), Pint, and the PHP tests if PHP changed. A push to GitHub `main` deploys.
+   (the CSS budget is nearly used up; Tailwind no longer scans `docs`, `e2e` or `tests`), Pint, and the PHP tests if PHP changed. A push to GitHub `main` deploys.
 5. `EmailLeadsTest` "only checks inboxes that are due" fails on a computer without PHP's IMAP extension. CI has it.
 
 ## Stages
@@ -23,7 +23,7 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 | #   | Stage                             | Pages | Measured | Faults found by measuring | Checked by eye |
 | --- | --------------------------------- | ----- | -------- | ------------------------- | -------------- |
 | 1   | Logo, favicon, outdated docs      | –     | –        | –                         | done           |
-| 2   | CMS                               | 141   | 141      | fixed                     | 41 at 1440     |
+| 2   | CMS                               | 141   | 141      | fixed                     | done           |
 | 3   | Staff portal                      | 19    | 19       | fixed                     | 2              |
 | 3   | Client portal                     | 14    | 14       | fixed                     | 0              |
 | 4   | Public pages (`/` and `/old-web`) | 28    | 28       | fixed                     | 3              |
@@ -35,10 +35,9 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 
 ## Next
 
-1. The remaining CMS pages at 1440, then all of them at 375 (PAGE-CHECKS.md).
-2. The staff portal, client portal and public pages by eye.
-3. One pass at all 25 sizes.
-4. Look at the other public forms: one sent before the page is ready is sent by the browser itself (see below).
+1. The staff portal, client portal and public pages by eye (PAGE-CHECKS.md). The CMS is done at 1440 and 375.
+2. One pass at all 25 sizes.
+3. Look at the other public forms: one sent before the page is ready is sent by the browser itself (see below).
 
 ## Found and fixed by eye (2026-12-27, second round)
 
@@ -49,6 +48,35 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 - Links shaped like buttons had their text at the top; text buttons in tables had no side padding.
 - Smallest CMS text is now 11 px; section names and breadcrumbs are taller to press.
 - Invoice, order and staff numbers no longer break over two lines; accounting's header is in three clear rows.
+
+## Found and fixed by eye (2026-12-27, third round: the rest of the CMS at 1440)
+
+- Chat details and the Customer Support list were squeezed and centred: the theme's page-title rule also matched
+  headings that only screen readers see. It now skips `.sr-only`.
+- White text on solid blue (chat bubble, unread counts, "View Offer Details") was drawn in dark ink.
+- The colour swatches for lead tags and lead statuses had no colour, because they were drawn as glass buttons
+  (`data-plain` keeps a button out of the glass).
+- Client Workflow's table was wider than its card and hid the actions.
+- The delete button in Customer Support was invisible until hovered, but its glass circle showed. It is now visible.
+- Search icons sat on the text (Leads, Application Log); title links were spread across the page; forms that sat at
+  the left are centred; "Hide" was red and "Delete" was not (Leave); text buttons have side padding everywhere.
+
+- The new page-change spinner (Rashed's `9a785aad`) had been lost in merge `ce0a83be`; its component is restored.
+- The generated admin route list is a file of its own, so public pages no longer load it (about 40 KiB less).
+- For the staff stage: on a phone the staff menu takes six rows, about half the first screen.
+
+## Found and fixed by eye (2026-12-27, fourth round: the whole CMS at 375)
+
+- Checkboxes, radio buttons and icons sat on a line of their own above their words, and a round Add button dropped
+  under its title. Phones wrap every `.flex` row (11-shell.css); 18-fixes.css now keeps these rows together. A row the
+  page itself marks `flex-wrap` still wraps.
+- Card tables: blog titles were missing, and FAQs, Testimonials and Contacts were cut off at the right, because of the
+  cells' desktop `max-w-*`. Contacts showed an empty card between messages (`data-expand` marks the row to hide).
+- The glass showed the hidden table headings as small marks beside the cards; the engine now skips them.
+- The closed menu's shadow showed along the left edge of every page.
+- Date icons were white on white; fields now use the light browser controls.
+- Chat details shows one column with a back link; journal, bank, petty cash and overview rows are readable; amounts no
+  longer break in the middle; log messages wrap; initials on coloured circles are white.
 
 ## Decided on 2026-12-27
 

@@ -200,9 +200,10 @@ a.cms-side-label:hover {
 }
 .cms-glass
     main
-    div:has(> h1:first-child + :is(div[class*='flex'], a, button, span)):not(
-        :has(> :nth-child(4))
-    ) {
+    div:has(
+        > h1:first-child:not(.sr-only)
+            + :is(div[class*='flex'], a, button, span)
+    ):not(:has(> :nth-child(4))) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -211,9 +212,10 @@ a.cms-side-label:hover {
 }
 .cms-glass
     main
-    div:has(> h1:first-child + :is(div[class*='flex'], a, button, span)):not(
-        :has(> :nth-child(4))
-    )
+    div:has(
+        > h1:first-child:not(.sr-only)
+            + :is(div[class*='flex'], a, button, span)
+    ):not(:has(> :nth-child(4)))
     > :not(h1) {
     flex-wrap: wrap;
     align-items: center;
@@ -222,9 +224,10 @@ a.cms-side-label:hover {
 }
 .cms-glass
     main
-    div:has(> h1:first-child + :is(div[class*='flex'], a, button, span)):not(
-        :has(> :nth-child(4))
-    )
+    div:has(
+        > h1:first-child:not(.sr-only)
+            + :is(div[class*='flex'], a, button, span)
+    ):not(:has(> :nth-child(4)))
     > div {
     display: flex;
     gap: 0.5rem 0.75rem;
@@ -279,13 +282,14 @@ a.cms-side-label:hover {
     .cms-glass
         main
         div:has(
-            > h1:first-child + :is(div[class*='flex'], a, button, span)
+            > h1:first-child:not(.sr-only)
+                + :is(div[class*='flex'], a, button, span)
         ):not(:has(> :nth-child(4))) {
         align-items: flex-start;
     }
     .cms-glass
         main
-        div:has(> h1:first-child + div[class*='flex']):not(
+        div:has(> h1:first-child:not(.sr-only) + div[class*='flex']):not(
             :has(> :nth-child(4))
         )
         > div {
@@ -293,7 +297,7 @@ a.cms-side-label:hover {
     }
     .cms-glass
         main
-        div:has(> h1:first-child + div[class*='flex']):not(
+        div:has(> h1:first-child:not(.sr-only) + div[class*='flex']):not(
             :has(> :nth-child(4))
         )
         > div
@@ -429,7 +433,7 @@ a.cms-side-label:hover {
 /* plain links in a page header get a proper pill instead of a cramped box */
 .cms-glass
     main
-    div:has(> h1:first-child + div[class*='flex'])
+    div:has(> h1:first-child:not(.sr-only) + div[class*='flex'])
     > div
     > a:not([class*='px-']) {
     padding: 9px 16px;

@@ -244,7 +244,7 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
                             <h3 className="text-sm font-medium tracking-wide text-zinc-400">
                                 {card.name}
                             </h3>
-                            <p className="mt-1 text-4xl font-bold tracking-tight text-white">
+                            <p className="mt-1 text-lg font-bold tracking-tight whitespace-nowrap text-white sm:text-4xl">
                                 {card.format === 'currency'
                                     ? `৳ ${card.count.toLocaleString()}`
                                     : card.count}

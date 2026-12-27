@@ -300,6 +300,7 @@ export default function LeadStatusesIndex({ statuses, colorOptions }: Props) {
                                             <button
                                                 key={color}
                                                 type="button"
+                                                data-plain
                                                 onClick={() =>
                                                     form.setData('color', color)
                                                 }
@@ -307,9 +308,9 @@ export default function LeadStatusesIndex({ statuses, colorOptions }: Props) {
                                                 aria-pressed={
                                                     form.data.color === color
                                                 }
-                                                className={`h-8 w-8 rounded-full ${SWATCH[color] ?? 'bg-zinc-400'} ring-offset-2 ring-offset-[#060c1a] transition-transform hover:scale-110 ${
+                                                className={`h-8 w-8 rounded-full ${SWATCH[color] ?? 'bg-zinc-400'} ring-offset-2 ring-offset-white ${
                                                     form.data.color === color
-                                                        ? 'ring-2 ring-white'
+                                                        ? 'ring-2 ring-violet-600'
                                                         : ''
                                                 }`}
                                             />

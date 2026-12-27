@@ -72,50 +72,84 @@ export default defineConfig(({ command, mode }) => {
         build: {
             rollupOptions: {
                 output: {
-                    manualChunks(id) {
-                        if (
-                            id.includes('node_modules/react/') ||
-                            id.includes('node_modules/react-dom/') ||
-                            id.includes('node_modules/scheduler/')
-                        ) {
-                            return 'vendor-react';
-                        }
+                    codeSplitting: {
+                        groups: [
+                            // The helper every generated route uses, then the admin route list, each in a file of
+                            // its own: public pages load the first without the second, and the list stays cached
+                            // when AdminLayout changes. The higher priority is placed first.
+                            {
+                                name: 'wayfinder',
+                                test: /\/resources\/js\/wayfinder\//,
+                                priority: 3,
+                            },
+                            {
+                                name: 'admin-routes',
+                                test: /\/resources\/js\/routes\/admin\//,
+                                priority: 2,
+                            },
+                            {
+                                priority: 1,
+                                name(id: string) {
+                                    if (
+                                        id.includes('node_modules/react/') ||
+                                        id.includes(
+                                            'node_modules/react-dom/',
+                                        ) ||
+                                        id.includes('node_modules/scheduler/')
+                                    ) {
+                                        return 'vendor-react';
+                                    }
 
-                        if (
-                            id.includes('node_modules/framer-motion/') ||
-                            id.includes('node_modules/motion-dom/') ||
-                            id.includes('node_modules/motion-utils/') ||
-                            id.includes('node_modules/@motionone/')
-                        ) {
-                            return 'vendor-framer';
-                        }
+                                    if (
+                                        id.includes(
+                                            'node_modules/framer-motion/',
+                                        ) ||
+                                        id.includes(
+                                            'node_modules/motion-dom/',
+                                        ) ||
+                                        id.includes(
+                                            'node_modules/motion-utils/',
+                                        ) ||
+                                        id.includes('node_modules/@motionone/')
+                                    ) {
+                                        return 'vendor-framer';
+                                    }
 
-                        if (
-                            id.includes('node_modules/three/') ||
-                            id.includes('node_modules/@react-three/')
-                        ) {
-                            return 'vendor-three';
-                        }
+                                    if (
+                                        id.includes('node_modules/three/') ||
+                                        id.includes(
+                                            'node_modules/@react-three/',
+                                        )
+                                    ) {
+                                        return 'vendor-three';
+                                    }
 
-                        if (id.includes('node_modules/gsap/')) {
-                            return 'vendor-gsap';
-                        }
+                                    if (id.includes('node_modules/gsap/')) {
+                                        return 'vendor-gsap';
+                                    }
 
-                        // Split lenis (loaded on every page via SmoothScroll/AppLayout)
-                        // from animejs (only needed when SectionHeader renders).
-                        if (
-                            id.includes('node_modules/@studio-freight/lenis/')
-                        ) {
-                            return 'vendor-lenis';
-                        }
+                                    // Split lenis (loaded on every page via SmoothScroll/AppLayout)
+                                    // from animejs (only needed when SectionHeader renders).
+                                    if (
+                                        id.includes(
+                                            'node_modules/@studio-freight/lenis/',
+                                        )
+                                    ) {
+                                        return 'vendor-lenis';
+                                    }
 
-                        if (id.includes('node_modules/animejs/')) {
-                            return 'vendor-animejs';
-                        }
+                                    if (id.includes('node_modules/animejs/')) {
+                                        return 'vendor-animejs';
+                                    }
 
-                        if (id.includes('node_modules/radix-ui/')) {
-                            return 'vendor-radix';
-                        }
+                                    if (id.includes('node_modules/radix-ui/')) {
+                                        return 'vendor-radix';
+                                    }
+
+                                    return null;
+                                },
+                            },
+                        ],
                     },
                 },
             },

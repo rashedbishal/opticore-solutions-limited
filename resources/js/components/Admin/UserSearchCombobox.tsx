@@ -92,19 +92,20 @@ export default function UserSearchCombobox({
     return (
         <div ref={containerRef} className="relative">
             {selected ? (
-                <div className="flex items-center gap-2 rounded-lg border border-white/8 bg-white/4 px-4 py-2.5">
+                <div className="flex flex-nowrap items-center gap-2 rounded-lg border border-white/8 bg-white/4 px-4 py-2.5">
                     <UserIcon className="h-3.5 w-3.5 shrink-0 text-violet-400/60" />
-                    <span className="flex-1 truncate text-sm text-white">
+                    <span className="min-w-0 flex-1 truncate text-sm text-white">
                         {selected.name}{' '}
                         <span className="text-zinc-400">
                             ({selected.email})
                         </span>
                     </span>
                     <button
-                        aria-label="Close"
+                        aria-label="Clear the chosen client"
+                        data-plain
                         type="button"
                         onClick={handleClear}
-                        className="shrink-0 text-zinc-500 transition-colors hover:text-red-400"
+                        className="-my-2 -mr-2 shrink-0 p-2 text-zinc-500 transition-colors hover:text-red-400"
                     >
                         <X className="h-3.5 w-3.5" />
                     </button>

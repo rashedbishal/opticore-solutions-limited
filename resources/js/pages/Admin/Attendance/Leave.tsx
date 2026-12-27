@@ -141,7 +141,7 @@ export default function Leave({
                             </span>
                             <button
                                 type="button"
-                                className={`${BUTTON} border-red-500/30 text-red-400 hover:bg-red-500/10`}
+                                className={BUTTON}
                                 onClick={() =>
                                     router.put(
                                         routes.types.update.url(t.id),
@@ -154,7 +154,7 @@ export default function Leave({
                             </button>
                             <button
                                 type="button"
-                                className={BUTTON}
+                                className={`${BUTTON} border-red-500/30 text-red-400 hover:bg-red-500/10`}
                                 onClick={() =>
                                     router.delete(
                                         routes.types.destroy.url(t.id),
@@ -260,7 +260,7 @@ export default function Leave({
                             {r.employee}: {r.type}, {r.from} to {r.to} (
                             {r.hours
                                 ? `${Number(r.hours)} hours`
-                                : `${r.days} days`}
+                                : `${Number(r.days)} ${Number(r.days) === 1 ? 'day' : 'days'}`}
                             ) ·{' '}
                             <span className="text-zinc-500">
                                 {r.status.replace('_', ' ')}

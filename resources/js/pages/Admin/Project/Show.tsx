@@ -863,13 +863,15 @@ export default function ProjectShow({
                 <h1 className="text-2xl font-bold text-white">
                     {project.name}
                 </h1>
-                <HistoryLink type="project" id={project.id} />
-                <Link
-                    href={routes.files.index.url(project.id)}
-                    className="text-sm text-cyan-300"
-                >
-                    Team files →
-                </Link>
+                <div className="my-1 flex flex-wrap items-center gap-x-5 gap-y-1">
+                    <HistoryLink type="project" id={project.id} />
+                    <Link
+                        href={routes.files.index.url(project.id)}
+                        className="text-xs text-cyan-300"
+                    >
+                        Team files →
+                    </Link>
+                </div>
                 <p className="text-sm text-zinc-400">
                     {project.progress}% of the estimated work is finished
                 </p>

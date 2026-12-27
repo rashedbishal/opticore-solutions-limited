@@ -107,21 +107,21 @@ export default function ChatIndex({ sessions }: Props) {
                                 >
                                     {/* Email Row */}
                                     <div
-                                        className="flex cursor-pointer items-center gap-4 px-6 py-4"
+                                        className="flex cursor-pointer flex-nowrap items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6"
                                         onClick={() => toggleExpand(session.id)}
                                     >
-                                        <div className="flex flex-none items-center gap-4">
+                                        <div className="flex flex-none flex-nowrap items-center gap-4">
                                             <div
-                                                className={`h-2 w-2 rounded-full transition-colors duration-300 ${isExpanded ? 'bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.8)]' : 'bg-transparent group-hover:bg-violet-500/30'}`}
+                                                className={`hidden h-2 w-2 rounded-full transition-colors duration-300 sm:block ${isExpanded ? 'bg-violet-500 shadow-[0_0_8px_rgba(139,92,246,0.8)]' : 'bg-transparent group-hover:bg-violet-500/30'}`}
                                             />
                                             <div className="flex h-10 w-10 items-center justify-center rounded-full border border-violet-500/20 bg-gradient-to-br from-violet-500/20 to-indigo-500/20 text-violet-300 shadow-inner">
                                                 <User className="h-5 w-5" />
                                             </div>
                                         </div>
 
-                                        <div className="grid min-w-0 flex-1 items-center gap-4 sm:grid-cols-[200px_1fr_auto]">
+                                        <div className="grid min-w-0 flex-1 items-center gap-1 sm:grid-cols-[minmax(10rem,18rem)_1fr_auto] sm:gap-4">
                                             <div
-                                                className={`truncate text-[15px] font-semibold transition-colors ${isExpanded ? 'text-violet-300' : 'text-white'}`}
+                                                className={`text-[15px] font-semibold transition-colors sm:truncate ${isExpanded ? 'text-violet-300' : 'text-white'}`}
                                             >
                                                 {session.title ||
                                                     `Session ${session.session_id.substring(0, 8)}`}
@@ -138,7 +138,7 @@ export default function ChatIndex({ sessions }: Props) {
                                                     'View conversation history...'}
                                             </div>
 
-                                            <div className="flex items-center justify-end gap-4 text-xs font-medium whitespace-nowrap text-slate-500">
+                                            <div className="flex items-center justify-between gap-4 text-xs font-medium whitespace-nowrap text-slate-500 sm:justify-end">
                                                 <span>
                                                     {new Date(
                                                         session.created_at,
@@ -187,8 +187,8 @@ export default function ChatIndex({ sessions }: Props) {
                                                 }}
                                                 className="overflow-hidden"
                                             >
-                                                <div className="mr-6 ml-16 border-t border-violet-500/10 px-6 pt-2 pb-6">
-                                                    <div className="rounded-[20px] border border-violet-500/10 bg-[#060c1a]/80 p-8 shadow-inner backdrop-blur-md">
+                                                <div className="border-t border-violet-500/10 px-3 pt-3 pb-4 sm:mr-6 sm:ml-16 sm:px-6 sm:pt-2 sm:pb-6">
+                                                    <div className="rounded-[20px] border border-violet-500/10 bg-[#060c1a]/80 p-4 shadow-inner backdrop-blur-md sm:p-8">
                                                         <div className="mb-10 flex items-center justify-between border-b border-violet-500/10 pb-6">
                                                             <h3 className="text-xl font-bold tracking-tight text-white">
                                                                 {session.title ||

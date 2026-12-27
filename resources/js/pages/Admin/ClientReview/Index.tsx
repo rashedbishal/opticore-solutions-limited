@@ -97,7 +97,7 @@ function ReviewCard({
                 className="flex flex-wrap items-start gap-4 rounded-xl border border-violet-500/12 bg-[#060c1a]/60 p-4"
             >
                 {/* Sort controls */}
-                <div className="flex shrink-0 flex-col gap-1">
+                <div className="flex shrink-0 gap-1 sm:flex-col">
                     <motion.button
                         type="button"
                         disabled={isFirst}

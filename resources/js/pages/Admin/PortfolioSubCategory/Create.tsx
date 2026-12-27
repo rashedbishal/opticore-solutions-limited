@@ -82,7 +82,7 @@ export function PortfolioSubCategoryForm({
     };
 
     return (
-        <div className={onDone ? '' : 'max-w-2xl'}>
+        <div className={onDone ? '' : 'mx-auto max-w-2xl'}>
             <CmsErrorDialog
                 messages={errorMessages}
                 onClose={() => setErrorMessages([])}

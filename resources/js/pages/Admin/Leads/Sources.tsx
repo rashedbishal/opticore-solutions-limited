@@ -228,12 +228,6 @@ export default function LeadSources({ sources, canManage, types }: Props) {
                                             calling={source.calling}
                                         />
                                     )}
-                                    <div className="mt-2 sm:hidden">
-                                        <HealthBadges
-                                            health={source.health}
-                                            showDetail={canManage}
-                                        />
-                                    </div>
                                 </td>
                                 <td className="hidden px-4 py-4 sm:table-cell">
                                     <HealthBadges
@@ -626,7 +620,7 @@ function SourceForm({
                                                             : 'text'
                                                     }
                                                     autoComplete="off"
-                                                    className={`${INPUT} ${field.sensitive ? 'pl-9' : ''}`}
+                                                    className={`${INPUT} ${field.sensitive ? 'pl-9!' : ''}`}
                                                     placeholder={
                                                         isSaved
                                                             ? 'Saved — leave blank to keep'

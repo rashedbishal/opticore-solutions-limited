@@ -136,7 +136,7 @@ export default function LeadDetail({
 
             {/* Header */}
             <div className={CARD}>
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-nowrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
                         {lead.avatar_url && (
                             <img

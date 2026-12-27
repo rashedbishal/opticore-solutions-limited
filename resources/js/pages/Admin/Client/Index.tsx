@@ -369,7 +369,7 @@ export default function ClientIndex({ clients, filters }: Props) {
 
                                     {/* Status */}
                                     <td className="hidden px-6 py-4 sm:table-cell">
-                                        <div className="flex flex-col gap-1.5">
+                                        <div className="flex flex-col items-start gap-1.5">
                                             {client.deleted_at && (
                                                 <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-400">
                                                     <UserX className="h-3 w-3" />

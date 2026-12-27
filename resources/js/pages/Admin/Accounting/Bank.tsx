@@ -148,10 +148,12 @@ export default function Bank({ unmatched, matched, books }: Props) {
                 {books.map((b) => (
                     <p
                         key={b.id}
-                        className="flex gap-3 border-t border-white/5"
+                        className="flex flex-wrap gap-x-3 border-t border-white/5 py-1"
                     >
-                        <span className="w-24">{b.entry_on}</span>
-                        <span className="flex-1">
+                        <span className="flex-1 sm:w-24 sm:flex-none">
+                            {b.entry_on}
+                        </span>
+                        <span className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
                             {b.reference} {b.description}
                         </span>
                         <span>{b.amount}</span>
@@ -164,10 +166,14 @@ export default function Bank({ unmatched, matched, books }: Props) {
                 {matched.map((row) => (
                     <p
                         key={row.id}
-                        className="flex items-center gap-3 border-t border-white/5"
+                        className="flex flex-wrap items-center gap-x-3 border-t border-white/5 py-1"
                     >
-                        <span className="w-24">{row.date}</span>
-                        <span className="flex-1">{row.description}</span>
+                        <span className="flex-1 sm:w-24 sm:flex-none">
+                            {row.date}
+                        </span>
+                        <span className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
+                            {row.description}
+                        </span>
                         <span>{row.amount}</span>
                         <button
                             type="button"

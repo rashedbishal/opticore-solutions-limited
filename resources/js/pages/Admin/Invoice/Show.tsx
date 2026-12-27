@@ -246,7 +246,7 @@ export default function InvoiceShow({
                         </p>
                     </div>
                 ))}
-                <div className="border-t border-white/10 pt-3 sm:col-span-4">
+                <div className="col-span-full border-t border-white/10 pt-3">
                     <p className="text-xs text-zinc-500">Still owed</p>
                     <p className="text-2xl font-black text-white">
                         {invoice.outstanding} {invoice.currency}

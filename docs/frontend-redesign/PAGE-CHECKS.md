@@ -7,145 +7,145 @@ fixed. The same list was measured by `e2e/audit` at 8 sizes. How to take the pic
 
 - [x] `/admin`
 - [x] `/admin/accounting`
-- [ ] `/admin/accounting/bank` (1440 done, 375 left)
-- [ ] `/admin/accounting/journal` (1440 done, 375 left)
-- [ ] `/admin/accounting/profit` (1440 done, 375 left)
-- [ ] `/admin/accounting/review` (1440 done, 375 left)
-- [ ] `/admin/agency-overview` (1440 done, 375 left)
-- [ ] `/admin/ai-assistant` (1440 done, 375 left)
-- [ ] `/admin/announcements` (1440 done, 375 left)
-- [ ] `/admin/application-log`
-- [ ] `/admin/attendance`
-- [ ] `/admin/attendance/holidays`
-- [ ] `/admin/attendance/leave`
-- [ ] `/admin/automation` (1440 done, 375 left)
-- [ ] `/admin/blogs`
-- [ ] `/admin/blogs/1/edit`
-- [ ] `/admin/blogs/create`
-- [ ] `/admin/brands`
-- [ ] `/admin/categories` (1440 done, 375 left)
-- [ ] `/admin/categories/1/edit` (1440 done, 375 left)
-- [ ] `/admin/categories/create` (1440 done, 375 left)
-- [ ] `/admin/change-history` (1440 done, 375 left)
-- [ ] `/admin/chats`
-- [ ] `/admin/chats/1`
-- [ ] `/admin/client-reviews`
-- [ ] `/admin/clients`
-- [ ] `/admin/clients/2`
-- [ ] `/admin/clients/deletion-requests`
-- [ ] `/admin/companies` (1440 done, 375 left)
+- [x] `/admin/accounting/bank`
+- [x] `/admin/accounting/journal`
+- [x] `/admin/accounting/profit`
+- [x] `/admin/accounting/review`
+- [x] `/admin/agency-overview`
+- [x] `/admin/ai-assistant`
+- [x] `/admin/announcements`
+- [x] `/admin/application-log`
+- [x] `/admin/attendance`
+- [x] `/admin/attendance/holidays`
+- [x] `/admin/attendance/leave`
+- [x] `/admin/automation`
+- [x] `/admin/blogs`
+- [x] `/admin/blogs/1/edit`
+- [x] `/admin/blogs/create`
+- [x] `/admin/brands`
+- [x] `/admin/categories`
+- [x] `/admin/categories/1/edit`
+- [x] `/admin/categories/create`
+- [x] `/admin/change-history`
+- [x] `/admin/chats`
+- [x] `/admin/chats/1`
+- [x] `/admin/client-reviews`
+- [x] `/admin/clients`
+- [x] `/admin/clients/2`
+- [x] `/admin/clients/deletion-requests`
+- [x] `/admin/companies`
 - [x] `/admin/configuration`
-- [ ] `/admin/configuration/agency`
-- [ ] `/admin/configuration/modules`
-- [ ] `/admin/configuration/restore`
-- [ ] `/admin/configuration/terms`
-- [ ] `/admin/contacts`
-- [ ] `/admin/customer-conversations`
+- [x] `/admin/configuration/agency`
+- [x] `/admin/configuration/modules`
+- [x] `/admin/configuration/restore`
+- [x] `/admin/configuration/terms`
+- [x] `/admin/contacts`
+- [x] `/admin/customer-conversations`
 - [x] `/admin/dashboard`
-- [ ] `/admin/emergency` (1440 done, 375 left)
-- [ ] `/admin/employee-setup`
-- [ ] `/admin/employees` (1440 done, 375 left)
-- [ ] `/admin/employees/1/edit`
-- [ ] `/admin/employees/1/offboarding`
-- [ ] `/admin/employees/create`
-- [ ] `/admin/employees/discipline`
-- [ ] `/admin/employees/documents`
-- [ ] `/admin/employees/paperwork`
-- [ ] `/admin/evaluations`
-- [ ] `/admin/evaluations/employees/1`
-- [ ] `/admin/evaluations/ranking`
-- [ ] `/admin/expenses` (1440 done, 375 left)
-- [ ] `/admin/expenses/petty-cash` (1440 done, 375 left)
-- [ ] `/admin/expenses/vendors` (1440 done, 375 left)
-- [ ] `/admin/faqs`
-- [ ] `/admin/faqs/1/edit`
-- [ ] `/admin/faqs/create`
-- [ ] `/admin/history/invoice/{id}`
-- [ ] `/admin/home-videos` (1440 done, 375 left)
+- [x] `/admin/emergency`
+- [x] `/admin/employee-setup`
+- [x] `/admin/employees`
+- [x] `/admin/employees/1/edit`
+- [x] `/admin/employees/1/offboarding`
+- [x] `/admin/employees/create`
+- [x] `/admin/employees/discipline`
+- [x] `/admin/employees/documents`
+- [x] `/admin/employees/paperwork`
+- [x] `/admin/evaluations`
+- [x] `/admin/evaluations/employees/1`
+- [x] `/admin/evaluations/ranking`
+- [x] `/admin/expenses`
+- [x] `/admin/expenses/petty-cash`
+- [x] `/admin/expenses/vendors`
+- [x] `/admin/faqs`
+- [x] `/admin/faqs/1/edit`
+- [x] `/admin/faqs/create`
+- [x] `/admin/history/invoice/{id}`
+- [x] `/admin/home-videos`
 - [x] `/admin/invoices`
-- [ ] `/admin/invoices/{id}`
-- [ ] `/admin/job-applications`
-- [ ] `/admin/job-listings`
-- [ ] `/admin/job-listings/1/edit`
-- [ ] `/admin/job-listings/create`
-- [ ] `/admin/lead-settings/calling-app`
-- [ ] `/admin/lead-settings/currencies`
-- [ ] `/admin/lead-settings/general`
-- [ ] `/admin/lead-settings/sources/{id}/permissions`
-- [ ] `/admin/lead-settings/statuses`
-- [ ] `/admin/leads`
-- [ ] `/admin/leads/01mav4xykpgyphywr2wj3p9mbt`
-- [ ] `/admin/leads/ad-sources/{id}`
-- [ ] `/admin/leads/calling`
-- [ ] `/admin/leads/calling-app`
-- [ ] `/admin/leads/custom-fields`
-- [ ] `/admin/leads/imports`
-- [ ] `/admin/leads/notifications`
-- [ ] `/admin/leads/reports`
-- [ ] `/admin/leads/scoring-rules`
-- [ ] `/admin/leads/sources`
-- [ ] `/admin/leads/tags`
-- [ ] `/admin/leads/templates`
-- [ ] `/admin/locked-accounts` (1440 done, 375 left)
-- [ ] `/admin/meal-management`
-- [ ] `/admin/order-requests`
-- [ ] `/admin/order-requests/{id}`
-- [ ] `/admin/order-requests/{id}/quotations/{id}`
-- [ ] `/admin/order-requests/{id}/quotations/create`
-- [ ] `/admin/orders`
-- [ ] `/admin/payroll`
+- [x] `/admin/invoices/{id}`
+- [x] `/admin/job-applications`
+- [x] `/admin/job-listings`
+- [x] `/admin/job-listings/1/edit`
+- [x] `/admin/job-listings/create`
+- [x] `/admin/lead-settings/calling-app`
+- [x] `/admin/lead-settings/currencies`
+- [x] `/admin/lead-settings/general`
+- [x] `/admin/lead-settings/sources/{id}/permissions`
+- [x] `/admin/lead-settings/statuses`
+- [x] `/admin/leads`
+- [x] `/admin/leads/01mav4xykpgyphywr2wj3p9mbt`
+- [x] `/admin/leads/ad-sources/{id}`
+- [x] `/admin/leads/calling`
+- [x] `/admin/leads/calling-app`
+- [x] `/admin/leads/custom-fields`
+- [x] `/admin/leads/imports`
+- [x] `/admin/leads/notifications`
+- [x] `/admin/leads/reports`
+- [x] `/admin/leads/scoring-rules`
+- [x] `/admin/leads/sources`
+- [x] `/admin/leads/tags`
+- [x] `/admin/leads/templates`
+- [x] `/admin/locked-accounts`
+- [x] `/admin/meal-management`
+- [x] `/admin/order-requests`
+- [x] `/admin/order-requests/{id}`
+- [x] `/admin/order-requests/{id}/quotations/{id}`
+- [x] `/admin/order-requests/{id}/quotations/create`
+- [x] `/admin/orders`
+- [x] `/admin/payroll`
 - [x] `/admin/payroll/runs/1`
-- [ ] `/admin/portfolio-credentials` (1440 done, 375 left)
-- [ ] `/admin/portfolio-details` (1440 done, 375 left)
+- [x] `/admin/portfolio-credentials`
+- [x] `/admin/portfolio-details`
 - [x] `/admin/portfolios`
-- [ ] `/admin/portfolios/1/edit` (1440 done, 375 left)
-- [ ] `/admin/portfolios/create` (1440 done, 375 left)
-- [ ] `/admin/projects`
-- [ ] `/admin/projects/{id}`
-- [ ] `/admin/projects/{id}/files`
-- [ ] `/admin/projects/closure-rules`
-- [ ] `/admin/projects/templates`
-- [ ] `/admin/projects/templates/1/simulate`
-- [ ] `/admin/projects/workload`
-- [ ] `/admin/retainers`
-- [ ] `/admin/roles`
-- [ ] `/admin/sections/communication`
-- [ ] `/admin/sections/governance`
-- [ ] `/admin/sections/intelligence`
-- [ ] `/admin/sections/operations-control` (1440 done, 375 left)
-- [ ] `/admin/sections/overview`
-- [ ] `/admin/sections/people-structure`
-- [ ] `/admin/sections/production`
-- [ ] `/admin/sections/website`
-- [ ] `/admin/service-orders`
-- [ ] `/admin/services` (1440 done, 375 left)
-- [ ] `/admin/services/{id}/edit` (1440 done, 375 left)
-- [ ] `/admin/services/create` (1440 done, 375 left)
-- [ ] `/admin/staff-chat` (1440 done, 375 left)
-- [ ] `/admin/storage-cleanup`
-- [ ] `/admin/sub-categories`
-- [ ] `/admin/sub-categories/create`
-- [ ] `/admin/sub-categories/social-media-post-design/edit`
-- [ ] `/admin/subscriptions`
-- [ ] `/admin/subscriptions/custom-email`
-- [ ] `/admin/subscriptions/offer-email`
-- [ ] `/admin/tasks`
-- [ ] `/admin/tasks/1`
-- [ ] `/admin/tasks/1/edit`
-- [ ] `/admin/tasks/create`
-- [ ] `/admin/testimonials`
-- [ ] `/admin/testimonials/1/edit`
-- [ ] `/admin/testimonials/create`
-- [ ] `/admin/transactions`
-- [ ] `/admin/users`
-- [ ] `/admin/users/33/edit`
-- [ ] `/admin/users/create`
-- [ ] `/admin/website-settings`
-- [ ] `/screen/edit-approvals` (1440 done, 375 left)
-- [ ] `/screen/reasons` (1440 done, 375 left)
-- [ ] `/screen/recycle-bin` (1440 done, 375 left)
-- [ ] `/screen/sessions` (1440 done, 375 left)
-- [ ] `/two-factor/setup` (1440 done, 375 left)
+- [x] `/admin/portfolios/1/edit`
+- [x] `/admin/portfolios/create`
+- [x] `/admin/projects`
+- [x] `/admin/projects/{id}`
+- [x] `/admin/projects/{id}/files`
+- [x] `/admin/projects/closure-rules`
+- [x] `/admin/projects/templates`
+- [x] `/admin/projects/templates/1/simulate`
+- [x] `/admin/projects/workload`
+- [x] `/admin/retainers`
+- [x] `/admin/roles`
+- [x] `/admin/sections/communication`
+- [x] `/admin/sections/governance`
+- [x] `/admin/sections/intelligence`
+- [x] `/admin/sections/operations-control`
+- [x] `/admin/sections/overview`
+- [x] `/admin/sections/people-structure`
+- [x] `/admin/sections/production`
+- [x] `/admin/sections/website`
+- [x] `/admin/service-orders`
+- [x] `/admin/services`
+- [x] `/admin/services/{id}/edit`
+- [x] `/admin/services/create`
+- [x] `/admin/staff-chat`
+- [x] `/admin/storage-cleanup`
+- [x] `/admin/sub-categories`
+- [x] `/admin/sub-categories/create`
+- [x] `/admin/sub-categories/social-media-post-design/edit`
+- [x] `/admin/subscriptions`
+- [x] `/admin/subscriptions/custom-email`
+- [x] `/admin/subscriptions/offer-email`
+- [x] `/admin/tasks`
+- [x] `/admin/tasks/1`
+- [x] `/admin/tasks/1/edit`
+- [x] `/admin/tasks/create`
+- [x] `/admin/testimonials`
+- [x] `/admin/testimonials/1/edit`
+- [x] `/admin/testimonials/create`
+- [x] `/admin/transactions`
+- [x] `/admin/users`
+- [x] `/admin/users/33/edit`
+- [x] `/admin/users/create`
+- [x] `/admin/website-settings`
+- [x] `/screen/edit-approvals`
+- [x] `/screen/reasons`
+- [x] `/screen/recycle-bin`
+- [x] `/screen/sessions`
+- [x] `/two-factor/setup`
 
 ## Staff portal (19)
 

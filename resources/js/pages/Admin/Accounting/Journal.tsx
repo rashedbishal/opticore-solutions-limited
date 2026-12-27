@@ -105,14 +105,17 @@ export default function Journal({ accounts, types, entries }: Props) {
                     />
                 </div>
                 {form.data.lines.map((line, index) => (
-                    <div key={index} className="flex gap-2">
+                    <div
+                        key={index}
+                        className="flex flex-wrap gap-2 sm:flex-nowrap"
+                    >
                         <GlassSelect
                             aria-label={`Account ${index + 1}`}
                             value={line.account}
                             onChange={(e) =>
                                 setLine(index, { account: e.target.value })
                             }
-                            className={`${INPUT} flex-1`}
+                            className={`${INPUT} w-full sm:w-auto sm:flex-1`}
                         >
                             <option value="">Account…</option>
                             {accounts
@@ -135,7 +138,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                                 onChange={(e) =>
                                     setLine(index, { [side]: e.target.value })
                                 }
-                                className={`${INPUT} w-32`}
+                                className={`${INPUT} min-w-0 flex-1 sm:w-32 sm:flex-none`}
                             />
                         ))}
                     </div>
@@ -178,10 +181,12 @@ export default function Journal({ accounts, types, entries }: Props) {
                         key={e.id}
                         className="border-b border-white/5 py-2 last:border-0"
                     >
-                        <p className="flex gap-3">
+                        <p className="flex flex-wrap gap-x-3">
                             <strong>{e.reference}</strong>
                             <span>{e.date}</span>
-                            <span className="flex-1">{e.description}</span>
+                            <span className="w-full sm:w-auto sm:flex-1">
+                                {e.description}
+                            </span>
                             {e.can_reverse && (
                                 <button
                                     type="button"
@@ -204,16 +209,16 @@ export default function Journal({ accounts, types, entries }: Props) {
                         {e.lines.map((l) => (
                             <p
                                 key={l.id}
-                                className="flex gap-3 pl-6 text-xs text-zinc-500"
+                                className="flex flex-nowrap gap-3 text-xs text-zinc-500 sm:pl-6"
                             >
-                                <span className="flex-1">
+                                <span className="min-w-0 flex-1">
                                     {l.account}
                                     {l.memo && ` · ${l.memo}`}
                                 </span>
-                                <span className="w-24 text-right">
+                                <span className="w-20 text-right sm:w-24">
                                     {Number(l.debit) ? l.debit : ''}
                                 </span>
-                                <span className="w-24 text-right">
+                                <span className="w-20 text-right sm:w-24">
                                     {Number(l.credit) ? l.credit : ''}
                                 </span>
                             </p>

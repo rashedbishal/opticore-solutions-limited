@@ -105,7 +105,7 @@ export function CmsPasswordField({
                     placeholder={placeholder}
                     autoFocus={autoFocus}
                     autoComplete="current-password"
-                    className={`${INPUT} pr-11`}
+                    className={`${INPUT} pr-11!`}
                 />
                 <button
                     type="button"

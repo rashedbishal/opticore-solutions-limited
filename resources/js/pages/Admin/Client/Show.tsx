@@ -343,7 +343,7 @@ function OfferCard({ offer }: { offer: ChatOffer }) {
                     href={`/offer/${offer.offer_token}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 py-2 text-xs font-semibold text-white transition before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:from-violet-500 hover:to-cyan-500 hover:before:translate-x-full"
+                    className="relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-4 py-2 text-xs font-semibold text-white transition before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:from-violet-500 hover:to-cyan-500 hover:before:translate-x-full"
                 >
                     View Offer Details
                     <ExternalLink size={11} />
@@ -798,7 +798,7 @@ export default function ShowClient({
                     title="Workflows"
                     count={tasks.length}
                 />
-                <div className="max-h-64 overflow-auto">
+                <div className="overflow-auto md:max-h-64">
                     <table className="w-full">
                         <thead className="sticky top-0 z-10">
                             <tr className="border-b border-violet-500/10 bg-[#060c1a]">
@@ -893,7 +893,7 @@ export default function ShowClient({
                     title="Orders"
                     count={orders.length}
                 />
-                <div className="max-h-64 overflow-auto">
+                <div className="overflow-auto md:max-h-64">
                     <table className="w-full">
                         <thead className="sticky top-0 z-10">
                             <tr className="border-b border-violet-500/10 bg-[#060c1a]">
@@ -1001,7 +1001,7 @@ export default function ShowClient({
                     title="Transactions"
                     count={transactions.length}
                 />
-                <div className="max-h-64 overflow-auto">
+                <div className="overflow-auto md:max-h-64">
                     <table className="w-full" style={{ minWidth: '640px' }}>
                         <thead className="sticky top-0 z-10">
                             <tr className="border-b border-violet-500/10 bg-[#060c1a]">

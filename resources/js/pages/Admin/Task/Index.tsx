@@ -233,7 +233,7 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                     onSubmit={applyFilters}
                     className="flex flex-wrap items-end gap-2"
                 >
-                    <div className="shrink-0">
+                    <div className="w-full shrink-0 sm:w-auto">
                         <label
                             htmlFor="task-index-status"
                             className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
@@ -300,25 +300,25 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                 <table className="min-w-full">
                     <thead>
                         <tr className="border-b border-violet-500/10 bg-violet-500/5">
-                            <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
+                            <th className="px-3 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-violet-400/60 uppercase first:pl-6">
                                 Order #
                             </th>
-                            <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
+                            <th className="px-3 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-violet-400/60 uppercase first:pl-6">
                                 Client
                             </th>
-                            <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
+                            <th className="px-3 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-violet-400/60 uppercase first:pl-6">
                                 Task Info
                             </th>
-                            <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
+                            <th className="px-3 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-violet-400/60 uppercase first:pl-6">
                                 Category
                             </th>
-                            <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
+                            <th className="px-3 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-violet-400/60 uppercase first:pl-6">
                                 Date
                             </th>
-                            <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
+                            <th className="px-3 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-violet-400/60 uppercase first:pl-6">
                                 Status
                             </th>
-                            <th className="px-6 py-3 text-right font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
+                            <th className="py-3 pr-6 pl-3 text-right font-mono text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-violet-400/60 uppercase">
                                 Actions
                             </th>
                         </tr>
@@ -329,12 +329,12 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                                 key={task.id}
                                 className="border-b border-white/4 transition-colors last:border-0 hover:bg-violet-500/5"
                             >
-                                <td className="px-6 py-4 whitespace-nowrap">
+                                <td className="px-3 py-4 whitespace-nowrap first:pl-6">
                                     <span className="font-mono text-sm font-semibold text-violet-400">
                                         {task.order_number ?? '—'}
                                     </span>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
+                                <td className="px-3 py-4 whitespace-nowrap first:pl-6">
                                     <div className="flex flex-col">
                                         <span className="text-sm font-medium text-white">
                                             {task.client_name}
@@ -344,15 +344,15 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                                         </span>
                                     </div>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
+                                <td className="min-w-48 px-3 py-4">
                                     <div className="flex items-center gap-2">
-                                        <Briefcase className="h-4 w-4 text-zinc-500" />
+                                        <Briefcase className="h-4 w-4 shrink-0 text-zinc-500" />
                                         <span className="text-sm text-white">
                                             {task.task_name}
                                         </span>
                                     </div>
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
+                                <td className="px-3 py-4 whitespace-nowrap first:pl-6">
                                     <div className="flex flex-col">
                                         <span className="text-sm text-zinc-300 capitalize">
                                             {task.category.replace(/-/g, ' ')}
@@ -364,10 +364,10 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                                         )}
                                     </div>
                                 </td>
-                                <td className="px-6 py-4 text-sm whitespace-nowrap text-zinc-300">
+                                <td className="px-3 py-4 text-sm whitespace-nowrap text-zinc-300 first:pl-6">
                                     {task.date}
                                 </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
+                                <td className="px-3 py-4 whitespace-nowrap first:pl-6">
                                     <GlassSelect
                                         aria-label="Task status"
                                         value={task.state}
@@ -405,7 +405,7 @@ export default function TaskIndex({ createOptions, tasks, filters }: Props) {
                                         </option>
                                     </GlassSelect>
                                 </td>
-                                <td className="px-6 py-4 text-right text-sm whitespace-nowrap">
+                                <td className="py-4 pr-6 pl-3 text-right text-sm whitespace-nowrap">
                                     <div className="flex items-center justify-end gap-3">
                                         <ViewAction
                                             href={adminRoutes.tasks.show.url(

@@ -363,7 +363,7 @@ export default function EmployeeForm({
                         you save.
                     </p>
                 )}
-                <div>
+                <div className="flex-wrap justify-between">
                     <h1 className="text-2xl font-bold text-white">
                         {editing ? employee.full_name : 'Add employee'}
                     </h1>

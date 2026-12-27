@@ -639,8 +639,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     </div>
 
                     <p className="mt-4 text-xs text-zinc-500">
-                        Changes are saved when you click "Update Category"
-                        below.
+                        Save these with the blue tick below.
                     </p>
                 </div>
 
@@ -671,7 +670,7 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                     onUpdate={processHandlers.update}
                 />
 
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-wrap items-center gap-3">
                     <SaveAction
                         label="Update Category"
                         disabled={processing}
@@ -1214,7 +1213,7 @@ function TitledListSection({
             <AddAction label="Add Item" onClick={onAdd} />
 
             <p className="mt-4 text-xs text-zinc-500">
-                Changes are saved when you click "Update Category" above.
+                Save these with the blue tick above.
             </p>
         </div>
     );

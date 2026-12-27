@@ -210,7 +210,11 @@ export default function ContactIndex({ contacts }: Props) {
 
                                         {/* Expandable content row */}
                                         <tr>
-                                            <td colSpan={5} className="p-0">
+                                            <td
+                                                colSpan={5}
+                                                className="p-0"
+                                                data-expand
+                                            >
                                                 <AnimatePresence
                                                     initial={false}
                                                 >

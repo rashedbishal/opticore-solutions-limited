@@ -42,7 +42,7 @@ export default function Documents({ employees, documents, policies }: Props) {
                 <h2 className="mb-2 text-lg font-bold text-white">Documents</h2>
                 <ul className="mb-3 space-y-1 text-sm text-zinc-300">
                     {documents.map((d) => (
-                        <li key={d.id} className="flex gap-3">
+                        <li key={d.id} className="flex items-center gap-3">
                             <span className="min-w-0 flex-1 wrap-anywhere">
                                 {d.employee}: {d.title}{' '}
                                 <a

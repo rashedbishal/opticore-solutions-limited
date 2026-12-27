@@ -82,7 +82,7 @@ export default function Overview({ figures, waiting, hidden = [] }: Props) {
                 <ul className="divide-y divide-white/5">
                     {waiting.map((w) => (
                         <li key={w.id} className="flex flex-wrap gap-3 py-2">
-                            <span className="w-40 font-bold text-white">
+                            <span className="w-full font-bold text-white sm:w-40">
                                 {w.kind}
                             </span>
                             <span className="flex-1">

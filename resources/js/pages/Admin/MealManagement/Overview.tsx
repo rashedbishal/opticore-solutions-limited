@@ -454,7 +454,7 @@ export default function MealManagementOverview({
                                 <p className="text-2xl font-bold text-white">
                                     {value}
                                 </p>
-                                <p className="font-mono text-[10px] tracking-[0.18em] text-zinc-500 uppercase">
+                                <p className="font-mono text-[10px] tracking-normal text-zinc-500 uppercase sm:tracking-[0.18em]">
                                     {label}
                                 </p>
                             </div>

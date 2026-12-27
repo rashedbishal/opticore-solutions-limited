@@ -1224,6 +1224,8 @@ export default class GlassEngine {
                 !(t.textContent ?? '').trim() ||
                 // text for screen readers only is not on the page, so the glass must not show it
                 parent.closest('.sr-only') ||
+                // phone card tables keep their headings for screen readers only (11-shell.css)
+                (parent.closest('thead')?.clientHeight ?? 9) <= 1 ||
                 !belongs(parent) ||
                 !this.isShown(parent)
             ) {

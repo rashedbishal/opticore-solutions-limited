@@ -49,10 +49,10 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
             />
-            <div className="flex h-[calc(100vh-130px)] overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
+            <div className="flex h-[calc(100dvh-130px)] flex-nowrap overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
                 <h1 className="sr-only">Chat Details</h1>
                 {/* Mailbox Left Sidebar */}
-                <div className="flex w-1/3 flex-col border-r border-violet-500/10 bg-[#060c1a]/60">
+                <div className="hidden w-1/3 flex-col border-r border-violet-500/10 bg-[#060c1a]/60 md:flex">
                     <div className="flex items-center justify-between border-b border-violet-500/10 p-4">
                         <h2 className="text-lg font-semibold text-white">
                             History
@@ -90,10 +90,18 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                 </div>
 
                 {/* Main Chat Area */}
-                <div className="flex flex-1 flex-col bg-[#060c1a]/40">
+                <div className="flex min-w-0 flex-1 flex-col bg-[#060c1a]/40">
                     {/* Chat Header */}
-                    <div className="z-10 flex items-center justify-between border-b border-violet-500/10 bg-[#060c1a]/60 p-4 shadow-sm">
-                        <div>
+                    <div className="z-10 flex flex-nowrap items-center justify-between gap-2 border-b border-violet-500/10 bg-[#060c1a]/60 p-4 shadow-sm">
+                        <Link
+                            aria-label="Back to the chat archive"
+                            href={adminRoutes.chats.index.url()}
+                            className="-ml-2 shrink-0 p-2 text-zinc-400 hover:text-white md:hidden"
+                            data-plain
+                        >
+                            <ArrowLeft className="h-5 w-5" />
+                        </Link>
+                        <div className="min-w-0 flex-1">
                             <h2 className="text-lg font-bold text-white">
                                 {chatSession.title ||
                                     `Session: ${chatSession.session_id}`}
@@ -107,18 +115,18 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                         </div>
                         <button
                             onClick={() => handleDelete(chatSession.id)}
-                            className="flex items-center gap-2 rounded-lg bg-red-500/10 px-3 py-1.5 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/20"
+                            className="flex shrink-0 items-center gap-2 rounded-lg bg-red-500/10 px-3 py-1.5 text-sm font-semibold text-red-500 transition-colors hover:bg-red-500/20"
                         >
                             <Trash2 className="h-4 w-4" /> Delete
                         </button>
                     </div>
 
                     {/* Chat Messages */}
-                    <div className="flex-1 space-y-6 overflow-y-auto p-6">
+                    <div className="flex-1 space-y-6 overflow-y-auto p-4 md:p-6">
                         {chatSession.messages.map((msg) => (
                             <div
                                 key={msg.id}
-                                className={`flex gap-4 ${msg.sender === 'user' ? 'flex-row-reverse' : ''}`}
+                                className={`flex flex-nowrap gap-4 ${msg.sender === 'user' ? 'flex-row-reverse' : ''}`}
                             >
                                 <div
                                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${msg.sender === 'user' ? 'bg-violet-600/20 text-violet-400' : 'bg-emerald-600/20 text-emerald-400'}`}
@@ -136,7 +144,7 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                                         {msg.content}
                                     </p>
                                     <p
-                                        className={`mt-2 text-[10px] opacity-50 ${msg.sender === 'user' ? 'text-right text-violet-200' : 'text-left text-zinc-400'}`}
+                                        className={`mt-2 text-[11px] ${msg.sender === 'user' ? 'text-right' : 'text-left text-zinc-400'}`}
                                     >
                                         {new Date(
                                             msg.created_at,

@@ -106,9 +106,11 @@ export default function Tags({ tags, colorOptions }: Props) {
                             <button
                                 key={color}
                                 type="button"
+                                data-plain
                                 aria-label={color}
+                                aria-pressed={form.data.color === color}
                                 onClick={() => form.setData('color', color)}
-                                className={`h-7 w-7 rounded-full ${dotClass(color)} ring-offset-2 ring-offset-[#060c1a] transition-transform hover:scale-110 ${form.data.color === color ? 'ring-2 ring-white' : ''}`}
+                                className={`h-7 w-7 rounded-full ${dotClass(color)} ring-offset-2 ring-offset-white ${form.data.color === color ? 'ring-2 ring-violet-600' : ''}`}
                             />
                         ))}
                     </div>
