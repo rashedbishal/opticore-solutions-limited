@@ -99,7 +99,7 @@ function YearClose({ lock }: { lock?: Lock }) {
     }
 
     return (
-        <span className="text-xs text-zinc-400">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-zinc-400">
             {lock.through
                 ? `Closed through ${lock.through}. `
                 : 'No year closed. '}
@@ -161,7 +161,7 @@ function YearClose({ lock }: { lock?: Lock }) {
                     </button>
                 </>
             )}
-        </span>
+        </p>
     );
 }
 
@@ -172,7 +172,7 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
 
     return (
         <div className="mx-auto max-w-5xl space-y-6 text-sm text-zinc-300">
-            <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-wrap items-center gap-3">
                 <h1 className="mr-auto text-2xl font-bold text-white">
                     Accounting (BDT)
                 </h1>
@@ -219,7 +219,8 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
                 >
                     Export CSV
                 </a>
-                <YearClose lock={lock} />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <Link href="/admin/accounting/review" className="text-cyan-300">
                     Accountant review →
                 </Link>
@@ -233,6 +234,7 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
                     Journal and accounts →
                 </Link>
             </div>
+            <YearClose lock={lock} />
             <p className="text-xs text-zinc-500">
                 Starting chart of accounts: have your accountant review it.
                 Website shop orders and foreign-currency invoice payments are

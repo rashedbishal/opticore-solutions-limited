@@ -276,7 +276,7 @@ categories, portfolios, sub-categories, FAQs, testimonials, brands, clients, hom
 frontend fixes, then automated frontend tests, then manual testing. Counts are in [PROGRESS.md](PROGRESS.md).
 
 - **Logo:** the corrected logo, dark logo, icon and favicons are used on the website and in the CMS. Built by
-  `scripts/brand/build_logos.py`. PDF invoices still use the old logo (a backend template).
+  `scripts/brand/build_logos.py`. PDF invoices use it too (approved the same day).
 - **Measuring tool:** `e2e/audit/` opens every page at up to 25 sizes (320 px to 4K, landscape, foldables) and lists
   cut-off content, overlaps, unnamed fields and small targets. See its README. It cannot see everything: the Projects
   headings below were found by looking at a screenshot.
@@ -295,7 +295,8 @@ frontend fixes, then automated frontend tests, then manual testing. Counts are i
 - **Documented bugs that were frontend code:** BUG-006, BUG-044 and BUG-050 fixed; BUG-052 (backend) added.
 - **Left alone:** the blog post hydration notice (its HTML is cleaned in the browser on purpose).
 
-**Left to do (continue here):**
+**Left to do (continue here; the page-by-page list is [PAGE-CHECKS.md](PAGE-CHECKS.md), the state of the job is
+[PROGRESS.md](PROGRESS.md)):**
 
 1. Check on screen: Home videos (after the poster fix), the Offer builder, Configuration and the new titles.
 2. Tour the remaining pages (not yet seen): website-settings (seen earlier, fine), invoices, expenses (+ petty-cash,

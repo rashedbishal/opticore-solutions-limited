@@ -1222,6 +1222,8 @@ export default class GlassEngine {
             if (
                 !parent ||
                 !(t.textContent ?? '').trim() ||
+                // text for screen readers only is not on the page, so the glass must not show it
+                parent.closest('.sr-only') ||
                 !belongs(parent) ||
                 !this.isShown(parent)
             ) {
@@ -1252,23 +1254,29 @@ export default class GlassEngine {
                     text = text.toUpperCase();
                 }
 
-                emit(
-                    line.rect.left,
-                    line.rect.top,
-                    line.rect.width,
-                    line.rect.height,
-                    {
-                        c: cs.color,
-                        a: 1,
-                        t: text,
-                        el: parent,
-                        f: font,
-                        ls:
-                            cs.letterSpacing === 'normal'
-                                ? undefined
-                                : cs.letterSpacing,
-                    },
-                );
+                let width = line.rect.width;
+
+                // a name cut off with "…" ends at its box: the hidden rest must not show under the next glass piece
+                if (
+                    cs.textOverflow === 'ellipsis' &&
+                    parent.scrollWidth > parent.clientWidth
+                ) {
+                    const shown = parent.clientWidth / parent.scrollWidth;
+                    text = text.slice(0, Math.floor(text.length * shown));
+                    width *= shown;
+                }
+
+                emit(line.rect.left, line.rect.top, width, line.rect.height, {
+                    c: cs.color,
+                    a: 1,
+                    t: text,
+                    el: parent,
+                    f: font,
+                    ls:
+                        cs.letterSpacing === 'normal'
+                            ? undefined
+                            : cs.letterSpacing,
+                });
                 lines++;
             }
         }

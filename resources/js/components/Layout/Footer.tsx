@@ -292,7 +292,7 @@ export default function Footer() {
                                     <Link
                                         key={item.slug}
                                         href={item.href}
-                                        className="block text-sm text-theme-muted transition-colors hover:text-theme"
+                                        className="block py-1 text-sm text-theme-muted transition-colors hover:text-theme"
                                     >
                                         {item.name}
                                     </Link>
@@ -309,7 +309,7 @@ export default function Footer() {
                                     <Link
                                         key={item.href}
                                         href={item.href}
-                                        className="block text-sm text-theme-muted transition-colors hover:text-theme"
+                                        className="block py-1 text-sm text-theme-muted transition-colors hover:text-theme"
                                     >
                                         {item.label}
                                     </Link>

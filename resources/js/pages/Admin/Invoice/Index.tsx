@@ -107,7 +107,7 @@ export default function InvoiceIndex({
                                 key={invoice.id}
                                 className="border-b border-white/4 last:border-0 hover:bg-violet-500/5"
                             >
-                                <td className="px-6 py-2 text-sm">
+                                <td className="px-6 py-2 text-sm whitespace-nowrap">
                                     <Link
                                         href={adminRoutes.invoices.show.url(
                                             invoice.id,
@@ -123,10 +123,10 @@ export default function InvoiceIndex({
                                 <td className="px-6 py-2 text-sm text-zinc-300">
                                     {invoice.company}
                                 </td>
-                                <td className="px-6 py-2 text-sm text-zinc-400">
+                                <td className="px-6 py-2 text-sm whitespace-nowrap text-zinc-400">
                                     {invoice.order}
                                 </td>
-                                <td className="px-6 py-2 text-sm text-zinc-300">
+                                <td className="px-6 py-2 text-sm whitespace-nowrap text-zinc-300">
                                     {invoice.amount} {invoice.currency}
                                 </td>
                                 <td className="px-6 py-2 text-sm text-zinc-300">
@@ -140,7 +140,7 @@ export default function InvoiceIndex({
                                         </span>
                                     )}
                                 </td>
-                                <td className="px-6 py-2 text-sm text-zinc-500">
+                                <td className="px-6 py-2 text-sm whitespace-nowrap text-zinc-500">
                                     {invoice.due_on ?? '—'}
                                 </td>
                             </tr>

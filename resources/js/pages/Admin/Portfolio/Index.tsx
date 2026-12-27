@@ -84,25 +84,27 @@ export default function PortfolioIndex({
             />
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Portfolios</h1>
-                <a
-                    href="/admin/portfolio-details"
-                    className="text-sm text-cyan-300"
-                >
-                    Search details (client, keywords) →
-                </a>
-                <a
-                    href="/admin/portfolio-credentials"
-                    className="text-sm text-cyan-300"
-                >
-                    Who Are We? items →
-                </a>
-                <AddAction
-                    onClick={() => {
-                        setEditing(null);
-                        setFormOpen(true);
-                    }}
-                    label="Add Portfolio"
-                />
+                <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <a
+                        href="/admin/portfolio-details"
+                        className="text-sm text-cyan-300"
+                    >
+                        Search details (client, keywords) →
+                    </a>
+                    <a
+                        href="/admin/portfolio-credentials"
+                        className="text-sm text-cyan-300"
+                    >
+                        Who Are We? items →
+                    </a>
+                    <AddAction
+                        onClick={() => {
+                            setEditing(null);
+                            setFormOpen(true);
+                        }}
+                        label="Add Portfolio"
+                    />
+                </div>
                 <PortfolioFormModal
                     key={editing?.id ?? 'new'}
                     open={formOpen}

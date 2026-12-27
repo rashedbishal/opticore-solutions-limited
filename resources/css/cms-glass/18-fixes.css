@@ -157,3 +157,56 @@ html:not(.cms-gl)
     ) !important;
     color: #fff !important;
 }
+
+/* Smallest text and tap areas (decided 2026-12-27): nothing in the CMS or the portals is under 11 px, and section
+   names, breadcrumbs and bare checkboxes are at least 24 px to press (28 and more where there is room). */
+.cms-glass :is([class*='text-[9px]'], [class*='text-[10px]']) {
+    font-size: 11px;
+}
+.cms-glass a.cms-side-label {
+    margin-bottom: 0;
+    padding-block: 0.375rem;
+}
+.cms-glass header a[class*='tracking-'] {
+    padding-block: 0.375rem;
+}
+@media (pointer: coarse), (max-width: 767px) {
+    .cms-glass main input:is([type='checkbox'], [type='radio']) {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}
+
+/* Links shaped like buttons get a button's height (11-shell.css) but kept their text at the top of it. */
+.cms-glass
+    main
+    a[class*='rounded'][class*='px-'][class*='py-']:not(
+        [class*='flex'],
+        [class*='block'],
+        [class*='grid'],
+        [class*='hidden'],
+        :has(> :is(p, div, h2, h3))
+    ) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* File fields that style nothing themselves get a readable "Choose file" button (a page's own file: classes win). */
+@layer base {
+    .cms-glass main input[type='file']::file-selector-button {
+        margin-right: 0.75rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(0, 122, 255, 0.12);
+        color: #0064d2;
+        font-weight: 600;
+    }
+}
+
+/* Text buttons are drawn as pills, but those written as plain text ("Cancel bill", "Delete") had no side padding. */
+@layer base {
+    .cms-glass main td button:not([data-icon], [role]) {
+        padding-inline: 0.75rem;
+    }
+}

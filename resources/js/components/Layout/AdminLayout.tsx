@@ -1274,7 +1274,7 @@ export default function AdminLayout({
                         <div className="flex min-w-0 items-center gap-2">
                             <Link
                                 href="/admin"
-                                className="hidden shrink-0 font-mono text-[10px] tracking-[0.2em] text-violet-400/60 uppercase transition-colors hover:text-violet-400 sm:inline"
+                                className="hidden shrink-0 font-mono text-[10px] tracking-[0.2em] text-violet-400/60 uppercase transition-colors hover:text-violet-400 sm:block"
                             >
                                 CMS
                             </Link>
