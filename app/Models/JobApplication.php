@@ -21,6 +21,8 @@ class JobApplication extends Model
         'portfolio_url',
         'resume_path',
         'resume_original_name',
+        'status',
+        'notes',
     ];
 
     protected static function booted(): void

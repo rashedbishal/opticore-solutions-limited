@@ -25,7 +25,7 @@ class ScreenController extends Controller
         return Inertia::render('Security/Unlock', ['mode' => 'password']);
     }
 
-    public function confirmed(Request $request): RedirectResponse
+    public function confirmed(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate(['secret' => ['required', 'string']]);
         $admin = $request->user('admin');
@@ -35,6 +35,10 @@ class ScreenController extends Controller
         }
 
         $request->session()->put('password_confirmed_for_'.$admin->getKey(), now()->getTimestamp());
+
+        if ($request->expectsJson()) {
+            return response()->json(['confirmed' => true]);
+        }
 
         return redirect()->to($request->session()->pull('confirm_return_to', '/admin'))->with('success', 'Confirmed. Press the button again.');
     }

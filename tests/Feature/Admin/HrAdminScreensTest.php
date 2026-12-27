@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Storage::fake('local');
-    $this->hr = Admin::factory()->withPermissions(['employees'])->create();
+    $this->hr = Admin::factory()->withPermissions(['employees', 'employees.accounts', 'employees.discipline'])->create();
     [$this->account, $this->employee] = staffMember(employee: ['full_name' => 'Rina Akter', 'joined_on' => '2025-02-03']);
 });
 
@@ -253,4 +253,43 @@ it('saves an edited employee and keeps the login name the same', function () {
     ])->assertRedirect();
 
     expect($this->employee->fresh()->full_name)->toBe('Rina Edited')->and($this->account->fresh()->name)->toBe('Rina Edited');
+});
+
+it('shows 25 employees at a time with the total and page links', function () {
+    for ($i = 0; $i < 30; $i++) {
+        staffMember(employee: ['full_name' => sprintf('Person %02d', $i)]);
+    }
+
+    $first = $this->actingAs($this->hr, 'admin')->get('/admin/employees')->viewData('page')['props'];
+    $second = $this->actingAs($this->hr, 'admin')->get('/admin/employees?page=2')->viewData('page')['props'];
+
+    expect($first['employees'])->toHaveCount(25)->and($first['paging']['total'])->toBe(31)->and($first['paging']['from'])->toBe(1)->and($first['paging']['to'])->toBe(25)
+        ->and($second['employees'])->toHaveCount(6)->and(collect($first['employees'])->pluck('id')->intersect(collect($second['employees'])->pluck('id')))->toBeEmpty();
+});
+
+it('searches employees by name, employee ID or e-mail, and treats % and _ as plain text', function () {
+    [$account] = staffMember(employee: ['full_name' => 'Karim Uddin', 'employee_code' => 'EMP-777']);
+    staffMember(employee: ['full_name' => 'Somebody Else']);
+    $names = fn (string $query) => collect($this->actingAs($this->hr, 'admin')->get('/admin/employees?'.$query)->viewData('page')['props']['employees'])->pluck('name')->all();
+
+    expect($names('q=karim'))->toBe(['Karim Uddin'])
+        ->and($names('q=EMP-777'))->toBe(['Karim Uddin'])
+        ->and($names('q='.urlencode($account->email)))->toBe(['Karim Uddin'])
+        ->and($names('q='.urlencode('%')))->toBe([])
+        ->and($names('q=nobody-by-this-name'))->toBe([]);
+});
+
+it('filters employees by status, with suspended meaning switched off while still working', function () {
+    [$suspended] = staffMember(employee: ['full_name' => 'Switched Off']);
+    $suspended->forceFill(['disabled_at' => now()])->save();
+    staffMember(employee: ['full_name' => 'Leaving Soon', 'status' => 'offboarding']);
+    staffMember(employee: ['full_name' => 'Gone', 'status' => 'former']);
+    $names = fn (string $status) => collect($this->actingAs($this->hr, 'admin')->get('/admin/employees?status='.$status)->viewData('page')['props']['employees'])->pluck('name')->sort()->values()->all();
+
+    expect($names('suspended'))->toBe(['Switched Off'])->and($names('offboarding'))->toBe(['Leaving Soon'])->and($names('former'))->toBe(['Gone'])
+        ->and($names('active'))->toContain('Rina Akter', 'Switched Off')->not->toContain('Gone');
+});
+
+it('refuses an unknown status filter on the employees list', function () {
+    $this->actingAs($this->hr, 'admin')->get('/admin/employees?status=retired')->assertSessionHasErrors('status');
 });

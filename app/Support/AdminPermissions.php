@@ -83,6 +83,9 @@ class AdminPermissions
             ['key' => 'evaluations.view.all', 'label' => 'See evaluations: everyone', 'group' => 'Evaluations'],
             ['key' => 'expenses.approve.team', 'label' => 'Approve expenses: own team', 'group' => 'Expenses'],
             ['key' => 'expenses.approve.all', 'label' => 'Approve expenses: everyone', 'group' => 'Expenses'],
+            // The Employees permission covers records, letters and documents; these two are held apart so they can be given separately.
+            ['key' => 'employees.accounts', 'label' => 'Employee accounts: create, suspend, switch back on', 'group' => 'Employees'],
+            ['key' => 'employees.discipline', 'label' => 'Warnings and leaving the company', 'group' => 'Employees'],
         ];
     }
 

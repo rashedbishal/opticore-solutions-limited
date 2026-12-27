@@ -64,7 +64,7 @@ class AccountSecurityController extends Controller
         $status = Password::broker('admins')->reset(
             $validated + ['disabled_at' => null, 'is_super_admin' => false],
             function (Admin $admin, string $password): void {
-                $admin->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60), 'password_changed_at' => now()])->save();
+                $admin->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60), 'password_changed_at' => now(), 'must_change_password' => false])->save();
                 AccountLock::unlock($admin, 'Unlocked by a password reset');
             },
         );
@@ -85,7 +85,7 @@ class AccountSecurityController extends Controller
 
     public function expired(): Response
     {
-        return Inertia::render('Staff/PasswordExpired');
+        return Inertia::render('Staff/PasswordExpired', ['first' => (bool) request()->user('admin')?->must_change_password]);
     }
 
     public function renew(Request $request): RedirectResponse
@@ -100,7 +100,7 @@ class AccountSecurityController extends Controller
             throw ValidationException::withMessages(['current_password' => 'That is not your current password.']);
         }
 
-        $admin->forceFill(['password' => Hash::make($validated['password']), 'password_changed_at' => now()])->save();
+        $admin->forceFill(['password' => Hash::make($validated['password']), 'password_changed_at' => now(), 'must_change_password' => false])->save();
         // Keep this session signed in: its stamp includes the old password.
         $request->session()->put('admin_security_stamp', $admin->securityStamp());
 

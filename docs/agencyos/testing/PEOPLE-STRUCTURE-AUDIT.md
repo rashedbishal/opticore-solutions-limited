@@ -20,7 +20,7 @@ how sure each part is:
 | **Fixed and re-tried with a throwaway test** (the same case that found the bug now behaves correctly; the test was then deleted) | PS-01, 02, 03, 04, 06, 07, 08, 09, 10, 11, 17, 19. PS-05: the form now refuses all seven days (the safety limit in the holiday loop was added but not run). The advance instalment limit (PS-21). Query counts after the fix: Employees 63 to 19, Meal Management 26 to 4, Payroll 16 to 5. |
 | **Fixed in code, covered only by the existing tests still passing** (not tried one by one) | PS-12, 13, 14, 15, 16, 18, 20, 22, 23, 24, 25, 27, the audit-history entries for manual attendance changes and remote days (PS-29), the password check on more payroll actions (PS-31), and in PS-28 the file path is no longer sent to the browser. Also the 16 new indexes, the one-open-leaving-process index, the `RESTRICT` delete rules, the cached attendance settings and the faster approver and counselor lookups (those also run on every CMS page). |
 | **Also changed** | Payslip "unpaid days" now keeps four decimals (a quarter day showed as 0.2 or 0.8; the money was always right). Overlapping seasonal hours are refused. Off days are limited to six, for the company and per person. A "New gross" hint on the Payroll salary row, and the Attendance "Day" label no longer overlaps its date field. |
-| **Not changed** | PS-26 (force a new password at first sign-in), PS-30 (split the `employees` permission), PS-32 (how long to keep résumés) and every item under "Missing features" in section 8: they are decisions or new features. |
+| **Decided and built afterwards** | PS-26 (the owner of an account made by HR must choose their own password at the first sign-in), PS-30 (the Employees permission is split: records, letters and documents stay with `employees`; creating, suspending and switching on accounts is `employees.accounts`; warnings and leaving is `employees.discipline`; everyone who held Employees was given both new ones, so nobody lost anything), PS-32 (job applications and their résumé files are deleted after 12 months, by a daily task at 04:30; change it with `CAREER_RETENTION_MONTHS`, `0` switches it off), and the missing features: job-application status and notes with search, Employees search and paging (25 at a time), and holiday editing (a holiday that has passed keeps its date and kind; only its name can change). |
 
 **Follow-up, same day: tests and a real walk-through.** About 95 permanent tests were added (`tests/Feature/Hr/PeopleStructureRegressionTest.php`
 for every fix, and `HrAdminScreensTest`, `AttendanceAdminTest`, `PayrollAdminTest`, `EvaluationAdminTest` for the screens and actions that had none),
@@ -31,8 +31,9 @@ process through to the final settlement and a blocked sign-in. All of it worked.
 
 1. **A mistake in my own fix (corrected):** PS-10 had also blocked the final settlement after a leaving process is completed, which is the
    only place the screen offers it. It is now refused only for a **cancelled** process.
-2. **Usability, not fixed:** after the "confirm your password" step the page reloads and **what the person typed is lost** (for example a salary
-   amount), so "press the button again" has nothing to press. A confirmation that does not reload the page would fix it.
+2. **Usability (fixed afterwards):** after the "confirm your password" step the page reloaded and **what the person typed was lost** (for example a salary
+   amount). The password is now asked in a box on the same page and the same change is sent again once it is right, so nothing is lost.
+   (The "reason" prompt for a few actions still uses its own page.)
 3. **Console noise, not fixed:** an HR user with limited permissions makes repeated `403` calls to `/broadcasting/auth`, because every CMS page asks to
    listen to channels the person may not use. It does no harm but it is wasteful and fills the browser console.
 

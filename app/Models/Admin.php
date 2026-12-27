@@ -24,6 +24,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $email_digest
  * @property Carbon|null $locked_at
  * @property string|null $suspension_reason
+ * @property bool $must_change_password The first password was chosen by HR: replace it at the first sign-in.
  * @property bool $emergency_suspended An emergency suspension (mother admin) that only the mother admin lifts.
  * @property Carbon|null $disabled_at Set when the account is switched off (for example, the employee left).
  * @property bool $is_whatsapp_backup_receiver Rings for calls the lead's own person can't take.

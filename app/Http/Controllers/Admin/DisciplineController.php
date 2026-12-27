@@ -17,8 +17,15 @@ use Inertia\Response;
  */
 class DisciplineController extends Controller
 {
-    public function index(): Response
+    private function allow(Request $request): void
     {
+        abort_unless($request->user('admin')->canAccess('employees.discipline'), 403, 'You may not handle warnings.');
+    }
+
+    public function index(Request $request): Response
+    {
+        $this->allow($request);
+
         return Inertia::render('Admin/Employee/Discipline', [
             'records' => DisciplinaryRecord::query()->with('employee')->latest('issued_on')->latest('id')->limit(200)->get()
                 ->map(fn (DisciplinaryRecord $r): array => $r->toRow() + ['employee' => $r->employee?->full_name])->all(),
@@ -29,6 +36,7 @@ class DisciplineController extends Controller
 
     public function store(Request $request, OrderNotifications $notifications): RedirectResponse
     {
+        $this->allow($request);
         $validated = $request->validate([
             'employee_id' => ['required', 'integer', 'exists:admin.employees,id'],
             'kind' => ['required', Rule::in(array_keys(DisciplinaryRecord::KINDS))],
@@ -53,6 +61,7 @@ class DisciplineController extends Controller
 
     public function withdraw(Request $request, DisciplinaryRecord $record): RedirectResponse
     {
+        $this->allow($request);
         $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
         abort_if($record->withdrawn_at !== null, 422, 'This record is already withdrawn.');

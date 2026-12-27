@@ -155,3 +155,31 @@ it('lists the leave requests and lets HR agree to cancel approved leave', functi
 
     expect(LeaveRequest::find($leave->id)->status)->toBe('cancelled');
 });
+
+it('edits a coming holiday: name, date and kind', function () {
+    $holiday = CompanyHoliday::create(['holiday_on' => now('Asia/Dhaka')->addDays(20)->toDateString(), 'name' => 'Old name', 'is_optional' => false]);
+    $newDate = now('Asia/Dhaka')->addDays(25)->toDateString();
+
+    $this->actingAs($this->hr, 'admin')->put("/admin/attendance/holidays/{$holiday->id}", ['holiday_on' => $newDate, 'name' => 'New name', 'is_optional' => true])->assertSessionHasNoErrors();
+
+    expect($holiday->fresh()->name)->toBe('New name')->and($holiday->fresh()->holiday_on->toDateString())->toBe($newDate)->and($holiday->fresh()->is_optional)->toBeTrue();
+});
+
+it('refuses a holiday date already used by another, and a loose date', function () {
+    $taken = CompanyHoliday::create(['holiday_on' => now('Asia/Dhaka')->addDays(30)->toDateString(), 'name' => 'Taken']);
+    $mine = CompanyHoliday::create(['holiday_on' => now('Asia/Dhaka')->addDays(31)->toDateString(), 'name' => 'Mine']);
+
+    $this->actingAs($this->hr, 'admin')->put("/admin/attendance/holidays/{$mine->id}", ['holiday_on' => $taken->holiday_on->toDateString(), 'name' => 'Mine'])->assertSessionHasErrors('holiday_on');
+    $this->actingAs($this->hr, 'admin')->put("/admin/attendance/holidays/{$mine->id}", ['holiday_on' => '31/12/2030', 'name' => 'Mine'])->assertSessionHasErrors('holiday_on');
+    $this->actingAs($this->hr, 'admin')->put("/admin/attendance/holidays/{$mine->id}", ['holiday_on' => $mine->holiday_on->toDateString(), 'name' => 'Mine again'])->assertSessionHasNoErrors();
+});
+
+it('lets only the name of a holiday that has passed be corrected', function () {
+    $past = CompanyHoliday::create(['holiday_on' => now('Asia/Dhaka')->subDays(10)->toDateString(), 'name' => 'Victory Day', 'is_optional' => false]);
+
+    $this->actingAs($this->hr, 'admin')->put("/admin/attendance/holidays/{$past->id}", ['holiday_on' => now('Asia/Dhaka')->addDays(5)->toDateString(), 'name' => 'Victory Day'])->assertSessionHasErrors('holiday_on');
+    $this->actingAs($this->hr, 'admin')->put("/admin/attendance/holidays/{$past->id}", ['holiday_on' => $past->holiday_on->toDateString(), 'name' => 'Victory Day', 'is_optional' => true])->assertSessionHasErrors('holiday_on');
+    $this->actingAs($this->hr, 'admin')->put("/admin/attendance/holidays/{$past->id}", ['holiday_on' => $past->holiday_on->toDateString(), 'name' => 'Victory Day (16 December)'])->assertSessionHasNoErrors();
+
+    expect($past->fresh()->name)->toBe('Victory Day (16 December)')->and($past->fresh()->holiday_on->toDateString())->toBe($past->holiday_on->toDateString());
+});

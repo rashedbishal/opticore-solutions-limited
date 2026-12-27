@@ -35,17 +35,31 @@ class EmployeeController extends Controller
 
     public function index(Request $request): Response
     {
-        $department = $request->integer('department') ?: null;
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'status' => ['nullable', Rule::in(['active', 'offboarding', 'former', 'suspended'])], 'department' => ['nullable', 'integer']]);
+        $department = (int) ($filters['department'] ?? 0) ?: null;
+        $q = trim((string) ($filters['q'] ?? ''));
+        $like = '%'.addcslashes($q, '%_\\').'%';
+        $status = $filters['status'] ?? null;
         $leaders = Department::query()->whereNotNull('team_leader_employee_id')->pluck('team_leader_employee_id')->flip();
 
+        // 25 at a time, searched by name, employee ID, e-mail or phone, and filtered by status (suspended = switched off while still working here).
+        $page = Employee::query()
+            ->with(['department:id,name', 'designation:id,name', 'employmentType:id,name', 'manager:id,full_name', 'account:id,disabled_at'])
+            ->when($department, fn ($query) => $query->inDepartments([$department]))
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('full_name', 'ilike', $like)->orWhere('employee_code', 'ilike', $like)
+                ->orWhereHas('account', fn ($a) => $a->where('email', 'ilike', $like))))
+            ->when($status === 'suspended', fn ($query) => $query->where('status', 'active')->whereHas('account', fn ($a) => $a->whereNotNull('disabled_at')))
+            ->when($status !== null && $status !== 'suspended', fn ($query) => $query->where('status', $status))
+            ->orderBy('full_name')->orderBy('id')
+            ->paginate(25)->withQueryString();
+
         return Inertia::render('Admin/Employee/Index', [
+            'can' => ['accounts' => $request->user('admin')->canAccess('employees.accounts'), 'discipline' => $request->user('admin')->canAccess('employees.discipline')],
+            'paging' => ['total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'links' => $page->linkCollection()->all()],
             'department' => $department,
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
-            'employees' => Employee::query()
-                ->with(['department:id,name', 'designation:id,name', 'employmentType:id,name', 'manager:id,full_name', 'account:id,disabled_at'])
-                ->when($department, fn ($q) => $q->inDepartments([(int) $department]))
-                ->orderBy('full_name')
-                ->get()
+            'filters' => ['q' => $q, 'status' => $status ?? ''],
+            'employees' => $page->getCollection()
                 ->map(fn (Employee $e): array => [
                     'id' => $e->id,
                     'code' => $e->employee_code,
@@ -67,6 +81,7 @@ class EmployeeController extends Controller
      */
     public function suspend(Request $request): RedirectResponse
     {
+        $this->mayManageAccounts($request);
         $validated = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:100'], 'ids.*' => ['integer'], 'reason' => ['required', 'string', 'max:500']]);
         $me = $request->user('admin');
         $count = 0;
@@ -94,6 +109,7 @@ class EmployeeController extends Controller
 
     public function reinstate(Request $request): RedirectResponse
     {
+        $this->mayManageAccounts($request);
         $ids = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:100'], 'ids.*' => ['integer']])['ids'];
         $me = $request->user('admin');
 
@@ -121,13 +137,22 @@ class EmployeeController extends Controller
         return back()->with('success', $count > 0 ? "{$count} account(s) switched back on." : 'Nobody was switched back on (people who have left, and emergency suspensions, stay off).');
     }
 
-    public function create(): Response
+    /** Creating and switching off logins is a separate permission from editing records. */
+    private function mayManageAccounts(Request $request): void
     {
+        abort_unless($request->user('admin')->canAccess('employees.accounts'), 403, 'You may not create or suspend accounts.');
+    }
+
+    public function create(Request $request): Response
+    {
+        $this->mayManageAccounts($request);
+
         return Inertia::render('Admin/Employee/Form', ['employee' => null] + $this->choices());
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $this->mayManageAccounts($request);
         $validated = $request->validate($this->rules() + [
             'email' => ['required', 'email', 'max:255', Rule::unique('admin.admins', 'email')],
             'password' => ['required', Password::defaults()],
@@ -136,6 +161,8 @@ class EmployeeController extends Controller
         // One step: if the managers are refused, the new login and record are not kept either.
         $employee = DB::connection('admin')->transaction(function () use ($validated): Employee {
             $employee = $this->org->hire($validated['email'], $validated['password'], $this->profile($validated));
+            // HR chose this first password, so its owner must replace it at the first sign-in.
+            $employee->account->forceFill(['must_change_password' => true])->save();
             $this->applyManagers($employee, $validated);
 
             return $employee;
@@ -212,6 +239,7 @@ class EmployeeController extends Controller
         $hidden = $this->hiddenFrom($request);
 
         return Inertia::render('Admin/Employee/Form', [
+            'can' => ['discipline' => $request->user('admin')->canAccess('employees.discipline')],
             'hidden_fields' => $hidden,
             'employee' => array_replace([
                 'id' => $employee->id,

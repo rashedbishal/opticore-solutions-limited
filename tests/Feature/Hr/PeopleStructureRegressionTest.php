@@ -50,7 +50,7 @@ it('PS-01 refuses to change a payroll run that is waiting for approval', functio
 });
 
 it('PS-02 lets only the mother admin or a Super Admin suspend a Super Admin, and only the mother admin lift an emergency suspension', function () {
-    $hr = Admin::factory()->withPermissions(['employees'])->create();
+    $hr = Admin::factory()->withPermissions(['employees', 'employees.accounts', 'employees.discipline'])->create();
     [$super, $superEmployee] = staffMember(['full_access' => true]);
 
     $this->actingAs($hr, 'admin')->post('/admin/employees/suspend', ['ids' => [$superEmployee->id], 'reason' => 'test']);
@@ -69,7 +69,7 @@ it('PS-02 lets only the mother admin or a Super Admin suspend a Super Admin, and
 });
 
 it('PS-02 lets HR suspend and reinstate an ordinary employee', function () {
-    $hr = Admin::factory()->withPermissions(['employees'])->create();
+    $hr = Admin::factory()->withPermissions(['employees', 'employees.accounts', 'employees.discipline'])->create();
     [$person, $employee] = staffMember();
 
     $this->actingAs($hr, 'admin')->post('/admin/employees/suspend', ['ids' => [$employee->id], 'reason' => 'leave of absence']);

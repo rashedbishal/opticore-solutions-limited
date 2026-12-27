@@ -54,6 +54,35 @@ class HolidayController extends Controller
     }
 
     /**
+     * Change a holiday. A holiday that has already passed keeps its date and kind (attendance, leave and pay for that
+     * day were worked out with it); only its name can be corrected.
+     */
+    public function update(Request $request, CompanyHoliday $holiday, OrderNotifications $notifications): RedirectResponse
+    {
+        $validated = $request->validate([
+            'holiday_on' => ['required', 'date_format:Y-m-d', Rule::unique('admin.company_holidays', 'holiday_on')->ignore($holiday->id)],
+            'name' => ['required', 'string', 'max:120'],
+            'is_optional' => ['boolean'],
+        ]);
+        $validated['is_optional'] = (bool) ($validated['is_optional'] ?? false);
+        $past = $holiday->holiday_on->toDateString() < now('Asia/Dhaka')->toDateString();
+
+        if ($past && ($validated['holiday_on'] !== $holiday->holiday_on->toDateString() || $validated['is_optional'] !== $holiday->is_optional)) {
+            return back()->withErrors(['holiday_on' => 'This holiday has already passed, so its date and kind cannot change. Only the name can.']);
+        }
+
+        $moved = $validated['holiday_on'] !== $holiday->holiday_on->toDateString() || (! $validated['is_optional'] && $holiday->is_optional);
+        $holiday->update($validated);
+
+        // A holiday that now closes the office on a new day: deadlines there are worth a second look.
+        if ($moved && ! $holiday->is_optional) {
+            $this->warnProjectManagers($holiday->fresh(), $notifications);
+        }
+
+        return back()->with('success', 'Holiday saved.');
+    }
+
+    /**
      * Deadlines that land on a new holiday: suggest the next day to the PM (ATT-30).
      */
     private function warnProjectManagers(CompanyHoliday $holiday, OrderNotifications $notifications): void

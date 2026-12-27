@@ -30,7 +30,7 @@ function employeePayload($test, array $overrides = []): array
 }
 
 beforeEach(function () {
-    $this->hr = Admin::factory()->withPermissions(['employees'])->create(['name' => 'HR Head']);
+    $this->hr = Admin::factory()->withPermissions(['employees', 'employees.accounts', 'employees.discipline'])->create(['name' => 'HR Head']);
     $this->video = Department::create(['name' => 'Video']);
     $this->design = Department::create(['name' => 'Design']);
     $this->editor = Designation::create(['name' => 'Editor']);

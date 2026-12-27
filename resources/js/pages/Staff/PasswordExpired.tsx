@@ -1,6 +1,10 @@
 import { Head, router, useForm } from '@inertiajs/react';
 
-export default function PasswordExpired() {
+export default function PasswordExpired({
+    first = false,
+}: {
+    first?: boolean;
+}) {
     const form = useForm({
         current_password: '',
         password: '',
@@ -19,11 +23,14 @@ export default function PasswordExpired() {
                 className="neo-panel w-full max-w-sm space-y-3 rounded-2xl p-8"
             >
                 <h1 className="text-2xl font-black">
-                    Time to change your password
+                    {first
+                        ? 'Choose your own password'
+                        : 'Time to change your password'}
                 </h1>
                 <p className="text-sm">
-                    Passwords are changed every few months to keep accounts
-                    safe.
+                    {first
+                        ? 'HR set your first password, so someone else knows it. Replace it with one only you know.'
+                        : 'Passwords are changed every few months to keep accounts safe.'}
                 </p>
                 {(
                     [
