@@ -1,0 +1,211 @@
+import type { Page } from '@playwright/test';
+import { as, expect, open, test } from './helpers';
+
+const PHONE = { width: 375, height: 667 };
+
+test.describe('staff', () => {
+    test.use(as('staff'));
+    const nav = (page: Page) =>
+        page.getByRole('navigation', { name: 'Staff portal' });
+
+    test('1.4.1 every navigation item opens its page and is marked', async ({
+        page,
+    }) => {
+        test.setTimeout(90_000);
+        await open(page, '/staff');
+        const hrefs = await nav(page)
+            .locator('a')
+            .evaluateAll((all) => all.map((a) => a.getAttribute('href') ?? ''));
+        expect(hrefs.length).toBeGreaterThan(10);
+
+        for (const href of hrefs) {
+            const link = nav(page).locator(`a[href="${href}"]`);
+            await link.click();
+            await expect(page).toHaveURL(new RegExp(`${href}$`));
+            await expect(page.locator('main h1').first()).toBeVisible();
+            await expect(
+                nav(page).locator('[aria-current="page"]'),
+            ).toHaveCount(1);
+            await expect(link).toHaveAttribute('aria-current', 'page');
+            // blue: clearly more blue than red
+            const [r, , b] = await link.evaluate((el) =>
+                getComputedStyle(el)
+                    .backgroundColor.match(/[\d.]+/g)!
+                    .map(Number),
+            );
+            expect(b, `${href} is not blue`).toBeGreaterThan(r + 60);
+        }
+    });
+
+    test.describe('phone', () => {
+        test.use({ viewport: PHONE });
+
+        test('1.4.2 the list closes after a choice, outside and with Escape', async ({
+            page,
+        }) => {
+            await open(page, '/staff');
+            const button = page.locator('[aria-controls="staff-menu"]');
+            await expect(button).toHaveText(/Home/);
+
+            await button.click();
+            await expect(nav(page)).toBeVisible();
+            await nav(page).getByRole('link', { name: 'Leave' }).click();
+            await expect(page).toHaveURL(/\/staff\/leave$/);
+            await expect(button).toHaveText(/Leave/);
+            await expect(nav(page)).toBeHidden();
+
+            await button.click();
+            await expect(nav(page)).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(nav(page)).toBeHidden();
+            await expect(button).toBeFocused();
+
+            await button.click();
+            await expect(nav(page)).toBeVisible();
+            await page.mouse.click(PHONE.width / 2, PHONE.height - 12);
+            await expect(nav(page)).toBeHidden();
+        });
+    });
+});
+
+test.describe('client', () => {
+    test.use(as('client'));
+
+    test('1.4.3 every header link opens its page', async ({ page }) => {
+        await open(page, '/dashboard');
+        const links = page.locator('header nav a:visible');
+        const hrefs = await links.evaluateAll((all) =>
+            all.map((a) => a.getAttribute('href') ?? ''),
+        );
+        expect(hrefs.length).toBeGreaterThanOrEqual(6);
+
+        for (const href of hrefs) {
+            await open(page, '/dashboard');
+            await page
+                .locator(`header nav a[href="${href}"]:visible`)
+                .first()
+                .click();
+            await expect(page).toHaveURL((url) => url.pathname === href);
+            await expect(page.locator('h1').first()).toBeAttached();
+            await expect(page).not.toHaveTitle(/40\d|500/);
+        }
+    });
+
+    test('1.4.4 on a tablet the menu button is shown and the logo is whole', async ({
+        page,
+    }) => {
+        for (const width of [768, 820, 912, 1023]) {
+            await page.setViewportSize({ width, height: 1100 });
+            await open(page, '/dashboard');
+            await expect(
+                page.getByRole('button', { name: 'Open navigation menu' }),
+            ).toBeInViewport();
+            const ratio = await page
+                .locator('header img:visible')
+                .first()
+                .evaluate((el) => {
+                    const style = getComputedStyle(el);
+
+                    return (
+                        (el.clientWidth -
+                            parseFloat(style.paddingLeft) -
+                            parseFloat(style.paddingRight)) /
+                        (el.clientHeight -
+                            parseFloat(style.paddingTop) -
+                            parseFloat(style.paddingBottom))
+                    );
+                });
+            // the file is 623 by 168
+            expect(Math.abs(ratio - 623 / 168)).toBeLessThan(0.4);
+        }
+    });
+
+    test('1.4.5 on a phone, focus follows the menu', async ({ page }) => {
+        await page.setViewportSize(PHONE);
+        await open(page, '/dashboard');
+        await page
+            .getByRole('button', { name: 'Open navigation menu' })
+            .click();
+        await expect(
+            page.getByRole('button', { name: 'Close navigation menu' }),
+        ).toBeFocused();
+        await expect(page.getByText('Appearance')).toBeVisible();
+        await page.keyboard.press('Tab');
+        expect(
+            await page.evaluate(
+                () =>
+                    !!document.activeElement?.closest('.z-60') &&
+                    document.activeElement.tagName === 'A',
+            ),
+        ).toBe(true);
+        await page.keyboard.press('Escape');
+        await expect(
+            page.getByRole('button', { name: 'Open navigation menu' }),
+        ).toBeFocused();
+    });
+
+    test('1.4.6 every footer link leads to a real page', async ({ page }) => {
+        await open(page, '/dashboard');
+        const links = await page.locator('footer a').evaluateAll((all) =>
+            all.map((a) => ({
+                href: (a as HTMLAnchorElement).href,
+                target: a.getAttribute('target'),
+                name: (
+                    a.getAttribute('aria-label') ??
+                    a.querySelector('img')?.alt ??
+                    a.textContent ??
+                    ''
+                ).trim(),
+            })),
+        );
+        expect(links.length).toBeGreaterThan(20);
+
+        for (const link of links) {
+            expect(link.name, `${link.href} has no name`).not.toBe('');
+
+            if (/^(mailto|tel):/.test(link.href)) {
+                continue;
+            }
+
+            if (new URL(link.href).origin !== new URL(page.url()).origin) {
+                expect(link.target, link.href).toBe('_blank');
+                expect(link.href).toMatch(/^https:/);
+                continue;
+            }
+
+            const reply = await page.request.get(link.href);
+            expect(reply.status(), link.href).toBe(200);
+        }
+
+        for (const [name, host] of [
+            ['Facebook', 'facebook.com'],
+            ['Instagram', 'instagram.com'],
+            ['LinkedIn', 'linkedin.com'],
+            ['YouTube', 'youtube.com'],
+        ]) {
+            expect(links.find((l) => l.name.includes(name))?.href).toContain(
+                host,
+            );
+        }
+    });
+
+    test('1.4.7 on a very tall screen the footer stands at the bottom', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1440, height: 3200 });
+        await open(page, '/profile');
+        await expect
+            .poll(() =>
+                page.evaluate(() => {
+                    const footer = document.querySelector('footer')!;
+
+                    return Math.round(
+                        document.documentElement.scrollHeight -
+                            footer.getBoundingClientRect().bottom -
+                            scrollY,
+                    );
+                }),
+            )
+            .toBeLessThanOrEqual(1);
+    });
+});

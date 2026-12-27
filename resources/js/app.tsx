@@ -94,6 +94,25 @@ if (typeof window !== 'undefined') {
             window.location.assign('/');
         }
     });
+
+    // After signing out, the browser's Back button must not bring the last pages back: Inertia keeps their contents in
+    // the history. The page that follows is opened as a new document, so Back asks the server, which asks to sign in.
+    let signedOut = false;
+
+    router.on('success', () => {
+        if (signedOut) {
+            window.location.replace(window.location.href);
+        }
+    });
+    router.on('start', (event) => {
+        const { method, url } = event.detail.visit;
+        signedOut = method === 'post' && url.pathname.endsWith('/logout');
+    });
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted && signedOut) {
+            window.location.reload();
+        }
+    });
 }
 
 createInertiaApp({

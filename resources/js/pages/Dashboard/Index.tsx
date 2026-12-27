@@ -263,7 +263,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                                         {stateLabel(task)}
                                                     </span>
                                                 </div>
-                                                <p className="text-xs font-medium tracking-widest text-zinc-500 uppercase">
+                                                <p className="text-xs font-medium tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
                                                     {task.sub_category
                                                         ? task.sub_category.name
                                                         : task.category}{' '}

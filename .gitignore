@@ -57,3 +57,6 @@ boost.json
 
 # Third-party reference footage for the redesign; local only, never commit
 /docs/frontend-redesign/archive/references/jelly/
+
+# Signed-in sessions of the frontend tests
+/e2e/frontend/.sessions/

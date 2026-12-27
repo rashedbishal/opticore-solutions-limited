@@ -370,3 +370,8 @@ html:not(.cms-gl)
         display: none;
     }
 }
+
+/* the initial in the sidebar's round badge: white on blue */
+.cms-side-user .rounded-full.text-white {
+    color: #fff !important;
+}

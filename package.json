@@ -13,7 +13,8 @@
         "types:check": "tsc --noEmit",
         "icons:build": "node scripts/icons/build-lucide-icons.mjs",
         "test": "vitest",
-        "test:e2e": "playwright test",
+        "test:e2e": "playwright test --project=chromium",
+        "test:frontend": "playwright test --project=frontend --workers=2",
         "perf:bundle-check": "node scripts/perf/check-bundle-size.mjs"
     },
     "devDependencies": {
