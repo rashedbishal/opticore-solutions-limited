@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\InvoicePaymentAttempt;
+use App\Models\User;
 use App\Support\Invoicing\OnlinePayments;
+use App\Support\PaymentReturnToken;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -36,6 +39,7 @@ class InvoicePaymentController extends Controller
             return redirect()->route('invoices.index')->with('error', 'We could not find that payment.');
         }
 
+        $this->signBackIn($request, $attempt);
         $result = $this->payments->settle($attempt, $request->all());
 
         return redirect()->route('invoices.show', $attempt->invoice_id)->with(
@@ -79,8 +83,31 @@ class InvoicePaymentController extends Controller
         }
 
         $this->payments->close($attempt, $status);
+        $this->signBackIn($request, $attempt);
 
         return redirect()->route('invoices.show', $attempt->invoice_id)->with('error', $message);
+    }
+
+    /**
+     * The gateway sends the browser back with a cross-site POST, which does not carry the session cookie, so the
+     * client would land on the sign-in page. The one-time token that left with the payment (and comes back with it)
+     * proves this is the same browser: the client who started the payment is signed in again, once. Not used by
+     * the gateway's server notification.
+     */
+    private function signBackIn(Request $request, InvoicePaymentAttempt $attempt): void
+    {
+        $genuine = PaymentReturnToken::consume($attempt->tran_id, $request->input('value_c'));
+
+        if (! $genuine || Auth::guard('web')->check() || $attempt->user_id === null) {
+            return;
+        }
+
+        $user = User::query()->find($attempt->user_id);
+
+        if ($user !== null && (string) $user->company_id === (string) $attempt->company_id) {
+            Auth::guard('web')->login($user);
+            $request->session()->regenerate();
+        }
     }
 
     private function attempt(Request $request): ?InvoicePaymentAttempt
