@@ -36,12 +36,13 @@ class EmployeeController extends Controller
     public function index(Request $request): Response
     {
         $department = $request->integer('department') ?: null;
+        $leaders = Department::query()->whereNotNull('team_leader_employee_id')->pluck('team_leader_employee_id')->flip();
 
         return Inertia::render('Admin/Employee/Index', [
             'department' => $department,
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
             'employees' => Employee::query()
-                ->with(['department:id,name', 'designation:id,name', 'employmentType:id,name', 'manager:id,full_name'])
+                ->with(['department:id,name', 'designation:id,name', 'employmentType:id,name', 'manager:id,full_name', 'account:id,disabled_at'])
                 ->when($department, fn ($q) => $q->inDepartments([(int) $department]))
                 ->orderBy('full_name')
                 ->get()
@@ -54,7 +55,7 @@ class EmployeeController extends Controller
                     'type' => $e->employmentType->name,
                     'manager' => $e->manager?->full_name,
                     'status' => $e->status,
-                    'team_leader' => $e->isTeamLeader(),
+                    'team_leader' => $leaders->has($e->id),
                     'suspended' => $e->status === 'active' && $e->account?->disabled_at !== null,
                 ]),
         ]);
@@ -73,8 +74,12 @@ class EmployeeController extends Controller
         Employee::query()->whereIn('id', $validated['ids'])->where('status', 'active')->with('account')->get()->each(function (Employee $e) use ($me, $validated, &$count): void {
             $account = $e->account;
 
-            // Never the person doing it, nor the mother admin.
+            // Never the person doing it, nor the mother admin, and only the mother admin or a Super Admin may switch off a Super Admin.
             if ($account === null || $account->is($me) || $account->isMotherAdmin() || $account->disabled_at !== null) {
+                return;
+            }
+
+            if ($account->full_access && ! $me->isMotherAdmin() && ! $me->full_access) {
                 return;
             }
 
@@ -90,24 +95,30 @@ class EmployeeController extends Controller
     public function reinstate(Request $request): RedirectResponse
     {
         $ids = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:100'], 'ids.*' => ['integer']])['ids'];
+        $me = $request->user('admin');
 
         // Only people still working here: someone who left stays switched off.
         $count = 0;
 
-        Employee::query()->whereIn('id', $ids)->where('status', 'active')->with('account')->get()->each(function (Employee $e) use (&$count): void {
+        Employee::query()->whereIn('id', $ids)->where('status', 'active')->with('account')->get()->each(function (Employee $e) use (&$count, $me): void {
             $account = $e->account;
 
             if ($account === null || $account->disabled_at === null) {
                 return;
             }
 
+            // An emergency suspension (mother admin) is lifted only from the Emergency page.
+            if ($account->emergency_suspended && ! $me->isMotherAdmin()) {
+                return;
+            }
+
             $reason = $account->suspension_reason;
-            $account->forceFill(['disabled_at' => null, 'suspension_reason' => null])->save();
+            $account->forceFill(['disabled_at' => null, 'suspension_reason' => null, 'emergency_suspended' => false])->save();
             app(AuditLogger::class)->record($account, 'reinstated', ['suspension_reason' => $reason], [], 'Switched back on');
             $count++;
         });
 
-        return back()->with('success', $count > 0 ? "{$count} account(s) switched back on." : 'Nobody was switched back on (people who have left stay off).');
+        return back()->with('success', $count > 0 ? "{$count} account(s) switched back on." : 'Nobody was switched back on (people who have left, and emergency suspensions, stay off).');
     }
 
     public function create(): Response
@@ -122,9 +133,13 @@ class EmployeeController extends Controller
             'password' => ['required', Password::defaults()],
         ]);
 
-        $employee = $this->org->hire($validated['email'], $validated['password'], $this->profile($validated));
+        // One step: if the managers are refused, the new login and record are not kept either.
+        $employee = DB::connection('admin')->transaction(function () use ($validated): Employee {
+            $employee = $this->org->hire($validated['email'], $validated['password'], $this->profile($validated));
+            $this->applyManagers($employee, $validated);
 
-        $this->applyManagers($employee, $validated);
+            return $employee;
+        });
 
         return redirect()->route('admin.employees.edit', $employee)->with('success', "{$employee->full_name} was added. Give them CMS access under Admins if they need it.");
     }
@@ -151,7 +166,7 @@ class EmployeeController extends Controller
      */
     public function offDays(Request $request, Employee $employee): RedirectResponse
     {
-        $validated = $request->validate(['own' => ['required', 'boolean'], 'days' => ['array'], 'days.*' => ['integer', 'between:0,6']]);
+        $validated = $request->validate(['own' => ['required', 'boolean'], 'days' => ['array', 'max:6'], 'days.*' => ['integer', 'between:0,6', 'distinct']]);
 
         $employee->forceFill(['weekly_off_days' => $validated['own'] ? array_values(array_unique($validated['days'] ?? [])) : null])->save();
 
@@ -287,9 +302,9 @@ class EmployeeController extends Controller
             'joined_on' => ['required', 'date'],
             'probation_ends_on' => ['nullable', 'date', 'after:joined_on'],
             'contract_ends_on' => ['nullable', 'date', 'after:joined_on'],
-            'reports_to_employee_id' => ['nullable', 'integer', Rule::exists('admin.employees', 'id')->whereNull('deleted_at')],
+            'reports_to_employee_id' => ['nullable', 'integer', Rule::exists('admin.employees', 'id')->whereNull('deleted_at')->whereIn('status', ['active', 'offboarding'])],
             'secondary_manager_ids' => ['nullable', 'array', 'max:10'],
-            'secondary_manager_ids.*' => ['integer', 'distinct', Rule::exists('admin.employees', 'id')->whereNull('deleted_at')],
+            'secondary_manager_ids.*' => ['integer', 'distinct', Rule::exists('admin.employees', 'id')->whereNull('deleted_at')->whereIn('status', ['active', 'offboarding'])],
         ];
     }
 

@@ -10,6 +10,7 @@ use App\Support\MealScheduleService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 #[Signature('meal:auto-decline')]
 #[Description("Auto-decline any eligible admin who hasn't selected lunch by today's lock time.")]
@@ -32,6 +33,11 @@ class AutoDeclineMealSelections extends Command
             return self::SUCCESS;
         }
 
+        // Everybody was dealt with already today: skip the costly look at every admin's permissions on the next runs.
+        if (Cache::get("meal:auto-declined:{$today}") === true) {
+            return self::SUCCESS;
+        }
+
         $eligibleIds = MealScheduleService::eligibleAdminIds();
 
         if ($eligibleIds === []) {
@@ -47,14 +53,15 @@ class AutoDeclineMealSelections extends Command
         $missing = array_diff($eligibleIds, $alreadyDecided);
 
         foreach ($missing as $adminId) {
-            MealSelection::create([
-                'date' => $today,
-                'admin_id' => $adminId,
+            // (someone choosing at the very same moment keeps their own choice)
+            MealSelection::query()->firstOrCreate(['date' => $today, 'admin_id' => $adminId], [
                 'status' => 'declined',
                 'is_auto_declined' => true,
                 'decided_at' => MealClock::now(),
             ]);
         }
+
+        Cache::put("meal:auto-declined:{$today}", true, now()->addHours(20));
 
         if ($missing !== []) {
             $this->info('Auto-declined '.count($missing).' admin(s) for '.$today.'.');

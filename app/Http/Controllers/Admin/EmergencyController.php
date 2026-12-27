@@ -62,7 +62,7 @@ class EmergencyController extends Controller
                 continue;
             }
 
-            $account->forceFill(['disabled_at' => now(), 'suspension_reason' => $validated['reason'], 'remember_token' => null])->save();
+            $account->forceFill(['disabled_at' => now(), 'suspension_reason' => $validated['reason'], 'emergency_suspended' => true, 'remember_token' => null])->save();
             $account->tokens()->delete();
             app(AuditLogger::class)->record($account, 'suspended', [], ['disabled_at' => now()->toDateTimeString()], $validated['reason']);
             $count++;
@@ -80,7 +80,7 @@ class EmergencyController extends Controller
         abort_if($account === null || $account->suspension_reason === null || $employee->status === 'former', 422);
 
         $reason = $account->suspension_reason;
-        $account->forceFill(['disabled_at' => null, 'suspension_reason' => null])->save();
+        $account->forceFill(['disabled_at' => null, 'suspension_reason' => null, 'emergency_suspended' => false])->save();
         app(AuditLogger::class)->record($account, 'reinstated', ['suspension_reason' => $reason], [], 'Login restored from the emergency controls');
 
         return back()->with('success', 'Login restored.');

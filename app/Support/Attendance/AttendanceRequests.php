@@ -7,8 +7,10 @@ use App\Models\ApprovalRequest;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceRequest;
 use App\Models\AttendanceSetting;
+use App\Models\CompanyHoliday;
 use App\Models\Employee;
 use App\Support\Approvals\ApprovalEngine;
+use App\Support\Audit\AuditLogger;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -41,7 +43,7 @@ class AttendanceRequests
             throw ValidationException::withMessages(['kind' => 'Choose correction or field work.']);
         }
 
-        if (AttendanceRequest::query()->where('employee_id', $employee->id)->where('status', 'pending')->whereDate('work_date', $day)->exists()) {
+        if (AttendanceRequest::query()->where('employee_id', $employee->id)->where('status', 'pending')->where('work_date', $day->toDateString())->exists()) {
             throw ValidationException::withMessages(['work_date' => 'You already have a request waiting for that day.']);
         }
 
@@ -80,6 +82,27 @@ class AttendanceRequests
         return $this->sync($request->refresh());
     }
 
+    /**
+     * Which of these pending requests the admin may decide (request id => true), loading the approvals once.
+     *
+     * @param  iterable<int, AttendanceRequest>  $requests
+     * @return array<int, bool>
+     */
+    public function decidable(iterable $requests, Admin $admin): array
+    {
+        $requests = collect($requests);
+        $approvals = ApprovalRequest::on('admin')->with('steps')->whereIn('id', $requests->pluck('approval_request_id')->filter())->get()->keyBy('id');
+        $result = [];
+
+        foreach ($requests as $request) {
+            $approval = $request->status === 'pending' ? $approvals->get($request->approval_request_id) : null;
+            $step = $approval?->steps->firstWhere('status', 'pending');
+            $result[$request->id] = $approval !== null && $step !== null && $this->approvals->canDecide($approval, $step, $admin);
+        }
+
+        return $result;
+    }
+
     public function mayDecide(AttendanceRequest $request, Admin $admin): bool
     {
         $approval = $request->status === 'pending' ? ApprovalRequest::on('admin')->find($request->approval_request_id) : null;
@@ -115,7 +138,9 @@ class AttendanceRequests
         $hours = $settings->hoursOn($date);
         $start = $request->kind === 'field' ? $hours['start'] : $request->new_start;
         $end = $request->kind === 'field' ? $hours['end'] : $request->new_end;
-        $existing = AttendanceRecord::query()->where('employee_id', $request->employee_id)->whereDate('work_date', $date)->first();
+        $existing = AttendanceRecord::query()->where('employee_id', $request->employee_id)->where('work_date', $date)->first();
+        // A correction on a weekly off day or a holiday is still work on an off day (it is paid as the admin set).
+        $offDay = in_array(Carbon::parse($date)->dayOfWeek, Employee::query()->find($request->employee_id)?->offDays() ?? $settings->weekly_off_days, true) || CompanyHoliday::closedOn($date) !== null;
         $values = [
             'started_at' => $at((string) $start),
             'ended_at' => $at((string) $end),
@@ -126,6 +151,9 @@ class AttendanceRequests
 
         $existing !== null
             ? $existing->update($values)
-            : AttendanceRecord::create($values + ['employee_id' => $request->employee_id, 'work_date' => $date, 'is_off_day' => false]);
+            : AttendanceRecord::create($values + ['employee_id' => $request->employee_id, 'work_date' => $date, 'is_off_day' => $offDay]);
+
+        // The record itself is not audited (every sign-in would write one), so a manual change is written down here.
+        app(AuditLogger::class)->record($request, 'attendance_applied', $existing === null ? [] : ['started_at' => (string) $existing->started_at, 'ended_at' => (string) $existing->ended_at], ['date' => $date, 'start' => $start, 'end' => $end, 'kind' => $request->kind], $request->reason);
     }
 }

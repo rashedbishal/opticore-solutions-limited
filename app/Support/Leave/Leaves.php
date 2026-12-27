@@ -40,7 +40,7 @@ class Leaves
     public function used(Employee $employee, int $leaveTypeId, int $year): string
     {
         return (string) (float) (LeaveRequest::query()->where('employee_id', $employee->id)->where('leave_type_id', $leaveTypeId)
-            ->whereIn('status', LeaveRequest::COUNTED)->whereYear('from_date', $year)->sum('days'));
+            ->whereIn('status', LeaveRequest::COUNTED)->whereBetween('from_date', [sprintf('%04d-01-01', $year), sprintf('%04d-12-31', $year)])->sum('days'));
     }
 
     public function balance(Employee $employee, int $leaveTypeId, int $year): string
@@ -101,14 +101,17 @@ class Leaves
             throw ValidationException::withMessages(['leave_type_id' => 'Choose a leave type.']);
         }
 
-        if (LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', LeaveRequest::COUNTED)
-            ->whereDate('from_date', '<=', $to)->whereDate('to_date', '>=', $from)->exists()) {
-            throw ValidationException::withMessages(['from_date' => 'You already have leave on some of those days.']);
-        }
-
         $approverAccount = null;
 
         $created = DB::connection('admin')->transaction(function () use ($employee, $leaveTypeId, $from, $to, $halfDay, $reason, $days, $hours, &$approverAccount): LeaveRequest {
+            // The person's row is held while the checks run, so two requests sent at once cannot overlap or overdraw.
+            Employee::query()->whereKey($employee->id)->lockForUpdate()->first();
+
+            if (LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', LeaveRequest::COUNTED)
+                ->where('from_date', '<=', $to->toDateString())->where('to_date', '>=', $from->toDateString())->exists()) {
+                throw ValidationException::withMessages(['from_date' => 'You already have leave on some of those days.']);
+            }
+
             if (BigDecimal::of($this->balance($employee, $leaveTypeId, $from->year))->isLessThan($days)) {
                 throw ValidationException::withMessages(['leave_type_id' => 'You do not have enough days left of this leave this year.']);
             }
@@ -203,7 +206,7 @@ class Leaves
         $today = now(config('app.timezone'))->toDateString();
 
         return LeaveRequest::query()->where('employee_id', $employee->id)->where('status', 'approved')
-            ->whereDate('from_date', '<=', $today)->whereDate('to_date', '>=', $today)->exists();
+            ->where('from_date', '<=', $today)->where('to_date', '>=', $today)->exists();
     }
 
     /**

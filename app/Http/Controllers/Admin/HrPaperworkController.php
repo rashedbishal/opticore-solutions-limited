@@ -7,6 +7,7 @@ use App\Models\DocumentTemplate;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\ProfileChangeRequest;
+use App\Support\Audit\SensitiveView;
 use App\Support\Payroll\Payroll;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -28,11 +29,16 @@ class HrPaperworkController extends Controller
 
     public function index(): Response
     {
+        $pending = ProfileChangeRequest::query()->with('employee')->where('status', 'pending')->oldest()->get();
+
+        // The screen shows the new NID and bank numbers, so the viewing is written down (once per person).
+        $pending->pluck('employee')->filter()->unique('id')->each(fn (Employee $e) => SensitiveView::record($e));
+
         return Inertia::render('Admin/Employee/Paperwork', [
             'templates' => DocumentTemplate::query()->orderBy('title')->get(['id', 'title', 'body']),
             'placeholders' => DocumentTemplate::PLACEHOLDERS,
             'employees' => Employee::query()->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
-            'changes' => ProfileChangeRequest::query()->with('employee')->where('status', 'pending')->oldest()->get()->map(fn (ProfileChangeRequest $r): array => [
+            'changes' => $pending->filter(fn (ProfileChangeRequest $r): bool => $r->employee !== null)->map(fn (ProfileChangeRequest $r): array => [
                 'id' => $r->id,
                 'employee' => $r->employee->full_name,
                 'changes' => collect($r->changes)->map(fn (string $value, string $key): string => (self::LABELS[$key] ?? $key).": {$value}")->values()->all(),
@@ -107,9 +113,18 @@ class HrPaperworkController extends Controller
         // Nobody approves a change to their own record.
         abort_if($change->employee->admin_id === $request->user('admin')->getKey() && ! $request->user('admin')->isMotherAdmin(), 403);
 
+        // Someone who has already left cannot have their record changed any more.
+        abort_if($validated['approve'] && $change->employee->status === 'former', 422, 'This person has left, so the change cannot be applied.');
+
         DB::connection('admin')->transaction(function () use ($change, $validated, $request): void {
             if ($validated['approve']) {
-                $change->employee->update(array_intersect_key($change->changes, self::LABELS));
+                $values = array_intersect_key($change->changes, self::LABELS);
+                $change->employee->update($values);
+
+                // The login carries the name too (the normal edit keeps the two the same).
+                if (isset($values['full_name'])) {
+                    $change->employee->account()->update(['name' => $values['full_name']]);
+                }
             }
 
             $change->update(['status' => $validated['approve'] ? 'approved' : 'rejected', 'decided_by_name' => $request->user('admin')->name, 'decided_at' => now()]);

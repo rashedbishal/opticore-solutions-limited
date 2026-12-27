@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * The single row of attendance rules, set by HR.
@@ -28,6 +29,12 @@ class AttendanceSetting extends Model
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+    }
+
     protected function casts(): array
     {
         return ['weekly_off_days' => 'array'];
@@ -45,8 +52,13 @@ class AttendanceSetting extends Model
         return ['start' => $season->office_start ?? $this->office_start, 'end' => $season->office_end ?? $this->office_end];
     }
 
+    private const CACHE_KEY = 'attendance.settings';
+
     public static function current(): self
     {
-        return self::query()->first() ?? self::create(['weekly_off_days' => [5]]);
+        // Read many times in a request (payroll counts it once per person); kept until the row is saved.
+        $attributes = Cache::rememberForever(self::CACHE_KEY, fn (): array => (self::query()->first() ?? self::create(['weekly_off_days' => [5]]))->getRawOriginal());
+
+        return (new self)->newFromBuilder($attributes);
     }
 }

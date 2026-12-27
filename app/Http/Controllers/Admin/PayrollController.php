@@ -9,6 +9,7 @@ use App\Models\PayItem;
 use App\Models\PayrollAdjustment;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
+use App\Models\Salary;
 use App\Models\SalaryAdvance;
 use App\Support\Audit\SensitiveView;
 use App\Support\Orders\OrderNotifications;
@@ -33,10 +34,13 @@ class PayrollController extends Controller
     {
         $employees = Employee::query()->whereIn('status', ['active', 'offboarding'])->orderBy('full_name')->get();
         $names = $employees->pluck('full_name', 'id');
+        // Each person's salary today, from one query (the latest one that has started).
+        $salaries = Salary::query()->whereIn('employee_id', $employees->pluck('id'))->where('effective_from', '<=', CarbonImmutable::now()->toDateString())
+            ->orderByDesc('effective_from')->orderByDesc('id')->get()->unique('employee_id')->keyBy('employee_id');
 
         return Inertia::render('Admin/Payroll/Index', [
-            'employees' => $employees->map(function (Employee $e): array {
-                $salary = $this->payroll->salaryOn($e, CarbonImmutable::now());
+            'employees' => $employees->map(function (Employee $e) use ($salaries): array {
+                $salary = $salaries->get($e->id);
 
                 return ['id' => $e->id, 'bank_name' => $e->bank_name, 'has_account' => $e->bank_account_number !== null, 'name' => $e->full_name, 'gross' => $salary?->gross, 'since' => $salary?->effective_from->toDateString(), 'pay_method' => $salary?->pay_method];
             })->all(),
@@ -141,7 +145,7 @@ class PayrollController extends Controller
         $validated = $request->validate(['period' => ['required', 'string'], 'festival_bonus' => ['boolean']]);
         $result = $this->payroll->generate($validated['period'], $request->user('admin'), (bool) ($validated['festival_bonus'] ?? false));
 
-        return redirect()->route('admin.payroll.show', $result['run']->id)->with('success', 'Payslips worked out.'.($result['skipped'] === [] ? '' : ' Skipped: '.implode('; ', $result['skipped']).'.'));
+        return redirect()->route('admin.payroll.show', $result['run']->id)->with('success', 'Payslips worked out.'.($result['skipped'] === [] ? '' : ' Skipped: '.implode('; ', $result['skipped']).'.').($result['warnings'] === [] ? '' : ' Check: '.implode(' ', $result['warnings'])));
     }
 
     public function show(Request $request, PayrollRun $run): Response
@@ -163,7 +167,7 @@ class PayrollController extends Controller
                 'id' => $p->id,
                 'employee' => $p->employee->full_name,
                 'gross' => $p->gross,
-                'absent' => $p->unpaid_absence_days,
+                'absent' => (string) (float) $p->unpaid_absence_days,
                 'net' => $p->net,
                 'pay_method' => $p->pay_method,
                 'cash_paid' => $p->getAttribute('cash_paid_at') !== null,
@@ -188,14 +192,15 @@ class PayrollController extends Controller
     public function adjust(Request $request, PayrollRun $run, Payslip $payslip): RedirectResponse
     {
         abort_unless($payslip->payroll_run_id === $run->id && $run->status === 'draft', 404);
+        $this->payroll->assertEditable($run);
 
         $validated = $request->validate(['label' => ['required', 'string', 'max:120'], 'amount' => ['required', 'numeric', 'not_in:0', 'between:-10000000,10000000']]);
 
         PayrollAdjustment::create($validated + ['payroll_run_id' => $run->id, 'employee_id' => $payslip->employee_id, 'added_by_name' => $request->user('admin')->name]);
 
-        $this->payroll->generate($run->period, $request->user('admin'), (bool) $run->getAttribute('festival_bonus'));
+        $result = $this->payroll->generate($run->period, $request->user('admin'), (bool) $run->getAttribute('festival_bonus'));
 
-        return back()->with('success', 'Added, and the payslips were worked out again.');
+        return back()->with('success', 'Added, and the payslips were worked out again.'.($result['warnings'] === [] ? '' : ' Check: '.implode(' ', $result['warnings'])));
     }
 
     public function requestApproval(Request $request, PayrollRun $run): RedirectResponse

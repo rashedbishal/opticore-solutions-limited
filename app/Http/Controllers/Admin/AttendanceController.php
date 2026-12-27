@@ -14,6 +14,7 @@ use App\Support\Attendance\AttendanceClock;
 use App\Support\Attendance\AttendanceRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,14 +26,20 @@ class AttendanceController extends Controller
 {
     public function index(Request $request, AttendanceClock $clock, AttendanceRequests $requests): Response
     {
-        $date = $request->validate(['date' => ['nullable', 'date']])['date'] ?? $clock->today();
+        $date = $request->validate(['date' => ['nullable', 'date_format:Y-m-d']])['date'] ?? $clock->today();
         $settings = AttendanceSetting::current();
-        $records = AttendanceRecord::query()->whereDate('work_date', $date)->get()->keyBy('employee_id');
-        $remote = RemoteWorkDay::query()->whereDate('work_date', $date)->pluck('employee_id')->all();
+        $records = AttendanceRecord::query()->where('work_date', $date)->get()->keyBy('employee_id');
+        $remote = RemoteWorkDay::query()->where('work_date', $date)->pluck('employee_id')->all();
+        // All break minutes for the day in one query (not one per person).
+        $breaks = $clock->breaksFor($records->values());
+        $overtime = OvertimeEntry::query()->whereBetween('work_date', [substr($date, 0, 7).'-01', $date])->get()->groupBy('employee_id');
+        $overtimeNames = Employee::query()->withTrashed()->whereIn('id', $overtime->keys())->pluck('full_name', 'id');
+        $waiting = AttendanceRequest::query()->with('employee')->where('status', 'pending')->get();
+        $deciders = $requests->decidable($waiting, $request->user('admin'));
 
         return Inertia::render('Admin/Attendance/Index', [
             'date' => $date,
-            'rows' => Employee::query()->whereIn('status', ['active', 'offboarding'])->orderBy('full_name')->get()->map(function (Employee $e) use ($records, $remote): array {
+            'rows' => Employee::query()->whereIn('status', ['active', 'offboarding'])->orderBy('full_name')->get()->map(function (Employee $e) use ($records, $remote, $breaks): array {
                 $r = $records->get($e->id);
 
                 return [
@@ -42,22 +49,21 @@ class AttendanceController extends Controller
                     'ended' => $r?->ended_at?->timezone(AttendanceClock::TIMEZONE)->format('H:i'),
                     'ended_by' => $r?->ended_by,
                     'late_minutes' => $r?->late_minutes,
-                    'break_minutes' => $r === null ? null : app(AttendanceClock::class)->breaks($r)['minutes'],
+                    'break_minutes' => $r === null ? null : ($breaks[$r->id]['minutes'] ?? 0),
                     'source' => $r?->start_source,
                     'is_off_day' => $r?->is_off_day,
                     'remote_day' => in_array($e->id, $remote, true),
                 ];
             })->all(),
-            'waiting' => AttendanceRequest::query()->with('employee')->where('status', 'pending')->get()
-                ->filter(fn (AttendanceRequest $r): bool => $requests->mayDecide($r, $request->user('admin')))->map(fn (AttendanceRequest $r): array => [
-                    'id' => $r->id,
-                    'employee' => $r->employee->full_name,
-                    'kind' => $r->kind,
-                    'date' => $r->work_date->toDateString(),
-                    'new_start' => $r->new_start,
-                    'new_end' => $r->new_end,
-                    'reason' => $r->reason,
-                ])->values()->all(),
+            'waiting' => $waiting->filter(fn (AttendanceRequest $r): bool => $deciders[$r->id] ?? false)->map(fn (AttendanceRequest $r): array => [
+                'id' => $r->id,
+                'employee' => $r->employee->full_name,
+                'kind' => $r->kind,
+                'date' => $r->work_date->toDateString(),
+                'new_start' => $r->new_start,
+                'new_end' => $r->new_end,
+                'reason' => $r->reason,
+            ])->values()->all(),
             'settings' => [
                 'office_start' => $settings->office_start,
                 'office_end' => $settings->office_end,
@@ -68,8 +74,7 @@ class AttendanceController extends Controller
                 'half_day_after' => (string) $settings->half_day_after,
                 'lates_per_deducted_day' => $settings->lates_per_deducted_day,
             ],
-            'extra_hours' => OvertimeEntry::query()->whereBetween('work_date', [substr($date, 0, 7).'-01', $date])->get()
-                ->groupBy('employee_id')->map(fn ($rows, $id): array => ['name' => Employee::query()->withTrashed()->whereKey($id)->value('full_name') ?? '?', 'hours' => (float) $rows->sum('hours')])->values()->all(),
+            'extra_hours' => $overtime->map(fn ($rows, $id): array => ['name' => $overtimeNames[$id] ?? '?', 'hours' => (float) $rows->sum('hours')])->values()->all(),
             'seasons' => AttendanceSeason::query()->orderByDesc('from_date')->limit(20)->get()->map(fn (AttendanceSeason $s): array => [
                 'id' => $s->id,
                 'name' => $s->name,
@@ -87,12 +92,32 @@ class AttendanceController extends Controller
             'office_start' => ['required', 'date_format:H:i'],
             'office_end' => ['required', 'date_format:H:i', 'after:office_start'],
             'grace_minutes' => ['required', 'integer', 'min:0', 'max:180'],
-            'office_ips' => ['nullable', 'string', 'max:2000'],
+            'office_ips' => ['nullable', 'string', 'max:2000', function (string $attribute, mixed $value, \Closure $fail): void {
+                // One address or range (like 203.0.113.0/24) per line: a typo here would lock every employee out.
+                foreach (preg_split('/\R/', (string) $value) ?: [] as $number => $line) {
+                    $line = trim($line);
+
+                    if ($line === '') {
+                        continue;
+                    }
+
+                    [$ip, $mask] = array_pad(explode('/', $line, 2), 2, null);
+                    $v6 = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false;
+                    $ok = filter_var($ip, FILTER_VALIDATE_IP) !== false
+                        && ($mask === null || (ctype_digit($mask) && (int) $mask <= ($v6 ? 128 : 32)));
+
+                    if (! $ok) {
+                        $fail('Line '.($number + 1).' ("'.mb_substr($line, 0, 40).'") is not an IP address or range.');
+
+                        return;
+                    }
+                }
+            }],
             'break_minutes' => ['required', 'integer', 'min:0', 'max:480'],
             'half_day_after' => ['nullable', 'date_format:H:i'],
             'lates_per_deducted_day' => ['required', 'integer', 'min:0', 'max:31'],
-            'weekly_off_days' => ['array'],
-            'weekly_off_days.*' => ['integer', 'between:0,6'],
+            'weekly_off_days' => ['array', 'max:6'],
+            'weekly_off_days.*' => ['integer', 'between:0,6', 'distinct'],
         ]);
 
         AttendanceSetting::current()->update($validated + ['weekly_off_days' => $validated['weekly_off_days'] ?? []]);
@@ -111,13 +136,20 @@ class AttendanceController extends Controller
 
     public function storeSeason(Request $request): RedirectResponse
     {
-        AttendanceSeason::create($request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'from_date' => ['required', 'date'],
-            'to_date' => ['required', 'date', 'after_or_equal:from_date'],
+            'from_date' => ['required', 'date_format:Y-m-d'],
+            'to_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:from_date'],
             'office_start' => ['required', 'date_format:H:i'],
             'office_end' => ['required', 'date_format:H:i', 'after:office_start'],
-        ]));
+        ]);
+
+        // Two seasons on the same day would leave it unclear which hours count.
+        if (AttendanceSeason::query()->where('from_date', '<=', $validated['to_date'])->where('to_date', '>=', $validated['from_date'])->exists()) {
+            return back()->withErrors(['from_date' => 'Another seasonal period already covers some of these days.']);
+        }
+
+        AttendanceSeason::create($validated);
 
         return back()->with('success', 'Seasonal hours added.');
     }
@@ -131,8 +163,8 @@ class AttendanceController extends Controller
 
     public function toggleRemote(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['employee_id' => ['required', 'integer', 'exists:admin.employees,id'], 'work_date' => ['required', 'date']]);
-        $query = RemoteWorkDay::query()->where('employee_id', $validated['employee_id'])->whereDate('work_date', $validated['work_date']);
+        $validated = $request->validate(['employee_id' => ['required', 'integer', Rule::exists('admin.employees', 'id')->whereIn('status', ['active', 'offboarding'])], 'work_date' => ['required', 'date_format:Y-m-d']]);
+        $query = RemoteWorkDay::query()->where('employee_id', $validated['employee_id'])->where('work_date', $validated['work_date']);
 
         if ($query->exists()) {
             $query->delete();

@@ -43,6 +43,8 @@ class AttendanceController extends Controller
             'status' => $r->status,
         ];
         $tz = AttendanceClock::TIMEZONE;
+        $toDecide = AttendanceRequest::query()->with('employee')->where('status', 'pending')->where('employee_id', '!=', $employee->id)->get();
+        $deciders = $requests->decidable($toDecide, $admin);
 
         return Inertia::render('Staff/Attendance', [
             'days' => AttendanceRecord::query()->where('employee_id', $employee->id)->orderByDesc('work_date')->limit(31)->get()->map(fn (AttendanceRecord $r): array => [
@@ -55,8 +57,7 @@ class AttendanceController extends Controller
             ])->all(),
             'extra' => OvertimeEntry::query()->where('employee_id', $employee->id)->orderByDesc('work_date')->limit(15)->get()->map(fn (OvertimeEntry $o): array => ['id' => $o->id, 'date' => $o->work_date->toDateString(), 'hours' => $o->hours, 'note' => $o->note])->all(),
             'mine' => AttendanceRequest::query()->with('employee')->where('employee_id', $employee->id)->latest()->limit(15)->get()->map($row)->all(),
-            'to_decide' => AttendanceRequest::query()->with('employee')->where('status', 'pending')->where('employee_id', '!=', $employee->id)->get()
-                ->filter(fn (AttendanceRequest $r): bool => $requests->mayDecide($r, $admin))->map($row)->values()->all(),
+            'to_decide' => $toDecide->filter(fn (AttendanceRequest $r): bool => $deciders[$r->id] ?? false)->map($row)->values()->all(),
         ]);
     }
 
@@ -64,7 +65,7 @@ class AttendanceController extends Controller
     {
         $validated = $request->validate([
             'kind' => ['required', 'in:correction,field'],
-            'work_date' => ['required', 'date'],
+            'work_date' => ['required', 'date_format:Y-m-d'],
             'new_start' => ['nullable', 'date_format:H:i'],
             'new_end' => ['nullable', 'date_format:H:i'],
             'reason' => ['required', 'string', 'max:500'],
@@ -88,7 +89,7 @@ class AttendanceController extends Controller
     public function overtime(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'work_date' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
+            'work_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Dhaka')->toDateString(), 'after_or_equal:'.now('Asia/Dhaka')->subDays(30)->toDateString()],
             'hours' => ['required', 'numeric', 'between:0.25,16'],
             'note' => ['required', 'string', 'max:255'],
         ]);
@@ -99,7 +100,12 @@ class AttendanceController extends Controller
             return back()->withErrors(['hours' => 'Extra hours are not recorded for your employment type.']);
         }
 
-        $entry = OvertimeEntry::query()->where('employee_id', $employee->id)->whereDate('work_date', $validated['work_date'])->first()
+        // Extra hours need a working day on record: you cannot note hours for a day you were not there.
+        if (! AttendanceRecord::query()->where('employee_id', $employee->id)->where('work_date', $validated['work_date'])->exists()) {
+            return back()->withErrors(['work_date' => 'There is no attendance for that day.']);
+        }
+
+        $entry = OvertimeEntry::query()->where('employee_id', $employee->id)->where('work_date', $validated['work_date'])->first()
             ?? new OvertimeEntry(['employee_id' => $employee->id, 'work_date' => $validated['work_date']]);
 
         $entry->fill(['hours' => $validated['hours'], 'note' => $validated['note']])->save();

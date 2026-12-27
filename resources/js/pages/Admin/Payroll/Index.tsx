@@ -64,6 +64,7 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                 <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
                     <input
                         aria-label={`New gross salary for ${e.name}`}
+                        placeholder="New gross"
                         type="number"
                         min={0}
                         value={gross}
@@ -82,6 +83,7 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                     </GlassSelect>
                     <input
                         aria-label="Effective from"
+                        title="Effective from"
                         type="date"
                         value={from}
                         onChange={(ev) => setFrom(ev.target.value)}
@@ -209,7 +211,8 @@ export default function PayrollIndex({
                             checked={bonus}
                             onChange={(e) => setBonus(e.target.checked)}
                         />
-                        Festival bonus (half a salary, after 1 year)
+                        Festival bonus (the share and months set for each
+                        employment type)
                     </label>
                     <button
                         type="button"

@@ -15,7 +15,8 @@ class JobApplicationController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/JobApplication/Index', [
-            'jobApplications' => JobApplication::latest()->paginate(10),
+            // Only what the screen shows (the stored file path stays on the server).
+            'jobApplications' => JobApplication::query()->select(['id', 'name', 'email', 'phone', 'role', 'portfolio_url', 'resume_original_name', 'created_at'])->latest()->paginate(10),
         ]);
     }
 

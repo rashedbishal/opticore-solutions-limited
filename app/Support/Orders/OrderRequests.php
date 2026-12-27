@@ -94,7 +94,8 @@ class OrderRequests
      */
     public function counselors(): Collection
     {
-        return Admin::query()->orderBy('name')->get()
+        // Permissions loaded in two queries for everybody (this runs on every CMS page), switched-off logins left out.
+        return Admin::query()->whereNull('disabled_at')->with(['roles.permissions', 'permissions'])->orderBy('name')->get()
             ->filter(fn (Admin $admin): bool => $admin->canAccess('order-requests'))
             ->values();
     }

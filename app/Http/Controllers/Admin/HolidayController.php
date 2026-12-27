@@ -22,10 +22,12 @@ class HolidayController extends Controller
     public function index(Request $request): Response
     {
         $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'between:2000,2100']])['year'] ?? now()->year);
+        $from = sprintf('%04d-01-01', $year);
+        $to = sprintf('%04d-12-31', $year);
 
         return Inertia::render('Admin/Attendance/Holidays', [
             'year' => $year,
-            'holidays' => CompanyHoliday::query()->whereYear('holiday_on', $year)->orderBy('holiday_on')->get()->map(fn (CompanyHoliday $h): array => [
+            'holidays' => CompanyHoliday::query()->whereBetween('holiday_on', [$from, $to])->orderBy('holiday_on')->get()->map(fn (CompanyHoliday $h): array => [
                 'id' => $h->id,
                 'date' => $h->holiday_on->toDateString(),
                 'name' => $h->name,
@@ -37,7 +39,7 @@ class HolidayController extends Controller
     public function store(Request $request, OrderNotifications $notifications): RedirectResponse
     {
         $validated = $request->validate([
-            'holiday_on' => ['required', 'date', Rule::unique('admin.company_holidays', 'holiday_on')],
+            'holiday_on' => ['required', 'date_format:Y-m-d', Rule::unique('admin.company_holidays', 'holiday_on')],
             'name' => ['required', 'string', 'max:120'],
             'is_optional' => ['boolean'],
         ]);
@@ -59,11 +61,14 @@ class HolidayController extends Controller
         $date = $holiday->holiday_on->toDateString();
         $next = $holiday->holiday_on->copy()->addDay();
 
-        while (CompanyHoliday::closedOn($next->toDateString()) !== null || in_array($next->dayOfWeek, AttendanceSetting::current()->weekly_off_days, true)) {
+        $off = AttendanceSetting::current()->weekly_off_days;
+
+        // (a stop after two weeks: a calendar with every day off could otherwise never end)
+        for ($tries = 0; $tries < 14 && (CompanyHoliday::closedOn($next->toDateString()) !== null || in_array($next->dayOfWeek, $off, true)); $tries++) {
             $next = $next->addDay();
         }
 
-        Project::withoutGlobalScopes()->whereDate('due_on', $date)->whereNull('delivered_at')->get()->each(function (Project $project) use ($holiday, $next, $notifications): void {
+        Project::withoutGlobalScopes()->where('due_on', $date)->whereNull('delivered_at')->get()->each(function (Project $project) use ($holiday, $next, $notifications): void {
             $manager = $project->pm_employee_id === null ? null : Employee::query()->with('account')->find($project->pm_employee_id)?->account;
 
             if ($manager !== null) {

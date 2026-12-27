@@ -55,6 +55,8 @@ class DisciplineController extends Controller
     {
         $validated = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
+        abort_if($record->withdrawn_at !== null, 422, 'This record is already withdrawn.');
+
         $record->update(['withdrawn_at' => now(), 'withdrawn_reason' => $validated['reason']]);
 
         return back()->with('success', 'Withdrawn. It stays on file, marked as withdrawn.');
