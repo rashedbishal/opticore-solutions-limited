@@ -126,6 +126,7 @@ export default function AllocationPanel({
             <div className="flex flex-wrap items-center gap-2">
                 {allocation.version !== null && (
                     <input
+                        aria-label="Why are the shares changing?"
                         className={`${INPUT} min-w-56`}
                         placeholder="Why are the shares changing?"
                         value={reason}

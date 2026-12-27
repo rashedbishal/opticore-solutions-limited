@@ -81,6 +81,10 @@ export default function DeletionRequests({
 }) {
     return (
         <div className="mx-auto max-w-3xl space-y-3 text-sm text-zinc-300">
+            <h1 className="text-2xl font-bold text-white">
+                Data deletion requests
+            </h1>
+
             <p className="text-zinc-400">
                 A client asked us to remove their personal data. Removing it
                 keeps their orders, invoices and payments, and takes the person

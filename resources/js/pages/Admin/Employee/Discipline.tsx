@@ -92,6 +92,8 @@ export default function Discipline({
             <Link href="/admin/employees" className="text-sm text-cyan-300">
                 ← Employees
             </Link>
+            <h1 className="text-2xl font-bold text-white">Warnings</h1>
+
             <form
                 onSubmit={(e) => {
                     e.preventDefault();

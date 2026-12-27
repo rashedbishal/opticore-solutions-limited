@@ -1019,7 +1019,7 @@ export default function AdminLayout({
                                 />
                                 <div className="cms-side-logo absolute inset-0 rounded-lg" />
                                 <img
-                                    src="/images/logo/opticore-ring.svg"
+                                    src="/images/logo/opticore-icon.webp"
                                     alt="Opticore"
                                     decoding="async"
                                     width={20}

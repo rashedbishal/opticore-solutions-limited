@@ -889,6 +889,7 @@ export default function SupportWidget({
                                 {/* Message bar */}
                                 <div className="relative">
                                     <input
+                                        aria-label="Attach a file"
                                         type="file"
                                         ref={fileInputRef}
                                         className="hidden"
@@ -905,6 +906,7 @@ export default function SupportWidget({
                                         <Paperclip size={18} />
                                     </button>
                                     <input
+                                        aria-label="Your message"
                                         type="text"
                                         value={newMessage}
                                         onChange={handleInputChange}

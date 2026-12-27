@@ -266,6 +266,7 @@ export default function StorageCleanup({
                     <>
                         <div className="mb-3 flex flex-wrap items-center gap-2">
                             <GlassSelect
+                                aria-label="Folder"
                                 value={folder}
                                 onChange={(e) => setFolder(e.target.value)}
                                 className="rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white [color-scheme:dark] [&_option]:bg-[#0b1024]"
@@ -312,6 +313,7 @@ export default function StorageCleanup({
                                         aria-label={`Select ${file.name}`}
                                     />
                                     <a
+                                        aria-label={`Open ${file.path.split('/').pop()}`}
                                         href={storageCleanup.preview.url({
                                             query: {
                                                 disk: file.disk,
@@ -392,6 +394,7 @@ export default function StorageCleanup({
                                 className="flex flex-wrap items-center gap-3 py-2"
                             >
                                 <a
+                                    aria-label={`Open ${item.name}`}
                                     href={bin.preview.url(item.id)}
                                     target="_blank"
                                     rel="noopener noreferrer"

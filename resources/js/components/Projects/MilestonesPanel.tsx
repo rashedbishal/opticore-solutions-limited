@@ -202,6 +202,7 @@ function Row({
                     </label>
                     {moving && (
                         <input
+                            aria-label="Why is the date moving?"
                             className={`${INPUT} min-w-60`}
                             placeholder="Why is the date moving?"
                             value={reason}
@@ -301,6 +302,7 @@ export default function MilestonesPanel({
                 }}
             >
                 <input
+                    aria-label="New milestone"
                     className={INPUT}
                     placeholder="New milestone"
                     value={name}

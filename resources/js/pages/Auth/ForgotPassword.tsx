@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Mail, ArrowRight, Loader2 } from 'lucide-react';
 import GuestLayout from '@/components/Layout/GuestLayout';
+import useHydrated from '@/hooks/useHydrated';
 
 export default function ForgotPassword({ status }: { status?: string }) {
+    const ready = useHydrated();
     const { data, setData, post, processing, errors } = useForm({
         email: '',
     });
@@ -36,25 +38,29 @@ export default function ForgotPassword({ status }: { status?: string }) {
             )}
 
             <form
+                method="post"
                 onSubmit={submit}
                 className="space-y-4 sm:space-y-6 [@media(max-height:500px)]:space-y-3"
             >
-                <div className="group relative">
-                    <div className="absolute top-1/2 left-4 -translate-y-1/2 text-theme-muted transition-colors group-focus-within:text-cyan-400 sm:left-5">
-                        <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
+                <div className="group">
+                    <div className="relative">
+                        <div className="absolute top-1/2 left-4 -translate-y-1/2 text-theme-muted transition-colors group-focus-within:text-cyan-400 sm:left-5">
+                            <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
+                        </div>
+                        <input
+                            aria-label="Email address"
+                            type="email"
+                            name="email"
+                            value={data.email}
+                            onChange={(e) => setData('email', e.target.value)}
+                            placeholder="Email Address"
+                            className="w-full rounded-xl border border-theme bg-theme-surface py-3 pr-5 pl-12 text-sm text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:rounded-2xl sm:py-4 sm:pr-6 sm:pl-14 sm:text-base [@media(max-height:500px)]:py-2"
+                            required
+                            autoFocus
+                        />
                     </div>
-                    <input
-                        type="email"
-                        name="email"
-                        value={data.email}
-                        onChange={(e) => setData('email', e.target.value)}
-                        placeholder="Email Address"
-                        className="w-full rounded-xl border border-theme bg-theme-surface py-3 pr-5 pl-12 text-sm text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:rounded-2xl sm:py-4 sm:pr-6 sm:pl-14 sm:text-base [@media(max-height:500px)]:py-2"
-                        required
-                        autoFocus
-                    />
                     {errors.email && (
-                        <p className="mt-1 ml-4 text-[10px] text-red-500 sm:mt-2 sm:text-xs">
+                        <p className="mt-1 ml-4 text-xs text-red-600 sm:mt-2 dark:text-red-400">
                             {errors.email}
                         </p>
                     )}
@@ -62,7 +68,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                 <button
                     type="submit"
-                    disabled={processing}
+                    disabled={processing || !ready}
                     className="group flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase shadow-lg transition-all hover:bg-cyan-400 hover:text-white sm:rounded-2xl sm:py-4 sm:text-sm sm:shadow-2xl [@media(max-height:500px)]:py-2"
                 >
                     {processing ? (

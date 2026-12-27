@@ -33,7 +33,7 @@ export default function Rooms({
                     <li key={r.id}>
                         <Link
                             href={`/staff/rooms/${r.id}`}
-                            className={`rounded-full border border-theme px-4 py-1 ${selected === r.id ? 'bg-foreground text-background' : ''}`}
+                            className={`inline-block max-w-full rounded-2xl border border-theme px-4 py-1.5 wrap-anywhere whitespace-normal! ${selected === r.id ? 'bg-foreground text-background' : ''}`}
                         >
                             {r.name}
                         </Link>

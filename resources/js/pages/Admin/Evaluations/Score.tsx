@@ -7,6 +7,8 @@ import adminRoutes from '@/routes/admin';
 export default function Score({ form }: { form: ScoreFormData }) {
     return (
         <div className="text-white">
+            <h1 className="sr-only">Evaluate</h1>
+
             <ScoreForm
                 form={form}
                 postUrl={adminRoutes.evaluations.save.url(form.employee.id)}

@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Mail, Lock, User, Phone, ArrowRight, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import GuestLayout from '@/components/Layout/GuestLayout';
+import useHydrated from '@/hooks/useHydrated';
 
 export default function Register({
     industries = [],
@@ -22,6 +23,7 @@ export default function Register({
         { code: '+65', label: 'SG (+65)' },
         { code: '+49', label: 'DE (+49)' },
     ];
+    const ready = useHydrated();
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
@@ -66,6 +68,7 @@ export default function Register({
             )}
 
             <form
+                method="post"
                 onSubmit={submit}
                 className="space-y-2.5 sm:space-y-3 [@media(max-height:500px)]:space-y-1.5"
             >
@@ -75,7 +78,7 @@ export default function Register({
                         className="flex items-center justify-center gap-2 rounded-xl border border-theme bg-theme-surface py-2.5 transition-colors hover:bg-theme-surface-hover sm:gap-3 sm:py-3 [@media(max-height:500px)]:py-2"
                     >
                         <img
-                            src="https://www.svgrepo.com/show/475656/google-color.svg"
+                            src="/images/icons/google.svg"
                             className="h-4 w-4 sm:h-5 sm:w-5"
                             alt="Google"
                             decoding="async"
@@ -116,6 +119,7 @@ export default function Register({
                                 <User className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Full name"
                                 type="text"
                                 name="name"
                                 value={data.name}
@@ -128,7 +132,7 @@ export default function Register({
                             />
                         </div>
                         {errors.name && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.name}
                             </p>
                         )}
@@ -140,6 +144,7 @@ export default function Register({
                                 <Mail className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Email address"
                                 type="email"
                                 name="email"
                                 value={data.email}
@@ -152,7 +157,7 @@ export default function Register({
                             />
                         </div>
                         {errors.email && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.email}
                             </p>
                         )}
@@ -165,6 +170,7 @@ export default function Register({
                             </div>
                             <div className="flex w-full overflow-hidden rounded-xl border border-theme bg-theme-surface transition-all focus-within:border-cyan-500/50">
                                 <select
+                                    aria-label="Country code"
                                     value={countryCode}
                                     onChange={(e) => {
                                         setCountryCode(e.target.value);
@@ -188,6 +194,7 @@ export default function Register({
                                     ))}
                                 </select>
                                 <input
+                                    aria-label="Phone number"
                                     type="tel"
                                     value={localPhone}
                                     onChange={(e) => {
@@ -215,7 +222,7 @@ export default function Register({
                             </div>
                         </div>
                         {errors.phone_number && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.phone_number}
                             </p>
                         )}
@@ -223,6 +230,7 @@ export default function Register({
 
                     <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
                         <input
+                            aria-label="Username (optional)"
                             type="text"
                             name="username"
                             value={data.username}
@@ -237,7 +245,7 @@ export default function Register({
                             className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
                         />
                         {errors.username && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.username}
                             </p>
                         )}
@@ -289,6 +297,7 @@ export default function Register({
                                     className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2"
                                 >
                                     <input
+                                        aria-label={label}
                                         type="text"
                                         name={field}
                                         value={data[field]}
@@ -305,7 +314,7 @@ export default function Register({
                                         className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
                                     />
                                     {errors[field] && (
-                                        <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                        <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                             {errors[field]}
                                         </p>
                                     )}
@@ -332,7 +341,7 @@ export default function Register({
                                     className="w-full text-xs text-foreground"
                                 />
                                 {errors.trade_licence && (
-                                    <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                    <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                         {errors.trade_licence}
                                     </p>
                                 )}
@@ -344,6 +353,7 @@ export default function Register({
                             </datalist>
                             <div className="group sm:col-span-2 [@media(max-height:500px)]:col-span-2">
                                 <input
+                                    aria-label="Year established"
                                     type="number"
                                     name="established_year"
                                     value={data.established_year}
@@ -359,7 +369,7 @@ export default function Register({
                                     className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-2.5 text-xs text-foreground transition-all placeholder:text-theme-subtle focus:border-cyan-500/50 focus:outline-none sm:py-3 sm:text-sm [@media(max-height:500px)]:py-1.5"
                                 />
                                 {errors.established_year && (
-                                    <p className="mt-1 ml-3 text-[10px] text-red-500">
+                                    <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                         {errors.established_year}
                                     </p>
                                 )}
@@ -373,6 +383,7 @@ export default function Register({
                                 <Lock className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Create password"
                                 type="password"
                                 name="password"
                                 value={data.password}
@@ -385,7 +396,7 @@ export default function Register({
                             />
                         </div>
                         {errors.password && (
-                            <p className="mt-1 ml-3 text-[10px] text-red-500">
+                            <p className="mt-1 ml-3 text-xs text-red-600 dark:text-red-400">
                                 {errors.password}
                             </p>
                         )}
@@ -397,6 +408,7 @@ export default function Register({
                                 <Lock className="h-4 w-4" />
                             </div>
                             <input
+                                aria-label="Confirm password"
                                 type="password"
                                 name="password_confirmation"
                                 value={data.password_confirmation}
@@ -443,7 +455,7 @@ export default function Register({
 
                 <button
                     type="submit"
-                    disabled={processing}
+                    disabled={processing || !ready}
                     className="group flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase shadow-lg transition-all hover:bg-cyan-400 hover:text-white sm:py-3.5 sm:text-sm [@media(max-height:500px)]:py-2"
                 >
                     {processing ? (

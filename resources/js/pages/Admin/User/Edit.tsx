@@ -113,10 +113,14 @@ export default function UserEdit({
                     {canEditProfile ? (
                         <>
                             <div>
-                                <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                <label
+                                    htmlFor="user-edit-name"
+                                    className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                                >
                                     Name
                                 </label>
                                 <input
+                                    id="user-edit-name"
                                     aria-label="Name"
                                     type="text"
                                     value={data.name}
@@ -128,10 +132,14 @@ export default function UserEdit({
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                <label
+                                    htmlFor="user-edit-email"
+                                    className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                                >
                                     Email
                                 </label>
                                 <input
+                                    id="user-edit-email"
                                     aria-label="Email"
                                     type="email"
                                     value={data.email}
@@ -143,10 +151,14 @@ export default function UserEdit({
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
+                                <label
+                                    htmlFor="user-edit-password"
+                                    className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                                >
                                     Password (Leave blank to keep current)
                                 </label>
                                 <input
+                                    id="user-edit-password"
                                     aria-label="Password (Leave blank to keep current)"
                                     type="password"
                                     value={data.password}

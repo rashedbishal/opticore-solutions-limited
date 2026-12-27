@@ -18,6 +18,8 @@ export default function Credentials({ items }: { items: Item[] }) {
 
     return (
         <div className="mx-auto max-w-3xl space-y-4 text-sm text-zinc-300">
+            <h1 className="text-2xl font-bold text-white">Who Are We? items</h1>
+
             <p className="text-zinc-400">
                 These appear on the "Who Are We?" page after the usual content:
                 awards, certificates, partners and so on.

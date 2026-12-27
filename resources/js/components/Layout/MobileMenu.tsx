@@ -235,16 +235,16 @@ export default function MobileMenu({ url, open, onClose }: MobileMenuProps) {
                                 className="inline-flex items-center"
                             >
                                 <img
-                                    src="/images/logo/opticore.webp"
+                                    src="/images/logo/opticore-logo.webp"
                                     alt="Opticore Solutions"
                                     decoding="async"
-                                    className="block h-14 w-auto dark:hidden"
+                                    className="block h-10 w-auto dark:hidden"
                                 />
                                 <img
-                                    src="/images/logo/opticore-white.webp"
+                                    src="/images/logo/opticore-logo-dark.webp"
                                     alt="Opticore Solutions"
                                     decoding="async"
-                                    className="hidden h-14 w-auto dark:block"
+                                    className="hidden h-10 w-auto dark:block"
                                 />
                             </Link>
                         </div>

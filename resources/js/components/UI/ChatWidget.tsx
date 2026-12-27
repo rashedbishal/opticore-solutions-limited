@@ -333,7 +333,7 @@ setSessionId(data.session_id);
                         <div className="border-theme bg-background border-t p-4 shrink-0">
                             <div className="flex gap-2">
                                 <div className="relative flex-1 group">
-                                    <input
+                                    <input aria-label="Your message"
                                         ref={inputRef}
                                         type="text"
                                         value={input}

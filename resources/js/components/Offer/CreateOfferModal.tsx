@@ -677,11 +677,15 @@ export default function CreateOfferModal({
 
                             {/* Description */}
                             <div className="mb-4">
-                                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                                <label
+                                    htmlFor="offer-create-offer-modal-description"
+                                    className="mb-1.5 block text-xs font-medium text-zinc-300"
+                                >
                                     Description{' '}
                                     <span className="text-red-400">*</span>
                                 </label>
                                 <textarea
+                                    id="offer-create-offer-modal-description"
                                     value={description}
                                     onChange={(e) =>
                                         setDescription(e.target.value)
@@ -737,7 +741,10 @@ export default function CreateOfferModal({
                                     <div className="grid grid-cols-3 gap-3">
                                         {/* Price */}
                                         <div>
-                                            <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300">
+                                            <label
+                                                htmlFor="offer-create-offer-modal-price"
+                                                className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300"
+                                            >
                                                 <DollarSign
                                                     size={11}
                                                     className="text-green-400"
@@ -748,6 +755,7 @@ export default function CreateOfferModal({
                                                 </span>
                                             </label>
                                             <input
+                                                id="offer-create-offer-modal-price"
                                                 type="number"
                                                 min="0"
                                                 step="0.01"
@@ -771,7 +779,10 @@ export default function CreateOfferModal({
 
                                         {/* Delivery */}
                                         <div>
-                                            <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300">
+                                            <label
+                                                htmlFor="offer-create-offer-modal-delivery"
+                                                className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300"
+                                            >
                                                 <Clock
                                                     size={11}
                                                     className="text-blue-400"
@@ -782,6 +793,7 @@ export default function CreateOfferModal({
                                                 </span>
                                             </label>
                                             <input
+                                                id="offer-create-offer-modal-delivery"
                                                 type="number"
                                                 min="1"
                                                 max="365"
@@ -807,7 +819,10 @@ export default function CreateOfferModal({
 
                                         {/* Revisions */}
                                         <div>
-                                            <label className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300">
+                                            <label
+                                                htmlFor="offer-create-offer-modal-revisions"
+                                                className="mb-1.5 flex items-center gap-1 text-xs font-medium text-zinc-300"
+                                            >
                                                 <RotateCcw
                                                     size={11}
                                                     className="text-purple-400"
@@ -815,6 +830,7 @@ export default function CreateOfferModal({
                                                 Revisions
                                             </label>
                                             <input
+                                                id="offer-create-offer-modal-revisions"
                                                 type="number"
                                                 min="0"
                                                 value={revisions}
@@ -860,6 +876,7 @@ export default function CreateOfferModal({
                                         </label>
                                         {hasExpiry && (
                                             <input
+                                                aria-label="Offer expiry date"
                                                 type="date"
                                                 value={expiresAt}
                                                 onChange={(e) =>
@@ -907,6 +924,7 @@ export default function CreateOfferModal({
                                             {/* Name */}
                                             <div className="mb-3">
                                                 <input
+                                                    aria-label="Milestone name"
                                                     type="text"
                                                     value={milestone.name}
                                                     onChange={(e) =>
@@ -941,6 +959,7 @@ export default function CreateOfferModal({
                                             {/* Description */}
                                             <div className="mb-3">
                                                 <textarea
+                                                    aria-label="Milestone description (optional)"
                                                     value={
                                                         milestone.description
                                                     }
@@ -968,6 +987,7 @@ export default function CreateOfferModal({
                                                         Price *
                                                     </label>
                                                     <input
+                                                        aria-label="Price"
                                                         type="number"
                                                         min="0"
                                                         step="0.01"
@@ -998,6 +1018,7 @@ export default function CreateOfferModal({
                                                         Days *
                                                     </label>
                                                     <input
+                                                        aria-label="Days"
                                                         type="number"
                                                         min="1"
                                                         value={
@@ -1029,6 +1050,7 @@ export default function CreateOfferModal({
                                                         Revisions
                                                     </label>
                                                     <input
+                                                        aria-label="Revisions"
                                                         type="number"
                                                         min="0"
                                                         value={

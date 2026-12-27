@@ -70,6 +70,12 @@ export function JobListingForm({
                 onSubmit={submit}
                 className={onDone ? 'space-y-6' : 'mx-auto max-w-3xl space-y-6'}
             >
+                {!onDone && (
+                    <h1 className="text-2xl font-bold text-white">
+                        {jobListing ? 'Edit Job Listing' : 'Add Job Listing'}
+                    </h1>
+                )}
+
                 <div
                     className={
                         onDone

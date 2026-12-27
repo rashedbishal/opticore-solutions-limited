@@ -207,22 +207,22 @@ export default function Footer() {
                                 className="inline-flex items-center text-theme"
                             >
                                 <img
-                                    src="/images/logo/opticore.webp"
+                                    src="/images/logo/opticore-logo.webp"
                                     alt="Opticore Solutions"
-                                    width={180}
-                                    height={64}
+                                    width={623}
+                                    height={168}
                                     loading="lazy"
                                     decoding="async"
-                                    className="h-16 w-auto shrink-0 object-contain dark:hidden"
+                                    className="h-11 w-auto shrink-0 object-contain dark:hidden"
                                 />
                                 <img
-                                    src="/images/logo/opticore-white.webp"
+                                    src="/images/logo/opticore-logo-dark.webp"
                                     alt="Opticore Solutions"
-                                    width={180}
-                                    height={64}
+                                    width={623}
+                                    height={168}
                                     loading="lazy"
                                     decoding="async"
-                                    className="hidden h-16 w-auto shrink-0 object-contain dark:block"
+                                    className="hidden h-11 w-auto shrink-0 object-contain dark:block"
                                 />
                             </Link>
                             <p className="max-w-sm text-sm leading-7 text-theme-muted">
@@ -251,6 +251,7 @@ export default function Footer() {
                                     </p>
                                     <div className="flex gap-2">
                                         <input
+                                            aria-label="Email address for the newsletter"
                                             type="email"
                                             value={email}
                                             onChange={handleEmailChange}

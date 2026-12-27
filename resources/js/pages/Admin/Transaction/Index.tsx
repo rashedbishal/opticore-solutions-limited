@@ -377,8 +377,14 @@ export default function TransactionIndex({
                 <form onSubmit={applyFilters} className="space-y-3">
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="shrink-0">
-                            <label className={labelClasses}>Status</label>
+                            <label
+                                htmlFor="transaction-index-status"
+                                className={labelClasses}
+                            >
+                                Status
+                            </label>
                             <GlassSelect
+                                id="transaction-index-status"
                                 aria-label="Status"
                                 value={filterForm.status}
                                 onChange={(e) =>
@@ -405,8 +411,14 @@ export default function TransactionIndex({
                         </div>
 
                         <div className="w-40">
-                            <label className={labelClasses}>From</label>
+                            <label
+                                htmlFor="transaction-index-from"
+                                className={labelClasses}
+                            >
+                                From
+                            </label>
                             <input
+                                id="transaction-index-from"
                                 aria-label="From"
                                 type="date"
                                 value={filterForm.date_from}
@@ -421,8 +433,14 @@ export default function TransactionIndex({
                         </div>
 
                         <div className="w-40">
-                            <label className={labelClasses}>To</label>
+                            <label
+                                htmlFor="transaction-index-to"
+                                className={labelClasses}
+                            >
+                                To
+                            </label>
                             <input
+                                id="transaction-index-to"
                                 aria-label="To"
                                 type="date"
                                 value={filterForm.date_to}
@@ -437,10 +455,16 @@ export default function TransactionIndex({
                         </div>
 
                         <div className="min-w-40 flex-1">
-                            <label className={labelClasses}>Search</label>
+                            <label
+                                htmlFor="transaction-index-search"
+                                className={labelClasses}
+                            >
+                                Search
+                            </label>
                             <div className="relative">
                                 <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
                                 <input
+                                    id="transaction-index-search"
                                     type="text"
                                     value={filterForm.search}
                                     onChange={(e) =>
@@ -490,7 +514,7 @@ export default function TransactionIndex({
                             )}
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                             <button
                                 type="button"
                                 onClick={() => openEraseFlow('Pending')}
@@ -498,9 +522,7 @@ export default function TransactionIndex({
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-400 transition-colors hover:bg-amber-500/20"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    Erase Pending
-                                </span>
+                                Erase Pending
                             </button>
                             <button
                                 type="button"
@@ -509,11 +531,9 @@ export default function TransactionIndex({
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/20"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    Erase Failed
-                                </span>
+                                Erase Failed
                             </button>
-                            <div className="h-5 w-px bg-white/10" />
+                            <div className="hidden h-5 w-px bg-white/10 sm:block" />
                             <button
                                 type="button"
                                 onClick={openClearAllFlow}
@@ -521,9 +541,7 @@ export default function TransactionIndex({
                                 className="inline-flex items-center gap-1.5 rounded-lg border border-red-600/40 bg-red-600/15 px-2.5 py-1.5 text-xs font-semibold text-red-300 transition-colors hover:bg-red-600/25"
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    Clear All Transactions
-                                </span>
+                                Clear All Transactions
                             </button>
                         </div>
                     </div>
@@ -531,10 +549,14 @@ export default function TransactionIndex({
                     {showAdvanced && (
                         <div className="grid grid-cols-2 gap-2 border-t border-white/5 pt-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-transaction-id"
+                                    className={labelClasses}
+                                >
                                     Transaction ID
                                 </label>
                                 <input
+                                    id="transaction-index-transaction-id"
                                     aria-label="Transaction ID"
                                     type="text"
                                     value={filterForm.transaction_id}
@@ -550,8 +572,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>Customer</label>
+                                <label
+                                    htmlFor="transaction-index-customer"
+                                    className={labelClasses}
+                                >
+                                    Customer
+                                </label>
                                 <input
+                                    id="transaction-index-customer"
                                     aria-label="Customer"
                                     type="text"
                                     value={filterForm.customer}
@@ -567,8 +595,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>Invoice</label>
+                                <label
+                                    htmlFor="transaction-index-invoice"
+                                    className={labelClasses}
+                                >
+                                    Invoice
+                                </label>
                                 <input
+                                    id="transaction-index-invoice"
                                     aria-label="Invoice"
                                     type="text"
                                     value={filterForm.invoice_number}
@@ -584,10 +618,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-bank-tran-id"
+                                    className={labelClasses}
+                                >
                                     Bank Tran ID
                                 </label>
                                 <input
+                                    id="transaction-index-bank-tran-id"
                                     aria-label="Bank Tran ID"
                                     type="text"
                                     value={filterForm.bank_tran_id}
@@ -603,8 +641,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>Card No</label>
+                                <label
+                                    htmlFor="transaction-index-card-no"
+                                    className={labelClasses}
+                                >
+                                    Card No
+                                </label>
                                 <input
+                                    id="transaction-index-card-no"
                                     aria-label="Card No"
                                     type="text"
                                     value={filterForm.card_no}
@@ -620,10 +664,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-card-type"
+                                    className={labelClasses}
+                                >
                                     Card Type
                                 </label>
                                 <GlassSelect
+                                    id="transaction-index-card-type"
                                     aria-label="Card Type"
                                     value={filterForm.card_type}
                                     onChange={(e) =>
@@ -650,8 +698,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>Issuer</label>
+                                <label
+                                    htmlFor="transaction-index-issuer"
+                                    className={labelClasses}
+                                >
+                                    Issuer
+                                </label>
                                 <GlassSelect
+                                    id="transaction-index-issuer"
                                     aria-label="Issuer"
                                     value={filterForm.card_issuer}
                                     onChange={(e) =>
@@ -678,8 +732,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>Country</label>
+                                <label
+                                    htmlFor="transaction-index-country"
+                                    className={labelClasses}
+                                >
+                                    Country
+                                </label>
                                 <GlassSelect
+                                    id="transaction-index-country"
                                     aria-label="Country"
                                     value={filterForm.card_issuer_country}
                                     onChange={(e) =>
@@ -708,10 +768,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-currency-type"
+                                    className={labelClasses}
+                                >
                                     Currency Type
                                 </label>
                                 <GlassSelect
+                                    id="transaction-index-currency-type"
                                     aria-label="Currency Type"
                                     value={filterForm.currency_type}
                                     onChange={(e) =>
@@ -740,8 +804,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>Risk</label>
+                                <label
+                                    htmlFor="transaction-index-risk"
+                                    className={labelClasses}
+                                >
+                                    Risk
+                                </label>
                                 <GlassSelect
+                                    id="transaction-index-risk"
                                     aria-label="Risk"
                                     value={filterForm.risk_title}
                                     onChange={(e) =>
@@ -768,10 +838,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-amount-min"
+                                    className={labelClasses}
+                                >
                                     Amount Min
                                 </label>
                                 <input
+                                    id="transaction-index-amount-min"
                                     aria-label="Amount Min"
                                     type="number"
                                     value={filterForm.amount_min}
@@ -787,10 +861,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-amount-max"
+                                    className={labelClasses}
+                                >
                                     Amount Max
                                 </label>
                                 <input
+                                    id="transaction-index-amount-max"
                                     aria-label="Amount Max"
                                     type="number"
                                     value={filterForm.amount_max}
@@ -806,10 +884,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-store-amt-min"
+                                    className={labelClasses}
+                                >
                                     Store Amt Min
                                 </label>
                                 <input
+                                    id="transaction-index-store-amt-min"
                                     aria-label="Store Amt Min"
                                     type="number"
                                     value={filterForm.store_amount_min}
@@ -825,10 +907,14 @@ export default function TransactionIndex({
                             </div>
 
                             <div>
-                                <label className={labelClasses}>
+                                <label
+                                    htmlFor="transaction-index-store-amt-max"
+                                    className={labelClasses}
+                                >
                                     Store Amt Max
                                 </label>
                                 <input
+                                    id="transaction-index-store-amt-max"
                                     aria-label="Store Amt Max"
                                     type="number"
                                     value={filterForm.store_amount_max}

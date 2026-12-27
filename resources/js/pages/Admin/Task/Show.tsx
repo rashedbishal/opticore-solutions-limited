@@ -92,6 +92,7 @@ export default function ShowTask({ task }: Props) {
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                     <Link
+                        aria-label="Back to tasks"
                         href={adminRoutes.tasks.index.url()}
                         className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-slate-400 transition-colors hover:bg-violet-500/10 hover:text-violet-400"
                     >

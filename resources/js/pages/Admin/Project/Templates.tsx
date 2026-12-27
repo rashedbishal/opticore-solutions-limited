@@ -84,7 +84,7 @@ function TemplateCard({
                     {departments.find((d) => d.id === template.department_id)
                         ?.name ?? '?'}
                 </span>
-                <label className="ml-auto flex items-center gap-2 text-sm text-zinc-300">
+                <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-zinc-300 md:ml-auto">
                     Fills in automatically for
                     <GlassSelect
                         value={template.service_id ?? ''}

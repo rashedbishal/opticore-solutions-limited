@@ -363,11 +363,11 @@ function ClientView({
                                 </div>
                             )}
                             <div>
-                                <p className="text-sm font-semibold text-white">
+                                <h1 className="text-sm font-semibold text-white">
                                     {offer.sub_category?.name ??
                                         catMeta?.label ??
                                         'General Service'}
-                                </p>
+                                </h1>
                                 <p className="text-xs text-slate-500">
                                     Service Offer
                                 </p>
@@ -935,6 +935,7 @@ function AdminView({ offer }: { offer: Offer }) {
                             Description <span className="text-red-400">*</span>
                         </label>
                         <textarea
+                            aria-label="Description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             rows={3}
@@ -984,6 +985,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                         <span className="text-red-400">*</span>
                                     </label>
                                     <input
+                                        aria-label="Price (USD)"
                                         type="number"
                                         min="0"
                                         step="0.01"
@@ -1011,6 +1013,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                         <span className="text-red-400">*</span>
                                     </label>
                                     <input
+                                        aria-label="Delivery (days)"
                                         type="number"
                                         min="1"
                                         max="365"
@@ -1037,6 +1040,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                         Revisions
                                     </label>
                                     <input
+                                        aria-label="Revisions"
                                         type="number"
                                         min="0"
                                         value={revisions}
@@ -1076,6 +1080,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                 </label>
                                 {hasExpiry && (
                                     <input
+                                        aria-label="Offer expiry date"
                                         type="date"
                                         value={expiresAt}
                                         onChange={(e) =>
@@ -1123,6 +1128,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                         )}
                                     </div>
                                     <input
+                                        aria-label="Milestone name"
                                         type="text"
                                         value={m.name}
                                         onChange={(e) =>
@@ -1136,6 +1142,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                         className={`mb-3 w-full rounded-xl border bg-slate-700/50 px-3 py-2 text-sm text-white placeholder-slate-500 focus:ring-1 focus:outline-none ${errors[`milestones.${i}.name`] ? 'border-red-500' : 'border-white/10 focus:border-cyan-500 focus:ring-cyan-500/20'}`}
                                     />
                                     <textarea
+                                        aria-label="Milestone description (optional)"
                                         value={m.description}
                                         onChange={(e) =>
                                             updateMilestone(
@@ -1158,6 +1165,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                                 Price *
                                             </label>
                                             <input
+                                                aria-label="Price"
                                                 type="number"
                                                 min="0"
                                                 step="0.01"
@@ -1182,6 +1190,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                                 Days *
                                             </label>
                                             <input
+                                                aria-label="Days"
                                                 type="number"
                                                 min="1"
                                                 value={m.delivery_days}
@@ -1205,6 +1214,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                                 Revisions
                                             </label>
                                             <input
+                                                aria-label="Revisions"
                                                 type="number"
                                                 min="0"
                                                 value={m.revisions}

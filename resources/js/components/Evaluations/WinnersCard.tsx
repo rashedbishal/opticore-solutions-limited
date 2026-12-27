@@ -56,6 +56,7 @@ function DepartmentWinner({
                 ))}
             </GlassSelect>
             <input
+                aria-label="Note (optional)"
                 className={`${INPUT} min-w-48 flex-1`}
                 placeholder="Note (optional)"
                 value={note}

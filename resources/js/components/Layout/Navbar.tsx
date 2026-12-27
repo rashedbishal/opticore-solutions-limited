@@ -172,22 +172,22 @@ export default function Navbar() {
                         aria-label="Opticore Solutions home"
                     >
                         <img
-                            src="/images/logo/opticore.webp"
+                            src="/images/logo/opticore-logo.webp"
                             alt="Opticore Solutions"
-                            width={135}
-                            height={48}
+                            width={623}
+                            height={168}
                             decoding="async"
                             fetchPriority="high"
-                            className="block h-16 w-auto shrink-0 object-contain md:h-18 lg:h-22 dark:hidden"
+                            className="block h-16 w-auto shrink-0 object-contain px-4 py-4 md:h-18 lg:h-22 lg:px-6 lg:py-5 dark:hidden"
                         />
                         <img
-                            src="/images/logo/opticore-white.webp"
+                            src="/images/logo/opticore-logo-dark.webp"
                             alt="Opticore Solutions"
-                            width={135}
-                            height={48}
+                            width={623}
+                            height={168}
                             decoding="async"
                             fetchPriority="high"
-                            className="hidden h-16 w-auto shrink-0 object-contain md:h-18 lg:h-22 dark:block"
+                            className="hidden h-16 w-auto shrink-0 object-contain px-4 py-4 md:h-18 lg:h-22 lg:px-6 lg:py-5 dark:block"
                         />
                     </Link>
                 </div>

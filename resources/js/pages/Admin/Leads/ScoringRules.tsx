@@ -242,6 +242,7 @@ export default function ScoringRules({ rules, fields }: Props) {
                         </div>
                     ) : field?.options ? (
                         <GlassSelect
+                            aria-label="Value"
                             className={SELECT}
                             value={
                                 typeof form.data.value === 'string'
@@ -263,6 +264,7 @@ export default function ScoringRules({ rules, fields }: Props) {
                         </GlassSelect>
                     ) : (
                         <input
+                            aria-label="Value"
                             inputMode="decimal"
                             className={INPUT}
                             value={

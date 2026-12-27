@@ -336,6 +336,7 @@ export default function Reports({
                                 ))}
                             </GlassSelect>
                             <input
+                                aria-label="Amount spent"
                                 inputMode="decimal"
                                 className={INPUT}
                                 value={spendForm.data.amount}

@@ -191,6 +191,8 @@ export default function ClientIndex({ clients, filters }: Props) {
     return (
         <div className="space-y-6">
             {/* Header */}
+            <h1 className="text-2xl font-bold text-white">Clients</h1>
+
             <div className="flex items-center justify-between">
                 <p className="text-sm text-zinc-500">
                     {clients.total} {clients.total === 1 ? 'client' : 'clients'}{' '}
@@ -205,12 +207,16 @@ export default function ClientIndex({ clients, filters }: Props) {
                     className="flex flex-wrap items-end gap-2"
                 >
                     <div className="min-w-48 flex-1">
-                        <label className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase">
+                        <label
+                            htmlFor="client-index-search"
+                            className="mb-0.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                        >
                             Search
                         </label>
                         <div className="relative">
                             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
                             <input
+                                id="client-index-search"
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}

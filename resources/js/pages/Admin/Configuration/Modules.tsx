@@ -13,6 +13,8 @@ interface Module {
 export default function Modules({ modules }: { modules: Module[] }) {
     return (
         <div className="mx-auto max-w-3xl space-y-4 text-sm text-zinc-300">
+            <h1 className="text-2xl font-bold text-white">Module switches</h1>
+
             <p className="text-zinc-400">
                 Switch a module off while it is unfinished. It disappears from
                 the menu and its pages are refused for everyone. Nothing is

@@ -8,6 +8,7 @@ Every bug below was dealt with in one pass. **Fixed in code:** 001-008, 009, 010
 **Left as it is, by decision:** 029 (counselors may work on each other's requests: intended), 036 (a refused extra-time request moves the task date at once: kept).
 **032 fixed too (27 Dec, after a sandbox test):** it was only the *invoice* online payment (the website checkout already signed the client back in). The return from the gateway is a cross-site POST that carries no session cookie, so the client landed on sign-in. The invoice payment now sends a one-time token with the payment and signs the client back in from it on return (success, fail, cancel). Tested with the SSLCommerz sandbox: paying, and a failed payment, both land on the invoice signed in.
 Rules chosen with the owner: off days count as leave only between leave days, never at the start or end, and a request of off days alone is refused (018); an approver on leave sends the request to their own manager, then to a Super Admin (020); an order-form file question takes a real upload (028); a claim above the project budget needs "Approve above budget" (041); a custom offer needs a category (051); the emergency switches ask for a reason (009).
+**Open:** 052 (found afterwards by the frontend audit).
 The old text of each bug follows.
 
 ## BUG-001 (S3) Workload page shows only a person's main department
@@ -211,3 +212,6 @@ FIN-B14. With `SSLCZ_TESTMODE=true` the checkout loads `https://sandbox.sslcomme
 
 ## BUG-051 (S3) Paying an offer that has no category creates no task, order, project or invoice
 FIN-B14. Custom offer without a category (the category field is optional): BDT 62,467 paid successfully, transaction saved, but nothing else was created, so the team gets no work item. With a category the task, order, project, paid invoice and (after `books:post`) journal entry are all created.
+
+## BUG-052 (S3) About page: company credentials turn into blank cards
+Found by the frontend audit, 2026-12-27. With at least one active "Who Are We?" item, open `/old-web/about-us` twice. The first visit shows the item; later visits (for up to 60 minutes) show an empty card. Cause: `PageController::aboutUs()` (line 66) caches the `AgencyCredential` models, but `serializable_classes` in `config/cache.php` does not allow that class, so they come back as `__PHP_Incomplete_Class`. Caching plain arrays (`->toArray()`) would fix it.

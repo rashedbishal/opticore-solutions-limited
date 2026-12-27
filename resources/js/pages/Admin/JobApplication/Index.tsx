@@ -71,6 +71,7 @@ export default function JobApplicationIndex({ jobApplications }: Props) {
                 onCancel={cancelDelete}
                 message="This will permanently delete the application and its uploaded resume file."
             />
+            <h1 className="text-2xl font-bold text-white">Job Applications</h1>
 
             <p className="text-sm text-zinc-500">
                 {jobApplications.total}{' '}

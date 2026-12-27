@@ -58,11 +58,11 @@ function VersionRow({ version }: { version: Version }) {
         <li className="border-t border-theme py-3 text-sm text-theme">
             <a
                 href={clientProjects.versions.download.url(version.id)}
-                className="font-bold text-cyan-500"
+                className="font-bold wrap-anywhere text-cyan-500"
             >
                 Version {version.version}: {version.file}
             </a>
-            <span className="ml-2 text-xs text-theme-muted">
+            <span className="ml-2 inline-block text-xs text-theme-muted">
                 sent {version.released_at}
             </span>
             {version.decision === 'approved' && (

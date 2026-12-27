@@ -929,6 +929,7 @@ export default function ProjectShow({
                     <span className="flex flex-wrap items-center gap-2">
                         {project.due_on && (
                             <input
+                                aria-label="Why is the date moving?"
                                 className={`${INPUT} min-w-56`}
                                 placeholder="Why is the date moving?"
                                 value={reason}
@@ -1060,14 +1061,14 @@ export default function ProjectShow({
                         }}
                         className="flex flex-wrap items-end gap-3"
                     >
-                        <label className="text-sm text-zinc-300">
+                        <label className="max-w-full min-w-0 text-sm text-zinc-300">
                             Why pause this project?
                             <input
                                 value={holdForm.data.reason}
                                 onChange={(e) =>
                                     holdForm.setData('reason', e.target.value)
                                 }
-                                className={`${INPUT} mt-1 block w-72`}
+                                className={`${INPUT} mt-1 block w-72 max-w-full`}
                             />
                         </label>
                         <button

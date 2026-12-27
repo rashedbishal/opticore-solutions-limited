@@ -125,6 +125,28 @@ describe('Checkout', () => {
         });
     });
 
+    it('frees the pay button and explains when the payment script cannot load', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <Checkout
+                item={item}
+                sslEmbedScriptUrl="https://sandbox.sslcommerz.com/embed.min.js"
+            />,
+        );
+
+        await user.click(screen.getByRole('button', { name: /pay now/i }));
+        const script = document.querySelector<HTMLScriptElement>(
+            'script[src*="sslcommerz"]',
+        );
+        script?.dispatchEvent(new Event('error'));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            /payment window could not be loaded/i,
+        );
+        expect(screen.getByRole('button', { name: /pay now/i })).toBeEnabled();
+    });
+
     it('updates the displayed price when switching currency to BDT using the fetched rate', async () => {
         const user = userEvent.setup();
 

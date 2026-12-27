@@ -1226,25 +1226,7 @@ export default function SubCategoryShow({
         url: string;
     } | null>(null);
     const [reviewSubmitted, setReviewSubmitted] = useState(false);
-    const mappedReviews = useMemo(() => {
-        const base = (dbReviews || []).map(mapDbReview);
-
-        // For demonstration purposes, if no reviews have videos, inject one
-        if (
-            base.length > 0 &&
-            !base.some((r) => r.files?.some((f) => f.type === 'video'))
-        ) {
-            base[0].files = [
-                {
-                    type: 'video',
-                    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-                },
-                ...(base[0].files || []),
-            ];
-        }
-
-        return base;
-    }, [dbReviews]);
+    const mappedReviews = (dbReviews || []).map(mapDbReview);
     const reviewsSectionRef = useRef<HTMLDivElement>(null);
     const pricingSectionRef = useRef<HTMLDivElement>(null);
 

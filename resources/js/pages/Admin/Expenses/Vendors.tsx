@@ -163,24 +163,26 @@ export default function Vendors({ projects, vendors, bills }: Props) {
                 {bills.length === 0 ? (
                     <p className="text-sm text-zinc-400">No bills yet.</p>
                 ) : (
-                    <table className="w-full text-left text-sm text-zinc-300">
-                        <thead className="text-xs text-zinc-500">
-                            <tr>
-                                <th className="py-2">Bill</th>
-                                <th>Amount</th>
-                                <th>Still owed</th>
-                                <th />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {bills.map((b) => (
-                                <BillRow
-                                    key={`${b.id}-${b.outstanding}`}
-                                    bill={b}
-                                />
-                            ))}
-                        </tbody>
-                    </table>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm text-zinc-300">
+                            <thead className="text-xs text-zinc-500">
+                                <tr>
+                                    <th className="py-2">Bill</th>
+                                    <th>Amount</th>
+                                    <th>Still owed</th>
+                                    <th />
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {bills.map((b) => (
+                                    <BillRow
+                                        key={`${b.id}-${b.outstanding}`}
+                                        bill={b}
+                                    />
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
             </div>
 

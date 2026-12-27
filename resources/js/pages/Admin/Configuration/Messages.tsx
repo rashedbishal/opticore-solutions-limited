@@ -90,6 +90,8 @@ function Editor({ template }: { template: Template }) {
 export default function Messages({ templates }: { templates: Template[] }) {
     return (
         <div className="mx-auto max-w-3xl space-y-5">
+            <h1 className="text-2xl font-bold text-white">Email wording</h1>
+
             <p className="text-sm text-zinc-400">
                 These are the emails clients receive. The buttons and links in
                 them stay as they are.

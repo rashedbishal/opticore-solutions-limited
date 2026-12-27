@@ -153,7 +153,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                 );
                             })}
                         </nav>
-                        <div className="flex items-center gap-4">
+                        <div className="flex shrink-0 items-center gap-4">
                             {lockMinutes > 0 && (
                                 <button
                                     type="button"
@@ -162,7 +162,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                             new Event('opticore:lock-screen'),
                                         )
                                     }
-                                    className="flex items-center gap-2 text-xs font-bold text-theme-muted hover:text-foreground"
+                                    className="flex items-center gap-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
                                 >
                                     <Lock className="h-4 w-4" /> Lock
                                 </button>
@@ -171,7 +171,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                 href="/staff/logout"
                                 method="post"
                                 as="button"
-                                className="flex items-center gap-2 text-xs font-bold text-theme-muted hover:text-foreground"
+                                className="flex items-center gap-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
                             >
                                 <LogOut className="h-4 w-4" /> Sign out
                             </Link>

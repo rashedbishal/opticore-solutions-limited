@@ -256,6 +256,8 @@ export default function ServiceEdit({
     return (
         <>
             <form onSubmit={save} className="mx-auto max-w-4xl space-y-6">
+                <h1 className="text-2xl font-bold text-white">Edit Service</h1>
+
                 {messages.length > 0 && (
                     <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
                         {messages.map((message) => (
@@ -266,8 +268,14 @@ export default function ServiceEdit({
 
                 <div className={`${CARD} grid gap-5 sm:grid-cols-2`}>
                     <div>
-                        <label className={LABEL}>Category</label>
+                        <label
+                            htmlFor="service-edit-category"
+                            className={LABEL}
+                        >
+                            Category
+                        </label>
                         <GlassSelect
+                            id="service-edit-category"
                             aria-label="Category"
                             value={data.category_id}
                             onChange={(e) =>
@@ -283,8 +291,14 @@ export default function ServiceEdit({
                         </GlassSelect>
                     </div>
                     <div>
-                        <label className={LABEL}>Service name</label>
+                        <label
+                            htmlFor="service-edit-service-name"
+                            className={LABEL}
+                        >
+                            Service name
+                        </label>
                         <input
+                            id="service-edit-service-name"
                             aria-label="Service name"
                             type="text"
                             value={data.name}
@@ -293,8 +307,14 @@ export default function ServiceEdit({
                         />
                     </div>
                     <div>
-                        <label className={LABEL}>Web address name</label>
+                        <label
+                            htmlFor="service-edit-web-address-name"
+                            className={LABEL}
+                        >
+                            Web address name
+                        </label>
                         <input
+                            id="service-edit-web-address-name"
                             aria-label="Web address name"
                             type="text"
                             value={data.slug}
@@ -303,8 +323,14 @@ export default function ServiceEdit({
                         />
                     </div>
                     <div>
-                        <label className={LABEL}>Sort order</label>
+                        <label
+                            htmlFor="service-edit-sort-order"
+                            className={LABEL}
+                        >
+                            Sort order
+                        </label>
                         <input
+                            id="service-edit-sort-order"
                             aria-label="Sort order"
                             type="number"
                             min={0}
@@ -316,8 +342,14 @@ export default function ServiceEdit({
                         />
                     </div>
                     <div className="sm:col-span-2">
-                        <label className={LABEL}>Description</label>
+                        <label
+                            htmlFor="service-edit-description"
+                            className={LABEL}
+                        >
+                            Description
+                        </label>
                         <textarea
+                            id="service-edit-description"
                             aria-label="Description"
                             value={data.description}
                             onChange={(e) =>
@@ -484,6 +516,11 @@ export default function ServiceEdit({
                                                             : 'Largest allowed'}
                                                     </label>
                                                     <input
+                                                        aria-label={
+                                                            bound === 'min'
+                                                                ? 'Smallest allowed'
+                                                                : 'Largest allowed'
+                                                        }
                                                         type="number"
                                                         value={
                                                             question.config[
@@ -560,6 +597,7 @@ export default function ServiceEdit({
                                                 className="grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto_auto]"
                                             >
                                                 <input
+                                                    aria-label="Option value"
                                                     type="text"
                                                     value={option.value}
                                                     onChange={(e) =>
@@ -582,6 +620,7 @@ export default function ServiceEdit({
                                                     className={INPUT}
                                                 />
                                                 <input
+                                                    aria-label="Option label shown to the client"
                                                     type="text"
                                                     value={option.label}
                                                     onChange={(e) =>
@@ -604,6 +643,7 @@ export default function ServiceEdit({
                                                     className={INPUT}
                                                 />
                                                 <input
+                                                    aria-label="Preview link (optional)"
                                                     type="url"
                                                     value={option.preview_url}
                                                     onChange={(e) =>
@@ -720,6 +760,7 @@ export default function ServiceEdit({
                                                 </label>
                                                 {parent?.type === 'choice' ? (
                                                     <GlassSelect
+                                                        aria-label="Answer that shows this question"
                                                         value={
                                                             question.show_if_equals
                                                         }
@@ -753,6 +794,7 @@ export default function ServiceEdit({
                                                     </GlassSelect>
                                                 ) : (
                                                     <input
+                                                        aria-label="Answer that shows this question"
                                                         type="text"
                                                         value={
                                                             question.show_if_equals

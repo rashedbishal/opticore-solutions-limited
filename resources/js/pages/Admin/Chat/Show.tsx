@@ -50,6 +50,7 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                 onCancel={cancelDelete}
             />
             <div className="flex h-[calc(100vh-130px)] overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
+                <h1 className="sr-only">Chat Details</h1>
                 {/* Mailbox Left Sidebar */}
                 <div className="flex w-1/3 flex-col border-r border-violet-500/10 bg-[#060c1a]/60">
                     <div className="flex items-center justify-between border-b border-violet-500/10 p-4">
@@ -57,6 +58,7 @@ export default function ChatShow({ chatSession, sessions }: Props) {
                             History
                         </h2>
                         <Link
+                            aria-label="Back to the chat archive"
                             href={adminRoutes.chats.index.url()}
                             className="p-2 text-zinc-400 hover:text-white"
                         >

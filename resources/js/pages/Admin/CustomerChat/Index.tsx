@@ -728,6 +728,8 @@ export default function Index() {
 
     return (
         <div className="flex h-[calc(100vh-10rem)] overflow-hidden rounded-2xl border border-violet-500/15 bg-[#060c1a]/80 shadow-2xl backdrop-blur-xl md:h-[calc(100vh-12rem)]">
+            <h1 className="sr-only">Customer Support</h1>
+
             {echoReady && (
                 <AdminConversationEchoListener
                     activeConvRef={activeConvRef}
@@ -798,6 +800,7 @@ export default function Index() {
                     <div className="relative">
                         <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-violet-400/40" />
                         <input
+                            aria-label="Search channels"
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -1195,6 +1198,7 @@ export default function Index() {
 
                                 <div className="flex items-center gap-3 rounded-full border border-white/10 bg-black/20 p-1.5 transition-colors focus-within:border-violet-500/50">
                                     <input
+                                        aria-label="Attach a file"
                                         type="file"
                                         ref={fileInputRef}
                                         className="hidden"
@@ -1211,6 +1215,7 @@ export default function Index() {
                                         <Paperclip size={20} />
                                     </button>
                                     <input
+                                        aria-label="Your reply"
                                         type="text"
                                         value={newMessage}
                                         onChange={handleAdminInputChange}

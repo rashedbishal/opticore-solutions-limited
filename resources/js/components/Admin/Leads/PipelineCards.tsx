@@ -717,6 +717,7 @@ function TaskForm({
                 <label className="block sm:col-span-2">
                     <span className={LABEL}>For deal (optional)</span>
                     <GlassSelect
+                        aria-label="Assigned to"
                         className={SELECT}
                         value={form.data.deal_id}
                         onChange={(e) =>
@@ -898,6 +899,7 @@ function PeopleSelect({
 }) {
     return (
         <GlassSelect
+            aria-label="Owner"
             className={SELECT}
             value={value}
             onChange={(e) => onChange(e.target.value)}

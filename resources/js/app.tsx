@@ -1,7 +1,7 @@
 import '../css/app.css';
 
 import type { ComponentType, ReactNode } from 'react';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import AppLayout from '@/components/Layout/AppLayout';
@@ -77,6 +77,24 @@ const initializeRealtime = async () => {
     window.__echoConfigured = true;
     window.dispatchEvent(new Event('echo:configured'));
 };
+
+// The home page (`/`) is its own app, not an Inertia page. When a form ends in a
+// redirect there (sign-in, sign-out, email verification), Inertia would show the
+// home page's HTML in its error dialog; open it as a normal page instead.
+if (typeof window !== 'undefined') {
+    router.on('httpException', (event) => {
+        const { status, data } = event.detail.response;
+
+        if (
+            status === 200 &&
+            typeof data === 'string' &&
+            data.includes('id="new-home-root"')
+        ) {
+            event.preventDefault();
+            window.location.assign('/');
+        }
+    });
+}
 
 createInertiaApp({
     // Most pages set a short <title> (e.g. "About Us") and rely on this to

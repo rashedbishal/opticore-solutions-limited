@@ -301,6 +301,7 @@ export default function QuotationEdit({
                     {approval.can_decide && (
                         <div className="space-y-2">
                             <input
+                                aria-label="Comment (optional)"
                                 value={comment}
                                 onChange={(e) => setComment(e.target.value)}
                                 placeholder="Comment (optional)"
@@ -446,6 +447,7 @@ export default function QuotationEdit({
                             needs approval)
                         </label>
                         <input
+                            aria-label="Discount %"
                             type="number"
                             step="any"
                             value={data.discount_percent}
@@ -457,8 +459,11 @@ export default function QuotationEdit({
                         />
                     </div>
                     <div>
-                        <label className={LABEL}>VAT %</label>
+                        <label htmlFor="quotation-edit-vat" className={LABEL}>
+                            VAT %
+                        </label>
                         <input
+                            id="quotation-edit-vat"
                             aria-label="VAT %"
                             type="number"
                             step="any"
@@ -591,8 +596,14 @@ export default function QuotationEdit({
 
             <div className={`${CARD} grid gap-4 sm:grid-cols-2`}>
                 <div>
-                    <label className={LABEL}>Estimated delivery (days)</label>
+                    <label
+                        htmlFor="quotation-edit-estimated-delivery"
+                        className={LABEL}
+                    >
+                        Estimated delivery (days)
+                    </label>
                     <input
+                        id="quotation-edit-estimated-delivery"
                         aria-label="Estimated delivery (days)"
                         type="number"
                         value={data.estimated_delivery_days}
@@ -604,10 +615,11 @@ export default function QuotationEdit({
                     />
                 </div>
                 <div>
-                    <label className={LABEL}>
+                    <label htmlFor="quotation-edit-valid-for" className={LABEL}>
                         Valid for (days after sending)
                     </label>
                     <input
+                        id="quotation-edit-valid-for"
                         aria-label="Valid for (days after sending)"
                         type="number"
                         value={data.valid_days}
@@ -617,8 +629,11 @@ export default function QuotationEdit({
                     />
                 </div>
                 <div className="sm:col-span-2">
-                    <label className={LABEL}>Terms</label>
+                    <label htmlFor="quotation-edit-terms" className={LABEL}>
+                        Terms
+                    </label>
                     <textarea
+                        id="quotation-edit-terms"
                         aria-label="Terms"
                         rows={4}
                         value={data.terms}
@@ -651,8 +666,14 @@ export default function QuotationEdit({
                     </div>
                 ))}
                 <div>
-                    <label className={LABEL}>Revisions included</label>
+                    <label
+                        htmlFor="quotation-edit-revisions-included"
+                        className={LABEL}
+                    >
+                        Revisions included
+                    </label>
                     <input
+                        id="quotation-edit-revisions-included"
                         aria-label="Revisions included"
                         type="number"
                         min="0"
@@ -666,8 +687,14 @@ export default function QuotationEdit({
                     />
                 </div>
                 <div className="sm:col-span-2">
-                    <label className={LABEL}>Notes to the client</label>
+                    <label
+                        htmlFor="quotation-edit-notes-to-the-client"
+                        className={LABEL}
+                    >
+                        Notes to the client
+                    </label>
                     <textarea
+                        id="quotation-edit-notes-to-the-client"
                         aria-label="Notes to the client"
                         rows={3}
                         value={data.notes}

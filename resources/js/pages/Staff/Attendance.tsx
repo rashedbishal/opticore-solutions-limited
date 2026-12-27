@@ -98,39 +98,41 @@ export default function StaffAttendance({
                 </section>
             )}
 
-            <table className="mt-6 w-full text-left text-sm">
-                <thead className="text-xs text-theme-muted">
-                    <tr>
-                        <th className="py-2">Day</th>
-                        <th>Started</th>
-                        <th>Ended</th>
-                        <th>Late</th>
-                        <th>From</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {days.map((d) => (
-                        <tr key={d.date} className="border-t border-theme">
-                            <td className="py-2">
-                                {d.date}
-                                {d.is_off_day && (
-                                    <span className="ml-1 text-xs text-theme-muted">
-                                        off day
-                                    </span>
-                                )}
-                            </td>
-                            <td>{d.started}</td>
-                            <td>{d.ended ?? 'Working'}</td>
-                            <td>
-                                {d.late_minutes > 0
-                                    ? `${d.late_minutes} min`
-                                    : '—'}
-                            </td>
-                            <td>{d.source}</td>
+            <div className="mt-6 overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                    <thead className="text-xs text-theme-muted">
+                        <tr>
+                            <th className="py-2">Day</th>
+                            <th>Started</th>
+                            <th>Ended</th>
+                            <th>Late</th>
+                            <th>From</th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {days.map((d) => (
+                            <tr key={d.date} className="border-t border-theme">
+                                <td className="py-2">
+                                    {d.date}
+                                    {d.is_off_day && (
+                                        <span className="ml-1 text-xs text-theme-muted">
+                                            off day
+                                        </span>
+                                    )}
+                                </td>
+                                <td>{d.started}</td>
+                                <td>{d.ended ?? 'Working'}</td>
+                                <td>
+                                    {d.late_minutes > 0
+                                        ? `${d.late_minutes} min`
+                                        : '—'}
+                                </td>
+                                <td>{d.source}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
 
             <form
                 onSubmit={(e) => {

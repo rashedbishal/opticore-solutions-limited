@@ -169,6 +169,7 @@ export function BlogForm({
                                 Read Time (e.g., "5 min read")
                             </label>
                             <input
+                                aria-label='Read Time (e.g., "5 min read")'
                                 type="text"
                                 value={data.read_time}
                                 onChange={(e) =>
@@ -242,6 +243,7 @@ export function BlogForm({
                             </div>
                         )}
                         <input
+                            aria-label="Cover Image (Leave empty to keep current)"
                             type="file"
                             onChange={(e) =>
                                 setData('image', e.target.files?.[0] || null)

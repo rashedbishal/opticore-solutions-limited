@@ -53,48 +53,58 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
     const [from, setFrom] = useState(new Date().toISOString().slice(0, 10));
 
     return (
-        <tr className="border-t border-white/5">
-            <td className="py-2">{e.name}</td>
-            <td>{e.gross ? `${e.gross} BDT (since ${e.since})` : 'Not set'}</td>
-            <td className="space-x-2 whitespace-nowrap">
-                <input
-                    aria-label={`New gross salary for ${e.name}`}
-                    type="number"
-                    min={0}
-                    value={gross}
-                    onChange={(ev) => setGross(ev.target.value)}
-                    className={`${INPUT} w-28`}
-                />
-                <GlassSelect
-                    aria-label="Pay method"
-                    value={method}
-                    onChange={(ev) => setMethod(ev.target.value)}
-                    className={INPUT}
-                >
-                    <option value="bank">Bank</option>
-                    <option value="cash">Cash</option>
-                    <option value="both">Both</option>
-                </GlassSelect>
-                <input
-                    aria-label="Effective from"
-                    type="date"
-                    value={from}
-                    onChange={(ev) => setFrom(ev.target.value)}
-                    className={INPUT}
-                />
-                <SaveAction
-                    label="Save"
-                    type="button"
-                    onClick={() =>
-                        router.post(
-                            routes.salary.url(e.id),
-                            { gross, pay_method: method, effective_from: from },
-                            { preserveScroll: true },
-                        )
-                    }
-                    disabled={!gross}
-                />
-                <div className="mt-1 space-x-2">
+        <tr className="block border-t border-white/5 py-3 md:table-row">
+            <td className="block font-bold text-white md:table-cell md:font-normal md:text-inherit">
+                {e.name}
+            </td>
+            <td className="block max-md:px-0 md:table-cell">
+                {e.gross ? `${e.gross} BDT (since ${e.since})` : 'Not set'}
+            </td>
+            <td className="mt-2 block max-md:px-0 md:table-cell">
+                <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+                    <input
+                        aria-label={`New gross salary for ${e.name}`}
+                        type="number"
+                        min={0}
+                        value={gross}
+                        onChange={(ev) => setGross(ev.target.value)}
+                        className={`${INPUT} w-28`}
+                    />
+                    <GlassSelect
+                        aria-label="Pay method"
+                        value={method}
+                        onChange={(ev) => setMethod(ev.target.value)}
+                        className={INPUT}
+                    >
+                        <option value="bank">Bank</option>
+                        <option value="cash">Cash</option>
+                        <option value="both">Both</option>
+                    </GlassSelect>
+                    <input
+                        aria-label="Effective from"
+                        type="date"
+                        value={from}
+                        onChange={(ev) => setFrom(ev.target.value)}
+                        className={INPUT}
+                    />
+                    <SaveAction
+                        label="Save"
+                        type="button"
+                        onClick={() =>
+                            router.post(
+                                routes.salary.url(e.id),
+                                {
+                                    gross,
+                                    pay_method: method,
+                                    effective_from: from,
+                                },
+                                { preserveScroll: true },
+                            )
+                        }
+                        disabled={!gross}
+                    />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 md:flex-nowrap">
                     <input
                         aria-label={`Bank for ${e.name}`}
                         placeholder="Bank"
@@ -185,7 +195,7 @@ export default function PayrollIndex({
                         </li>
                     ))}
                 </ul>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <input
                         aria-label="Month to pay"
                         type="month"
@@ -220,20 +230,22 @@ export default function PayrollIndex({
                 <h2 className="mb-2 text-lg font-bold text-white">
                     Salaries (BDT, gross)
                 </h2>
-                <table className="w-full text-left text-sm text-zinc-300">
-                    <tbody>
-                        {employees.length === 0 && (
-                            <tr>
-                                <td className="py-3 text-zinc-500">
-                                    No staff salaries to show yet.
-                                </td>
-                            </tr>
-                        )}
-                        {employees.map((e) => (
-                            <SalaryRow key={`${e.id}-${e.gross}`} e={e} />
-                        ))}
-                    </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm text-zinc-300">
+                        <tbody>
+                            {employees.length === 0 && (
+                                <tr>
+                                    <td className="py-3 text-zinc-500">
+                                        No staff salaries to show yet.
+                                    </td>
+                                </tr>
+                            )}
+                            {employees.map((e) => (
+                                <SalaryRow key={`${e.id}-${e.gross}`} e={e} />
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div className={CARD}>

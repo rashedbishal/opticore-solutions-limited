@@ -79,6 +79,8 @@ export default function ClosureRules({
 }) {
     return (
         <div className="mx-auto max-w-3xl space-y-5">
+            <h1 className="text-2xl font-bold text-white">Project closure</h1>
+
             {rules.map((rule) => (
                 <Editor
                     key={rule.category_id ?? 'all'}

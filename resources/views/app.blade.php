@@ -43,7 +43,7 @@
                         '@@id' => url('/').'#organization',
                         'name' => config('app.name'),
                         'url' => url('/'),
-                        'logo' => asset('images/logo/opticore.png'),
+                        'logo' => asset('images/logo/opticore-logo.png'),
                         'email' => $siteSettings['email'],
                         'sameAs' => array_values(array_filter([
                             $siteSettings['socialFacebook'],
@@ -68,11 +68,11 @@
         </script>
 
         {{-- Preload both logos so they're ready before React paints the navbar.
-             Both are ~7 KB so the cost of fetching both is negligible, and
+             Both are ~20 KB so the cost of fetching both is negligible, and
              media-query-conditioned preloads are poorly supported and cause
              console warnings when the query doesn't match. --}}
-        <link rel="preload" as="image" href="/images/logo/opticore.webp" fetchpriority="high">
-        <link rel="preload" as="image" href="/images/logo/opticore-white.webp" fetchpriority="high">
+        <link rel="preload" as="image" href="/images/logo/opticore-logo.webp" fetchpriority="high">
+        <link rel="preload" as="image" href="/images/logo/opticore-logo-dark.webp" fetchpriority="high">
 
         {{-- Metropolis ExtraBold (weight 800, see .site-typography's h1-h6 rule
              in app.css) is the heaviest-used heading weight — the homepage hero

@@ -30,6 +30,8 @@ export default function Restore({ backups }: { backups: Backup[] }) {
             }}
             className="mx-auto max-w-xl space-y-4 text-sm text-zinc-300"
         >
+            <h1 className="text-2xl font-bold text-white">Restore a backup</h1>
+
             <p className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
                 A databases backup replaces everything entered since it was
                 made. The site is closed while it runs. A files backup puts its

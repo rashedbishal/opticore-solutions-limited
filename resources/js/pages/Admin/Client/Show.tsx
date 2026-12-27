@@ -616,6 +616,7 @@ export default function ShowClient({
             {/* ── Page header ── */}
             <div className="flex items-center gap-4">
                 <Link
+                    aria-label="Back to clients"
                     href={adminRoutes.clients.index.url()}
                     className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/8 bg-white/4 text-slate-400 transition-colors hover:bg-violet-500/10 hover:text-violet-400"
                 >
@@ -662,7 +663,7 @@ export default function ShowClient({
                     </div>
 
                     {/* Identity */}
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-48 flex-1 wrap-anywhere">
                         <div className="flex flex-wrap items-center gap-2">
                             <h2 className="text-xl font-bold text-white">
                                 {client.name}
@@ -693,7 +694,7 @@ export default function ShowClient({
                     </div>
 
                     {/* Quick stats */}
-                    <div className="flex shrink-0 flex-wrap gap-3">
+                    <div className="flex w-full flex-wrap gap-3 md:w-auto md:shrink-0">
                         <div className="rounded-xl border border-violet-500/15 bg-violet-500/5 px-4 py-3 text-center">
                             <p className="text-xl font-bold text-violet-300">
                                 {tasks.length}

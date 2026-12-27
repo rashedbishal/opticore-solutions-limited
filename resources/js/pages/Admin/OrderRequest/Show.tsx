@@ -83,6 +83,7 @@ export default function OrderRequestShow({
                 </p>
                 <div className="flex gap-3">
                     <GlassSelect
+                        aria-label="Assign to"
                         value={data.admin_id}
                         onChange={(e) =>
                             setData('admin_id', Number(e.target.value))

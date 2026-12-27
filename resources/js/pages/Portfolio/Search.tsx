@@ -28,7 +28,7 @@ export default function PortfolioSearch({ q, items }: Props) {
                     placeholder="Title, client, category or keyword"
                     value={term}
                     onChange={(e) => setTerm(e.target.value)}
-                    className="flex-1 rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm"
+                    className="min-w-0 flex-1 rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm"
                 />
                 <button
                     type="submit"

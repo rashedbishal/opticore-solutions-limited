@@ -833,7 +833,10 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
 
                                     {/* File upload */}
                                     <div>
-                                        <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                                        <label
+                                            htmlFor="pages-checkout-attachments-300-mb-max"
+                                            className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-300"
+                                        >
                                             <Paperclip className="h-3.5 w-3.5 text-violet-500" />
                                             Attachments
                                             <span className="ml-auto font-normal text-zinc-400">
@@ -855,6 +858,7 @@ export default function Checkout({ item, sslEmbedScriptUrl }: Props) {
                                         </button>
 
                                         <input
+                                            id="pages-checkout-attachments-300-mb-max"
                                             ref={fileInputRef}
                                             type="file"
                                             multiple

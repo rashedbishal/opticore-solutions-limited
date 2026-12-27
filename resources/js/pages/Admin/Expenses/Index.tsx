@@ -59,110 +59,125 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
             )}
 
             <div className={CARD}>
-                <table className="w-full text-left text-sm text-zinc-300">
-                    <thead className="text-xs text-zinc-500">
-                        <tr>
-                            <th className="py-2">Claim</th>
-                            <th>Amount</th>
-                            <th>Status</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {expenses.map((e) => (
-                            <tr
-                                key={e.id}
-                                className="border-t border-white/5 align-top"
-                            >
-                                <td className="py-2">
-                                    <strong>{e.reference}</strong> {e.employee}
-                                    <p className="text-xs text-zinc-500">
-                                        {e.category} · {e.spent_on} ·{' '}
-                                        {e.description}
-                                    </p>
-                                    {e.duplicate_warning && (
-                                        <p className="text-xs text-amber-300">
-                                            {e.duplicate_warning}
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm text-zinc-300">
+                        <thead className="text-xs text-zinc-500">
+                            <tr>
+                                <th className="py-2">Claim</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th />
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {expenses.map((e) => (
+                                <tr
+                                    key={e.id}
+                                    className="border-t border-white/5 align-top"
+                                >
+                                    <td className="py-2">
+                                        <strong>{e.reference}</strong>{' '}
+                                        {e.employee}
+                                        <p className="text-xs text-zinc-500">
+                                            {e.category} · {e.spent_on} ·{' '}
+                                            {e.description}
                                         </p>
-                                    )}
-                                    {e.over_budget_warning && (
-                                        <p className="text-xs text-red-300">
-                                            {e.over_budget_warning}
-                                        </p>
-                                    )}
-                                    {e.has_receipt && (
-                                        <a
-                                            href={routes.receipt.url(e.id)}
-                                            className="text-xs text-cyan-300"
-                                        >
-                                            Receipt
-                                        </a>
-                                    )}
-                                </td>
-                                <td>{e.amount}</td>
-                                <td>
-                                    <StatusChip status={e.status} />
-                                </td>
-                                <td className="space-x-2 whitespace-nowrap">
-                                    {e.can_decide && e.over_budget_warning && (
-                                        <label className="mr-2 text-xs">
-                                            <input
-                                                type="checkbox"
-                                                checked={!!above[e.id]}
-                                                onChange={(ev) =>
-                                                    setAbove({
-                                                        ...above,
-                                                        [e.id]: ev.target
-                                                            .checked,
-                                                    })
-                                                }
-                                            />{' '}
-                                            Approve above budget
-                                        </label>
-                                    )}
-                                    {e.can_decide &&
-                                        [true, false].map((approve) => (
+                                        {e.duplicate_warning && (
+                                            <p className="text-xs text-amber-300">
+                                                {e.duplicate_warning}
+                                            </p>
+                                        )}
+                                        {e.over_budget_warning && (
+                                            <p className="text-xs text-red-300">
+                                                {e.over_budget_warning}
+                                            </p>
+                                        )}
+                                        {e.has_receipt && (
+                                            <a
+                                                href={routes.receipt.url(e.id)}
+                                                className="text-xs text-cyan-300"
+                                            >
+                                                Receipt
+                                            </a>
+                                        )}
+                                    </td>
+                                    <td>{e.amount}</td>
+                                    <td>
+                                        <StatusChip status={e.status} />
+                                    </td>
+                                    <td className="space-x-2 whitespace-nowrap">
+                                        {e.can_decide &&
+                                            e.over_budget_warning && (
+                                                <label className="mr-2 text-xs">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={!!above[e.id]}
+                                                        onChange={(ev) =>
+                                                            setAbove({
+                                                                ...above,
+                                                                [e.id]: ev
+                                                                    .target
+                                                                    .checked,
+                                                            })
+                                                        }
+                                                    />{' '}
+                                                    Approve above budget
+                                                </label>
+                                            )}
+                                        {e.can_decide &&
+                                            [true, false].map((approve) => (
+                                                <button
+                                                    key={String(approve)}
+                                                    type="button"
+                                                    className={BUTTON}
+                                                    onClick={() =>
+                                                        router.post(
+                                                            routes.decide.url(
+                                                                e.id,
+                                                            ),
+                                                            {
+                                                                approve,
+                                                                above_budget:
+                                                                    !!above[
+                                                                        e.id
+                                                                    ],
+                                                            },
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        )
+                                                    }
+                                                >
+                                                    {approve
+                                                        ? 'Approve'
+                                                        : 'Reject'}
+                                                </button>
+                                            ))}
+                                        {e.status === 'approved' && (
                                             <button
-                                                key={String(approve)}
                                                 type="button"
                                                 className={BUTTON}
                                                 onClick={() =>
                                                     router.post(
-                                                        routes.decide.url(e.id),
-                                                        {
-                                                            approve,
-                                                            above_budget:
-                                                                !!above[e.id],
-                                                        },
+                                                        routes.reimburse.url(
+                                                            e.id,
+                                                        ),
+                                                        {},
                                                         {
                                                             preserveScroll: true,
                                                         },
                                                     )
                                                 }
                                             >
-                                                {approve ? 'Approve' : 'Reject'}
+                                                Mark paid back
                                             </button>
-                                        ))}
-                                    {e.status === 'approved' && (
-                                        <button
-                                            type="button"
-                                            className={BUTTON}
-                                            onClick={() =>
-                                                router.post(
-                                                    routes.reimburse.url(e.id),
-                                                    {},
-                                                    { preserveScroll: true },
-                                                )
-                                            }
-                                        >
-                                            Mark paid back
-                                        </button>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div className={CARD}>
