@@ -63,7 +63,7 @@
 }
 
 /* Filter fields and glass dropdowns share a 44 px control height, so their labels sit on one baseline. */
-.cms-glass main input[type='date'] {
+.cms-glass main :is(input[type='date'], .lucide-search ~ input) {
     min-height: 44px;
 }
 .cms-glass main input[type='number'] {

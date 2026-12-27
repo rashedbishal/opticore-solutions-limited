@@ -148,6 +148,11 @@ page, up to three levels deep, and judges what opens.
 - Labels nearer than 8 px to their field left dark dashes on its glass edge (Orders, Tasks, Transactions and others).
 - A tablet turned upright kept the menu lying over the page. Add Lead's currency field pushed the amount out of view.
 - Text links and checkboxes have a larger area to press.
+- A client's profile opened scrolled down to its chat. Search fields are as tall as the fields beside them, so their
+  labels line up.
+
+Pages were measured at all 37 sizes. What opens was pressed at 1440x900, 375x667 and 844x390, not at all 37
+(`AUDIT_EVERY_SIZE=1` does that). Incoming-call windows need a real call, so they are left for manual testing.
 
 ## Decided on 2026-12-27
 
