@@ -10,7 +10,7 @@ use Symfony\Component\Process\Process;
 use ZipArchive;
 
 /**
- * Dumps all three Postgres databases (client/pgsql, admin, meal) via the
+ * Dumps both Postgres databases (client/pgsql and admin; meal management lives in the client one) via the
  * native `pg_dump` binary — not a hand-rolled table-by-table export — so a
  * future migration adding/removing tables in any of them needs no changes
  * here; pg_dump always captures whatever schema exists at dump time. Plain
@@ -28,7 +28,6 @@ class DatabaseBackupService
     private const CONNECTIONS = [
         'pgsql' => 'client',
         'admin' => 'admin',
-        'meal' => 'meal',
     ];
 
     /**

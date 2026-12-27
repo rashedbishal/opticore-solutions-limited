@@ -66,14 +66,14 @@ class AttendanceClock
             return 'office';
         }
 
-        return RemoteWorkDay::query()->where('employee_id', $employee->id)->whereDate('work_date', $this->today())->exists() ? 'remote' : null;
+        return RemoteWorkDay::query()->where('employee_id', $employee->id)->where('work_date', $this->today())->exists() ? 'remote' : null;
     }
 
     public function start(Employee $employee, ?string $ip, string $source): AttendanceRecord
     {
         $settings = AttendanceSetting::current();
         $date = $this->today();
-        $existing = AttendanceRecord::query()->where('employee_id', $employee->id)->whereDate('work_date', $date)->first();
+        $existing = AttendanceRecord::query()->where('employee_id', $employee->id)->where('work_date', $date)->first();
 
         // Signing in again after ending the day simply resumes it.
         if ($existing !== null) {
@@ -98,7 +98,7 @@ class AttendanceClock
 
     public function open(Employee $employee): ?AttendanceRecord
     {
-        return AttendanceRecord::query()->where('employee_id', $employee->id)->whereDate('work_date', $this->today())->whereNull('ended_at')->first();
+        return AttendanceRecord::query()->where('employee_id', $employee->id)->where('work_date', $this->today())->whereNull('ended_at')->first();
     }
 
     /**
@@ -129,6 +129,27 @@ class AttendanceClock
         $minutes = $breaks->sum(fn (AttendanceBreak $b): int => (int) $b->started_at->diffInMinutes($b->ended_at ?? $record->ended_at ?? now()));
 
         return ['minutes' => (int) $minutes, 'on_break' => $record->ended_at === null && $breaks->contains(fn (AttendanceBreak $b): bool => $b->ended_at === null)];
+    }
+
+    /**
+     * Break minutes for many days at once (record id => minutes), with one query instead of one per person.
+     *
+     * @param  iterable<int, AttendanceRecord>  $records
+     * @return array<int, array{minutes: int, on_break: bool}>
+     */
+    public function breaksFor(iterable $records): array
+    {
+        $records = collect($records)->keyBy('id');
+        $breaks = AttendanceBreak::query()->whereIn('attendance_record_id', $records->keys())->get()->groupBy('attendance_record_id');
+        $result = [];
+
+        foreach ($records as $id => $record) {
+            $own = $breaks->get($id, collect());
+            $minutes = $own->sum(fn (AttendanceBreak $b): int => (int) $b->started_at->diffInMinutes($b->ended_at ?? $record->ended_at ?? now()));
+            $result[$id] = ['minutes' => (int) $minutes, 'on_break' => $record->ended_at === null && $own->contains(fn (AttendanceBreak $b): bool => $b->ended_at === null)];
+        }
+
+        return $result;
     }
 
     public function end(AttendanceRecord $record, string $by): AttendanceRecord
@@ -173,7 +194,7 @@ class AttendanceClock
             return false;
         }
 
-        $record = AttendanceRecord::query()->where('employee_id', $employee->id)->whereDate('work_date', $this->today())->first();
+        $record = AttendanceRecord::query()->where('employee_id', $employee->id)->where('work_date', $this->today())->first();
 
         return $record !== null && $record->ended_at !== null;
     }

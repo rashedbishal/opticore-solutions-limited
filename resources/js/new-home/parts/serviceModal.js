@@ -303,6 +303,7 @@ export function initServiceModal(trigger, layer, backdrop) {
 
     // ----- the logo behind the glass, so the lens can bend it too -----
     let markImage = null,
+        markBox = null, // the screen area the logo picture covers (the purple ball can reach far beyond the logo's own box)
         nameImage = null,
         markSeq = 0,
         markShown = 0;
@@ -332,14 +333,41 @@ export function initServiceModal(trigger, layer, backdrop) {
             });
             clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
             clone.removeAttribute('class');
-            clone.setAttribute('width', '700');
-            clone.setAttribute('height', '700');
+            // A picture of the logo is cut off at the logo's own box, but once the page has grown the purple ball over
+            // the whole screen it reaches far beyond it (the glass then showed the video mosaic that the ball hides on
+            // the page). So the picture covers the whole screen: the viewBox is widened to the screen's area.
+            const box = svg.getBoundingClientRect(),
+                vb = (svg.getAttribute('viewBox') || '')
+                    .split(/[\s,]+/)
+                    .map(Number);
+            const sw = Math.max(1, innerWidth),
+                sh = Math.max(1, innerHeight);
+            let area = {
+                left: box.left,
+                top: box.top,
+                width: 700,
+                height: 700,
+            };
+            if (vb.length === 4 && vb.every(Number.isFinite) && box.width > 0) {
+                const k = box.width / vb[2]; // (screen pixels per drawing unit)
+                clone.setAttribute(
+                    'viewBox',
+                    `${vb[0] - box.left / k} ${vb[1] - box.top / k} ${sw / k} ${sh / k}`,
+                );
+                clone.setAttribute('width', String(sw));
+                clone.setAttribute('height', String(sh));
+                area = { left: 0, top: 0, width: sw, height: sh };
+            } else {
+                clone.setAttribute('width', '700');
+                clone.setAttribute('height', '700');
+            }
             const image = new Image(),
                 seq = ++markSeq;
             image.onload = () => {
                 if (seq > markShown) {
                     markShown = seq;
                     markImage = image;
+                    markBox = area;
                 }
             }; // (a late still never replaces a newer one)
             image.src =
@@ -398,7 +426,10 @@ export function initServiceModal(trigger, layer, backdrop) {
         ]) {
             const el = image && document.querySelector(sel);
             if (!el) continue;
-            const r = el.getBoundingClientRect();
+            const r =
+                image === markImage && markBox
+                    ? markBox
+                    : el.getBoundingClientRect();
             const seen = getComputedStyle(el),
                 alpha = seen.visibility === 'hidden' ? 0 : +seen.opacity; // (the name fades on scroll)
             if (!alpha) continue;

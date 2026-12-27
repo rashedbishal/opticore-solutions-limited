@@ -20,7 +20,8 @@ class SendPayslipPdf implements ShouldQueue
 
     public int $tries = 3;
 
-    public int $timeout = 120;
+    /** Under the Horizon worker's 60 s, so a slow PDF fails cleanly instead of being killed and run twice. */
+    public int $timeout = 50;
 
     public function __construct(public int $payslipId)
     {

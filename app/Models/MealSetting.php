@@ -18,8 +18,6 @@ class MealSetting extends Model
      */
     public const CACHE_KEY = 'meal-settings.current';
 
-    protected $connection = 'meal';
-
     protected $fillable = [
         'accept_start_time',
         'lock_time',

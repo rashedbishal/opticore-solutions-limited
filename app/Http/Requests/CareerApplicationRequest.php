@@ -18,7 +18,7 @@ class CareerApplicationRequest extends FormRequest
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:20'],
             'role' => ['required', 'string', 'max:255'],
-            'portfolio_url' => ['nullable', 'url', 'max:255'],
+            'portfolio_url' => ['nullable', 'url:http,https', 'max:255'],
             'resume' => ['required', 'file', 'mimes:pdf', 'max:5120'],
         ];
     }

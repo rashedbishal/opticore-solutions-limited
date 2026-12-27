@@ -32,17 +32,19 @@ describe('Admin Testimonial Create', () => {
 
         const nameInput = screen.getByPlaceholderText('e.g. Alex Rivera');
         const companyInput = screen.getByPlaceholderText('e.g. TechFlow');
-        const commentInput = screen.getByPlaceholderText(
-            'What the client said...',
+        const descriptionInput = screen.getByPlaceholderText(
+            'What the client said (shown big on the Clients Success card)...',
         );
 
         await user.type(nameInput, 'Alex Rivera');
         await user.type(companyInput, 'TechFlow Inc.');
-        await user.type(commentInput, 'Outstanding work on our rebrand.');
+        await user.type(descriptionInput, 'Outstanding work on our rebrand.');
 
         expect(nameInput).toHaveValue('Alex Rivera');
         expect(companyInput).toHaveValue('TechFlow Inc.');
-        expect(commentInput).toHaveValue('Outstanding work on our rebrand.');
+        expect(descriptionInput).toHaveValue(
+            'Outstanding work on our rebrand.',
+        );
     });
 
     it('shows validation error messages when submitting an empty form', async () => {
@@ -57,7 +59,7 @@ describe('Admin Testimonial Create', () => {
             await screen.findByText(/The name field is required\./),
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/The comment field is required\./),
+            screen.getByText(/The description field is required\./),
         ).toBeInTheDocument();
     });
 });

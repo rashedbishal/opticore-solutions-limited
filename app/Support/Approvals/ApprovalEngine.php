@@ -266,10 +266,12 @@ class ApprovalEngine
             $rule === 'mother_admin' => $this->motherAdmin(),
             str_starts_with($rule, 'permission:') => Admin::query()
                 ->where('is_super_admin', false)
+                ->whereNull('disabled_at')
+                ->with(['roles.permissions', 'permissions'])
                 ->get()
                 ->filter(fn (Admin $admin): bool => $admin->canAccess(substr($rule, 11)))
                 ->values(),
-            str_starts_with($rule, 'admin:') => Admin::query()->whereKey((int) substr($rule, 6))->get(),
+            str_starts_with($rule, 'admin:') => Admin::query()->whereKey((int) substr($rule, 6))->whereNull('disabled_at')->get(),
             default => throw new InvalidArgumentException("Unknown approval rule [{$rule}]."),
         };
     }
@@ -282,7 +284,7 @@ class ApprovalEngine
      */
     private function superAdmins(): Collection
     {
-        return Admin::query()->where('is_super_admin', false)->where('full_access', true)->get();
+        return Admin::query()->where('is_super_admin', false)->where('full_access', true)->whereNull('disabled_at')->get();
     }
 
     /**
@@ -290,7 +292,7 @@ class ApprovalEngine
      */
     private function motherAdmin(): Collection
     {
-        return Admin::query()->where('is_super_admin', true)->get();
+        return Admin::query()->where('is_super_admin', true)->whereNull('disabled_at')->get();
     }
 
     private function assertValidRule(string $rule): void

@@ -3,7 +3,7 @@
 Four separate tools, each addressing a different gap, all installed via `composer require`:
 - **Sentry** (`sentry/sentry-laravel`) — exception/performance reporting, wired into `bootstrap/app.php`'s `withExceptions()` via `Integration::handles($exceptions)`, alongside (not replacing) the existing Inertia error-page `respond()` callback.
 - **Pulse** (`/pulse`) — request timings, slow queries, exceptions, per-user activity over the last ~7 days (self-trimming, no cron needed — see `Pulse::ingest()`'s 1-in-1000 lottery).
-- **Health** (`/health`) — point-in-time pass/fail checks (DB connections incl. `admin`/`meal`, cache, disk space, debug mode, config caching, and a scheduler heartbeat — see below). Complements Sentry/Pulse by catching silent failures that never throw an exception.
+- **Health** (`/health`) — point-in-time pass/fail checks (DB connections incl. `admin`, cache, disk space, debug mode, config caching, and a scheduler heartbeat — see below). Complements Sentry/Pulse by catching silent failures that never throw an exception.
 - **Horizon** (`/horizon`) — Redis queue dashboard/worker manager, replacing plain `queue:work`/`queue:listen`. Requires `QUEUE_CONNECTION=redis` to do anything at all; inert otherwise.
 
 All four dashboards are gated to the mother admin only (not delegable via `AdminPermissions`, and — for Pulse/Health/Horizon — deliberately excluding `full_access` admins too, unlike every other admin nav item). Two non-obvious gotchas hit while wiring this up, worth knowing before touching any of it:

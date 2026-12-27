@@ -25,7 +25,7 @@ return [
 
     // SEC-16: downloads that take data out of the system, logged each time.
     'export_routes' => [
-        'admin.payroll.bank-list', 'admin.accounting.journal.export', 'admin.configuration.backup', 'admin.employees.documents.download', 'admin.meal-management.export*',
+        'admin.payroll.bank-list', 'admin.accounting.journal.export', 'admin.configuration.backup', 'admin.employees.documents.download', 'admin.meal-management.report.export',
         'admin.transactions.export*', 'admin.subscriptions.export*', 'admin.leads.export*',
     ],
 
@@ -37,6 +37,7 @@ return [
         'admin.accounting.close-year',
         'admin.accounting.reopen-books',
         'admin.payroll.salary', 'admin.payroll.bank', 'admin.payroll.decide', 'admin.payroll.paid', 'admin.payroll.reopen.decide',
+        'admin.payroll.generate', 'admin.payroll.adjust', 'admin.payroll.approval', 'admin.payroll.reopen', 'admin.payroll.advances.store', 'admin.payroll.items.store',
         'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.companies.merge',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',
         'admin.storage-cleanup.*',

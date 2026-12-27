@@ -133,7 +133,6 @@ class AppServiceProvider extends ServiceProvider
         Health::checks([
             DatabaseCheck::new()->connectionName('pgsql')->name('Database (client)'),
             DatabaseCheck::new()->connectionName('admin')->name('Database (admin)'),
-            DatabaseCheck::new()->connectionName('meal')->name('Database (meal)'),
             CacheCheck::new(),
             UsedDiskSpaceCheck::new(),
             ScheduleCheck::new(),

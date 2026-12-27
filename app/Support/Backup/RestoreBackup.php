@@ -3,6 +3,7 @@
 namespace App\Support\Backup;
 
 use App\Support\DatabaseBackupService;
+use App\Support\Meal\MealDataMover;
 use App\Support\NightlyBackup;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +21,10 @@ use ZipArchive;
  */
 class RestoreBackup
 {
-    private const DATABASES = ['client' => 'pgsql', 'admin' => 'admin', 'meal' => 'meal'];
+    private const DATABASES = ['client' => 'pgsql', 'admin' => 'admin'];
+
+    /** Backups made before meal management moved into the main database also hold a dump of the old meal database. */
+    private const LEGACY_MEAL = 'meal-database.sql';
 
     public function __construct(private readonly BackupSeal $seal, private readonly DatabaseBackupService $databases) {}
 
@@ -42,7 +46,9 @@ class RestoreBackup
 
             $parts = array_filter(self::DATABASES, fn (string $label): bool => $zip->locateName("{$label}-database.sql") !== false, ARRAY_FILTER_USE_KEY);
 
-            return $parts === [] ? $this->files($zip) : $this->allDatabases($zip, $parts);
+            $legacyMeal = $zip->locateName(self::LEGACY_MEAL) !== false;
+
+            return $parts === [] ? $this->files($zip) : $this->allDatabases($zip, $parts, $legacyMeal);
         } finally {
             $zip->close();
         }
@@ -51,7 +57,7 @@ class RestoreBackup
     /**
      * @param  array<string, string>  $parts  label => connection
      */
-    private function allDatabases(ZipArchive $zip, array $parts): string
+    private function allDatabases(ZipArchive $zip, array $parts, bool $legacyMeal): string
     {
         $work = storage_path('app/private/db-backups/restore-'.Str::uuid());
         File::makeDirectory($work, 0700, true);
@@ -62,7 +68,7 @@ class RestoreBackup
             File::ensureDirectoryExists($safety, 0700);
             File::move($this->databases->createZipArchive(), $safety.'/'.now()->format('Y-m-d_His').'-before-restore-databases.zip');
 
-            $zip->extractTo($work, array_map(fn (string $label): string => "{$label}-database.sql", array_keys($parts)));
+            $zip->extractTo($work, [...array_map(fn (string $label): string => "{$label}-database.sql", array_keys($parts)), ...($legacyMeal ? [self::LEGACY_MEAL] : [])]);
             // Left closed afterwards if someone had already closed it.
             $wasDown = app()->isDownForMaintenance();
             $wasDown || Artisan::call('down', ['--retry' => 60]);
@@ -73,14 +79,53 @@ class RestoreBackup
                     $this->load($connection, "{$work}/{$label}-database.sql");
                 }
 
+                if ($legacyMeal) {
+                    $this->loadLegacyMeal("{$work}/".self::LEGACY_MEAL);
+                }
+
                 Cache::flush();
             } finally {
                 $wasDown || Artisan::call('up');
             }
 
-            return 'The databases ('.implode(', ', array_keys($parts)).') were restored. The state from just before is saved with the backups.';
+            return 'The databases ('.implode(', ', array_keys($parts)).($legacyMeal ? ', meal management' : '').') were restored. The state from just before is saved with the backups.';
         } finally {
             File::deleteDirectory($work);
+        }
+    }
+
+    /**
+     * An old backup's meal database: it is loaded into a throw-away database (needs permission to create one) and its rows are
+     * copied into the main database's meal tables, which are made first because the restored main database may not have them yet.
+     */
+    private function loadLegacyMeal(string $sql): void
+    {
+        $live = config('database.connections.pgsql');
+        $scratch = 'restore_meal_'.Str::lower(Str::random(6));
+        $name = "restore_{$scratch}";
+        $tool = function (string $binary, bool $strict) use ($live, $scratch): void {
+            $process = new Process([$binary, '--host='.$live['host'], '--port='.$live['port'], '--username='.$live['username'], $scratch]);
+            $process->setEnv(['PGPASSWORD' => (string) $live['password']]);
+            $process->setTimeout(120);
+            $process->run();
+
+            if ($strict && ! $process->isSuccessful()) {
+                throw new RuntimeException("{$binary} failed while restoring the old meal data: ".Str::limit($process->getErrorOutput(), 200));
+            }
+        };
+
+        DB::purge('pgsql');
+        Artisan::call('migrate', ['--force' => true]);
+
+        $tool('createdb', true);
+
+        try {
+            config(["database.connections.{$name}" => ['database' => $scratch] + $live]);
+            $this->load($name, $sql);
+            (new MealDataMover)->copy($name, replace: true);
+        } finally {
+            DB::purge($name);
+            $tool('dropdb', false);
         }
     }
 

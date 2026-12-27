@@ -3,7 +3,11 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { LOGO_EXTRA_FRAMES } from '../shared.js';
+import {
+    LOGO_EXTRA_FRAMES,
+    CLIENT_CASES,
+    CLIENT_CARD_FRAMES,
+} from '../shared.js';
 
 // ---- Clients Success, after the user's sample: after the sprout view, scrolling on (frames 605-665, about 6 notches)
 // raises this white section from the bottom while the plant video moves up with it, as one page scrolling. A row of
@@ -15,29 +19,19 @@ export function initClientsSection(icon) {
     const hero = icon && icon.closest('.oc-hero'),
         page = hero && hero.parentElement;
     const start = document.getElementById('startNow');
-    if (!page || !start) return () => {};
+    if (!page || !start || !CLIENT_CASES.length) return () => {}; // (no testimonials: no section)
     const X = LOGO_EXTRA_FRAMES; // (moved on with more than 20 logos, see shared.js)
     const RISE = [605 + X, 665 + X],
-        LEAVE = [665 + X, 725 + X]; // (it rises, then the next scroll carries it up and away)
-    const CASES = [
-        [
-            'Liquor company',
-            ['Liquor Importer Runs Consumer', 'Rebate with Charity Component'],
-        ],
-        [
-            'Product company',
-            ['Large-scale Consumer Products', 'Company Introduces New Product'],
-        ],
-        [
-            'Pharma company',
-            ['Large Drug Manufacturer Creates', 'Loyalty Program'],
-        ],
-        [
-            'Tire company',
-            ['Large Tire Manufacturer Creates a', 'Dealer Incentive Program'],
-        ],
-    ];
-    const TAGS = ['Rebate fulfillment', 'Channel Incentives'];
+        CARDS = [665 + X, 665 + X + CLIENT_CARD_FRAMES], // (in place: the scroll moves the cards along, card 1 to the last; none with fewer than 3)
+        LEAVE = [CARDS[1], CARDS[1] + 60]; // (then the next scroll carries it up and away)
+    // the cards, from the CMS (Admin > Testimonials): the company, the description, then the person's name and role
+    const CASES = CLIENT_CASES;
+    // (with 1 or 2 cards they just stand side by side: no copies, no arrows; on a phone, where one card shows at a time,
+    // two cards can still be swiped between)
+    const LOOP =
+        CASES.length >= 3 ||
+        (CASES.length === 2 &&
+            matchMedia('(max-width: 760px), (orientation: portrait)').matches);
     const N = CASES.length;
     const el = (tag, cls, html) => {
         const e = document.createElement(tag);
@@ -73,34 +67,42 @@ export function initClientsSection(icon) {
     const prev = arrow(-1, 'Previous case'),
         next = arrow(1, 'Next case');
     nav.append(count, prev, next);
-    head.append(title, nav);
+    head.append(title);
+    if (LOOP) head.append(nav);
     const rule = el('div', 'cs-rule'),
         rail = el('div', 'cs-rail'),
         track = el('div', 'cs-track');
-    // three copies of the four cards, so the row can loop round seamlessly
+    // three copies of the cards, so the row can loop round seamlessly (one copy when there are only one or two)
     const cards = [];
-    for (let copy = 0; copy < 3; copy++)
-        CASES.forEach(([label, lines], i) => {
+    const esc = (t) =>
+        String(t).replace(
+            /[&<>"]/g,
+            (ch) =>
+                ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch],
+        );
+    for (let copy = 0; copy < (LOOP ? 3 : 1); copy++)
+        CASES.forEach((item, i) => {
             const c = el('div', 'cs-card');
             c.setAttribute('role', 'link');
-            c.tabIndex = copy === 1 ? 0 : -1;
-            if (copy !== 1) c.setAttribute('aria-hidden', 'true');
-            c.setAttribute('aria-label', label + ': ' + lines.join(' '));
+            c.tabIndex = copy === (LOOP ? 1 : 0) ? 0 : -1;
+            if (LOOP && copy !== 1) c.setAttribute('aria-hidden', 'true');
+            c.setAttribute(
+                'aria-label',
+                `${item.company}: ${item.description} — ${item.name}, ${item.role}`,
+            );
             c.dataset.case = i;
             const inner = el('div', 'cs-in');
             inner.append(
-                el('div', 'cs-label', label),
+                el('div', 'cs-label', esc(item.company)),
                 el(
                     'div',
-                    'cs-name',
-                    lines.map((t) => `<span>${t}</span>`).join(' '),
+                    'cs-name' + (item.description.length > 80 ? ' long' : ''),
+                    `<span>${esc(item.description)}</span>`,
                 ),
                 el(
                     'div',
-                    'cs-tags',
-                    TAGS.map((t) => `<span class="cs-tag">${t}</span>`).join(
-                        '',
-                    ),
+                    'cs-person',
+                    `<span class="cs-pname">${esc(item.name)}</span><span class="cs-prole">${esc(item.role)}</span>`,
                 ),
             );
             c.append(el('div', 'cs-fill'), inner);
@@ -112,7 +114,7 @@ export function initClientsSection(icon) {
     start.before(root); // below Start Now, above everything else
 
     // ---- the row: one card along per arrow, looping ----
-    let index = N,
+    let index = LOOP ? N : 0,
         sliding = false;
     const cardW = () => cards[0].getBoundingClientRect().width;
     const place = (animate) => {
@@ -120,15 +122,14 @@ export function initClientsSection(icon) {
             ? 'transform .8s cubic-bezier(.65, 0, .35, 1)'
             : 'none';
         track.style.transform = `translateX(${(-index * cardW()).toFixed(1)}px)`;
-        count.querySelector('b').textContent = String((index % N) + 1).padStart(
-            2,
-            '0',
-        );
+        count.querySelector('b').textContent = String(
+            (Math.round(index) % N) + 1,
+        ).padStart(2, '0');
     };
     const go = (d) => {
-        if (sliding) return;
+        if (sliding || !LOOP) return;
         sliding = true;
-        index += d;
+        index = Math.round(index) + d; // (the scroll may have left the row between two cards)
         place(true);
     };
     track.addEventListener('transitionend', (e) => {
@@ -172,7 +173,7 @@ export function initClientsSection(icon) {
             new CustomEvent('opticore:case', {
                 detail: {
                     case: +c.dataset.case,
-                    title: CASES[+c.dataset.case][1].join(' '),
+                    title: CASES[+c.dataset.case].description,
                 },
             }),
         );
@@ -229,6 +230,7 @@ export function initClientsSection(icon) {
     // ---- rising with the scroll ----
     const clamp = (v) => Math.min(Math.max(v, 0), 1);
     let frame = 0,
+        lastRow = LOOP ? N : 0,
         shown = -1;
     function render() {
         frame = requestAnimationFrame(render);
@@ -237,6 +239,16 @@ export function initClientsSection(icon) {
         const u = clamp((f - RISE[0]) / (RISE[1] - RISE[0])),
             v = clamp((f - LEAVE[0]) / (LEAVE[1] - LEAVE[0]));
         const key = u + v; // (0 below, 1 in place, 2 gone above)
+        // the scroll moves the row along, card 1 to the last, while the section is in place (the middle copy of the cards)
+        const c = CLIENT_CARD_FRAMES
+                ? clamp((f - CARDS[0]) / (CARDS[1] - CARDS[0]))
+                : 0,
+            row = LOOP ? N + c * (N - 1) : 0;
+        if (row !== lastRow && !sliding) {
+            lastRow = row;
+            index = row;
+            place(false); // (only when the scroll moved it: the arrows keep their own place until it does)
+        }
         if (key === shown) return;
         shown = key;
         root.style.visibility = u > 0 && v < 1 ? 'visible' : 'hidden';
@@ -315,23 +327,7 @@ export function initClientsSection(icon) {
             g.fillRect(r.right - 1 - ox, r.top - oy, 1, r.height);
             text(c.querySelector('.cs-label'));
             c.querySelectorAll('.cs-name span').forEach((sp) => text(sp));
-            c.querySelectorAll('.cs-tag').forEach((t) => {
-                const tr = R(t),
-                    cs = getComputedStyle(t),
-                    h = tr.height;
-                g.beginPath();
-                g.roundRect(
-                    tr.left - ox + 0.5,
-                    tr.top - oy + 0.5,
-                    tr.width - 1,
-                    h - 1,
-                    h / 2,
-                );
-                g.strokeStyle = cs.borderTopColor;
-                g.lineWidth = 1;
-                g.stroke();
-                text(t, 'center');
-            });
+            c.querySelectorAll('.cs-pname, .cs-prole').forEach((t) => text(t));
         });
         g.restore();
         g.restore();

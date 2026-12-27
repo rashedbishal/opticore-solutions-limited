@@ -377,12 +377,12 @@
     .oc-clients .cs-label { font-size: clamp(14px, 1.06vw, 22px); color: #55565c; transition: color .4s ease; }
     .oc-clients .cs-name { margin-top: 1.1em; font-size: clamp(22px, 2.3vw, 48px); line-height: 1.22; letter-spacing: -.01em; color: #0b3a91;
                            transition: color .4s ease; }
-    .oc-clients .cs-name span { display: block; white-space: nowrap; }
-    .oc-clients .cs-tags { margin-top: auto; display: flex; gap: .85vw; }
-    .oc-clients .cs-tag { font-size: clamp(13px, 1.06vw, 22px); color: #55565c; border: 1px solid #cfd1d9; border-radius: 999px;
-                          padding: .55em 1.2em; white-space: nowrap; transition: color .4s ease, border-color .4s ease; }
-    .oc-clients .cs-card.on .cs-label, .oc-clients .cs-card.on .cs-name, .oc-clients .cs-card.on .cs-tag { color: #fff; }
-    .oc-clients .cs-card.on .cs-tag { border-color: rgba(255,255,255,.85); }
+    .oc-clients .cs-name span { display: block; }
+    .oc-clients .cs-name.long { font-size: clamp(18px, 1.65vw, 34px); }                /* a long description: smaller, so it all fits */
+    .oc-clients .cs-person { margin-top: auto; display: flex; flex-direction: column; gap: .3em; }
+    .oc-clients .cs-pname { font-size: clamp(15px, 1.2vw, 25px); font-weight: 500; color: #1b1d2a; transition: color .4s ease; }
+    .oc-clients .cs-prole { font-size: clamp(13px, 1.06vw, 22px); color: #55565c; transition: color .4s ease; }
+    .oc-clients .cs-card.on .cs-label, .oc-clients .cs-card.on .cs-name, .oc-clients .cs-card.on .cs-pname, .oc-clients .cs-card.on .cs-prole { color: #fff; }
     @media (max-width: 760px), (orientation: portrait) {   /* phones: one card at a time, swiped */
       .oc-clients { --pad: 6vw; }
       .oc-clients .cs-head { height: 26%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4vh; }
@@ -392,8 +392,7 @@
       .oc-clients .cs-card { width: 100vw; }
       .oc-clients .cs-in { left: var(--pad); right: var(--pad); top: 8%; bottom: 20%; }
       .oc-clients .cs-name { font-size: 7vw; }
-      .oc-clients .cs-name span { white-space: normal; display: inline; }
-      .oc-clients .cs-tags { gap: 2.5vw; flex-wrap: wrap; }
+      .oc-clients .cs-name.long { font-size: 5.4vw; }
     }
     /* ---------- The sprout view: a circle grows from the centre, with "Make your" / "sales grow" (initSproutReveal) ---------- */
     .oc-reveal { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }

@@ -31,8 +31,8 @@ it('clears existing selections for the day when mother admin cancels it', functi
     $this->assertDatabaseHas('meal_cancellations', [
         'date' => MealClock::today(),
         'note' => 'Office closed for maintenance.',
-    ], 'meal');
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $staffAdmin->id], 'meal');
+    ]);
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $staffAdmin->id]);
 });
 
 it('surfaces the cancellation note to a regular admin instead of the accept/decline UI', function () {

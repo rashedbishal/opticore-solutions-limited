@@ -27,8 +27,11 @@ class MealScheduleService
      */
     public static function eligibleAdmins(): Collection
     {
+        // Switched-off logins (suspended, or someone who has left) are not on the list.
         return Admin::query()
             ->where('is_super_admin', false)
+            ->whereNull('disabled_at')
+            ->with(['roles.permissions', 'permissions'])
             ->get()
             ->filter(fn (Admin $admin) => $admin->canAccess('meal-management'))
             ->values();

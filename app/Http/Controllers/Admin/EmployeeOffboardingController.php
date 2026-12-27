@@ -87,6 +87,10 @@ class EmployeeOffboardingController extends Controller
             'paid' => ['boolean'],
         ]);
 
+        if (! $offboarding->isOpen()) {
+            return back()->with('error', 'This leaving process is closed, so the settlement cannot be changed.');
+        }
+
         if ($offboarding->settlement_paid_at !== null) {
             return back()->with('error', 'The settlement is already paid and cannot be changed.');
         }

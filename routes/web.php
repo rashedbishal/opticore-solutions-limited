@@ -171,6 +171,7 @@ use App\Http\Middleware\ViewAsEmployee;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\HomeVideo;
+use App\Models\Testimonial;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
@@ -260,7 +261,7 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
-    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome()]))->name('home');
+    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome(), 'testimonials' => Testimonial::forNewHome()]))->name('home');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.
@@ -1126,9 +1127,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('subscriptions/custom-email', [AdminSubscriptionController::class, 'customEmail'])->name('subscriptions.custom-email');
     Route::post('subscriptions/custom-email', [AdminSubscriptionController::class, 'sendCustomEmail'])->name('subscriptions.custom-email.send');
 
-    // Meal Management — internal office lunch program, backed by its own
-    // 'meal' database connection (see config/database.php). Unrelated to
-    // any client-facing workflow.
+    // Meal Management — internal office lunch program (meal_* tables in the main
+    // database). Unrelated to any client-facing workflow.
     Route::prefix('meal-management')->name('meal-management.')->group(function () {
         Route::get('/', [MealManagementController::class, 'index'])->name('index');
         Route::post('/select', [MealManagementController::class, 'select'])->name('select');

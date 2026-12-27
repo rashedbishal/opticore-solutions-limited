@@ -99,7 +99,7 @@ export default function AttendanceIndex({
                 >
                     Leave →
                 </Link>
-                <label className="text-sm text-zinc-300">
+                <label className="flex items-center gap-2 text-sm text-zinc-300">
                     Day
                     <input
                         type="date"
@@ -111,7 +111,7 @@ export default function AttendanceIndex({
                                 }),
                             )
                         }
-                        className={`${INPUT} ml-2`}
+                        className={INPUT}
                     />
                 </label>
             </div>

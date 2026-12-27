@@ -12,6 +12,7 @@ use App\Models\MealSelection;
 use App\Models\MealSetting;
 use App\Support\MealClock;
 use App\Support\MealScheduleService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -149,12 +150,17 @@ class MealManagementController extends Controller
             return back()->with('error', "You've already made your selection for today.");
         }
 
-        MealSelection::create([
-            'date' => $today,
-            'admin_id' => $admin->id,
-            'status' => $data['status'],
-            'decided_at' => MealClock::now(),
-        ]);
+        try {
+            MealSelection::create([
+                'date' => $today,
+                'admin_id' => $admin->id,
+                'status' => $data['status'],
+                'decided_at' => MealClock::now(),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // A double click (or the automatic decline) got there first.
+            return back()->with('error', "You've already made your selection for today.");
+        }
 
         MealSelectionUpdated::dispatch();
 
@@ -202,8 +208,8 @@ class MealManagementController extends Controller
         $this->authorizeMotherAdminOnly();
 
         $data = $request->validate([
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
+            'start_date' => 'required|date_format:Y-m-d',
+            'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
             'note' => 'nullable|string|max:255',
         ]);
 
@@ -229,7 +235,7 @@ class MealManagementController extends Controller
         $this->authorizeMotherAdminOnly();
 
         $data = $request->validate([
-            'date' => 'required|date',
+            'date' => 'required|date_format:Y-m-d',
             'note' => 'required|string|max:500',
         ]);
 
@@ -269,7 +275,7 @@ class MealManagementController extends Controller
         $this->authorizeMotherAdminOnly();
 
         $data = $request->validate([
-            'date' => 'required|date',
+            'date' => 'required|date_format:Y-m-d',
             'admin_id' => ['required', 'integer', Rule::exists('admin.admins', 'id')],
             'status' => ['required', Rule::in(['accepted', 'declined'])],
             'password' => 'required|string',

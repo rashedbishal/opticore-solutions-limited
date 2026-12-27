@@ -12,8 +12,6 @@ class MealItem extends Model
     /** Kept out of the history, and a problem writing it never stops the real work. */
     protected bool $auditSoftFail = true;
 
-    protected $connection = 'meal';
-
     protected $fillable = [
         'date',
         'item_name',

@@ -111,9 +111,7 @@ class WarmCache extends Command
                     'name' => $t->name,
                     'company' => $t->company,
                     'role' => $t->role,
-                    'rating' => $t->rating,
-                    'comment' => $t->comment,
-                    'image' => $t->image_path ? asset('storage/'.$t->image_path) : null,
+                    'comment' => $t->description,
                 ])
                 ->toArray();
         });

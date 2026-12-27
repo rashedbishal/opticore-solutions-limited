@@ -24,12 +24,15 @@ class EmployeeDocumentController extends Controller
     public function index(): Response
     {
         $employees = Employee::query()->where('status', 'active')->orderBy('full_name')->get();
-        $names = $employees->pluck('full_name', 'id');
-        $acked = DB::connection('admin')->table('policy_acknowledgements')->get()->groupBy('policy_id');
+        // Names for the document list include people working out their notice (and, with trashed, the ones who left).
+        $documents = EmployeeDocument::query()->latest()->limit(100)->get();
+        $names = Employee::query()->withTrashed()->whereIn('id', $documents->pluck('employee_id')->unique())->pluck('full_name', 'id');
+        // Only a count per policy, and the people who did acknowledge: no more row-by-row loading of every acknowledgement.
+        $ackedBy = DB::connection('admin')->table('policy_acknowledgements')->select('policy_id', 'employee_id')->get()->groupBy('policy_id')->map(fn ($rows) => $rows->pluck('employee_id')->flip());
 
         return Inertia::render('Admin/Employee/Documents', [
             'employees' => $employees->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
-            'documents' => EmployeeDocument::query()->latest()->limit(100)->get()->map(fn (EmployeeDocument $d): array => [
+            'documents' => $documents->map(fn (EmployeeDocument $d): array => [
                 'id' => $d->id,
                 'employee' => $names[$d->employee_id] ?? 'Former employee',
                 'title' => $d->title,
@@ -39,8 +42,8 @@ class EmployeeDocumentController extends Controller
                 'id' => $p->id,
                 'title' => $p->title,
                 'is_active' => $p->is_active,
-                'acknowledged' => $acked->get($p->id)?->count() ?? 0,
-                'missing' => $p->is_active ? $employees->whereNotIn('id', ($acked->get($p->id) ?? collect())->pluck('employee_id'))->pluck('full_name')->values()->all() : [],
+                'acknowledged' => $ackedBy->get($p->id)?->count() ?? 0,
+                'missing' => $p->is_active ? $employees->reject(fn (Employee $e): bool => $ackedBy->get($p->id)?->has($e->id) ?? false)->pluck('full_name')->values()->all() : [],
             ])->all(),
         ]);
     }

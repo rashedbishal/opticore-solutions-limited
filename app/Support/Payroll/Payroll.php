@@ -36,7 +36,7 @@ class Payroll
 
     public function salaryOn(Employee $employee, CarbonImmutable $date): ?Salary
     {
-        return Salary::query()->where('employee_id', $employee->id)->whereDate('effective_from', '<=', $date)->orderByDesc('effective_from')->orderByDesc('id')->first();
+        return Salary::query()->where('employee_id', $employee->id)->where('effective_from', '<=', $date->toDateString())->orderByDesc('effective_from')->orderByDesc('id')->first();
     }
 
     public function setSalary(Employee $employee, string $gross, string $from, string $method, ?string $note): Salary
@@ -51,7 +51,7 @@ class Payroll
     /**
      * Work out (or re-work, while still a draft) every payslip for a month.
      *
-     * @return array{run: PayrollRun, skipped: array<int, string>}
+     * @return array{run: PayrollRun, skipped: array<int, string>, warnings: array<int, string>}
      */
     public function generate(string $period, Admin $by, bool $festivalBonus = false): array
     {
@@ -71,13 +71,18 @@ class Payroll
             throw ValidationException::withMessages(['period' => 'This month is already approved or paid.']);
         }
 
+        if ($run !== null) {
+            $this->assertEditable($run);
+        }
+
         return DB::connection('admin')->transaction(function () use ($period, $by, $month, $run, $festivalBonus): array {
             $run ??= PayrollRun::create(['period' => $period, 'created_by_name' => $by->name]);
             $run->update(['festival_bonus' => $festivalBonus]);
             $run->payslips()->delete();
             $skipped = [];
+            $warnings = [];
 
-            foreach (Employee::query()->whereDate('joined_on', '<=', $month->copy()->endOfMonth())->get() as $employee) {
+            foreach (Employee::query()->with('employmentType')->where('joined_on', '<=', $month->copy()->endOfMonth()->toDateString())->get() as $employee) {
                 $end = $this->lastDay($employee, $month);
 
                 if ($end === null) {
@@ -92,11 +97,26 @@ class Payroll
                     continue;
                 }
 
-                $run->payslips()->create($this->payslip($employee, $salary, $month, $end, $festivalBonus, $run->id));
+                $run->payslips()->create($this->payslip($employee, $salary, $month, $end, $festivalBonus, $run->id, $warnings));
             }
 
-            return ['run' => $run, 'skipped' => array_values($skipped)];
+            return ['run' => $run, 'skipped' => array_values($skipped), 'warnings' => $warnings];
         });
+    }
+
+    /**
+     * A run that is waiting for a Super Admin's decision, or already decided, must not change under the approver's
+     * eyes: send it back (reject it) first.
+     */
+    public function assertEditable(PayrollRun $run): void
+    {
+        if ($run->status !== 'draft') {
+            throw ValidationException::withMessages(['run' => 'This payroll is already approved or paid.']);
+        }
+
+        if ($run->approval_request_id !== null && ApprovalRequest::on('admin')->find($run->approval_request_id)?->status === ApprovalRequest::PENDING) {
+            throw ValidationException::withMessages(['run' => 'This payroll is waiting for approval and cannot be changed. Ask the approver to send it back first.']);
+        }
     }
 
     /**
@@ -122,7 +142,7 @@ class Payroll
     /**
      * @return array<string, mixed>
      */
-    private function payslip(Employee $employee, Salary $salary, CarbonImmutable $month, CarbonImmutable $end, bool $festivalBonus, int $runId): array
+    private function payslip(Employee $employee, Salary $salary, CarbonImmutable $month, CarbonImmutable $end, bool $festivalBonus, int $runId, array &$warnings): array
     {
         $daysInMonth = $month->daysInMonth;
         $start = $employee->joined_on->gt($month) ? CarbonImmutable::parse($employee->joined_on)->startOfDay() : $month;
@@ -183,14 +203,31 @@ class Payroll
             $lines[] = ['label' => $change->label, 'amount' => (string) $amount->toScale(2)];
         }
 
-        // Advances come back in instalments, never more than what is still owed.
-        foreach (SalaryAdvance::query()->where('employee_id', $employee->id)->where('status', 'active')->get() as $advance) {
-            $take = BigDecimal::of($advance->installment)->isGreaterThan($advance->remaining) ? BigDecimal::of($advance->remaining) : BigDecimal::of($advance->installment);
-            $deduct = $deduct->plus($take);
-            $lines[] = ['label' => 'Advance repayment', 'amount' => '-'.$take->toScale(2), 'advance_id' => $advance->id];
+        // Advances come back in instalments, never more than what is still owed and never more than there is left to pay:
+        // an instalment that does not fit waits for next month (the advance balance only falls by what is really taken).
+        $net = $earned->minus($cut)->plus($allow)->minus($deduct);
+
+        if ($net->isNegative()) {
+            $warnings[] = "{$employee->full_name}: deductions are more than the pay, so the net is 0.";
         }
 
-        $net = $earned->minus($cut)->plus($allow)->minus($deduct);
+        foreach (SalaryAdvance::query()->where('employee_id', $employee->id)->where('status', 'active')->get() as $advance) {
+            $due = BigDecimal::of($advance->installment)->isGreaterThan($advance->remaining) ? BigDecimal::of($advance->remaining) : BigDecimal::of($advance->installment);
+            $room = $net->isPositive() ? $net : BigDecimal::zero();
+            $take = $due->isGreaterThan($room) ? $room : $due;
+
+            if ($take->isLessThan($due)) {
+                $warnings[] = "{$employee->full_name}: an advance instalment of {$due->toScale(2)} was not fully taken (only {$take->toScale(2)} fits).";
+            }
+
+            if ($take->isZero()) {
+                continue;
+            }
+
+            $deduct = $deduct->plus($take);
+            $net = $net->minus($take);
+            $lines[] = ['label' => 'Advance repayment', 'amount' => '-'.$take->toScale(2), 'advance_id' => $advance->id];
+        }
 
         return [
             'employee_id' => $employee->id,
@@ -220,7 +257,7 @@ class Payroll
             ->where(fn ($q) => $q->where('is_optional', false)->orWhereIn('id', DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->select('company_holiday_id')))
             ->pluck('holiday_on')->map(fn ($d) => $d->toDateString())->all();
         $leaves = LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', ['approved', 'cancel_requested'])
-            ->whereDate('from_date', '<=', $end)->whereDate('to_date', '>=', $start)->get();
+            ->where('from_date', '<=', $end->toDateString())->where('to_date', '>=', $start->toDateString())->get();
         $absent = 0.0;
 
         for ($day = $start; $day->lte($end); $day = $day->addDay()) {
@@ -246,7 +283,8 @@ class Payroll
                 continue;
             }
 
-            $absent += $cover === null ? 1.0 : ($cover->half_day ? 0.5 : 0.0);
+            // Hourly leave excuses only its share of the day (its `days` are the fraction), the rest of the day is absence.
+            $absent += $cover === null ? 1.0 : ($cover->half_day ? 0.5 : ($cover->getAttribute('hours') !== null ? max(0.0, 1.0 - (float) $cover->days) : 0.0));
         }
 
         // So many late arrivals cost one day's pay, if the admin set that rule.
@@ -275,20 +313,23 @@ class Payroll
 
     public function decide(PayrollRun $run, bool $approve, ?string $comment, Admin $by): PayrollRun
     {
-        $approval = ApprovalRequest::on('admin')->find($run->approval_request_id);
-        $step = $approval?->steps()->where('status', 'pending')->first();
+        return DB::connection('admin')->transaction(function () use ($run, $approve, $comment, $by): PayrollRun {
+            $run = PayrollRun::query()->lockForUpdate()->findOrFail($run->id);
+            $approval = ApprovalRequest::on('admin')->find($run->approval_request_id);
+            $step = $approval?->steps()->where('status', 'pending')->first();
 
-        if ($approval === null || $step === null || ! $this->approvals->canDecide($approval, $step, $by)) {
-            throw ValidationException::withMessages(['run' => 'You cannot decide this payroll.']);
-        }
+            if ($run->status !== 'draft' || $approval === null || $step === null || ! $this->approvals->canDecide($approval, $step, $by)) {
+                throw ValidationException::withMessages(['run' => 'You cannot decide this payroll.']);
+            }
 
-        $approve ? $this->approvals->approve($approval, $by, $comment) : $this->approvals->reject($approval, $by, $comment);
+            $approve ? $this->approvals->approve($approval, $by, $comment) : $this->approvals->reject($approval, $by, $comment);
 
-        if ($approve && $approval->refresh()->status === ApprovalRequest::APPROVED) {
-            $run->update(['status' => 'approved']);
-        }
+            if ($approve && $approval->refresh()->status === ApprovalRequest::APPROVED) {
+                $run->update(['status' => 'approved']);
+            }
 
-        return $run;
+            return $run;
+        });
     }
 
     public function mayDecide(PayrollRun $run, Admin $admin): bool
@@ -368,11 +409,14 @@ class Payroll
 
     public function markPaid(PayrollRun $run): PayrollRun
     {
-        if ($run->status !== 'approved') {
-            throw ValidationException::withMessages(['run' => 'Only an approved payroll can be marked as paid.']);
-        }
+        DB::connection('admin')->transaction(function () use (&$run): void {
+            // Locked and checked again inside: two clicks cannot both pass and take every instalment twice.
+            $run = PayrollRun::query()->lockForUpdate()->findOrFail($run->id);
 
-        DB::connection('admin')->transaction(function () use ($run): void {
+            if ($run->status !== 'approved') {
+                throw ValidationException::withMessages(['run' => 'Only an approved payroll can be marked as paid.']);
+            }
+
             foreach ($run->payslips as $slip) {
                 foreach ($slip->lines as $line) {
                     if (! isset($line['advance_id'])) {

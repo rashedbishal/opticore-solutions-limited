@@ -15,7 +15,7 @@ use Throwable;
 class ReferenceIndex
 {
     /** Database connections the CMS keeps data in. */
-    private const array CONNECTIONS = ['pgsql', 'admin', 'meal'];
+    private const array CONNECTIONS = ['pgsql', 'admin'];
 
     /** Framework bookkeeping tables that never reference stored files. */
     private const array SKIP_TABLES = [

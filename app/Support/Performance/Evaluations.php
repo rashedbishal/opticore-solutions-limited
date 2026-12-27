@@ -36,13 +36,18 @@ class Evaluations
 
     public function mayScore(Admin $admin, Employee $employee): bool
     {
+        // Nobody scores themselves, a Super Admin who is also an employee included.
+        if ($employee->admin_id === $admin->getKey()) {
+            return false;
+        }
+
         if ($admin->is_super_admin || $admin->full_access) {
             return true;
         }
 
-        $self = Employee::query()->where('admin_id', $admin->getKey())->first();
+        $selfId = $admin->employee?->id;
 
-        return $self !== null && $self->id !== $employee->id && $employee->department?->team_leader_employee_id === $self->id;
+        return $selfId !== null && $employee->department?->team_leader_employee_id === $selfId;
     }
 
     /**

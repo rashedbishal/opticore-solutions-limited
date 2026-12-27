@@ -11,7 +11,7 @@ Status of the code: all work is committed locally and not pushed (about 340 comm
 
 - [ ] **(you)** A separate server or a separate site on the VPS: its own domain (for example
       `staging.opticoresolutionsltd.com`), its own `/var/www/opticore-staging`, its own three Postgres databases
-      (`pgsql`, `admin`, `meal`), its own Redis database number, its own Reverb app key.
+      (`pgsql`, `admin`), its own Redis database number, its own Reverb app key.
 - [ ] **(you)** Staging must never share a database, Redis, mail account or payment account with production.
 - [ ] **(you)** Block search engines and the public: HTTP basic auth or an IP allow-list in front of the site, and
       `APP_ENV=staging`, `APP_DEBUG=false`.
@@ -43,7 +43,7 @@ From the notes in `scripts/deploy/deploy.sh` and `setup-vps.sh`:
 
 Copy `.env.example`, then set at least:
 
-- [ ] `APP_URL`, `APP_KEY` (new `php artisan key:generate`), `DB_*`, `DB_ADMIN_*`, `DB_MEAL_*`.
+- [ ] `APP_URL`, `APP_KEY` (new `php artisan key:generate`), `DB_*`, `DB_ADMIN_*` (`DB_MEAL_*` only if there is an old meal database to copy from, once).
 - [ ] `MAIL_*` (test inbox), `MAIL_FROM_ADDRESS`.
 - [ ] `REVERB_*`, `VITE_REVERB_*`, `BROADCAST_CONNECTION=reverb`.
 - [ ] `SSLCOMMERZ_*` sandbox values (do not change the SSLCommerz library or controller).

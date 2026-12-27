@@ -13,6 +13,7 @@ use App\Support\Staff\OrgStructure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,6 +28,8 @@ class OrganisationController extends Controller
 
     public function index(): Response
     {
+        $candidates = Employee::query()->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name', 'department_id'])->groupBy('department_id');
+
         return Inertia::render('Admin/Organisation/Index', [
             'departments' => Department::query()->with('teamLeader:id,full_name')->withCount('employees')->orderBy('name')->get()
                 ->map(fn (Department $d): array => [
@@ -36,8 +39,7 @@ class OrganisationController extends Controller
                     'employees' => $d->employees_count,
                     'team_leader_id' => $d->team_leader_employee_id,
                     'team_leader' => $d->teamLeader?->full_name,
-                    'candidates' => Employee::query()->where('department_id', $d->id)->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name'])
-                        ->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
+                    'candidates' => ($candidates[$d->id] ?? collect())->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->values()->all(),
                 ]),
             'designations' => Designation::query()->withCount('employees')->orderBy('name')->get(['id', 'name']),
             'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days', 'festival_bonus_percent', 'festival_bonus_after_months', 'joining_template_id', 'records_extra_hours']),
@@ -63,10 +65,13 @@ class OrganisationController extends Controller
 
         $department->update(['name' => $validated['name'], 'is_active' => $validated['is_active']]);
 
-        $leaderId = $validated['team_leader_employee_id'] ?? null;
+        $leaderId = isset($validated['team_leader_employee_id']) ? (int) $validated['team_leader_employee_id'] : null;
 
         if ($leaderId !== null && $leaderId !== $department->team_leader_employee_id) {
             $this->org->assignTeamLeader($department, Employee::findOrFail($leaderId));
+        } elseif ($leaderId === null && $request->has('team_leader_employee_id') && $department->team_leader_employee_id !== null) {
+            // An empty choice takes the Team Leader away (a department may be without one for a while).
+            $department->update(['team_leader_employee_id' => null]);
         }
 
         return back()->with('success', 'Department saved.');
@@ -74,7 +79,11 @@ class OrganisationController extends Controller
 
     public function destroyDepartment(Department $department): RedirectResponse
     {
-        return $this->deleteUnused($department, $department->employees()->exists(), 'This department still has employees. Move them first.');
+        $used = $department->employees()->exists()
+            || DB::connection('admin')->table('employee_departments')->where('department_id', $department->id)->exists()
+            || $department->team_leader_employee_id !== null;
+
+        return $this->deleteUnused($department, $used, 'This department still has employees (main or extra) or a Team Leader. Move them first.');
     }
 
     public function storeDesignation(Request $request): RedirectResponse
