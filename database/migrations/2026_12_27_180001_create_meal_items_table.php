@@ -7,18 +7,11 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * The connection name for the migration.
-     *
-     * @var string|null
-     */
-    protected $connection = 'meal';
-
-    /**
      * Run the migrations.
      */
     public function up(): void
     {
-        if (Schema::connection('meal')->hasTable('meal_items')) {
+        if (Schema::hasTable('meal_items')) {
             return;
         }
 
@@ -27,7 +20,7 @@ return new class extends Migration
         // needed. admin_id is a plain column, not a real FK: it points at
         // the `admin` connection's admins table, which lives in a separate
         // database and can't be constrained across connections.
-        Schema::connection('meal')->create('meal_items', function (Blueprint $table) {
+        Schema::create('meal_items', function (Blueprint $table) {
             $table->id();
             $table->date('date')->unique();
             $table->string('item_name')->nullable();
@@ -41,6 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('meal')->dropIfExists('meal_items');
+        Schema::dropIfExists('meal_items');
     }
 };

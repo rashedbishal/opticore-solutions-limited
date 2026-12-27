@@ -22,7 +22,7 @@ it('lets the mother admin override a selection with the correct password', funct
         'admin_id' => $staffAdmin->id,
         'status' => 'accepted',
         'overridden_by_admin_id' => $motherAdmin->id,
-    ], 'meal');
+    ]);
 });
 
 it('creates a selection via override when none existed yet', function () {
@@ -41,7 +41,7 @@ it('creates a selection via override when none existed yet', function () {
     $this->assertDatabaseHas('meal_selections', [
         'admin_id' => $staffAdmin->id,
         'status' => 'declined',
-    ], 'meal');
+    ]);
 });
 
 it('rejects an override with the wrong password and leaves state untouched', function () {
@@ -57,7 +57,7 @@ it('rejects an override with the wrong password and leaves state untouched', fun
         ])
         ->assertSessionHasErrors('password');
 
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $staffAdmin->id], 'meal');
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $staffAdmin->id]);
 });
 
 it('forbids a non-mother admin from overriding a selection', function () {

@@ -7,22 +7,15 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * The connection name for the migration.
-     *
-     * @var string|null
-     */
-    protected $connection = 'meal';
-
-    /**
      * Run the migrations.
      */
     public function up(): void
     {
-        if (Schema::connection('meal')->hasTable('meal_settings')) {
+        if (Schema::hasTable('meal_settings')) {
             return;
         }
 
-        Schema::connection('meal')->create('meal_settings', function (Blueprint $table) {
+        Schema::create('meal_settings', function (Blueprint $table) {
             $table->id();
             $table->time('accept_start_time')->nullable();
             $table->time('lock_time')->nullable();
@@ -38,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('meal')->dropIfExists('meal_settings');
+        Schema::dropIfExists('meal_settings');
     }
 };

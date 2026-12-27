@@ -32,7 +32,7 @@ it('accepts a selection inside the open window', function () {
         'date' => MealClock::today(),
         'admin_id' => $admin->id,
         'status' => 'accepted',
-    ], 'meal');
+    ]);
 });
 
 it('rejects a selection before the window opens', function () {
@@ -43,7 +43,7 @@ it('rejects a selection before the window opens', function () {
     $this->actingAs($admin, 'admin')
         ->post(route('admin.meal-management.select'), ['status' => 'accepted']);
 
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id], 'meal');
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id]);
 });
 
 it('rejects a selection after the lock time', function () {
@@ -54,7 +54,7 @@ it('rejects a selection after the lock time', function () {
     $this->actingAs($admin, 'admin')
         ->post(route('admin.meal-management.select'), ['status' => 'accepted']);
 
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id], 'meal');
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id]);
 });
 
 it('rejects a selection on the weekly holiday', function () {
@@ -66,7 +66,7 @@ it('rejects a selection on the weekly holiday', function () {
     $this->actingAs($admin, 'admin')
         ->post(route('admin.meal-management.select'), ['status' => 'accepted']);
 
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id], 'meal');
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id]);
 });
 
 it('rejects a selection when the schedule has not been configured yet', function () {
@@ -76,7 +76,7 @@ it('rejects a selection when the schedule has not been configured yet', function
     $this->actingAs($admin, 'admin')
         ->post(route('admin.meal-management.select'), ['status' => 'accepted']);
 
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id], 'meal');
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id]);
 });
 
 it('rejects a second selection for the same day', function () {
@@ -95,5 +95,5 @@ it('rejects a second selection for the same day', function () {
         ->post(route('admin.meal-management.select'), ['status' => 'declined']);
 
     expect(MealSelection::query()->where('admin_id', $admin->id)->count())->toBe(1);
-    $this->assertDatabaseHas('meal_selections', ['admin_id' => $admin->id, 'status' => 'accepted'], 'meal');
+    $this->assertDatabaseHas('meal_selections', ['admin_id' => $admin->id, 'status' => 'accepted']);
 });

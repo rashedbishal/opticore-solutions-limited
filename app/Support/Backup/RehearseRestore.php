@@ -17,7 +17,7 @@ use ZipArchive;
  */
 class RehearseRestore
 {
-    private const DATABASES = ['client' => 'pgsql', 'admin' => 'admin', 'meal' => 'meal'];
+    private const DATABASES = ['client' => 'pgsql', 'admin' => 'admin'];
 
     public function __construct(private readonly BackupSeal $seal, private readonly RestoreBackup $restore) {}
 

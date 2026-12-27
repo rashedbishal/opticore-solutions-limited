@@ -33,12 +33,12 @@ it('auto-declines every eligible admin without a selection once the lock time pa
         'admin_id' => $straggler->id,
         'status' => 'declined',
         'is_auto_declined' => true,
-    ], 'meal');
+    ]);
     $this->assertDatabaseHas('meal_selections', [
         'admin_id' => $responded->id,
         'status' => 'accepted',
         'is_auto_declined' => false,
-    ], 'meal');
+    ]);
 });
 
 it('does nothing before the lock time has passed', function () {
@@ -48,7 +48,7 @@ it('does nothing before the lock time has passed', function () {
 
     $this->artisan('meal:auto-decline')->assertSuccessful();
 
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id], 'meal');
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id]);
 });
 
 it('does nothing on the weekly holiday', function () {
@@ -58,7 +58,7 @@ it('does nothing on the weekly holiday', function () {
 
     $this->artisan('meal:auto-decline')->assertSuccessful();
 
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id], 'meal');
+    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $admin->id]);
 });
 
 it('is idempotent when run twice after the lock time', function () {

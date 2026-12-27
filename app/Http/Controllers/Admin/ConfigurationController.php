@@ -19,7 +19,7 @@ class ConfigurationController extends Controller
 
     /**
      * Streams a zip of plain-SQL pg_dump backups for all three Postgres
-     * databases (client, admin, meal) — see DatabaseBackupService for why
+     * databases (client and admin) — see DatabaseBackupService for why
      * pg_dump rather than a hand-rolled export.
      */
     public function downloadBackup(DatabaseBackupService $backups): BinaryFileResponse|JsonResponse

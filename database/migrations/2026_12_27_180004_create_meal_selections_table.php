@@ -7,22 +7,15 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * The connection name for the migration.
-     *
-     * @var string|null
-     */
-    protected $connection = 'meal';
-
-    /**
      * Run the migrations.
      */
     public function up(): void
     {
-        if (Schema::connection('meal')->hasTable('meal_selections')) {
+        if (Schema::hasTable('meal_selections')) {
             return;
         }
 
-        Schema::connection('meal')->create('meal_selections', function (Blueprint $table) {
+        Schema::create('meal_selections', function (Blueprint $table) {
             $table->id();
             $table->date('date');
             // Not a real FK — points at the `admin` connection's admins
@@ -44,6 +37,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('meal')->dropIfExists('meal_selections');
+        Schema::dropIfExists('meal_selections');
     }
 };
