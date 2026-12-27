@@ -4,7 +4,11 @@
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
 import Lenis from 'lenis-osl-demo';
-import { LOGO_EXTRA_FRAMES } from '../shared.js';
+import {
+    LOGO_EXTRA_FRAMES,
+    CLIENT_CASES,
+    CLIENT_CARD_FRAMES,
+} from '../shared.js';
 
 /**
  * Scroll-driven logo animation, following the reference video frame by frame (measured from it).
@@ -62,7 +66,8 @@ export function initLogoScroll(hero, modal) {
     const BALL_END = 245; // then the ball grows over the screen (frames 205-245)
     // (with more than 20 logos the logos' part is longer, and every frame after it moves on by this much; see shared.js)
     const EXTRA = LOGO_EXTRA_FRAMES;
-    const FRAMES = 725 + EXTRA; // (then the sprout view grows from a dot in the centre, 545-605, the Clients Success section rises, 605-665, and leaves upwards, 665-725, after which everything restarts) then the brand story: the headline builds (245-265), shrinks into place (265-295), the curve (295-375), "friends" (375-425), the logos (425-525), the curve clears the screen (525-545)
+    const CARDS = CLIENT_CARD_FRAMES; // (the frames in which the scroll moves the Clients Success cards along: none with fewer than 3 cards)
+    const FRAMES = (CLIENT_CASES.length ? 785 - 60 + CARDS : 605) + EXTRA; // (with no testimonials the Clients Success section is left out)// (then the sprout view grows from a dot in the centre, 545-605, the Clients Success section rises, 605-665, its cards move along one after another with the scroll, 665 to 725 (more with more cards), and it leaves upwards, the 60 frames after that, after which everything restarts) then the brand story: the headline builds (245-265), shrinks into place (265-295), the curve (295-375), "friends" (375-425), the logos (425-525), the curve clears the screen (525-545)
     // where the ring's centre and radius go, as fractions of the screen (width for x and size, height for y)
     const HOLD = { x: 0.891, y: 0.83, r: 0.349 },
         END = { x: 0.509, y: 0.96, r: 0.35 };
@@ -89,18 +94,28 @@ export function initLogoScroll(hero, modal) {
         [545, 0.69],
         [605, 2.76],
         [665, 1.38],
-        [665, 0.69],
         [725, 1.38],
-    ]; // ([665, 0.69]: a rest of about 3 notches with the Clients Success section in place, the user's choice)   // (last: the sprout view, about 12 notches)
+        [785, 1.38],
+    ]; // ([725, 1.38]: with the Clients Success section in place, about 6 notches move its cards along, one after another, the user's choice)   // (last: the sprout view, about 12 notches)
     // The logos' part ([525, 2.3], frames 425-525) grows with the extra frames at the same pace per frame, and every part
     // after it ends EXTRA frames later; with no extra frames this is exactly the table above.
-    const PARTS = BASE_PARTS.map(([to, secs]) =>
+    const SHIFTED = BASE_PARTS.filter(([to]) => to <= 605).map(([to, secs]) =>
         to === 525
             ? [to + EXTRA, (secs * (100 + EXTRA)) / 100]
             : to > 525
               ? [to + EXTRA, secs]
               : [to, secs],
     );
+    // the Clients Success section (from the CMS): it rises (605-665), its cards move along with the scroll (20 frames and
+    // about 2 notches for each card after the first), and it leaves upwards; without testimonials all of this is left out
+    const CLIENTS = CLIENT_CASES.length
+        ? [
+              [665 + EXTRA, 1.38],
+              ...(CARDS ? [[665 + EXTRA + CARDS, (CARDS * 1.38) / 60]] : []),
+              [725 + EXTRA + CARDS, 1.38],
+          ]
+        : [];
+    const PARTS = [...SHIFTED, ...CLIENTS];
     const BASE_PLAY_TIME = BASE_PARTS.reduce((t, p) => t + p[1], 0);
     const PLAY_TIME = PARTS.reduce((t, p) => t + p[1], 0); // (the parts' total, used to share the scroll out)
     const upTo = (n) =>

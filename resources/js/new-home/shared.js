@@ -69,8 +69,22 @@ export const LOGO_FRAMES_PER_ROW = 18;
 /** The frames every part after the logos is moved on by, for this start's number of logos (0 for 20 or fewer). */
 export let LOGO_EXTRA_FRAMES = 0;
 
-export function beginStart(videos, services, brands) {
+// The Clients Success cards from the CMS (Admin > Testimonials, active ones in the CMS order): company, description, name and
+// role. Empty: the whole section is left out. With 3 or more cards the scroll moves them along, one after another
+// (CLIENT_CARD_FRAMES for them); with 1 or 2 they simply stand side by side.
+export let CLIENT_CASES = [];
+export const CLIENT_FRAMES_PER_CARD = 20;
+export let CLIENT_CARD_FRAMES = 0;
+
+export function beginStart(videos, services, brands, testimonials) {
     cleanups = [];
+    CLIENT_CASES = (Array.isArray(testimonials) ? testimonials : []).filter(
+        (t) => t && t.description,
+    );
+    CLIENT_CARD_FRAMES =
+        CLIENT_CASES.length >= 3
+            ? (CLIENT_CASES.length - 1) * CLIENT_FRAMES_PER_CARD
+            : 0;
     BRAND_LOGOS = (Array.isArray(brands) ? brands : []).filter(
         (b) => b && b.logo,
     );

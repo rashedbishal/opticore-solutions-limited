@@ -18,11 +18,9 @@ const testimonial = {
     name: 'Alex Rivera',
     company: 'TechFlow',
     role: 'CEO',
-    rating: 5,
-    comment: 'Outstanding work on our rebrand.',
+    description: 'Outstanding work on our rebrand.',
     sort_order: 0,
     is_active: true,
-    image_url: null,
 };
 
 const emptyTestimonial = {
@@ -30,7 +28,7 @@ const emptyTestimonial = {
     name: '',
     company: '',
     role: '',
-    comment: '',
+    description: '',
 };
 
 describe('Admin Testimonial Edit', () => {
@@ -70,7 +68,7 @@ describe('Admin Testimonial Edit', () => {
             await screen.findByText(/The name field is required\./),
         ).toBeInTheDocument();
         expect(
-            screen.getByText(/The comment field is required\./),
+            screen.getByText(/The description field is required\./),
         ).toBeInTheDocument();
     });
 });

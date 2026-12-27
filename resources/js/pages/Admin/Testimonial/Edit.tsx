@@ -2,7 +2,6 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
 
 import { useState } from 'react';
-import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -13,16 +12,16 @@ interface TestimonialData {
     name: string;
     company: string;
     role: string;
-    rating: number;
-    comment: string;
+    description: string;
     sort_order: number;
     is_active: boolean;
-    image_url: string | null;
 }
 
 interface Props {
     testimonial: TestimonialData;
 }
+
+const DESCRIPTION_MAX = 150;
 
 const INPUT =
     'block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5';
@@ -40,11 +39,9 @@ export function TestimonialForm({
         name: testimonial?.name ?? '',
         company: testimonial?.company ?? '',
         role: testimonial?.role ?? '',
-        rating: testimonial?.rating ?? 5,
-        comment: testimonial?.comment ?? '',
+        description: testimonial?.description ?? '',
         sort_order: testimonial?.sort_order ?? 0,
         is_active: testimonial?.is_active ?? true,
-        image: null as File | null,
     });
 
     const submit: FormEventHandler = (e) => {
@@ -54,7 +51,6 @@ export function TestimonialForm({
                 ? adminRoutes.testimonials.update.url(testimonial!.id)
                 : adminRoutes.testimonials.store.url(),
             {
-                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => onDone?.(),
                 onError: (errs) =>
@@ -127,33 +123,23 @@ export function TestimonialForm({
                                 className={INPUT}
                             />
                         </div>
-                        <div>
-                            <label className={LABEL}>Rating (1–5)</label>
-                            <GlassSelect
-                                aria-label="Rating (1–5)"
-                                value={data.rating}
-                                onChange={(e) =>
-                                    setData('rating', Number(e.target.value))
-                                }
-                                className={INPUT}
-                            >
-                                {[5, 4, 3, 2, 1].map((r) => (
-                                    <option key={r} value={r}>
-                                        {r} star{r !== 1 ? 's' : ''}
-                                    </option>
-                                ))}
-                            </GlassSelect>
-                        </div>
                         <div className="sm:col-span-2">
-                            <label className={LABEL}>Comment</label>
+                            <label className={LABEL}>
+                                Description{' '}
+                                <span className="text-white/30 normal-case">
+                                    ({data.description.length}/{DESCRIPTION_MAX}
+                                    )
+                                </span>
+                            </label>
                             <textarea
-                                aria-label="Comment"
-                                placeholder="What the client said..."
-                                value={data.comment}
+                                aria-label="Description"
+                                placeholder="What the client said (shown big on the Clients Success card)..."
+                                value={data.description}
+                                maxLength={DESCRIPTION_MAX}
                                 onChange={(e) =>
-                                    setData('comment', e.target.value)
+                                    setData('description', e.target.value)
                                 }
-                                rows={4}
+                                rows={3}
                                 className={INPUT}
                             />
                         </div>
@@ -172,39 +158,6 @@ export function TestimonialForm({
                                 }
                                 className={INPUT}
                             />
-                        </div>
-                        <div>
-                            <label className={LABEL}>
-                                Avatar{' '}
-                                {testimonial?.image_url
-                                    ? '(replace existing)'
-                                    : '(optional)'}
-                            </label>
-                            {testimonial?.image_url && (
-                                <img
-                                    src={testimonial.image_url}
-                                    alt={testimonial.name}
-                                    loading="lazy"
-                                    decoding="async"
-                                    width={48}
-                                    height={48}
-                                    className="mb-2 h-12 w-12 rounded-full border border-white/10 object-cover"
-                                />
-                            )}
-                            <div className="rounded-lg border border-dashed border-white/10 bg-white/2 p-4 transition-colors hover:bg-white/4">
-                                <input
-                                    aria-label="Avatar image"
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={(e) =>
-                                        setData(
-                                            'image',
-                                            e.target.files?.[0] || null,
-                                        )
-                                    }
-                                    className="block w-full text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
-                                />
-                            </div>
                         </div>
                         <div className="flex items-center gap-3 sm:col-span-2">
                             <input

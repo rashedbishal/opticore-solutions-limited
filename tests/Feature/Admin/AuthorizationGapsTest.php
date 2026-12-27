@@ -28,8 +28,7 @@ it('blocks guests and non-admin users from the testimonial index and form pages'
         'name' => 'Guarded Client',
         'company' => 'Acme Inc',
         'role' => 'CEO',
-        'rating' => 5,
-        'comment' => 'A protected testimonial.',
+        'description' => 'A protected testimonial.',
         'sort_order' => 0,
         'is_active' => true,
     ]);
@@ -44,8 +43,7 @@ it('blocks guests and non-admin users from creating testimonials', function () {
         'name' => 'Injected Client',
         'company' => 'Injected Co',
         'role' => 'CTO',
-        'rating' => 5,
-        'comment' => 'This should never be created.',
+        'description' => 'This should never be created.',
     ];
 
     $this->post(route('admin.testimonials.store'), $payload)->assertRedirect(route('admin.login'));
@@ -59,8 +57,7 @@ it('blocks guests and non-admin users from updating and deleting testimonials', 
         'name' => 'Untouchable Client',
         'company' => 'Acme Inc',
         'role' => 'CEO',
-        'rating' => 5,
-        'comment' => 'Should remain unchanged.',
+        'description' => 'Should remain unchanged.',
         'sort_order' => 0,
         'is_active' => true,
     ]);
@@ -69,8 +66,7 @@ it('blocks guests and non-admin users from updating and deleting testimonials', 
         'name' => 'Hacked Name',
         'company' => $testimonial->company,
         'role' => $testimonial->role,
-        'rating' => $testimonial->rating,
-        'comment' => $testimonial->comment,
+        'description' => $testimonial->description,
     ];
 
     $this->put(route('admin.testimonials.update', $testimonial), $updatePayload)->assertRedirect(route('admin.login'));

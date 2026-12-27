@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import FormModal from '@/components/Admin/FormModal';
@@ -18,11 +17,9 @@ interface Testimonial {
     name: string;
     company: string;
     role: string;
-    rating: number;
-    comment: string;
+    description: string;
     sort_order: number;
     is_active: boolean;
-    image_url: string | null;
 }
 
 interface PaginationLink {
@@ -101,10 +98,7 @@ export default function TestimonialIndex({ testimonials }: Props) {
                                 Person
                             </th>
                             <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
-                                Rating
-                            </th>
-                            <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
-                                Comment
+                                Description
                             </th>
                             <th className="px-6 py-3 text-left font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/60 uppercase">
                                 Status
@@ -122,26 +116,6 @@ export default function TestimonialIndex({ testimonials }: Props) {
                             >
                                 <td className="px-6 py-3 whitespace-nowrap">
                                     <div className="flex items-center gap-3">
-                                        {t.image_url ? (
-                                            <img
-                                                src={t.image_url}
-                                                alt={t.name}
-                                                loading="lazy"
-                                                decoding="async"
-                                                width={36}
-                                                height={36}
-                                                className="h-9 w-9 rounded-full border border-white/10 object-cover"
-                                            />
-                                        ) : (
-                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-xs font-bold text-violet-300">
-                                                {t.name
-                                                    .split(' ')
-                                                    .map((n) => n[0])
-                                                    .join('')
-                                                    .slice(0, 2)
-                                                    .toUpperCase()}
-                                            </div>
-                                        )}
                                         <div>
                                             <p className="text-sm font-medium text-white">
                                                 {t.name}
@@ -152,19 +126,9 @@ export default function TestimonialIndex({ testimonials }: Props) {
                                         </div>
                                     </div>
                                 </td>
-                                <td className="px-6 py-3 whitespace-nowrap">
-                                    <div className="flex gap-0.5">
-                                        {[1, 2, 3, 4, 5].map((s) => (
-                                            <Star
-                                                key={s}
-                                                className={`h-3.5 w-3.5 ${s <= t.rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-700'}`}
-                                            />
-                                        ))}
-                                    </div>
-                                </td>
                                 <td className="max-w-xs px-6 py-3">
                                     <p className="truncate text-sm text-zinc-400">
-                                        {t.comment}
+                                        {t.description}
                                     </p>
                                 </td>
                                 <td className="px-6 py-3 whitespace-nowrap">
