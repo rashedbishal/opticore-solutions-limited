@@ -62,6 +62,10 @@ chat: read this page, then "How we work" in [DOSSIER.md](DOSSIER.md), then carry
 - Search icons sat on the text (Leads, Application Log); title links were spread across the page; forms that sat at
   the left are centred; "Hide" was red and "Delete" was not (Leave); text buttons have side padding everywhere.
 
+- The new page-change spinner (Rashed's `9a785aad`) had been lost in merge `ce0a83be`; its component is restored.
+- The generated admin route list is a file of its own, so public pages no longer load it (about 40 KiB less).
+- For the staff stage: on a phone the staff menu takes six rows, about half the first screen.
+
 ## Decided on 2026-12-27
 
 - Pushing to `main` is allowed for the first batch; the order of work stays fixes, automated tests, manual tests.

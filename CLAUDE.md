@@ -165,7 +165,7 @@ Use the `text-theme*`, `bg-theme-surface`, `border-theme` and `neo-panel*` token
 `/pulse`, `/health` and `/horizon` are mother-admin only and linked with plain `<a>` tags, not Inertia `<Link>`. Their gate closures must declare `$user = null` or they silently deny, and `serializable_classes` in `config/cache.php` affects Pulse. Details: [`docs/architecture/observability.md`](docs/architecture/observability.md).
 
 ### Vite bundle chunking
-`vite.config.ts` defines `manualChunks`: `vendor-react`, `vendor-framer`, `vendor-three`, `vendor-gsap`, `vendor-lenis`, `vendor-animejs`, `vendor-radix`. When adding a heavy library, add it there and run `npm run perf:bundle-check`.
+`vite.config.ts` defines chunk groups (`codeSplitting.groups`): `wayfinder` and `admin-routes` (so public pages never load the admin route list), `vendor-react`, `vendor-framer`, `vendor-three`, `vendor-gsap`, `vendor-lenis`, `vendor-animejs`, `vendor-radix`. When adding a heavy library, add it there and run `npm run perf:bundle-check`.
 
 ### Mother admin recovery
 `php artisan admin:reset-mother-admin-credentials` — interactive "break glass" command that creates or resets the mother admin account and enforces the one-mother-admin invariant. Use it when the mother admin is locked out. Only one `is_super_admin` account is expected to exist; the command offers to demote any others.
