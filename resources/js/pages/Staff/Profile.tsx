@@ -173,60 +173,72 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                 </button>
             </p>
 
-            <dl className="neo-panel mt-6 grid gap-3 rounded-2xl p-6 text-sm sm:grid-cols-2">
-                {[
-                    ['Name', profile.name],
-                    ['Employee ID', profile.code],
-                    ['Sign-in email', profile.email],
-                    ['Job title', profile.designation],
-                    ['Department', profile.department],
-                    ['National ID', profile.nid_hint ?? 'Not on file'],
-                    [
-                        'Qualifications and experience',
-                        profile.qualifications || 'Not on file',
-                    ],
-                    [
-                        'Software proficiency',
-                        profile.software_skills || 'Not on file',
-                    ],
-                    [
-                        'Portfolio links',
-                        profile.portfolio_links || 'Not on file',
-                    ],
-                ].map(([label, value]) => (
-                    <div key={label}>
-                        <dt className="text-xs font-bold text-theme-muted">
-                            {label}
-                        </dt>
-                        <dd>{value}</dd>
-                    </div>
-                ))}
-            </dl>
-            <p className="mt-2 text-xs text-theme-muted">
-                To change these, ask HR.
-            </p>
-
-            <form onSubmit={submit} className="mt-8 space-y-4">
-                <h2 className="text-lg font-bold">Your contact details</h2>
-                {field('phone', 'Phone')}
-                {field('personal_email', 'Personal email', 'email')}
-                {field('present_address', 'Present address', 'text', true)}
-                {field('permanent_address', 'Permanent address', 'text', true)}
-                {field('emergency_contact_name', 'Emergency contact name')}
-                {field('emergency_contact_phone', 'Emergency contact phone')}
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="rounded-xl bg-foreground px-6 py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
-                >
-                    Save
-                </button>
-                {wasSuccessful && (
-                    <p role="status" className="text-sm text-emerald-500">
-                        Saved.
+            {/* the wide column: my details on the left, my contact details on the right */}
+            <div className="staff-split">
+                <div>
+                    <dl className="neo-panel mt-6 grid gap-3 rounded-2xl p-6 text-sm sm:grid-cols-2">
+                        {[
+                            ['Name', profile.name],
+                            ['Employee ID', profile.code],
+                            ['Sign-in email', profile.email],
+                            ['Job title', profile.designation],
+                            ['Department', profile.department],
+                            ['National ID', profile.nid_hint ?? 'Not on file'],
+                            [
+                                'Qualifications and experience',
+                                profile.qualifications || 'Not on file',
+                            ],
+                            [
+                                'Software proficiency',
+                                profile.software_skills || 'Not on file',
+                            ],
+                            [
+                                'Portfolio links',
+                                profile.portfolio_links || 'Not on file',
+                            ],
+                        ].map(([label, value]) => (
+                            <div key={label}>
+                                <dt className="text-xs font-bold text-theme-muted">
+                                    {label}
+                                </dt>
+                                <dd>{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <p className="mt-2 text-xs text-theme-muted">
+                        To change these, ask HR.
                     </p>
-                )}
-            </form>
+                </div>
+                <form onSubmit={submit} className="mt-8 space-y-4">
+                    <h2 className="text-lg font-bold">Your contact details</h2>
+                    {field('phone', 'Phone')}
+                    {field('personal_email', 'Personal email', 'email')}
+                    {field('present_address', 'Present address', 'text', true)}
+                    {field(
+                        'permanent_address',
+                        'Permanent address',
+                        'text',
+                        true,
+                    )}
+                    {field('emergency_contact_name', 'Emergency contact name')}
+                    {field(
+                        'emergency_contact_phone',
+                        'Emergency contact phone',
+                    )}
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="rounded-xl bg-foreground px-6 py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                    >
+                        Save
+                    </button>
+                    {wasSuccessful && (
+                        <p role="status" className="text-sm text-emerald-500">
+                            Saved.
+                        </p>
+                    )}
+                </form>
+            </div>
             {extra_fields.length > 0 && (
                 <dl className="mt-6 space-y-1 text-sm">
                     {extra_fields.map((f) => (

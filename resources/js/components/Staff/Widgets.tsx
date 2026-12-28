@@ -56,13 +56,21 @@ export default function Widgets({
             >
                 {arranging ? 'Done arranging' : 'Arrange this page'}
             </button>
+            {/* in the wide column the boxes sit in two columns, in the person's own order */}
+            {!arranging && (
+                <div className="staff-split">
+                    {ordered
+                        .filter((widget) => !layout.hidden.includes(widget.key))
+                        .map((widget) => (
+                            <div key={widget.key}>{widget.body}</div>
+                        ))}
+                </div>
+            )}
             {ordered.map((widget, index) => {
                 const hidden = layout.hidden.includes(widget.key);
 
                 if (!arranging) {
-                    return hidden ? null : (
-                        <div key={widget.key}>{widget.body}</div>
-                    );
+                    return null;
                 }
 
                 return (

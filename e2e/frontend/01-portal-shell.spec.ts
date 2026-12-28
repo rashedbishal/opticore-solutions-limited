@@ -17,6 +17,7 @@ test.describe('staff', () => {
             .locator('a')
             .evaluateAll((all) => all.map((a) => a.getAttribute('href') ?? ''));
         expect(hrefs.length).toBeGreaterThan(10);
+        const pill = page.locator('#staff-menu .cms-nav-pill');
 
         for (const href of hrefs) {
             const link = nav(page).locator(`a[href="${href}"]`);
@@ -27,10 +28,24 @@ test.describe('staff', () => {
                 nav(page).locator('[aria-current="page"]'),
             ).toHaveCount(1);
             await expect(link).toHaveAttribute('aria-current', 'page');
-            // blue: clearly more blue than red
-            const [r, , b] = await link.evaluate((el) =>
+            // the header names the page
+            await expect(page.locator('header')).toContainText(
+                (await link.textContent())!.trim(),
+            );
+            // the blue pill has travelled onto the chosen item
+            await expect
+                .poll(async () => {
+                    const [a, b] = await Promise.all([
+                        pill.boundingBox(),
+                        link.boundingBox(),
+                    ]);
+
+                    return a && b ? Math.abs(a.y - b.y) : 99;
+                })
+                .toBeLessThan(2);
+            const [r, , b] = await pill.evaluate((el) =>
                 getComputedStyle(el)
-                    .backgroundColor.match(/[\d.]+/g)!
+                    .borderTopColor.match(/[\d.]+/g)!
                     .map(Number),
             );
             expect(b, `${href} is not blue`).toBeGreaterThan(r + 60);
@@ -40,30 +55,35 @@ test.describe('staff', () => {
     test.describe('phone', () => {
         test.use({ viewport: PHONE });
 
-        test('1.4.2 the list closes after a choice, outside and with Escape', async ({
+        test('1.4.2 the menu closes after a choice, outside and with Escape', async ({
             page,
         }) => {
             await open(page, '/staff');
             const button = page.locator('[aria-controls="staff-menu"]');
-            await expect(button).toHaveText(/Home/);
+            const panel = page.locator('#staff-menu');
+            const closed = async () => {
+                await expect(button).toHaveAttribute('aria-expanded', 'false');
+                await expect(panel).not.toBeInViewport();
+            };
+            await closed();
 
             await button.click();
-            await expect(nav(page)).toBeVisible();
+            await expect(nav(page)).toBeInViewport();
             await nav(page).getByRole('link', { name: 'Leave' }).click();
             await expect(page).toHaveURL(/\/staff\/leave$/);
-            await expect(button).toHaveText(/Leave/);
-            await expect(nav(page)).toBeHidden();
+            await expect(page.locator('header')).toContainText('Leave');
+            await closed();
 
             await button.click();
-            await expect(nav(page)).toBeVisible();
+            await expect(nav(page)).toBeInViewport();
             await page.keyboard.press('Escape');
-            await expect(nav(page)).toBeHidden();
+            await closed();
             await expect(button).toBeFocused();
 
             await button.click();
-            await expect(nav(page)).toBeVisible();
-            await page.mouse.click(PHONE.width / 2, PHONE.height - 12);
-            await expect(nav(page)).toBeHidden();
+            await expect(nav(page)).toBeInViewport();
+            await page.mouse.click(PHONE.width - 12, PHONE.height / 2);
+            await closed();
         });
     });
 });
