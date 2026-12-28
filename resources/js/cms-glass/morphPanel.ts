@@ -1,20 +1,24 @@
 /**
- * The side panel is one body of liquid glass. It wells up out of the button that opened it, its edges running ahead
- * of each other the way a drop spreads, and only when the glass has arrived do its contents rise out of a blur. Closing
- * lets the contents sink first, then draws the glass back into the button. Each edge hangs on its own spring, so a
- * change of mind halfway simply turns the movement round. The panel itself is never scaled: its text keeps its shape.
+ * The side panel is one body of liquid glass. It wells up out of the button that opened it and, closing, draws back into
+ * it as one drop: the bottom comes up first, so the glass turns round instead of narrowing into a tall column. The whole
+ * movement hangs on one spring (about 0.8 s), so a change of mind halfway simply turns it round, and opening is closing
+ * played backwards. The glass aims at the button where it is in each frame, so the two meet even while the page moves
+ * the button. The dark panel clears into glass as it shrinks, its contents sink into a blur first and rise out of it
+ * last, and at the end the drop hands over to the button. The panel itself is never scaled: its text keeps its shape.
  */
-type Spring = { x: number; v: number };
 type Rect = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>;
-type Edges = { l: Spring; t: Spring; r: Spring; b: Spring };
+// 0 is the open panel, 1 the button
+type Fold = { q: number; v: number };
 
 export type Morph = { finished: Promise<void>; cancel: () => void };
 
-const EDGES = ['l', 't', 'r', 'b'] as const;
-// stiffness and damping of each edge: slightly under critical, so the glass settles with one soft breath. The far
-// edges (right, bottom) are slower on the way out; on the way home the bottom comes up first.
-const OPEN = { l: [70, 16], t: [70, 16], r: [44, 12.2], b: [32, 10.6] };
-const CLOSE = { l: [50, 14.2], t: [50, 14.2], r: [44, 13.3], b: [58, 15.3] };
+// one critically damped spring (ω = 6.5): no bounce, and the change is spread over the whole 0.8 s instead of being
+// spent in the first third
+const STIFFNESS = 42.25;
+const DAMPING = 13;
+// how close counts as arrived (under a pixel at every edge); the hand-over to the button covers the rest
+const ARRIVED = 0.03;
+const HANDOVER_MS = 120;
 
 const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 const smooth = (a: number, b: number, v: number) => {
@@ -22,10 +26,11 @@ const smooth = (a: number, b: number, v: number) => {
 
     return t * t * (3 - 2 * t);
 };
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const running = new WeakMap<
     HTMLElement,
-    { edges: Edges; seen: number; stop: () => void }
+    { fold: Fold; seen: number; stop: () => void }
 >();
 
 export function morphPanel(
@@ -40,7 +45,7 @@ export function morphPanel(
     panel.style.setProperty('translate', '0 0', 'important');
     const full = panel.getBoundingClientRect();
     // a button that is already gone (the page took it away) can still be folded into, by where it last was
-    const small: Rect =
+    let small: Rect =
         button instanceof HTMLElement ? button.getBoundingClientRect() : button;
 
     if (
@@ -53,24 +58,22 @@ export function morphPanel(
         return null;
     }
 
-    const sides = (r: Rect) => ({
-        l: r.left - full.left,
-        t: r.top - full.top,
-        r: r.left + r.width - full.left,
-        b: r.top + r.height - full.top,
-    });
-    const from = sides(small);
-    const to = { l: 0, t: 0, r: full.width, b: full.height };
-    const opening = way === 'open';
-    const start = opening ? from : to;
-    const goal = opening ? to : from;
-    const pace = opening ? OPEN : CLOSE;
-    const edges: Edges = before?.edges ?? {
-        l: { x: start.l, v: 0 },
-        t: { x: start.t, v: 0 },
-        r: { x: start.r, v: 0 },
-        b: { x: start.b, v: 0 },
+    // the button where it is now: the page may be moving it while the glass travels
+    const target = (): Rect => {
+        if (button instanceof HTMLElement && button.isConnected) {
+            const r = button.getBoundingClientRect();
+
+            if (r.width >= 4) {
+                small = r;
+            }
+        }
+
+        return small;
     };
+
+    const opening = way === 'open';
+    const goal = opening ? 0 : 1;
+    const fold: Fold = before?.fold ?? { q: opening ? 1 : 0, v: 0 };
 
     // the rim and the shadow of the drop: a clipped element cannot show its own
     const rim = document.createElement('div');
@@ -84,29 +87,33 @@ export function morphPanel(
     let last: number | null = null;
     let settle: () => void = () => {};
     const finished = new Promise<void>((resolve) => (settle = resolve));
-    const state = { edges, seen: before?.seen ?? (opening ? 0 : 1), stop };
+    const state = { fold, seen: before?.seen ?? (opening ? 0 : 1), stop };
 
     const draw = () => {
-        const { l, t, r, b } = edges;
-        const w = Math.max(r.x - l.x, 2);
-        const h = Math.max(b.x - t.x, 2);
-        // how far the glass has spread: 0 the button, 1 the panel
-        const grown = clamp((b.x - from.b) / Math.max(to.b - from.b, 1));
-        const round = Math.min(
-            w / 2,
-            h / 2,
-            130 * (1 - smooth(0.35, 1, grown)),
-        );
-        const shape = `inset(${t.x.toFixed(1)}px ${(full.width - r.x).toFixed(1)}px ${(full.height - b.x).toFixed(1)}px ${l.x.toFixed(1)}px round ${round.toFixed(1)}px)`;
-        panel.style.clipPath = shape;
-        // the last of it melts into the button instead of blinking out
-        const body = opening ? smooth(0, 0.015, grown) : smooth(0, 0.05, grown);
-        panel.style.opacity = body.toFixed(3);
+        const b = target();
+        const q = clamp(fold.q);
+        // each edge's share of the way to the button: the bottom first, so the drop turns round early
+        const toward = {
+            l: smooth(0.12, 1, q),
+            t: smooth(0.12, 1, q),
+            r: smooth(0.06, 1, q),
+            b: smooth(0, 0.72, q),
+        };
+        const l = mix(0, b.left - full.left, toward.l);
+        const t = mix(0, b.top - full.top, toward.t);
+        const r = mix(full.width, b.left + b.width - full.left, toward.r);
+        const bt = mix(full.height, b.top + b.height - full.top, toward.b);
+        const w = Math.max(r - l, 2);
+        const h = Math.max(bt - t, 2);
+        // the corners round off as soon as the panel leaves its place
+        const round = Math.min(w / 2, h / 2, 140 * smooth(0, 0.45, q));
+
+        panel.style.clipPath = `inset(${t.toFixed(1)}px ${(full.width - r).toFixed(1)}px ${(full.height - bt).toFixed(1)}px ${l.toFixed(1)}px round ${round.toFixed(1)}px)`;
+        // the dark panel clears into glass while it is still large, so it never passes through grey at button size
+        panel.style.opacity = (1 - smooth(0.45, 0.9, q)).toFixed(3);
 
         // the contents: last to come, first to go
-        const want = opening
-            ? smooth(0.5, 0.96, grown)
-            : smooth(0.55, 1, grown);
+        const want = 1 - smooth(0.04, 0.42, q);
         state.seen = opening
             ? Math.max(state.seen, want)
             : Math.min(state.seen, want);
@@ -121,16 +128,17 @@ export function morphPanel(
             `${((1 - seen) * 14).toFixed(1)}px`,
         );
 
-        rim.style.left = `${(full.left + l.x).toFixed(1)}px`;
-        rim.style.top = `${(full.top + t.x).toFixed(1)}px`;
+        rim.style.left = `${(full.left + l).toFixed(1)}px`;
+        rim.style.top = `${(full.top + t).toFixed(1)}px`;
         rim.style.width = `${w.toFixed(1)}px`;
         rim.style.height = `${h.toFixed(1)}px`;
         rim.style.borderRadius = `${round.toFixed(1)}px`;
-        rim.style.opacity = (body * (1 - smooth(0.86, 1, grown))).toFixed(3);
-        // as small as the button it is clear glass like the button; it takes the panel's colour as it spreads
+        // the open panel has its own edge: the drop's rim shows once it has left it
+        rim.style.opacity = smooth(0, 0.08, q).toFixed(3);
+        // as small as the button it is clear glass like the button
         rim.style.setProperty(
             '--morph-clear',
-            (1 - smooth(0.02, 0.3, grown)).toFixed(3),
+            (0.6 * smooth(0.6, 0.95, q)).toFixed(3),
         );
     };
 
@@ -156,36 +164,39 @@ export function morphPanel(
         document.documentElement.removeAttribute('data-gl-quiet');
     }
 
+    // the drop melts into the button instead of blinking out
+    const handOver = () => {
+        const fading = rim;
+        fading.style.transition = `opacity ${HANDOVER_MS}ms ease-out`;
+        fading.style.opacity = '0';
+        cancelAnimationFrame(raf);
+        running.delete(panel);
+        document.documentElement.removeAttribute('data-gl-quiet');
+        window.setTimeout(() => fading.remove(), HANDOVER_MS + 20);
+    };
+
     const loop = (now: number) => {
         const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.04);
         last = now;
 
         for (let left = dt; left > 0; left -= 1 / 240) {
             const s = Math.min(left, 1 / 240);
-
-            for (const e of EDGES) {
-                const [k, c] = pace[e];
-                edges[e].v += ((goal[e] - edges[e].x) * k - edges[e].v * c) * s;
-                edges[e].x += edges[e].v * s;
-            }
+            fold.v += ((goal - fold.q) * STIFFNESS - fold.v * DAMPING) * s;
+            fold.q += fold.v * s;
         }
 
-        draw();
-
-        if (
-            EDGES.every(
-                (e) =>
-                    Math.abs(goal[e] - edges[e].x) < 0.6 &&
-                    Math.abs(edges[e].v) < 6,
-            )
-        ) {
-            stop();
+        if (Math.abs(goal - fold.q) < ARRIVED) {
+            fold.q = goal;
+            fold.v = 0;
+            draw();
 
             if (opening) {
+                stop();
                 clean();
             } else {
                 // stays away until the page has taken it off the screen (then cancel() lets go of it)
                 panel.style.opacity = '0';
+                handOver();
             }
 
             settle();
@@ -193,6 +204,7 @@ export function morphPanel(
             return;
         }
 
+        draw();
         raf = requestAnimationFrame(loop);
     };
 

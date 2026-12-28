@@ -15,9 +15,18 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 ## Where we stopped (evening of 2026-12-27): start here
 
-**The tenth round (R1 to R10 below) is written but neither committed nor pushed.** It is about 150 changed files in the
-working tree on top of `8f396a8a`, which was also the head of both remotes that evening. Do not reset, stash or check
-out over them.
+**Morning of 2026-12-28:** the tenth round was committed locally (not pushed) and Rashed's `fd9612db` (People &
+Structure fixes, 15 of the same files) was merged into it without conflicts. Checked after the merge: no `PageIntro`
+came back, every date field still uses `GlassDate` (also through the leads' `TextInput`), the phone menu fold is
+still in `AdminLayout.tsx`. `tsc`, ESLint, Prettier, Pint, `build:ssr` and `perf:bundle-check` pass (CSS 49.85 of
+50 KiB). Step 1 done: all 174 pages at all 37 sizes, 0 failures, no sideways scrolling, nothing cut off (client pages open
+again). Only noise: the live-chat socket (Reverb not running here), a 404 on the fake lead source and one meeting, two
+evaluation pages that redirect (server side). The dev server came on at 11:19, so part of the run came from Vite: same
+code, so the layout result holds. The side panel fold was then retuned (R1 below); frontend tests 1.x: 37 of 38 on the
+dev server, the one failure (1.3.3, slow page) passes alone.
+
+**The tenth round (R1 to R10 below) is written but not yet pushed.** It was about 150 changed files on top of
+`8f396a8a`.
 
 Last things done:
 
@@ -82,7 +91,7 @@ does not copy the home page's glass; it learns the laws from it and has a versio
 
 | # | What | Mended with |
 | --- | --- | --- |
-| R1 | CMS side panel opens too fast and suddenly | `morphPanel.ts`: one body of liquid on springs, about a second, can be turned round halfway; the page makes room at the same time |
+| R1 | CMS side panel opens too fast and suddenly; then (2026-12-28) folding into the button not smooth | `morphPanel.ts`: one spring, 0.8 s, one round drop that meets the button where it is, no grey stage, no freeze at the press, opening mirrors closing; measured frame by frame at 1440, 375 and 844×390 |
 | R2 | Scrolling is laggy | the glass lies on the page and scrolls with it; the page is not read during a scroll; measured with `e2e/audit/scroll.mjs` |
 | R3 | A held table makes the header see-through | held pieces stay under the header |
 | R4 | CMS glass misbehaves | `engine/physics.ts`: weight, constant volume, growth in pixels; the rim bends and reflects again; no hairline, no stripes, no dirt at the rims |

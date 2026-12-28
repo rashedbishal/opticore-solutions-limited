@@ -95,12 +95,15 @@ Choreography shared by every CMS modal and the lock screen: [`cmsModalMotion.ts`
 ## Sidebar
 
 - **Opening and closing** ([`morphPanel.ts`](../../../resources/js/cms-glass/morphPanel.ts)): the panel is one body of
-  liquid glass that wells up out of the menu button. Each edge hangs on its own spring (the near edges k70 c16, the
-  right k44 c12.2, the bottom k32 c10.6), so it spreads like a drop and settles with one soft breath, in about a
-  second. The contents rise out of a blur only when the glass has arrived. Closing: the contents sink first, then the
-  glass draws back into the button while the page takes its room back, so the two meet. It can be turned round
-  halfway. The panel is clipped, never scaled, so its text keeps its shape. While it moves, `html[data-gl-quiet]`
-  stops the engine from reading the page. Reduce Motion: no animation.
+  liquid glass. The whole movement hangs on one critically damped spring (k42.25 c13, no bounce), about 0.8 s, so a
+  change of mind halfway turns it round and opening is closing played backwards. Each edge takes its own share of the
+  way: the bottom first, so closing turns the panel into one round drop instead of a tall column, and opening spreads
+  sideways before it pours down. The glass aims at the button where it is in each frame, and on a laptop the page takes
+  its room back on the same timing (800 ms, set on the element directly so the glass moves in the frame of the press),
+  so the two meet. The dark panel clears into glass while it is still large (no grey stage), the contents sink into a
+  blur first and rise out of it last, and at the end the drop fades into the button in 120 ms. The panel is clipped,
+  never scaled, so its text keeps its shape. While it moves, `html[data-gl-quiet]` stops the engine from reading the
+  page. Reduce Motion: no animation. Tuned 2026-12-28 at the project lead's request (smoother into the button).
 - **Selection pill** ([`useSelectionPill.ts`](../../../resources/js/cms-glass/useSelectionPill.ts)): one glass pill
   travels to the chosen item. The leading edge runs ahead (k330 c25) and the trailing edge follows (k175 c18), so it
   stretches on the way and settles with a little give. It glows with speed (`--pill-glow`). Its position survives
