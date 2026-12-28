@@ -9,6 +9,7 @@ use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Models\PayrollAdjustment;
 use App\Models\PayrollRun;
+use App\Models\ProfileChangeRequest;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Attendance\AttendanceRequests;
 use App\Support\Leave\Leaves;
@@ -341,6 +342,39 @@ it('PS-31 asks for the password again before the payroll actions that move money
     foreach (['employees.store', 'employees.suspend', 'employees.reinstate', 'employees.offboarding.complete', 'payroll.cash', 'payroll.items.toggle'] as $route) {
         expect(config('security.sensitive_routes'))->toContain("admin.{$route}");
     }
+});
+
+it('hides National ID and bank details from HR without Payroll, and will not let them approve a change to those fields', function () {
+    [, $employee] = staffMember();
+    $change = ProfileChangeRequest::create(['employee_id' => $employee->id, 'changes' => ['nid' => '1234567890', 'bank_name' => 'Sonali Bank', 'full_name' => 'New Name'], 'status' => 'pending']);
+
+    $hr = Admin::factory()->regular()->withPermissions(['employees'])->create();
+    $payroll = Admin::factory()->regular()->withPermissions(['employees', 'payroll'])->create();
+
+    $this->actingAs($hr, 'admin')->get('/admin/employees/paperwork')->assertInertia(fn ($page) => $page
+        ->where('changes.0.changes.0', 'National ID: needs Payroll access')
+        ->where('changes.0.changes.1', 'Bank: needs Payroll access')
+        ->where('changes.0.changes.2', 'Name: New Name'));
+    $this->actingAs($hr, 'admin')->post("/admin/employees/paperwork/changes/{$change->id}", ['approve' => true])->assertForbidden();
+    expect($change->fresh()->status)->toBe('pending');
+
+    $this->flushSession();
+    $this->actingAs($payroll, 'admin')->get('/admin/employees/paperwork')->assertInertia(fn ($page) => $page->where('changes.0.changes.0', 'National ID: 1234567890'));
+    $this->actingAs($payroll, 'admin')->post("/admin/employees/paperwork/changes/{$change->id}", ['approve' => true])->assertRedirect();
+    expect($change->fresh()->status)->toBe('approved')
+        ->and($employee->fresh()->nid)->toBe('1234567890');
+});
+
+it('slows down a staff member who floods the costly staff actions, without touching a colleague', function () {
+    [$busy] = staffMember();
+    [$other] = staffMember();
+
+    foreach (range(1, 30) as $i) {
+        $this->actingAs($busy, 'admin')->post('/staff/leave', [])->assertStatus(302);
+    }
+
+    $this->actingAs($busy, 'admin')->post('/staff/leave', [])->assertStatus(429);
+    $this->actingAs($other, 'admin')->post('/staff/leave', [])->assertStatus(302);
 });
 
 it('keeps office hours seasons from overlapping', function () {

@@ -9,6 +9,7 @@ use App\Support\Pdf\PdfPassword;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelPdf\Facades\Pdf;
@@ -46,7 +47,11 @@ class PayslipController extends Controller
 
     public function password(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['password' => ['nullable', 'string', 'min:8', 'max:64', 'regex:/^[!-~]+$/', 'doesnt_start_with:-']]);
+        // Choosing a new PDF password needs the sign-in password too, so a stolen session cannot quietly set one it knows.
+        $validated = $request->validate([
+            'password' => ['nullable', 'string', 'min:8', 'max:64', 'regex:/^[!-~]+$/', 'doesnt_start_with:-'],
+            'current_password' => [Rule::requiredIf(fn (): bool => filled($request->input('password'))), 'bail', 'nullable', 'string', 'current_password:admin'],
+        ]);
         $employee = Employee::query()->where('admin_id', $request->user('admin')->getKey())->firstOrFail();
 
         $employee->forceFill(['payslip_password' => $validated['password'] ?? null])->save();

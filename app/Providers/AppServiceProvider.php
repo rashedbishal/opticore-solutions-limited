@@ -169,6 +169,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('calling-app-pair', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('lead-webhooks', fn (Request $request) => Limit::perMinute(600)->by($request->ip()));
 
+        // The costly things a signed-in staff member can do (uploads, claims, requests): 30 a minute each person, so one
+        // office connection is not shared between colleagues.
+        RateLimiter::for('staff-actions', fn (Request $request) => Limit::perMinute(30)->by('staff-actions:'.($request->user('admin')?->getAuthIdentifier() ?? $request->ip())));
+
         RateLimiter::for('login', function (Request $request) {
             $email = Str::lower($request->string('email'));
 

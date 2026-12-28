@@ -23,6 +23,7 @@ interface Props {
         title: string;
         file: string;
         can_open: boolean;
+        can_remove: boolean;
     }[];
     paging: Paging;
     policies: {
@@ -77,18 +78,23 @@ export default function Documents({
                                     </span>
                                 )}
                             </span>
-                            <button
-                                type="button"
-                                className={QUIET_DANGER}
-                                onClick={async () =>
-                                    (await askDelete(d.title, 'Remove')) &&
-                                    router.delete(routes.destroy.url(d.id), {
-                                        preserveScroll: true,
-                                    })
-                                }
-                            >
-                                Remove
-                            </button>
+                            {d.can_remove && (
+                                <button
+                                    type="button"
+                                    className={QUIET_DANGER}
+                                    onClick={async () =>
+                                        (await askDelete(d.title, 'Remove')) &&
+                                        router.delete(
+                                            routes.destroy.url(d.id),
+                                            {
+                                                preserveScroll: true,
+                                            },
+                                        )
+                                    }
+                                >
+                                    Remove
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>

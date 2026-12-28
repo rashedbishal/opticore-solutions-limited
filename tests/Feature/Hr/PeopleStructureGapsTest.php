@@ -52,7 +52,13 @@ describe('payslips by email and file', function () {
     });
 
     it('emails the payslip locked with the password the person chose, and leaves no file behind', function () {
-        $this->actingAs($this->account, 'admin')->put(route('staff.payslips.password'), ['password' => 'Lock-me-2026'])->assertSessionHas('success');
+        $this->actingAs($this->account, 'admin')->put(route('staff.payslips.password'), ['password' => 'Lock-me-2026', 'current_password' => 'password'])->assertSessionHas('success');
+        // Without the sign-in password (or with a wrong one) nothing is saved.
+        $this->actingAs($this->account, 'admin')->put(route('staff.payslips.password'), ['password' => 'Other-2026-pw'])->assertSessionHasErrors('current_password');
+        $this->actingAs($this->account, 'admin')->put(route('staff.payslips.password'), ['password' => 'Other-2026-pw', 'current_password' => 'wrong'])->assertSessionHasErrors('current_password');
+        // Stopping the emails needs nothing extra.
+        $this->actingAs($this->account, 'admin')->put(route('staff.payslips.password'), ['password' => ''])->assertSessionHas('success');
+        $this->actingAs($this->account, 'admin')->put(route('staff.payslips.password'), ['password' => 'Lock-me-2026', 'current_password' => 'password'])->assertSessionHas('success');
         $seen = [];
         Process::fake(function ($process) use (&$seen) {
             $arguments = file(substr($process->command[1], 1), FILE_IGNORE_NEW_LINES);

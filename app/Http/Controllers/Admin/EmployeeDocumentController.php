@@ -43,6 +43,7 @@ class EmployeeDocumentController extends Controller
                 'title' => $d->title,
                 'file' => $d->original_name,
                 'can_open' => $this->mayOpen($admin, $d, $ownId),
+                'can_remove' => $this->mayRemove($admin, $d),
             ])->all(),
             'paging' => ['total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'links' => $page->linkCollection()->all()],
             'policies' => Policy::query()->latest()->get()->map(fn (Policy $p): array => [
@@ -88,8 +89,16 @@ class EmployeeDocumentController extends Controller
             || $document->employee_id === ($ownId ?? Employee::query()->where('admin_id', $admin->getKey())->value('id'));
     }
 
-    public function destroy(EmployeeDocument $document): RedirectResponse
+    /** Taking a salary letter away is for Payroll, the same people who may read it (not the person it is about). */
+    private function mayRemove(Admin $admin, EmployeeDocument $document): bool
     {
+        return ! $document->getAttribute('shows_salary') || $admin->canAccess('payroll');
+    }
+
+    public function destroy(Request $request, EmployeeDocument $document): RedirectResponse
+    {
+        abort_unless($this->mayRemove($request->user('admin'), $document), 403, 'This letter shows a salary, so removing it needs Payroll access.');
+
         Storage::disk('local')->delete($document->file_path);
         $document->delete();
 
