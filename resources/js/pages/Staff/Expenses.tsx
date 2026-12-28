@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import StatusChip from '@/components/UI/StatusChip';
@@ -77,7 +79,7 @@ export default function StaffExpenses({
                                 {e.has_receipt && (
                                     <a
                                         href={`/staff/expenses/${e.id}/receipt`}
-                                        className="ml-2 font-bold text-cyan-700 dark:text-cyan-400"
+                                        className={`${QUIET_SMALL} ml-2`}
                                     >
                                         Receipt
                                     </a>
@@ -209,7 +211,7 @@ export default function StaffExpenses({
                         >
                             Day you spent it
                         </label>
-                        <input
+                        <GlassDate
                             id="spent_on"
                             type="date"
                             value={form.data.spent_on}

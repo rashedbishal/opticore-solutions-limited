@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -177,7 +178,7 @@ function Row({
                         onChange={(e) => setName(e.target.value)}
                         aria-label="Milestone name"
                     />
-                    <input
+                    <GlassDate
                         type="date"
                         className={INPUT}
                         value={due}
@@ -324,7 +325,7 @@ export default function MilestonesPanel({
                         </option>
                     ))}
                 </GlassSelect>
-                <input
+                <GlassDate
                     type="date"
                     className={INPUT}
                     value={due}

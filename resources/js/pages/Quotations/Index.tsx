@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import { money } from '@/lib/money';
@@ -59,7 +60,7 @@ export default function QuotationsIndex({ quotations }: { quotations: Row[] }) {
                             </div>
                             <Link
                                 href={quotationRoutes.show.url(quotation.id)}
-                                className="text-sm font-bold text-cyan-500 hover:text-cyan-400"
+                                className={QUIET_SMALL}
                             >
                                 View
                             </Link>

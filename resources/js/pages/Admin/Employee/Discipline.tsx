@@ -2,6 +2,8 @@ import type { Paging } from '@/components/Admin/PageLinks';
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import PageLinks from '@/components/Admin/PageLinks';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -62,7 +64,7 @@ function Record({ row }: { row: Row }) {
                                 { preserveScroll: true },
                             )
                         }
-                        className="text-xs text-cyan-300 disabled:opacity-40"
+                        className={QUIET_SMALL}
                     >
                         Withdraw
                     </button>
@@ -93,7 +95,7 @@ export default function Discipline({
 
     return (
         <div className="mx-auto max-w-3xl space-y-5">
-            <Link href="/admin/employees" className="text-sm text-cyan-300">
+            <Link href="/admin/employees" className={QUIET}>
                 ← Employees
             </Link>
             <h1 className="text-2xl font-bold text-white">Warnings</h1>
@@ -142,7 +144,7 @@ export default function Discipline({
                     onChange={(e) => form.setData('subject', e.target.value)}
                     className={FIELD}
                 />
-                <input
+                <GlassDate
                     aria-label="Date"
                     type="date"
                     value={form.data.issued_on}

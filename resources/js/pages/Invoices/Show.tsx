@@ -1,4 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import { money } from '@/lib/money';
@@ -159,16 +160,10 @@ export default function InvoiceShow({ invoice, payments }: Props) {
             )}
 
             <div className="mt-8 flex flex-wrap gap-6 text-sm font-bold">
-                <a
-                    href={invoiceRoutes.pdf.url(invoice.id)}
-                    className="text-cyan-500 hover:text-cyan-400"
-                >
+                <a href={invoiceRoutes.pdf.url(invoice.id)} className={QUIET}>
                     Download invoice PDF
                 </a>
-                <Link
-                    href={invoiceRoutes.index.url()}
-                    className="text-cyan-500 hover:text-cyan-400"
-                >
+                <Link href={invoiceRoutes.index.url()} className={QUIET}>
                     ← All invoices
                 </Link>
             </div>

@@ -1,6 +1,8 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -265,7 +267,7 @@ export default function InvoiceShow({
                         from today.
                     </p>
                     <div className="flex flex-wrap gap-3">
-                        <input
+                        <GlassDate
                             type="date"
                             aria-label="Due date"
                             value={dueOn}
@@ -355,7 +357,7 @@ export default function InvoiceShow({
                             <label htmlFor="pay_date" className={LABEL}>
                                 Date received
                             </label>
-                            <input
+                            <GlassDate
                                 id="pay_date"
                                 type="date"
                                 value={pay.data.received_on}
@@ -475,7 +477,7 @@ export default function InvoiceShow({
                                 {payment.note && ` · ${payment.note}`}
                                 {' · '}
                                 <a
-                                    className="text-cyan-300"
+                                    className={QUIET_SMALL}
                                     href={adminRoutes.invoices.payments.receipt.url(
                                         {
                                             invoice: invoice.id,
@@ -489,7 +491,7 @@ export default function InvoiceShow({
                                     <>
                                         {' · '}
                                         <a
-                                            className="text-cyan-300"
+                                            className={QUIET_SMALL}
                                             href={adminRoutes.invoices.payments.certificate.url(
                                                 {
                                                     invoice: invoice.id,
@@ -510,16 +512,13 @@ export default function InvoiceShow({
             <div className="flex gap-4 text-sm">
                 {invoice.status !== 'draft' && (
                     <a
-                        className="text-cyan-300"
+                        className={QUIET}
                         href={adminRoutes.invoices.pdf.url(invoice.id)}
                     >
                         Download invoice PDF
                     </a>
                 )}
-                <Link
-                    href={adminRoutes.invoices.index.url()}
-                    className="text-cyan-300"
-                >
+                <Link href={adminRoutes.invoices.index.url()} className={QUIET}>
                     ← All invoices
                 </Link>
             </div>

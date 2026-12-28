@@ -1,7 +1,7 @@
 import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import {} from 'lucide-react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -145,7 +145,7 @@ export default function Reports({
                 >
                     <label>
                         <span className={LABEL}>From</span>
-                        <input
+                        <GlassDate
                             type="date"
                             className={INPUT}
                             value={range.from}
@@ -156,7 +156,7 @@ export default function Reports({
                     </label>
                     <label>
                         <span className={LABEL}>To</span>
-                        <input
+                        <GlassDate
                             type="date"
                             className={INPUT}
                             value={range.to}
@@ -306,7 +306,7 @@ export default function Reports({
                     </label>
                     <label className="block">
                         <span className={LABEL}>Month</span>
-                        <input
+                        <GlassDate
                             type="month"
                             className={INPUT}
                             value={spendForm.data.month}

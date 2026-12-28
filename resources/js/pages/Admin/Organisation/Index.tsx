@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import BlockedButton from '@/components/Admin/BlockedButton';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
@@ -41,6 +43,8 @@ interface Step {
     title: string;
     is_active: boolean;
 }
+
+const people = (n: number) => `${n} employee${n === 1 ? '' : 's'}`;
 
 const act = (method: 'post' | 'put' | 'delete', url: string, data = {}) =>
     router[method](url, data, { preserveScroll: true });
@@ -173,15 +177,20 @@ function NameRow({
                     )
                 }
             />
-            <button
+            <BlockedButton
                 type="button"
                 className={GHOST}
+                blocked={
+                    item.employees_count > 0
+                        ? `${people(item.employees_count)} still ${item.employees_count === 1 ? 'uses' : 'use'} this ${label.toLowerCase()}. Give them another one first.`
+                        : null
+                }
                 onClick={async () =>
                     (await askDelete(item.name)) && act('delete', deleteUrl)
                 }
             >
                 Delete
-            </button>
+            </BlockedButton>
             <span className="text-xs text-zinc-500">
                 {item.employees_count} employee
                 {item.employees_count === 1 ? '' : 's'}
@@ -299,16 +308,23 @@ function DepartmentRow({ department }: { department: Department }) {
                         })
                     }
                 />
-                <button
+                <BlockedButton
                     type="button"
                     className={GHOST}
+                    blocked={
+                        department.employees > 0
+                            ? `${people(department.employees)} ${department.employees === 1 ? 'is' : 'are'} in this department. Move them to another department first.`
+                            : department.team_leader_id !== null
+                              ? 'This department still has a Team Leader. Set Team Leader to "Not chosen yet" and save first.'
+                              : null
+                    }
                     onClick={async () =>
                         (await askDelete(department.name)) &&
                         act('delete', routes.destroy.url(department.id))
                     }
                 >
                     Delete
-                </button>
+                </BlockedButton>
             </div>
             {!department.team_leader && (
                 <p className="text-xs text-amber-300">
@@ -373,7 +389,7 @@ export default function OrganisationIndex({
                 </h1>
                 <Link
                     href={adminRoutes.employees.index.url()}
-                    className="text-sm text-cyan-300"
+                    className={QUIET}
                 >
                     ← Employees
                 </Link>

@@ -1,6 +1,6 @@
-/* a card that behaves like the demo's sheet: dragging it must not select its text */
+/* a card that behaves like the demo's sheet: its text can be selected and copied (pressing on the text does not
+   drag the card, GlassEngine.isOnText), and a drag that starts beside the text does not select it */
 html.cms-gl [data-gl-sheet] {
-    user-select: none;
     -webkit-user-drag: none;
 }
 

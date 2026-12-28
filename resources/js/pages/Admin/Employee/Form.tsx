@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -645,7 +646,7 @@ export default function EmployeeForm({
                 <p className="mx-auto mt-6 max-w-4xl text-sm">
                     <button
                         type="button"
-                        className="font-bold text-cyan-300"
+                        className={QUIET_SMALL}
                         onClick={() =>
                             router.post(
                                 `/admin/employees/paperwork/templates/${employee.joining_template_id}/generate`,

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -44,7 +46,7 @@ function HolidayRow({ h }: { h: Props['holidays'][number] }) {
                     }}
                     className="flex flex-wrap items-center gap-2"
                 >
-                    <input
+                    <GlassDate
                         type="date"
                         aria-label="Date"
                         value={form.data.holiday_on}
@@ -78,7 +80,7 @@ function HolidayRow({ h }: { h: Props['holidays'][number] }) {
                     </button>
                     <button
                         type="button"
-                        className="text-xs text-zinc-400"
+                        className={QUIET_SMALL}
                         onClick={() => {
                             form.reset();
                             form.clearErrors();
@@ -108,14 +110,14 @@ function HolidayRow({ h }: { h: Props['holidays'][number] }) {
             </span>
             <button
                 type="button"
-                className="text-xs text-cyan-300"
+                className={QUIET_SMALL}
                 onClick={() => setEditing(true)}
             >
                 Edit
             </button>
             <button
                 type="button"
-                className="text-xs text-red-300"
+                className={QUIET_DANGER}
                 onClick={async () =>
                     (await askDelete(h.name, 'Remove')) &&
                     router.delete(routes.destroy.url(h.id), {
@@ -142,11 +144,13 @@ export default function Holidays({ year, holidays }: Props) {
                 </h1>
                 <span className="flex gap-3 text-sm text-cyan-300">
                     <Link
+                        className={QUIET}
                         href={routes.index.url({ query: { year: year - 1 } })}
                     >
                         ← {year - 1}
                     </Link>
                     <Link
+                        className={QUIET}
                         href={routes.index.url({ query: { year: year + 1 } })}
                     >
                         {year + 1} →
@@ -185,7 +189,7 @@ export default function Holidays({ year, holidays }: Props) {
             >
                 <label className="text-sm text-zinc-300">
                     Date
-                    <input
+                    <GlassDate
                         type="date"
                         value={form.data.holiday_on}
                         onChange={(e) =>
@@ -230,10 +234,7 @@ export default function Holidays({ year, holidays }: Props) {
                 </button>
             </form>
 
-            <Link
-                href={adminRoutes.attendance.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={adminRoutes.attendance.index.url()} className={QUIET}>
                 ← Attendance
             </Link>
         </div>

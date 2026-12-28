@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -47,7 +48,7 @@ export default function Simulation({ name, steps }: Props) {
             </ol>
             <Link
                 href={adminRoutes.projects.templates.index.url()}
-                className="text-cyan-300"
+                className={QUIET}
             >
                 ← Templates
             </Link>

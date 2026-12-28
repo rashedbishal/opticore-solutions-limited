@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -64,7 +66,7 @@ export default function PettyCash({ balance, entries }: Props) {
                     onChange={(e) => form.setData('amount', e.target.value)}
                     className={`${INPUT} w-28`}
                 />
-                <input
+                <GlassDate
                     aria-label="Date"
                     type="date"
                     value={form.data.entry_on}
@@ -130,10 +132,7 @@ export default function PettyCash({ balance, entries }: Props) {
                 </ul>
             </div>
 
-            <Link
-                href={adminRoutes.expenses.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={adminRoutes.expenses.index.url()} className={QUIET}>
                 ← Staff expenses
             </Link>
         </div>

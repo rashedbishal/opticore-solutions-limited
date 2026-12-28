@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, useForm } from '@inertiajs/react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import { money } from '@/lib/money';
 
@@ -60,7 +61,7 @@ function EmailPassword({ hasPassword }: { hasPassword: boolean }) {
                 <button
                     type="button"
                     onClick={() => send('')}
-                    className="ml-3 text-xs font-bold text-cyan-700 dark:text-cyan-400"
+                    className={`${QUIET_SMALL} ml-3`}
                 >
                     Stop emailing them
                 </button>
@@ -115,7 +116,7 @@ export default function Payslips({
                             </ul>
                             <a
                                 href={`/staff/payslips/${p.id}/pdf`}
-                                className="mt-2 inline-block font-bold text-cyan-700 dark:text-cyan-400"
+                                className={`${QUIET} mt-2`}
                             >
                                 Download PDF
                             </a>

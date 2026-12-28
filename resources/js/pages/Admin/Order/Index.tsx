@@ -10,6 +10,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import {
     CmsDialogActions,
@@ -367,7 +368,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             >
                                 From
                             </label>
-                            <input
+                            <GlassDate
                                 id="order-index-from"
                                 aria-label="From"
                                 type="date"
@@ -389,7 +390,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                             >
                                 To
                             </label>
-                            <input
+                            <GlassDate
                                 id="order-index-to"
                                 aria-label="To"
                                 type="date"

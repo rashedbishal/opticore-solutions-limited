@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
@@ -61,7 +62,7 @@ function Adjust({ runId, payslipId }: { runId: number; payslipId: number }) {
             />
             <button
                 type="button"
-                className="px-3 text-xs text-cyan-300 disabled:opacity-40"
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
                 disabled={busy || !label || !amount}
                 onClick={() =>
                     router.post(
@@ -274,10 +275,7 @@ export default function Run({ run, payslips, totals }: Props) {
                 </div>
             </div>
 
-            <Link
-                href={routes.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={routes.index.url()} className={QUIET}>
                 ← Payroll
             </Link>
         </div>

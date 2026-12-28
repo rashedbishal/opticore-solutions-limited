@@ -1,6 +1,7 @@
 import type { Layout } from '@/components/Staff/Widgets';
 import type { ReactNode } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import Widgets from '@/components/Staff/Widgets';
 
@@ -158,10 +159,7 @@ export default function StaffHome({
                                         <li>Nothing assigned to you.</li>
                                     )}
                                 </ul>
-                                <Link
-                                    href="/staff/tasks"
-                                    className="text-sm font-bold text-cyan-700 dark:text-cyan-400"
-                                >
+                                <Link href="/staff/tasks" className={QUIET}>
                                     All tasks →
                                 </Link>
                             </section>
@@ -207,13 +205,13 @@ export default function StaffHome({
                                 <p className="mt-4 text-sm">
                                     <Link
                                         href="/staff/org-chart"
-                                        className="font-bold text-cyan-700 dark:text-cyan-400"
+                                        className={QUIET}
                                     >
                                         Organisation chart →
                                     </Link>
                                     <Link
                                         href="/staff/activity"
-                                        className="ml-4 font-bold text-cyan-700 dark:text-cyan-400"
+                                        className={`${QUIET} ml-4`}
                                     >
                                         My activity →
                                     </Link>

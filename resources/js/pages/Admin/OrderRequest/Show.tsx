@@ -1,5 +1,6 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -216,7 +217,7 @@ export default function OrderRequestShow({
 
             <Link
                 href={adminRoutes.orderRequests.index.url()}
-                className="inline-block text-sm text-cyan-300"
+                className={QUIET}
             >
                 ← All requests
             </Link>

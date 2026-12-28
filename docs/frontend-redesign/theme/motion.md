@@ -30,9 +30,17 @@ In [`GlassEngine.ts` `draw()`](../../../resources/js/cms-glass/GlassEngine.ts#L2
 | Release outside      | a release more than 20 px outside the box **cancels the click** (iOS style)                                                                                                                                              |                                                          |
 | Keyboard             | Space and Enter press it, like a pointer                                                                                                                                                                                 |                                                          |
 
-**A button keeps its shape:** while touched or dragged it only grows evenly as a whole (`(1 + swell × 0.8) ×
-(1 + grow)`); it does not stretch into a droplet, and the label doesn't skew or smear. The label takes 70% of the
-scale.
+**The CMS has its own body of glass** ([`engine/physics.ts`](../../../resources/js/cms-glass/engine/physics.ts), decided
+2026-12-27: learn the laws from the home page's "Start now", do not copy its measures). The laws: springs, a rubber
+band, the side facing the finger drawn out into a drop, swinging free when let go, and a **volume that stays the
+same** (what it gains in length it loses in height). The measures come from the piece itself through `bodyOf()`:
+
+- a large piece is heavier: it travels less and answers more slowly;
+- growth and stretch are counted in pixels (hover at most 5 px, press at most 11 px), so a wide button never balloons;
+- only buttons on the page become a droplet; cards and pieces in a dialog keep their outline and give a little.
+
+A piece that is held or still reacting rises above its neighbours but stays under the page's header (`Z_REACTING` 14,
+`Z_HELD` 16, scroll edge 20, header 30), and the header never turns see-through.
 
 Spring constants (held / free):
 
@@ -57,7 +65,7 @@ While swinging free after a release, damping drops to 8.6 and stiffness to 170, 
 
 | Moment                                         | What happens                                                                   | Values                                                                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Hover                                          | the whole card leans toward the pointer                                        | `mx × 0.012`, `my × 0.016`                                                                                   |
+| Hover                                          | the card leans toward the pointer (not while scrolling)                                     | `mx × 0.012`, `my × 0.016`                                                                                   |
 | Press anywhere (not on a control or scrollbar) | the card swells; contents fade into the light near the fingertip               | swell 0.07; mask radius 130 px, down to 15%                                                                  |
 | Drag                                           | the whole card follows, held back                                              | band limits **90 px** across, **62 px** down; extra pull `give × 20/24 px`, `give = d/(d+190)`; stretch 0.35 |
 | Release                                        | swings free (jelly) if pulled more than 6 px; a drag over 12 px is not a click | free **2.2 s**, settling from 1.2 s; jiggle 1.4                                                              |
@@ -86,11 +94,16 @@ Choreography shared by every CMS modal and the lock screen: [`cmsModalMotion.ts`
 
 ## Sidebar
 
-- **Opening and closing** ([`morphPanel.ts`](../../../resources/js/cms-glass/morphPanel.ts)): the panel grows out
-  of the menu button (from the button's rounded shape, radius 50%) to full size in **760 ms**, easing
-  `cubic-bezier(0.22, 1.18, 0.36, 1)`. Its contents come out of a blur (`blur(7px) brightness(1.6)` → `blur(3px)
-brightness(1.2)` at 62% → clear). Closing plays the **same animation backwards** at the same speed, into where the
-  button is (or last was). Reduce Motion: no animation.
+- **Opening and closing** ([`morphPanel.ts`](../../../resources/js/cms-glass/morphPanel.ts)): the panel is one body of
+  liquid glass. The whole movement hangs on one critically damped spring (k42.25 c13, no bounce), about 0.8 s, so a
+  change of mind halfway turns it round and opening is closing played backwards. Each edge takes its own share of the
+  way: the bottom first, so closing turns the panel into one round drop instead of a tall column, and opening spreads
+  sideways before it pours down. The glass aims at the button where it is in each frame, and on a laptop the page takes
+  its room back on the same timing (800 ms, set on the element directly so the glass moves in the frame of the press),
+  so the two meet. The dark panel clears into glass while it is still large (no grey stage), the contents sink into a
+  blur first and rise out of it last, and at the end the drop fades into the button in 120 ms. The panel is clipped,
+  never scaled, so its text keeps its shape. While it moves, `html[data-gl-quiet]` stops the engine from reading the
+  page. Reduce Motion: no animation. Tuned 2026-12-28 at the project lead's request (smoother into the button).
 - **Selection pill** ([`useSelectionPill.ts`](../../../resources/js/cms-glass/useSelectionPill.ts)): one glass pill
   travels to the chosen item. The leading edge runs ahead (k330 c25) and the trailing edge follows (k175 c18), so it
   stretches on the way and settles with a little give. It glows with speed (`--pill-glow`). Its position survives
@@ -99,14 +112,18 @@ brightness(1.2)` at 62% → clear). Closing plays the **same animation backwards
   sidebar is sampled at 16 points down its height; colourful content (saturation over 0.08) is laid along the
   sidebar's inner edge as a soft glow (`--spill`, up to 85%). Updates on scroll and every few seconds.
 
-## Dropdown (GlassSelect)
+## Dropdown and date picker (GlassSelect, GlassDate)
 
-[`GlassSelect.tsx`](../../../resources/js/cms-glass/GlassSelect.tsx). The field melts into a bright drop that swells
-into one frosted panel holding every option (44 px rows, 10 px padding); long lists scroll inside it, with
-dissolving top and bottom edges. Opening springs with a little overshoot (k44 c9.2); closing is firmer (k52 c15) and
-folds back into the field, leaving a small tail pointing at it. A hovered option turns bold by cross-fading a bold
-copy over the regular text (no pill, no shadow). The pills use the button physics through
-[`jelly.ts`](../../../resources/js/cms-glass/jelly.ts).
+Both open and close with [`useGlassDrop.ts`](../../../resources/js/cms-glass/useGlassDrop.ts). **Opening:** the field
+melts into a bright drop that swells into one frosted panel, with a little overshoot (k44 c9.2). **Closing:** the
+contents blur away and the glass draws straight back into the field's own shape without overshoot (k74 c17.2); there
+is no bright flash, no small drop and no tail on the way home. The arrow turns back as soon as the closing starts.
+
+- [`GlassSelect.tsx`](../../../resources/js/cms-glass/GlassSelect.tsx): 44 px rows, 10 px padding; long lists scroll
+  inside, with dissolving top and bottom edges. A hovered option turns bold by cross-fading a bold copy.
+- [`GlassDate.tsx`](../../../resources/js/cms-glass/GlassDate.tsx): the picker for `date`, `month`, `time` and
+  `datetime-local`. The browser's own field stays (typing, validation and screen readers work as before), only its
+  picker is replaced. Arrow keys, Home, End, Page Up and Page Down move; Enter chooses; Escape closes.
 
 ## Rules for code that touches glass
 

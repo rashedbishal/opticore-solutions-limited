@@ -193,12 +193,17 @@ export function measure() {
                 add('unreachable', el, `top ${Math.round(r.top)}`);
             }
 
-            // an invisible edge (::after) that widens what can be pressed
-            const after = getComputedStyle(el, '::after');
-            const edge =
-                after.content !== 'none' && after.position === 'absolute'
-                    ? Math.max(0, -parseFloat(after.top) || 0)
-                    : 0;
+            // an invisible edge (::before or ::after) that widens what can be pressed
+            const edge = Math.max(
+                ...['::before', '::after'].map((side) => {
+                    const more = getComputedStyle(el, side);
+
+                    return more.content !== 'none' &&
+                        more.position === 'absolute'
+                        ? Math.max(0, -parseFloat(more.top) || 0)
+                        : 0;
+                }),
+            );
 
             if (
                 !inline &&

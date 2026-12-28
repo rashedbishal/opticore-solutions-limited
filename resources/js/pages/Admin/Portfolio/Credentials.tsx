@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { QUIET_DANGER } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
 
@@ -92,7 +93,7 @@ export default function Credentials({ items }: { items: Item[] }) {
                         </label>
                         <button
                             type="button"
-                            className="text-xs text-red-300"
+                            className={QUIET_DANGER}
                             onClick={async () =>
                                 (await askDelete(i.title, 'Remove')) &&
                                 router.delete(

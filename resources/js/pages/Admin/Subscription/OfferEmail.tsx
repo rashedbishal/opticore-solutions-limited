@@ -7,6 +7,7 @@ import {
     index,
     sendOfferEmail,
 } from '@/actions/App/Http/Controllers/Admin/SubscriptionController';
+import { QUIET } from '@/cms-glass/buttons';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CmsSuccessDialog } from '@/components/Admin/CmsSuccessDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -114,10 +115,7 @@ export default function OfferEmail() {
             />
 
             {/* Back link */}
-            <Link
-                href={index.url()}
-                className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.15em] text-violet-400/60 uppercase transition-colors hover:text-violet-300"
-            >
+            <Link href={index.url()} className={QUIET}>
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to Subscriptions
             </Link>

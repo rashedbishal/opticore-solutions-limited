@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -88,12 +89,16 @@ export default function Details({ items }: Props) {
             </ul>
             <div className="flex justify-between text-cyan-300">
                 {items.prev_page_url ? (
-                    <Link href={items.prev_page_url}>← Newer</Link>
+                    <Link className={QUIET} href={items.prev_page_url}>
+                        ← Newer
+                    </Link>
                 ) : (
                     <span />
                 )}
                 {items.next_page_url && (
-                    <Link href={items.next_page_url}>Older →</Link>
+                    <Link className={QUIET} href={items.next_page_url}>
+                        Older →
+                    </Link>
                 )}
             </div>
         </div>

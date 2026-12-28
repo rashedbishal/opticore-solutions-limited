@@ -17,3 +17,11 @@ export const MODAL =
 export const MAX_ELEMENTS = 260;
 export const WAVE_SCALE = 0.6; // the wave pass is drawn at this fraction of the canvas size
 export const MARGIN = 34; // room around an element for its shadow
+
+export const OVERSCAN = 140; // the glass canvas reaches this far above and below the screen
+export const MARKS_REACH = 420; // pieces this far off the screen have their contents read already, ready for a scroll
+export const SCROLL_REST = 160; // ms after the last scroll step before the page is read again
+// Pieces that react or are held rise above their neighbours, but stay under the page's bars (scroll edge 20,
+// header 30), so what is held passes beneath the header instead of showing through it.
+export const Z_REACTING = '14';
+export const Z_HELD = '16';

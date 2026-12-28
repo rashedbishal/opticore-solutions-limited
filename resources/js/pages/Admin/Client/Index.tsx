@@ -1,5 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
     CheckCircle,
@@ -436,7 +436,7 @@ export default function ClientIndex({ clients, filters }: Props) {
                         }
 
                         return (
-                            <a
+                            <Link
                                 key={i}
                                 href={link.url}
                                 className={`flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors ${
@@ -446,7 +446,7 @@ export default function ClientIndex({ clients, filters }: Props) {
                                 }`}
                             >
                                 {label}
-                            </a>
+                            </Link>
                         );
                     })}
                 </div>

@@ -6,6 +6,8 @@ import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import HistoryLink from '@/components/Admin/HistoryLink';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -113,7 +115,7 @@ function DeliverableCard({ item }: { item: Deliverable }) {
                         </a>
                         <button
                             type="button"
-                            className="ml-2 text-xs text-cyan-300"
+                            className={`${QUIET_SMALL} ml-2`}
                             onClick={() =>
                                 router.post(
                                     `/admin/projects/deliverables/versions/${v.id}/share`,
@@ -631,7 +633,7 @@ function TaskRow({
                     key={d.id}
                     type="button"
                     title="Remove"
-                    className="w-full text-left text-xs text-amber-300"
+                    className={`${QUIET_SMALL} w-full`}
                     onClick={() =>
                         router.put(
                             routes.tasks.update.url(task.id),
@@ -645,7 +647,7 @@ function TaskRow({
             ))}
             <button
                 type="button"
-                className="text-xs text-red-300"
+                className={QUIET_DANGER}
                 onClick={async () =>
                     (await askDelete(task.title)) &&
                     go(() =>
@@ -817,7 +819,7 @@ function RiskNote({
                 <button
                     type="button"
                     onClick={() => void explain()}
-                    className="mt-1 text-xs text-cyan-300"
+                    className={`${QUIET_SMALL} mt-1`}
                 >
                     Explain in plain words
                 </button>
@@ -873,7 +875,7 @@ export default function ProjectShow({
                     <HistoryLink type="project" id={project.id} />
                     <Link
                         href={routes.files.index.url(project.id)}
-                        className="text-xs text-cyan-300"
+                        className={QUIET_SMALL}
                     >
                         Team files →
                     </Link>
@@ -926,7 +928,7 @@ export default function ProjectShow({
                 </label>
                 <label className="flex items-center gap-2">
                     Due
-                    <input
+                    <GlassDate
                         type="date"
                         value={due}
                         onChange={(e) => setDue(e.target.value)}
@@ -1366,7 +1368,7 @@ export default function ProjectShow({
                         </GlassSelect>
                     </div>
                     {presales && (
-                        <a href={presales} className="text-sm text-cyan-300">
+                        <a href={presales} className={QUIET}>
                             Chat with this client from before the order →
                         </a>
                     )}
@@ -1386,10 +1388,7 @@ export default function ProjectShow({
                 </div>
             )}
 
-            <Link
-                href={routes.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={routes.index.url()} className={QUIET}>
                 ← All projects
             </Link>
         </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import useEchoReady from '@/hooks/useEchoReady';
 
@@ -124,10 +125,7 @@ export default function CallCheck() {
                     </li>
                 ))}
             </ul>
-            <Link
-                href="/staff/chat"
-                className="mt-6 inline-block text-sm font-bold text-cyan-700 dark:text-cyan-400"
-            >
+            <Link href="/staff/chat" className={`${QUIET} mt-6`}>
                 ← Back to chat
             </Link>
         </>

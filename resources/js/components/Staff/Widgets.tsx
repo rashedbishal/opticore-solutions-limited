@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 
 export interface Layout {
     order: string[];
@@ -51,7 +52,7 @@ export default function Widgets({
             <button
                 type="button"
                 onClick={() => setArranging(!arranging)}
-                className="mt-6 text-xs font-bold text-cyan-700 dark:text-cyan-400"
+                className={`${QUIET_SMALL} mt-6`}
             >
                 {arranging ? 'Done arranging' : 'Arrange this page'}
             </button>
@@ -78,7 +79,7 @@ export default function Widgets({
                             type="button"
                             disabled={index === 0}
                             onClick={() => move(index, -1)}
-                            className="disabled:opacity-30"
+                            className={QUIET_SMALL}
                         >
                             Up
                         </button>
@@ -86,11 +87,12 @@ export default function Widgets({
                             type="button"
                             disabled={index === ordered.length - 1}
                             onClick={() => move(index, 1)}
-                            className="disabled:opacity-30"
+                            className={QUIET_SMALL}
                         >
                             Down
                         </button>
                         <button
+                            className={QUIET_SMALL}
                             type="button"
                             onClick={() =>
                                 save(

@@ -30,7 +30,7 @@ element's radius). Layers, bottom to top:
 
 | Layer           | What it does                                                                                          | Values                                                                                                       |
 | --------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Lens            | Magnifies the waves behind, evenly (no bending band at the rim)                                       | offset `p × (0.32, 0.42) × min(30/halfHeight, 1)`                                                            |
+| Lens            | Magnifies what is behind; the thick rim pulls the surroundings in                                       | offset `p × (0.32, 0.42) × min(30/halfHeight, 1)`, rim `h × 0.85`                                                            |
 | Frost           | Light blur of the waves, a little stronger toward the rim                                             | 6 taps + centre; radius `h × (0.09 + 0.10 × edge)`; ×3.4 with Reduce Transparency. Controls only, not panels |
 | Scene           | What lies under the piece (page text, icons, coloured areas), redrawn **soft**, through the same lens | 9 taps at 2.8 px; up to 6 pieces a frame                                                                     |
 | Nested          | A control inside a card shows the card through                                                        | behind at 30% instead of 100%                                                                                |
@@ -38,8 +38,8 @@ element's radius). Layers, bottom to top:
 | Dark veil       | Only when the control turned dark                                                                     | 34% of `rgb(.04,.045,.06)`, white veil off                                                                   |
 | Tint            | Primary blue or destructive red                                                                       | strength 0.92 × 0.84; brighter over a bright ground (`tint × mix(0.6, 1.12, lum)`)                           |
 | Wave light      | A wave running past the border lights it                                                              | samples the waves outward from the edge; inner glow `0.9·e^(−depth/1.1) + 0.1·e^(−depth/3)`                  |
-| Rim             | Thin border band at about 1.1 px in                                                                   | grey 8%, then white `0.12 + 0.88 × waveLight`                                                                |
-| Reflection      | The rim mirrors the nearest text, icons and colours in their own colours                              | looks 3–9 px outward; strength up to 0.95; a dark reflection is lifted 12% toward white                      |
+| Rim             | Thin border band at about 1.1 px in                                                                   | grey 25%, then white 55–100%, strongest top left and bottom right                                                                |
+| Reflection      | None of the page: labels, icons and colours beside a piece never show in its rim (decided by the project lead, 2026-12-27). As on the home page's button, the rim reflects light: the moving waves, the fixed light and the pointer | – |
 | Hover glow      | Soft white pool under the pointer                                                                     | 32% × hover                                                                                                  |
 | Press light     | Starts under the fingertip and spreads through the whole piece as the press is held                   | `amount × (0.04 + 0.7 × near)`                                                                               |
 | Neighbour light | A touch on a nearby piece lights this one                                                             | falls off over 150 px                                                                                        |
@@ -57,10 +57,10 @@ lighter over plain ground. Panels cast 55% as much. **A held piece casts no shad
 
 | Layer                       | Values                                                                                   |
 | --------------------------- | ---------------------------------------------------------------------------------------- |
-| Lens                        | Zoom `0.62` (small) to `0.86` (≥ 120 px half-size). Sharp waves, saturation ×1.15        |
+| Lens                        | Zoom `0.62` (small) to `0.86` (≥ 120 px half-size), around the part that is on the screen; the rim bends (at most 22 px on cards). Sharp waves, saturation ×1.15        |
 | Scene                       | What lies under it, sharp (not blurred, unlike buttons)                                  |
 | White                       | 5% (+55% Reduce Transparency, +50% Increase Contrast)                                    |
-| Wave light, rim, reflection | as the button glass, with fixed distances (outward sample 95 px, band 3–65 px)           |
+| Wave light, rim | as the button glass, with fixed distances (outward sample 95 px, band 3–65 px)           |
 | Hover                       | 22% white pool, radius about 40 px                                                       |
 | Press                       | `0.04 + 0.7 × near`; spreads with the press                                              |
 | Shadow                      | Below only; 45% strength on cards (none while held), full on modals; softer on big cards |

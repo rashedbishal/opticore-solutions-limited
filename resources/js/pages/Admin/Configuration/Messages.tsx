@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { ask } from '@/lib/ask';
@@ -84,7 +85,7 @@ function Editor({ template }: { template: Template }) {
                             onSuccess: () => router.visit(window.location.href),
                         })
                     }
-                    className="ml-3 text-xs text-cyan-300"
+                    className={`${QUIET_SMALL} ml-3`}
                 >
                     Use the standard wording
                 </button>

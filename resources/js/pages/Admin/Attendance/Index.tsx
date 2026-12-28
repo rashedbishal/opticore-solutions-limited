@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
+import { QUIET, QUIET_DANGER } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -90,19 +92,19 @@ export default function AttendanceIndex({
                 <h1 className="text-2xl font-bold text-white">Attendance</h1>
                 <Link
                     href={adminRoutes.attendance.holidays.index.url()}
-                    className="text-sm text-cyan-300"
+                    className={QUIET}
                 >
                     Holidays →
                 </Link>
                 <Link
                     href={adminRoutes.attendance.leave.index.url()}
-                    className="text-sm text-cyan-300"
+                    className={QUIET}
                 >
                     Leave →
                 </Link>
                 <label className="flex items-center gap-2 text-sm text-zinc-300">
                     Day
-                    <input
+                    <GlassDate
                         type="date"
                         value={date}
                         onChange={(e) =>
@@ -249,7 +251,7 @@ export default function AttendanceIndex({
                         <label htmlFor="office_start" className={LABEL}>
                             Office opens
                         </label>
-                        <input
+                        <GlassDate
                             id="office_start"
                             type="time"
                             value={form.data.office_start}
@@ -263,7 +265,7 @@ export default function AttendanceIndex({
                         <label htmlFor="office_end" className={LABEL}>
                             Office closes (forgotten end-work is set to this)
                         </label>
-                        <input
+                        <GlassDate
                             id="office_end"
                             type="time"
                             value={form.data.office_end}
@@ -315,7 +317,7 @@ export default function AttendanceIndex({
                         <label htmlFor="half_day_after" className={LABEL}>
                             Half day if arriving after (empty = never)
                         </label>
-                        <input
+                        <GlassDate
                             id="half_day_after"
                             type="time"
                             value={form.data.half_day_after ?? ''}
@@ -414,7 +416,7 @@ export default function AttendanceIndex({
                         </span>
                         <button
                             type="button"
-                            className="text-xs text-red-300"
+                            className={QUIET_DANGER}
                             onClick={async () =>
                                 (await askDelete(s.name, 'Remove')) &&
                                 router.delete(

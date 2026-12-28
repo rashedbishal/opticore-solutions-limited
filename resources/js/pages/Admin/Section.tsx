@@ -78,7 +78,7 @@ export default function Section({ section, figures = [] }: SectionProps) {
                     ),
                 )}
                 {extras.map((link) => (
-                    <a
+                    <Link
                         key={link.href}
                         href={link.href}
                         className={tileClassName}
@@ -86,7 +86,7 @@ export default function Section({ section, figures = [] }: SectionProps) {
                         <span className="text-center text-sm font-medium text-white">
                             {link.name}
                         </span>
-                    </a>
+                    </Link>
                 ))}
                 {section.modules.length === 0 && extras.length === 0 && (
                     <p className="text-sm text-slate-500">

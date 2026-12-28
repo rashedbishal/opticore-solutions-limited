@@ -2,6 +2,7 @@ import type { Paging } from '@/components/Admin/PageLinks';
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import PageLinks from '@/components/Admin/PageLinks';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -78,7 +79,7 @@ export default function Documents({
                             </span>
                             <button
                                 type="button"
-                                className="text-xs text-red-300"
+                                className={QUIET_DANGER}
                                 onClick={async () =>
                                     (await askDelete(d.title, 'Remove')) &&
                                     router.delete(routes.destroy.url(d.id), {
@@ -161,7 +162,7 @@ export default function Documents({
                             </span>
                             <button
                                 type="button"
-                                className="ml-3 text-xs text-cyan-300"
+                                className={`${QUIET_SMALL} ml-3`}
                                 onClick={() =>
                                     router.post(
                                         routes.policies.toggle.url(p.id),
@@ -219,10 +220,7 @@ export default function Documents({
                 </div>
             </div>
 
-            <Link
-                href={adminRoutes.employees.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={adminRoutes.employees.index.url()} className={QUIET}>
                 ← Employees
             </Link>
         </div>

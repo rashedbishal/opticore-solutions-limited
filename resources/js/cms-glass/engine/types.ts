@@ -84,6 +84,12 @@ export type Item = {
         since: number;
         kicked: boolean;
     };
+    /** its own size at rest, and whether it is leaning (skewed) this frame */
+    size?: { w: number; h: number };
+    lean?: boolean;
+    /** when the ground under it was last looked at */
+    busyAt?: number;
+    groundAt?: number;
     S: Springs;
     st: PointerState;
     base: { cx: number; cy: number; w: number; h: number };

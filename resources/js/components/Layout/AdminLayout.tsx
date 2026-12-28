@@ -80,7 +80,6 @@ import { Notice, Notices } from '@/components/Admin/Notices';
 import NotificationListener from '@/components/Admin/NotificationListener';
 import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
-import PageIntro from '@/components/Layout/PageIntro';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -564,7 +563,10 @@ export default function AdminLayout({
 
     const menuBtnRef = useRef<HTMLButtonElement>(null);
     const sidebarMorphing = useRef(false);
-    const sidebarSeen = useRef(false);
+    // on the way out the page takes the room back at once, so its button comes to meet the glass. It is set on the
+    // element itself, not through React, so the glass moves in the same frame as the press.
+    const mainRef = useRef<HTMLDivElement>(null);
+    const openSeen = useRef(sidebarVisible);
 
     const commitSidebar = () => {
         setSidebarOpen((prev) => {
@@ -589,7 +591,7 @@ export default function AdminLayout({
 
         const fold =
             sidebarVisible && panel && btn
-                ? morphPanel(panel, closedMenuRect.current ?? btn, 'close')
+                ? morphPanel(panel, btn, 'close')
                 : null;
 
         // on a phone or tablet the menu lies over the page: closed, the keyboard is back at its button
@@ -607,11 +609,14 @@ export default function AdminLayout({
         }
 
         sidebarMorphing.current = true;
+        const main = mainRef.current;
+        main?.style.setProperty('padding-left', '0px');
         void fold.finished.then(() => {
             commitSidebar();
             returnFocus();
             window.setTimeout(() => {
                 fold.cancel();
+                main?.style.removeProperty('padding-left');
                 sidebarMorphing.current = false;
             }, 60);
         });
@@ -622,8 +627,8 @@ export default function AdminLayout({
     const lastMenuRect = useRef<DOMRect | null>(null);
     const wasVisible = useRef(sidebarVisible);
 
-    // Opening starts from where the button sits while the sidebar is still away (the page has not yet made room for
-    // it); closing returns to exactly that place, so it is the opening backwards.
+    // Where the button sits while the sidebar is away (the page has not yet made room for it). A sidebar that goes away
+    // by itself, on a page without the button, folds into this place; a pressed button is followed where it moves.
     const closedMenuRect = useRef<DOMRect | null>(null);
     const rectSeenVisible = useRef(sidebarVisible);
 
@@ -676,18 +681,14 @@ export default function AdminLayout({
         }
     }, [sidebarVisible]);
 
-    // the sidebar opens out of the button
+    // the sidebar opens out of the button (only on a change: React may run this twice for one showing)
     useLayoutEffect(() => {
-        if (!sidebarSeen.current) {
-            sidebarSeen.current = true;
-
-            return;
-        }
-
+        const was = openSeen.current;
+        openSeen.current = sidebarVisible;
         const panel = sidebarRef.current;
         const btn = menuBtnRef.current;
 
-        if (sidebarVisible && panel && btn) {
+        if (!was && sidebarVisible && panel && btn) {
             morphPanel(panel, btn, 'open');
         }
     }, [sidebarVisible]);
@@ -729,6 +730,21 @@ export default function AdminLayout({
     const [notificationCount, setNotificationCount] = useState(0);
 
     const isOnChatPage = page.url.startsWith(CHAT_PAGE_PATH);
+
+    // on phones the menu lies over the page: it folds as soon as a page is chosen, so the page part shows it is loading
+    useEffect(() => {
+        return router.on('start', (event) => {
+            const { visit } = event.detail;
+
+            if (
+                window.innerWidth < 1024 &&
+                visit.showProgress &&
+                visit.url.pathname !== window.location.pathname
+            ) {
+                setSidebarOpen(false);
+            }
+        });
+    }, []);
 
     useEffect(() => {
         return router.on('navigate', (event) => {
@@ -797,7 +813,6 @@ export default function AdminLayout({
                 <CmsBackground />
                 {title && <Head title={`${title} — CMS`} />}
 
-                <CmsLoadingOverlay />
                 <PasswordConfirmModal />
                 {/* the lock sits directly in the CMS area so it covers the sidebar and top bar too */}
                 <IdleLock />
@@ -1067,25 +1082,6 @@ export default function AdminLayout({
                                                 );
                                             }
 
-                                            // the security and oversight pages open as plain page loads, as they did
-                                            // from the old links under the section cards
-                                            if (
-                                                item.key?.startsWith('extra:')
-                                            ) {
-                                                return (
-                                                    <a
-                                                        key={item.name}
-                                                        data-plain
-                                                        href={item.href}
-                                                        className={
-                                                            linkClassName
-                                                        }
-                                                    >
-                                                        {linkContent}
-                                                    </a>
-                                                );
-                                            }
-
                                             return (
                                                 <Link
                                                     key={item.name}
@@ -1136,7 +1132,7 @@ export default function AdminLayout({
                         {/* the admin's own account security (lib/cmsExtraLinks) */}
                         <div className="mb-2 space-y-0.5">
                             {ownAccountLinks.map((link) => (
-                                <a
+                                <Link
                                     key={link.href}
                                     data-plain
                                     href={link.href}
@@ -1146,7 +1142,7 @@ export default function AdminLayout({
                                     <span className="cms-nav-text">
                                         {link.name}
                                     </span>
-                                </a>
+                                </Link>
                             ))}
                         </div>
 
@@ -1165,7 +1161,8 @@ export default function AdminLayout({
 
                 {/* ── Main area ── */}
                 <div
-                    className={`relative z-10 flex min-h-screen flex-col transition-all duration-300 ease-in-out ${sidebarVisible ? 'lg:pl-64' : 'lg:pl-0'}`}
+                    ref={mainRef}
+                    className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-[800ms] ease-[cubic-bezier(0.3,0.05,0.15,1)] motion-reduce:transition-none ${sidebarVisible ? 'lg:pl-64' : 'lg:pl-0'}`}
                 >
                     {/* Header */}
                     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 border-b border-violet-500/10 bg-[#03050d]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
@@ -1250,11 +1247,11 @@ export default function AdminLayout({
 
                     {/* Page content */}
                     <ResponsiveTables />
-                    <main className="flex-1 py-6 md:py-8">
+                    <main className="relative flex-1 py-6 md:py-8">
+                        <CmsLoadingOverlay page />
                         <div
                             className={`mx-auto px-4 sm:px-6 lg:px-8 ${fullWidth ? 'max-w-full' : 'max-w-7xl'}`}
                         >
-                            <PageIntro />
                             {children}
                         </div>
                     </main>

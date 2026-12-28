@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 import OrderTabs from '@/components/Orders/OrderTabs';
@@ -277,7 +279,7 @@ export default function OrderDraftShow({
                             )}
 
                             {field.type === 'date' && (
-                                <input
+                                <GlassDate
                                     id={id}
                                     type="date"
                                     value={asString(value) ?? ''}
@@ -488,10 +490,7 @@ export default function OrderDraftShow({
                 This draft is kept until {shortDate(draft.expires_at)}. Any
                 change you make keeps it longer.
             </p>
-            <Link
-                href={orderDrafts.index.url()}
-                className="mt-4 inline-block text-sm font-bold text-cyan-500 hover:text-cyan-400"
-            >
+            <Link href={orderDrafts.index.url()} className={`${QUIET} mt-4`}>
                 ← Back to my orders
             </Link>
         </div>

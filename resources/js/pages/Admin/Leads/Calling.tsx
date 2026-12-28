@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
+import { QUIET_DANGER } from '@/cms-glass/buttons';
 import { CARD } from '@/components/Admin/Leads/ui';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
@@ -93,7 +94,7 @@ export default function Calling({
                                     preserveScroll: true,
                                 })
                             }
-                            className="text-xs text-red-300 hover:underline"
+                            className={QUIET_DANGER}
                         >
                             Use the built-in ring
                         </button>
@@ -214,7 +215,7 @@ export default function Calling({
                                                 { preserveScroll: true },
                                             )
                                         }
-                                        className="text-red-300 hover:underline"
+                                        className={QUIET_DANGER}
                                     >
                                         Disconnect
                                     </button>

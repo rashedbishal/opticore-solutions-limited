@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
@@ -298,10 +299,7 @@ export default function Leave({
                 </ul>
             </div>
 
-            <Link
-                href={adminRoutes.attendance.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={adminRoutes.attendance.index.url()} className={QUIET}>
                 ← Attendance
             </Link>
         </div>

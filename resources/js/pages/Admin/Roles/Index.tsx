@@ -90,7 +90,7 @@ export default function RolesIndex({
                     <button
                         type="button"
                         onClick={() => start(null)}
-                        className="w-full px-4 py-2.5 text-sm font-semibold text-white"
+                        className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white"
                     >
                         + New role
                     </button>
@@ -114,7 +114,7 @@ export default function RolesIndex({
                                 <button
                                     type="button"
                                     onClick={() => start(role)}
-                                    className="px-3 py-1.5 text-xs font-semibold text-white"
+                                    className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white"
                                 >
                                     Edit
                                 </button>
@@ -139,7 +139,7 @@ export default function RolesIndex({
                                             );
                                         }
                                     }}
-                                    className="px-3 py-1.5 text-xs font-semibold text-red-400"
+                                    className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-red-400"
                                 >
                                     Delete
                                 </button>

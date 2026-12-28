@@ -84,6 +84,8 @@ Signed in as: any. Start at: several pages
 | ☐ | 1.5.7 | Open three pages quickly one after another | Only the last one is shown; no old content appears later |  |
 | ☐ | 1.5.8 | Open a page with a slow connection | The loading sign appears and buttons do not act twice |  |
 | ☐ | 1.5.9 | Press a link with the middle mouse button or Ctrl | It opens in a new tab |  |
+| ☐ | 1.5.10 | Press every link in the side panel, one after another | Only the page changes; the side panel and header stay still, without a flash |  |
+| ☐ | 1.5.11 | Open a page that takes a moment, then go back to the sections | Only the page part is veiled; the side panel and header stay clear; the panel folds into its button |  |
 
 ## 1.6 Light and dark
 

@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import orderRequests from '@/routes/order-requests';
@@ -94,10 +95,7 @@ export default function OrderRequestShow({
                 </div>
             ))}
 
-            <Link
-                href={orderRequests.index.url()}
-                className="mt-6 inline-block text-sm font-bold text-cyan-500 hover:text-cyan-400"
-            >
+            <Link href={orderRequests.index.url()} className={`${QUIET} mt-6`}>
                 ← All my requests
             </Link>
         </div>

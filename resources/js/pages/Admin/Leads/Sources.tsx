@@ -12,6 +12,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -740,7 +741,7 @@ function CallingControls({
                         onClick={() =>
                             post(sourceSettings.calling.disable.url(sourceId))
                         }
-                        className="text-red-300 hover:underline disabled:opacity-50"
+                        className={QUIET_DANGER}
                     >
                         Turn off
                     </button>
@@ -751,7 +752,7 @@ function CallingControls({
                         onClick={() =>
                             post(sourceSettings.calling.enable.url(sourceId))
                         }
-                        className="text-emerald-300 hover:underline disabled:opacity-50"
+                        className={QUIET_SMALL}
                     >
                         Turn on
                     </button>
@@ -762,7 +763,7 @@ function CallingControls({
                     onClick={() =>
                         post(sourceSettings.calling.check.url(sourceId))
                     }
-                    className="text-cyan-300 hover:underline disabled:opacity-50"
+                    className={QUIET_SMALL}
                 >
                     Check with Meta
                 </button>

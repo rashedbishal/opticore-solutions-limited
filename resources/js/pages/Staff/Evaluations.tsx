@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import StatusChip from '@/components/UI/StatusChip';
 
@@ -131,7 +132,7 @@ function MarkRow({ item }: { item: Asked }) {
                                 { preserveScroll: true },
                             )
                         }
-                        className="font-bold text-cyan-700 disabled:opacity-40 dark:text-cyan-400"
+                        className={QUIET_SMALL}
                     >
                         Save
                     </button>

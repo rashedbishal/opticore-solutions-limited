@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { QUIET_DANGER } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
@@ -128,7 +129,7 @@ export default function Automation({
                         )}
                         <button
                             type="button"
-                            className="text-xs text-red-300"
+                            className={QUIET_DANGER}
                             onClick={async () =>
                                 (await askDelete(r.name)) &&
                                 router.delete(routes.destroy.url(r.id), {

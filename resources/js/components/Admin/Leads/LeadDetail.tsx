@@ -19,6 +19,8 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -522,7 +524,7 @@ function EditableCard({
                     <button
                         type="button"
                         onClick={onEdit}
-                        className="inline-flex items-center gap-1 font-mono text-xs text-cyan-400/70 transition-colors hover:text-cyan-300"
+                        className={QUIET_SMALL}
                     >
                         <Pencil className="h-3.5 w-3.5" /> Edit
                     </button>
@@ -1011,7 +1013,7 @@ export function TextInput({
                 {label}
                 {required && <span className="text-rose-400"> *</span>}
             </span>
-            <input
+            <GlassDate
                 type={type}
                 value={value}
                 placeholder={placeholder}

@@ -61,7 +61,7 @@ Signed in as: mother admin. Start at: several forms
 | ☐ | 2.4.1 | Press a checkbox and its text | Both change it; the tick is drawn in |  |
 | ☐ | 2.4.2 | Press a switch in the client's preferences | On and off differ in place and colour; a reload keeps it |  |
 | ☐ | 2.4.3 | Press each tab on ten tabbed pages | The panel changes and the chosen tab is unmistakable |  |
-| ☐ | 2.4.4 | Open a date field and choose a day | The calendar is readable; the date shows in the expected order | **Hand** |
+| ☐ | 2.4.4 | Open a date, a month and a time field and choose, with the mouse, by touch and by keyboard | The theme's own calendar opens out of the field (never the browser's), is readable, and draws back into the field; the date shows in the expected order |  |
 | ☐ | 2.4.5 | Choose an end date before the start date | A clear message at the field |  |
 | ☐ | 2.4.6 | Choose a file with the button | Its name and size show and it can be taken away |  |
 | ☐ | 2.4.7 | Drag a file from the desktop onto an upload area | It is taken as if chosen | **Hand** |

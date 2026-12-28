@@ -12,6 +12,7 @@ import {
     Radio,
     Wallet,
 } from 'lucide-react';
+import { QUIET } from '@/cms-glass/buttons';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
 import SheetCard from '@/components/Admin/SheetCard';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -173,10 +174,7 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
                             Live
                         </span>
                     </div>
-                    <Link
-                        href="/admin/tasks"
-                        className="group/link flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/60 transition-colors hover:text-cyan-300"
-                    >
+                    <Link href="/admin/tasks" className={QUIET}>
                         View Tasks
                         <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-1" />
                     </Link>
@@ -252,10 +250,7 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
                         </div>
 
                         <div className="mt-6 flex items-center justify-between border-t border-violet-500/10 pt-5">
-                            <Link
-                                href={card.href}
-                                className="flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/60"
-                            >
+                            <Link href={card.href} className={QUIET}>
                                 View Details
                                 <ArrowRight className="h-4 w-4" />
                             </Link>

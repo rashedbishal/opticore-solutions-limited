@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -135,13 +136,13 @@ function TemplateCard({
                 </label>
                 <Link
                     href={routes.simulate.url(template.id)}
-                    className="text-xs text-cyan-300"
+                    className={QUIET_SMALL}
                 >
                     Trial run
                 </Link>
                 <button
                     type="button"
-                    className="text-xs text-cyan-300"
+                    className={QUIET_SMALL}
                     onClick={() =>
                         router.post(
                             routes.duplicate.url(template.id),
@@ -154,7 +155,7 @@ function TemplateCard({
                 </button>
                 <button
                     type="button"
-                    className="text-xs text-red-300"
+                    className={QUIET_DANGER}
                     onClick={async () =>
                         (await askDelete(template.name)) &&
                         router.delete(routes.destroy.url(template.id), {
@@ -195,7 +196,7 @@ function TemplateCard({
                         </span>
                         <button
                             type="button"
-                            className="text-xs text-red-300"
+                            className={QUIET_DANGER}
                             onClick={async () =>
                                 (await askDelete(row.title, 'Remove')) &&
                                 router.delete(
@@ -334,7 +335,7 @@ function TemplateCard({
                         </span>
                         <button
                             type="button"
-                            className="text-xs text-red-300"
+                            className={QUIET_DANGER}
                             onClick={async () =>
                                 (await askDelete(m.name, 'Remove')) &&
                                 router.delete(
@@ -480,10 +481,7 @@ export default function Templates({
                 />
             </form>
 
-            <Link
-                href={adminRoutes.projects.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={adminRoutes.projects.index.url()} className={QUIET}>
                 ← Projects
             </Link>
         </div>

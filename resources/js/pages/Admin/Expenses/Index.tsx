@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import adminRoutes from '@/routes/admin';
@@ -43,14 +44,11 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
                 <h1 className="text-2xl font-bold text-white">Expenses</h1>
                 <Link
                     href={routes.pettyCash.index.url()}
-                    className="mr-4 ml-auto text-sm text-cyan-300"
+                    className={`${QUIET} mr-4 ml-auto`}
                 >
                     Petty cash →
                 </Link>
-                <Link
-                    href={routes.vendors.index.url()}
-                    className="text-sm text-cyan-300"
-                >
+                <Link href={routes.vendors.index.url()} className={QUIET}>
                     Vendors and bills →
                 </Link>
             </div>
@@ -95,7 +93,7 @@ export default function ExpensesIndex({ categories, expenses }: Props) {
                                         {e.has_receipt && (
                                             <a
                                                 href={routes.receipt.url(e.id)}
-                                                className="text-xs text-cyan-300"
+                                                className={QUIET_SMALL}
                                             >
                                                 Receipt
                                             </a>

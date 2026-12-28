@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
 interface Warning {
@@ -49,7 +50,7 @@ function WarningCard({ item }: { item: Warning }) {
                                 { preserveScroll: true },
                             )
                         }
-                        className="font-bold text-cyan-700 disabled:opacity-40 dark:text-cyan-400"
+                        className={QUIET_SMALL}
                     >
                         Send
                     </button>

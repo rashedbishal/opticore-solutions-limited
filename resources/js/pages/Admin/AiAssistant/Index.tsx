@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_DANGER } from '@/cms-glass/buttons';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
@@ -95,7 +96,7 @@ function EntryCard({ entry, isSuper }: { entry: Entry; isSuper: boolean }) {
                 )}
                 <button
                     type="button"
-                    className="text-xs text-red-300"
+                    className={QUIET_DANGER}
                     onClick={async () =>
                         (await askDelete(entry.title)) &&
                         router.delete(routes.knowledge.destroy.url(entry.id), {

@@ -85,6 +85,7 @@ export default function CmsBackground({
     scoped?: boolean;
 }) {
     const canvas = useRef<HTMLCanvasElement>(null);
+    const waves = useRef<HTMLCanvasElement>(null);
     const overlay = useRef<HTMLCanvasElement>(null);
     // false while rendering on the server, true in the browser
     const mounted = useSyncExternalStore(
@@ -95,8 +96,9 @@ export default function CmsBackground({
 
     useEffect(() => {
         const el = canvas.current;
+        const back = waves.current;
 
-        if (!el) {
+        if (!el || !back) {
             return;
         }
 
@@ -104,7 +106,12 @@ export default function CmsBackground({
         const root = scoped
             ? (el.closest('.cms-glass') as HTMLElement | null)
             : null;
-        const engine = GlassEngine.create(el, false, root ?? document.body);
+        const engine = GlassEngine.create(
+            el,
+            false,
+            root ?? document.body,
+            back,
+        );
 
         if (engine) {
             engine.start();
@@ -113,8 +120,8 @@ export default function CmsBackground({
         }
 
         // WebGL could not start the shared layer: a fresh canvas for the plain waves
-        const fresh = el.cloneNode() as HTMLCanvasElement;
-        el.replaceWith(fresh);
+        const fresh = back.cloneNode() as HTMLCanvasElement;
+        back.replaceWith(fresh);
 
         return initWaveBackground(fresh);
     }, [scoped]);
@@ -133,6 +140,10 @@ export default function CmsBackground({
     return (
         <>
             <div className="cms-wave-bg" aria-hidden="true">
+                <canvas ref={waves} />
+            </div>
+            {/* the glass itself: it lies on the page, so it scrolls together with the text on it */}
+            <div className="cms-glass-layer" aria-hidden="true">
                 <canvas ref={canvas} />
             </div>
             {mounted && createPortal(<LensDefs />, document.body)}

@@ -105,7 +105,6 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
         <LazyMotion features={domMax}>
             <div className="cms-glass min-h-screen">
                 <CmsBackground />
-                <CmsLoadingOverlay />
                 <PasswordConfirmModal />
                 <IdleLock />
                 <AskDialog />
@@ -194,7 +193,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                             new Event('opticore:lock-screen'),
                                         )
                                     }
-                                    className="flex items-center gap-2 px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                                    className="flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
                                 >
                                     <Lock className="h-4 w-4" /> Lock
                                 </button>
@@ -203,16 +202,19 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                 href="/staff/logout"
                                 method="post"
                                 as="button"
-                                className="flex items-center gap-2 px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                                className="flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
                             >
                                 <LogOut className="h-4 w-4" /> Sign out
                             </Link>
                         </div>
                     </div>
                 </header>
-                <main className="relative z-10 mx-auto max-w-3xl px-4 py-6 md:py-10">
-                    {children}
-                </main>
+                <div className="relative min-h-[70vh]">
+                    <CmsLoadingOverlay page />
+                    <main className="relative z-10 mx-auto max-w-3xl px-4 py-6 md:py-10">
+                        {children}
+                    </main>
+                </div>
             </div>
         </LazyMotion>
     );

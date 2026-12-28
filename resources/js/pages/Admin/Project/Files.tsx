@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
+import { QUIET, QUIET_DANGER } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -48,7 +49,7 @@ export default function Files({ project, folders, files }: Props) {
                                 </span>
                                 <button
                                     type="button"
-                                    className="text-xs text-red-300"
+                                    className={QUIET_DANGER}
                                     onClick={async () =>
                                         (await ask(`Delete ${f.name}?`, {
                                             yes: 'Delete file',
@@ -90,7 +91,7 @@ export default function Files({ project, folders, files }: Props) {
             ))}
             <Link
                 href={adminRoutes.projects.show.url(project.id)}
-                className="inline-block text-cyan-300"
+                className={QUIET}
             >
                 ← Project
             </Link>

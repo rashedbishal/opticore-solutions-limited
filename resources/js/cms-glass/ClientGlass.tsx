@@ -33,8 +33,8 @@ export function ClientGlass({ children }: { children: ReactNode }) {
 
     if (dark) {
         return (
-            <div className="client-glass-dark">
-                <CmsLoadingOverlay />
+            <div className="client-glass-dark relative">
+                <CmsLoadingOverlay page />
                 <AskDialog />
                 {children}
             </div>
@@ -44,7 +44,7 @@ export function ClientGlass({ children }: { children: ReactNode }) {
     return (
         <div className="cms-glass client-glass">
             <CmsBackground scoped />
-            <CmsLoadingOverlay />
+            <CmsLoadingOverlay page />
             <AskDialog />
             <div className="client-glass-content">{children}</div>
         </div>

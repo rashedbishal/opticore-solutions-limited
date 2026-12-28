@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -104,7 +105,7 @@ export default function Agency({
                     <SaveAction label="Save" disabled={form.processing} />
                     <Link
                         href={adminRoutes.configuration.index.url()}
-                        className="text-sm text-cyan-300"
+                        className={QUIET}
                     >
                         ← Configuration
                     </Link>

@@ -75,7 +75,7 @@ are left to the **overlay layer**. All others go to the page layer.
 | Attribute                         | Effect                                                                                                    |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `data-gl-sheet`                   | Force card (sheet) physics on an element. `SheetCard` sets it.                                            |
-| `data-gl-skip`                    | Never glass (the sidebar uses it: it has its own CSS glass).                                              |
+| `data-gl-skip`                    | Never glass (the sidebar uses it; also a list row whose only background is a hover colour).                                              |
 | `data-plain`                      | Never glass, and none of the CSS glass button styles or tints.                                            |
 | `data-icon`                       | Icon-only control: a true circle (`aspect-ratio: 1`, no padding or min size), and makes an `a` a control. |
 | `data-tone="accent"` / `"danger"` | Icon colour `#2452d9` / `#ff383c` (the Add/Save and Delete icons).                                        |

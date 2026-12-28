@@ -1,6 +1,8 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -226,7 +228,7 @@ export default function Offboarding({
                             <label htmlFor="notice_given_on" className={LABEL}>
                                 Notice given on
                             </label>
-                            <input
+                            <GlassDate
                                 id="notice_given_on"
                                 type="date"
                                 value={start.data.notice_given_on}
@@ -243,7 +245,7 @@ export default function Offboarding({
                             <label htmlFor="last_working_day" className={LABEL}>
                                 Last working day (optional)
                             </label>
-                            <input
+                            <GlassDate
                                 id="last_working_day"
                                 type="date"
                                 value={start.data.last_working_day}
@@ -434,7 +436,7 @@ export default function Offboarding({
 
             <Link
                 href={adminRoutes.employees.edit.url(employee.id)}
-                className="inline-block text-sm text-cyan-300"
+                className={QUIET}
             >
                 ← Back to {employee.name}
             </Link>

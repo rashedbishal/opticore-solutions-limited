@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { Mail, MapPin, Share2 } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -154,10 +155,7 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                     <h1 className="text-2xl font-bold text-white">
                         Website settings
                     </h1>
-                    <Link
-                        href="/admin/portfolio-credentials"
-                        className="text-sm text-cyan-300"
-                    >
+                    <Link href="/admin/portfolio-credentials" className={QUIET}>
                         About page credentials →
                     </Link>
                 </div>

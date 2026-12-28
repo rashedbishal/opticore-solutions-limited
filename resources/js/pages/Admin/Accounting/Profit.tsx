@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
@@ -153,17 +155,17 @@ export default function Profit({
             <h1 className="text-2xl font-bold text-white">Profit</h1>
 
             <div className="flex flex-wrap items-center gap-3">
-                <Link href="/admin/accounting" className="text-cyan-300">
+                <Link href="/admin/accounting" className={QUIET}>
                     ← Accounting
                 </Link>
-                <input
+                <GlassDate
                     aria-label="From"
                     type="date"
                     value={from}
                     onChange={(e) => range({ from: e.target.value, to })}
                     className={`${FIELD} ml-auto`}
                 />
-                <input
+                <GlassDate
                     aria-label="To"
                     type="date"
                     value={to}

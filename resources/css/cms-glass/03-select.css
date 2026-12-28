@@ -117,12 +117,12 @@
     flex: none;
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.gs-select.gs-open .gs-chevron {
+.gs-select.gs-open:not([data-gs-home]) .gs-chevron {
     transform: rotate(180deg);
 }
 .gs-sheet {
     position: fixed;
-    z-index: 2147483000;
+    z-index: 2147483002; /* above the clear layer that draws the rims of a dialog's fields (06-modals) */
     overflow: hidden;
     border-radius: 28px;
     outline: none;
@@ -159,22 +159,6 @@
 }
 .gs-select.gs-goo-on::before {
     opacity: 0;
-}
-/* the little tail the drop leaves, pointing at the field, as it folds back */
-.gs-sheet-tail {
-    position: fixed;
-    z-index: 2147483000;
-    width: 14px;
-    height: 0;
-    opacity: 0;
-    pointer-events: none;
-    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-    background: linear-gradient(
-        0deg,
-        rgba(255, 255, 255, 0.95),
-        rgba(255, 255, 255, 0.5)
-    );
-    filter: blur(0.6px);
 }
 /* the drop is blown out white while it grows */
 .gs-sheet-flash {

@@ -23,6 +23,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import { DIALOG_PRIMARY_BUTTON } from '@/components/Admin/CmsDialog';
 import { CmsModalFrame } from '@/components/Admin/CmsModal';
 import { api } from '@/lib/apiFetch';
@@ -875,7 +876,7 @@ export default function CreateOfferModal({
                                             </span>
                                         </label>
                                         {hasExpiry && (
-                                            <input
+                                            <GlassDate
                                                 aria-label="Offer expiry date"
                                                 type="date"
                                                 value={expiresAt}

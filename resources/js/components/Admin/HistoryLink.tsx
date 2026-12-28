@@ -1,5 +1,6 @@
 import type { SharedPageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 
 /** A link to a record's change history, for Super Admins only (AUD-11). */
 export default function HistoryLink({
@@ -18,10 +19,7 @@ export default function HistoryLink({
     }
 
     return (
-        <Link
-            href={`/admin/history/${type}/${id}`}
-            className="text-xs text-cyan-300"
-        >
+        <Link href={`/admin/history/${type}/${id}`} className={QUIET_SMALL}>
             History →
         </Link>
     );
