@@ -38,4 +38,4 @@ mended here.
 | F-028 | 4.5.1  | 2      | The new home page has no `og:image`, so social shares have no preview picture.                                                        | open    |
 | F-029 | 4.5.4  | 2      | With JavaScript disabled, `/` renders an empty page instead of a message or basic content.                                            | open    |
 | F-030 | 4.7.5  | 2      | The public AI chat loses its conversation when the page is reloaded.                                                                  | open    |
-| F-031 | 1.1.1  | 3      | The Processing card's count is live-updated, but its icon spins continuously as if it were loading; the separate Live indicator already shows updates. | mended |
+| F-031 | 1.1.1  | 3      | The Processing card's count is live-updated, but its icon spins continuously as if it were loading; the separate Live indicator already shows updates. | closed  |

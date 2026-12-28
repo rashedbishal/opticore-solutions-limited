@@ -15,7 +15,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 
 | Phase | Chapter | Tests | Hand only | Not run | Passed | Failed | Waiting |
 | --- | --- | --: | --: | --: | --: | --: | --: |
-| A | [1. Shell, theme and navigation](manual/01-shell-theme-and-navigation.md) | 51 | 11 | 50 | 0 | 1 | 0 |
+| A | [1. Shell, theme and navigation](manual/01-shell-theme-and-navigation.md) | 51 | 11 | 50 | 1 | 0 | 0 |
 | A | [2. Components and interactions](manual/02-components-and-interactions.md) | 58 | 8 | 58 | 0 | 0 | 0 |
 | A | [3. Screen sizes and accessibility](manual/03-screen-sizes-and-accessibility.md) | 46 | 21 | 46 | 0 | 0 | 0 |
 | B | [4. Public website](manual/04-public-website.md) | 47 | 18 | 47 | 0 | 0 | 0 |
@@ -29,7 +29,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](manual/12-cms-website-and-money.md) | 52 | 4 | 52 | 0 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](manual/13-whole-journeys-and-live-updates-between-people.md) | 27 | 10 | 27 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](manual/14-browsers-speed-faults-and-paper.md) | 36 | 21 | 36 | 0 | 0 | 0 |
-| | **All** | **733** | **148** | **732** | **0** | **1** | **0** |
+| | **All** | **733** | **148** | **732** | **1** | **0** | **0** |
 
 <!-- /manual -->
 
@@ -116,6 +116,7 @@ question when the answer is not clear, mark it, go on. The AI does the preparing
 
 | Date | Who | Sections | Browser and device | Passed | Failed |
 | ---- | --- | -------- | ------------------ | ------ | ------ |
+| 2026-12-28 | Project lead + Copilot | 1.1 (1.1.1 retest) | Chrome, 1440x900 | 1 | 0 |
 
 ## Writing the automated tests
 

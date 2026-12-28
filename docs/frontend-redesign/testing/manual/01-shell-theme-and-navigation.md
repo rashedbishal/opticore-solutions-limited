@@ -11,7 +11,7 @@ Signed in as: mother admin. Start at: /admin/dashboard
 
 | Mark | Test | Do this | You should see | |
 | :-: | --- | --- | --- | --- |
-| ❌ F-031 | 1.1.1 | Open the page and wait two seconds | Cards, buttons and fields are clear glass over the moving background; no black, white or empty boxes |  |
+| ✅ | 1.1.1 | Open the page and wait two seconds | Cards, buttons and fields are clear glass over the moving background; no black, white or empty boxes; the Processing icon stays still |  |
 | ☐ | 1.1.2 | Watch the background for ten seconds | The light waves drift slowly and evenly, with no jump when they repeat | **Hand** |
 | ☐ | 1.1.3 | Move the pointer slowly over a card and a button | The light follows the pointer; the piece leans a little and settles | **Hand** |
 | ☐ | 1.1.4 | Press and hold a button, then let go | It squashes at once, lights up under the pointer and springs back | **Hand** |

@@ -355,6 +355,11 @@ frontend fixes, then automated frontend tests, then manual testing. Counts are i
 - [~] Full CMS UI/UX pass: part 1 done; continue from "Left to do" in the latest iteration log.
 - [ ] Decisions in `known-issues.md` marked "decide" (the SF Pro licence).
 
+### Dashboard Processing animation retest (2026-12-28)
+
+Manual test 1.1.1 passed in Chrome at 1440x900 after removing the Processing card's hard-coded spin animation.
+The live workflow count remains unchanged; F-031 is closed.
+
 ## Points to remember
 
 - **The CMS look depends on class names.** Write CMS markup in the old dark-theme vocabulary (`text-white`,
