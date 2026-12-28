@@ -46,6 +46,16 @@ CMS panel also scrolls as one on short screens (rule moved to `cms-glass/11-shel
 Flaky under load, passes alone: Vitest `Dialogs.test.tsx` CmsModal focus test (once, 2026-12-28).
 Next: the client portal has two navigations (website header plus a dashboard menu or order tabs) and a narrow column:
 a client shell with a side panel is proposed to the project lead.
+Decided (2026-12-28): side panel shell for the client portal (the website header goes inside the portal, a 'Back
+to website' group keeps Home, Portfolio and Hire us); frosted glass with the full logo and the brand's blue-to-violet
+accent, deep navy in the portal's dark theme; wider pages (about 1100 px) with a per-page layout pass, every loose
+section in a card, all 37 sizes.
+Built: `ClientShell` (see components.md); `OrderTabs` and the dashboard's own menu removed (the panel holds them);
+Messages now really opens the support chat (the old `#chat` link did nothing); list pages two across, Start an order's
+form beside its drafts, detail pages at a reading width, the project's milestones in a card. Tests 1.4.3 to 1.4.7
+rewritten for the panel (1.4.6 checks the website footer on `/old-web`). All 14 client pages at 37 sizes: no layout
+faults. Found: BUG-054 (an order draft cannot be saved: `show_if` in `FormSchema.php`). The client's invoice and
+quotation detail in the fake data answer 404 (data).
 Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**

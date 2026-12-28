@@ -98,7 +98,7 @@ export default function Payslips({
                     Nothing yet. Payslips appear here once the month is paid.
                 </p>
             ) : (
-                <ul className="staff-cols-3 mt-6 space-y-3">
+                <ul className="portal-cols-3 mt-6 space-y-3">
                     {payslips.map((p) => (
                         <li
                             key={p.id}

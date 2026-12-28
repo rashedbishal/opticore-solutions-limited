@@ -65,7 +65,7 @@ export default function StaffExpenses({
             <h1 className="text-3xl font-black">My expenses</h1>
 
             {/* the wide column: the claim form on the left, what waits for you and my claims on the right */}
-            <div className="staff-split staff-split-wide">
+            <div className="portal-split portal-split-wide">
                 {to_decide.length > 0 && (
                     <section className="mt-6">
                         <h2 className="mb-2 text-lg font-bold">
@@ -159,7 +159,7 @@ export default function StaffExpenses({
                                 form.reset('amount', 'description', 'receipt'),
                         });
                     }}
-                    className="staff-lead neo-panel mt-6 space-y-3 rounded-2xl p-6"
+                    className="portal-lead neo-panel mt-6 space-y-3 rounded-2xl p-6"
                 >
                     <h2 className="text-lg font-bold">Claim an expense</h2>
                     <div className="grid gap-3 sm:grid-cols-3">

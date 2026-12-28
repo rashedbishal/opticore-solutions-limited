@@ -25,11 +25,20 @@ const loadFramerFeatures = () =>
 // `.layout`, so they never reach this check.
 const SMOOTH_SCROLL_EXCLUDED_PREFIXES = ['/dashboard', '/profile', '/checkout'];
 
-export default function AppLayout({ children }: PropsWithChildren) {
+/**
+ * The website's frame (header, footer, background) with the AI and support chat widgets. `bare` leaves the frame out
+ * and keeps the widgets: the client portal draws its own shell (`ClientShell`) inside it.
+ */
+export default function AppLayout({
+    children,
+    bare = false,
+}: PropsWithChildren<{ bare?: boolean }>) {
     const { url } = usePage<SharedPageProps>();
-    const smoothScrollEnabled = !SMOOTH_SCROLL_EXCLUDED_PREFIXES.some(
-        (prefix) => url === prefix || url.startsWith(`${prefix}/`),
-    );
+    const smoothScrollEnabled =
+        !bare &&
+        !SMOOTH_SCROLL_EXCLUDED_PREFIXES.some(
+            (prefix) => url === prefix || url.startsWith(`${prefix}/`),
+        );
     const [openWidget, setOpenWidget] = useState<'ai' | 'support' | null>(null);
     const [widgetsMounted, setWidgetsMounted] = useState(false);
     const mainRef = useRef<HTMLElement>(null);
@@ -112,24 +121,31 @@ export default function AppLayout({ children }: PropsWithChildren) {
         <LazyMotion features={loadFramerFeatures}>
             <ScrollWrapper>
                 {/* Global Wrapper restored to original styling to debug render crash */}
-                <div className="app-shell bg-grain site-typography">
-                    {/* Background effects */}
-                    <div className="pointer-events-none absolute inset-0 z-5 overflow-hidden">
-                        <div className="absolute inset-x-0 top-0 h-[800px] bg-linear-to-b from-violet-500/[0.35] via-cyan-400/[0.18] to-transparent blur-3xl dark:from-violet-500/10 dark:via-cyan-400/5" />
-                        <div className="absolute top-[12%] right-[-12rem] h-[700px] w-[700px] bg-radial from-cyan-400/35 to-transparent blur-2xl dark:from-cyan-400/12" />
-                        <div className="absolute top-[35%] left-[-10rem] h-[700px] w-[700px] bg-radial from-violet-500/30 to-transparent blur-2xl dark:from-violet-500/12" />
-                        <div className="absolute top-[60%] right-[-8rem] h-[600px] w-[600px] bg-radial from-fuchsia-400/30 to-transparent blur-2xl dark:from-fuchsia-500/8" />
-                        <div className="absolute right-[20%] bottom-[5%] h-[600px] w-[600px] bg-radial from-cyan-300/25 to-transparent blur-2xl dark:from-fuchsia-500/10" />
+                {bare ? (
+                    children
+                ) : (
+                    <div className="app-shell bg-grain site-typography">
+                        {/* Background effects */}
+                        <div className="pointer-events-none absolute inset-0 z-5 overflow-hidden">
+                            <div className="absolute inset-x-0 top-0 h-[800px] bg-linear-to-b from-violet-500/[0.35] via-cyan-400/[0.18] to-transparent blur-3xl dark:from-violet-500/10 dark:via-cyan-400/5" />
+                            <div className="absolute top-[12%] right-[-12rem] h-[700px] w-[700px] bg-radial from-cyan-400/35 to-transparent blur-2xl dark:from-cyan-400/12" />
+                            <div className="absolute top-[35%] left-[-10rem] h-[700px] w-[700px] bg-radial from-violet-500/30 to-transparent blur-2xl dark:from-violet-500/12" />
+                            <div className="absolute top-[60%] right-[-8rem] h-[600px] w-[600px] bg-radial from-fuchsia-400/30 to-transparent blur-2xl dark:from-fuchsia-500/8" />
+                            <div className="absolute right-[20%] bottom-[5%] h-[600px] w-[600px] bg-radial from-cyan-300/25 to-transparent blur-2xl dark:from-fuchsia-500/10" />
+                        </div>
+
+                        <Navbar />
+
+                        <main
+                            ref={mainRef}
+                            className="page-enter relative z-20"
+                        >
+                            {children}
+                        </main>
+
+                        <Footer />
                     </div>
-
-                    <Navbar />
-
-                    <main ref={mainRef} className="page-enter relative z-20">
-                        {children}
-                    </main>
-
-                    <Footer />
-                </div>
+                )}
                 {widgetsMounted && (
                     // `contents` keeps this div out of the box model (no layout
                     // impact) — it exists purely so the site-typography font

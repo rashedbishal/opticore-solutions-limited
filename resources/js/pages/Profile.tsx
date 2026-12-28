@@ -600,7 +600,7 @@ export default function Profile() {
                 <div className="pointer-events-none absolute top-0 right-0 h-[600px] w-[600px] bg-radial from-cyan-500/5 to-transparent" />
                 <div className="pointer-events-none absolute bottom-0 left-0 h-[600px] w-[600px] bg-radial from-violet-600/5 to-transparent" />
 
-                <div className="relative mx-auto max-w-5xl px-4 pt-24 sm:pt-32">
+                <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
                     <motion.div
                         variants={stagger}
                         initial="hidden"

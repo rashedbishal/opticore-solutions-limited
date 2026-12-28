@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import AskDialog from '@/components/Admin/AskDialog';
 import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
 import AppLayout from '@/components/Layout/AppLayout';
+import ClientShell from '@/components/Layout/ClientShell';
 import CmsBackground from './CmsBackground';
 
 const subscribe = (notify: () => void) => {
@@ -33,27 +34,33 @@ export function ClientGlass({ children }: { children: ReactNode }) {
 
     if (dark) {
         return (
-            <div className="client-glass-dark relative">
+            <div className="client-glass-dark relative flex-1">
                 <CmsLoadingOverlay page />
                 <AskDialog />
-                {children}
+                <div className="portal-page relative mx-auto w-full max-w-6xl">
+                    {children}
+                </div>
             </div>
         );
     }
 
     return (
-        <div className="cms-glass client-glass">
+        <div className="cms-glass client-glass flex-1">
             <CmsBackground scoped />
             <CmsLoadingOverlay page />
             <AskDialog />
-            <div className="client-glass-content">{children}</div>
+            <div className="client-glass-content portal-page mx-auto w-full max-w-6xl">
+                {children}
+            </div>
         </div>
     );
 }
 
-/** Use as `Page.layout = clientLayout` on a client portal page. */
+/** Use as `Page.layout = clientLayout` on a client portal page: the portal's own shell, the page in its glass. */
 export const clientLayout = (page: ReactNode) => (
-    <AppLayout>
-        <ClientGlass>{page}</ClientGlass>
+    <AppLayout bare>
+        <ClientShell>
+            <ClientGlass>{page}</ClientGlass>
+        </ClientShell>
     </AppLayout>
 );

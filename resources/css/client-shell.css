@@ -1,0 +1,210 @@
+/* ======================================================================================
+   Client portal shell (ClientShell.tsx): the CMS side panel's mechanics in the brand's look.
+   Light theme: frosted glass, dark ink, the chosen page in the brand's blue-to-violet. Dark
+   theme: the CMS's own navy panel (cms-glass/11-shell.css) with the same brand accent. Only
+   colours change here. Loaded with the client portal only.
+   ====================================================================================== */
+
+/* the brand's accent: Electric Blue into violet */
+.client-shell {
+    --client-accent: linear-gradient(
+        135deg,
+        rgba(36, 82, 217, 0.2),
+        rgba(124, 58, 237, 0.18)
+    );
+    --client-accent-edge: rgba(84, 70, 226, 0.32);
+}
+
+/* ---------- light theme ---------- */
+html:not(.dark) .client-side.cms-sidebar {
+    color: #1b1d2a;
+    background:
+        radial-gradient(
+            120% 45% at 0% 0%,
+            rgba(36, 82, 217, 0.1),
+            transparent 60%
+        ),
+        radial-gradient(
+            90% 40% at 100% 100%,
+            rgba(124, 58, 237, 0.09),
+            transparent 65%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.8),
+            rgba(245, 246, 252, 0.72) 60%,
+            rgba(241, 239, 252, 0.76)
+        );
+    -webkit-backdrop-filter: blur(26px) saturate(1.6);
+    backdrop-filter: blur(26px) saturate(1.6);
+    border-right: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+        inset -1px 0 0 rgba(27, 29, 42, 0.06),
+        12px 0 40px -16px rgba(40, 30, 112, 0.22);
+}
+html:not(.dark) .client-side :is(.cms-side-brand, .cms-side-foot) {
+    border-color: rgba(27, 29, 42, 0.08);
+}
+html:not(.dark) .client-side :is(.cms-side-label, .cms-side-user-role) {
+    color: #4a3fc4;
+}
+html:not(.dark) .client-side .cms-side-close {
+    color: #3c4054;
+}
+html:not(.dark) .client-side .cms-side-close:hover {
+    color: #1b1d2a;
+    background: rgba(27, 29, 42, 0.06);
+}
+html:not(.dark) .client-side .cms-side-scroll {
+    scrollbar-color: rgba(27, 29, 42, 0.2) transparent;
+}
+html:not(.dark) .client-side .cms-nav-link {
+    color: #3c4054;
+}
+html:not(.dark) .client-side .cms-nav-link:hover {
+    color: #1b1d2a;
+    background: rgba(84, 70, 226, 0.07);
+}
+html:not(.dark) .client-side .cms-nav-icon {
+    color: #4a52d6;
+}
+html:not(.dark)
+    .client-side
+    .cms-nav-link:is(:hover, .is-active)
+    .cms-nav-icon {
+    color: #3b2fb0;
+}
+html:not(.dark) .client-side .cms-nav-link.is-active {
+    color: #1e1760;
+    font-weight: 600;
+}
+html:not(.dark) .client-side .cms-side-user {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: rgba(27, 29, 42, 0.08);
+}
+html:not(.dark) .client-side .cms-side-user-name {
+    color: #1b1d2a;
+}
+html:not(.dark) .client-side .cms-side-signout {
+    color: #b3242d;
+    border-color: rgba(179, 36, 45, 0.25);
+    background: rgba(255, 56, 60, 0.08);
+}
+html:not(.dark) .client-side .cms-side-signout:hover {
+    color: #fff;
+    background: #d92d34;
+}
+
+/* ---------- both themes ---------- */
+.client-side .cms-nav-link {
+    width: 100%;
+}
+/* the chosen page: the brand's blue-to-violet, as a pill that travels */
+.client-side .cms-nav-pill,
+.client-side .cms-nav-link.is-active {
+    border-color: var(--client-accent-edge);
+    background: var(--client-accent);
+}
+.client-side .cms-nav-pill {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 6px 16px -10px rgba(40, 30, 112, 0.45),
+        0 0 calc(var(--pill-glow, 0) * 22px) calc(var(--pill-glow, 0) * 3px)
+            rgba(84, 70, 226, 0.25);
+}
+.client-side .has-pill .cms-nav-link.is-active {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+.client-side .cms-nav-link:focus-visible,
+.client-side .cms-side-signout:focus-visible {
+    outline: 1px solid rgba(84, 70, 226, 0.75);
+    outline-offset: 1px;
+}
+.client-initial {
+    color: #fff;
+    background: linear-gradient(135deg, #2452d9, #7c3aed);
+}
+
+/* the header: light glass, or dark glass in the dark theme */
+.client-header {
+    color: #3c4054;
+    background: rgba(246, 247, 252, 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border-bottom: 1px solid rgba(27, 29, 42, 0.07);
+}
+.dark .client-header {
+    color: #c7cbe0;
+    background: rgba(6, 9, 24, 0.78);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.client-header > button:hover {
+    color: #1b1d2a;
+}
+.dark .client-header > button:hover {
+    color: #fff;
+}
+.client-crumb {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #4a3fc4;
+}
+.dark .client-crumb {
+    color: #a9b4ff;
+}
+a.client-crumb {
+    padding: 14px 8px;
+    margin: -14px -8px;
+}
+a.client-crumb:hover {
+    color: #1e1760;
+}
+.dark a.client-crumb:hover {
+    color: #fff;
+}
+.client-crumb-sep {
+    color: rgba(84, 70, 226, 0.45);
+}
+.client-crumb-here {
+    color: #1b1d2a;
+}
+.dark .client-crumb-here {
+    color: #fff;
+}
+
+/* behind the panel on phones and tablets */
+.client-scrim {
+    background: rgba(18, 26, 60, 0.28);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+.dark .client-scrim {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+/* phones and tablets: the open panel lies over everything, the floating chat buttons included */
+@media (max-width: 1023px) {
+    .client-scrim {
+        z-index: 60;
+    }
+    .client-side.cms-sidebar {
+        z-index: 61;
+    }
+    .client-shell .cms-morph-rim {
+        z-index: 62;
+    }
+}
+
+/* laptops: the support chat opens beside the open panel, not on its footer */
+@media (min-width: 1024px) {
+    [data-support-widget] {
+        transition: left 0.8s cubic-bezier(0.3, 0.05, 0.15, 1);
+    }
+    body:has(.client-side.translate-x-0) [data-support-widget] {
+        left: calc(16rem + 1.25rem);
+    }
+}
