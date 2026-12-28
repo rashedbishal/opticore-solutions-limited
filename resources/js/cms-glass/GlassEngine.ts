@@ -883,16 +883,29 @@ export default class GlassEngine {
         this.active = item;
 
         if (item.draggable && e.pointerType !== 'touch') {
-            try {
-                item.el.setPointerCapture(e.pointerId);
-            } catch {
-                // the pointer may already be gone
+            // a card takes the pointer only once it is really dragged: taken at the press, a plain click on a row or
+            // a cell inside the card would land on the card instead and never reach the row's own click
+            if (item.sheet) {
+                this.pendingCapture = { el: item.el, id: e.pointerId };
+            } else {
+                this.capture(item.el, e.pointerId);
             }
+        }
+    }
+
+    private pendingCapture: { el: HTMLElement; id: number } | null = null;
+
+    private capture(el: HTMLElement, id: number) {
+        try {
+            el.setPointerCapture(id);
+        } catch {
+            // the pointer may already be gone
         }
     }
 
     private release(e: PointerEvent) {
         const item = this.active;
+        this.pendingCapture = null;
 
         if (!item || !item.st.down) {
             return;
@@ -936,8 +949,19 @@ export default class GlassEngine {
         this.lastActivity = performance.now();
 
         if (this.active?.st.down) {
-            this.active.st.mx = e.clientX - this.active.base.cx;
-            this.active.st.my = e.clientY - this.active.base.cy;
+            const { st } = this.active;
+            st.mx = e.clientX - this.active.base.cx;
+            st.my = e.clientY - this.active.base.cy;
+            const wait = this.pendingCapture;
+
+            if (
+                wait &&
+                wait.el === this.active.el &&
+                Math.hypot(st.mx - st.sx, st.my - st.sy) > 4
+            ) {
+                this.pendingCapture = null;
+                this.capture(wait.el, wait.id);
+            }
         }
 
         const sc = Math.max(this.view.w / 1600, this.view.h / 900);
