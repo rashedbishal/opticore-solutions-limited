@@ -115,7 +115,8 @@
         [data-plain],
         .gs-glossy,
         .gs-option,
-        :disabled
+        :disabled,
+        [aria-disabled='true']
     ):hover {
     transform: scale(1.022);
 }
@@ -131,7 +132,8 @@
         [data-plain],
         .gs-glossy,
         .gs-option,
-        :disabled
+        :disabled,
+        [aria-disabled='true']
     ):hover::after {
     opacity: 0.85;
 }
@@ -147,13 +149,30 @@
         [data-plain],
         .gs-glossy,
         .gs-option,
-        :disabled
+        :disabled,
+        [aria-disabled='true']
     ):active {
     transform: scale(0.965, 0.91);
 }
-.cms-glass button:disabled {
+.cms-glass button:is(:disabled, [aria-disabled='true']) {
     opacity: 0.5;
     cursor: not-allowed;
+}
+/* the reason a switched-off action gives (BlockedButton): a small solid label, never glass */
+.cms-blocked-tip {
+    position: fixed;
+    z-index: 600;
+    width: max-content;
+    max-width: min(256px, calc(100vw - 16px));
+    translate: -50% -100%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(13, 20, 56, 0.96);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.4;
+    box-shadow: 0 8px 24px -8px rgba(8, 12, 40, 0.45);
+    pointer-events: none;
 }
 .cms-glass :is(button, a, [role='button']):not(.gs-glossy):focus-visible {
     outline: 1px solid rgba(36, 82, 217, 0.7);

@@ -142,6 +142,7 @@ export default function UserEdit({
                                     id="user-edit-email"
                                     aria-label="Email"
                                     type="email"
+                                    autoComplete="off"
                                     value={data.email}
                                     onChange={(e) =>
                                         setData('email', e.target.value)
@@ -161,6 +162,7 @@ export default function UserEdit({
                                     id="user-edit-password"
                                     aria-label="Password (Leave blank to keep current)"
                                     type="password"
+                                    autoComplete="new-password"
                                     value={data.password}
                                     onChange={(e) =>
                                         setData('password', e.target.value)

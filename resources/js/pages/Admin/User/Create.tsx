@@ -116,6 +116,7 @@ export function UserForm({
                         <input
                             aria-label="Email"
                             type="email"
+                            autoComplete="off"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
@@ -129,6 +130,7 @@ export function UserForm({
                         <input
                             aria-label="Password"
                             type="password"
+                            autoComplete="new-password"
                             value={data.password}
                             onChange={(e) =>
                                 setData('password', e.target.value)

@@ -511,10 +511,16 @@ export default class GlassEngine {
                 const item = this.itemAt(e.target as HTMLElement | null);
 
                 // as in the modal: pressing a control inside the sheet does not drag the sheet, and neither
-                // does grabbing its scrollbar
+                // does grabbing its scrollbar or pressing on its text (which is then selected, to be copied).
+                // A control that is switched off does not answer a press.
                 if (
                     item &&
-                    !(item.sheet && this.isControlOrScrollbar(item, e))
+                    !this.isSwitchedOff(item.el) &&
+                    !(
+                        item.sheet &&
+                        (this.isControlOrScrollbar(item, e) ||
+                            this.isOnText(item, e))
+                    )
                 ) {
                     this.press(item, e);
                 }
@@ -784,6 +790,52 @@ export default class GlassEngine {
         st.cancelled = false;
         S.squash.v += 0.5;
         this.active = item;
+    }
+
+    private isSwitchedOff(el: HTMLElement) {
+        return (
+            (el as HTMLButtonElement).disabled === true ||
+            el.getAttribute('aria-disabled') === 'true'
+        );
+    }
+
+    /** Whether the press landed on a letter of the card's text (not beside it, not on the empty part of a line). */
+    private isOnText(item: Item, e: PointerEvent) {
+        const doc = document as Document & {
+            caretPositionFromPoint?: (
+                x: number,
+                y: number,
+            ) => { offsetNode: Node } | null;
+        };
+        const node = doc.caretPositionFromPoint
+            ? doc.caretPositionFromPoint(e.clientX, e.clientY)?.offsetNode
+            : document.caretRangeFromPoint?.(e.clientX, e.clientY)
+                  ?.startContainer;
+
+        if (
+            !node ||
+            node.nodeType !== Node.TEXT_NODE ||
+            !(node.textContent ?? '').trim() ||
+            !item.el.contains(node)
+        ) {
+            return false;
+        }
+
+        const range = document.createRange();
+        range.selectNodeContents(node);
+
+        for (const r of range.getClientRects()) {
+            if (
+                e.clientX >= r.left &&
+                e.clientX <= r.right &&
+                e.clientY >= r.top &&
+                e.clientY <= r.bottom
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private isControlOrScrollbar(item: Item, e: PointerEvent) {
@@ -1157,6 +1209,9 @@ export default class GlassEngine {
     ) {
         const nodes = root.querySelectorAll<HTMLElement>('*');
         const limit = Math.min(nodes.length, 260);
+        // the loading veil comes and goes over the page: a picture taken while it fades would keep its bars on the
+        // glass after it has gone
+        const veil = root.querySelector('.cms-spinner-veil');
         let svgs = 0;
         // what has been scrolled out of its own box (old chat messages) is not on the page: the glass must not
         // show it, or it turns up as dark marks under buttons far away from that box
@@ -1187,7 +1242,7 @@ export default class GlassEngine {
         for (let i = 0; i < limit; i++) {
             const n = nodes[i];
 
-            if (!belongs(n) || !this.isShown(n)) {
+            if (!belongs(n) || !this.isShown(n) || veil?.contains(n)) {
                 continue;
             }
 

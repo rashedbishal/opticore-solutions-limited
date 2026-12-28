@@ -13,7 +13,29 @@ in portrait and in landscape**, then laptops, desktops, ultra-wide and 4K. The f
 (37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
 and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
 
-## Where we stopped (evening of 2026-12-27): start here
+## Where we stopped (2026-12-28, midday): start here
+
+**Pushed:** round ten, the side panel retune and Rashed's `fd9612db` and `19183143` are on both remotes at `091e630c`
+(checks before the push: `tsc`, ESLint, Prettier, Pint, Vitest 247 of 247, `build:ssr`, `perf:bundle-check`; Wayfinder
+had to be regenerated for Rashed's payroll `stop` route). The project lead approved the side panel by eye. Still open
+from the list below: step 2 (the look at a phone, phone on its side, tablet, laptop and 4K, and Add Task's "Choose
+file" button), then chapter 2 of the automated tests.
+
+**Afternoon, four reports from the project lead (approved plan, pushed):**
+
+- Cards' text can be selected and copied: pressing on a letter no longer drags the card (`GlassEngine.isOnText`, every
+  glass panel, not only `data-gl-sheet`); a drag that starts beside the text still moves the card and selects nothing.
+- The spinner's bars could stay on the glass after the veil had gone (a picture of the page taken while it faded). The
+  engine now leaves `.cms-spinner-veil` out of every picture. Not reproduced by automation, with or without the fix:
+  ask the project lead to watch for it.
+- The new-admin and edit-admin forms were filled by the browser's password manager with the mother admin's sign-in
+  (edit could silently give an admin her password). Both are marked `new-password` / email `off`.
+- Delete on Departments, job titles and employment types is switched off with the reason while employees (or a Team
+  Leader) use the item (`BlockedButton`). People in a department only as an extra department are not sent to the page:
+  then the server's refusal shows as the page's notice.
+- Measured at all 37 sizes: employee-setup, users, users create and edit, attendance, dashboard. 0 faults.
+
+## Earlier: evening of 2026-12-27
 
 **Morning of 2026-12-28:** the tenth round was committed locally (not pushed) and Rashed's `fd9612db` (People &
 Structure fixes, 15 of the same files) was merged into it without conflicts. Checked after the merge: no `PageIntro`
