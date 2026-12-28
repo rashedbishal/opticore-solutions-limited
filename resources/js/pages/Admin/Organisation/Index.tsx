@@ -191,7 +191,16 @@ function NameRow({
     );
 }
 
-function AddRow({ label, url }: { label: string; url: string }) {
+function AddRow({
+    label,
+    url,
+    field = 'name',
+}: {
+    label: string;
+    url: string;
+    /** what the server calls the text (a checklist step has a title, the rest a name) */
+    field?: string;
+}) {
     const [name, setName] = useState('');
 
     return (
@@ -207,10 +216,17 @@ function AddRow({ label, url }: { label: string; url: string }) {
                 type="button"
                 className={BUTTON}
                 disabled={name.trim() === ''}
-                onClick={() => {
-                    act('post', url, { name });
-                    setName('');
-                }}
+                onClick={() =>
+                    router.post(
+                        url,
+                        { [field]: name },
+                        {
+                            preserveScroll: true,
+                            // (only a name that was accepted is cleared: a refused one stays to be changed)
+                            onSuccess: () => setName(''),
+                        },
+                    )
+                }
             >
                 Add
             </button>
@@ -445,6 +461,7 @@ export default function OrganisationIndex({
                 </ul>
                 <AddRow
                     label="checklist step"
+                    field="title"
                     url={setup.checklist.store.url()}
                 />
             </section>
@@ -453,5 +470,7 @@ export default function OrganisationIndex({
 }
 
 OrganisationIndex.layout = (page: ReactNode) => (
-    <AdminLayout title="Departments and job titles">{page}</AdminLayout>
+    <AdminLayout title="Departments and job titles" showErrors>
+        {page}
+    </AdminLayout>
 );

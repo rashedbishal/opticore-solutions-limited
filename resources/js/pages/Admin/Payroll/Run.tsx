@@ -92,7 +92,7 @@ export default function Run({ run, payslips, totals }: Props) {
                 </h1>
                 <p className="flex flex-wrap items-center gap-2 text-sm text-zinc-400">
                     <StatusChip status={run.status} />
-                    {run.awaiting && ' · waiting for a Super Admin'}
+                    {run.awaiting && ' · waiting for approval'}
                 </p>
             </div>
 
@@ -151,8 +151,7 @@ export default function Run({ run, payslips, totals }: Props) {
                     {run.reopen_waiting ? (
                         <>
                             <span>
-                                A request to reopen is waiting for a Super
-                                Admin.
+                                A request to reopen is waiting for approval.
                             </span>
                             {run.can_decide_reopen &&
                                 [true, false].map((approve) => (
@@ -274,5 +273,7 @@ export default function Run({ run, payslips, totals }: Props) {
 }
 
 Run.layout = (page: ReactNode) => (
-    <AdminLayout title="Payroll run">{page}</AdminLayout>
+    <AdminLayout title="Payroll run" showErrors>
+        {page}
+    </AdminLayout>
 );

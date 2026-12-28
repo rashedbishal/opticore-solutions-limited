@@ -18,7 +18,7 @@ interface Named {
 }
 
 interface Props {
-    can?: { discipline: boolean };
+    can?: { discipline: boolean; view_as?: boolean };
     employee: {
         id: number;
         email: string;
@@ -113,10 +113,14 @@ function OffDays({
     employeeId: number;
     days: number[] | null;
 }) {
-    const save = (own: boolean, next: number[]) =>
+    // A person's own days are kept here while they are being chosen: nothing is saved until at least one day is
+    // ticked (an empty list would mean "no weekly off day at all", and pay would count every day as work).
+    const [own, setOwn] = useState(days !== null);
+    const [mine, setMine] = useState<number[]>(days ?? []);
+    const save = (isOwn: boolean, next: number[]) =>
         router.put(
             `/admin/employees/${employeeId}/off-days`,
-            { own, days: next },
+            { own: isOwn, days: next },
             { preserveScroll: true },
         );
 
@@ -126,29 +130,45 @@ function OffDays({
             <label className="flex items-center gap-2">
                 <input
                     type="checkbox"
-                    checked={days === null}
-                    onChange={(e) => save(!e.target.checked, days ?? [])}
+                    checked={!own}
+                    onChange={(e) => {
+                        setOwn(!e.target.checked);
+
+                        if (e.target.checked) {
+                            save(false, []);
+                        } else if (mine.length > 0) {
+                            save(true, mine);
+                        }
+                    }}
                 />
                 Same as the company
             </label>
-            {days !== null &&
+            {own &&
                 DAYS.map((name, index) => (
                     <label key={name} className="flex items-center gap-1">
                         <input
                             type="checkbox"
-                            checked={days.includes(index)}
-                            onChange={(e) =>
-                                save(
-                                    true,
-                                    e.target.checked
-                                        ? [...days, index]
-                                        : days.filter((d) => d !== index),
-                                )
-                            }
+                            checked={mine.includes(index)}
+                            onChange={(e) => {
+                                const next = e.target.checked
+                                    ? [...mine, index]
+                                    : mine.filter((d) => d !== index);
+                                setMine(next);
+
+                                if (next.length > 0) {
+                                    save(true, next);
+                                }
+                            }}
                         />
                         {name}
                     </label>
                 ))}
+            {own && mine.length === 0 && (
+                <span className="w-full text-xs text-amber-300">
+                    Tick the days this person is off. Until you do, the
+                    company's days are used.
+                </span>
+            )}
         </fieldset>
     );
 }
@@ -599,7 +619,7 @@ export default function EmployeeForm({
                                 : 'Leaving details'}
                         </Link>
                     )}
-                    {employee && (
+                    {employee && can?.view_as && (
                         <Link
                             href={adminRoutes.employees.viewAs.url(employee.id)}
                             method="post"

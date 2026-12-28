@@ -445,5 +445,7 @@ export default function Offboarding({
 }
 
 Offboarding.layout = (page: ReactNode) => (
-    <AdminLayout title="Leaving">{page}</AdminLayout>
+    <AdminLayout title="Leaving" showErrors>
+        {page}
+    </AdminLayout>
 );

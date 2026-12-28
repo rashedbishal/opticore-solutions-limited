@@ -42,7 +42,7 @@ class HolidayController extends Controller
             'holiday_on' => ['required', 'date_format:Y-m-d', Rule::unique('admin.company_holidays', 'holiday_on')],
             'name' => ['required', 'string', 'max:120'],
             'is_optional' => ['boolean'],
-        ]);
+        ], ['holiday_on.unique' => 'There is already a holiday on that date.']);
 
         $holiday = CompanyHoliday::create($validated);
 
@@ -63,7 +63,7 @@ class HolidayController extends Controller
             'holiday_on' => ['required', 'date_format:Y-m-d', Rule::unique('admin.company_holidays', 'holiday_on')->ignore($holiday->id)],
             'name' => ['required', 'string', 'max:120'],
             'is_optional' => ['boolean'],
-        ]);
+        ], ['holiday_on.unique' => 'There is already a holiday on that date.']);
         $validated['is_optional'] = (bool) ($validated['is_optional'] ?? false);
         $past = $holiday->holiday_on->toDateString() < now('Asia/Dhaka')->toDateString();
 

@@ -40,7 +40,7 @@ import {
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useEchoReady from '@/hooks/useEchoReady';
-import { ask } from '@/lib/ask';
+import { ask, askDelete } from '@/lib/ask';
 
 interface RosterEntry {
     admin_id: number;
@@ -59,7 +59,14 @@ interface Holiday {
     note: string | null;
 }
 
+interface Cancellation {
+    id: number;
+    date: string;
+    note: string | null;
+}
+
 interface Props {
+    cancellations: Cancellation[];
     today: string;
     settings: {
         accept_start_time: string | null;
@@ -266,6 +273,7 @@ export default function MealManagementOverview({
     roster,
     totals,
     holidays,
+    cancellations,
 }: Props) {
     const echoReady = useEchoReady();
     const [overrideEntry, setOverrideEntry] = useState<RosterEntry | null>(
@@ -858,6 +866,41 @@ export default function MealManagementOverview({
                             Cancel That Day&rsquo;s Lunch
                         </button>
                     </form>
+
+                    <div className="mt-4 space-y-2">
+                        {cancellations.map((c) => (
+                            <div
+                                key={c.id}
+                                className="flex items-center justify-between rounded-lg border border-white/8 bg-white/4 px-4 py-2.5"
+                            >
+                                <div>
+                                    <p className="text-xs font-medium text-white">
+                                        {c.date}
+                                    </p>
+                                    {c.note && (
+                                        <p className="text-[11px] text-zinc-500">
+                                            {c.note}
+                                        </p>
+                                    )}
+                                </div>
+                                <DeleteAction
+                                    label="Take back"
+                                    onClick={async () =>
+                                        (await askDelete(
+                                            c.date,
+                                            'Take back',
+                                        )) &&
+                                        router.delete(
+                                            MealManagementController.destroyCancellation.url(
+                                                c.id,
+                                            ),
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                />
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
 

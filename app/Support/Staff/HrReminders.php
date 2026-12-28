@@ -21,7 +21,7 @@ class HrReminders
 
     public function run(): int
     {
-        $recipients = Admin::query()->get()->filter(fn (Admin $a): bool => $a->canAccess('employees'));
+        $recipients = Admin::query()->with(['roles.permissions', 'permissions'])->get()->filter(fn (Admin $a): bool => $a->canAccess('employees'));
         $sent = 0;
 
         foreach ([['contract', 'contract_ends_on', self::CONTRACT_DAYS, 'Contract ending'], ['probation', 'probation_ends_on', self::PROBATION_DAYS, 'Probation ending']] as [$kind, $column, $days, $label]) {

@@ -261,7 +261,7 @@ class Evaluations
             throw ValidationException::withMessages(['appeal' => 'You can only appeal your own published result.']);
         }
 
-        if ($evaluation->published_at->addDays($days)->isPast()) {
+        if ($evaluation->published_at === null || $evaluation->published_at->addDays($days)->isPast()) {
             throw ValidationException::withMessages(['appeal' => "The {$days}-day window to appeal has closed."]);
         }
 

@@ -32,8 +32,8 @@ class LeaveController extends Controller
             'types' => $types->map(fn (LeaveType $t): array => ['id' => $t->id, 'name' => $t->name, 'is_active' => $t->is_active])->all(),
             'employmentTypes' => EmploymentType::query()->orderBy('name')->get(['id', 'name']),
             'entitlements' => $entitlements,
-            'min_unit' => (string) AttendanceSetting::current()->leave_min_unit,
-            'hour_step' => AttendanceSetting::current()->leave_hour_step === null ? '' : (string) AttendanceSetting::current()->leave_hour_step,
+            'min_unit' => $this->plain(AttendanceSetting::current()->leave_min_unit),
+            'hour_step' => AttendanceSetting::current()->leave_hour_step === null ? '' : $this->plain(AttendanceSetting::current()->leave_hour_step),
             'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
             // A person whose leave approval covers only their own team sees only their team's requests.
             'requests' => LeaveRequest::query()->with(['employee', 'type'])->latest()
@@ -54,9 +54,16 @@ class LeaveController extends Controller
                     'days' => $l->days,
                     'hours' => $l->getAttribute('hours'),
                     'status' => $l->status,
-                    'can_decide' => $l->status === 'cancel_requested' && $this->leaves->mayDecide($l, $admin),
+                    // A request waiting for a Super Admin (its person has no manager, or leads a team) is decided here too.
+                    'can_decide' => in_array($l->status, ['pending', 'cancel_requested'], true) && $this->leaves->mayDecide($l, $admin),
                 ])->all(),
         ]);
+    }
+
+    /** "1.0" and "0.50" as the choices the screen knows them by ("1", "0.5"). */
+    private function plain(mixed $number): string
+    {
+        return (string) (float) $number;
     }
 
     public function storeType(Request $request): RedirectResponse

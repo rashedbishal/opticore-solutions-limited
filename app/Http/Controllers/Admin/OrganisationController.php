@@ -28,7 +28,7 @@ class OrganisationController extends Controller
 
     public function index(): Response
     {
-        $candidates = Employee::query()->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name', 'department_id'])->groupBy('department_id');
+        $candidates = Employee::query()->where('status', 'active')->whereHas('account', fn ($a) => $a->whereNull('disabled_at'))->orderBy('full_name')->get(['id', 'full_name', 'department_id'])->groupBy('department_id');
 
         return Inertia::render('Admin/Organisation/Index', [
             'departments' => Department::query()->with('teamLeader:id,full_name')->withCount('employees')->orderBy('name')->get()

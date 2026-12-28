@@ -193,7 +193,7 @@ class EmployeeController extends Controller
      */
     public function offDays(Request $request, Employee $employee): RedirectResponse
     {
-        $validated = $request->validate(['own' => ['required', 'boolean'], 'days' => ['array', 'max:6'], 'days.*' => ['integer', 'between:0,6', 'distinct']]);
+        $validated = $request->validate(['own' => ['required', 'boolean'], 'days' => ['array', 'max:6', 'required_if:own,1,true'], 'days.*' => ['integer', 'between:0,6', 'distinct']]);
 
         $employee->forceFill(['weekly_off_days' => $validated['own'] ? array_values(array_unique($validated['days'] ?? [])) : null])->save();
 
@@ -239,7 +239,7 @@ class EmployeeController extends Controller
         $hidden = $this->hiddenFrom($request);
 
         return Inertia::render('Admin/Employee/Form', [
-            'can' => ['discipline' => $request->user('admin')->canAccess('employees.discipline')],
+            'can' => ['discipline' => $request->user('admin')->canAccess('employees.discipline'), 'view_as' => $request->user('admin')->isMotherAdmin() || $request->user('admin')->full_access],
             'hidden_fields' => $hidden,
             'employee' => array_replace([
                 'id' => $employee->id,

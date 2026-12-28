@@ -85,6 +85,11 @@ function DepartmentRow({
                 }
                 disabled={score === ''}
             />
+            {row.tied && !canSettle && (
+                <span className="w-full text-right text-xs text-amber-300">
+                    Tied: a Super Admin decides which comes first.
+                </span>
+            )}
             {row.tied && canSettle && (
                 <label className="w-full text-right text-xs text-amber-300">
                     Tie: give this one a place (1 comes first)
