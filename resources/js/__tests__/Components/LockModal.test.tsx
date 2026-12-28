@@ -61,6 +61,21 @@ describe('LockModal', () => {
         expect(pin).toHaveValue('1234');
     });
 
+    it('3.3.9 Tab and Shift+Tab stay inside the lock window', () => {
+        const pin = screen.getByLabelText('Enter your PIN to carry on.');
+        pin.focus();
+        fireEvent.change(pin, { target: { value: '1234' } });
+        const dialog = screen.getByRole('dialog', { name: 'Screen locked' });
+
+        for (const key of ['Tab', 'Shift+Tab']) {
+            fireEvent.keyDown(document, { key });
+            expect(dialog.contains(document.activeElement)).toBe(true);
+        }
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(dialog).toBeInTheDocument();
+    });
+
     it('5.5.6 lies above a dialog that was open, which no longer listens', () => {
         const dialogs = screen.getAllByRole('dialog');
         expect(dialogs.at(-1)).toHaveAccessibleName('Screen locked');

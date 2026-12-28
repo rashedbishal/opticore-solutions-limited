@@ -13,23 +13,23 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 
 <!-- manual -->
 
-| Phase | Chapter | Tests | Hand only | Not run | Passed | Failed | Waiting |
-| --- | --- | --: | --: | --: | --: | --: | --: |
-| A | [1. Shell, theme and navigation](manual/01-shell-theme-and-navigation.md) | 51 | 11 | 51 | 0 | 0 | 0 |
-| A | [2. Components and interactions](manual/02-components-and-interactions.md) | 58 | 8 | 58 | 0 | 0 | 0 |
-| A | [3. Screen sizes and accessibility](manual/03-screen-sizes-and-accessibility.md) | 46 | 21 | 46 | 0 | 0 | 0 |
-| B | [4. Public website](manual/04-public-website.md) | 47 | 18 | 47 | 0 | 0 | 0 |
-| B | [5. Sign-in, accounts and security](manual/05-sign-in-accounts-and-security.md) | 55 | 8 | 55 | 0 | 0 | 0 |
-| C | [6. Client portal](manual/06-client-portal.md) | 63 | 10 | 63 | 0 | 0 | 0 |
-| C | [7. Staff portal](manual/07-staff-portal.md) | 64 | 7 | 64 | 0 | 0 | 0 |
-| D | [8. CMS: overview, governance and intelligence](manual/08-cms-overview-governance-and-intelligence.md) | 48 | 5 | 48 | 0 | 0 | 0 |
-| D | [9. CMS: people](manual/09-cms-people.md) | 57 | 5 | 57 | 0 | 0 | 0 |
-| D | [10. CMS: production and clients](manual/10-cms-production-and-clients.md) | 60 | 3 | 60 | 0 | 0 | 0 |
-| D | [11. CMS: communication and leads](manual/11-cms-communication-and-leads.md) | 69 | 17 | 69 | 0 | 0 | 0 |
-| D | [12. CMS: website and money](manual/12-cms-website-and-money.md) | 52 | 4 | 52 | 0 | 0 | 0 |
-| E | [13. Whole journeys and live updates between people](manual/13-whole-journeys-and-live-updates-between-people.md) | 27 | 10 | 27 | 0 | 0 | 0 |
-| E | [14. Browsers, speed, faults and paper](manual/14-browsers-speed-faults-and-paper.md) | 36 | 21 | 36 | 0 | 0 | 0 |
-| | **All** | **733** | **148** | **733** | **0** | **0** | **0** |
+| Phase | Chapter                                                                                                           |   Tests | Hand only | Not run | Passed | Failed | Waiting |
+| ----- | ----------------------------------------------------------------------------------------------------------------- | ------: | --------: | ------: | -----: | -----: | ------: |
+| A     | [1. Shell, theme and navigation](manual/01-shell-theme-and-navigation.md)                                         |      51 |        11 |      51 |      0 |      0 |       0 |
+| A     | [2. Components and interactions](manual/02-components-and-interactions.md)                                        |      58 |         8 |      58 |      0 |      0 |       0 |
+| A     | [3. Screen sizes and accessibility](manual/03-screen-sizes-and-accessibility.md)                                  |      46 |        21 |      46 |      0 |      0 |       0 |
+| B     | [4. Public website](manual/04-public-website.md)                                                                  |      47 |        18 |      47 |      0 |      0 |       0 |
+| B     | [5. Sign-in, accounts and security](manual/05-sign-in-accounts-and-security.md)                                   |      55 |         8 |      55 |      0 |      0 |       0 |
+| C     | [6. Client portal](manual/06-client-portal.md)                                                                    |      63 |        10 |      63 |      0 |      0 |       0 |
+| C     | [7. Staff portal](manual/07-staff-portal.md)                                                                      |      64 |         7 |      64 |      0 |      0 |       0 |
+| D     | [8. CMS: overview, governance and intelligence](manual/08-cms-overview-governance-and-intelligence.md)            |      48 |         5 |      48 |      0 |      0 |       0 |
+| D     | [9. CMS: people](manual/09-cms-people.md)                                                                         |      57 |         5 |      57 |      0 |      0 |       0 |
+| D     | [10. CMS: production and clients](manual/10-cms-production-and-clients.md)                                        |      60 |         3 |      60 |      0 |      0 |       0 |
+| D     | [11. CMS: communication and leads](manual/11-cms-communication-and-leads.md)                                      |      69 |        17 |      69 |      0 |      0 |       0 |
+| D     | [12. CMS: website and money](manual/12-cms-website-and-money.md)                                                  |      52 |         4 |      52 |      0 |      0 |       0 |
+| E     | [13. Whole journeys and live updates between people](manual/13-whole-journeys-and-live-updates-between-people.md) |      27 |        10 |      27 |      0 |      0 |       0 |
+| E     | [14. Browsers, speed, faults and paper](manual/14-browsers-speed-faults-and-paper.md)                             |      36 |        21 |      36 |      0 |      0 |       0 |
+|       | **All**                                                                                                           | **733** |   **148** | **733** |  **0** |  **0** |   **0** |
 
 <!-- /manual -->
 
@@ -37,23 +37,23 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 
 <!-- automated -->
 
-| Phase | Chapter | Tests | To write | Partly | Passing | Failing |
-| --- | --- | --: | --: | --: | --: | --: |
-| A | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md) | 40 | 0 | 0 | 39 | 1 |
-| A | [2. Components and interactions](automated/02-components-and-interactions.md) | 50 | 30 | 18 | 2 | 0 |
-| A | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md) | 25 | 13 | 6 | 6 | 0 |
-| B | [4. Public website](automated/04-public-website.md) | 29 | 24 | 5 | 0 | 0 |
-| B | [5. Sign-in, accounts and security](automated/05-sign-in-accounts-and-security.md) | 47 | 39 | 6 | 2 | 0 |
-| C | [6. Client portal](automated/06-client-portal.md) | 53 | 39 | 14 | 0 | 0 |
-| C | [7. Staff portal](automated/07-staff-portal.md) | 57 | 48 | 7 | 2 | 0 |
-| D | [8. CMS: overview, governance and intelligence](automated/08-cms-overview-governance-and-intelligence.md) | 43 | 42 | 1 | 0 | 0 |
-| D | [9. CMS: people](automated/09-cms-people.md) | 52 | 51 | 1 | 0 | 0 |
-| D | [10. CMS: production and clients](automated/10-cms-production-and-clients.md) | 57 | 53 | 4 | 0 | 0 |
-| D | [11. CMS: communication and leads](automated/11-cms-communication-and-leads.md) | 52 | 46 | 3 | 3 | 0 |
-| D | [12. CMS: website and money](automated/12-cms-website-and-money.md) | 48 | 38 | 10 | 0 | 0 |
-| E | [13. Whole journeys and live updates between people](automated/13-whole-journeys-and-live-updates-between-people.md) | 17 | 17 | 0 | 0 | 0 |
-| E | [14. Browsers, speed, faults and paper](automated/14-browsers-speed-faults-and-paper.md) | 15 | 13 | 0 | 2 | 0 |
-| | **All** | **585** | **453** | **75** | **56** | **1** |
+| Phase | Chapter                                                                                                              |   Tests | To write | Partly | Passing | Failing |
+| ----- | -------------------------------------------------------------------------------------------------------------------- | ------: | -------: | -----: | ------: | ------: |
+| A     | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md)                                         |      40 |        0 |      0 |      39 |       1 |
+| A     | [2. Components and interactions](automated/02-components-and-interactions.md)                                        |      50 |        1 |     22 |      27 |       0 |
+| A     | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md)                                  |      25 |        0 |      3 |      19 |       3 |
+| B     | [4. Public website](automated/04-public-website.md)                                                                  |      29 |       24 |      5 |       0 |       0 |
+| B     | [5. Sign-in, accounts and security](automated/05-sign-in-accounts-and-security.md)                                   |      47 |       39 |      6 |       2 |       0 |
+| C     | [6. Client portal](automated/06-client-portal.md)                                                                    |      53 |       39 |     14 |       0 |       0 |
+| C     | [7. Staff portal](automated/07-staff-portal.md)                                                                      |      57 |       48 |      7 |       2 |       0 |
+| D     | [8. CMS: overview, governance and intelligence](automated/08-cms-overview-governance-and-intelligence.md)            |      43 |       42 |      1 |       0 |       0 |
+| D     | [9. CMS: people](automated/09-cms-people.md)                                                                         |      52 |       51 |      1 |       0 |       0 |
+| D     | [10. CMS: production and clients](automated/10-cms-production-and-clients.md)                                        |      57 |       53 |      4 |       0 |       0 |
+| D     | [11. CMS: communication and leads](automated/11-cms-communication-and-leads.md)                                      |      52 |       46 |      3 |       3 |       0 |
+| D     | [12. CMS: website and money](automated/12-cms-website-and-money.md)                                                  |      48 |       38 |     10 |       0 |       0 |
+| E     | [13. Whole journeys and live updates between people](automated/13-whole-journeys-and-live-updates-between-people.md) |      17 |       17 |      0 |       0 |       0 |
+| E     | [14. Browsers, speed, faults and paper](automated/14-browsers-speed-faults-and-paper.md)                             |      15 |       13 |      0 |       2 |       0 |
+|       | **All**                                                                                                              | **585** |  **411** | **76** |  **94** |   **4** |
 
 <!-- /automated -->
 
@@ -81,7 +81,6 @@ Every session and every AI follows this without being asked again.
 6. **Order:** a chapter's manual run starts once its automated tests pass. Chapters whose automated tests are still
    being written wait; the others need not.
 7. At the end of each session: run `node e2e/audit/test-progress.mjs`, fill in the session list below, commit.
-
 
 **The person or AI that runs a session is the QA lead**, not a clicker of steps. That means:
 

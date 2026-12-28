@@ -61,6 +61,20 @@ describe('CmsModal', () => {
         expect(opener).toHaveFocus();
         vi.restoreAllMocks();
     });
+
+    it('closes when the backdrop is pressed', async () => {
+        render(<Form />);
+        fireEvent.click(screen.getByText('Edit'));
+        const dialog = screen.getByRole('dialog', { name: 'Edit brand' });
+        const backdrop = dialog.previousElementSibling;
+        expect(backdrop).not.toBeNull();
+
+        fireEvent.click(backdrop!);
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+            timeout: 3000,
+        });
+    });
 });
 
 describe('ask', () => {
@@ -126,6 +140,29 @@ describe('HeaderPanel', () => {
         );
     }
 
+    it('3.3.7 Tab past a panel end closes it and gives focus to its top-bar button', async () => {
+        const area = document.createElement('div');
+        area.className = 'cms-glass';
+        document.body.append(area);
+        render(<Bar />, { container: area });
+
+        const bell = screen.getByRole('button', { name: 'Bell' });
+        bell.focus();
+        fireEvent.click(bell);
+        const panel = await screen.findByRole('dialog', {
+            name: 'Notifications',
+        });
+        const link = screen.getByRole('link', { name: 'Open' });
+        link.focus();
+        fireEvent.keyDown(panel, { key: 'Tab' });
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+            timeout: 3000,
+        });
+        expect(bell).toHaveFocus();
+        area.remove();
+    });
+
     it('opens outside the blurred bar and closes when the page is pressed', async () => {
         const area = document.createElement('div');
         area.className = 'cms-glass';
@@ -147,6 +184,23 @@ describe('HeaderPanel', () => {
 });
 
 describe('Notice', () => {
+    it('announces a success and can be closed', () => {
+        const close = vi.fn();
+        render(
+            <LazyMotion features={domMax}>
+                <Notices>
+                    <Notice title="FAQ created" onClose={close}>
+                        Done
+                    </Notice>
+                </Notices>
+            </LazyMotion>,
+        );
+        expect(screen.getByRole('status')).toHaveTextContent('FAQ created');
+        expect(screen.getByRole('status')).toHaveTextContent('Done');
+        fireEvent.click(screen.getByLabelText('Close message'));
+        expect(close).toHaveBeenCalledOnce();
+    });
+
     it('announces an error and can be closed', () => {
         const close = vi.fn();
         render(

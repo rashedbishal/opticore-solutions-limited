@@ -64,9 +64,11 @@ festival bonus, job titles beside the leaving checklist; one labelled block per 
 
 **Automated tests, faster approach (decided 2026-12-28):** the automated tests must cover every manual test that can
 be automated; each chapter first challenges its manual-only tests (148 in all) and keeps a test manual only with a
-concrete reason. Table-driven tests, risk first. Chapter 2 is being written by three background agents (2.1-2.2
-buttons/fields, 2.3-2.4 dropdowns/controls, 2.5-2.6 dialogs/tables) in `e2e/frontend/02-*.spec.ts`; they do not edit
-the documents or the app: marks, hand-only reasons and faults come back in their reports and are merged here.
+concrete reason. Table-driven tests, risk first. Chapter 2's button/field, dropdown/control and dialog/table specs are
+in `e2e/frontend/02-*.spec.ts`; agent-reported focused runs passed, and progress now records 27 passing tests and 22
+partial. Chapter 3's size, keyboard, screen-reader and preference specs are in `e2e/frontend/03-*.spec.ts`, with
+component checks in Vitest: 19 passing, 3 documented failures and 3 partial. Its 37-size layout checks passed; keyboard
+focus/reorder and contrast findings are tracked as F-024 to F-027 in [FAULTS.md](testing/FAULTS.md). Chapter 4 is next.
 Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**
@@ -110,16 +112,16 @@ Last things done:
 Left before the push, in this order:
 
 1. [ ] Measure again at all 37 sizes. The run on the build with the new veil was stopped after a few minutes, so it counts
-   for nothing: all client pages, all staff pages, and at least the main CMS pages (home, dashboard, faqs, blogs,
-   portfolios, a category's edit page, attendance, agency overview, a section page, invoices, leads, customer
-   conversations, projects, new task, quotations). The full run before the veil change had no failures, no sideways
-   scrolling and nothing cut off.
+       for nothing: all client pages, all staff pages, and at least the main CMS pages (home, dashboard, faqs, blogs,
+       portfolios, a category's edit page, attendance, agency overview, a section page, invoices, leads, customer
+       conversations, projects, new task, quotations). The full run before the veil change had no failures, no sideways
+       scrolling and nothing cut off.
 2. [ ] Look at the changed pages with the glass on at a phone, a phone on its side, a tablet, a laptop and 4K, and at the
-   restyled "Choose file" button in Add Task. The veil was looked at on a phone (CMS) and at 1280 px (client, dark).
+       restyled "Choose file" button in Add Task. The veil was looked at on a phone (CMS) and at 1280 px (client, dark).
 3. [ ] All checks: ESLint, Prettier (`resources/ e2e/frontend e2e/audit`), `tsc`, Vitest in full, `build:ssr`,
-   `perf:bundle-check`, Pint, `npm run test:frontend`. The full Vitest run is still owed since the date picker was added.
+       `perf:bundle-check`, Pint, `npm run test:frontend`. The full Vitest run is still owed since the date picker was added.
 4. [ ] Put `public/hot` back after the build, commit, push to both remotes, and ask the project lead to refresh the tab
-   and to check the deployment on GitHub (Actions).
+       and to check the deployment on GitHub (Actions).
 
 Small findings, not mended: small tap targets on 14 pages, mostly in the client portal (footer e-mail address, "View on
 map", a tick box, and text links such as "View", "Continue" and "Download PDF"); no main heading on
@@ -159,18 +161,18 @@ The pages named were examples: every instance in the whole app was looked for. *
 does not copy the home page's glass; it learns the laws from it and has a version of its own that suits the CMS
 ([motion.md](theme/motion.md), `cms-glass/engine/physics.ts`).
 
-| # | What | Mended with |
-| --- | --- | --- |
-| R1 | CMS side panel opens too fast and suddenly; then (2026-12-28) folding into the button not smooth | `morphPanel.ts`: one spring, 0.8 s, one round drop that meets the button where it is, no grey stage, no freeze at the press, opening mirrors closing; measured frame by frame at 1440, 375 and 844×390 |
-| R2 | Scrolling is laggy | the glass lies on the page and scrolls with it; the page is not read during a scroll; measured with `e2e/audit/scroll.mjs` |
-| R3 | A held table makes the header see-through | held pieces stay under the header |
-| R4 | CMS glass misbehaves | `engine/physics.ts`: weight, constant volume, growth in pixels; the rim bends and reflects again; no hairline, no stripes, no dirt at the rims |
-| R5 | Closing a dropdown splashes | `useGlassDrop.ts`: straight home, no flash and no tail |
-| R6 | Buttons that are not in the theme | `buttons.ts`: capsule shapes on about 170 actions in about 90 files |
-| R7 | The browser's own calendar | `GlassDate.tsx`: date, month, time, date with time, everywhere in the CMS and the portals |
-| R8 | Side panel entries reload the whole page | every page hands its layout over unwrapped (also `securityLayout.tsx`), plain links became in-app links, and the loading veil covers only the page part; tests 1.5.10 and 1.5.11 |
-| R9 | Labels and colours mirrored in the glass | the mirror picture is gone from the engine; a rim is lit by the waves only, as on the home page, and a lens shows only what is under it |
-| R10 | Icon and sentence at the top of every page | `PageIntro` removed |
+| #   | What                                                                                             | Mended with                                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1  | CMS side panel opens too fast and suddenly; then (2026-12-28) folding into the button not smooth | `morphPanel.ts`: one spring, 0.8 s, one round drop that meets the button where it is, no grey stage, no freeze at the press, opening mirrors closing; measured frame by frame at 1440, 375 and 844×390 |
+| R2  | Scrolling is laggy                                                                               | the glass lies on the page and scrolls with it; the page is not read during a scroll; measured with `e2e/audit/scroll.mjs`                                                                             |
+| R3  | A held table makes the header see-through                                                        | held pieces stay under the header                                                                                                                                                                      |
+| R4  | CMS glass misbehaves                                                                             | `engine/physics.ts`: weight, constant volume, growth in pixels; the rim bends and reflects again; no hairline, no stripes, no dirt at the rims                                                         |
+| R5  | Closing a dropdown splashes                                                                      | `useGlassDrop.ts`: straight home, no flash and no tail                                                                                                                                                 |
+| R6  | Buttons that are not in the theme                                                                | `buttons.ts`: capsule shapes on about 170 actions in about 90 files                                                                                                                                    |
+| R7  | The browser's own calendar                                                                       | `GlassDate.tsx`: date, month, time, date with time, everywhere in the CMS and the portals                                                                                                              |
+| R8  | Side panel entries reload the whole page                                                         | every page hands its layout over unwrapped (also `securityLayout.tsx`), plain links became in-app links, and the loading veil covers only the page part; tests 1.5.10 and 1.5.11                       |
+| R9  | Labels and colours mirrored in the glass                                                         | the mirror picture is gone from the engine; a rim is lit by the waves only, as on the home page, and a lens shows only what is under it                                                                |
+| R10 | Icon and sentence at the top of every page                                                       | `PageIntro` removed                                                                                                                                                                                    |
 
 Waiting after this list: Rashed's new People & Structure screens at all 37 sizes (password box, application review,
 holidays, employees), then chapter 2 of the automated tests.

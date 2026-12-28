@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import GlassDate from '@/cms-glass/GlassDate';
@@ -75,6 +76,33 @@ describe('GlassDate', () => {
         fireEvent.keyDown(document, { key: 'Escape' });
         expect(document.activeElement).toBe(field());
         expect(field().value).toBe('2026-12-27');
+        await waitFor(() => expect(panel()).toBeNull(), { timeout: 4000 });
+    });
+
+    it('opens and selects a date using the keyboard', async () => {
+        const user = userEvent.setup();
+        render(<Day />);
+
+        field().focus();
+        fireEvent.keyDown(field(), { key: 'ArrowDown', altKey: true });
+
+        const calendar = panel();
+        expect(calendar).not.toBeNull();
+        expect(document.activeElement).toHaveAttribute(
+            'aria-label',
+            'Sunday, 27 December 2026',
+        );
+
+        await user.keyboard('{ArrowRight}');
+        await waitFor(() =>
+            expect(document.activeElement).toHaveAttribute(
+                'aria-label',
+                'Monday, 28 December 2026',
+            ),
+        );
+        await user.keyboard('{Enter}');
+
+        expect(field().value).toBe('2026-12-28');
         await waitFor(() => expect(panel()).toBeNull(), { timeout: 4000 });
     });
 
