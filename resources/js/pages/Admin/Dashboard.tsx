@@ -114,7 +114,7 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
             count: workflow.processing,
             subtitle: 'In Progress',
             icon: Loader2,
-            spin: true,
+            spin: false,
             color: 'text-cyan-400',
             subtitleColor: 'text-cyan-400/50',
             bg: 'bg-cyan-400/10',

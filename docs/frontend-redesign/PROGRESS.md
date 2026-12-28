@@ -76,7 +76,7 @@ sampled legacy pages and public chat. The 28 chapter tests produced 25 passes an
 checks also passed. Open findings: missing social preview image (F-028), blank home without JavaScript (F-029), and
 chat conversation not restored after reload (F-030). Sitemap/robots and sampled redirects passed. Chapter 4 remains in
 progress; some passing checks are marked partial because they do not yet verify the full visual or journey requirement.
-Do not rerun chapters 2 or 3 for this work.
+F-031, the Processing card's unintended spin, has been removed and awaits the manual retest. Do not rerun chapters 2 or 3 for this work.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**
 

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { SIZES } from '../audit/sizes.mjs';
 import { as, expect, open, test } from './helpers';
 
 // the real glass, drawn by the graphics card
@@ -44,9 +45,24 @@ const change = (a: number[], b: number[]) =>
 test('1.1.1 the glass stands over a moving background, with no black or empty boxes', async ({
     page,
 }) => {
+    test.setTimeout(180_000);
     await open(page, '/admin/dashboard');
     await expect(page.locator('html')).toHaveClass(/cms-gl/);
     await page.waitForTimeout(2000);
+    const processingCard = page
+        .getByRole('heading', { name: 'Processing' })
+        .locator('xpath=../..');
+    await expect(processingCard.locator('svg.animate-spin')).toHaveCount(0);
+
+    for (const [size, width, height] of SIZES) {
+        await page.setViewportSize({ width, height });
+        await expect(
+            processingCard.locator('svg.animate-spin'),
+            `${size}: Processing icon should remain static`,
+        ).toHaveCount(0);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
     expect(
         await page
             .locator('[data-gl]')
