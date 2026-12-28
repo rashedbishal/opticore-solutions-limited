@@ -18,6 +18,30 @@ export interface DesignLabDemo {
 
 export const DEMOS: DesignLabDemo[] = [
     {
+        slug: 'start-services',
+        title: 'Start now: services',
+        description:
+            'The page after “Start now” → Company or Individual: a headline over a grid of illustrated tiles, one per service, each opening into its sub-services. Fits one screen.',
+        tags: ['Brand colours', 'Bento grid', 'Animated'],
+        Component: lazy(() => import('./start-services/StartServicesDemo')),
+    },
+    {
+        slug: 'start-lens',
+        title: 'Start now: the lens (paused)',
+        description:
+            'The page after “Start now” → Company or Individual: the five services orbit a lens taken from the logo, and choosing one opens a beam of light with its sub-services. Fits one screen.',
+        tags: ['Brand colours', 'Animated', 'No scroll'],
+        Component: lazy(() => import('./start-lens/StartServicesDemo')),
+    },
+    {
+        slug: 'start-desk',
+        title: 'Start now: studio desk (reference)',
+        description:
+            'The page after “Start now” → Company or Individual: a studio desk with a hand-drawn object for each of the five services, each unfolding into its sub-services. Fits one screen.',
+        tags: ['Hand-drawn', 'Animated', 'No scroll'],
+        Component: lazy(() => import('./start-desk/StartServicesDemo')),
+    },
+    {
         slug: 'home',
         title: 'Home',
         description:
