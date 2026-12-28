@@ -128,7 +128,10 @@ describe('Departments and job titles', () => {
 
         await chooseGlassOption(
             user,
-            screen.getByLabelText('Team Leader', { selector: '#leader_1' }),
+            // each department's Team Leader field names its department
+            screen.getByLabelText('Video: Team Leader', {
+                selector: '#leader_1',
+            }),
             'Karim',
         );
         await user.click(screen.getAllByRole('button', { name: 'Save' })[0]);

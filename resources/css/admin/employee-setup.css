@@ -1,0 +1,174 @@
+/* ======================================================================================
+   Departments and job titles (pages/Admin/Organisation/Index.tsx): every list is a set of
+   aligned rows. A section wide enough lays its rows out as a grid under column headings, so
+   names, Team Leaders, counts and buttons stand in the same place on every row; narrower,
+   each row wraps and every field shows its own small label. Alignment only: the fields,
+   buttons and colours are the theme's own. Loaded with this page only.
+   ====================================================================================== */
+
+.setup-section {
+    container-type: inline-size;
+}
+.setup-list {
+    display: grid;
+    /* rows never grow past the card, however long a Team Leader's name */
+    grid-template-columns: minmax(0, 1fr);
+}
+.setup-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem 0.75rem;
+    padding-block: 0.75rem;
+}
+/* a faint line between rows; none above the first */
+.setup-row + .setup-row {
+    border-top: 1px solid rgba(27, 29, 42, 0.07);
+}
+.setup-cell {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+.setup-num {
+    flex: 0 1 7rem;
+}
+.setup-label {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.7;
+}
+.setup-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    font-size: 0.875rem;
+}
+.setup-check .setup-label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    opacity: 1;
+}
+.setup-count {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: 12px;
+    opacity: 0.7;
+    white-space: nowrap;
+}
+.setup-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+.setup-note {
+    flex-basis: 100%;
+}
+.setup-head {
+    display: none;
+}
+/* the row for a new item: its field where the names stand, its button beside it */
+.setup-add {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(27, 29, 42, 0.07);
+}
+.setup-add input {
+    max-width: 20rem;
+}
+
+/* ---------- wide enough: a grid under column headings ---------- */
+@container (min-width: 360px) {
+    .setup-title,
+    .setup-step {
+        display: grid;
+        align-items: center;
+        column-gap: 0.75rem;
+    }
+    .setup-title {
+        grid-template-columns: minmax(0, 1fr) 6.5rem auto;
+    }
+    .setup-step {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .setup-head.setup-title {
+        padding-bottom: 0.25rem;
+    }
+    .setup-title .setup-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+@container (min-width: 760px) {
+    .setup-dept {
+        display: grid;
+        align-items: center;
+        column-gap: 0.75rem;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 6rem 6.5rem auto;
+    }
+    .setup-head.setup-dept {
+        padding-bottom: 0.25rem;
+    }
+    .setup-dept .setup-cell > .setup-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .setup-dept .setup-note {
+        grid-column: 1 / -1;
+    }
+}
+@container (min-width: 1000px) {
+    .setup-type {
+        display: grid;
+        align-items: center;
+        column-gap: 0.75rem;
+        grid-template-columns:
+            minmax(0, 1fr) 6.5rem 6.5rem 6.5rem minmax(0, 1fr)
+            6.5rem 6.5rem auto;
+    }
+    .setup-head.setup-type {
+        padding-bottom: 0.25rem;
+    }
+    .setup-type .setup-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+/* in the grid, the headings stand over their columns */
+@container (min-width: 360px) {
+    .setup-head.setup-title {
+        display: grid;
+    }
+}
+@container (min-width: 760px) {
+    .setup-head.setup-dept {
+        display: grid;
+    }
+}
+@container (min-width: 1000px) {
+    .setup-head.setup-type {
+        display: grid;
+    }
+}
+.setup-row .setup-actions {
+    justify-content: flex-end;
+}

@@ -56,6 +56,11 @@ form beside its drafts, detail pages at a reading width, the project's milestone
 rewritten for the panel (1.4.6 checks the website footer on `/old-web`). All 14 client pages at 37 sizes: no layout
 faults. Found: BUG-054 (an order draft cannot be saved: `show_if` in `FormSchema.php`). The client's invoice and
 quotation detail in the fake data answer 404 (data).
+Step 2 of the old list done (2026-12-28): the main CMS pages looked at with the glass on at 375, 844x390, 768, 1440
+and 3840, Add Task's "Choose file" included: nothing to mend, no page errors. Departments and job titles
+(`/admin/employee-setup`) reorganised at the project lead's request, alignment only: aligned rows under column
+headings (container queries in `css/admin/employee-setup.css`, loaded by that page only), "after months" beside the
+festival bonus, job titles beside the leaving checklist; one labelled block per item on phones. 37 sizes: 0 faults.
 Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**
