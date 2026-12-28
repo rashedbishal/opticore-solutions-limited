@@ -12,6 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // The admin test database keeps its tables between runs, so this may already be there.
+        if (Schema::connection('admin')->hasColumn('designations', 'department_id')) {
+            return;
+        }
+
         Schema::connection('admin')->table('designations', function (Blueprint $table): void {
             $table->foreignId('department_id')->nullable()->after('name')->constrained('departments')->nullOnDelete();
         });
