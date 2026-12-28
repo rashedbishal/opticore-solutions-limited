@@ -116,6 +116,25 @@ it('opens a salary letter only with Payroll access, or for the person it is abou
     $this->actingAs($account->fresh(), 'admin')->get(route('admin.employees.documents.download', $id))->assertOk();
 });
 
+it('lets only Payroll remove a salary letter, and hides the button from everyone else', function () {
+    Storage::fake('local');
+    Storage::disk('local')->put('employee-documents/letter.pdf', 'x');
+    [, $employee] = staffMember();
+    $id = insertRow('employee_documents', ['employee_id' => $employee->id, 'file_path' => 'employee-documents/letter.pdf', 'original_name' => 'letter.pdf', 'shows_salary' => true]);
+
+    $hr = Admin::factory()->regular()->withPermissions(['employees'])->create();
+    $payroll = Admin::factory()->regular()->withPermissions(['employees', 'payroll'])->create();
+
+    $this->actingAs($hr, 'admin')->get(route('admin.employees.documents.index'))->assertInertia(fn ($page) => $page->where('documents.0.can_remove', false));
+    $this->delete(route('admin.employees.documents.destroy', $id))->assertForbidden();
+    expect(DB::connection('admin')->table('employee_documents')->where('id', $id)->exists())->toBeTrue();
+
+    $this->flushSession();
+    $this->actingAs($payroll, 'admin')->get(route('admin.employees.documents.index'))->assertInertia(fn ($page) => $page->where('documents.0.can_remove', true));
+    $this->delete(route('admin.employees.documents.destroy', $id))->assertRedirect();
+    expect(DB::connection('admin')->table('employee_documents')->where('id', $id)->exists())->toBeFalse();
+});
+
 it('refuses a public name that points inside our own network', function (string $address) {
     fakeDns(['142.250.1.1', $address]);
     [$account] = staffMember();

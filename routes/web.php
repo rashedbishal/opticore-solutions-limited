@@ -517,9 +517,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/logout', [StaffLoginController::class, 'destroy'])->name('logout');
         Route::post('/attendance/end', [StaffAttendanceController::class, 'end'])->name('attendance.end');
         Route::post('/attendance/break', [StaffAttendanceController::class, 'toggleBreak'])->name('attendance.break');
-        Route::post('/attendance/extra-hours', [StaffAttendanceController::class, 'overtime'])->name('attendance.extra-hours');
+        Route::post('/attendance/extra-hours', [StaffAttendanceController::class, 'overtime'])->name('attendance.extra-hours')->middleware('throttle:staff-actions');
         Route::get('/attendance', [StaffAttendanceController::class, 'index'])->name('attendance');
-        Route::post('/attendance/requests', [StaffAttendanceController::class, 'submit'])->name('attendance.submit');
+        Route::post('/attendance/requests', [StaffAttendanceController::class, 'submit'])->name('attendance.submit')->middleware('throttle:staff-actions');
         Route::post('/attendance/requests/{attendanceRequest}/decision', [StaffAttendanceController::class, 'decide'])->name('attendance.decide');
         Route::get('/evaluations', [StaffEvaluationController::class, 'index'])->name('evaluations');
         Route::get('/evaluations/team/{member}', [StaffEvaluationController::class, 'score'])->name('evaluations.score');
@@ -529,9 +529,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/payslips', [StaffPayslipController::class, 'index'])->name('payslips');
         Route::get('/payslips/statement/{year}', [StaffPayslipController::class, 'statement'])->whereNumber('year')->name('payslips.statement');
         Route::get('/payslips/{payslip}/pdf', [StaffPayslipController::class, 'pdf'])->name('payslips.pdf');
-        Route::put('/payslips/password', [StaffPayslipController::class, 'password'])->name('payslips.password');
+        Route::put('/payslips/password', [StaffPayslipController::class, 'password'])->middleware('throttle:staff-actions')->name('payslips.password');
         Route::get('/expenses', [StaffExpenseController::class, 'index'])->name('expenses');
-        Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store');
+        Route::post('/expenses', [StaffExpenseController::class, 'store'])->name('expenses.store')->middleware('throttle:staff-actions');
         Route::post('/expenses/{expense}/decision', [StaffExpenseController::class, 'decide'])->name('expenses.decide');
         Route::get('/expenses/{expense}/receipt', [StaffExpenseController::class, 'receipt'])->name('expenses.receipt');
         Route::get('/chat/{room?}', [StaffChatController::class, 'index'])->name('chat');
@@ -570,8 +570,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/tasks/{task}/flag', [StaffTaskController::class, 'flag'])->name('tasks.flag');
         Route::post('/tasks/flags/{flag}/resolve', [StaffTaskController::class, 'resolve'])->name('tasks.resolve');
         Route::post('/tasks/sub-projects/{subProject}/decision', [StaffTaskController::class, 'decide'])->name('tasks.decide');
-        Route::post('/profile/changes', [StaffPortalController::class, 'requestChange'])->name('profile.changes');
-        Route::post('/profile/{kind}', [StaffPortalController::class, 'uploadImage'])->whereIn('kind', ['photo', 'signature'])->name('profile.upload');
+        Route::post('/profile/changes', [StaffPortalController::class, 'requestChange'])->name('profile.changes')->middleware('throttle:staff-actions');
+        Route::post('/profile/{kind}', [StaffPortalController::class, 'uploadImage'])->whereIn('kind', ['photo', 'signature'])->name('profile.upload')->middleware('throttle:staff-actions');
         Route::get('/profile/{kind}', [StaffPortalController::class, 'image'])->whereIn('kind', ['photo', 'signature'])->name('profile.image');
         Route::get('/alerts', [StaffAlertController::class, 'index'])->name('alerts');
         Route::get('/activity', [StaffActivityController::class, 'index'])->name('activity');
@@ -586,7 +586,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::post('/announcements', [StaffAnnouncementController::class, 'store'])->name('announcements.store');
         Route::get('/leave', [StaffLeaveController::class, 'index'])->name('leave');
         Route::post('/leave/optional-holidays/{holiday}', [StaffLeaveController::class, 'optionalHoliday'])->name('leave.optional');
-        Route::post('/leave', [StaffLeaveController::class, 'store'])->name('leave.store');
+        Route::post('/leave', [StaffLeaveController::class, 'store'])->name('leave.store')->middleware('throttle:staff-actions');
         Route::post('/leave/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->name('leave.cancel');
         Route::post('/leave/{leave}/decision', [StaffLeaveController::class, 'decide'])->name('leave.decide');
     });

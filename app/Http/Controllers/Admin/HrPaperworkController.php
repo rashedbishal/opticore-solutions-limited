@@ -29,12 +29,17 @@ class HrPaperworkController extends Controller
 {
     private const LABELS = ['full_name' => 'Name', 'nid' => 'National ID', 'bank_name' => 'Bank', 'bank_account_number' => 'Account number', 'qualifications' => 'Qualifications and experience', 'software_skills' => 'Software proficiency', 'portfolio_links' => 'Portfolio links'];
 
-    public function index(): Response
+    private const PAYROLL_ONLY = ['nid', 'bank_name', 'bank_account_number'];
+
+    public function index(Request $request): Response
     {
         $pending = ProfileChangeRequest::query()->with('employee')->where('status', 'pending')->oldest()->get();
+        $mayReadPayrollFields = $request->user('admin')->canAccess('payroll');
 
-        // The screen shows the new NID and bank numbers, so the viewing is written down (once per person).
-        $pending->pluck('employee')->filter()->unique('id')->each(fn (Employee $e) => SensitiveView::record($e));
+        // The screen shows the new NID and bank numbers to Payroll, so that viewing is written down (once per person).
+        if ($mayReadPayrollFields) {
+            $pending->pluck('employee')->filter()->unique('id')->each(fn (Employee $e) => SensitiveView::record($e));
+        }
 
         return Inertia::render('Admin/Employee/Paperwork', [
             'templates' => DocumentTemplate::query()->orderBy('title')->get(['id', 'title', 'body']),
@@ -43,7 +48,7 @@ class HrPaperworkController extends Controller
             'changes' => $pending->filter(fn (ProfileChangeRequest $r): bool => $r->employee !== null)->map(fn (ProfileChangeRequest $r): array => [
                 'id' => $r->id,
                 'employee' => $r->employee->full_name,
-                'changes' => collect($r->changes)->map(fn (string $value, string $key): string => (self::LABELS[$key] ?? $key).": {$value}")->values()->all(),
+                'changes' => collect($r->changes)->map(fn (string $value, string $key): string => (self::LABELS[$key] ?? $key).': '.(in_array($key, self::PAYROLL_ONLY, true) && ! $mayReadPayrollFields ? 'needs Payroll access' : $value))->values()->all(),
             ])->all(),
         ]);
     }
@@ -126,6 +131,9 @@ class HrPaperworkController extends Controller
 
         // Someone who has already left cannot have their record changed any more.
         abort_if($validated['approve'] && $change->employee->status === 'former', 422, 'This person has left, so the change cannot be applied.');
+
+        // Nobody decides a change they cannot see the new value of.
+        abort_if(array_intersect_key($change->changes, array_flip(self::PAYROLL_ONLY)) !== [] && ! $request->user('admin')->canAccess('payroll'), 403, 'This change touches National ID or bank details, so it needs Payroll access.');
 
         DB::connection('admin')->transaction(function () use ($change, $validated, $request): void {
             // Two people deciding at the same moment: the second waits here and then finds it decided.

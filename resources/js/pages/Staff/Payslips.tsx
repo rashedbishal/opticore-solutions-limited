@@ -17,9 +17,12 @@ interface Props {
 }
 
 function EmailPassword({ hasPassword }: { hasPassword: boolean }) {
-    const form = useForm({ password: '' });
+    const form = useForm({ password: '', current_password: '' });
     const send = (password: string) => {
-        form.transform(() => ({ password }));
+        form.transform((data) => ({
+            password,
+            current_password: password === '' ? '' : data.current_password,
+        }));
         form.put('/staff/payslips/password', {
             preserveScroll: true,
             onSuccess: () => form.reset(),
@@ -50,9 +53,31 @@ function EmailPassword({ hasPassword }: { hasPassword: boolean }) {
             {form.errors.password && (
                 <p className="text-xs text-red-500">{form.errors.password}</p>
             )}
+            <label htmlFor="payslip_current_password" className="block">
+                Your sign-in password, to confirm it is you
+            </label>
+            <input
+                id="payslip_current_password"
+                type="password"
+                autoComplete="current-password"
+                value={form.data.current_password}
+                onChange={(e) =>
+                    form.setData('current_password', e.target.value)
+                }
+                className="w-full rounded-xl border border-theme bg-theme-surface px-3 py-2"
+            />
+            {form.errors.current_password && (
+                <p className="text-xs text-red-500">
+                    {form.errors.current_password}
+                </p>
+            )}
             <button
                 type="submit"
-                disabled={form.processing || form.data.password.length < 8}
+                disabled={
+                    form.processing ||
+                    form.data.password.length < 8 ||
+                    form.data.current_password === ''
+                }
                 className="rounded-xl border border-theme px-4 py-2 text-xs font-bold disabled:opacity-50"
             >
                 Save password
