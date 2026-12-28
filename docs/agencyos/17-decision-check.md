@@ -64,7 +64,7 @@ None.
 | ARC-08 | Largest single file | Built |  |
 | ARC-09 | Where raw working files live | No code needed | No code: an answer to keep as is, or not needed |
 | ARC-10 | Physical location of uploaded files | No code needed | No code: an answer to keep as is, or not needed |
-| ARC-11 | File backups | Built | Backups, signed restore, and a weekly rehearsal that restores into throw-away databases (tried for real). The off-server copy needs a storage account (BACKUP_COPY_DISK) |
+| ARC-11 | File backups | Built | Signed restore from a backup zip (admin Restore screen) and the manual database download. The automatic nightly backup, its off-server copy and the weekly restore rehearsal were removed in December 2026 at the owner's request |
 | ARC-12 | Search technology | Built |  |
 | ARC-13 | Timezone | Built |  |
 | ARC-14 | Document numbers | Built |  |

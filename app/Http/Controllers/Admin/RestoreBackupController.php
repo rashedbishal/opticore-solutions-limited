@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Support\Backup\RestoreBackup;
-use App\Support\NightlyBackup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -61,7 +60,7 @@ class RestoreBackupController extends Controller
 
     private function folder(): string
     {
-        return storage_path('app/private/'.NightlyBackup::FOLDER);
+        return storage_path('app/private/'.RestoreBackup::FOLDER);
     }
 
     private function motherOnly(Request $request): void

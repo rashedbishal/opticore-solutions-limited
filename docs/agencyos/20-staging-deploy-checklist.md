@@ -52,7 +52,7 @@ Copy `.env.example`, then set at least:
 - [ ] `GEMINI_API_KEY` only when testing the AI assistant; `AI_CLIENT_CHAT_ENABLED=0` stays off until the
       privacy paragraph has been read.
 - [ ] `VAPID_*` keys if browser push is tested (`php artisan webpush:vapid`).
-- [ ] `BACKUP_KEEP=7` and **`BACKUP_COPY_DISK`** pointing at an off-server disk in `config/filesystems.php`
+- [x] No nightly backup (removed Dec 2026, owner's decision); take a manual download from Configuration when needed
       (S3 or SFTP). **(you)** supply the bucket or server. Empty means no off-server copy (NFR-03).
 - [ ] Sentry DSN for staging if used (separate project from production).
 
@@ -129,7 +129,6 @@ report.
 - [ ] Voice and video call between two networks (no relay server exists, so expect some networks to fail).
 - [ ] Email and SMS delivery to the test inbox; automation alerts and daily digests at their times.
 - [ ] AI assistant with a test key, with the privacy paragraph read first.
-- [ ] Nightly backup at 02:00 runs by itself, emails on failure, and the off-server copy arrives.
 
 **CMS look**
 - [ ] The glass look on a real graphics card (drag cards, hover, overlapping, edge reflections) and on a phone.
@@ -162,6 +161,5 @@ report.
 
 1. The staging server or site, its domain, databases and Redis.
 2. Mail test inbox, SSLCommerz sandbox credentials, optional AI key and VAPID keys.
-3. The off-server backup disk (S3 or SFTP) for `BACKUP_COPY_DISK`.
 4. The real price list, vendors and hosting decisions, the client-portal font.
 5. Permission to push a branch and run CI/deploy, since nothing has been pushed from this machine.
