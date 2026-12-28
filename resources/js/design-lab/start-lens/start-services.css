@@ -1,0 +1,576 @@
+/*
+ * "Start now → services" demo: the lens. Brand colours and SF Pro on white,
+ * one window, no scrolling. layout.ts gives the numbers; this animates them.
+ * Classes are prefixed osl; no html/body/@theme rules.
+ */
+@font-face {
+    font-family: 'OSL Lens SF';
+    font-weight: 300 400;
+    font-display: swap;
+    src: url('/fonts/sf-pro/regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'OSL Lens SF';
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/sf-pro/medium.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'OSL Lens SF';
+    font-weight: 600 900;
+    font-display: swap;
+    src: url('/fonts/sf-pro/bold.woff2') format('woff2');
+}
+
+/* Registered, so the browser can animate them: names travel round the lens. */
+@property --a {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+@property --cx {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+@property --cy {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+@property --r {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+@property --R {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+.osl-lens {
+    --navy: #080b3a;
+    --slate: #5a627a;
+    --ease: cubic-bezier(0.7, 0, 0.15, 1);
+    --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+    --px: 0px;
+    --py: 0px;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0 max(0.75rem, env(safe-area-inset-right))
+        max(0.75rem, env(safe-area-inset-bottom))
+        max(0.75rem, env(safe-area-inset-left));
+    background: #fff;
+    color: var(--navy);
+    font-family: 'OSL Lens SF', system-ui, sans-serif;
+}
+
+.osl-lens :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.osl-lens button {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.osl-lens button:disabled {
+    cursor: default;
+}
+
+.osl-lens button:focus-visible {
+    outline: 2px solid #2452d9;
+    outline-offset: 3px;
+    border-radius: 99px;
+}
+
+.osl-lens h2:focus {
+    outline: none;
+}
+
+.osl-lens ~ a {
+    border-color: rgb(8 11 58 / 0.14);
+    background: #fff;
+    color: #080b3a;
+    backdrop-filter: none;
+    transition:
+        background-color 0.3s,
+        color 0.3s;
+}
+
+.osl-lens ~ a:hover {
+    background: #080b3a;
+    color: #fff;
+}
+
+.osl-head {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    align-items: center;
+    height: 4.25rem;
+}
+
+.osl-head img {
+    width: clamp(7.5rem, 6rem + 6vmin, 14rem);
+    height: auto;
+    animation: osl-in 0.8s 0.2s both;
+}
+
+.osl-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    transition:
+        --cx 1s var(--ease),
+        --cy 1s var(--ease),
+        --r 1s var(--ease),
+        --R 1s var(--ease);
+}
+
+/* ---------- the lens ---------- */
+.osl-lens .osl-eye {
+    position: absolute;
+    z-index: 2;
+    left: calc(var(--cx) - var(--r));
+    top: calc(var(--cy) - var(--r));
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    border-radius: 50%;
+    animation: osl-open 1.3s var(--ease) both;
+    transition: scale 0.5s var(--spring);
+}
+
+.osl-lens .osl-eye:enabled:hover {
+    scale: 1.05;
+}
+
+.osl-lens .osl-eye:active:enabled {
+    scale: 0.95;
+}
+
+.osl-eye svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+}
+
+.osl-halo {
+    fill: #fff;
+    stroke: #e6e9f2;
+    stroke-width: 0.6;
+}
+
+.osl-ring {
+    stroke: url('#osl-lens-ring');
+    stroke-width: 19;
+    stroke-dasharray: 0.82 0.18;
+    transform: rotate(32deg);
+    animation: osl-ring 1.6s 0.2s var(--ease) both;
+}
+
+.osl-dial,
+.osl-aim {
+    transition: rotate 1s var(--spring);
+}
+
+.osl-ticks {
+    stroke: rgb(8 11 58 / 0.22);
+    stroke-width: 6;
+    stroke-dasharray: 0.6 7.4;
+}
+
+.osl-inner {
+    stroke: url('#osl-lens-ring');
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.3 0.2 0.1 0.4;
+}
+
+.osl-aim circle:first-child {
+    stroke: var(--c);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-dasharray: 36 324;
+    stroke-dashoffset: 18;
+}
+
+.osl-aim-dot {
+    fill: var(--c);
+}
+
+.osl-pupil {
+    translate: var(--px) var(--py);
+    transition: translate 0.4s ease-out;
+    transform-origin: center;
+}
+
+.osl-pupil circle {
+    animation: osl-breathe 4s ease-in-out infinite;
+}
+
+/* ---------- the names on their orbit ---------- */
+.osl-lens .osl-name {
+    position: absolute;
+    z-index: 3;
+    left: calc(var(--cx) + var(--R) * cos(var(--a)));
+    top: calc(var(--cy) + var(--R) * sin(var(--a)));
+    /* hang outwards from the point on the circle, whichever side it is */
+    translate: calc(-50% + 50% * cos(var(--a))) calc(-50% + 50% * sin(var(--a)));
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.6rem;
+    font-size: clamp(0.8125rem, 2.8vmin, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    animation: osl-in 0.7s both;
+    animation-delay: calc(var(--i) * 90ms + 0.7s);
+    transition:
+        --a 1s var(--ease),
+        color 0.3s,
+        scale 0.4s var(--spring);
+}
+
+.osl-name span {
+    display: inline-block;
+    padding-bottom: 0.2em;
+    background: linear-gradient(var(--dot), var(--dot)) no-repeat 0 100% / 0 2px;
+    transition: background-size 0.45s var(--ease);
+}
+
+.osl-name:is(:hover, :focus-visible, [aria-current]) span {
+    background-size: 100% 2px;
+}
+
+.osl-lens .osl-name:hover {
+    scale: 1.08;
+}
+
+.osl-lens .osl-name:active {
+    scale: 0.95;
+}
+
+.osl-lens[data-open] .osl-name:not([aria-current]) {
+    color: var(--slate);
+}
+
+.osl-lens[data-open] .osl-name {
+    font-size: clamp(0.75rem, 2.1vmin, 1.75rem);
+}
+
+.osl-lens[data-open] .osl-name[aria-current] {
+    font-weight: 700;
+}
+
+@media (max-width: 560px) {
+    .osl-lens:not([data-open]) .osl-name {
+        width: 6.25rem;
+    }
+}
+
+.osl-ask {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.5rem;
+    color: var(--slate);
+    font-size: clamp(0.9375rem, 2.8vmin, 2.25rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-align: center;
+    animation: osl-in 0.8s 1.3s both;
+    transition:
+        opacity 0.4s,
+        translate 0.5s var(--ease);
+}
+
+.osl-lens[data-open] .osl-ask {
+    opacity: 0;
+    translate: 0 1.5rem;
+    pointer-events: none;
+}
+
+/* ---------- the beam and what it holds ---------- */
+.osl-beam {
+    position: absolute;
+    inset: 0;
+    animation: osl-beam 0.9s 0.45s var(--ease) both;
+}
+
+.osl-beam-near {
+    stop-color: var(--c);
+    stop-opacity: 0.3;
+}
+
+.osl-beam-far {
+    stop-color: var(--c);
+    stop-opacity: 0.03;
+}
+
+.osl-beam stop {
+    transition: stop-color 0.6s;
+}
+
+.osl-beam-edge {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 1;
+    opacity: 0.45;
+    transition: stroke 0.6s;
+}
+
+.osl-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    container-type: size;
+    max-width: 90rem;
+}
+
+.osl-lens[data-shape='upright'] .osl-panel {
+    left: 0;
+    bottom: auto;
+}
+
+.osl-panel-head {
+    position: relative;
+    flex: none;
+    padding: 0 3.25rem 0 0.75rem;
+    animation: osl-slide 0.7s 0.55s var(--ease) both;
+}
+
+.osl-panel h2 {
+    font-size: clamp(1.375rem, min(5.4cqw, 9cqh), 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+}
+
+.osl-panel-head p {
+    margin-top: 0.3em;
+    color: var(--slate);
+    font-size: clamp(0.8125rem, min(2.2cqw, 3cqh), 1.375rem);
+}
+
+.osl-lens .osl-close {
+    position: absolute;
+    top: 0;
+    right: 0.25rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(8 11 58 / 0.16);
+    border-radius: 50%;
+    background: #fff;
+    transition:
+        rotate 0.45s var(--spring),
+        background-color 0.3s,
+        color 0.3s;
+}
+
+.osl-lens .osl-close:hover {
+    rotate: 90deg;
+    background: var(--navy);
+    color: #fff;
+}
+
+.osl-close svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+.osl-panel ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    column-gap: clamp(0.5rem, 3cqw, 3rem);
+    height: min(72cqh, 36rem);
+    margin-top: clamp(0.5rem, 4cqh, 3rem) !important;
+}
+
+.osl-lens[data-shape='upright'] .osl-panel ul {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    max-height: 34rem;
+}
+
+.osl-panel li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    padding-left: 1.75rem;
+    animation: osl-slide 0.65s var(--ease) both;
+    animation-delay: calc(var(--i) * 70ms + 0.65s);
+}
+
+/* a point of light, which stretches into a ray under the pointer */
+.osl-panel li::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 99px;
+    background: var(--c);
+    translate: 0 -50%;
+    transition:
+        width 0.4s var(--spring),
+        left 0.4s var(--spring);
+}
+
+.osl-panel li:hover::before {
+    left: 0;
+    width: 1.3rem;
+}
+
+.osl-panel li > * {
+    transition: translate 0.4s var(--spring);
+}
+
+.osl-panel li:hover > * {
+    translate: 0.4rem 0;
+}
+
+.osl-panel h3 {
+    font-size: clamp(0.875rem, min(2.8cqw, 4.2cqh), 1.625rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+}
+
+.osl-panel li p {
+    margin-top: 0.15em;
+    color: var(--slate);
+    font-size: clamp(0.6875rem, min(1.8cqw, 2.8cqh), 1.0625rem);
+    line-height: 1.35;
+}
+
+.osl-lens[data-shape='upright'] .osl-panel h2 {
+    font-size: clamp(1.375rem, min(8cqw, 8cqh), 3.5rem);
+}
+
+.osl-lens[data-shape='upright'] .osl-panel-head p {
+    font-size: clamp(0.75rem, min(3.6cqw, 2.8cqh), 1.25rem);
+}
+
+.osl-lens[data-shape='upright'] .osl-panel h3 {
+    font-size: clamp(0.875rem, min(4.4cqw, 3.6cqh), 1.5rem);
+}
+
+.osl-lens[data-shape='upright'] .osl-panel li p {
+    font-size: clamp(0.6875rem, min(3.3cqw, 2.4cqh), 1.0625rem);
+}
+
+/* A phone on its side. */
+@media (max-height: 500px) {
+    .osl-head {
+        height: 3.25rem;
+    }
+
+    .osl-panel-head p {
+        display: none;
+    }
+
+    .osl-panel {
+        justify-content: flex-start;
+    }
+
+    .osl-lens .osl-panel ul {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        margin-top: 0.25rem !important;
+    }
+
+    .osl-lens .osl-panel h3 {
+        font-size: 0.8125rem;
+    }
+
+    .osl-lens .osl-panel li p {
+        font-size: 0.65625rem;
+        line-height: 1.25;
+    }
+
+    .osl-ask {
+        bottom: 0;
+    }
+}
+
+@keyframes osl-in {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+    }
+}
+
+@keyframes osl-open {
+    from {
+        opacity: 0;
+        transform: scale(0.3) rotate(-140deg);
+    }
+}
+
+@keyframes osl-ring {
+    from {
+        stroke-dasharray: 0 1;
+    }
+}
+
+@keyframes osl-breathe {
+    50% {
+        r: 22;
+    }
+}
+
+@keyframes osl-beam {
+    from {
+        opacity: 0;
+        transform: scale(0.15, 0.02);
+    }
+}
+
+@keyframes osl-slide {
+    from {
+        opacity: 0;
+        transform: translateX(-2rem);
+        filter: blur(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .osl-lens,
+    .osl-lens * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

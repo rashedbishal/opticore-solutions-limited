@@ -1,0 +1,719 @@
+/*
+ * "Start now → services" demo: a studio desk. Warm paper, pencil lines that
+ * wobble, masking tape and handwriting, with the brand colours as inks. It is
+ * fixed to the window, and everything inside is sized from the space left, so
+ * it never scrolls. Classes are prefixed osl; no html/body/@theme rules.
+ */
+@font-face {
+    font-family: 'OSL Hand';
+    font-weight: 600;
+    font-display: swap;
+    src: url('./fonts/caveat.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'OSL Services SF';
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/sf-pro/regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'OSL Services SF';
+    font-weight: 600 900;
+    font-display: swap;
+    src: url('/fonts/sf-pro/bold.woff2') format('woff2');
+}
+
+.osl-svc {
+    --navy: #080b3a;
+    --slate: #535a70;
+    --paper: #fffdf8;
+    --hand: 'OSL Hand', cursive;
+    --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0 max(0.75rem, env(safe-area-inset-right))
+        max(0.75rem, env(safe-area-inset-bottom))
+        max(0.75rem, env(safe-area-inset-left));
+    background-color: #efe8da;
+    /* paper grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    color: var(--navy);
+    font-family: 'OSL Services SF', system-ui, sans-serif;
+    animation: osl-fade 0.6s both;
+}
+
+.osl-svc :is(h1, h2, p, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.osl-svc button {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.osl-svc button:focus-visible {
+    outline: 2px dashed #2452d9;
+    outline-offset: 3px;
+}
+
+.osl-svc :is(h1):focus {
+    outline: none;
+}
+
+.osl-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+/* The Design Lab's back button, redrawn to belong on the desk. */
+.osl-svc ~ a {
+    border: 1.5px dashed rgb(8 11 58 / 0.45);
+    background: transparent;
+    color: #080b3a;
+    backdrop-filter: none;
+    transition:
+        transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+        background-color 0.3s;
+}
+
+.osl-svc ~ a:hover {
+    background: #fffdf8;
+    transform: rotate(-3deg);
+}
+
+.osl-svc-header {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    align-items: center;
+    height: 4.25rem;
+}
+
+.osl-svc-header img {
+    width: clamp(7.5rem, 6rem + 6vmin, 13rem);
+    height: auto;
+    animation: osl-drop 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.osl-svc-header img:hover {
+    transform: scale(1.04);
+}
+
+.osl-svc-main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+/* ---------- the desk ---------- */
+.osl-desk {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition:
+        transform 0.6s cubic-bezier(0.6, 0, 0.2, 1),
+        opacity 0.45s,
+        filter 0.45s;
+}
+
+.osl-svc[data-open] .osl-desk {
+    transform: scale(0.94);
+    opacity: 0;
+    filter: blur(3px);
+}
+
+.osl-intro {
+    flex: none;
+    text-align: center;
+}
+
+.osl-intro h1 {
+    display: inline-block;
+    padding: 0 0.15em;
+    font-family: var(--hand);
+    font-size: min(9vw, 9dvh, 6rem);
+    line-height: 1.05;
+    animation: osl-write 1.1s 0.2s cubic-bezier(0.5, 0, 0.4, 1) both;
+}
+
+.osl-intro svg {
+    display: block;
+    width: min(70vw, 45dvh, 28rem);
+    margin: -0.25rem auto 0;
+    fill: none;
+    stroke: #7925e8;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+.osl-intro path {
+    stroke-dasharray: 1 1;
+    animation: osl-draw 0.9s 1s ease-out both;
+}
+
+.osl-intro p {
+    margin-top: 0.25rem;
+    color: var(--slate);
+    font-size: clamp(0.8125rem, 1.9dvh, 1.125rem);
+    animation: osl-fade 0.6s 1.2s both;
+}
+
+.osl-objects {
+    container-type: size;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    min-height: 0;
+}
+
+.osl-objects li {
+    display: grid;
+    place-items: center;
+    animation: osl-drop 0.75s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+    animation-delay: calc(var(--i) * 110ms + 0.35s);
+}
+
+/* Landscape: three, then two set in between them. */
+.osl-objects li {
+    --size: min(27cqw, 41cqh);
+    width: 33.333%;
+    height: 50%;
+}
+
+.osl-objects li:nth-child(2) {
+    translate: 0 3cqh;
+}
+
+.osl-objects li:nth-child(4) {
+    translate: -2cqw 0;
+}
+
+.osl-objects li:nth-child(5) {
+    translate: 2cqw -2cqh;
+}
+
+.osl-svc .osl-object {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max(var(--size), 7rem);
+    rotate: var(--tilt);
+    transition:
+        rotate 0.45s var(--spring),
+        scale 0.45s var(--spring),
+        translate 0.45s var(--spring);
+}
+
+.osl-object-art {
+    width: var(--size);
+    height: var(--size);
+    overflow: visible;
+    transition: filter 0.4s;
+    filter: drop-shadow(0 3px 3px rgb(60 45 20 / 0.18));
+}
+
+.osl-paper {
+    fill: var(--paper);
+}
+
+.osl-paper.tint {
+    fill: color-mix(in srgb, var(--accent) 15%, var(--paper));
+}
+
+.osl-wash {
+    fill: color-mix(in srgb, var(--accent) 62%, transparent);
+}
+
+.osl-wash.soft {
+    fill: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.osl-wash.faint {
+    fill: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.osl-grid {
+    fill: none;
+    stroke: color-mix(in srgb, var(--accent) 22%, transparent);
+    stroke-width: 1;
+}
+
+.osl-tape {
+    fill: rgb(214 190 135 / 0.6);
+}
+
+.osl-ink {
+    fill: none;
+    stroke: var(--navy);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1;
+    filter: url('#osl-wobble');
+    animation: osl-draw 1.2s cubic-bezier(0.6, 0, 0.3, 1) both;
+    animation-delay: calc(var(--i) * 110ms + 0.6s);
+}
+
+.osl-move {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.5s var(--spring);
+}
+
+.osl-move.clap {
+    transform-origin: 0 100%;
+}
+
+.osl-object-name {
+    margin-top: 0.25rem;
+    font-family: var(--hand);
+    font-size: max(1rem, calc(var(--size) * 0.135));
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.osl-object-note {
+    color: var(--ink);
+    font-size: max(0.6875rem, calc(var(--size) * 0.058));
+    line-height: 1.3;
+    opacity: 0;
+    translate: 0 -0.4rem;
+    transition:
+        opacity 0.3s,
+        translate 0.4s var(--spring);
+}
+
+.osl-svc .osl-object:is(:hover, :focus-visible) {
+    rotate: 0deg;
+    scale: 1.07;
+    translate: 0 -0.4rem;
+}
+
+.osl-object:is(:hover, :focus-visible) .osl-object-art {
+    filter: drop-shadow(0 12px 10px rgb(60 45 20 / 0.22));
+}
+
+.osl-object:is(:hover, :focus-visible) .osl-move {
+    transform: scale(1.08) rotate(-3deg);
+}
+
+.osl-object:is(:hover, :focus-visible) .osl-move.clap {
+    transform: rotate(-13deg);
+}
+
+.osl-object:is(:hover, :focus-visible) .osl-object-note {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.osl-svc .osl-object:active {
+    scale: 0.95;
+}
+
+/* No pointer to hover with: the notes are simply there. */
+@media (hover: none) {
+    .osl-object-note {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* Portrait: two, two, one. */
+@media (max-aspect-ratio: 1/1) {
+    .osl-objects li {
+        --size: min(42cqw, 25cqh);
+        width: 50%;
+        height: 33.333%;
+    }
+
+    .osl-objects li:nth-child(n) {
+        translate: 0 0;
+    }
+}
+
+/* Very wide, or a phone on its side: all five in one row. */
+@media (min-aspect-ratio: 2/1) {
+    .osl-objects li {
+        --size: min(17cqw, 72cqh);
+        width: 20%;
+        height: 100%;
+    }
+
+    .osl-objects li:nth-child(n) {
+        translate: 0 0;
+    }
+
+    .osl-objects li:nth-child(even) {
+        translate: 0 4cqh;
+    }
+}
+
+/* ---------- the opened sheet ---------- */
+.osl-sheet {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    max-width: 82rem;
+    margin: 0 auto;
+}
+
+.osl-tabs {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 0.2rem;
+    padding: 0 0.75rem;
+}
+
+.osl-svc .osl-tabs button {
+    flex: 1;
+    max-width: 9rem;
+    height: 2.25rem;
+    border-radius: 0.75rem 0.9rem 0 0;
+    background: color-mix(in srgb, var(--accent) 24%, #f7f2e6);
+    font-family: var(--hand);
+    font-size: clamp(1rem, 2.6dvh, 1.375rem);
+    transition:
+        height 0.35s var(--spring),
+        background-color 0.3s;
+}
+
+.osl-svc .osl-tabs button:hover {
+    height: 2.6rem;
+}
+
+.osl-svc .osl-tabs button[aria-current] {
+    height: 2.75rem;
+    background: var(--paper);
+}
+
+.osl-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: clamp(0.5rem, 2dvh, 1.5rem);
+    border-radius: 0.4rem 1.1rem 0.6rem 1rem;
+    background: var(--paper);
+    box-shadow: 0 14px 34px -14px rgb(60 45 20 / 0.35);
+}
+
+.osl-page-head {
+    position: relative;
+    flex: none;
+    text-align: center;
+}
+
+.osl-page-head h1 {
+    padding: 0 3.5rem;
+    font-family: var(--hand);
+    font-size: min(9vw, 8dvh, 4.5rem);
+    line-height: 1.05;
+    animation: osl-write 0.8s 0.25s cubic-bezier(0.5, 0, 0.4, 1) both;
+}
+
+.osl-page-head p {
+    color: var(--slate);
+    font-size: clamp(0.75rem, 1.9dvh, 1.0625rem);
+    animation: osl-fade 0.6s 0.5s both;
+}
+
+.osl-svc .osl-back {
+    z-index: 2;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-family: var(--hand);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.osl-back svg {
+    width: 2.25rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: var(--navy);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    filter: url('#osl-wobble');
+    transition: translate 0.35s var(--spring);
+}
+
+.osl-back:hover svg {
+    translate: -0.35rem 0;
+}
+
+.osl-back:active {
+    scale: 0.92;
+}
+
+.osl-items-box {
+    container-type: size;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.osl-items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    width: 100%;
+}
+
+.osl-items li {
+    --doodle: min(17cqw, 24cqh, 8.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 33.333%;
+    height: min(50%, 17rem);
+    padding: 0 0.4rem;
+    text-align: center;
+    animation: osl-drop 0.65s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+    animation-delay: calc(var(--i) * 80ms + 0.3s);
+}
+
+.osl-items[data-count='4'] li {
+    width: 50%;
+}
+
+.osl-doodle {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--doodle);
+    height: var(--doodle);
+}
+
+.osl-svc-glyph {
+    width: 100%;
+    height: 100%;
+    padding: 10%;
+    box-sizing: border-box;
+    overflow: visible;
+    transition: rotate 0.45s var(--spring);
+}
+
+.osl-svc-glyph-accent {
+    fill: color-mix(in srgb, var(--accent) 60%, transparent);
+    translate: 3px 2px;
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: transform 0.5s var(--spring);
+    animation: osl-fade 0.5s both;
+    animation-delay: calc(var(--i) * 80ms + 0.9s);
+}
+
+.osl-svc-glyph-lines,
+.osl-svc-glyph-ghost {
+    fill: none;
+    stroke: var(--navy);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: url('#osl-wobble');
+}
+
+.osl-svc-glyph-ghost {
+    stroke-width: 0.8;
+    opacity: 0.45;
+    translate: 1px -1px;
+}
+
+:is(.osl-svc-glyph-lines, .osl-svc-glyph-ghost) * {
+    stroke-dasharray: 1 1;
+    animation: osl-draw 0.9s cubic-bezier(0.6, 0, 0.3, 1) both;
+    animation-delay: calc(var(--i) * 80ms + 0.4s);
+}
+
+.osl-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+.osl-ring path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+        stroke-dashoffset 0.6s ease,
+        opacity 0.2s 0.4s;
+}
+
+.osl-items li:hover .osl-ring path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 0.6s ease;
+}
+
+.osl-items li:hover .osl-svc-glyph {
+    rotate: -6deg;
+}
+
+.osl-items li:hover .osl-svc-glyph-accent {
+    transform: scale(1.18);
+}
+
+.osl-items h2 {
+    font-family: var(--hand);
+    font-size: clamp(1.0625rem, min(3.4cqw, 5.2cqh), 1.75rem);
+    line-height: 1.1;
+}
+
+.osl-items p {
+    max-width: 15rem;
+    color: var(--slate);
+    font-size: clamp(0.6875rem, min(1.5cqw, 2.6cqh), 0.9375rem);
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+/* Upright screens: one list, drawing on the left. */
+@media (max-aspect-ratio: 1/1) {
+    .osl-items {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: center;
+    }
+
+    .osl-items li,
+    .osl-items[data-count='4'] li {
+        --doodle: min(18cqw, 13cqh, 8rem);
+        flex: 0 1 8.5rem;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 0.9rem;
+        width: min(100%, 30rem);
+        height: auto;
+        min-height: 0;
+        margin: 0 auto;
+        text-align: left;
+    }
+
+    .osl-items h2 {
+        font-size: clamp(1.125rem, min(6cqw, 4.4cqh), 2rem);
+    }
+
+    .osl-items p {
+        max-width: none;
+        font-size: clamp(0.75rem, min(3.6cqw, 2.2cqh), 1.0625rem);
+    }
+}
+
+/* A phone on its side: drawing beside the words, three across. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+    .osl-svc-header {
+        height: 3.25rem;
+    }
+
+    .osl-intro p,
+    .osl-page-head p {
+        display: none;
+    }
+
+    .osl-items li,
+    .osl-items[data-count='4'] li {
+        --doodle: min(10cqw, 36cqh);
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 0.4rem;
+        text-align: left;
+    }
+
+    .osl-items[data-count='4'] li {
+        width: 50%;
+        justify-content: center;
+    }
+
+    .osl-items h2 {
+        font-size: 1.0625rem;
+    }
+
+    .osl-items p {
+        font-size: 0.6875rem;
+    }
+}
+
+@keyframes osl-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-2.5rem) rotate(-7deg) scale(1.12);
+    }
+}
+
+@keyframes osl-write {
+    from {
+        clip-path: inset(-20% 100% -20% 0);
+    }
+    to {
+        clip-path: inset(-20% 0 -20% 0);
+    }
+}
+
+@keyframes osl-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes osl-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .osl-svc,
+    .osl-svc * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Narrow sheets keep the subtitle clear of the back arrow. */
+@media (max-width: 480px) {
+    .osl-page-head p {
+        padding: 0 2.75rem;
+        text-wrap: balance;
+    }
+}
+
+/* Too short for a second line under each name. */
+@media (max-height: 500px) {
+    .osl-object-note {
+        display: none;
+    }
+}

@@ -1,0 +1,890 @@
+/*
+ * "Start now → services" demo: headline and illustrated tiles, in the brand's
+ * colours and SF Pro. One window, no scrolling; CSS and SVG only. Classes are
+ * prefixed osl; no html/body/@theme rules.
+ */
+@font-face {
+    font-family: 'OSL Bento SF';
+    font-weight: 300 400;
+    font-display: swap;
+    src: url('/fonts/sf-pro/regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'OSL Bento SF';
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/sf-pro/medium.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'OSL Bento SF';
+    font-weight: 600 900;
+    font-display: swap;
+    src: url('/fonts/sf-pro/bold.woff2') format('woff2');
+}
+
+.osl-bento {
+    --navy: #080b3a;
+    --slate: #5a627a;
+    --cloud: #f2f4f8;
+    --blue: #2452d9;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+    --gap: clamp(0.4rem, 1vmin, 0.875rem);
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0 max(clamp(0.625rem, 3vw, 4rem), env(safe-area-inset-right))
+        max(clamp(0.625rem, 2vh, 1.5rem), env(safe-area-inset-bottom))
+        max(clamp(0.625rem, 3vw, 4rem), env(safe-area-inset-left));
+    background: #fff;
+    color: var(--navy);
+    font-family: 'OSL Bento SF', system-ui, sans-serif;
+}
+
+/* The lab's floating back button would cover the logo; Back still works. */
+.osl-bento ~ a {
+    display: none;
+}
+
+.osl-bento :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.osl-bento button {
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.osl-bento :is(button, a):focus-visible {
+    outline: 3px solid #13a9e9;
+    outline-offset: 2px;
+}
+
+.osl-bento h2:focus {
+    outline: none;
+}
+
+/* ---------- top bar ---------- */
+.osl-nav {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: clamp(3.25rem, 9vh, 5.5rem);
+    animation: osl-down 0.8s var(--ease) both;
+}
+
+.osl-nav img {
+    width: clamp(7rem, 5rem + 5vmin, 12rem);
+    height: auto;
+}
+
+.osl-nav nav {
+    display: flex;
+    gap: clamp(0.25rem, 2vw, 2rem);
+}
+
+.osl-bento .osl-nav nav button {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    background: linear-gradient(var(--blue), var(--blue)) no-repeat 50% 80% / 0
+        2px;
+    color: var(--slate);
+    font-size: clamp(0.875rem, 1.7vmin, 1.25rem);
+    transition:
+        background-size 0.4s var(--ease),
+        color 0.3s;
+}
+
+.osl-bento .osl-nav nav button:is(:hover, [aria-current]) {
+    background-size: 60% 2px;
+    color: var(--navy);
+}
+
+.osl-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: 0.7rem;
+    background: var(--navy);
+    color: #fff;
+    font-size: clamp(0.8125rem, 1.7vmin, 1.125rem);
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+        translate 0.35s var(--spring),
+        background-color 0.3s;
+}
+
+.osl-btn:hover {
+    translate: 0 -2px;
+    background: var(--blue);
+}
+
+.osl-btn:active {
+    scale: 0.96;
+}
+
+/* ---------- headline ---------- */
+.osl-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.osl-home {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.osl-hero {
+    flex: none;
+    padding: clamp(0.25rem, 2.5dvh, 2.5rem) 0 clamp(0.75rem, 3dvh, 3rem);
+    text-align: center;
+}
+
+.osl-hero h1 {
+    font-size: min(7.4vw, 6.8dvh, 6rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+}
+
+.osl-line {
+    display: block;
+}
+
+.osl-word {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+    vertical-align: top;
+    white-space: pre;
+}
+
+.osl-word > span {
+    display: inline-block;
+    animation: osl-rise 0.9s var(--ease) both;
+    animation-delay: calc(var(--w) * 70ms + 0.2s);
+}
+
+/* navy warming into purple along each line, as in the reference */
+.osl-word:nth-child(3) > span {
+    color: #2a1a78;
+}
+
+.osl-line:last-child .osl-word:nth-child(1) > span {
+    color: #172070;
+}
+
+.osl-line:last-child .osl-word:nth-child(2) > span {
+    color: #3a2396;
+}
+
+.osl-line:last-child .osl-word:nth-child(3) > span {
+    color: #5a24bd;
+}
+
+.osl-line:last-child .osl-word:nth-child(4) > span {
+    color: #7925e8;
+}
+
+.osl-hero p {
+    max-width: 40rem;
+    margin: clamp(0.4rem, 1.5dvh, 1.25rem) auto 0;
+    color: var(--slate);
+    font-size: clamp(0.8125rem, 2dvh, 1.3125rem);
+    line-height: 1.45;
+    text-wrap: balance;
+    animation: osl-up 0.8s 0.8s var(--ease) both;
+}
+
+/* ---------- tiles ---------- */
+.osl-grid {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    gap: var(--gap);
+    grid-template-areas:
+        'graphic video three web'
+        'count market market web';
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    max-width: 110rem;
+    margin: 0 auto;
+}
+
+[data-tile='graphic-design'] {
+    grid-area: graphic;
+    --bg: #f3ecfd;
+}
+[data-tile='video-editing'] {
+    grid-area: video;
+    --bg: #7925e8;
+    --fg: #fff;
+    --sub: #eadcfd;
+}
+[data-tile='3d-production'] {
+    grid-area: three;
+    --bg: #f2f4f8;
+}
+[data-tile='web-development'] {
+    grid-area: web;
+    --bg: #080b3a;
+    --fg: #fff;
+    --sub: #c4c9e6;
+}
+[data-tile='count'] {
+    grid-area: count;
+    --bg: #2452d9;
+    --fg: #fff;
+    --sub: #dbe4ff;
+}
+[data-tile='digital-marketing'] {
+    grid-area: market;
+    --bg: #eaf7fd;
+}
+
+.osl-bento .osl-tile {
+    position: relative;
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(0.6rem, 1.8vmin, 1.5rem);
+    border-radius: clamp(0.75rem, 1.6vmin, 1.25rem);
+    background: var(--bg);
+    color: var(--fg, var(--navy));
+    text-align: left;
+    animation: osl-tile 0.9s var(--ease) both;
+    animation-delay: calc(var(--i) * 90ms + 0.6s);
+    transition:
+        translate 0.45s var(--spring),
+        box-shadow 0.45s;
+}
+
+.osl-bento .osl-tile:hover {
+    translate: 0 -4px;
+    box-shadow: 0 18px 30px -18px rgb(8 11 58 / 0.4);
+}
+
+.osl-bento .osl-tile:active {
+    scale: 0.98;
+}
+
+.osl-tile-name {
+    padding-right: 1.75rem;
+    font-size: clamp(0.9375rem, min(8cqw, 12cqh), 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+
+.osl-tile-line {
+    margin-top: 0.3em;
+    color: var(--sub, var(--slate));
+    font-size: clamp(0.75rem, min(4cqw, 6cqh), 1.0625rem);
+    line-height: 1.35;
+}
+
+.osl-tile-go {
+    position: absolute;
+    top: clamp(0.4rem, 1.4vmin, 1.1rem);
+    right: clamp(0.4rem, 1.4vmin, 1.1rem);
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentcolor 10%, transparent);
+    transition: rotate 0.45s var(--spring);
+}
+
+.osl-tile-go svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.osl-tile:hover .osl-tile-go {
+    rotate: 45deg;
+}
+
+.osl-art {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    margin-top: 0.4rem;
+    overflow: visible;
+}
+
+.osl-count {
+    font-size: min(46cqh, 34cqw);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+}
+
+[data-tile='count'] .osl-tile-name {
+    margin-top: auto;
+    padding: 0;
+    font-size: clamp(0.8125rem, min(7cqw, 9cqh), 1.5rem);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+/* Too small for more than the name, or for the drawing. */
+@container (max-height: 9.5rem) {
+    .osl-tile-line {
+        display: none;
+    }
+}
+
+@container (max-height: 4.5rem) {
+    .osl-art {
+        display: none;
+    }
+}
+
+/* ---------- drawings in motion ---------- */
+.osl-art :is(.pop, .grow) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: osl-pop 0.7s var(--spring) both;
+    animation-delay: calc(var(--d) * 110ms + 1.1s);
+}
+
+.osl-art .grow {
+    transform-origin: bottom;
+    animation-name: osl-grow;
+}
+
+.osl-art .draw {
+    stroke-dasharray: 1 1;
+    animation: osl-draw 1.3s 1.4s var(--ease) both;
+}
+
+.osl-art .float {
+    animation: osl-float 4.5s ease-in-out infinite;
+}
+
+.osl-art .slide {
+    animation: osl-slide 5s ease-in-out infinite alternate;
+}
+
+.osl-art .lift {
+    transition: translate 0.5s var(--spring);
+}
+
+:is(.osl-tile, .osl-sheet-head):hover .lift {
+    translate: 0 -7px;
+}
+
+/* ---------- one service ---------- */
+.osl-sheet {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    border-radius: 1.25rem;
+    background: var(--cloud);
+}
+
+.osl-sheet-in {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--gap);
+    height: 100%;
+    padding: var(--gap);
+}
+
+.osl-sheet-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    padding: clamp(0.75rem, 3cqmin, 2.5rem);
+    border-radius: 1rem;
+    background: var(--bg);
+    color: var(--fg, var(--navy));
+}
+
+.osl-sheet-head > * {
+    animation: osl-up 0.7s 0.2s var(--ease) both;
+}
+
+.osl-sheet-head > .osl-art {
+    animation: none;
+}
+
+.osl-bento .osl-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--navy);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.osl-back svg {
+    width: 1rem;
+    height: 1rem;
+    transition: translate 0.35s var(--spring);
+}
+
+.osl-back:hover svg {
+    translate: -4px 0;
+}
+
+.osl-sheet h2 {
+    margin-top: clamp(0.5rem, 3cqh, 2rem);
+    font-size: clamp(1.375rem, min(4.6cqw, 9cqh), 4rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+}
+
+.osl-sheet-head > p {
+    margin-top: 0.4em;
+    color: var(--sub, var(--slate));
+    font-size: clamp(0.8125rem, min(1.8cqw, 3cqh), 1.25rem);
+}
+
+.osl-sheet ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: var(--gap);
+    min-height: 0;
+}
+
+.osl-sheet li {
+    display: flex;
+    grid-column: span 3;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(0.5rem, 2.4cqmin, 1.75rem);
+    border-radius: 1rem;
+    background: #fff;
+    animation: osl-tile 0.6s var(--ease) both;
+    animation-delay: calc(var(--i) * 70ms + 0.25s);
+    transition:
+        translate 0.4s var(--spring),
+        background-color 0.3s,
+        color 0.3s;
+}
+
+/* five: three short and two wide, so no gap is left */
+.osl-sheet ul[data-count='5'] li {
+    grid-column: span 2;
+}
+
+.osl-sheet ul[data-count='5'] li:nth-child(n + 4) {
+    grid-column: span 3;
+}
+
+.osl-sheet li:hover {
+    translate: 0 -3px;
+    background: var(--navy);
+    color: #fff;
+}
+
+.osl-sheet li p {
+    margin-top: 0.25em;
+    color: var(--slate);
+    font-size: clamp(0.6875rem, min(1.4cqw, 2.6cqh), 1.0625rem);
+    line-height: 1.35;
+    transition: color 0.3s;
+}
+
+.osl-sheet li:hover p {
+    color: #c4c9e6;
+}
+
+.osl-sheet h3 {
+    font-size: clamp(0.875rem, min(2.1cqw, 3.8cqh), 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+/* ---------- upright screens ---------- */
+@media (max-aspect-ratio: 1/1) {
+    .osl-nav nav {
+        display: none;
+    }
+
+    .osl-grid {
+        grid-template-areas:
+            'graphic video'
+            'three web'
+            'market web'
+            'market count';
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
+                0,
+                0.8fr
+            );
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .osl-sheet-in {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .osl-sheet-head {
+        flex: none;
+    }
+
+    .osl-sheet-head > .osl-art {
+        flex: none;
+        height: 18cqh;
+    }
+
+    .osl-sheet ul {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .osl-sheet li {
+        flex: 1;
+        justify-content: center;
+        padding-block: 0.25rem;
+    }
+
+    .osl-sheet h3 {
+        font-size: clamp(0.875rem, min(4.4cqw, 2.6cqh), 1.5rem);
+    }
+
+    .osl-sheet li p {
+        font-size: clamp(0.71875rem, min(3.3cqw, 1.9cqh), 1.0625rem);
+    }
+
+    .osl-sheet h2 {
+        font-size: clamp(1.375rem, min(8cqw, 5cqh), 3.5rem);
+    }
+}
+
+/* Small phones and phones on their side: give the room to the tiles. */
+@media (max-height: 640px) {
+    .osl-hero p,
+    .osl-sheet-head > p {
+        display: none;
+    }
+
+    .osl-sheet-head > .osl-art {
+        display: none;
+    }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+    .osl-hero {
+        padding: 0 0 0.4rem;
+    }
+
+    .osl-hero h1 {
+        font-size: 1.25rem;
+    }
+
+    .osl-line {
+        display: inline;
+    }
+
+    .osl-nav {
+        height: 3rem;
+    }
+
+    .osl-sheet h2 {
+        margin-top: 0.5rem;
+    }
+}
+
+@keyframes osl-down {
+    from {
+        opacity: 0;
+        translate: 0 -100%;
+    }
+}
+
+@keyframes osl-rise {
+    from {
+        translate: 0 110%;
+    }
+}
+
+@keyframes osl-up {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+}
+
+@keyframes osl-tile {
+    from {
+        opacity: 0;
+        transform: translateY(3rem) scale(0.94);
+    }
+}
+
+@keyframes osl-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+@keyframes osl-grow {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes osl-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes osl-float {
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes osl-slide {
+    to {
+        transform: translateX(170px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .osl-bento,
+    .osl-bento * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Behind an open service the tiles bow out, so none peek past its corners. */
+.osl-home {
+    transition: opacity 0.3s;
+}
+
+.osl-home[inert] {
+    opacity: 0;
+    transition: opacity 0.2s 0.55s;
+}
+
+/* Opened drawings don't wait for the page's opening sequence. */
+.osl-sheet-head .osl-art :is(.pop, .grow) {
+    animation-delay: calc(var(--d) * 70ms + 0.3s);
+}
+
+.osl-sheet-head .osl-art .draw {
+    animation-delay: 0.45s;
+}
+
+/* ---------- arrival: the parts of the bar and of each tile, in turn ---------- */
+.osl-nav > img,
+.osl-nav nav button,
+.osl-nav > .osl-btn {
+    animation: osl-up 0.7s var(--ease) both;
+    animation-delay: calc(var(--n, 0) * 60ms + 0.25s);
+}
+
+.osl-nav nav button:nth-child(1) {
+    --n: 1;
+}
+.osl-nav nav button:nth-child(2) {
+    --n: 2;
+}
+.osl-nav nav button:nth-child(3) {
+    --n: 3;
+}
+.osl-nav nav button:nth-child(4) {
+    --n: 4;
+}
+.osl-nav nav button:nth-child(5) {
+    --n: 5;
+}
+.osl-nav > .osl-btn {
+    --n: 6;
+}
+
+.osl-grid :is(.osl-tile-name, .osl-tile-line, .osl-tile-go, .osl-count) {
+    animation: osl-up 0.7s var(--ease) both;
+    animation-delay: calc(var(--i) * 90ms + 0.85s);
+}
+
+.osl-grid .osl-tile-line {
+    animation-delay: calc(var(--i) * 90ms + 0.95s);
+}
+
+@property --shown {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+}
+
+.osl-count::after {
+    --shown: var(--total);
+    counter-reset: shown var(--shown);
+    content: counter(shown);
+    font-variant-numeric: tabular-nums;
+    animation: osl-count 1.4s 1.3s var(--ease) both;
+}
+
+.osl-sr {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+
+/* ---------- hover, focus and press ---------- */
+.osl-bento .osl-tile {
+    transition:
+        translate 0.45s var(--spring),
+        scale 0.45s var(--spring),
+        box-shadow 0.45s;
+}
+
+.osl-bento .osl-tile:focus-visible {
+    translate: 0 -4px;
+}
+
+.osl-home[inert] .osl-tile {
+    scale: 0.95;
+}
+
+.osl-art {
+    transition: scale 0.7s var(--spring);
+}
+
+.osl-tile:is(:hover, :focus-visible) .osl-art {
+    scale: 1.06;
+}
+
+.osl-tile:is(:hover, :focus-visible) .lift {
+    translate: 0 -7px;
+}
+
+.osl-tile-go {
+    transition:
+        rotate 0.45s var(--spring),
+        scale 0.45s var(--spring),
+        background-color 0.3s;
+}
+
+.osl-tile:is(:hover, :focus-visible) .osl-tile-go {
+    rotate: 45deg;
+    scale: 1.15;
+}
+
+.osl-tile-name {
+    transition: translate 0.45s var(--spring);
+}
+
+.osl-tile:is(:hover, :focus-visible) .osl-tile-name {
+    translate: 3px 0;
+}
+
+.osl-nav img {
+    transition: scale 0.4s var(--spring);
+}
+
+.osl-nav img:hover {
+    scale: 1.05;
+}
+
+.osl-bento .osl-nav nav button {
+    transition:
+        background-size 0.4s var(--ease),
+        color 0.3s,
+        translate 0.35s var(--spring),
+        scale 0.3s var(--spring);
+}
+
+.osl-bento .osl-nav nav button:hover {
+    translate: 0 -2px;
+}
+
+.osl-bento .osl-btn,
+.osl-bento .osl-back {
+    transition:
+        translate 0.35s var(--spring),
+        scale 0.3s var(--spring),
+        background-color 0.3s,
+        box-shadow 0.35s;
+}
+
+.osl-bento .osl-back:hover {
+    translate: 0 -2px;
+    box-shadow: 0 8px 18px -10px rgb(8 11 58 / 0.4);
+}
+
+.osl-bento :is(.osl-nav nav button, .osl-btn, .osl-back):active {
+    scale: 0.94;
+}
+
+.osl-sheet li {
+    transition:
+        translate 0.4s var(--spring),
+        scale 0.3s var(--spring),
+        box-shadow 0.4s,
+        background-color 0.35s,
+        color 0.35s;
+}
+
+.osl-sheet li:hover {
+    box-shadow: 0 16px 26px -18px rgb(8 11 58 / 0.55);
+}
+
+.osl-sheet li:active {
+    scale: 0.98;
+}
+
+/* a short line that draws itself over the name under the pointer */
+.osl-sheet li::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 3px;
+    margin-bottom: 0.4rem;
+    border-radius: 3px;
+    background: #35d0f5;
+    transition: width 0.45s var(--spring);
+}
+
+.osl-sheet li:hover::before {
+    width: 2rem;
+}
+
+@keyframes osl-count {
+    from {
+        --shown: 0;
+    }
+}
