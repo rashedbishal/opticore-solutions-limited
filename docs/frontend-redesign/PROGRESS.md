@@ -68,8 +68,15 @@ concrete reason. Table-driven tests, risk first. Chapter 2's button/field, dropd
 in `e2e/frontend/02-*.spec.ts`; agent-reported focused runs passed, and progress now records 27 passing tests and 22
 partial. Chapter 3's size, keyboard, screen-reader and preference specs are in `e2e/frontend/03-*.spec.ts`, with
 component checks in Vitest: 19 passing, 3 documented failures and 3 partial. Its 37-size layout checks passed; keyboard
-focus/reorder and contrast findings are tracked as F-024 to F-027 in [FAULTS.md](testing/FAULTS.md). Chapter 4 is next.
+focus/reorder and contrast findings are tracked as F-024 to F-027 in [FAULTS.md](testing/FAULTS.md). Chapter 4 is now in progress.
 Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
+
+**Chapter 4 automated work started (2026-12-28):** added Playwright specs for the new home page, SEO endpoints,
+sampled legacy pages and public chat. The 28 chapter tests produced 25 passes and 3 failures; the three session setup
+checks also passed. Open findings: missing social preview image (F-028), blank home without JavaScript (F-029), and
+chat conversation not restored after reload (F-030). Sitemap/robots and sampled redirects passed. Chapter 4 remains in
+progress; some passing checks are marked partial because they do not yet verify the full visual or journey requirement.
+Do not rerun chapters 2 or 3 for this work.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**
 

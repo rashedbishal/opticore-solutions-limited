@@ -35,3 +35,6 @@ mended here.
 | F-025 | 3.3.8  | 2      | On Lead Statuses, Space and arrow keys start a drag but do not move the focused status to another row or save an order.               | open    |
 | F-026 | 3.5.8  | 2      | Public Contact labels and field text are nearly white on the near-white page background (contrast ratio 1.07–1.10).                   | open    |
 | F-027 | 3.5.8  | 2      | CMS Employees status chips have 4.07:1 text contrast and muted pagination text has 3.09:1 contrast.                                   | open    |
+| F-028 | 4.5.1  | 2      | The new home page has no `og:image`, so social shares have no preview picture.                                                        | open    |
+| F-029 | 4.5.4  | 2      | With JavaScript disabled, `/` renders an empty page instead of a message or basic content.                                            | open    |
+| F-030 | 4.7.5  | 2      | The public AI chat loses its conversation when the page is reloaded.                                                                  | open    |
