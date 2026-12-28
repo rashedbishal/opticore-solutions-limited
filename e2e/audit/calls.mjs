@@ -10,7 +10,7 @@ import { chromium } from '@playwright/test';
 import { SIZES } from './sizes.mjs';
 
 const BASE = process.env.AUDIT_URL ?? 'http://127.0.0.1:8000';
-const OUT = process.env.AUDIT_OUT ?? '/tmp/opticore-audit';
+const OUT = process.env.AUDIT_OUT ?? 'test-results/audit';
 const sizes = process.env.AUDIT_EVERY_SIZE
     ? SIZES.map(([, w, h]) => [w, h])
     : (process.env.AUDIT_SIZES ?? '1440x900,375x667,844x390')

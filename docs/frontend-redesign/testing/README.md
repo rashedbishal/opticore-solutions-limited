@@ -40,9 +40,9 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | Phase | Chapter | Tests | To write | Partly | Passing | Failing |
 | --- | --- | --: | --: | --: | --: | --: |
 | A | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md) | 40 | 0 | 0 | 39 | 1 |
-| A | [2. Components and interactions](automated/02-components-and-interactions.md) | 50 | 30 | 18 | 2 | 0 |
-| A | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md) | 25 | 13 | 6 | 6 | 0 |
-| B | [4. Public website](automated/04-public-website.md) | 29 | 24 | 5 | 0 | 0 |
+| A | [2. Components and interactions](automated/02-components-and-interactions.md) | 50 | 1 | 22 | 27 | 0 |
+| A | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md) | 25 | 0 | 3 | 19 | 3 |
+| B | [4. Public website](automated/04-public-website.md) | 29 | 9 | 14 | 3 | 3 |
 | B | [5. Sign-in, accounts and security](automated/05-sign-in-accounts-and-security.md) | 47 | 39 | 6 | 2 | 0 |
 | C | [6. Client portal](automated/06-client-portal.md) | 53 | 39 | 14 | 0 | 0 |
 | C | [7. Staff portal](automated/07-staff-portal.md) | 57 | 48 | 7 | 2 | 0 |
@@ -53,7 +53,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](automated/12-cms-website-and-money.md) | 48 | 38 | 10 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](automated/13-whole-journeys-and-live-updates-between-people.md) | 17 | 17 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](automated/14-browsers-speed-faults-and-paper.md) | 15 | 13 | 0 | 2 | 0 |
-| | **All** | **585** | **453** | **75** | **56** | **1** |
+| | **All** | **585** | **396** | **85** | **97** | **7** |
 
 <!-- /automated -->
 
@@ -81,7 +81,6 @@ Every session and every AI follows this without being asked again.
 6. **Order:** a chapter's manual run starts once its automated tests pass. Chapters whose automated tests are still
    being written wait; the others need not.
 7. At the end of each session: run `node e2e/audit/test-progress.mjs`, fill in the session list below, commit.
-
 
 **The person or AI that runs a session is the QA lead**, not a clicker of steps. That means:
 
