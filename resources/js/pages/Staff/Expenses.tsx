@@ -310,7 +310,7 @@ export default function StaffExpenses({
                     </button>
                 </form>
 
-                <section className="mt-6">
+                <section className="neo-panel mt-6 rounded-2xl p-6">
                     <h2 className="mb-2 text-lg font-bold">My claims</h2>
                     <ul className="space-y-1 text-sm">
                         {mine.map((e) => (

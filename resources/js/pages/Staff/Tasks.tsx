@@ -512,7 +512,7 @@ export default function Tasks({
             )}
 
             {members.length > 0 && (
-                <section className="mt-8">
+                <section className="neo-panel mt-8 rounded-2xl p-6">
                     <h2 className="mb-1 text-lg font-bold">
                         My team&apos;s level and skills
                     </h2>

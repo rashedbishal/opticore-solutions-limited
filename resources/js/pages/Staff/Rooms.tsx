@@ -30,7 +30,7 @@ export default function Rooms({
             )}
             {/* the wide column: the rooms beside the open room */}
             <div className="staff-chat">
-                <ul className="mt-4 flex flex-wrap gap-2 text-sm">
+                <ul className="neo-panel mt-4 flex flex-wrap gap-2 rounded-2xl p-4 text-sm">
                     {rooms.map((r) => (
                         <li key={r.id}>
                             <Link

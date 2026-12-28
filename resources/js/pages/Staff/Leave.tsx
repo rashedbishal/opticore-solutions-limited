@@ -77,7 +77,7 @@ export default function StaffLeave({
             <Head title="My leave" />
             <h1 className="text-3xl font-black">Leave {year}</h1>
             {optional && optional.holidays.length > 0 && (
-                <section className="mt-6 text-sm">
+                <section className="neo-panel mt-6 rounded-2xl p-6 text-sm">
                     <h2 className="mb-2 text-lg font-bold">
                         Optional holidays (you may take {optional.allowed} a
                         year)
@@ -327,7 +327,7 @@ export default function StaffLeave({
                     </button>
                 </form>
 
-                <section className="mt-8">
+                <section className="neo-panel mt-8 rounded-2xl p-6">
                     <h2 className="mb-2 text-lg font-bold">My requests</h2>
                     {mine.length === 0 ? (
                         <p className="text-sm text-theme-muted">Nothing yet.</p>

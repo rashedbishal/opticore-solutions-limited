@@ -29,7 +29,7 @@ const INPUT =
 
 function List({ title, rows }: { title: string; rows: Row[] }) {
     return (
-        <section className="mt-6">
+        <section className="neo-panel mt-6 rounded-2xl p-6">
             <h2 className="mb-2 text-lg font-bold">{title}</h2>
             {rows.length === 0 ? (
                 <p className="text-sm text-theme-muted">None.</p>

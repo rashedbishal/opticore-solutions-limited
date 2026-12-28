@@ -111,7 +111,7 @@ export default function StaffHome({
         <>
             <Head title="Staff home" />
             {announcement && (
-                <p className="mb-4 rounded-xl border border-theme p-3 text-sm">
+                <p className="neo-panel mb-4 rounded-2xl p-4 text-sm">
                     New announcement:{' '}
                     <Link
                         href="/staff/announcements"
@@ -143,7 +143,7 @@ export default function StaffHome({
                         key: 'tasks',
                         title: 'My tasks',
                         body: (
-                            <section className="mt-8">
+                            <section className="neo-panel mt-8 rounded-2xl p-6">
                                 <h2 className="mb-2 text-lg font-bold">
                                     My tasks
                                 </h2>
@@ -225,7 +225,7 @@ export default function StaffHome({
                                   key: 'team',
                                   title: 'Your team',
                                   body: (
-                                      <section className="mt-8">
+                                      <section className="neo-panel mt-8 rounded-2xl p-6">
                                           <h2 className="mb-2 text-lg font-bold">
                                               Your team
                                           </h2>
@@ -247,7 +247,7 @@ export default function StaffHome({
                                   key: 'tools',
                                   title: 'Your tools',
                                   body: (
-                                      <section className="mt-8">
+                                      <section className="neo-panel mt-8 rounded-2xl p-6">
                                           <h2 className="mb-2 text-lg font-bold">
                                               Your tools
                                           </h2>

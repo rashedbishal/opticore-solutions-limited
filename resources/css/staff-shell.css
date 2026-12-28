@@ -187,18 +187,6 @@ a.staff-crumb:hover {
     backdrop-filter: blur(4px);
 }
 
-/* a short screen (a phone on its side): the whole panel scrolls as one, so the pages are not squeezed behind the
-   footer */
-@media (max-height: 560px) {
-    .staff-side.cms-sidebar {
-        overflow-y: auto;
-    }
-    .staff-side .cms-side-scroll {
-        flex: none;
-        overflow: visible;
-    }
-}
-
 /* ---------- Page layouts for the wide column ----------
    They follow the column's own width (a container query), not the screen's: with the panel open on a 1024-1280 px
    screen the column is too narrow for two, closed it is not. Below that width they change nothing, so phones and

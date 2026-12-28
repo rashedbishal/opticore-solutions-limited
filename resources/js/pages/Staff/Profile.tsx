@@ -56,7 +56,7 @@ function ProtectedDetails() {
                         onSuccess: () => form.reset(),
                     });
                 }}
-                className="mt-8 space-y-3"
+                className="neo-panel mt-8 space-y-3 rounded-2xl p-6"
             >
                 <h2 className="text-lg font-bold">Ask HR to change</h2>
                 {(
@@ -87,7 +87,7 @@ function ProtectedDetails() {
                     Send to HR
                 </button>
             </form>
-            <div className="mt-8 space-y-2 text-sm">
+            <div className="neo-panel mt-8 space-y-2 rounded-2xl p-6 text-sm">
                 <h2 className="text-lg font-bold">Photo and signature</h2>
                 {['photo', 'signature'].map((kind) => (
                     <label key={kind} className="block capitalize">
@@ -209,7 +209,10 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                         To change these, ask HR.
                     </p>
                 </div>
-                <form onSubmit={submit} className="mt-8 space-y-4">
+                <form
+                    onSubmit={submit}
+                    className="neo-panel mt-8 space-y-4 rounded-2xl p-6"
+                >
                     <h2 className="text-lg font-bold">Your contact details</h2>
                     {field('phone', 'Phone')}
                     {field('personal_email', 'Personal email', 'email')}
@@ -240,7 +243,7 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                 </form>
             </div>
             {extra_fields.length > 0 && (
-                <dl className="mt-6 space-y-1 text-sm">
+                <dl className="neo-panel mt-6 space-y-1 rounded-2xl p-6 text-sm">
                     {extra_fields.map((f) => (
                         <div key={f.id} className="flex gap-3">
                             <dt className="w-48 text-theme-muted">{f.label}</dt>

@@ -166,7 +166,7 @@ export default function StaffEvaluations({
             >
                 <div>
                     {asked.length > 0 && (
-                        <section className="mt-6">
+                        <section className="neo-panel mt-6 rounded-2xl p-6">
                             <h2 className="mb-2 text-lg font-bold">
                                 You were asked to mark
                             </h2>
@@ -179,7 +179,7 @@ export default function StaffEvaluations({
                     )}
 
                     {team.length > 0 && (
-                        <section className="mt-6">
+                        <section className="neo-panel mt-6 rounded-2xl p-6">
                             <h2 className="mb-2 text-lg font-bold">
                                 Score your team for {period}
                             </h2>
@@ -202,7 +202,7 @@ export default function StaffEvaluations({
                     )}
 
                     {rollups.year && (
-                        <p className="mt-6 text-sm">
+                        <p className="neo-panel mt-6 rounded-2xl p-6 text-sm">
                             This year so far: <strong>{rollups.year}/10</strong>
                             {Object.entries(rollups.quarters)
                                 .filter(([, v]) => v !== null)

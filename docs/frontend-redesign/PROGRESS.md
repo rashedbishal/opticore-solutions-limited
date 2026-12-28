@@ -38,6 +38,14 @@ order, Leave's form beside its requests, Tasks in two columns, Chat and Rooms as
 empty-state card), Meetings / Expenses / News with the form on the left (`staff-lead`, phone order kept), Evaluations
 and Profile side by side, Payslips three across. All 19 staff pages measured at all 37 sizes: 0 faults (the header's
 "Staff" link was made larger to press). Looked at with the glass on at 375, 844x390, 768, 1280 and 3840.
+Pushed as `e62f2837`. Then (project lead): every staff section that sat loose on the background is a card now
+(Home's tasks and team, Leave and Attendance requests, Attendance's table, Evaluations, My claims, Meetings' lists and
+the meeting page's People / Notes / Action items, Profile's forms, Chat's list, Rooms' list, Alerts' settings, Org
+chart, My activity, Call check); sections whose items are already cards stay open, so no glass inside glass. The
+CMS panel also scrolls as one on short screens (rule moved to `cms-glass/11-shell.css`, shared with the staff panel).
+Flaky under load, passes alone: Vitest `Dialogs.test.tsx` CmsModal focus test (once, 2026-12-28).
+Next: the client portal has two navigations (website header plus a dashboard menu or order tabs) and a narrow column:
+a client shell with a side panel is proposed to the project lead.
 Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**
