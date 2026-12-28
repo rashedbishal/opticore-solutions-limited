@@ -10,9 +10,9 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 
 | Mark | Test | Steps | Must be true | Tool |
 | :-: | --- | --- | --- | --- |
-| ◐ | 4.1.2 | Compare each stage of the scroll with the saved pictures | It looks as before | Playwright |
-| ◐ | 4.1.6 | Reload halfway down the page | The page reinitializes and START NOW remains usable; scroll restoration still needs a manual check | Playwright |
-| ◐ | 4.1.7 | Open it with Reduce Motion on | Reduced-motion preference is honored and START NOW remains usable; reachability still needs a manual check | Playwright |
+| ◐ | 4.1.2 | Compare each stage of the scroll with the saved pictures | No screenshot reference set exists for automated comparison yet | Playwright |
+| ◐ | 4.1.6 | Reload halfway down the page | The page reinitializes and START NOW remains usable; restored scroll position still needs a manual check | Playwright |
+| ◐ | 4.1.7 | Open it with Reduce Motion on | Reduced-motion preference is honored and START NOW remains usable; full content reachability still needs a manual check | Playwright |
 
 ## 4.2 Home page: videos, services, clients
 
@@ -23,7 +23,7 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 | ◐ | 4.2.3 | Press each of the six service buttons | Each emits its service-selection event; matching videos still need checking | Playwright |
 | ✅ | 4.2.4 | Compare the service names and icons with Categories in the CMS | The same names, SVG icons and order | Playwright |
 | ◐ | 4.2.5 | Read the Clients Success cards | Their accessible text matches active Testimonials; visual fit of long quotes still needs checking | Playwright |
-| ☐ | 4.2.6 | Switch off a testimonial or a video in the CMS, reload the home page | It is gone from the home page | Playwright |
+| ◐ | 4.2.6 | Switch off a testimonial or a video in the CMS, reload the home page | The spec creates and disables a CMS testimonial, but the live home payload does not include it; visibility after reload cannot pass until that is fixed | Playwright |
 
 ## 4.3 Home page: START NOW
 
@@ -32,8 +32,8 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 | Mark | Test | Steps | Must be true | Tool |
 | :-: | --- | --- | --- | --- |
 | ◐ | 4.3.1 | Press START NOW | The labelled dialog opens and makes the page inert; visual readability still needs checking | Playwright |
-| ☐ | 4.3.2 | Choose a service, press Continue | The next step opens; going back keeps the choice | Playwright |
-| ☐ | 4.3.3 | Choose Company, Individual and Other's in turn | Each leads where it should | Playwright |
+| ◐ | 4.3.2 | Choose a service, press Continue | The regression spec checks the service option and Continue event; the current dialog does not expose its options, and the next step/back behavior is not implemented | Playwright |
+| ◐ | 4.3.3 | Choose Company, Individual and Other's in turn | The regression spec checks the customer-type choices; the current dialog does not expose the choice pills | Playwright |
 | ◐ | 4.3.4 | Press Skip and continue | The event announces that no service was selected; the next destination is not implemented yet | Playwright |
 | ◐ | 4.3.5 | Close the window with Escape and by pressing outside | It closes and releases the page; scroll recovery still needs checking | Playwright |
 
@@ -53,16 +53,16 @@ Signed in as: visitor. Start at: /old-web. Playwright file: `e2e/frontend/04-old
 
 | Mark | Test | Steps | Must be true | Tool |
 | :-: | --- | --- | --- | --- |
-| ◐ | 4.6.1 | Open each page under /old-web | Sampled public pages open without HTTP errors; remaining pages still need coverage | Playwright |
-| ◐ | 4.6.2 | Open the old addresses (/contact, /faq, /portfolio and others) | The three tested addresses lead to their /old-web pages; remaining redirects still need coverage | Playwright |
-| ◐ | 4.6.3 | Send the contact form with good values | A thank-you message | Playwright |
-| ◐ | 4.6.4 | Send it empty and with a wrong email address | Messages at the fields; nothing typed is lost | Vitest |
-| ☐ | 4.6.5 | Filter and search the portfolio, open an item | The right items; pictures and videos open | Playwright |
-| ☐ | 4.6.6 | Open a service page and a Hire Us package | Prices and packages match the CMS; the order button leads to checkout or sign-in | Playwright |
-| ☐ | 4.6.7 | Apply for a job with a PDF file | A confirmation; the application is in the CMS | Playwright |
-| ☐ | 4.6.8 | Read a blog post, filter the list by category | Text and pictures show; the filter works | Playwright |
-| ☐ | 4.6.9 | Subscribe to the newsletter | "Check your inbox"; the link in the email confirms | Playwright |
-| ☐ | 4.6.10 | Open the unsubscribe link | A clear confirmation | Playwright |
+| ✅ | 4.6.1 | Open each page under /old-web | All listed static pages and selected dynamic pages open without HTTP errors | Playwright |
+| ✅ | 4.6.2 | Open the old addresses (/contact, /faq, /portfolio and others) | Legacy redirects, typo corrections and query-string retention lead to the expected /old-web addresses | Playwright |
+| ✅ | 4.6.3 | Send the contact form with good values | The mocked submission shows a thank-you message without sending a real message | Playwright |
+| ✅ | 4.6.4 | Send it empty and with a wrong email address | Field errors appear, entered text remains, and no request is sent | Playwright |
+| ✅ | 4.6.5 | Filter and search the portfolio, open an item | A category filter works, the item is searchable, and its preview opens | Playwright |
+| ◐ | 4.6.6 | Open a service page and a Hire Us package | Both pages open, the displayed package price is present, and Hire Now sends a visitor to sign-in; matching every price to the CMS still needs verification | Playwright |
+| ◐ | 4.6.7 | Apply for a job with a PDF file | The PDF is selected and the mocked submission shows a confirmation; the application record in the CMS still needs verification | Playwright |
+| ✅ | 4.6.8 | Read a blog post, filter the list by category | The category filter narrows the posts and the selected post opens with its title and image | Playwright |
+| ◐ | 4.6.9 | Subscribe to the newsletter | The mocked request shows "Check your inbox"; delivery and the email link need a real mailbox | Playwright |
+| ◐ | 4.6.10 | Open the unsubscribe link | A valid signed link currently redirects to the standalone home page without showing the unsubscribe confirmation | Playwright |
 
 ## 4.7 Assistant chat for visitors
 
@@ -70,9 +70,9 @@ Signed in as: visitor. Start at: /old-web. Playwright file: `e2e/frontend/04-cha
 
 | Mark | Test | Steps | Must be true | Tool |
 | :-: | --- | --- | --- | --- |
-| ◐ | 4.7.1 | Open the chat with its button, close it with Escape | It opens beside the button; focus returns | Vitest |
+| ✅ | 4.7.1 | Open the chat with its button, close it with Escape | It opens above the button, closes, and returns focus to the trigger | Playwright |
 | ✅ | 4.7.2 | Press a suggested question | It is asked and answered | Playwright |
-| ◐ | 4.7.4 | Send a very long text, an empty text and ten messages quickly | Empty input is ignored and long/repeated messages receive replies; rapid-overload behavior still needs coverage | Playwright |
+| ◐ | 4.7.4 | Send a very long text, an empty text and ten messages quickly | Empty input is ignored and long/repeated messages receive replies; server overload behavior still needs coverage | Playwright |
 | ❌ F-030 | 4.7.5 | Reload and open the chat again | The conversation is still there | Playwright |
 
 ## Left to manual testing

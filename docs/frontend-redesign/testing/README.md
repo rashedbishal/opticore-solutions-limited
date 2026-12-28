@@ -15,7 +15,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 
 | Phase | Chapter | Tests | Hand only | Not run | Passed | Failed | Waiting |
 | --- | --- | --: | --: | --: | --: | --: | --: |
-| A | [1. Shell, theme and navigation](manual/01-shell-theme-and-navigation.md) | 51 | 11 | 48 | 3 | 0 | 0 |
+| A | [1. Shell, theme and navigation](manual/01-shell-theme-and-navigation.md) | 51 | 11 | 47 | 4 | 0 | 0 |
 | A | [2. Components and interactions](manual/02-components-and-interactions.md) | 58 | 8 | 58 | 0 | 0 | 0 |
 | A | [3. Screen sizes and accessibility](manual/03-screen-sizes-and-accessibility.md) | 46 | 21 | 46 | 0 | 0 | 0 |
 | B | [4. Public website](manual/04-public-website.md) | 47 | 18 | 47 | 0 | 0 | 0 |
@@ -29,7 +29,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](manual/12-cms-website-and-money.md) | 52 | 4 | 52 | 0 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](manual/13-whole-journeys-and-live-updates-between-people.md) | 27 | 10 | 27 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](manual/14-browsers-speed-faults-and-paper.md) | 36 | 21 | 36 | 0 | 0 | 0 |
-| | **All** | **733** | **148** | **730** | **3** | **0** | **0** |
+| | **All** | **733** | **148** | **729** | **4** | **0** | **0** |
 
 <!-- /manual -->
 
@@ -42,7 +42,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | A | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md) | 40 | 0 | 0 | 39 | 1 |
 | A | [2. Components and interactions](automated/02-components-and-interactions.md) | 50 | 1 | 22 | 27 | 0 |
 | A | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md) | 25 | 0 | 3 | 19 | 3 |
-| B | [4. Public website](automated/04-public-website.md) | 29 | 9 | 14 | 3 | 3 |
+| B | [4. Public website](automated/04-public-website.md) | 29 | 0 | 16 | 10 | 3 |
 | B | [5. Sign-in, accounts and security](automated/05-sign-in-accounts-and-security.md) | 47 | 39 | 6 | 2 | 0 |
 | C | [6. Client portal](automated/06-client-portal.md) | 53 | 39 | 14 | 0 | 0 |
 | C | [7. Staff portal](automated/07-staff-portal.md) | 57 | 48 | 7 | 2 | 0 |
@@ -53,7 +53,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](automated/12-cms-website-and-money.md) | 48 | 38 | 10 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](automated/13-whole-journeys-and-live-updates-between-people.md) | 17 | 17 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](automated/14-browsers-speed-faults-and-paper.md) | 15 | 13 | 0 | 2 | 0 |
-| | **All** | **585** | **396** | **85** | **97** | **7** |
+| | **All** | **585** | **387** | **87** | **104** | **7** |
 
 <!-- /automated -->
 
@@ -116,7 +116,7 @@ question when the answer is not clear, mark it, go on. The AI does the preparing
 
 | Date | Who | Sections | Browser and device | Passed | Failed |
 | ---- | --- | -------- | ------------------ | ------ | ------ |
-| 2026-12-28 | Project lead + Copilot | 1.1 (1.1.1 retest, 1.1.2–1.1.3) | Chrome, 1440x900 | 3 | 0 |
+| 2026-12-28 | Project lead + Copilot | 1.1 (1.1.1 retest, 1.1.2–1.1.4) | Chrome, 1440x900 | 4 | 0 |
 
 ## Writing the automated tests
 

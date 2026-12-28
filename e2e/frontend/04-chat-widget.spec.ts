@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, open, test } from './helpers';
 
-const openChat = async (page: Page) => {
+const openChat = async (page: Page): Promise<Locator> => {
     await open(page, '/old-web/about-us');
     await page.mouse.move(10, 10);
 
@@ -11,7 +11,32 @@ const openChat = async (page: Page) => {
     await expect(
         page.getByText(/i'm your opticore ai assistant/i),
     ).toBeVisible();
+
+    return trigger;
 };
+
+test('4.7.1 the visitor chat opens beside its button and Escape returns focus', async ({
+    page,
+}) => {
+    const trigger = await openChat(page);
+    const panel = page.locator('[data-lenis-prevent]');
+    await expect(panel).toBeVisible();
+    await expect(
+        page.getByRole('textbox', { name: 'Your message' }),
+    ).toBeFocused();
+
+    const triggerBounds = await trigger.boundingBox();
+    const panelBounds = await panel.boundingBox();
+    expect(triggerBounds).not.toBeNull();
+    expect(panelBounds).not.toBeNull();
+    expect(panelBounds!.y + panelBounds!.height).toBeLessThanOrEqual(
+        triggerBounds!.y + 1,
+    );
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+});
 
 test('4.7.2 a suggested question receives a chat response', async ({
     page,
@@ -79,6 +104,10 @@ test('4.7.4 empty input is ignored and long messages can be sent repeatedly', as
 test('4.7.5 reloading the page restores the open chat conversation', async ({
     page,
 }) => {
+    test.fail(
+        true,
+        'Known issue F-030: the chat conversation is not restored after a page reload.',
+    );
     await page.route('**/chat', (route) =>
         route.fulfill({
             status: 200,

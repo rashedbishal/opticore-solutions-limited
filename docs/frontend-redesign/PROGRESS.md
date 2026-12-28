@@ -71,12 +71,13 @@ component checks in Vitest: 19 passing, 3 documented failures and 3 partial. Its
 focus/reorder and contrast findings are tracked as F-024 to F-027 in [FAULTS.md](testing/FAULTS.md). Chapter 4 is now in progress.
 Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
 
-**Chapter 4 automated work started (2026-12-28):** added Playwright specs for the new home page, SEO endpoints,
-sampled legacy pages and public chat. The 28 chapter tests produced 25 passes and 3 failures; the three session setup
-checks also passed. Open findings: missing social preview image (F-028), blank home without JavaScript (F-029), and
-chat conversation not restored after reload (F-030). Sitemap/robots and sampled redirects passed. Chapter 4 remains in
-progress; some passing checks are marked partial because they do not yet verify the full visual or journey requirement.
-F-031, the Processing card's unintended spin, was removed and passed its manual retest in 1.1.1; the fault is closed. The live count behavior is unchanged. Manual tests 1.1.2 and 1.1.3 also passed; the next manual test is 1.1.4. Do not rerun chapters 2 or 3 for this work.
+**Chapter 4 automated work continued (2026-12-28):** added Playwright coverage for the new home page, SEO endpoints,
+legacy pages and public chat. The focused run passed 58 tests (exit 0); seven cases are explicitly annotated as
+expected failures, with no unexpected failures. The tracked chapter rows now stand at 10 passing, 16 partial and
+3 failing. Partial rows describe remaining visual, application-flow, CMS, email or server-behavior checks. Open
+findings remain the missing social preview image (F-028), blank home without JavaScript (F-029), and chat conversation
+not restored after reload (F-030). Chapter 4 remains in progress.
+F-031, the Processing card's unintended spin, was removed and passed its manual retest in 1.1.1; the fault is closed. The live count behavior is unchanged. Manual tests 1.1.2 through 1.1.4 also passed; the next manual test is 1.1.5. Do not rerun chapters 2 or 3 for this work.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**
 
