@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
 import type { Area } from './helpers';
+import type { Page } from '@playwright/test';
 import { devices } from '@playwright/test';
 import { as, expect, open, test } from './helpers';
 

@@ -60,6 +60,7 @@ describe('GlassSelect', () => {
     it('3.3.5 Enter and arrows operate the dropdown, and Space operates a switch', () => {
         function KeyboardControls() {
             const [checked, setChecked] = useState(false);
+
             return (
                 <button
                     type="button"

@@ -166,6 +166,7 @@ test('4.6.5 portfolio filters a category, searches for an item and opens it', as
 
     const subCategoryButtons = page.locator('section button');
     await expect(subCategoryButtons.first()).toBeVisible();
+
     if ((await subCategoryButtons.count()) > 1) {
         await subCategoryButtons.nth(1).click();
         await expect(subCategoryButtons.nth(1)).toHaveClass(/neo-btn-primary/);
