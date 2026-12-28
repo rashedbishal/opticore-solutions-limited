@@ -708,6 +708,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::post('salaries/{employee}', [AdminPayrollController::class, 'setSalary'])->name('salary');
         Route::put('bank/{employee}', [AdminPayrollController::class, 'setBank'])->name('bank');
         Route::post('advances', [AdminPayrollController::class, 'storeAdvance'])->name('advances.store');
+        Route::post('advances/{advance}/stop', [AdminPayrollController::class, 'stopAdvance'])->name('advances.stop');
         Route::get('runs/{run}/bank-list', [AdminPayrollController::class, 'bankList'])->name('bank-list');
     });
     Route::prefix('evaluations')->name('evaluations.')->group(function () {

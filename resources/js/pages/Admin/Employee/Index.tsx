@@ -4,6 +4,7 @@ import { Settings } from 'lucide-react';
 import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import PageLinks from '@/components/Admin/PageLinks';
 import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
@@ -135,7 +136,7 @@ export default function EmployeeIndex({
                 <input
                     type="search"
                     aria-label="Search employees"
-                    placeholder="Search name, ID or e-mail"
+                    placeholder="Search name, ID, e-mail or phone"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="min-w-64 rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-sm text-white"
@@ -327,42 +328,7 @@ export default function EmployeeIndex({
                 </table>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-zinc-400">
-                <span>
-                    {paging.total === 0
-                        ? '0 employees'
-                        : `Showing ${paging.from}–${paging.to} of ${paging.total}`}
-                </span>
-                {paging.links.length > 3 && (
-                    <div className="flex flex-wrap gap-1">
-                        {paging.links.map((link, index) => {
-                            const label = link.label
-                                .replace('&laquo;', '«')
-                                .replace('&raquo;', '»')
-                                .replace('Previous', 'Previous')
-                                .replace('Next', 'Next');
-
-                            return link.url ? (
-                                <Link
-                                    key={index}
-                                    href={link.url}
-                                    preserveState
-                                    className={`rounded-lg px-3 py-1.5 ${link.active ? 'bg-violet-600 text-white' : 'border border-white/10 text-zinc-300'}`}
-                                >
-                                    {label}
-                                </Link>
-                            ) : (
-                                <span
-                                    key={index}
-                                    className="px-3 py-1.5 text-zinc-600"
-                                >
-                                    {label}
-                                </span>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
+            <PageLinks paging={paging} noun="employees" />
         </div>
     );
 }

@@ -327,7 +327,7 @@ export default function MealManagementOverview({
 
         if (
             !(await ask('Cancel this day?', {
-                detail: 'This clears any selections already made for that date and excludes it from the report.',
+                detail: 'The day is left out of the report. Choices already made are kept and come back if you remove the cancellation.',
                 yes: 'Cancel the day',
                 no: 'Go back',
                 danger: true,

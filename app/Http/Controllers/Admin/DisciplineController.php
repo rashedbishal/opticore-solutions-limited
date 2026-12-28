@@ -26,9 +26,11 @@ class DisciplineController extends Controller
     {
         $this->allow($request);
 
+        $page = DisciplinaryRecord::query()->with('employee')->latest('issued_on')->latest('id')->paginate(25)->withQueryString();
+
         return Inertia::render('Admin/Employee/Discipline', [
-            'records' => DisciplinaryRecord::query()->with('employee')->latest('issued_on')->latest('id')->limit(200)->get()
-                ->map(fn (DisciplinaryRecord $r): array => $r->toRow() + ['employee' => $r->employee?->full_name])->all(),
+            'records' => $page->getCollection()->map(fn (DisciplinaryRecord $r): array => $r->toRow() + ['employee' => $r->employee?->full_name])->all(),
+            'paging' => ['total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'links' => $page->linkCollection()->all()],
             'employees' => Employee::query()->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name as name']),
             'kinds' => DisciplinaryRecord::KINDS,
         ]);

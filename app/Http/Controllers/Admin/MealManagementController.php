@@ -42,7 +42,8 @@ class MealManagementController extends Controller
         $blockedReason = MealScheduleService::blockedReason($today, $settings);
 
         $eligibleAdmins = MealScheduleService::eligibleAdmins();
-        $selections = MealSelection::query()->where('date', $today)->get();
+        // A cancelled day has no choices to show; they are kept in case the cancellation is taken back.
+        $selections = MealCancellation::query()->where('date', $today)->exists() ? collect() : MealSelection::query()->where('date', $today)->get();
 
         $roster = $eligibleAdmins->map(function (Admin $eligibleAdmin) use ($selections) {
             $selection = $selections->firstWhere('admin_id', $eligibleAdmin->id);
@@ -109,7 +110,7 @@ class MealManagementController extends Controller
         $settings = MealSetting::current();
         $blockedReason = MealScheduleService::blockedReason($today, $settings);
         $item = MealItem::forDate($today);
-        $selection = MealSelection::query()
+        $selection = MealCancellation::query()->where('date', $today)->exists() ? null : MealSelection::query()
             ->where('date', $today)
             ->where('admin_id', $admin->id)
             ->first();
@@ -259,12 +260,9 @@ class MealManagementController extends Controller
             ],
         );
 
-        // Cancelling a day acts like an ad hoc holiday: any selections
-        // already made for that date are cleared so it's excluded from the
-        // monthly report, and the day shows the cancellation note instead
-        // of the accept/decline UI.
-        MealSelection::query()->where('date', $data['date'])->delete();
-
+        // Cancelling a day acts like an ad hoc holiday: the day shows the note instead of the
+        // accept/decline UI and is left out of the monthly report. The choices already made are
+        // kept, so taking the cancellation back (or a wrong date) loses nothing.
         MealSelectionUpdated::dispatch();
 
         return back()->with('success', "That day's lunch has been cancelled.");

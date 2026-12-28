@@ -1,0 +1,1201 @@
+{
+    "Admin/Payroll/Index": {
+        "employees": [
+            {
+                "id": 5026,
+                "bank_name": null,
+                "has_account": false,
+                "name": "Staff mnXm",
+                "gross": null,
+                "since": null,
+                "pay_method": null
+            },
+            {
+                "id": 5025,
+                "bank_name": null,
+                "has_account": false,
+                "name": "Staff WmgD",
+                "gross": "30000.00",
+                "since": "2025-01-01",
+                "pay_method": "bank"
+            }
+        ],
+        "items": [
+            {
+                "id": 137,
+                "employee": "Staff WmgD",
+                "name": "n",
+                "kind": "allowance",
+                "amount": "1.00",
+                "is_active": true
+            }
+        ],
+        "advances": [
+            {
+                "id": 159,
+                "employee": "Staff WmgD",
+                "amount": "100.00",
+                "installment": "10.00",
+                "remaining": "100.00",
+                "status": "active"
+            }
+        ],
+        "runs": [
+            {
+                "id": 328,
+                "period": "2026-11",
+                "status": "draft",
+                "count": 1
+            }
+        ],
+        "suggested_period": "2026-11"
+    },
+    "Admin/Payroll/Run": {
+        "run": {
+            "id": 328,
+            "period": "2026-11",
+            "status": "draft",
+            "can_decide": false,
+            "awaiting": false,
+            "reopen_waiting": false,
+            "can_decide_reopen": false
+        },
+        "payslips": [
+            {
+                "id": 443,
+                "employee": "Staff WmgD",
+                "gross": "1000.00",
+                "absent": "0",
+                "net": "1000.00",
+                "pay_method": "bank",
+                "cash_paid": false,
+                "lines": []
+            }
+        ],
+        "totals": {
+            "net": "1000",
+            "bank": "1000",
+            "cash": "0"
+        }
+    },
+    "Admin/Evaluations/Index": {
+        "period": "2026-11",
+        "rows": [
+            {
+                "employee_id": 5026,
+                "name": "Staff mnXm",
+                "department": "tLO7zWAe",
+                "evaluation_id": null,
+                "status": null,
+                "score": null,
+                "appeal": null,
+                "can_score": true,
+                "markers": [
+                    {
+                        "id": 141,
+                        "name": "Staff WmgD",
+                        "weight": 20,
+                        "score": null
+                    }
+                ]
+            },
+            {
+                "employee_id": 5025,
+                "name": "Staff WmgD",
+                "department": "6OOMMDok",
+                "evaluation_id": 260,
+                "status": "published",
+                "score": null,
+                "appeal": {
+                    "id": 129,
+                    "reason": "r",
+                    "status": "open",
+                    "response": null
+                },
+                "can_score": true,
+                "markers": []
+            }
+        ],
+        "criteria": [
+            {
+                "id": 465,
+                "department_id": null,
+                "name": "Quality",
+                "weight": 100,
+                "is_active": true,
+                "source": "manual"
+            }
+        ],
+        "sources": {
+            "manual": "Scored by a person",
+            "on_time_tasks": "Tasks finished",
+            "punctuality": "Punctuality",
+            "quality": "Work without revisions caused by us"
+        },
+        "winners": {
+            "year": 2026,
+            "rows": [],
+            "people": [
+                {
+                    "id": 5026,
+                    "name": "Staff mnXm",
+                    "department_id": 4844
+                },
+                {
+                    "id": 5025,
+                    "name": "Staff WmgD",
+                    "department_id": 4843
+                }
+            ],
+            "past": []
+        },
+        "departments": [
+            {
+                "id": 4843,
+                "name": "6OOMMDok"
+            },
+            {
+                "id": 4844,
+                "name": "tLO7zWAe"
+            }
+        ]
+    },
+    "Admin/Evaluations/Ranking": {
+        "period": "2026-11",
+        "rows": [
+            {
+                "department_id": 4843,
+                "name": "6OOMMDok",
+                "score": null,
+                "tie_order": null,
+                "note": null,
+                "tasks_due": 0,
+                "tasks_done": 0,
+                "average_evaluation": 0,
+                "rank": null,
+                "tied": false
+            },
+            {
+                "department_id": 4844,
+                "name": "tLO7zWAe",
+                "score": null,
+                "tie_order": null,
+                "note": null,
+                "tasks_due": 0,
+                "tasks_done": 0,
+                "average_evaluation": null,
+                "rank": null,
+                "tied": false
+            }
+        ],
+        "can_settle": true
+    },
+    "Admin/Evaluations/Score": {
+        "form": {
+            "employee": {
+                "id": 5025,
+                "name": "Staff WmgD"
+            },
+            "period": "2026-11",
+            "status": "published",
+            "comment": null,
+            "criteria": [
+                {
+                    "id": 465,
+                    "name": "Quality",
+                    "weight": 100,
+                    "score": null
+                }
+            ]
+        }
+    },
+    "Admin/Attendance/Index": {
+        "date": "2026-12-14",
+        "rows": [
+            {
+                "employee_id": 5026,
+                "name": "Staff mnXm",
+                "started": null,
+                "ended": null,
+                "ended_by": null,
+                "late_minutes": null,
+                "break_minutes": null,
+                "source": null,
+                "is_off_day": null,
+                "remote_day": false
+            },
+            {
+                "employee_id": 5025,
+                "name": "Staff WmgD",
+                "started": "09:00",
+                "ended": null,
+                "ended_by": null,
+                "late_minutes": 0,
+                "break_minutes": 0,
+                "source": "web",
+                "is_off_day": false,
+                "remote_day": false
+            }
+        ],
+        "waiting": [],
+        "settings": {
+            "office_start": "09:00",
+            "office_end": "18:00",
+            "grace_minutes": 10,
+            "office_ips": "",
+            "weekly_off_days": [5],
+            "break_minutes": 60,
+            "half_day_after": "",
+            "lates_per_deducted_day": 0
+        },
+        "extra_hours": [],
+        "seasons": [
+            {
+                "id": 118,
+                "name": "R",
+                "from": "2027-03-01",
+                "to": "2027-03-30",
+                "start": "10:00",
+                "end": "16:00"
+            }
+        ]
+    },
+    "Admin/Attendance/Holidays": {
+        "year": 2026,
+        "holidays": [
+            {
+                "id": 171,
+                "date": "2026-12-30",
+                "name": "Day",
+                "is_optional": true
+            }
+        ]
+    },
+    "Admin/Attendance/Leave": {
+        "types": [
+            {
+                "id": 1,
+                "name": "Annual leave",
+                "is_active": true
+            },
+            {
+                "id": 2,
+                "name": "Sick leave",
+                "is_active": true
+            },
+            {
+                "id": 3,
+                "name": "Casual leave",
+                "is_active": true
+            },
+            {
+                "id": 379,
+                "name": "Annual",
+                "is_active": true
+            }
+        ],
+        "employmentTypes": [
+            {
+                "id": 4,
+                "name": "Contract"
+            },
+            {
+                "id": 1,
+                "name": "Full-time"
+            },
+            {
+                "id": 3,
+                "name": "Intern"
+            },
+            {
+                "id": 4721,
+                "name": "lEZ6JLhi"
+            },
+            {
+                "id": 2,
+                "name": "Part-time"
+            },
+            {
+                "id": 5,
+                "name": "Probation"
+            },
+            {
+                "id": 4722,
+                "name": "udxzVsU4"
+            }
+        ],
+        "entitlements": [],
+        "min_unit": "0.5",
+        "hour_step": "",
+        "hours_per_day": "8.0",
+        "requests": [
+            {
+                "id": 515,
+                "employee": "Staff WmgD",
+                "type": "Annual",
+                "from": "2026-12-21",
+                "to": "2026-12-21",
+                "days": "1.0000",
+                "hours": null,
+                "status": "pending",
+                "can_decide": false
+            }
+        ]
+    },
+    "Admin/Employee/Index": {
+        "can": {
+            "accounts": true,
+            "discipline": true
+        },
+        "paging": {
+            "total": 2,
+            "from": 1,
+            "to": 2,
+            "links": [
+                {
+                    "url": null,
+                    "label": "&laquo; Previous",
+                    "page": null,
+                    "active": false
+                },
+                {
+                    "url": "http://localhost:8000/admin/employees?period=2026-11&page=1",
+                    "label": "1",
+                    "page": 1,
+                    "active": true
+                },
+                {
+                    "url": null,
+                    "label": "Next &raquo;",
+                    "page": null,
+                    "active": false
+                }
+            ]
+        },
+        "department": null,
+        "departments": [
+            {
+                "id": 4843,
+                "name": "6OOMMDok"
+            },
+            {
+                "id": 4844,
+                "name": "tLO7zWAe"
+            }
+        ],
+        "filters": {
+            "q": "",
+            "status": ""
+        },
+        "employees": [
+            {
+                "id": 5026,
+                "code": "zwow6pzK",
+                "name": "Staff mnXm",
+                "department": "tLO7zWAe",
+                "designation": "WY1cPqQ0",
+                "type": "udxzVsU4",
+                "manager": null,
+                "status": "active",
+                "team_leader": false,
+                "suspended": false
+            },
+            {
+                "id": 5025,
+                "code": "tTsFNjE8",
+                "name": "Staff WmgD",
+                "department": "6OOMMDok",
+                "designation": "eI0BkbmG",
+                "type": "lEZ6JLhi",
+                "manager": null,
+                "status": "active",
+                "team_leader": false,
+                "suspended": false
+            }
+        ]
+    },
+    "Admin/Employee/Form": {
+        "can": {
+            "discipline": true,
+            "view_as": true
+        },
+        "hidden_fields": [],
+        "employee": {
+            "id": 5025,
+            "email": "onie.maggio@example.net",
+            "employee_code": "tTsFNjE8",
+            "full_name": "Staff WmgD",
+            "personal_email": null,
+            "phone": null,
+            "present_address": null,
+            "permanent_address": null,
+            "date_of_birth": null,
+            "nid_hint": null,
+            "blood_group": null,
+            "qualifications": null,
+            "software_skills": null,
+            "portfolio_links": null,
+            "emergency_contact_name": null,
+            "emergency_contact_phone": null,
+            "department_id": 4843,
+            "designation_id": 4946,
+            "employment_type_id": 4721,
+            "reports_to_employee_id": null,
+            "secondary_manager_ids": [],
+            "joined_on": "2025-01-01",
+            "probation_ends_on": null,
+            "contract_ends_on": null,
+            "extra_fields": [],
+            "weekly_off_days": null,
+            "joining_template_id": null,
+            "other_department_ids": [],
+            "timeline": [],
+            "status": "active",
+            "is_team_leader": false
+        },
+        "departments": [
+            {
+                "id": 4843,
+                "name": "6OOMMDok"
+            },
+            {
+                "id": 4844,
+                "name": "tLO7zWAe"
+            }
+        ],
+        "designations": [
+            {
+                "id": 4946,
+                "name": "eI0BkbmG"
+            },
+            {
+                "id": 4947,
+                "name": "WY1cPqQ0"
+            }
+        ],
+        "employmentTypes": [
+            {
+                "id": 4,
+                "name": "Contract"
+            },
+            {
+                "id": 1,
+                "name": "Full-time"
+            },
+            {
+                "id": 3,
+                "name": "Intern"
+            },
+            {
+                "id": 4721,
+                "name": "lEZ6JLhi"
+            },
+            {
+                "id": 2,
+                "name": "Part-time"
+            },
+            {
+                "id": 5,
+                "name": "Probation"
+            },
+            {
+                "id": 4722,
+                "name": "udxzVsU4"
+            }
+        ],
+        "bloodGroups": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+        "colleagues": [
+            {
+                "id": 5026,
+                "name": "Staff mnXm",
+                "code": "zwow6pzK"
+            }
+        ]
+    },
+    "Admin/Employee/Discipline": {
+        "records": [
+            {
+                "id": 112,
+                "kind": "warning",
+                "subject": "s",
+                "details": "d",
+                "issued_on": "2026-12-01",
+                "issued_by": "b9mHs1bU",
+                "seen": null,
+                "response": null,
+                "withdrawn": null,
+                "employee": "Staff WmgD"
+            }
+        ],
+        "employees": [
+            {
+                "id": 5026,
+                "name": "Staff mnXm"
+            },
+            {
+                "id": 5025,
+                "name": "Staff WmgD"
+            }
+        ],
+        "kinds": {
+            "verbal": "Verbal warning",
+            "written": "Written warning",
+            "final": "Final warning",
+            "suspension": "Suspension",
+            "note": "Note on file"
+        },
+        "paging": {
+            "total": 1,
+            "from": 1,
+            "to": 1,
+            "links": []
+        }
+    },
+    "Admin/Employee/Paperwork": {
+        "templates": [
+            {
+                "id": 183,
+                "title": "Letter",
+                "body": "Hello {{name}}"
+            }
+        ],
+        "placeholders": [
+            "name",
+            "employee_id",
+            "designation",
+            "department",
+            "employment_type",
+            "joined_on",
+            "today",
+            "salary"
+        ],
+        "employees": [
+            {
+                "id": 5026,
+                "name": "Staff mnXm"
+            },
+            {
+                "id": 5025,
+                "name": "Staff WmgD"
+            }
+        ],
+        "changes": [
+            {
+                "id": 145,
+                "employee": "Staff WmgD",
+                "changes": ["Name: New"]
+            }
+        ]
+    },
+    "Admin/Employee/Documents": {
+        "employees": [
+            {
+                "id": 5026,
+                "name": "Staff mnXm"
+            },
+            {
+                "id": 5025,
+                "name": "Staff WmgD"
+            }
+        ],
+        "documents": [
+            {
+                "id": 199,
+                "employee": "Staff WmgD",
+                "title": "Contract",
+                "file": "c.pdf"
+            }
+        ],
+        "policies": [
+            {
+                "id": 134,
+                "title": "P",
+                "is_active": true,
+                "acknowledged": 0,
+                "missing": ["Staff mnXm", "Staff WmgD"]
+            }
+        ],
+        "paging": {
+            "total": 1,
+            "from": 1,
+            "to": 1,
+            "links": []
+        }
+    },
+    "Admin/Employee/Offboarding": {
+        "employee": {
+            "id": 5025,
+            "name": "Staff WmgD",
+            "code": "tTsFNjE8",
+            "status": "active",
+            "type": "lEZ6JLhi",
+            "notice_days": 30,
+            "is_team_leader": false
+        },
+        "types": ["resignation", "termination", "contract_end", "other"],
+        "open": {
+            "id": 211,
+            "type": "resignation",
+            "reason": null,
+            "notice_given_on": "2026-12-01",
+            "last_working_day": "2026-12-31",
+            "started_by": null,
+            "items": [
+                {
+                    "id": 376,
+                    "title": "t",
+                    "done": false,
+                    "done_by": null,
+                    "note": null
+                }
+            ]
+        },
+        "blockers": ["1 checklist step(s) not done."],
+        "history": []
+    },
+    "Admin/Organisation/Index": {
+        "departments": [
+            {
+                "id": 4843,
+                "name": "6OOMMDok",
+                "is_active": true,
+                "employees": 1,
+                "team_leader_id": null,
+                "team_leader": null,
+                "candidates": [
+                    {
+                        "id": 5025,
+                        "name": "Staff WmgD"
+                    }
+                ]
+            },
+            {
+                "id": 4844,
+                "name": "tLO7zWAe",
+                "is_active": true,
+                "employees": 1,
+                "team_leader_id": null,
+                "team_leader": null,
+                "candidates": [
+                    {
+                        "id": 5026,
+                        "name": "Staff mnXm"
+                    }
+                ]
+            }
+        ],
+        "designations": [
+            {
+                "id": 4946,
+                "name": "eI0BkbmG",
+                "created_at": null,
+                "updated_at": null,
+                "deleted_at": null,
+                "employees_count": 1
+            },
+            {
+                "id": 4947,
+                "name": "WY1cPqQ0",
+                "created_at": null,
+                "updated_at": null,
+                "deleted_at": null,
+                "employees_count": 1
+            }
+        ],
+        "employmentTypes": [
+            {
+                "id": 4,
+                "name": "Contract",
+                "created_at": "2026-12-27T03:34:11.000000Z",
+                "updated_at": "2026-12-27T03:34:11.000000Z",
+                "deleted_at": null,
+                "notice_period_days": 30,
+                "festival_bonus_percent": 50,
+                "festival_bonus_after_months": 12,
+                "joining_template_id": null,
+                "records_extra_hours": true,
+                "employees_count": 0
+            },
+            {
+                "id": 1,
+                "name": "Full-time",
+                "created_at": "2026-12-27T03:34:11.000000Z",
+                "updated_at": "2026-12-27T03:34:11.000000Z",
+                "deleted_at": null,
+                "notice_period_days": 30,
+                "festival_bonus_percent": 50,
+                "festival_bonus_after_months": 12,
+                "joining_template_id": null,
+                "records_extra_hours": true,
+                "employees_count": 0
+            },
+            {
+                "id": 3,
+                "name": "Intern",
+                "created_at": "2026-12-27T03:34:11.000000Z",
+                "updated_at": "2026-12-27T03:34:11.000000Z",
+                "deleted_at": null,
+                "notice_period_days": 7,
+                "festival_bonus_percent": 50,
+                "festival_bonus_after_months": 12,
+                "joining_template_id": null,
+                "records_extra_hours": true,
+                "employees_count": 0
+            },
+            {
+                "id": 4721,
+                "name": "lEZ6JLhi",
+                "created_at": null,
+                "updated_at": null,
+                "deleted_at": null,
+                "notice_period_days": 30,
+                "festival_bonus_percent": 50,
+                "festival_bonus_after_months": 12,
+                "joining_template_id": null,
+                "records_extra_hours": true,
+                "employees_count": 1
+            },
+            {
+                "id": 2,
+                "name": "Part-time",
+                "created_at": "2026-12-27T03:34:11.000000Z",
+                "updated_at": "2026-12-27T03:34:11.000000Z",
+                "deleted_at": null,
+                "notice_period_days": 30,
+                "festival_bonus_percent": 50,
+                "festival_bonus_after_months": 12,
+                "joining_template_id": null,
+                "records_extra_hours": true,
+                "employees_count": 0
+            },
+            {
+                "id": 5,
+                "name": "Probation",
+                "created_at": "2026-12-27T03:34:11.000000Z",
+                "updated_at": "2026-12-27T03:34:11.000000Z",
+                "deleted_at": null,
+                "notice_period_days": 7,
+                "festival_bonus_percent": 50,
+                "festival_bonus_after_months": 12,
+                "joining_template_id": null,
+                "records_extra_hours": true,
+                "employees_count": 0
+            },
+            {
+                "id": 4722,
+                "name": "udxzVsU4",
+                "created_at": null,
+                "updated_at": null,
+                "deleted_at": null,
+                "notice_period_days": 30,
+                "festival_bonus_percent": 50,
+                "festival_bonus_after_months": 12,
+                "joining_template_id": null,
+                "records_extra_hours": true,
+                "employees_count": 1
+            }
+        ],
+        "letterTemplates": [
+            {
+                "id": 183,
+                "name": "Letter"
+            }
+        ],
+        "checklist": [
+            {
+                "id": 1,
+                "title": "Return the laptop, ID card, keys and any other company items",
+                "is_active": true
+            },
+            {
+                "id": 382,
+                "title": "t",
+                "is_active": true
+            },
+            {
+                "id": 2,
+                "title": "Hand over current work and files to the Team Leader",
+                "is_active": true
+            },
+            {
+                "id": 3,
+                "title": "Remove access to company tools and accounts",
+                "is_active": true
+            },
+            {
+                "id": 4,
+                "title": "Final salary and leave calculated by HR",
+                "is_active": true
+            },
+            {
+                "id": 5,
+                "title": "Exit conversation held",
+                "is_active": true
+            }
+        ]
+    },
+    "Admin/JobListing/Index": {
+        "jobListings": {
+            "current_page": 1,
+            "data": [
+                {
+                    "id": 1,
+                    "title": "Editor",
+                    "location": "lsP0bfTE",
+                    "type": "3uWoZSNu",
+                    "description": "089fZjn6",
+                    "sort_order": 0,
+                    "is_active": true
+                }
+            ],
+            "first_page_url": "http://localhost:8000/admin/job-listings?page=1",
+            "from": 1,
+            "last_page": 1,
+            "last_page_url": "http://localhost:8000/admin/job-listings?page=1",
+            "links": [
+                {
+                    "url": null,
+                    "label": "&laquo; Previous",
+                    "page": null,
+                    "active": false
+                },
+                {
+                    "url": "http://localhost:8000/admin/job-listings?page=1",
+                    "label": "1",
+                    "page": 1,
+                    "active": true
+                },
+                {
+                    "url": null,
+                    "label": "Next &raquo;",
+                    "page": null,
+                    "active": false
+                }
+            ],
+            "next_page_url": null,
+            "path": "http://localhost:8000/admin/job-listings",
+            "per_page": 10,
+            "prev_page_url": null,
+            "to": 1,
+            "total": 1
+        }
+    },
+    "Admin/JobListing/Create": [],
+    "Admin/JobListing/Edit": {
+        "jobListing": {
+            "id": 1,
+            "title": "Editor",
+            "location": "lsP0bfTE",
+            "type": "3uWoZSNu",
+            "description": "089fZjn6",
+            "sort_order": 0,
+            "is_active": true
+        }
+    },
+    "Admin/JobApplication/Index": {
+        "jobApplications": {
+            "current_page": 1,
+            "data": [
+                {
+                    "id": 1,
+                    "name": "A",
+                    "email": "a@example.com",
+                    "phone": "3HCydK5k",
+                    "role": "W2UpXchx",
+                    "status": "new",
+                    "notes": null,
+                    "portfolio_url": null,
+                    "resume_original_name": "cv.pdf",
+                    "created_at": null
+                }
+            ],
+            "first_page_url": "http://localhost:8000/admin/job-applications?period=2026-11&page=1",
+            "from": 1,
+            "last_page": 1,
+            "last_page_url": "http://localhost:8000/admin/job-applications?period=2026-11&page=1",
+            "links": [
+                {
+                    "url": null,
+                    "label": "&laquo; Previous",
+                    "page": null,
+                    "active": false
+                },
+                {
+                    "url": "http://localhost:8000/admin/job-applications?period=2026-11&page=1",
+                    "label": "1",
+                    "page": 1,
+                    "active": true
+                },
+                {
+                    "url": null,
+                    "label": "Next &raquo;",
+                    "page": null,
+                    "active": false
+                }
+            ],
+            "next_page_url": null,
+            "path": "http://localhost:8000/admin/job-applications",
+            "per_page": 10,
+            "prev_page_url": null,
+            "to": 1,
+            "total": 1
+        },
+        "filters": {
+            "q": "",
+            "status": ""
+        },
+        "statuses": {
+            "new": "New",
+            "shortlisted": "Shortlisted",
+            "rejected": "Rejected"
+        },
+        "retentionMonths": 12
+    },
+    "Admin/MealManagement/Overview": {
+        "today": "2026-12-14",
+        "settings": {
+            "accept_start_time": null,
+            "lock_time": null,
+            "weekly_holiday_day": null,
+            "is_configured": false
+        },
+        "todaysItem": null,
+        "blockedReason": null,
+        "roster": [
+            {
+                "admin_id": 14008,
+                "name": "Eater",
+                "email": "ygottlieb@example.com",
+                "status": "pending",
+                "is_auto_declined": false,
+                "decided_at": null,
+                "overridden_at": null
+            }
+        ],
+        "totals": {
+            "accepted": 0,
+            "declined": 0,
+            "pending": 1
+        },
+        "holidays": [
+            {
+                "id": 1,
+                "start_date": "2026-12-25",
+                "end_date": "2026-12-25",
+                "note": null
+            }
+        ],
+        "cancellations": [
+            {
+                "id": 1,
+                "date": "2026-12-01",
+                "note": "n"
+            }
+        ]
+    },
+    "Admin/MealManagement/SelfService": {
+        "today": "2026-12-14",
+        "todaysItem": null,
+        "blockedReason": null,
+        "isConfigured": false,
+        "isOpen": false,
+        "isLocked": false,
+        "acceptStartTime": null,
+        "lockTime": null,
+        "selection": null
+    },
+    "Staff/Profile": {
+        "extra_fields": [],
+        "profile": {
+            "name": "Staff WmgD",
+            "code": "tTsFNjE8",
+            "email": "onie.maggio@example.net",
+            "department": "6OOMMDok",
+            "designation": "eI0BkbmG",
+            "phone": null,
+            "personal_email": null,
+            "present_address": null,
+            "permanent_address": null,
+            "emergency_contact_name": null,
+            "emergency_contact_phone": null,
+            "nid_hint": null,
+            "qualifications": null,
+            "software_skills": null,
+            "portfolio_links": null
+        }
+    },
+    "Staff/Attendance": {
+        "days": [
+            {
+                "date": "2026-12-14",
+                "started": "09:00",
+                "ended": null,
+                "late_minutes": 0,
+                "source": "web",
+                "is_off_day": false
+            }
+        ],
+        "extra": [],
+        "mine": [
+            {
+                "id": 183,
+                "employee": "Staff WmgD",
+                "kind": "field",
+                "date": "2026-12-10",
+                "new_start": null,
+                "new_end": null,
+                "reason": "x",
+                "status": "pending"
+            }
+        ],
+        "to_decide": []
+    },
+    "Staff/Evaluations": {
+        "period": "2026-12",
+        "results": [
+            {
+                "id": 260,
+                "period": "2026-11",
+                "total": null,
+                "comment": null,
+                "scores": [],
+                "can_appeal": false,
+                "appeal": {
+                    "status": "open",
+                    "response": null
+                }
+            }
+        ],
+        "rollups": {
+            "year": null,
+            "quarters": {
+                "1": null,
+                "2": null,
+                "3": null,
+                "4": null
+            }
+        },
+        "asked": [
+            {
+                "id": 141,
+                "name": "Staff mnXm",
+                "period": "2026-11",
+                "score": null,
+                "open": true
+            }
+        ],
+        "team": []
+    },
+    "Staff/Payslips": {
+        "emailing": false,
+        "hasPassword": false,
+        "payslips": []
+    },
+    "Staff/Documents": {
+        "records": [
+            {
+                "id": 112,
+                "kind": "warning",
+                "subject": "s",
+                "details": "d",
+                "issued_on": "2026-12-01",
+                "issued_by": "b9mHs1bU",
+                "seen": null,
+                "response": null,
+                "withdrawn": null
+            }
+        ],
+        "documents": [
+            {
+                "id": 199,
+                "title": "Contract",
+                "file": "c.pdf",
+                "added": "2026-12-14"
+            }
+        ],
+        "policies": [
+            {
+                "id": 134,
+                "title": "P",
+                "body": "b",
+                "acknowledged": false
+            }
+        ]
+    },
+    "Staff/Leave": {
+        "year": 2026,
+        "optional": {
+            "allowed": 2,
+            "holidays": [
+                {
+                    "id": 171,
+                    "name": "Day",
+                    "date": "2026-12-30",
+                    "taken": false
+                }
+            ]
+        },
+        "allow_half_day": true,
+        "hour_step": null,
+        "hours_per_day": "8.0",
+        "balances": [
+            {
+                "id": 1,
+                "name": "Annual leave",
+                "entitled": "0",
+                "left": "0.0"
+            },
+            {
+                "id": 2,
+                "name": "Sick leave",
+                "entitled": "0",
+                "left": "0.0"
+            },
+            {
+                "id": 3,
+                "name": "Casual leave",
+                "entitled": "0",
+                "left": "0.0"
+            },
+            {
+                "id": 379,
+                "name": "Annual",
+                "entitled": "0",
+                "left": "-1.0"
+            }
+        ],
+        "mine": [
+            {
+                "id": 515,
+                "employee": "Staff WmgD",
+                "type": "Annual",
+                "from": "2026-12-21",
+                "to": "2026-12-21",
+                "days": "1.0000",
+                "hours": null,
+                "reason": null,
+                "status": "pending"
+            }
+        ],
+        "to_decide": []
+    },
+    "Staff/EvaluationScore": {
+        "form": {
+            "employee": {
+                "id": 5028,
+                "name": "Staff 81wO"
+            },
+            "period": "2026-11",
+            "status": null,
+            "comment": null,
+            "criteria": [
+                {
+                    "id": 466,
+                    "name": "Quality",
+                    "weight": 100,
+                    "score": null
+                }
+            ]
+        }
+    }
+}

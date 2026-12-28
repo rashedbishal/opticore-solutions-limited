@@ -7,12 +7,14 @@ use App\Models\ApprovalRequest;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Models\ProjectTask;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Staff\OrgStructure;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -45,11 +47,7 @@ class Leaves
 
     public function balance(Employee $employee, int $leaveTypeId, int $year): string
     {
-        $left = (string) BigDecimal::of($this->entitled($employee, $leaveTypeId))->minus($this->used($employee, $leaveTypeId, $year))->toScale(4, RoundingMode::HalfUp);
-        $left = rtrim($left, '0');
-
-        // At least one decimal ("10.0"), more only when hourly leave needs them.
-        return str_ends_with($left, '.') ? $left.'0' : $left;
+        return $this->left($this->entitled($employee, $leaveTypeId), $this->used($employee, $leaveTypeId, $year));
     }
 
     public function request(Employee $employee, int $leaveTypeId, Carbon $from, Carbon $to, bool $halfDay, ?string $reason, ?string $hours = null): LeaveRequest
@@ -358,6 +356,58 @@ class Leaves
     /**
      * Can this admin decide the request right now?
      */
+    /**
+     * Which of these requests the admin may decide (request id => true), with the approvals read once for the list.
+     *
+     * @param  iterable<int, LeaveRequest>  $leaves
+     * @return array<int, bool>
+     */
+    public function decidable(iterable $leaves, Admin $admin): array
+    {
+        $leaves = collect($leaves);
+        $waitingOn = fn (LeaveRequest $l): ?string => $l->status === 'cancel_requested' ? $l->cancel_approval_request_id : ($l->status === 'pending' ? $l->approval_request_id : null);
+        $approvals = ApprovalRequest::on('admin')->with('steps')->whereIn('id', $leaves->map($waitingOn)->filter()->values())->get();
+
+        // The subject is the leave itself: hand it over so it is not read again for each one.
+        $byId = $leaves->keyBy('id');
+        $approvals->each(fn (ApprovalRequest $a) => $a->setRelation('subject', $byId->get((int) $a->subject_id)));
+        (new Collection($leaves->all()))->loadMissing(['employee.secondaryManagers', 'employee.department']);
+
+        $allowed = $this->approvals->decidableAmong($approvals, $admin);
+
+        return $leaves->mapWithKeys(fn (LeaveRequest $l): array => [$l->id => $allowed[$waitingOn($l)] ?? false])->all();
+    }
+
+    /**
+     * Allowance and days left of each leave type for one person and year, in two queries however many types there are.
+     *
+     * @param  iterable<int, LeaveType>  $types
+     * @return array<int, array{entitled: string, left: string}>
+     */
+    public function balances(Employee $employee, iterable $types, int $year): array
+    {
+        $entitled = DB::connection('admin')->table('leave_entitlements')->where('employment_type_id', $employee->employment_type_id)->pluck('days', 'leave_type_id');
+        $used = LeaveRequest::query()->where('employee_id', $employee->id)->whereIn('status', LeaveRequest::COUNTED)
+            ->whereBetween('from_date', [sprintf('%04d-01-01', $year), sprintf('%04d-12-31', $year)])
+            ->toBase()->groupBy('leave_type_id')->selectRaw('leave_type_id, sum(days) as days')->pluck('days', 'leave_type_id');
+        $result = [];
+
+        foreach ($types as $type) {
+            $days = (string) ($entitled[$type->id] ?? '0');
+            $result[$type->id] = ['entitled' => $days, 'left' => $this->left($days, (string) (float) ($used[$type->id] ?? 0))];
+        }
+
+        return $result;
+    }
+
+    private function left(string $entitled, string $used): string
+    {
+        $left = rtrim((string) BigDecimal::of($entitled)->minus($used)->toScale(4, RoundingMode::HalfUp), '0');
+
+        // At least one decimal ("10.0"), more only when hourly leave needs them.
+        return str_ends_with($left, '.') ? $left.'0' : $left;
+    }
+
     public function mayDecide(LeaveRequest $leave, Admin $admin): bool
     {
         $id = $leave->status === 'cancel_requested' ? $leave->cancel_approval_request_id : ($leave->status === 'pending' ? $leave->approval_request_id : null);

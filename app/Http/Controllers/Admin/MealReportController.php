@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\MealCancellation;
 use App\Models\MealSelection;
 use App\Support\MealClock;
 use App\Support\SpreadsheetSafe;
@@ -38,6 +39,7 @@ class MealReportController extends Controller
         // alias with no corresponding column on the table.
         $rows = MealSelection::query()
             ->where('status', 'accepted')
+            ->whereNotIn('date', MealCancellation::query()->select('date'))
             ->whereBetween('date', [$period->startOfMonth()->toDateString(), $period->endOfMonth()->toDateString()])
             ->selectRaw('admin_id, count(*) as total')
             ->groupBy('admin_id')

@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 beforeEach(fn () => Carbon::setTestNow(Carbon::parse('2026-07-08 09:00:00', MealClock::TIMEZONE)));
 afterEach(fn () => Carbon::setTestNow());
 
-it('clears existing selections for the day when mother admin cancels it', function () {
+it('keeps the choices already made when mother admin cancels a day', function () {
     $motherAdmin = Admin::factory()->create();
     $staffAdmin = Admin::factory()->withPermissions(['meal-management'])->create();
 
@@ -32,7 +32,7 @@ it('clears existing selections for the day when mother admin cancels it', functi
         'date' => MealClock::today(),
         'note' => 'Office closed for maintenance.',
     ]);
-    $this->assertDatabaseMissing('meal_selections', ['admin_id' => $staffAdmin->id]);
+    $this->assertDatabaseHas('meal_selections', ['admin_id' => $staffAdmin->id]);
 });
 
 it('surfaces the cancellation note to a regular admin instead of the accept/decline UI', function () {

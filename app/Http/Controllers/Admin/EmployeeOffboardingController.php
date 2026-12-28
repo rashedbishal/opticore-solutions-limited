@@ -195,6 +195,10 @@ class EmployeeOffboardingController extends Controller implements HasMiddleware
             $blockers[] = 'Still managing: '.implode(', ', $reports).'. Change who they report to first.';
         }
 
+        if ($record->last_working_day->toDateString() > now('Asia/Dhaka')->toDateString()) {
+            $blockers[] = "Last working day is {$record->last_working_day->format('d M Y')}: completing is possible from that day.";
+        }
+
         $undone = $record->items->whereNull('done_at')->count();
         if ($undone > 0) {
             $blockers[] = "{$undone} checklist step(s) not done.";

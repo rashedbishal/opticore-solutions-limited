@@ -215,6 +215,7 @@ it('walks through a leaving process: start, tick, settle, complete', function ()
     }
 
     $this->actingAs($this->hr, 'admin')->put("{$url}/{$record->id}/settlement", ['settlement_amount' => 2500, 'settlement_note' => 'Notice pay'])->assertRedirect();
+    $this->travelTo($record->fresh()->last_working_day->copy()->setTime(18, 0));
     $this->actingAs($this->hr, 'admin')->post("{$url}/{$record->id}/complete", ['closing_note' => 'Thanks'])->assertRedirect();
 
     expect($this->employee->fresh()->status)->toBe('former')->and($this->account->fresh()->disabled_at)->not->toBeNull();

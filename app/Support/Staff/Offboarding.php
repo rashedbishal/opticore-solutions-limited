@@ -101,6 +101,11 @@ class Offboarding
         $employee = $record->employee;
         $problems = [];
 
+        // Completing switches the login off, so it waits for the last working day. (Suspend locks someone out sooner.)
+        if ($record->last_working_day->toDateString() > now('Asia/Dhaka')->toDateString()) {
+            $problems[] = "Their last working day is {$record->last_working_day->format('d M Y')}. This can be completed from that day. To stop them signing in sooner, suspend the account.";
+        }
+
         $undone = $record->items()->whereNull('done_at')->count();
         if ($undone > 0) {
             $problems[] = "{$undone} checklist step(s) are not done yet.";

@@ -20,6 +20,8 @@ use Inertia\Response;
  */
 class LeaveController extends Controller
 {
+    private const WAITING = ['pending', 'cancel_requested'];
+
     public function __construct(private readonly Leaves $leaves) {}
 
     public function index(Request $request): Response
@@ -28,6 +30,22 @@ class LeaveController extends Controller
         $types = LeaveType::query()->orderBy('id')->get();
         $entitlements = DB::connection('admin')->table('leave_entitlements')->get()->mapWithKeys(fn ($e): array => ["{$e->employment_type_id}:{$e->leave_type_id}" => (string) $e->days]);
 
+        // A person whose leave approval covers only their own team sees only their team's requests.
+        $visible = fn () => LeaveRequest::query()->with(['employee', 'type'])->latest()
+            ->when($admin->scopeFor('leave.approve') === 'team', function ($query) use ($admin): void {
+                $meId = $admin->employee->id ?? 0;
+
+                $query->whereHas('employee', fn ($employee) => $employee->where('id', '!=', $meId)->where(fn ($q) => $q
+                    ->where('reports_to_employee_id', $meId)
+                    ->orWhereExists(fn ($sub) => $sub->from('employee_secondary_managers')->whereColumn('employee_secondary_managers.employee_id', 'employees.id')->where('employee_secondary_managers.manager_employee_id', $meId))
+                    ->orWhereIn('department_id', DB::connection('admin')->table('departments')->where('team_leader_employee_id', $meId)->select('id'))));
+            });
+
+        // Everything still waiting for a decision, however old, then the latest 50 of the rest.
+        $waiting = $visible()->whereIn('status', self::WAITING)->get();
+        $decidable = $this->leaves->decidable($waiting, $admin);
+        $rows = $waiting->concat($visible()->whereNotIn('status', self::WAITING)->limit(50)->get());
+
         return Inertia::render('Admin/Attendance/Leave', [
             'types' => $types->map(fn (LeaveType $t): array => ['id' => $t->id, 'name' => $t->name, 'is_active' => $t->is_active])->all(),
             'employmentTypes' => EmploymentType::query()->orderBy('name')->get(['id', 'name']),
@@ -35,17 +53,8 @@ class LeaveController extends Controller
             'min_unit' => $this->plain(AttendanceSetting::current()->leave_min_unit),
             'hour_step' => AttendanceSetting::current()->leave_hour_step === null ? '' : $this->plain(AttendanceSetting::current()->leave_hour_step),
             'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
-            // A person whose leave approval covers only their own team sees only their team's requests.
-            'requests' => LeaveRequest::query()->with(['employee', 'type'])->latest()
-                ->when($admin->scopeFor('leave.approve') === 'team', function ($query) use ($admin): void {
-                    $meId = $admin->employee->id ?? 0;
-
-                    $query->whereHas('employee', fn ($employee) => $employee->where('id', '!=', $meId)->where(fn ($q) => $q
-                        ->where('reports_to_employee_id', $meId)
-                        ->orWhereExists(fn ($sub) => $sub->from('employee_secondary_managers')->whereColumn('employee_secondary_managers.employee_id', 'employees.id')->where('employee_secondary_managers.manager_employee_id', $meId))
-                        ->orWhereIn('department_id', DB::connection('admin')->table('departments')->where('team_leader_employee_id', $meId)->select('id'))));
-                })
-                ->limit(50)->get()->map(fn (LeaveRequest $l): array => [
+            'requests' => $rows
+                ->map(fn (LeaveRequest $l): array => [
                     'id' => $l->id,
                     'employee' => $l->employee->full_name,
                     'type' => $l->type->name,
@@ -55,7 +64,7 @@ class LeaveController extends Controller
                     'hours' => $l->getAttribute('hours'),
                     'status' => $l->status,
                     // A request waiting for a Super Admin (its person has no manager, or leads a team) is decided here too.
-                    'can_decide' => in_array($l->status, ['pending', 'cancel_requested'], true) && $this->leaves->mayDecide($l, $admin),
+                    'can_decide' => $decidable[$l->id] ?? false,
                 ])->all(),
         ]);
     }

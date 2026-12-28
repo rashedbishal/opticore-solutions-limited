@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -130,9 +131,22 @@ class AttendanceController extends Controller
         $admin = $request->user('admin');
         $request->validate(['password' => ['required', 'string']]);
 
+        // Only wrong passwords count, so nobody sitting at an unlocked computer can keep guessing.
+        $limit = 'staff-end-day:'.$admin->getKey();
+
+        if (RateLimiter::tooManyAttempts($limit, 5)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($limit) / 60);
+
+            throw ValidationException::withMessages(['password' => "Too many wrong passwords. Try again in {$minutes} minute(s)."]);
+        }
+
         if (! Hash::check($request->string('password')->toString(), $admin->password)) {
+            RateLimiter::hit($limit, 15 * 60);
+
             throw ValidationException::withMessages(['password' => 'That password is not right.']);
         }
+
+        RateLimiter::clear($limit);
 
         $employee = Employee::query()->where('admin_id', $admin->getKey())->firstOrFail();
         $record = $clock->open($employee);

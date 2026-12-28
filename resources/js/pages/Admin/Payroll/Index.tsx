@@ -6,6 +6,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
+import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -171,6 +172,23 @@ export default function PayrollIndex({
         amount: '',
     });
 
+    const stopAdvance = async (a: Props['advances'][number]) => {
+        if (
+            await ask(`Stop this advance for ${a.employee}?`, {
+                detail: `No more instalments will be taken (${a.remaining} BDT left). Payrolls not yet sent for approval are worked out again. If the amount was wrong, record it again afterwards.`,
+                yes: 'Stop the advance',
+                no: 'Go back',
+                danger: true,
+            })
+        ) {
+            router.post(
+                routes.advances.stop.url(a.id),
+                {},
+                { preserveScroll: true },
+            );
+        }
+    };
+
     return (
         <div className="mx-auto max-w-5xl space-y-6">
             <h1 className="text-2xl font-bold text-white">Payroll</h1>
@@ -265,6 +283,16 @@ export default function PayrollIndex({
                             {a.employee}: {a.amount} BDT, {a.installment} a
                             month, {a.remaining} left{' '}
                             <StatusChip status={a.status} />
+                            {a.status === 'active' && (
+                                <button
+                                    type="button"
+                                    aria-label={`Stop the advance of ${a.amount} BDT for ${a.employee}`}
+                                    className={`${BUTTON} ml-2`}
+                                    onClick={() => stopAdvance(a)}
+                                >
+                                    Stop
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>

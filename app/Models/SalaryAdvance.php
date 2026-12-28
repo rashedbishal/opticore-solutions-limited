@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $amount
  * @property string $installment
  * @property string $remaining
- * @property string $status active|settled
+ * @property string $status active|settled|stopped
  */
 class SalaryAdvance extends Model
 {

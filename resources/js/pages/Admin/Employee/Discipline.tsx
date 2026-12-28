@@ -1,9 +1,11 @@
+import type { Paging } from '@/components/Admin/PageLinks';
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import PageLinks from '@/components/Admin/PageLinks';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Row {
@@ -74,10 +76,12 @@ function Record({ row }: { row: Row }) {
 
 export default function Discipline({
     records,
+    paging,
     employees,
     kinds,
 }: {
     records: Row[];
+    paging: Paging;
     employees: { id: number; name: string }[];
     kinds: Record<string, string>;
 }) {
@@ -178,6 +182,7 @@ export default function Discipline({
                     <Record key={row.id} row={row} />
                 ))}
             </ul>
+            <PageLinks paging={paging} noun="warnings" />
         </div>
     );
 }

@@ -31,29 +31,35 @@ class LeaveController extends Controller
     {
         $employee = $this->employee($request);
         abort_if($employee === null || ! $holiday->is_optional, 404);
-        $claims = DB::connection('admin')->table('optional_holiday_claims');
-        $mine = $claims->clone()->where('employee_id', $employee->id);
 
-        if ($mine->clone()->where('company_holiday_id', $holiday->id)->exists()) {
-            $mine->clone()->where('company_holiday_id', $holiday->id)->delete();
+        return DB::connection('admin')->transaction(function () use ($employee, $holiday): RedirectResponse {
+            // One change at a time for this person: two quick clicks must not get past the yearly limit together.
+            Employee::query()->whereKey($employee->id)->lockForUpdate()->first();
 
-            return back()->with('success', 'Given back. It is a normal working day for you.');
-        }
+            $claims = DB::connection('admin')->table('optional_holiday_claims');
+            $mine = $claims->clone()->where('employee_id', $employee->id);
 
-        if ($holiday->holiday_on->isPast()) {
-            return back()->withErrors(['optional' => 'That day has passed.']);
-        }
+            if ($mine->clone()->where('company_holiday_id', $holiday->id)->exists()) {
+                $mine->clone()->where('company_holiday_id', $holiday->id)->delete();
 
-        $taken = $claims->clone()->join('company_holidays', 'company_holidays.id', '=', 'optional_holiday_claims.company_holiday_id')
-            ->where('optional_holiday_claims.employee_id', $employee->id)->whereYear('company_holidays.holiday_on', $holiday->holiday_on->year)->count();
+                return back()->with('success', 'Given back. It is a normal working day for you.');
+            }
 
-        if ($taken >= AgencySettings::int('leave.optional_holidays')) {
-            return back()->withErrors(['optional' => 'You have taken all the optional holidays you can this year.']);
-        }
+            if ($holiday->holiday_on->isPast()) {
+                return back()->withErrors(['optional' => 'That day has passed.']);
+            }
 
-        $claims->clone()->insert(['employee_id' => $employee->id, 'company_holiday_id' => $holiday->id, 'created_at' => now(), 'updated_at' => now()]);
+            $taken = $claims->clone()->join('company_holidays', 'company_holidays.id', '=', 'optional_holiday_claims.company_holiday_id')
+                ->where('optional_holiday_claims.employee_id', $employee->id)->whereYear('company_holidays.holiday_on', $holiday->holiday_on->year)->count();
 
-        return back()->with('success', 'Optional holiday taken.');
+            if ($taken >= AgencySettings::int('leave.optional_holidays')) {
+                return back()->withErrors(['optional' => 'You have taken all the optional holidays you can this year.']);
+            }
+
+            $claims->clone()->insert(['employee_id' => $employee->id, 'company_holiday_id' => $holiday->id, 'created_at' => now(), 'updated_at' => now()]);
+
+            return back()->with('success', 'Optional holiday taken.');
+        });
     }
 
     public function index(Request $request): Response|RedirectResponse
@@ -66,6 +72,11 @@ class LeaveController extends Controller
 
         $admin = $request->user('admin');
         $year = (int) now()->year;
+        $types = LeaveType::query()->where('is_active', true)->orderBy('id')->get();
+        $balances = $this->leaves->balances($employee, $types, $year);
+        $claimed = DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->pluck('company_holiday_id')->flip();
+        $waiting = LeaveRequest::query()->with(['employee', 'type'])->whereIn('status', ['pending', 'cancel_requested'])->where('employee_id', '!=', $employee->id)->latest()->get();
+        $decidable = $this->leaves->decidable($waiting, $admin);
         $row = fn (LeaveRequest $l): array => [
             'id' => $l->id,
             'employee' => $l->employee->full_name,
@@ -86,21 +97,15 @@ class LeaveController extends Controller
                     'id' => $h->id,
                     'name' => $h->name,
                     'date' => $h->holiday_on->toDateString(),
-                    'taken' => DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->where('company_holiday_id', $h->id)->exists(),
+                    'taken' => $claimed->has($h->id),
                 ])->all(),
             ],
             'allow_half_day' => (float) AttendanceSetting::current()->leave_min_unit <= 0.5,
             'hour_step' => AttendanceSetting::current()->leave_hour_step,
             'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
-            'balances' => LeaveType::query()->where('is_active', true)->orderBy('id')->get()->map(fn (LeaveType $t): array => [
-                'id' => $t->id,
-                'name' => $t->name,
-                'entitled' => $this->leaves->entitled($employee, $t->id),
-                'left' => $this->leaves->balance($employee, $t->id, $year),
-            ])->all(),
+            'balances' => $types->map(fn (LeaveType $t): array => ['id' => $t->id, 'name' => $t->name] + $balances[$t->id])->all(),
             'mine' => LeaveRequest::query()->with(['employee', 'type'])->where('employee_id', $employee->id)->latest('from_date')->limit(30)->get()->map($row)->all(),
-            'to_decide' => LeaveRequest::query()->with(['employee', 'type'])->whereIn('status', ['pending', 'cancel_requested'])->where('employee_id', '!=', $employee->id)->latest()->get()
-                ->filter(fn (LeaveRequest $l): bool => $this->leaves->mayDecide($l, $admin))->map($row)->values()->all(),
+            'to_decide' => $waiting->filter(fn (LeaveRequest $l): bool => $decidable[$l->id] ?? false)->map($row)->values()->all(),
         ]);
     }
 

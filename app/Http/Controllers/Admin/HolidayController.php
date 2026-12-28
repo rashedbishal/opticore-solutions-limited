@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AttendanceSetting;
 use App\Models\CompanyHoliday;
 use App\Models\Employee;
+use App\Models\PayrollRun;
 use App\Models\Project;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Http\RedirectResponse;
@@ -108,6 +109,11 @@ class HolidayController extends Controller
 
     public function destroy(CompanyHoliday $holiday): RedirectResponse
     {
+        // Pay for that month was worked out with this day off, so it cannot be taken back afterwards.
+        if ($holiday->holiday_on->isPast() && PayrollRun::query()->where('period', $holiday->holiday_on->format('Y-m'))->where('status', '!=', 'draft')->exists()) {
+            return back()->with('error', "The {$holiday->holiday_on->format('F Y')} payroll is already approved or paid, so this holiday has to stay.");
+        }
+
         $holiday->delete();
 
         return back()->with('success', 'Holiday removed.');

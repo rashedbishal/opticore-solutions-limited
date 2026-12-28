@@ -16,8 +16,12 @@ beforeEach(function () {
     [$this->account, $this->employee] = staffMember();
     $this->type = insertRow('leave_types', ['name' => 'Casual', 'is_active' => true]);
     insertRow('leave_entitlements', ['employment_type_id' => $this->employee->employment_type_id, 'leave_type_id' => $this->type, 'days' => 10]);
+    // A fixed day: leave cannot cross into the next year, so these must not depend on when they are run.
+    Carbon::setTestNow('2026-12-13 09:00');
     $this->day = Carbon::now()->addDays(3);
 });
+
+afterEach(fn () => Carbon::setTestNow());
 
 it('takes the hours off the balance as a part of a day', function () {
     $leave = $this->leaves->request($this->employee, $this->type, $this->day, $this->day, false, null, '2');

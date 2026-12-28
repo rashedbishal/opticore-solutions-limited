@@ -46,7 +46,7 @@ class EmployeeController extends Controller
         $page = Employee::query()
             ->with(['department:id,name', 'designation:id,name', 'employmentType:id,name', 'manager:id,full_name', 'account:id,disabled_at'])
             ->when($department, fn ($query) => $query->inDepartments([$department]))
-            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('full_name', 'ilike', $like)->orWhere('employee_code', 'ilike', $like)
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('full_name', 'ilike', $like)->orWhere('employee_code', 'ilike', $like)->orWhere('phone', 'ilike', $like)
                 ->orWhereHas('account', fn ($a) => $a->where('email', 'ilike', $like))))
             ->when($status === 'suspended', fn ($query) => $query->where('status', 'active')->whereHas('account', fn ($a) => $a->whereNotNull('disabled_at')))
             ->when($status !== null && $status !== 'suspended', fn ($query) => $query->where('status', $status))
@@ -123,6 +123,11 @@ class EmployeeController extends Controller
                 return;
             }
 
+            // As with switching off: only the mother admin or a Super Admin may switch a Super Admin back on.
+            if ($account->full_access && ! $me->isMotherAdmin() && ! $me->full_access) {
+                return;
+            }
+
             // An emergency suspension (mother admin) is lifted only from the Emergency page.
             if ($account->emergency_suspended && ! $me->isMotherAdmin()) {
                 return;
@@ -134,7 +139,7 @@ class EmployeeController extends Controller
             $count++;
         });
 
-        return back()->with('success', $count > 0 ? "{$count} account(s) switched back on." : 'Nobody was switched back on (people who have left, and emergency suspensions, stay off).');
+        return back()->with('success', $count > 0 ? "{$count} account(s) switched back on." : 'Nobody was switched back on (people who have left, and emergency suspensions, stay off; only a Super Admin can switch on a Super Admin).');
     }
 
     /** Creating and switching off logins is a separate permission from editing records. */
@@ -296,10 +301,13 @@ class EmployeeController extends Controller
             unset($profile['nid']);
         }
 
-        $employee->update($profile);
-        $employee->account()->update(['name' => $profile['full_name']]);
+        // All or nothing: if the managers are refused, no other change is kept either.
+        DB::connection('admin')->transaction(function () use ($employee, $profile, $validated): void {
+            $employee->update($profile);
+            $employee->account()->update(['name' => $profile['full_name']]);
 
-        $this->applyManagers($employee->refresh(), $validated);
+            $this->applyManagers($employee->refresh(), $validated);
+        });
 
         return back()->with('success', 'Employee saved.');
     }

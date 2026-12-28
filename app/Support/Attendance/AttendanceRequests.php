@@ -9,8 +9,10 @@ use App\Models\AttendanceRequest;
 use App\Models\AttendanceSetting;
 use App\Models\CompanyHoliday;
 use App\Models\Employee;
+use App\Models\StaffNotice;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Audit\AuditLogger;
+use App\Support\Orders\OrderNotifications;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class AttendanceRequests
 {
-    public function __construct(private readonly ApprovalEngine $approvals) {}
+    public function __construct(private readonly ApprovalEngine $approvals, private readonly OrderNotifications $notifications) {}
 
     public function submit(Employee $employee, string $kind, string $date, ?string $start, ?string $end, string $reason): AttendanceRequest
     {
@@ -47,7 +49,7 @@ class AttendanceRequests
             throw ValidationException::withMessages(['work_date' => 'You already have a request waiting for that day.']);
         }
 
-        return DB::connection('admin')->transaction(function () use ($employee, $kind, $day, $start, $end, $reason): AttendanceRequest {
+        $created = DB::connection('admin')->transaction(function () use ($employee, $kind, $day, $start, $end, $reason): AttendanceRequest {
             $request = AttendanceRequest::create([
                 'employee_id' => $employee->id,
                 'kind' => $kind,
@@ -66,6 +68,38 @@ class AttendanceRequests
 
             return $request;
         });
+
+        $this->tellApprovers($created, withSuperAdmins: true);
+
+        return $created;
+    }
+
+    /** The alert address of one request, so its alerts can be taken away once it is settled. */
+    private function link(AttendanceRequest $request): string
+    {
+        return url('/admin/attendance')."?request={$request->id}";
+    }
+
+    /** Whoever can decide the waiting step is told; a new request is also put in front of the Super Admins. */
+    private function tellApprovers(AttendanceRequest $request, bool $withSuperAdmins = false): void
+    {
+        $approval = ApprovalRequest::on('admin')->find($request->approval_request_id);
+        $step = $approval?->steps()->where('status', 'pending')->first();
+
+        if ($approval === null || $step === null) {
+            return;
+        }
+
+        $to = $this->approvals->eligibleApprovers($approval, $step);
+
+        if ($withSuperAdmins) {
+            $to = $to->concat(Admin::query()->where('full_access', true)->whereNull('disabled_at')->get()
+                ->filter(fn (Admin $a): bool => $this->approvals->settlesAlone($approval, $a) && ! $a->isMotherAdmin()));
+        }
+
+        foreach ($to->unique(fn (Admin $a): int => $a->getKey()) as $admin) {
+            rescue(fn () => $this->notifications->toStaff($admin, 'Attendance request waiting for your approval', 'An attendance request needs a decision', [(string) $approval->reason], 'Open', $this->link($request)));
+        }
     }
 
     public function decide(AttendanceRequest $request, bool $approve, ?string $comment, Admin $by): AttendanceRequest
@@ -79,7 +113,16 @@ class AttendanceRequests
 
         $approve ? $this->approvals->approve($approval, $by, $comment) : $this->approvals->reject($approval, $by, $comment);
 
-        return $this->sync($request->refresh());
+        $request = $this->sync($request->refresh());
+
+        // What was waiting for people is out of date now: take it away, then tell whoever is next.
+        StaffNotice::query()->where('url', $this->link($request))->delete();
+
+        if ($request->status === 'pending') {
+            $this->tellApprovers($request, withSuperAdmins: true);
+        }
+
+        return $request;
     }
 
     /**
@@ -91,13 +134,12 @@ class AttendanceRequests
     public function decidable(iterable $requests, Admin $admin): array
     {
         $requests = collect($requests);
-        $approvals = ApprovalRequest::on('admin')->with('steps')->whereIn('id', $requests->pluck('approval_request_id')->filter())->get()->keyBy('id');
+        $approvals = ApprovalRequest::on('admin')->with('steps')->whereIn('id', $requests->pluck('approval_request_id')->filter())->get();
+        $allowed = $this->approvals->decidableAmong($approvals, $admin);
         $result = [];
 
         foreach ($requests as $request) {
-            $approval = $request->status === 'pending' ? $approvals->get($request->approval_request_id) : null;
-            $step = $approval?->steps->firstWhere('status', 'pending');
-            $result[$request->id] = $approval !== null && $step !== null && $this->approvals->canDecide($approval, $step, $admin);
+            $result[$request->id] = $request->status === 'pending' && ($allowed[$request->approval_request_id] ?? false);
         }
 
         return $result;

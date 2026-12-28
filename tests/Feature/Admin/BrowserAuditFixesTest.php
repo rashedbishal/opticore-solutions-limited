@@ -11,6 +11,7 @@ use App\Support\Leave\Leaves;
 use App\Support\Staff\HrReminders;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /** Problems found by using the People & Structure screens in a real browser. */
 it('lets a Super Admin approve or reject leave that has no manager, from the Leave screen', function () {
@@ -134,18 +135,22 @@ it('closes forgotten working days for everyone, asking for the office end time o
 });
 
 it('finds the people to remind without asking for permissions one person at a time', function () {
-    $hr = Admin::factory()->withPermissions(['employees'])->create();
+    Mail::fake();
+    Admin::factory()->withPermissions(['employees'])->create();
+    staffMember(employee: ['contract_ends_on' => now()->addDays(30)->toDateString()]);
+    $permissionReads = function (): int {
+        DB::connection('admin')->table('hr_reminder_log')->delete();
+        DB::connection('admin')->flushQueryLog();
+        DB::connection('admin')->enableQueryLog();
+        app(HrReminders::class)->run();
+        $reads = collect(DB::connection('admin')->getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'permissions'))->count();
+        DB::connection('admin')->disableQueryLog();
 
-    foreach (range(1, 6) as $i) {
-        Admin::factory()->create();
-    }
+        return $reads;
+    };
 
-    DB::connection('admin')->flushQueryLog();
-    DB::connection('admin')->enableQueryLog();
-    app(HrReminders::class);
-    $recipients = Admin::query()->with(['roles.permissions', 'permissions'])->get()->filter(fn (Admin $a): bool => $a->canAccess('employees'));
-    $queries = count(DB::connection('admin')->getQueryLog());
-    DB::connection('admin')->disableQueryLog();
+    $few = $permissionReads();
+    Admin::factory()->count(8)->regular()->create();
 
-    expect($recipients->pluck('id'))->toContain($hr->id)->and($queries)->toBeLessThan(8);
+    expect($permissionReads())->toBeLessThanOrEqual($few);
 });
