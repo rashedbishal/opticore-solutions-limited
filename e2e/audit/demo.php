@@ -234,7 +234,7 @@ foreach (['How long should a brand film be?', 'Five signs your logo needs a refr
 }
 DB::table('blogs')->whereNull('image')->orderBy('id')->pluck('id')->each(fn ($id, $i) => DB::table('blogs')->where('id', $id)->update(['image' => '/storage/'.$images[$i + 5]]));
 foreach (array_slice($companyNames, 0, 10) as $i => $n) {
-    $put('testimonials', ['name' => $name(), 'company' => $n, 'role' => $pick(['Owner', 'Marketing manager', 'Head of Sales']), 'rating' => $pick([4, 5, 5]), 'comment' => $pick(['They understood our brand from the first call.', 'On time and easy to work with.', $lorem]), 'is_active' => true, 'sort_order' => $i]);
+    $put('testimonials', ['name' => $name(), 'company' => $n, 'role' => $pick(['Owner', 'Marketing manager', 'Head of Sales']), 'description' => $pick(['They understood our brand from the first call.', 'On time and easy to work with.', $lorem]), 'is_active' => true, 'sort_order' => $i]);
 }
 foreach (range(1, 25) as $i) {
     Contact::factory()->create(['name' => $name(), 'email' => "visitor{$i}@example.test", 'created_at' => now()->subDays($i * 3)]);
@@ -248,7 +248,7 @@ foreach (array_slice($users, 7, 18) as $i => $u) {
 }
 
 // ---- lunch ----
-$meal = fn (string $t, array $g) => $put($t, $g, 'meal');
+$meal = fn (string $t, array $g) => $put($t, $g);
 $staffIds = $admin->table('employees')->pluck('admin_id')->all();
 foreach (range(-20, 2) as $d) {
     if (now()->addDays($d)->isFriday()) {

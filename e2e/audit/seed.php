@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-foreach (['pgsql', 'admin', 'meal'] as $c) {
+foreach (['pgsql', 'admin'] as $c) {
     if (! preg_match('/uiaudit|_saadman/', DB::connection($c)->getDatabaseName())) {
         throw new RuntimeException("Refusing: {$c} is not an audit or personal database.");
     }
@@ -78,7 +78,7 @@ $mother = Admin::query()->where('is_super_admin', true)->first();
 $mother->forceFill(['name' => 'Audit Mother Admin', 'email' => 'audit-admin@example.test', 'password' => $hash, 'password_changed_at' => now()])->save();
 $dept = [];
 foreach (['Video & Motion Production', 'Creative Design', 'Web & App Engineering', 'Finance'] as $n) {
-    $dept[] = $adm('departments', ['name' => $n, 'is_active' => true]);
+    $dept[] = DB::connection('admin')->table('departments')->where('name', $n)->value('id') ?? $adm('departments', ['name' => $n, 'is_active' => true]);
 }
 $type = DB::connection('admin')->table('employment_types')->value('id') ?? $adm('employment_types', ['name' => 'Permanent', 'notice_period_days' => 30]);
 $people = ['Mohammad Abdullah Al-Mamun Chowdhury', 'Nusrat Jahan', 'Christopher Montgomery-Featherstonehaugh', 'Tanvir Ahmed', 'Farhana Rahman Priya', 'Li Wei', 'Sadia Islam', 'Rakib Hasan'];
@@ -228,7 +228,7 @@ foreach ($users as $i => $u) {
     $put('chat_messages', ['chat_session_id' => $cs, 'sender' => 'user', 'content' => 'How much does a wedding film cost?']);
     $put('chat_messages', ['chat_session_id' => $cs, 'sender' => 'bot', 'content' => $lorem]);
     $put('subscriptions', ['email' => "a.rather.long.subscriber.address.{$i}@example.test"]);
-    $put('testimonials', ['name' => $u->name, 'company' => 'Bengal International Trading & Logistics', 'role' => 'Head of Marketing', 'rating' => 5, 'comment' => $lorem, 'is_active' => true]);
+    $put('testimonials', ['name' => $u->name, 'company' => 'Bengal International Trading & Logistics', 'role' => 'Head of Marketing', 'description' => Str::limit($lorem, 150, ''), 'is_active' => true]);
 }
 Contact::factory()->count(8)->create();
 Faq::factory()->count(8)->create();
