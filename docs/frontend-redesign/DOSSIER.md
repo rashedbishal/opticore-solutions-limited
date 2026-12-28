@@ -357,8 +357,9 @@ frontend fixes, then automated frontend tests, then manual testing. Counts are i
 
 ### Dashboard Processing animation retest (2026-12-28)
 
-Manual test 1.1.1 passed in Chrome at 1440x900 after removing the Processing card's hard-coded spin animation.
-The live workflow count remains unchanged; F-031 is closed.
+Manual tests 1.1.1 and 1.1.2 passed in Chrome at 1440x900. The Processing card's hard-coded spin animation was
+removed after 1.1.1; the live workflow count remains unchanged, and F-031 is closed. The background waves in 1.1.2
+drifted smoothly without a jump.
 
 ## Points to remember
 
