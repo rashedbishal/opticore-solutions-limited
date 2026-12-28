@@ -20,23 +20,19 @@ export default function PasswordConfirmModal() {
     const retry = useRef<Pending | null>(null);
 
     useEffect(() => {
-        const offBefore = router.on('before', (event) => {
-            const visit = event.detail.visit;
-
-            if (visit.method !== 'get') {
+        // Every post, put and delete goes through router.visit, and only there are the form's own follow-ups to be
+        // had (clearing the boxes, "saving" state): the change sent again must keep them.
+        const visit = router.visit;
+        router.visit = (href, options = {}) => {
+            if (options.method && options.method !== 'get') {
                 last.current = [
-                    visit.url,
-                    {
-                        method: visit.method,
-                        data: visit.data,
-                        preserveScroll: visit.preserveScroll,
-                        preserveState: visit.preserveState,
-                        forceFormData: visit.forceFormData,
-                        headers: visit.headers,
-                    },
-                ];
+                    href,
+                    { ...options, onBefore: undefined },
+                ] as Pending;
             }
-        });
+
+            return visit.call(router, href, options as Pending[1]);
+        };
         const offError = router.on('httpException', (event) => {
             const response = event.detail.response;
             const body = response.data as unknown;
@@ -56,7 +52,7 @@ export default function PasswordConfirmModal() {
         });
 
         return () => {
-            offBefore();
+            router.visit = visit;
             offError();
         };
     }, []);

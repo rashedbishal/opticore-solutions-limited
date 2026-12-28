@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Support\AgencySettings;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Leave\Leaves;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,7 @@ class LeaveController extends Controller
                 return back()->with('success', 'Given back. It is a normal working day for you.');
             }
 
-            if ($holiday->holiday_on->isPast()) {
+            if ($holiday->holiday_on->toDateString() <= app(AttendanceClock::class)->today()) {
                 return back()->withErrors(['optional' => 'That day has passed.']);
             }
 
@@ -71,7 +72,7 @@ class LeaveController extends Controller
         }
 
         $admin = $request->user('admin');
-        $year = (int) now()->year;
+        $year = (int) substr(app(AttendanceClock::class)->today(), 0, 4);
         $types = LeaveType::query()->where('is_active', true)->orderBy('id')->get();
         $balances = $this->leaves->balances($employee, $types, $year);
         $claimed = DB::connection('admin')->table('optional_holiday_claims')->where('employee_id', $employee->id)->pluck('company_holiday_id')->flip();

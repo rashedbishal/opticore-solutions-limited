@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\Admin;
+use App\Support\Security\PublicHost;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -24,6 +26,23 @@ class StaffAlertPush extends Notification implements ShouldQueue
     public function via(object $notifiable): array
     {
         return [WebPushChannel::class];
+    }
+
+    /**
+     * Checked again at the moment of sending: a name that was public when the
+     * device signed up may point into our own network by now.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        if ($notifiable instanceof Admin) {
+            $hosts = app(PublicHost::class);
+            $notifiable->pushSubscriptions()->get()
+                ->filter(fn ($s): bool => $hosts->check((string) parse_url($s->endpoint, PHP_URL_HOST)) === PublicHost::INTERNAL)
+                ->each->delete();
+            $notifiable->unsetRelation('pushSubscriptions');
+        }
+
+        return true;
     }
 
     public function toWebPush(object $notifiable, Notification $notification): WebPushMessage

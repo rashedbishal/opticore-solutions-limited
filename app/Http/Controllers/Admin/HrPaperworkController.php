@@ -7,6 +7,7 @@ use App\Models\DocumentTemplate;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\ProfileChangeRequest;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Audit\SensitiveView;
 use App\Support\Payroll\Payroll;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelPdf\Facades\Pdf;
+use Throwable;
 
 /**
  * HR: letter templates and employees' requests to change protected details.
@@ -79,9 +81,11 @@ class HrPaperworkController extends Controller
         ];
 
         // A salary only goes into a letter when the person writing it may see salaries.
-        if (str_contains($template->body, '{{salary}}')) {
+        $showsSalary = preg_match('/\{\{\s*salary\s*\}\}/', $template->body) === 1;
+
+        if ($showsSalary) {
             abort_unless($request->user('admin')->canAccess('payroll'), 403);
-            $values['salary'] = ($payroll->salaryOn($employee, CarbonImmutable::now())->gross ?? '—').' BDT';
+            $values['salary'] = ($payroll->salaryOn($employee, CarbonImmutable::parse(app(AttendanceClock::class)->today()))->gross ?? '—').' BDT';
         }
 
         $body = preg_replace_callback('/\{\{\s*(\w+)\s*\}\}/', fn (array $m): string => $values[$m[1]] ?? $m[0], $template->body);
@@ -89,13 +93,20 @@ class HrPaperworkController extends Controller
         $version = (int) EmployeeDocument::query()->where('employee_id', $employee->id)->where('document_template_id', $template->id)->max('version') + 1;
         $path = "employee-documents/{$employee->id}/".Str::uuid().'.pdf';
         Storage::disk('local')->makeDirectory(dirname($path));
-        Pdf::view('pdf.letter', ['title' => $template->title, 'body' => $body])->format('a4')->save(Storage::disk('local')->path($path));
+        try {
+            Pdf::view('pdf.letter', ['title' => $template->title, 'body' => $body])->format('a4')->save(Storage::disk('local')->path($path));
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'The PDF could not be made, so no letter was saved. Please tell your system administrator.');
+        }
 
         EmployeeDocument::create([
             'employee_id' => $employee->id,
             'title' => $template->title.($version > 1 ? " (v{$version})" : ''),
             'document_template_id' => $template->id,
             'version' => $version,
+            'shows_salary' => $showsSalary,
             'file_path' => $path,
             'original_name' => Str::slug($template->title).($version > 1 ? "-v{$version}" : '').'.pdf',
             'size' => Storage::disk('local')->exists($path) ? Storage::disk('local')->size($path) : 0,
@@ -117,6 +128,9 @@ class HrPaperworkController extends Controller
         abort_if($validated['approve'] && $change->employee->status === 'former', 422, 'This person has left, so the change cannot be applied.');
 
         DB::connection('admin')->transaction(function () use ($change, $validated, $request): void {
+            // Two people deciding at the same moment: the second waits here and then finds it decided.
+            abort_unless(ProfileChangeRequest::query()->lockForUpdate()->findOrFail($change->id)->status === 'pending', 422);
+
             if ($validated['approve']) {
                 $values = array_intersect_key($change->changes, self::LABELS);
                 $change->employee->update($values);

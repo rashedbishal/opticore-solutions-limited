@@ -45,11 +45,14 @@ class AttendanceRequests
             throw ValidationException::withMessages(['kind' => 'Choose correction or field work.']);
         }
 
-        if (AttendanceRequest::query()->where('employee_id', $employee->id)->where('status', 'pending')->where('work_date', $day->toDateString())->exists()) {
-            throw ValidationException::withMessages(['work_date' => 'You already have a request waiting for that day.']);
-        }
-
         $created = DB::connection('admin')->transaction(function () use ($employee, $kind, $day, $start, $end, $reason): AttendanceRequest {
+            // The person's row is held, so the same day cannot be asked twice at once.
+            Employee::query()->whereKey($employee->id)->lockForUpdate()->first();
+
+            if (AttendanceRequest::query()->where('employee_id', $employee->id)->where('status', 'pending')->where('work_date', $day->toDateString())->exists()) {
+                throw ValidationException::withMessages(['work_date' => 'You already have a request waiting for that day.']);
+            }
+
             $request = AttendanceRequest::create([
                 'employee_id' => $employee->id,
                 'kind' => $kind,

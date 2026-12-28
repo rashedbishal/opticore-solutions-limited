@@ -22,7 +22,8 @@ class CareerController extends Controller
             'role' => $validated['role'],
             'portfolio_url' => $validated['portfolio_url'] ?? null,
             'resume_path' => $resumePath,
-            'resume_original_name' => $resume->getClientOriginalName(),
+            // (a very long file name would not fit the column; the end is kept, with its extension)
+            'resume_original_name' => mb_substr($resume->getClientOriginalName(), -200),
         ]);
 
         return back()->with('success', 'Your application has been submitted successfully.');

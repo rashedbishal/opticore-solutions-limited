@@ -148,7 +148,7 @@ export default function Offboarding({
     const start = useForm({
         type: 'resignation',
         reason: '',
-        notice_given_on: new Date().toISOString().slice(0, 10),
+        notice_given_on: new Date().toLocaleDateString('en-CA'),
         last_working_day: '',
     });
     const [closingNote, setClosingNote] = useState('');

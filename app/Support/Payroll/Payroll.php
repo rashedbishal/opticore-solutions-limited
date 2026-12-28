@@ -63,21 +63,23 @@ class Payroll
 
         $month = CarbonImmutable::parse("{$period}-01")->startOfDay();
 
-        if ($month->copy()->endOfMonth()->isFuture()) {
+        if ($month->copy()->endOfMonth()->toDateString() >= app(AttendanceClock::class)->today()) {
             throw ValidationException::withMessages(['period' => 'Payroll runs after the month has ended.']);
         }
 
-        $run = PayrollRun::query()->where('period', $period)->first();
+        return DB::connection('admin')->transaction(function () use ($period, $by, $month, $festivalBonus): array {
+            // One working-out of a month at a time (two at once would both try to write the same payslips).
+            DB::connection('admin')->select('select pg_advisory_xact_lock(hashtext(?))', ["payroll:{$period}"]);
+            $run = PayrollRun::query()->where('period', $period)->lockForUpdate()->first();
 
-        if ($run !== null && $run->status !== 'draft') {
-            throw ValidationException::withMessages(['period' => 'This month is already approved or paid.']);
-        }
+            if ($run !== null && $run->status !== 'draft') {
+                throw ValidationException::withMessages(['period' => 'This month is already approved or paid.']);
+            }
 
-        if ($run !== null) {
-            $this->assertEditable($run);
-        }
+            if ($run !== null) {
+                $this->assertEditable($run);
+            }
 
-        return DB::connection('admin')->transaction(function () use ($period, $by, $month, $run, $festivalBonus): array {
             $run ??= PayrollRun::create(['period' => $period, 'created_by_name' => $by->name]);
             $run->update(['festival_bonus' => $festivalBonus]);
             // What a reopened month had already taken from advances when it was paid (read before the slips are replaced).
@@ -390,11 +392,12 @@ class Payroll
         }
 
         $absent = 0.0;
+        $today = app(AttendanceClock::class)->today();
 
         for ($day = $start; $day->lte($end); $day = $day->addDay()) {
             $date = $day->toDateString();
 
-            if ($day->isFuture() || in_array($day->dayOfWeek, $offDays, true) || in_array($date, $holidays, true)) {
+            if ($date > $today || in_array($day->dayOfWeek, $offDays, true) || in_array($date, $holidays, true)) {
                 continue;
             }
 
@@ -427,6 +430,11 @@ class Payroll
     }
 
     public function requestApproval(PayrollRun $run, Admin $by): PayrollRun
+    {
+        return DB::connection('admin')->transaction(fn (): PayrollRun => $this->sendForApproval(PayrollRun::query()->lockForUpdate()->findOrFail($run->id), $by));
+    }
+
+    private function sendForApproval(PayrollRun $run, Admin $by): PayrollRun
     {
         if ($run->status !== 'draft' || $run->approval_request_id !== null && ApprovalRequest::on('admin')->find($run->approval_request_id)?->status === ApprovalRequest::PENDING) {
             throw ValidationException::withMessages(['run' => 'This payroll is not ready to send for approval.']);

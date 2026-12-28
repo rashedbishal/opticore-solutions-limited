@@ -11,11 +11,11 @@ use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\Salary;
 use App\Models\SalaryAdvance;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Audit\SensitiveView;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Payroll\Payroll;
 use App\Support\SpreadsheetSafe;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,9 +33,10 @@ class PayrollController extends Controller
     public function index(): Response
     {
         $employees = Employee::query()->whereIn('status', ['active', 'offboarding'])->orderBy('full_name')->get();
-        $names = $employees->pluck('full_name', 'id');
+        // Someone who has left can still have an advance or an item, so names come from everyone.
+        $names = Employee::withTrashed()->pluck('full_name', 'id');
         // Each person's salary today, from one query (the latest one that has started).
-        $salaries = Salary::query()->whereIn('employee_id', $employees->pluck('id'))->where('effective_from', '<=', CarbonImmutable::now()->toDateString())
+        $salaries = Salary::query()->whereIn('employee_id', $employees->pluck('id'))->where('effective_from', '<=', app(AttendanceClock::class)->today())
             ->orderByDesc('effective_from')->orderByDesc('id')->get()->unique('employee_id')->keyBy('employee_id');
 
         return Inertia::render('Admin/Payroll/Index', [
@@ -52,21 +53,23 @@ class PayrollController extends Controller
                 'amount' => $i->amount,
                 'is_active' => $i->is_active,
             ])->all(),
-            'advances' => SalaryAdvance::query()->orderByDesc('id')->limit(50)->get()->map(fn (SalaryAdvance $a): array => [
-                'id' => $a->id,
-                'employee' => $names[$a->employee_id] ?? '?',
-                'amount' => $a->amount,
-                'installment' => $a->installment,
-                'remaining' => $a->remaining,
-                'status' => $a->status,
-            ])->all(),
+            // Every advance still being repaid (so it can always be stopped), then the latest 50 finished ones.
+            'advances' => SalaryAdvance::query()->where('status', 'active')->orderByDesc('id')->get()
+                ->concat(SalaryAdvance::query()->where('status', '!=', 'active')->orderByDesc('id')->limit(50)->get())->map(fn (SalaryAdvance $a): array => [
+                    'id' => $a->id,
+                    'employee' => $names[$a->employee_id] ?? '?',
+                    'amount' => $a->amount,
+                    'installment' => $a->installment,
+                    'remaining' => $a->remaining,
+                    'status' => $a->status,
+                ])->all(),
             'runs' => PayrollRun::query()->withCount('payslips')->orderByDesc('period')->get(['id', 'period', 'status'])->map(fn (PayrollRun $r): array => [
                 'id' => $r->id,
                 'period' => $r->period,
                 'status' => $r->status,
                 'count' => $r->payslips_count,
             ])->all(),
-            'suggested_period' => now()->subMonth()->format('Y-m'),
+            'suggested_period' => now(AttendanceClock::TIMEZONE)->subMonthNoOverflow()->format('Y-m'),
         ]);
     }
 

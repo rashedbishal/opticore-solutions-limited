@@ -37,6 +37,8 @@ const routes = adminRoutes.payroll;
 function Adjust({ runId, payslipId }: { runId: number; payslipId: number }) {
     const [label, setLabel] = useState('');
     const [amount, setAmount] = useState('');
+    // A second press while the first is on its way would add the amount twice.
+    const [busy, setBusy] = useState(false);
     const field =
         'rounded-lg border border-white/8 bg-white/4 px-2 py-1 text-xs text-white';
 
@@ -60,12 +62,20 @@ function Adjust({ runId, payslipId }: { runId: number; payslipId: number }) {
             <button
                 type="button"
                 className="px-3 text-xs text-cyan-300 disabled:opacity-40"
-                disabled={!label || !amount}
+                disabled={busy || !label || !amount}
                 onClick={() =>
                     router.post(
                         routes.adjust.url({ run: runId, payslip: payslipId }),
                         { label, amount },
-                        { preserveScroll: true },
+                        {
+                            preserveScroll: true,
+                            onStart: () => setBusy(true),
+                            onFinish: () => setBusy(false),
+                            onSuccess: () => {
+                                setLabel('');
+                                setAmount('');
+                            },
+                        },
                     )
                 }
             >

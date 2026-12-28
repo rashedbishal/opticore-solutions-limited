@@ -24,7 +24,7 @@ class PruneJobApplications extends Command
 
         $deleted = 0;
 
-        JobApplication::query()->where('created_at', '<', now()->subMonths($months))->each(function (JobApplication $application) use (&$deleted): void {
+        JobApplication::query()->where('created_at', '<', now()->subMonths($months))->eachById(function (JobApplication $application) use (&$deleted): void {
             Storage::disk('local')->delete($application->resume_path);
             $application->delete();
             $deleted++;

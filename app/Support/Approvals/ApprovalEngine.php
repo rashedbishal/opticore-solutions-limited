@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use LogicException;
 
@@ -264,7 +265,16 @@ class ApprovalEngine
             throw new LogicException('Only a pending request can be cancelled.');
         }
 
-        $request->update(['status' => ApprovalRequest::CANCELLED, 'decided_at' => now()]);
+        DB::connection($request->getConnectionName())->transaction(function () use ($request): void {
+            // Held while checked again: an approver may be deciding it at this moment.
+            $request->newQuery()->whereKey($request->getKey())->lockForUpdate()->first();
+
+            if (! $request->refresh()->isPending()) {
+                throw ValidationException::withMessages(['approval' => 'Someone has just decided this request. Reload the page.']);
+            }
+
+            $request->update(['status' => ApprovalRequest::CANCELLED, 'decided_at' => now()]);
+        });
 
         return $request;
     }
@@ -273,9 +283,18 @@ class ApprovalEngine
     {
         $connection = $request->getConnectionName();
 
-        return DB::connection($connection)->transaction(function () use ($request, $approver, $approved, $comment) {
+        $looked = $request->isPending();
+
+        return DB::connection($connection)->transaction(function () use ($request, $approver, $approved, $comment, $looked) {
+            // One decision at a time: a second person waits here, then sees what the first one did.
+            $request->newQuery()->whereKey($request->getKey())->lockForUpdate()->first();
             $request->refresh();
             $step = $request->steps()->where('status', ApprovalStep::PENDING)->first();
+
+            // It looked open to this person and no longer is: a plain message, not an error page.
+            if ($looked && ! $request->isPending()) {
+                throw ValidationException::withMessages(['approval' => 'Someone has just decided this request. Reload the page.']);
+            }
 
             if ($step === null || ! $this->canDecide($request, $step, $approver)) {
                 throw new LogicException('This approval cannot be decided by this person right now.');

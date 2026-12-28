@@ -51,7 +51,8 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
     const [account, setAccount] = useState('');
     const [gross, setGross] = useState(e.gross ?? '');
     const [method, setMethod] = useState(e.pay_method ?? 'bank');
-    const [from, setFrom] = useState(new Date().toISOString().slice(0, 10));
+    // Today on this computer: toISOString() would give yesterday for the first hours of the night.
+    const [from, setFrom] = useState(new Date().toLocaleDateString('en-CA'));
 
     return (
         <tr className="block border-t border-white/5 py-3 md:table-row">
@@ -159,6 +160,12 @@ export default function PayrollIndex({
 }: Props) {
     const [period, setPeriod] = useState(suggested_period);
     const [bonus, setBonus] = useState(false);
+    // While one of these is on its way, a second press would record it twice.
+    const [busy, setBusy] = useState(false);
+    const once = {
+        onStart: () => setBusy(true),
+        onFinish: () => setBusy(false),
+    };
     const [adv, setAdv] = useState({
         employee_id: '',
         amount: '',
@@ -235,11 +242,13 @@ export default function PayrollIndex({
                     <button
                         type="button"
                         className={BUTTON}
+                        disabled={busy}
                         onClick={() =>
-                            router.post(routes.generate.url(), {
-                                period,
-                                festival_bonus: bonus,
-                            })
+                            router.post(
+                                routes.generate.url(),
+                                { period, festival_bonus: bonus },
+                                once,
+                            )
                         }
                     >
                         Work out payslips
@@ -337,10 +346,14 @@ export default function PayrollIndex({
                         type="button"
                         className={BUTTON}
                         disabled={
-                            !adv.employee_id || !adv.amount || !adv.installment
+                            busy ||
+                            !adv.employee_id ||
+                            !adv.amount ||
+                            !adv.installment
                         }
                         onClick={() =>
                             router.post(routes.advances.store.url(), adv, {
+                                ...once,
                                 preserveScroll: true,
                                 onSuccess: () =>
                                     setAdv({
@@ -437,10 +450,14 @@ export default function PayrollIndex({
                         type="button"
                         className={BUTTON}
                         disabled={
-                            !item.employee_id || !item.name || !item.amount
+                            busy ||
+                            !item.employee_id ||
+                            !item.name ||
+                            !item.amount
                         }
                         onClick={() =>
                             router.post(routes.items.store.url(), item, {
+                                ...once,
                                 preserveScroll: true,
                                 onSuccess: () =>
                                     setItem({
