@@ -92,7 +92,11 @@ export default function Paperwork({
                         }
                         className={INPUT}
                     >
-                        <option value="">Make a letter for…</option>
+                        <option value="">
+                            {employees.length === 0
+                                ? 'No employees yet: add one first'
+                                : 'Make a letter for…'}
+                        </option>
                         {employees.map((e) => (
                             <option key={e.id} value={e.id}>
                                 {e.name}

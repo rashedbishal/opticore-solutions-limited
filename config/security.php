@@ -38,6 +38,8 @@ return [
         'admin.accounting.reopen-books',
         'admin.payroll.salary', 'admin.payroll.bank', 'admin.payroll.decide', 'admin.payroll.paid', 'admin.payroll.reopen.decide',
         'admin.payroll.generate', 'admin.payroll.adjust', 'admin.payroll.approval', 'admin.payroll.reopen', 'admin.payroll.advances.store', 'admin.payroll.advances.stop', 'admin.payroll.items.store',
+        'admin.employees.store', 'admin.employees.suspend', 'admin.employees.reinstate', 'admin.employees.offboarding.complete',
+        'admin.payroll.cash', 'admin.payroll.items.toggle',
         'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.companies.merge',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',
         'admin.storage-cleanup.*',

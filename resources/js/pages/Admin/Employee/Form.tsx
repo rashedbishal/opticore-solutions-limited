@@ -379,6 +379,18 @@ export default function EmployeeForm({
     return (
         <>
             <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
+                {(departments.length === 0 || designations.length === 0) && (
+                    <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">
+                        Add a department and a job title first, then come back
+                        to add the employee.{' '}
+                        <Link
+                            href={adminRoutes.employees.setup.index.url()}
+                            className="font-semibold underline"
+                        >
+                            Departments and job titles
+                        </Link>
+                    </p>
+                )}
                 {hidden_fields.length > 0 && (
                     <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-300">
                         A Super Admin has kept some personal details back from
