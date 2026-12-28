@@ -63,7 +63,7 @@ describe('the code maths', function () {
 describe('who must use it', function () {
     afterEach(fn () => TwoFactor::setRequired(config('security.two_factor_default')));
 
-    it('is on for all staff unless the setting says otherwise', function () {
+    it('is optional for staff by default, and the mother admin can make it mandatory', function () {
         expect(TwoFactor::required())->toBe((bool) config('security.two_factor_default'));
 
         TwoFactor::setRequired(false);

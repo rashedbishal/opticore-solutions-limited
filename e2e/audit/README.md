@@ -32,8 +32,8 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 ## Running it
 
-1. Create `opticore_uiaudit`, `opticore_uiaudit_admin` and `opticore_uiaudit_meal` on the local Postgres, and export
-   the `DB_*`, `DB_ADMIN_*` and `DB_MEAL_*` variables for them, `MAIL_MAILER=log`, `BROADCAST_CONNECTION=log`,
+1. Create `opticore_uiaudit` and `opticore_uiaudit_admin` on the local Postgres, and export
+   the `DB_*` and `DB_ADMIN_*` variables for them, `MAIL_MAILER=log`, `BROADCAST_CONNECTION=log`,
    `AUDIT_PASSWORD` (any strong password) and `AUDIT_OUT` (a folder outside the repository).
 2. `php artisan migrate --force && php artisan db:seed --force`, then
    `php artisan tinker --execute "require base_path('e2e/audit/seed.php');"`.
@@ -45,7 +45,7 @@ and looked at, with the glass on, at a phone, a phone on its side, a tablet, a l
 
 ## A database full of fake data, for looking at the app by hand
 
-`opticoresolutions_saadman`, `_saadman_admin` and `_saadman_meal` on the shared Postgres server hold it. To rebuild:
+`opticoresolutions_saadman` and `_saadman_admin` on the shared Postgres server hold it. To rebuild:
 export the `DB_*` names as above with an empty set of databases, then run step 2 followed by
 `php artisan tinker --execute "require base_path('e2e/audit/demo.php');"`. All people and companies are invented and
 every address ends in `example.test`. The accounts are `audit-admin@example.test` (CMS), `audit-staff@example.test`
