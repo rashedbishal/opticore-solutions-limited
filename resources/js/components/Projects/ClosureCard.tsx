@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 
 export interface ClosureInfo {
     closed: string | null;
@@ -112,7 +113,7 @@ export default function ClosureCard({
             {closure.super && (
                 <Link
                     href="/admin/projects/closure-rules"
-                    className="block text-xs text-cyan-300"
+                    className={QUIET_SMALL}
                 >
                     Edit the checklists →
                 </Link>

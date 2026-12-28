@@ -55,6 +55,7 @@ Signed in as: mother admin. Start at: several forms. Playwright file: `e2e/front
 | ☐ | 2.4.1 | Press a checkbox and its text | Both change it; the tick is drawn in | Playwright |
 | ☐ | 2.4.2 | Press a switch in the client's preferences | On and off differ in place and colour; a reload keeps it | Playwright |
 | ◐ | 2.4.3 | Press each tab on ten tabbed pages | The panel changes and the chosen tab is unmistakable | Audit script |
+| ✅ | 2.4.4 | Open a date field and choose a day; Escape; a day outside the limits; typing | The theme's own calendar opens on the chosen month; the page gets the day; Escape changes nothing | Vitest |
 | ☐ | 2.4.5 | Choose an end date before the start date | A clear message at the field | Playwright |
 | ☐ | 2.4.6 | Choose a file with the button | Its name and size show and it can be taken away | Playwright |
 | ☐ | 2.4.8 | Choose a file that is too large, and one of the wrong kind | Refused with the limit or the allowed kinds named | Playwright |
@@ -104,7 +105,6 @@ Signed in as: mother admin. Start at: /admin/clients, /admin/orders. Playwright 
 | 2.2.4 | Let the browser fill in a form by itself | Browser autofill |
 | 2.2.10 | On a phone, open fields for email, phone, amount and code | Phone keyboard |
 | 2.2.11 | On an iPhone, press into any field | Real iPhone |
-| 2.4.4 | Open a date field and choose a day | The browser's own calendar |
 | 2.4.7 | Drag a file from the desktop onto an upload area | Dragging from the desktop |
 | 2.4.9 | Upload a large file on a slow line | Needs a slow line and a big file |
 | 2.6.10 | Read a chart or figure tile and compare it with its table | Comparing meaning |

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -96,9 +97,9 @@ export default function Overview({ figures, waiting, hidden = [] }: Props) {
                                     yours to decide
                                 </span>
                             )}
-                            <a href={w.url} className="text-cyan-300">
+                            <Link href={w.url} className={QUIET_SMALL}>
                                 Open
-                            </a>
+                            </Link>
                         </li>
                     ))}
                 </ul>

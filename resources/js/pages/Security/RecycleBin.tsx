@@ -1,4 +1,5 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import { securityLayout } from '@/cms-glass/securityLayout';
 import { askWhy } from '@/lib/ask';
 
@@ -78,9 +79,9 @@ export default function RecycleBin({ records }: Props) {
                     </li>
                 ))}
             </ul>
-            <a href="/admin" className="mt-6 block font-bold text-cyan-500">
+            <Link href="/admin" className={`${QUIET} mt-6`}>
                 ← Back
-            </a>
+            </Link>
         </div>
     );
 }

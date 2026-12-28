@@ -10,6 +10,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { AddAction } from '@/components/Admin/RowActions';
 import PreviewUpload from '@/components/Catalogue/PreviewUpload';
@@ -715,7 +716,7 @@ export default function ServiceEdit({
                                                     ],
                                                 })
                                             }
-                                            className="text-sm text-cyan-300 hover:text-cyan-200"
+                                            className={QUIET_SMALL}
                                         >
                                             + Add option
                                         </button>

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import { ask } from '@/lib/ask';
@@ -70,7 +72,7 @@ export default function StaffMeeting({
                     href={meeting.link}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm font-bold text-cyan-700 dark:text-cyan-400"
+                    className={QUIET}
                 >
                     Join link
                 </a>
@@ -105,7 +107,7 @@ export default function StaffMeeting({
                     {is_organizer && meeting.repeats && (
                         <button
                             type="button"
-                            className="ml-auto text-xs font-bold text-red-500"
+                            className={`${QUIET_DANGER} ml-auto`}
                             onClick={async () =>
                                 (await ask(
                                     'Cancel this and all later meetings?',
@@ -126,7 +128,7 @@ export default function StaffMeeting({
                     {is_organizer && (
                         <button
                             type="button"
-                            className="ml-auto text-xs font-bold text-red-500"
+                            className={`${QUIET_DANGER} ml-auto`}
                             onClick={async () =>
                                 (await ask('Cancel this meeting?', {
                                     yes: 'Cancel meeting',
@@ -256,7 +258,7 @@ export default function StaffMeeting({
                             </option>
                         ))}
                     </GlassSelect>
-                    <input
+                    <GlassDate
                         aria-label="Due date"
                         type="date"
                         value={due}

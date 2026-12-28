@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -48,7 +49,7 @@ export default function Bank({ unmatched, matched, books }: Props) {
                 </h1>
                 <Link
                     href={adminRoutes.accounting.index.url()}
-                    className="text-cyan-300"
+                    className={QUIET}
                 >
                     ← Reports
                 </Link>
@@ -177,7 +178,7 @@ export default function Bank({ unmatched, matched, books }: Props) {
                         <span>{row.amount}</span>
                         <button
                             type="button"
-                            className="text-xs text-red-300"
+                            className={QUIET_DANGER}
                             onClick={() => post(routes.unmatch.url(row.id))}
                         >
                             Unmatch

@@ -19,6 +19,7 @@ other websites are blocked, so no analytics or payment calls are made.
 | `open.mjs`          | Presses everything on every page, blocks saving and deleting, judges what opens           |
 | `deletes.mjs`       | Presses every delete and checks that it asks first and names the item; nothing is deleted |
 | `calls.mjs`         | Shows the lock screen and both call windows in every state, without a real call           |
+| `scroll.mjs`        | Measures how smoothly pages scroll, with the glass on                                     |
 | `test-progress.mjs` | Counts the marks in `docs/frontend-redesign/testing`                                      |
 | `eye.mjs`           | Screenshots with the glass effects on, for looking at pages by hand                       |
 | `report.mjs`        | Groups the results: the same fault on many pages is listed once                           |

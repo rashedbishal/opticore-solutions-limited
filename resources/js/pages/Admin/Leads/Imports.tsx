@@ -129,6 +129,7 @@ export default function Imports({ imports, columns, maxRows }: Props) {
                             <li key={imp.id}>
                                 <Link
                                     href={importRoutes.show.url(imp.id)}
+                                    data-gl-skip
                                     className="flex flex-wrap items-center justify-between gap-2 py-2.5 hover:bg-white/[0.02]"
                                 >
                                     <div className="min-w-0">

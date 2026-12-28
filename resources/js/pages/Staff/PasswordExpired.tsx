@@ -1,4 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 
 export default function PasswordExpired({
     first = false,
@@ -64,7 +65,7 @@ export default function PasswordExpired({
                 <button
                     type="button"
                     onClick={() => router.post('/staff/logout')}
-                    className="w-full py-2.5 text-xs text-theme-muted"
+                    className={`${QUIET_SMALL} w-full`}
                 >
                     Sign out
                 </button>

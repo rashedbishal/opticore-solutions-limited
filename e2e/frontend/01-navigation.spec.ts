@@ -15,6 +15,88 @@ test.describe('in the CMS', () => {
         await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     });
 
+    for (const start of ['/admin/faqs', '/admin/sections/governance']) {
+        test(`1.5.10 the side panel and the header stay while pages change (${start})`, async ({
+            page,
+        }) => {
+            await open(page, start);
+            const links = page.locator('.cms-sidebar a:not([target])');
+            const paths = await links.evaluateAll((all) =>
+                [
+                    ...new Set(all.map((a) => a.getAttribute('href') ?? '')),
+                ].filter((h) => h.startsWith('/') && h !== '/admin'),
+            );
+            expect(paths.length).toBeGreaterThan(5);
+            // a mark on the elements themselves: it is gone when they are built again
+            await page.evaluate(() => {
+                for (const s of [
+                    '.cms-sidebar',
+                    'header',
+                    '.cms-glass-layer',
+                ]) {
+                    document.querySelector(s)?.setAttribute('data-kept', '');
+                }
+            });
+
+            for (const path of paths) {
+                await page.locator(`.cms-sidebar a[href="${path}"]`).click();
+                await expect(page).toHaveURL(new RegExp(`${path}(\\?|$)`));
+                await expect(page.locator('[data-kept]'), path).toHaveCount(3);
+            }
+        });
+    }
+
+    test('1.5.11 a slow page veils only the page part; the panel still folds away', async ({
+        page,
+    }) => {
+        await open(page, '/admin/portfolios');
+        await page.route('**/admin/blogs', async (route) => {
+            await new Promise((r) => setTimeout(r, 2500));
+            await route.continue();
+        });
+        await page
+            .locator('.cms-sidebar')
+            .getByRole('link', { name: 'Blogs' })
+            .click({ noWaitAfter: true });
+        const veil = page.locator('.cms-spinner-veil');
+        await expect(veil).toHaveAttribute('data-shown', 'true');
+        const at = (await veil.boundingBox())!;
+        const side = (await page.locator('.cms-sidebar').boundingBox())!;
+        const head = (await page.locator('header').boundingBox())!;
+        expect(at.x).toBeGreaterThanOrEqual(side.x + side.width - 1);
+        expect(at.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+        await expect(page).toHaveURL(/\/admin\/blogs$/);
+        await expect(veil).toHaveAttribute('data-shown', 'false');
+
+        // going back to the sections takes the panel away: it folds into its button, it does not vanish
+        const shapes = page.evaluate(
+            () =>
+                new Promise<number>((done) => {
+                    const seen = new Set<string>();
+                    const start = performance.now();
+                    const look = () => {
+                        seen.add(
+                            getComputedStyle(
+                                document.querySelector('.cms-sidebar')!,
+                            ).clipPath,
+                        );
+
+                        if (performance.now() - start < 3000) {
+                            requestAnimationFrame(look);
+                        } else {
+                            done(seen.size);
+                        }
+                    };
+                    look();
+                }),
+        );
+        await page
+            .locator('.cms-sidebar')
+            .getByRole('link', { name: 'Back to sections' })
+            .click();
+        expect(await shapes).toBeGreaterThan(8);
+    });
+
     test('1.5.2 Back returns to the same place with the same filter', async ({
         page,
     }) => {

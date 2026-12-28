@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import { askWhy } from '@/lib/ask';
@@ -216,7 +217,7 @@ function TaskCard({
                                 onChange={(e) => setAnswer(e.target.value)}
                                 className={INPUT}
                             />
-                            <input
+                            <GlassDate
                                 type="date"
                                 aria-label="A different date, if you refuse"
                                 title="A different date, if you refuse"
@@ -259,7 +260,7 @@ function TaskCard({
                             Need more time?
                         </summary>
                         <div className="mt-1 flex flex-wrap gap-2">
-                            <input
+                            <GlassDate
                                 type="date"
                                 aria-label="New due date"
                                 value={date}

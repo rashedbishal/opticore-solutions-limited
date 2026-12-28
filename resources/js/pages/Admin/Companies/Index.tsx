@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -69,7 +70,7 @@ function CompanyRow({
                 {company.has_licence && (
                     <a
                         href={`/admin/companies/${company.id}/trade-licence`}
-                        className="block text-xs text-cyan-300"
+                        className={QUIET_SMALL}
                     >
                         Download trade licence
                     </a>

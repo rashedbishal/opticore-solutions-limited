@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
@@ -104,7 +105,7 @@ function Record({ item }: { item: Item }) {
             <button
                 type="submit"
                 disabled={form.processing || !form.data.reviewer_name}
-                className="px-4 py-2 text-sm font-semibold text-white sm:col-span-2"
+                className="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white sm:col-span-2"
             >
                 Record the accountant&apos;s decision
             </button>
@@ -116,10 +117,7 @@ export default function Review({ items, history, required, cleared }: Props) {
     return (
         <div className="mx-auto max-w-4xl space-y-6">
             <div>
-                <Link
-                    href="/admin/accounting"
-                    className="text-sm text-cyan-300"
-                >
+                <Link href="/admin/accounting" className={QUIET}>
                     ← Accounting
                 </Link>
                 <h1 className="mt-2 text-2xl font-bold text-white">
@@ -140,7 +138,7 @@ export default function Review({ items, history, required, cleared }: Props) {
                 </p>
                 <a
                     href="/admin/accounting/review/chart"
-                    className="mt-3 inline-block text-sm text-cyan-300"
+                    className={`${QUIET} mt-3`}
                 >
                     Download the chart of accounts for the accountant (CSV) →
                 </a>

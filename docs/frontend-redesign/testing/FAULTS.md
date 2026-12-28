@@ -18,3 +18,16 @@ mended here.
 | F-008 | 1.5.5  | 3      | Signing in to the CMS always opens the sections, not the page that was asked for. The staff portal does it right. BUG-053.            | backend |
 | F-009 | 1.4.5  | 3      | Client menu on a slow phone: after Escape the keyboard sometimes did not return to the menu button.                                   | closed  |
 | F-010 | 1.1.9  | 4      | CMS sidebar: the initial in the round badge was dark on blue.                                                                         | closed  |
+| F-011 | 1.1.4 | 3 | CMS side panel opened too fast and suddenly, not like liquid glass (R1). | mended |
+| F-012 | – | 2 | Scrolling the CMS stuttered: glass and text came apart, 45 of 239 frames on the agency overview (R2). | mended |
+| F-013 | – | 2 | Holding a table made the page's header see-through (R3). | mended |
+| F-014 | – | 3 | CMS glass did not bend, reflect, stretch and swing as glass does (R4); a bright diagonal hairline in large cards. | mended |
+| F-015 | 2.3.1 | 3 | Closing a dropdown splashed at its top (R5). | mended |
+| F-016 | – | 3 | About 170 actions in the CMS and portals were bare text without a button shape (R6). | mended |
+| F-017 | 2.4.4 | 3 | Date, month and time fields opened the browser's own picker (R7). | mended |
+| F-018 | 2.3.7 | 2 | In a dialog, the rims of the fields below were drawn across an open dropdown. | mended |
+| F-019 | 1.6.2 | 3 | My Workspace, light theme: each project row was a second pane with square corners over the card. | mended |
+| F-020 | 1.5.10 | 2 | Some entries of the CMS side panel (security pages, Review Control) loaded the whole page again, side panel and header included. | mended |
+| F-021 | 1.1.4 | 3 | Labels and colours beside a glass field were mirrored in its rim, which looked like dirt. | mended |
+| F-022 | – | 4 | An icon and a sentence stood above the title of every CMS page; removed as unnecessary. | mended |
+| F-023 | 1.5.11 | 2 | The loading veil covered the side panel and header too, so every page change looked like a full reload. | mended |

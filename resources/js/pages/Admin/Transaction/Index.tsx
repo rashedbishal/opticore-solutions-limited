@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { downloadInvoice } from '@/actions/App/Http/Controllers/Admin/TransactionController';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import {
     CmsDialogActions,
@@ -417,7 +419,7 @@ export default function TransactionIndex({
                             >
                                 From
                             </label>
-                            <input
+                            <GlassDate
                                 id="transaction-index-from"
                                 aria-label="From"
                                 type="date"
@@ -439,7 +441,7 @@ export default function TransactionIndex({
                             >
                                 To
                             </label>
-                            <input
+                            <GlassDate
                                 id="transaction-index-to"
                                 aria-label="To"
                                 type="date"
@@ -996,7 +998,7 @@ export default function TransactionIndex({
                                                 href={downloadInvoice.url(
                                                     tx.id,
                                                 )}
-                                                className="inline-flex items-center gap-1.5 font-mono text-xs text-violet-400 transition-colors hover:text-violet-300"
+                                                className={QUIET_SMALL}
                                                 title="Download invoice PDF"
                                             >
                                                 <Download className="h-3.5 w-3.5 shrink-0" />

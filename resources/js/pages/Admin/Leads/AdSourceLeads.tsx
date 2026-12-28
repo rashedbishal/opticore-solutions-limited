@@ -7,6 +7,7 @@ import type {
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, FileSpreadsheet } from 'lucide-react';
+import { QUIET } from '@/cms-glass/buttons';
 import LeadFiltersBar from '@/components/Admin/Leads/LeadFiltersBar';
 import LeadsLiveRefresh from '@/components/Admin/Leads/LeadsLiveRefresh';
 import { SECONDARY_BUTTON } from '@/components/Admin/Leads/ui';
@@ -64,10 +65,7 @@ export default function AdSourceLeads({
     return (
         <div className="relative space-y-5">
             <LeadsLiveRefresh only={['leads', 'columns']} />
-            <Link
-                href={leadRoutes.index.url()}
-                className="inline-flex items-center gap-2 font-mono text-xs text-zinc-400 hover:text-white"
-            >
+            <Link href={leadRoutes.index.url()} className={QUIET}>
                 <ArrowLeft className="h-4 w-4" /> All leads
             </Link>
             <div className="flex flex-wrap items-center justify-between gap-3">

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
@@ -94,7 +95,7 @@ export default function StaffMeetings({
             <label htmlFor={id} className="mb-1 block text-xs font-bold">
                 {label}
             </label>
-            <input
+            <GlassDate
                 id={id}
                 type={type}
                 value={form.data[id]}

@@ -1,4 +1,5 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import { securityLayout } from '@/cms-glass/securityLayout';
 
 interface Props {
@@ -52,9 +53,9 @@ export default function Sessions({ sessions }: Props) {
                     </li>
                 ))}
             </ul>
-            <a href="/staff" className="mt-6 block font-bold text-cyan-500">
+            <Link href="/staff" className={`${QUIET} mt-6`}>
                 ← Back
-            </a>
+            </Link>
         </div>
     );
 }

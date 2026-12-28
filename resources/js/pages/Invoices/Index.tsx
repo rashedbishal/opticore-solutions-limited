@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import OrderTabs from '@/components/Orders/OrderTabs';
 import { money } from '@/lib/money';
@@ -60,7 +61,7 @@ export default function InvoicesIndex({ invoices }: { invoices: Row[] }) {
                             </div>
                             <Link
                                 href={invoiceRoutes.show.url(invoice.id)}
-                                className="text-sm font-bold text-cyan-500 hover:text-cyan-400"
+                                className={QUIET}
                             >
                                 View
                             </Link>

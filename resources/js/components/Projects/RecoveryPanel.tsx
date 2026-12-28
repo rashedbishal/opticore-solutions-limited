@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import adminRoutes from '@/routes/admin';
 
@@ -191,7 +192,7 @@ export default function RecoveryPanel({
                     <div className="flex flex-wrap gap-2">
                         <label className="flex items-center gap-2 text-sm text-zinc-300">
                             New target date
-                            <input
+                            <GlassDate
                                 type="date"
                                 className={INPUT}
                                 value={target}
@@ -244,7 +245,7 @@ export default function RecoveryPanel({
                                     </option>
                                 ))}
                             </GlassSelect>
-                            <input
+                            <GlassDate
                                 type="date"
                                 className={INPUT}
                                 aria-label="Action due date"

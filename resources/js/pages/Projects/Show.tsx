@@ -2,6 +2,7 @@ import type { RoomMessage } from '@/components/Projects/RoomPanel';
 import type { SharedPageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
@@ -268,7 +269,7 @@ export default function ProjectShow({
                             href={whatsappLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mb-2 inline-block text-sm font-bold text-cyan-500"
+                            className={`${QUIET} mb-2`}
                         >
                             Prefer a call? Talk to us on WhatsApp →
                         </a>
@@ -281,10 +282,7 @@ export default function ProjectShow({
                 </section>
             )}
 
-            <Link
-                href={clientProjects.index.url()}
-                className="text-sm font-bold text-cyan-500"
-            >
+            <Link href={clientProjects.index.url()} className={QUIET}>
                 ← All projects
             </Link>
         </div>

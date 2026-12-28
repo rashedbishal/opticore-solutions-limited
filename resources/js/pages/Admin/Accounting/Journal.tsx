@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { ask } from '@/lib/ask';
@@ -69,7 +71,7 @@ export default function Journal({ accounts, types, entries }: Props) {
         <div className="mx-auto max-w-5xl space-y-6 text-sm text-zinc-300">
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Journal</h1>
-                <Link href={routes.index.url()} className="text-cyan-300">
+                <Link href={routes.index.url()} className={QUIET}>
                     ← Reports
                 </Link>
             </div>
@@ -86,7 +88,7 @@ export default function Journal({ accounts, types, entries }: Props) {
             >
                 <h2 className="text-lg font-bold text-white">Enter by hand</h2>
                 <div className="flex flex-wrap gap-2">
-                    <input
+                    <GlassDate
                         aria-label="Date"
                         type="date"
                         value={form.data.entry_on}
@@ -191,7 +193,7 @@ export default function Journal({ accounts, types, entries }: Props) {
                             {e.can_reverse && (
                                 <button
                                     type="button"
-                                    className="text-xs text-red-300"
+                                    className={QUIET_DANGER}
                                     onClick={async () =>
                                         (await ask(`Reverse ${e.reference}?`, {
                                             yes: 'Reverse',

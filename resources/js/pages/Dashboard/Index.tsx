@@ -18,6 +18,7 @@ import {
     CheckCircle,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import useDialogKeys from '@/hooks/useDialogKeys';
 
@@ -245,6 +246,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                             {filteredTasks.map((task) => (
                                 <div
                                     key={task.id}
+                                    data-gl-skip
                                     className="group p-4 transition-colors hover:bg-white/[0.02] sm:p-8"
                                 >
                                     <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
@@ -283,7 +285,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                             {task.service_url && (
                                                 <Link
                                                     href={task.service_url}
-                                                    className="text-sm font-bold text-cyan-500 hover:text-cyan-400"
+                                                    className={QUIET}
                                                 >
                                                     View Service
                                                 </Link>
@@ -361,7 +363,7 @@ function DashboardContent({ tasks }: { tasks: Task[] }) {
                                 {selectedTask.service_url && (
                                     <Link
                                         href={selectedTask.service_url}
-                                        className="mt-2 block text-sm text-cyan-400 hover:underline"
+                                        className={`${QUIET} mt-2`}
                                     >
                                         View service page →
                                     </Link>

@@ -11,31 +11,17 @@ import {
     useCallback,
     useEffect,
     useId,
-    useLayoutEffect,
     useMemo,
     useRef,
     useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useGlassDrop } from './useGlassDrop';
 
 /**
  * Drop-in replacement for <select> in the CMS. The field melts into a bright drop that swells into one
- * frosted glass panel holding every option (long lists scroll inside it); closing plays it backwards.
+ * frosted glass panel holding every option (long lists scroll inside it); closing draws it back into the field.
  */
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(Math.max(v, a), b);
-const smoothstep = (a: number, b: number, v: number) => {
-    const t = clamp((v - a) / (b - a));
-
-    return t * t * (3 - 2 * t);
-};
-
-type Spring = { x: number; v: number };
-const spring = (): Spring => ({ x: 0, v: 0 });
-const step = (s: Spring, target: number, k: number, c: number, dt: number) => {
-    s.v += ((target - s.x) * k - s.v * c) * dt;
-    s.x += s.v * dt;
-};
 
 type Opt = { value: string; label: string; disabled: boolean };
 
@@ -236,48 +222,9 @@ type PanelProps = {
     onClose: () => void;
 };
 
-/** Closes when the page is clicked outside, or Escape is pressed. */
-function useDismiss(
-    field: PanelProps['field'],
-    panel: React.RefObject<HTMLElement | null>,
-    onClose: () => void,
-) {
-    useEffect(() => {
-        const down = (e: PointerEvent) => {
-            const t = e.target as Node;
-
-            if (panel.current?.contains(t) || field.current?.contains(t)) {
-                return;
-            }
-
-            onClose();
-        };
-        const key = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                e.stopPropagation();
-                onClose();
-                field.current?.focus({ preventScroll: true });
-            }
-        };
-        document.addEventListener('pointerdown', down, true);
-        document.addEventListener('keydown', key, true);
-
-        return () => {
-            document.removeEventListener('pointerdown', down, true);
-            document.removeEventListener('keydown', key, true);
-        };
-    }, [field, panel, onClose]);
-}
-
-/*
- * The dropdown: the field melts into a small bright drop, the drop swells (and rises or falls) into the
- * frosted panel, and the options slide into it out of a blur. Closing plays the same thing backwards.
- * One spring (`e`: 0 = field, 1 = open) drives everything, so a click mid-way simply reverses it.
- */
+/* The dropdown itself; how it comes out of the field and goes back is useGlassDrop's. */
 const ITEM = 44;
 const PAD = 10;
-const OPEN = { k: 44, c: 9.2 }; // a little overshoot, then it settles
-const CLOSE = { k: 52, c: 15 };
 
 function Sheet({
     field,
@@ -290,8 +237,6 @@ function Sheet({
     const root = useRef<HTMLDivElement>(null);
     const list = useRef<HTMLDivElement>(null);
     const flash = useRef<HTMLDivElement>(null);
-    const tail = useRef<HTMLDivElement>(null);
-    const want = useRef(true);
     const [active, setActive] = useState(
         Math.max(
             0,
@@ -300,14 +245,15 @@ function Sheet({
     );
     const n = options.length;
 
-    const closeRef = useRef(onClose);
-    useEffect(() => {
-        closeRef.current = onClose;
+    const requestFold = useGlassDrop({
+        field,
+        root,
+        inner: list,
+        flash,
+        melting: '.gs-value, .gs-chevron',
+        size: (w) => ({ w: Math.max(w, 220), h: n * ITEM + PAD * 2 }),
+        onClose,
     });
-
-    const foldImpl = useRef<() => void>(() => {});
-    const requestFold = useCallback(() => foldImpl.current(), []);
-    useDismiss(field, root, requestFold);
 
     useEffect(() => {
         if (foldRef) {
@@ -320,217 +266,6 @@ function Sheet({
             }
         };
     }, [foldRef, requestFold]);
-
-    useLayoutEffect(() => {
-        const btn = field.current;
-        const host = root.current;
-        const inner = list.current;
-        const glow = flash.current;
-
-        if (!btn || !host || !inner || !glow) {
-            return;
-        }
-
-        const reduce = window.matchMedia(
-            '(prefers-reduced-motion: reduce)',
-        ).matches;
-        const E = spring();
-        let pace = 0;
-        let raf = 0;
-        let last: number | null = null;
-        let finished = false;
-
-        // how tall the panel wants to be, and whether it opens upwards
-        const r0 = btn.getBoundingClientRect();
-        // the panel takes the field's place (as the menu does in Apple's clip): it grows down from the field's top
-        // edge, or up from its bottom edge when there is more room above
-        const below = window.innerHeight - r0.top - 16;
-        const above = r0.bottom - 16;
-        const want0 = n * ITEM + PAD * 2;
-        const up = below < Math.min(want0, 260) && above > below;
-        const H = Math.max(
-            ITEM + PAD * 2,
-            Math.min(want0, up ? above : below, window.innerHeight * 0.6),
-        );
-        inner.style.height = `${H}px`;
-
-        const draw = () => {
-            const r = btn.getBoundingClientRect();
-            const W = Math.max(r.width, 220);
-            const left = Math.max(
-                8,
-                Math.min(r.left, window.innerWidth - W - 8),
-            );
-            const top = up ? r.bottom - H : r.top;
-            const e = E.x;
-
-            // where the drop is when it is smallest: in the middle of the field
-            const dW = Math.min(46, r.width);
-            const dH = Math.min(46, r.height);
-            const dx = r.left + r.width / 2 - dW / 2;
-            const dy = r.top + r.height / 2 - dH / 2;
-
-            const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-            let x: number, y: number, w: number, h: number;
-
-            if (e < 0.22) {
-                const t = smoothstep(0, 0.22, e);
-                x = lerp(r.left, dx, t);
-                y = lerp(r.top, dy, t);
-                w = lerp(r.width, dW, t);
-                h = lerp(r.height, dH, t);
-            } else {
-                const u = (e - 0.22) / 0.78; // may pass 1: the overshoot
-                x = lerp(dx, left, u);
-                y = lerp(dy, top, u);
-                w = lerp(dW, W, u);
-                h = lerp(dH, H, u);
-            }
-
-            w = Math.max(w, 1);
-            h = Math.max(h, 1);
-            host.style.left = `${x.toFixed(2)}px`;
-            host.style.top = `${y.toFixed(2)}px`;
-            host.style.width = `${w.toFixed(2)}px`;
-            host.style.height = `${h.toFixed(2)}px`;
-            host.style.borderRadius = `${Math.min(w / 2, h / 2, 28).toFixed(2)}px`;
-            host.style.opacity = smoothstep(0, 0.05, e).toFixed(3);
-            host.style.visibility =
-                e > 0.002 || want.current ? 'visible' : 'hidden';
-
-            // the drop is blown out white while it grows, then clears to frosted glass
-            const white =
-                smoothstep(0.03, 0.2, e) * (1 - smoothstep(0.6, 0.97, e));
-            glow.style.opacity = (white * 0.94).toFixed(3);
-
-            // the options arrive blurred, sliding down into place
-            const seen = smoothstep(0.5, 0.88, e);
-            const sharp = smoothstep(0.55, 0.98, e);
-            const slide =
-                (1 - smoothstep(0.45, 1, e)) * Math.min(H * 0.55, 120);
-            const settled = e > 0.999 && Math.abs(E.v) < 0.01;
-            inner.style.width = `${W}px`;
-            inner.style.transform = settled
-                ? ''
-                : `translate(${((w - W) / 2).toFixed(2)}px, ${((h - H) / 2 - slide).toFixed(2)}px)`;
-            inner.style.opacity = seen < 0.999 ? seen.toFixed(3) : '';
-            inner.style.filter =
-                sharp < 0.999 ? `blur(${((1 - sharp) * 6).toFixed(2)}px)` : '';
-            inner.style.overflowY = settled ? 'auto' : 'hidden';
-            inner.classList.toggle(
-                'gs-scrollable',
-                settled && inner.scrollHeight > inner.clientHeight + 2,
-            );
-
-            const ready = e > 0.85 && want.current;
-            host.style.pointerEvents = ready ? 'auto' : 'none';
-
-            // the field melts into the drop: its own glass steps aside and its text blurs away
-            const on = want.current || e > 0.004 || E.v !== 0;
-            btn.classList.toggle('gs-goo-on', on);
-            const melt = 1 - smoothstep(0, 0.14, e);
-            const fade = on ? melt : 1;
-
-            for (const el of [
-                btn.querySelector<HTMLElement>('.gs-value'),
-                btn.querySelector<HTMLElement>('.gs-chevron'),
-            ]) {
-                if (el) {
-                    el.style.opacity = fade < 0.999 ? fade.toFixed(3) : '';
-                    el.style.filter =
-                        fade < 0.999
-                            ? `blur(${((1 - fade) * 5).toFixed(2)}px)`
-                            : '';
-                }
-            }
-
-            // closing: the drop pulls toward the field and leaves a small tail pointing at it
-            const tailEl = tail.current;
-
-            if (tailEl) {
-                const k = want.current
-                    ? 0
-                    : smoothstep(0.1, 0.3, e) * (1 - smoothstep(0.3, 0.62, e));
-                tailEl.style.opacity = k.toFixed(3);
-                tailEl.style.left = `${(x + w / 2 - 7).toFixed(2)}px`;
-                tailEl.style.top = `${(up ? y + h : y - 30 * k).toFixed(2)}px`;
-                tailEl.style.height = `${(30 * k).toFixed(2)}px`;
-                tailEl.style.transform = up ? 'scaleY(-1)' : '';
-            }
-        };
-
-        const loop = (now: number) => {
-            const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05);
-            last = now;
-            const p = want.current ? OPEN : CLOSE;
-
-            for (let left = dt; left > 0; left -= 1 / 240) {
-                step(
-                    E,
-                    want.current ? 1 : 0,
-                    p.k,
-                    p.c,
-                    Math.min(left, 1 / 240),
-                );
-
-                if (E.x < 0) {
-                    E.x = 0;
-                    E.v = 0;
-                }
-            }
-
-            draw();
-
-            if (
-                !want.current &&
-                E.x < 0.003 &&
-                Math.abs(E.v) < 0.05 &&
-                !finished
-            ) {
-                finished = true;
-                closeRef.current();
-
-                return;
-            }
-
-            raf = requestAnimationFrame(loop);
-        };
-
-        foldImpl.current = () => {
-            want.current = false;
-
-            if (reduce) {
-                E.x = 0;
-                E.v = 0;
-            }
-        };
-
-        if (reduce) {
-            E.x = 1;
-            pace = 1;
-        }
-
-        void pace;
-
-        // Keep the field where the panel has room to grow.
-        draw();
-        raf = requestAnimationFrame(loop);
-
-        return () => {
-            cancelAnimationFrame(raf);
-            btn.classList.remove('gs-goo-on');
-
-            for (const el of [
-                btn.querySelector<HTMLElement>('.gs-value'),
-                btn.querySelector<HTMLElement>('.gs-chevron'),
-            ]) {
-                if (el) {
-                    el.style.opacity = '';
-                    el.style.filter = '';
-                }
-            }
-        };
-    }, [field, n]);
 
     useEffect(() => {
         root.current
@@ -548,7 +283,7 @@ function Sheet({
         }
 
         onChoose(o);
-        foldImpl.current();
+        requestFold();
     };
 
     return (
@@ -625,7 +360,6 @@ function Sheet({
                     aria-hidden="true"
                 />
             </div>
-            <div ref={tail} className="gs-sheet-tail" aria-hidden="true" />
         </>
     );
 }

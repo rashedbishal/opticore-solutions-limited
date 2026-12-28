@@ -14,6 +14,7 @@ import {
     index,
     sendCustomEmail,
 } from '@/actions/App/Http/Controllers/Admin/SubscriptionController';
+import { QUIET } from '@/cms-glass/buttons';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CmsSuccessDialog } from '@/components/Admin/CmsSuccessDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -115,10 +116,7 @@ export default function CustomEmail({ subscriberCount }: Props) {
             />
 
             {/* Back */}
-            <Link
-                href={index.url()}
-                className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.15em] text-cyan-400/60 uppercase transition-colors hover:text-cyan-300"
-            >
+            <Link href={index.url()} className={QUIET}>
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to Subscriptions
             </Link>
@@ -245,7 +243,8 @@ export default function CustomEmail({ subscriberCount }: Props) {
                                             aria-label="Close"
                                             type="button"
                                             onClick={() => removeAttachment(i)}
-                                            className="ml-3 shrink-0 text-zinc-600 transition-colors hover:text-red-400"
+                                            data-icon="x"
+                                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-red-300"
                                         >
                                             <X className="h-3.5 w-3.5" />
                                         </button>

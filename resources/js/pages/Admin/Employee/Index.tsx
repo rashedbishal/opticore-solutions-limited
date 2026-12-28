@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { Settings } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -92,7 +93,7 @@ export default function EmployeeIndex({
                     {can.discipline && (
                         <Link
                             href="/admin/employees/discipline"
-                            className="text-sm text-cyan-300"
+                            className={QUIET}
                         >
                             Warnings
                         </Link>

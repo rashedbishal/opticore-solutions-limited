@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import LeadDetail from '@/components/Admin/Leads/LeadDetail';
 import LeadsLiveRefresh from '@/components/Admin/Leads/LeadsLiveRefresh';
@@ -77,10 +78,7 @@ export default function LeadShow({ lead, convertServices, ...options }: Props) {
             <LeadsLiveRefresh only={['lead']} />
             <h1 className="sr-only">{lead.name}</h1>
 
-            <Link
-                href={leadRoutes.index.url()}
-                className="inline-flex items-center gap-2 font-mono text-xs text-zinc-400 transition-colors hover:text-white"
-            >
+            <Link href={leadRoutes.index.url()} className={QUIET}>
                 <ArrowLeft className="h-4 w-4" /> All leads
             </Link>
             {convertServices && (

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { Loader2, Upload } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET_DANGER } from '@/cms-glass/buttons';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CARD, CARD_TITLE, INPUT, LABEL } from '@/components/Admin/Leads/ui';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -166,7 +167,7 @@ export default function CallingAppSettings({
                                         { preserveScroll: true },
                                     )
                                 }
-                                className="text-sm text-red-300 hover:underline"
+                                className={QUIET_DANGER}
                             >
                                 Remove
                             </button>
@@ -221,7 +222,7 @@ export default function CallingAppSettings({
                                         { preserveScroll: true },
                                     )
                                 }
-                                className="text-sm text-red-300 hover:underline"
+                                className={QUIET_DANGER}
                             >
                                 Remove
                             </button>
@@ -281,7 +282,7 @@ export default function CallingAppSettings({
                                     preserveScroll: true,
                                 })
                             }
-                            className="text-sm text-red-300 hover:underline"
+                            className={QUIET_DANGER}
                         >
                             Remove download
                         </button>

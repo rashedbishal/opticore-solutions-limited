@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { AlertCircle, ChevronLeft, Paperclip, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
@@ -289,7 +290,7 @@ export function TaskForm({
                             <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                                 Date
                             </label>
-                            <input
+                            <GlassDate
                                 aria-label="Date"
                                 type="date"
                                 name="date"
@@ -441,7 +442,8 @@ export function TaskForm({
                                             onClick={() =>
                                                 removeAttachment(idx)
                                             }
-                                            className="shrink-0 text-zinc-500 transition-colors hover:text-red-400"
+                                            data-icon="x"
+                                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-red-300"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </button>

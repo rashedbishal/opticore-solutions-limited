@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -65,7 +67,7 @@ export default function AuditLogIndex({
                         ['on', 'date', 'Day'],
                     ] as const
                 ).map(([field, type, label]) => (
-                    <input
+                    <GlassDate
                         key={field}
                         aria-label={label}
                         placeholder={label}
@@ -112,8 +114,18 @@ export default function AuditLogIndex({
             </ul>
 
             <div className="flex justify-between text-cyan-300">
-                {previous ? <Link href={previous}>← Newer</Link> : <span />}
-                {next && <Link href={next}>Older →</Link>}
+                {previous ? (
+                    <Link className={QUIET} href={previous}>
+                        ← Newer
+                    </Link>
+                ) : (
+                    <span />
+                )}
+                {next && (
+                    <Link className={QUIET} href={next}>
+                        Older →
+                    </Link>
+                )}
             </div>
         </div>
     );

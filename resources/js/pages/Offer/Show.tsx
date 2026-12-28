@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { ClientGlass } from '@/cms-glass/ClientGlass';
+import GlassDate from '@/cms-glass/GlassDate';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import AppLayout from '@/components/Layout/AppLayout';
 import useEchoReady from '@/hooks/useEchoReady';
@@ -1078,7 +1079,7 @@ function AdminView({ offer }: { offer: Offer }) {
                                     </span>
                                 </label>
                                 {hasExpiry && (
-                                    <input
+                                    <GlassDate
                                         aria-label="Offer expiry date"
                                         type="date"
                                         value={expiresAt}

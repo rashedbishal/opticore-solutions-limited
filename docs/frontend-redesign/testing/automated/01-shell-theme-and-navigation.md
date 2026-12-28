@@ -72,6 +72,8 @@ Signed in as: any. Start at: several pages. Playwright file: `e2e/frontend/01-na
 |    ✅    | 1.5.7 | Open three pages quickly one after another              | Only the last one is shown; no old content appears later                      | Playwright |
 |    ✅    | 1.5.8 | Open a page with a slow connection                      | The loading sign appears and buttons do not act twice                         | Playwright |
 |    ✅    | 1.5.9 | Press a link with the middle mouse button or Ctrl       | It opens in a new tab                                                         | Playwright |
+|    ✅    | 1.5.10 | Press every link in the side panel, one after another | Only the page changes; the side panel, header and background are never built again | Playwright |
+|    ✅    | 1.5.11 | Open a page that takes two seconds, then go back to the sections | Only the page part is veiled; the side panel and header stay clear; the panel folds into its button | Playwright |
 
 ## 1.6 Light and dark
 

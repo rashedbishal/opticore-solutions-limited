@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
@@ -100,7 +101,7 @@ export default function Paperwork({
                     </GlassSelect>
                     <button
                         type="button"
-                        className="text-xs text-red-300"
+                        className={QUIET_DANGER}
                         onClick={async () =>
                             (await askDelete(t.title)) &&
                             router.delete(routes.templates.destroy.url(t.id), {
@@ -155,10 +156,7 @@ export default function Paperwork({
                 </button>
             </div>
 
-            <Link
-                href={adminRoutes.employees.index.url()}
-                className="inline-block text-cyan-300"
-            >
+            <Link href={adminRoutes.employees.index.url()} className={QUIET}>
                 ← Employees
             </Link>
         </div>

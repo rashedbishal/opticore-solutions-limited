@@ -2,6 +2,7 @@ import type { PushState } from '@/components/Admin/Calling/push';
 import type { ReactNode } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import { enablePush, pushState } from '@/components/Admin/Calling/push';
 import StaffLayout from '@/components/Layout/StaffLayout';
 
@@ -93,7 +94,7 @@ export default function Alerts({ alerts, digest, pushKey }: Props) {
                         <button
                             type="button"
                             onClick={allowPush}
-                            className="font-bold text-cyan-700 dark:text-cyan-400"
+                            className={QUIET_SMALL}
                         >
                             {push === 'on'
                                 ? 'Notifications are on for this browser. Press to refresh.'
@@ -126,7 +127,7 @@ export default function Alerts({ alerts, digest, pushKey }: Props) {
                                 {a.url && (
                                     <a
                                         href={a.url}
-                                        className="ml-3 font-bold text-cyan-700 dark:text-cyan-400"
+                                        className={`${QUIET_SMALL} ml-3`}
                                     >
                                         Open
                                     </a>

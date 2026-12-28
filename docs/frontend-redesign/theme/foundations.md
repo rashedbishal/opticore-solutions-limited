@@ -115,8 +115,8 @@ It is CSS glass, not WebGL (`data-gl-skip`).
 | ≤ 640 px  | Modals get 28 px corners.                                                                                                                                                                             |
 
 The page header ([`cms-glass/11-shell.css:192`](../../../resources/css/cms-glass/11-shell.css#L192)): a `div` whose first child is
-an `h1` followed by actions becomes a wrapping flex row (title left, actions right). `PageIntro` puts an icon tile
-and one sentence above the title on the main screens. Long text and wide content never push the page sideways
+an `h1` followed by actions becomes a wrapping flex row (title left, actions right). (The icon
+and sentence that stood above the title were removed on 2026-12-27 as unnecessary.) Long text and wide content never push the page sideways
 (`overflow-x: clip` on `html`, `body`, `#app`).
 
 The top bar is sticky, so it keeps CSS glass. Under it, a **scroll edge** (`.cms-scroll-edge`) fades content into the

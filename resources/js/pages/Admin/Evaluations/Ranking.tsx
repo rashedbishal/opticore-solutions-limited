@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -127,7 +129,7 @@ export default function Ranking({
                 <h1 className="text-2xl font-bold text-white">
                     Department ranking
                 </h1>
-                <input
+                <GlassDate
                     type="month"
                     aria-label="Month"
                     value={period}
@@ -157,10 +159,7 @@ export default function Ranking({
                     />
                 ))}
             </ul>
-            <Link
-                href={adminRoutes.evaluations.index.url()}
-                className="inline-block text-cyan-300"
-            >
+            <Link href={adminRoutes.evaluations.index.url()} className={QUIET}>
                 ← Evaluations
             </Link>
         </div>

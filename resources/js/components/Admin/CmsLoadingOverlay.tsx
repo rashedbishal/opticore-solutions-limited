@@ -9,16 +9,19 @@ const BARS = Array.from({ length: 12 }, (_, i) => i);
 interface CmsLoadingOverlayProps {
     /** When set, overrides the router-driven visibility (e.g. a manual "Signing In" transition). */
     forceVisible?: boolean;
+    /** Cover only the page part it is placed in (which has to be `relative`): menus and headers stay clear and usable. */
+    page?: boolean;
 }
 
 /**
- * The page-change loader: a whole-screen frosted veil with the macOS/iOS spinner (12 rounded bars, a dark head
+ * The page-change loader: a frosted veil over the page part (never over the side panel or the header) with the macOS/iOS spinner (12 rounded bars, a dark head
  * moving clockwise with a fading trail, one turn a second) in the middle. Light veil with dark bars; with the dark
  * theme the veil is dark and the bars light. Shown by every Inertia visit that takes longer than 150 ms.
  * The veil stays in the page and is faded in and out with CSS; the look lives in `.cms-spinner*` in app.css.
  */
 export default function CmsLoadingOverlay({
     forceVisible,
+    page = false,
 }: CmsLoadingOverlayProps) {
     const [wanted, setWanted] = useState(false);
 
@@ -55,7 +58,7 @@ export default function CmsLoadingOverlay({
 
     return (
         <div
-            className="cms-spinner-veil"
+            className={`cms-spinner-veil ${page ? 'cms-spinner-page' : ''}`}
             data-shown={visible}
             role="status"
             aria-live="polite"

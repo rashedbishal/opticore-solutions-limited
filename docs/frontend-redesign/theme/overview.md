@@ -31,7 +31,10 @@ The two implementations share no code. The wave background exists twice:
 | Styles           | [`cms-glass.css`](../../../resources/css/cms-glass.css) → [`cms-glass/`](../../../resources/css/cms-glass/) (17 ordered partials, imported in their original order) | Converts the pages' old dark-theme classes into the light glass look, styles controls as CSS glass (used inside modals and as the fallback), and holds the layout shell (sidebar, header, phone layout).                                                                      |
 | Light only       | [`useCmsLight.ts`](../../../resources/js/cms-glass/useCmsLight.ts)                                                                                                  | Removes `dark` from `<html>` while a CMS screen is open and puts it back afterwards. Adds `cms-glass-root`. Feeds `--mx`/`--my` (pointer position) to buttons for the CSS hover light.                                                                                        |
 | Dropdown         | [`GlassSelect.tsx`](../../../resources/js/cms-glass/GlassSelect.tsx)                                                                                                | Drop-in replacement for `<select>` (77 files use it). Field melts into a drop that swells into a frosted panel of options.                                                                                                                                                    |
-| Dropdown physics | [`jelly.ts`](../../../resources/js/cms-glass/jelly.ts)                                                                                                              | The engine's button springs as a class, for the dropdown's pills.                                                                                                                                                                                                             |
+| Dropdown motion  | [`useGlassDrop.ts`](../../../resources/js/cms-glass/useGlassDrop.ts) | How a dropdown or picker comes out of its field and goes back. |
+| Date picker      | [`GlassDate.tsx`](../../../resources/js/cms-glass/GlassDate.tsx) | Drop-in replacement for `<input type="date">` (also month, time, datetime-local). |
+| Quiet buttons    | [`buttons.ts`](../../../resources/js/cms-glass/buttons.ts) | `QUIET`, `QUIET_SMALL`, `QUIET_DANGER`: the capsule shape for secondary buttons and links. |
+| Glass physics    | [`engine/physics.ts`](../../../resources/js/cms-glass/engine/physics.ts) | How far, how fast and how much each size of piece moves. |
 | Panel morph      | [`morphPanel.ts`](../../../resources/js/cms-glass/morphPanel.ts)                                                                                                    | A panel grows out of the button that opened it and folds back into it (the sidebar).                                                                                                                                                                                          |
 | Sidebar pill     | [`useSelectionPill.ts`](../../../resources/js/cms-glass/useSelectionPill.ts)                                                                                        | The selected sidebar item is one glass pill that travels between items.                                                                                                                                                                                                       |
 | Sidebar spill    | [`useSidebarSpill.ts`](../../../resources/js/cms-glass/useSidebarSpill.ts)                                                                                          | Colour from nearby content spills onto the sidebar's surface and shadow.                                                                                                                                                                                                      |
@@ -47,7 +50,7 @@ Per animation frame ([`GlassEngine.ts` `draw()`](../../../resources/js/cms-glass
 1. **Waves** are drawn into an offscreen texture at 0.6× the canvas size (`WAVE_SCALE`), then stretched to the
    screen.
 2. If any card ("sheet") is on the page, the waves are blurred twice more (¼ then ¹⁄₁₆ size) for the card glass.
-3. A half-size picture of the page's text, icons and coloured areas is painted (`buildProxy`). Glass rims reflect it.
+3. The page's text, icons and coloured areas are read as marks (`refreshMarks`), for the lens of a piece that lies over them.
 4. Each glass element is drawn as a quad around its box, back to front: pieces at rest, then reacting pieces, then
    the held piece last (`paintOrder`). Buttons and fields use the **button shader**; cards, tables and modals use
    the **sheet shader** (see [`material.md`](material.md)).
@@ -56,14 +59,18 @@ Per animation frame ([`GlassEngine.ts` `draw()`](../../../resources/js/cms-glass
 The element's own text stays real DOM on top of the canvas. The engine makes the element's background transparent
 (inline `!important`) so the canvas shows through.
 
-**Speed:** device pixel ratio is capped at `min(dpr, 1.25, √(600000 / (w × h)))`. When nothing is touched or moving
+**Speed:** device pixel ratio is capped at `min(dpr, 1.5, √(2.6M / (w × h)))`, and lowered further by `keepPace()` on
+a computer that cannot keep up. The glass canvas lies on the page (`.cms-glass-layer`, 140 px taller than the screen
+at both ends) and scrolls with it, so glass and text never come apart, even when a frame is late. The page is not read in
+the middle of a scroll. Measure a change with
+`e2e/audit/scroll.mjs`. When nothing is touched or moving
 for 800 ms, frames are drawn at half rate. Nothing is drawn while the tab is hidden.
 
 ## CMS: the two layers
 
 |                     | Page layer                                                 | Overlay layer                                                                                                              |
 | ------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Canvas              | `.cms-wave-bg canvas`, fixed, `z-index: 0`, under the page | `.cms-glass-overlay`, fixed, `z-index: 2147483001`, `pointer-events: none`, above everything                               |
+| Canvas              | Waves: `.cms-wave-bg canvas`, fixed. Glass: `.cms-glass-layer canvas`, moves with the page. Both under the page | `.cms-glass-overlay`, fixed, `z-index: 2147483001`, `pointer-events: none`, above everything but dropdowns and pickers                               |
 | Draws               | Waves + glass for everything **not** in a modal            | Only the **edges** (rim, gloss, touch light) of pieces **inside** a modal; the modal body keeps its CSS glass and CSS blur |
 | Marks elements with | `data-gl="ctl"` / `data-gl="panel"`                        | `data-gl-ov="ctl"` / `data-gl-ov="panel"`                                                                                  |
 | Started when        | always (client portal: scoped to `.cms-glass`, no overlay) | CMS and employee portal only                                                                                               |

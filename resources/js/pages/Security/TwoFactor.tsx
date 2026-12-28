@@ -1,4 +1,5 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { securityLayout } from '@/cms-glass/securityLayout';
 
@@ -203,14 +204,11 @@ export default function TwoFactor({
                 </button>
             </form>
 
-            <a
-                href="/screen/sessions"
-                className="block font-bold text-cyan-500"
-            >
+            <Link href="/screen/sessions" className={QUIET}>
                 Signed-in devices →
-            </a>
+            </Link>
 
-            <a href="/staff" className="block font-bold text-cyan-500">
+            <a href="/staff" className={QUIET}>
                 ← Back
             </a>
         </div>

@@ -2,6 +2,7 @@ import type { ImportSummary } from '@/pages/Admin/Leads/Imports';
 import type { ReactNode } from 'react';
 import { Link, usePoll } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import { QUIET } from '@/cms-glass/buttons';
 import { CARD } from '@/components/Admin/Leads/ui';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import leadRoutes from '@/routes/admin/leads';
@@ -55,10 +56,7 @@ export default function ImportReport({ import: imp, filter, rows }: Props) {
 
     return (
         <div className="relative space-y-6">
-            <Link
-                href={importRoutes.index.url()}
-                className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white"
-            >
+            <Link href={importRoutes.index.url()} className={QUIET}>
                 <ArrowLeft className="h-4 w-4" /> All imports
             </Link>
             <div>

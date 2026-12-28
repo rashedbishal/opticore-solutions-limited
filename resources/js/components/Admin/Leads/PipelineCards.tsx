@@ -17,6 +17,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import {
@@ -418,7 +419,7 @@ function DealForm({
             </label>
             <label className="block">
                 <span className={LABEL}>Expected close date</span>
-                <input
+                <GlassDate
                     type="date"
                     className={INPUT}
                     value={form.data.expected_close_date}
@@ -666,7 +667,7 @@ function TaskForm({
             </label>
             <label className="block">
                 <span className={LABEL}>Due date</span>
-                <input
+                <GlassDate
                     type="date"
                     className={INPUT}
                     value={form.data.due_date}
@@ -675,7 +676,7 @@ function TaskForm({
             </label>
             <label className="block">
                 <span className={LABEL}>Time (optional)</span>
-                <input
+                <GlassDate
                     type="time"
                     className={INPUT}
                     value={form.data.due_time}
@@ -844,7 +845,7 @@ export function CustomFieldsCard({
                                         ))}
                                     </GlassSelect>
                                 ) : (
-                                    <input
+                                    <GlassDate
                                         type={
                                             field.type === 'date'
                                                 ? 'date'

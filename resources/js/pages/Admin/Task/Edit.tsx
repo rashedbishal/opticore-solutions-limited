@@ -3,6 +3,8 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { Link, useForm } from '@inertiajs/react';
 import { ChevronLeft, Download, FileText, Paperclip } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { QUIET_DANGER } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
@@ -272,7 +274,7 @@ export default function EditTask({
                             >
                                 Date
                             </label>
-                            <input
+                            <GlassDate
                                 id="task-edit-date"
                                 aria-label="Date"
                                 type="date"
@@ -449,7 +451,7 @@ export default function EditTask({
 
                                         setData('image', null);
                                     }}
-                                    className="text-sm text-red-400 hover:text-red-300"
+                                    className={QUIET_DANGER}
                                 >
                                     Remove image
                                 </button>

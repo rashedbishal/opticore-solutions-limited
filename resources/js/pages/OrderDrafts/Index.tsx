@@ -1,6 +1,7 @@
 import type { FormEventHandler } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
+import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OrderTabs from '@/components/Orders/OrderTabs';
@@ -109,7 +110,7 @@ export default function OrderDraftsIndex({ drafts, services, limit }: Props) {
                             <div className="flex items-center gap-3">
                                 <Link
                                     href={orderDrafts.show.url(draft.id)}
-                                    className="text-sm font-bold text-cyan-500 hover:text-cyan-400"
+                                    className={QUIET}
                                 >
                                     Continue
                                 </Link>

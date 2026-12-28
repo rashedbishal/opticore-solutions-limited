@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { ask } from '@/lib/ask';
@@ -54,7 +55,7 @@ function OrderCard({ order }: { order: Order }) {
                 <p className="text-amber-300">Cancelled {order.cancelled}</p>
             )}
             {order.change_url && (
-                <a href={order.change_url} className="text-xs text-cyan-300">
+                <a href={order.change_url} className={QUIET_SMALL}>
                     Change the scope: write another quotation →
                 </a>
             )}
@@ -161,9 +162,9 @@ export default function Orders({ orders }: { orders: Order[] }) {
     return (
         <div className="mx-auto max-w-4xl space-y-4 text-sm text-zinc-300">
             <h1 className="text-2xl font-bold text-white">Confirmed orders</h1>
-            <a href="/admin/retainers" className="text-sm text-cyan-300">
+            <Link href="/admin/retainers" className={QUIET}>
                 Monthly retainers →
-            </a>
+            </Link>
             {message && <p className="text-red-400">{message}</p>}
             <ul className="space-y-2">
                 {orders.map((o) => (

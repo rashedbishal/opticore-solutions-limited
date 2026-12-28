@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -42,19 +43,19 @@ export default function InvoiceIndex({
             <h1 className="text-2xl font-bold text-white">Invoices</h1>
             <p className="text-xs text-zinc-500">
                 Older website sales are in{' '}
-                <a href="/admin/transactions" className="text-cyan-300">
+                <Link href="/admin/transactions" className="text-cyan-300">
                     Website payments
-                </a>{' '}
+                </Link>{' '}
                 and{' '}
-                <a href="/admin/orders" className="text-cyan-300">
+                <Link href="/admin/orders" className="text-cyan-300">
                     Website orders
-                </a>
+                </Link>
                 . New website purchases appear here as paid invoices.
             </p>
             <p className="text-sm">
                 <Link
                     href={adminRoutes.invoices.orders.index.url()}
-                    className="text-cyan-300"
+                    className={QUIET}
                 >
                     Orders: cancel, refund or pause →
                 </Link>

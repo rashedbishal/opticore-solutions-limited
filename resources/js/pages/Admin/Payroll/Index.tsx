@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -81,7 +82,7 @@ function SalaryRow({ e }: { e: Props['employees'][number] }) {
                         <option value="cash">Cash</option>
                         <option value="both">Both</option>
                     </GlassSelect>
-                    <input
+                    <GlassDate
                         aria-label="Effective from"
                         title="Effective from"
                         type="date"
@@ -198,7 +199,7 @@ export default function PayrollIndex({
                     ))}
                 </ul>
                 <div className="flex flex-wrap items-center gap-2">
-                    <input
+                    <GlassDate
                         aria-label="Month to pay"
                         type="month"
                         value={period}

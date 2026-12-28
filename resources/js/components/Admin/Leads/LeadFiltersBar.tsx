@@ -7,6 +7,7 @@ import type {
 import { router } from '@inertiajs/react';
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { INPUT, SELECT } from '@/components/Admin/Leads/ui';
 
@@ -119,14 +120,14 @@ export default function LeadFiltersBar({
                     ))}
                 </GlassSelect>
             )}
-            <input
+            <GlassDate
                 type="date"
                 aria-label="Added from"
                 className={`${INPUT} xl:w-40`}
                 value={filters.from}
                 onChange={(e) => apply({ from: e.target.value })}
             />
-            <input
+            <GlassDate
                 type="date"
                 aria-label="Added until"
                 className={`${INPUT} xl:w-40`}

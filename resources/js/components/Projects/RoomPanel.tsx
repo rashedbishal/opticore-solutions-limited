@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import MessageSearch from '@/components/MessageSearch';
 import VoiceButton from '@/components/Projects/VoiceButton';
@@ -121,7 +122,7 @@ export default function RoomPanel({
                             <button
                                 type="button"
                                 onClick={() => void translate(m.id)}
-                                className="text-xs text-cyan-500"
+                                className={QUIET_SMALL}
                             >
                                 Translate
                             </button>

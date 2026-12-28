@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { startCall } from '@/components/Calls/CallCenter';
 import StaffLayout from '@/components/Layout/StaffLayout';
@@ -102,7 +103,7 @@ function CallButtons({ people }: { people: { id: number; name: string }[] }) {
                                 video,
                             })
                         }
-                        className="disabled:opacity-40"
+                        className={QUIET_SMALL}
                     >
                         {video ? 'Video call' : 'Voice call'}
                     </button>
@@ -268,10 +269,7 @@ export default function StaffChat({
                             </div>
                         </details>
                     )}
-                    <Link
-                        href="/staff/call-check"
-                        className="text-xs font-bold text-cyan-700 dark:text-cyan-400"
-                    >
+                    <Link href="/staff/call-check" className={QUIET_SMALL}>
                         Check my computer for calls
                     </Link>
                     {calls.length > 0 && (
@@ -303,7 +301,7 @@ export default function StaffChat({
                             {/* phones show the list or the conversation, not both */}
                             <Link
                                 href="/staff/chat"
-                                className="text-sm font-bold text-cyan-700 sm:hidden dark:text-cyan-400"
+                                className={`${QUIET} sm:hidden`}
                             >
                                 ← All chats
                             </Link>
@@ -360,7 +358,7 @@ export default function StaffChat({
                                     )}
                                     <button
                                         type="button"
-                                        className="font-bold text-red-500"
+                                        className={QUIET_DANGER}
                                         onClick={async () =>
                                             (await ask('Leave this group?', {
                                                 yes: 'Leave group',

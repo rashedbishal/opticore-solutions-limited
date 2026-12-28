@@ -1,5 +1,6 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import { ask } from '@/lib/ask';
 
@@ -160,7 +161,7 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                 For the mobile app or your own scripts:
                 <button
                     type="button"
-                    className="mt-2 block font-bold text-cyan-700 dark:text-cyan-400"
+                    className={`${QUIET_SMALL} mt-2`}
                     onClick={async () =>
                         (await ask('Make a personal API token?', {
                             detail: 'It is shown once. Anyone with it can read your tasks, alerts, leave and payslips.',
@@ -237,12 +238,9 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                 </dl>
             )}
             <ProtectedDetails />
-            <a
-                href="/two-factor/setup"
-                className="mt-8 block text-sm font-bold text-cyan-700 dark:text-cyan-400"
-            >
+            <Link href="/two-factor/setup" className={`${QUIET} mt-8`}>
                 Two-step sign-in →
-            </a>
+            </Link>
         </>
     );
 }

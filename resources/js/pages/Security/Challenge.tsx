@@ -1,4 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 
 export default function Challenge() {
     const form = useForm({ code: '' });
@@ -40,14 +41,14 @@ export default function Challenge() {
                 </button>
                 <button
                     type="button"
-                    className="w-full py-2.5 text-xs font-bold text-cyan-700 dark:text-cyan-400"
+                    className={`${QUIET_SMALL} w-full`}
                     onClick={() => router.post('/two-factor/email')}
                 >
                     Email me a code instead
                 </button>
                 <button
                     type="button"
-                    className="w-full py-2.5 text-xs text-theme-muted"
+                    className={`${QUIET_SMALL} w-full`}
                     onClick={() => router.post('/staff/logout')}
                 >
                     Sign out

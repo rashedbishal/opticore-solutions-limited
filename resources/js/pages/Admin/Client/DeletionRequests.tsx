@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
 import { ask } from '@/lib/ask';
@@ -58,7 +59,7 @@ function Row({ item }: { item: Request }) {
                     <button
                         type="button"
                         disabled={!note}
-                        className="text-cyan-300 disabled:opacity-40"
+                        className={QUIET_SMALL}
                         onClick={() =>
                             router.post(
                                 `/admin/clients/deletion-requests/${item.id}/refuse`,

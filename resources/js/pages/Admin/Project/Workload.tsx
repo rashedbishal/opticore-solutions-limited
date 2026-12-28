@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 interface Row {
@@ -21,7 +22,7 @@ export default function Workload({
 }) {
     return (
         <div className="mx-auto max-w-4xl space-y-4 text-sm text-zinc-300">
-            <Link href="/admin/projects" className="text-cyan-300">
+            <Link href="/admin/projects" className={QUIET}>
                 ← Projects
             </Link>
             <h1 className="text-2xl font-bold text-white">Workload</h1>

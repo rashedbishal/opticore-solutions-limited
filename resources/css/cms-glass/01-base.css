@@ -28,6 +28,22 @@
     height: 100%;
 }
 
+.cms-glass-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.cms-glass-layer canvas {
+    display: block;
+    max-width: none;
+}
+/* the glass canvas is placed against the whole CMS area */
+.cms-glass:has(> .cms-glass-layer) {
+    position: relative;
+}
+
 /* The colours of the brand guideline (December 2026, docs/frontend-redesign/brand.md). The CMS's base colour is the
    Electric Blue of the primary buttons; the violet the pages were written with is remapped to it, so labels, table
    headers, links and accents follow without editing the pages. The tag colours: indigo is Electric Blue, purple is

@@ -318,7 +318,7 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
     const categoryKeys = Object.keys(grouped);
 
     return (
-        <AdminLayout title="Review Control">
+        <>
             <CmsDeleteDialog
                 open={deleteTarget !== null}
                 name={deleteName}
@@ -396,11 +396,13 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
                     </div>
                 )}
             </div>
-        </AdminLayout>
+        </>
     );
 }
 
-ClientReviewIndex.layout = (page: React.ReactNode) => page;
+ClientReviewIndex.layout = (page: React.ReactNode) => (
+    <AdminLayout title="Review Control">{page}</AdminLayout>
+);
 
 export default ClientReviewIndex;
 
@@ -534,5 +536,3 @@ function CategorySection({
         </div>
     );
 }
-
-ClientReviewIndex.layout = (page: any) => page;

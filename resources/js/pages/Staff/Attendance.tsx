@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import StatusChip from '@/components/UI/StatusChip';
@@ -180,7 +181,7 @@ export default function StaffAttendance({
                         >
                             Day
                         </label>
-                        <input
+                        <GlassDate
                             id="work_date"
                             type="date"
                             value={form.data.work_date}
@@ -204,7 +205,7 @@ export default function StaffAttendance({
                                 >
                                     Started at
                                 </label>
-                                <input
+                                <GlassDate
                                     id="new_start"
                                     type="time"
                                     value={form.data.new_start}
@@ -224,7 +225,7 @@ export default function StaffAttendance({
                                 >
                                     Ended at
                                 </label>
-                                <input
+                                <GlassDate
                                     id="new_end"
                                     type="time"
                                     value={form.data.new_end}
@@ -298,7 +299,7 @@ export default function StaffAttendance({
                     For the record only. Extra hours are not paid.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                    <input
+                    <GlassDate
                         aria-label="Day of the extra hours"
                         type="date"
                         value={more.data.work_date}

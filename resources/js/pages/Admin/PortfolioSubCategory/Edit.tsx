@@ -2,6 +2,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Film, ImageIcon, Minus, Trash2, Upload, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -352,7 +353,7 @@ export default function PortfolioSubCategoryEdit({
                                 onClick={() =>
                                     setData('slug', slugify(data.name))
                                 }
-                                className="text-[11px] font-medium text-violet-400/60 transition-colors hover:text-violet-300"
+                                className={QUIET_SMALL}
                             >
                                 ↺ Regenerate from name
                             </button>

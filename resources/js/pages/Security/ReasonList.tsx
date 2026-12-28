@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { QUIET } from '@/cms-glass/buttons';
 import { securityLayout } from '@/cms-glass/securityLayout';
 
 export default function ReasonList({
@@ -42,7 +43,7 @@ export default function ReasonList({
                     </li>
                 ))}
             </ul>
-            <a href="/admin" className="mt-6 block font-bold text-cyan-500">
+            <a href="/admin" className={`${QUIET} mt-6`}>
                 ← Back
             </a>
         </div>

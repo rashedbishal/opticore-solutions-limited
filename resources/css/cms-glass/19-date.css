@@ -1,0 +1,238 @@
+/* ---------- Date, month and time fields (GlassDate): the browser's own field with the theme's picker ---------- */
+.gd-field {
+    position: relative;
+    display: inline-block;
+    min-width: 0;
+    vertical-align: middle;
+}
+.gd-field[class*='w-full'],
+[class*='flex-col'] > .gd-field {
+    display: block;
+}
+.gd-field > .gd-input {
+    width: 100%;
+    padding-right: 42px !important;
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
+}
+.gd-input::-webkit-calendar-picker-indicator {
+    display: none !important;
+}
+.gd-input::-webkit-date-and-time-value {
+    text-align: left;
+}
+.gd-open {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    min-height: 0 !important;
+    border-radius: 12px;
+    color: #565773;
+    cursor: pointer;
+}
+.gd-open:hover {
+    color: #2452d9;
+}
+.gd-open:focus-visible,
+.gd-sheet :is(button):focus-visible {
+    outline: 2px solid rgba(36, 82, 217, 0.8);
+    outline-offset: -2px;
+}
+.gd-open:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.gd-icon {
+    width: 18px;
+    height: 18px;
+}
+@media (pointer: coarse) {
+    .gd-open {
+        width: 100%;
+        justify-content: flex-end;
+        padding-right: 12px;
+    }
+}
+.gd-field.gs-goo-on > .gd-input {
+    pointer-events: none;
+}
+.gd-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+}
+.gd-sheet button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.gd-head,
+.gd-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.gd-foot {
+    margin-top: auto;
+}
+.gd-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+}
+.gd-sheet .gd-title {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+.gd-sheet .gd-title:disabled {
+    cursor: default;
+}
+.gd-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    justify-items: center;
+}
+.gd-week {
+    padding: 4px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #565773;
+}
+.gd-sheet .gd-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    max-width: 100%;
+    height: 40px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+.gd-twelve {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: space-evenly;
+}
+.gd-sheet .gd-twelve .gd-cell {
+    width: 100%;
+    height: 48px;
+    border-radius: 24px;
+}
+.gd-cell[data-other='true'] {
+    color: #6b6d86;
+}
+.gd-cell[data-today='true'] {
+    box-shadow: inset 0 0 0 1.5px rgba(36, 82, 217, 0.55);
+}
+@media (hover: hover) {
+    .gd-sheet
+        :is(.gd-cell, .gd-tool, .gd-title, .gd-action):hover:not(
+            :disabled,
+            [aria-disabled='true']
+        ) {
+        background: rgba(255, 255, 255, 0.6);
+        box-shadow:
+            inset 0 1px 1px rgba(255, 255, 255, 0.9),
+            0 3px 8px -3px rgba(20, 20, 26, 0.22);
+    }
+}
+.gd-sheet .gd-cell:is([aria-pressed='true'], [aria-selected='true']) {
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(180deg, #4a72e8, #2452d9);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.5),
+        0 5px 12px -5px rgba(36, 82, 217, 0.7);
+}
+.gd-cell[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: not-allowed !important;
+}
+.gd-clock {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    min-height: 0;
+}
+.gd-column {
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(
+        transparent,
+        #000 14%,
+        #000 86%,
+        transparent
+    );
+    mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+    padding: 14px 0;
+}
+.gd-sheet .gd-column .gd-cell {
+    width: 100%;
+}
+.gd-sheet .gd-action {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2452d9;
+}
+.gd-main {
+    margin-left: auto;
+}
+html.dark .gd-open,
+html.dark .gd-sheet :is(.gd-week, .gd-cell[data-other='true']) {
+    color: #a9afc6;
+}
+html.dark .gd-sheet .gd-action {
+    color: #9db6ff;
+}
+@media (hover: hover) {
+    html.dark
+        .gd-sheet
+        :is(.gd-cell, .gd-tool, .gd-title, .gd-action):hover:not(
+            :disabled,
+            [aria-disabled='true'],
+            [aria-pressed='true'],
+            [aria-selected='true']
+        ) {
+        background: rgba(255, 255, 255, 0.14);
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+}
+/* a phone on its side: the calendar is taller than the screen, so its rows draw closer together */
+@media (max-height: 420px) {
+    .gd-body {
+        gap: 2px;
+        padding: 8px 12px;
+    }
+    .gd-sheet .gd-days .gd-cell {
+        height: 34px;
+    }
+    .gd-sheet .gd-twelve .gd-cell {
+        height: 40px;
+    }
+}

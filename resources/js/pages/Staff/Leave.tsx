@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import StatusChip from '@/components/UI/StatusChip';
@@ -93,7 +95,7 @@ export default function StaffLeave({
                                             { preserveScroll: true },
                                         )
                                     }
-                                    className="font-bold text-cyan-700 dark:text-cyan-400"
+                                    className={QUIET_SMALL}
                                 >
                                     {h.taken ? 'Give back' : 'Take it'}
                                 </button>
@@ -209,7 +211,7 @@ export default function StaffLeave({
                         >
                             First day
                         </label>
-                        <input
+                        <GlassDate
                             id="from_date"
                             type="date"
                             value={form.data.from_date}
@@ -231,7 +233,7 @@ export default function StaffLeave({
                         >
                             Last day
                         </label>
-                        <input
+                        <GlassDate
                             id="to_date"
                             type="date"
                             value={form.data.to_date}
@@ -340,7 +342,7 @@ export default function StaffLeave({
                                     l.status === 'approved') && (
                                     <button
                                         type="button"
-                                        className="text-xs font-bold text-red-500"
+                                        className={QUIET_DANGER}
                                         onClick={() =>
                                             post(`/staff/leave/${l.id}/cancel`)
                                         }

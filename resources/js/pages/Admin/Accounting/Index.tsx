@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { ask, askWhy } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -106,7 +108,7 @@ function YearClose({ lock }: { lock?: Lock }) {
                 : 'No year closed. '}
             <button
                 type="button"
-                className="text-cyan-300"
+                className={QUIET_SMALL}
                 onClick={async () => {
                     if (
                         !(await ask(
@@ -154,7 +156,7 @@ function YearClose({ lock }: { lock?: Lock }) {
                     <button
                         type="button"
                         disabled={!reason}
-                        className="ml-1 text-cyan-300 disabled:opacity-40"
+                        className={`${QUIET_SMALL} ml-1`}
                         onClick={() =>
                             router.post(
                                 '/admin/accounting/reopen-books',
@@ -184,7 +186,7 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
                 </h1>
                 <label>
                     From
-                    <input
+                    <GlassDate
                         type="date"
                         defaultValue={from}
                         onBlur={(e) =>
@@ -196,7 +198,7 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
                 </label>
                 <label>
                     To
-                    <input
+                    <GlassDate
                         type="date"
                         defaultValue={to}
                         onBlur={(e) =>
@@ -221,22 +223,22 @@ export default function AccountingIndex({ from, to, report, lock }: Props) {
                 </button>
                 <a
                     href={routes.journal.export.url({ query: { from, to } })}
-                    className="text-cyan-300"
+                    className={QUIET}
                 >
                     Export CSV
                 </a>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <Link href="/admin/accounting/review" className="text-cyan-300">
+                <Link href="/admin/accounting/review" className={QUIET}>
                     Accountant review →
                 </Link>
-                <Link href="/admin/accounting/profit" className="text-cyan-300">
+                <Link href="/admin/accounting/profit" className={QUIET}>
                     Profit by… →
                 </Link>
-                <Link href={routes.bank.index.url()} className="text-cyan-300">
+                <Link href={routes.bank.index.url()} className={QUIET}>
                     Bank →
                 </Link>
-                <Link href={routes.journal.url()} className="text-cyan-300">
+                <Link href={routes.journal.url()} className={QUIET}>
                     Journal and accounts →
                 </Link>
             </div>

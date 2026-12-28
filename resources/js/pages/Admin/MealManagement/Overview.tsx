@@ -21,6 +21,7 @@ import {
 import { useMemo, useState } from 'react';
 import MealManagementController from '@/actions/App/Http/Controllers/Admin/MealManagementController';
 import MealReportController from '@/actions/App/Http/Controllers/Admin/MealReportController';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import {
@@ -536,7 +537,7 @@ export default function MealManagementOverview({
                                 >
                                     Opens At
                                 </label>
-                                <input
+                                <GlassDate
                                     id="meal-management-overview-opens-at"
                                     aria-label="Opens At"
                                     type="time"
@@ -557,7 +558,7 @@ export default function MealManagementOverview({
                                 >
                                     Locks At
                                 </label>
-                                <input
+                                <GlassDate
                                     id="meal-management-overview-locks-at"
                                     aria-label="Locks At"
                                     type="time"
@@ -703,7 +704,7 @@ export default function MealManagementOverview({
                                 >
                                     Start Date
                                 </label>
-                                <input
+                                <GlassDate
                                     id="meal-management-overview-start-date"
                                     aria-label="Start Date"
                                     type="date"
@@ -724,7 +725,7 @@ export default function MealManagementOverview({
                                 >
                                     End Date
                                 </label>
-                                <input
+                                <GlassDate
                                     id="meal-management-overview-end-date"
                                     aria-label="End Date"
                                     type="date"
@@ -808,7 +809,7 @@ export default function MealManagementOverview({
                             >
                                 Date
                             </label>
-                            <input
+                            <GlassDate
                                 id="meal-management-overview-date"
                                 aria-label="Date"
                                 type="date"

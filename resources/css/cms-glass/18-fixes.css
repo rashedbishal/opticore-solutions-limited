@@ -92,30 +92,6 @@
     }
 }
 
-/* The intro strip above a page (PageIntro) is drawn at the layout's width, but many pages centre a narrower column
-   of their own (forms read better short): the strip takes that column's width, so the two share their edges. */
-.cms-glass main > div:has(> .mx-auto.max-w-xl) > .cms-intro {
-    max-width: var(--container-xl);
-}
-.cms-glass main > div:has(> .mx-auto.max-w-2xl) > .cms-intro {
-    max-width: var(--container-2xl);
-}
-.cms-glass main > div:has(> .mx-auto.max-w-3xl) > .cms-intro {
-    max-width: var(--container-3xl);
-}
-.cms-glass main > div:has(> .mx-auto.max-w-4xl) > .cms-intro {
-    max-width: var(--container-4xl);
-}
-.cms-glass main > div:has(> .mx-auto.max-w-5xl) > .cms-intro {
-    max-width: var(--container-5xl);
-}
-.cms-glass main > div:has(> .mx-auto.max-w-6xl) > .cms-intro {
-    max-width: var(--container-6xl);
-}
-.cms-glass main > div:has(> .mx-auto[class*='max-w-']) > .cms-intro {
-    margin-inline: auto;
-}
-
 /* Without WebGL the main (blue) and delete (red) buttons lost their fallback colour: the plain glass button's rule is
    more specific than the fallback in 15-tint.css, so their white label sat on white glass. Same colours, stronger
    selector. */
@@ -374,4 +350,35 @@ html:not(.cms-gl)
 /* the initial in the sidebar's round badge: white on blue */
 .cms-side-user .rounded-full.text-white {
     color: #fff !important;
+}
+
+/* every "Choose file" button is a capsule, like the other blue buttons */
+.cms-glass input[type='file']::file-selector-button {
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #4a72e8, #2452d9);
+    color: #fff;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+}
+
+/* While the next page is on its way only the page part is veiled: the side panel and the header stay clear, still and
+   usable. The spinner stays in the middle of the screen however long the page is. */
+.cms-spinner-veil.cms-spinner-page {
+    position: absolute;
+    z-index: 19; /* over the page and what is held on it, under the scroll edge and the header */
+    align-items: flex-start;
+}
+.cms-spinner-page > .cms-spinner {
+    position: sticky;
+    top: calc(50vh - var(--d) / 2);
+}
+/* client portal, dark: the page part is a see-through layer of its own, where a backdrop blur is laid over the sharp
+   words instead of replacing them; there the page itself is blurred under the veil */
+.client-glass-dark > .cms-spinner-page {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.client-glass-dark > .cms-spinner-page[data-shown='true'] ~ * {
+    filter: blur(10px);
 }

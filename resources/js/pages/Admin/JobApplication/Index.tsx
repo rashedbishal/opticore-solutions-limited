@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { Download, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { DeleteAction } from '@/components/Admin/RowActions';
@@ -59,7 +60,7 @@ function ApplicationNotes({ application }: { application: JobApplication }) {
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="text-xs text-cyan-400/80 hover:text-cyan-300"
+                className={QUIET_SMALL}
             >
                 {open ? 'Hide notes' : application.notes ? 'Notes ●' : 'Notes'}
             </button>
@@ -265,7 +266,7 @@ export default function JobApplicationIndex({
                                                 href={application.portfolio_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-1.5 text-sm text-cyan-400/80 transition-colors hover:text-cyan-300"
+                                                className={QUIET_SMALL}
                                             >
                                                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                                                 <span className="max-w-[12rem] truncate">
@@ -324,7 +325,7 @@ export default function JobApplicationIndex({
                                                     application.id,
                                                 )}
                                                 title={`Download ${application.resume_original_name}`}
-                                                className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-cyan-400/70 transition-colors hover:text-cyan-300"
+                                                className={QUIET_SMALL}
                                             >
                                                 <Download className="h-4 w-4" />{' '}
                                                 Resume

@@ -1,6 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -112,14 +113,11 @@ export default function ProjectIndex({
                 <h1 className="text-2xl font-bold text-white">Projects</h1>
                 <Link
                     href={adminRoutes.projects.templates.index.url()}
-                    className="text-sm text-cyan-300"
+                    className={QUIET}
                 >
                     Work templates →
                 </Link>
-                <Link
-                    href="/admin/projects/workload"
-                    className="text-sm text-cyan-300"
-                >
+                <Link href="/admin/projects/workload" className={QUIET}>
                     Workload →
                 </Link>
             </div>

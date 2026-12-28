@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Loader2, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -316,7 +317,7 @@ export default function Templates({
                                         exampleMessengerBody,
                                     )
                                 }
-                                className="text-xs text-cyan-300 hover:underline"
+                                className={QUIET_SMALL}
                             >
                                 Use the example text
                             </button>

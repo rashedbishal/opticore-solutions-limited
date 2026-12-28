@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -53,7 +55,7 @@ function BillRow({ bill }: { bill: Bill }) {
                 {bill.has_file && (
                     <a
                         href={routes.bills.file.url(bill.id)}
-                        className="text-xs text-cyan-300"
+                        className={QUIET_SMALL}
                     >
                         Bill file
                     </a>
@@ -110,7 +112,7 @@ function BillRow({ bill }: { bill: Bill }) {
                 {bill.status === 'unpaid' && (
                     <button
                         type="button"
-                        className="text-xs text-red-300"
+                        className={QUIET_DANGER}
                         onClick={() =>
                             router.post(
                                 routes.bills.void.url(bill.id),
@@ -265,7 +267,7 @@ export default function Vendors({ projects, vendors, bills }: Props) {
                 />
                 <label className="text-xs text-zinc-400">
                     Bill date
-                    <input
+                    <GlassDate
                         type="date"
                         value={form.data.issued_on}
                         onChange={(e) =>
@@ -276,7 +278,7 @@ export default function Vendors({ projects, vendors, bills }: Props) {
                 </label>
                 <label className="text-xs text-zinc-400">
                     Due date
-                    <input
+                    <GlassDate
                         type="date"
                         value={form.data.due_on}
                         onChange={(e) => form.setData('due_on', e.target.value)}
@@ -344,10 +346,7 @@ export default function Vendors({ projects, vendors, bills }: Props) {
                 </div>
             </div>
 
-            <Link
-                href={adminRoutes.expenses.index.url()}
-                className="inline-block text-sm text-cyan-300"
-            >
+            <Link href={adminRoutes.expenses.index.url()} className={QUIET}>
                 ← Staff expenses
             </Link>
         </div>

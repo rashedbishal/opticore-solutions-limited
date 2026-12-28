@@ -2,6 +2,8 @@ import type { Winners } from '@/components/Evaluations/WinnersCard';
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET, QUIET_DANGER } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import WinnersCard from '@/components/Evaluations/WinnersCard';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -137,7 +139,7 @@ function Markers({
                     {open && (
                         <button
                             type="button"
-                            className="ml-2 text-red-300"
+                            className={`${QUIET_DANGER} ml-2`}
                             onClick={async () =>
                                 (await askDelete(m.name, 'Remove')) &&
                                 router.delete(
@@ -227,13 +229,13 @@ export default function EvaluationsIndex({
                 <h1 className="text-2xl font-bold text-white">Evaluations</h1>
                 <Link
                     href={routes.ranking.index.url()}
-                    className="ml-auto text-sm text-cyan-300"
+                    className={`${QUIET} ml-auto`}
                 >
                     Department ranking →
                 </Link>
                 <label className="text-sm text-zinc-300">
                     Month
-                    <input
+                    <GlassDate
                         type="month"
                         value={period}
                         onChange={(e) =>

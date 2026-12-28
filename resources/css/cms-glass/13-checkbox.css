@@ -117,3 +117,11 @@
         rgba(255, 255, 255, 0.08)
     ) !important;
 }
+
+/* a box without its words round it (a row in a table) keeps its size, but a finger can land beside it */
+.cms-glass
+    :is(input[type='checkbox'], input[type='radio']):not(label *)::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+}

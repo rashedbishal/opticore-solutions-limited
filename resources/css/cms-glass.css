@@ -21,3 +21,4 @@
 @import './cms-glass/16-shell-extras.css'; /* scroll edge, sidebar spill, light/dark flip, sidebar pill, dropdown list */
 @import './cms-glass/17-shapes.css'; /* field shapes, icon-only buttons, modal scrollbars */
 @import './cms-glass/18-fixes.css'; /* fixes to the theme's own rules: consistent table rows, ... */
+@import './cms-glass/19-date.css'; /* date, month and time fields with the theme's picker */

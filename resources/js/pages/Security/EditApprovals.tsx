@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import { securityLayout } from '@/cms-glass/securityLayout';
 
 interface Item {
@@ -32,11 +33,16 @@ export default function EditApprovals({ requests }: { requests: Item[] }) {
                                 ' · approved, not yet done'}
                         </p>
                         <div className="mt-2 flex gap-4 font-bold text-cyan-500">
-                            {r.url && <a href={r.url}>Open</a>}
+                            {r.url && (
+                                <a className={QUIET_SMALL} href={r.url}>
+                                    Open
+                                </a>
+                            )}
                             {!r.mine &&
                                 r.status === 'pending' &&
                                 [true, false].map((approve) => (
                                     <button
+                                        className={QUIET_SMALL}
                                         key={String(approve)}
                                         type="button"
                                         onClick={() =>
@@ -54,7 +60,7 @@ export default function EditApprovals({ requests }: { requests: Item[] }) {
                     </li>
                 ))}
             </ul>
-            <a href="/admin" className="mt-6 block font-bold text-cyan-500">
+            <a href="/admin" className={`${QUIET} mt-6`}>
                 ← Back
             </a>
         </div>

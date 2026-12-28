@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
+import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
@@ -36,7 +38,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
 
     return (
         <div className="mx-auto max-w-4xl space-y-5 text-sm text-zinc-300">
-            <Link href="/admin/service-orders" className="text-cyan-300">
+            <Link href="/admin/service-orders" className={QUIET}>
                 ← Orders
             </Link>
             <h1 className="text-2xl font-bold text-white">Retainers</h1>
@@ -98,7 +100,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
                 />
                 <label>
                     Starts
-                    <input
+                    <GlassDate
                         type="date"
                         value={form.data.starts_on}
                         onChange={(e) =>
@@ -109,7 +111,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
                 </label>
                 <label>
                     Ends (optional)
-                    <input
+                    <GlassDate
                         type="date"
                         value={form.data.ends_on}
                         onChange={(e) =>
@@ -172,7 +174,7 @@ export default function Retainers({ retainers, orders, templates }: Props) {
                                     { preserveScroll: true },
                                 )
                             }
-                            className="mt-1 text-xs text-cyan-300"
+                            className={`${QUIET_SMALL} mt-1`}
                         >
                             {r.is_active ? 'Stop it' : 'Start it again'}
                         </button>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { DatabaseBackup, Download, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -69,35 +70,23 @@ export default function ConfigurationIndex() {
             <p className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 <Link
                     href={adminRoutes.configuration.agency.edit.url()}
-                    className="text-cyan-300"
+                    className={QUIET}
                 >
                     Agency settings (alert timings, limits) →
                 </Link>
-                <Link
-                    href="/admin/configuration/messages"
-                    className="text-cyan-300"
-                >
+                <Link href="/admin/configuration/messages" className={QUIET}>
                     Email wording →
                 </Link>
-                <Link
-                    href="/admin/configuration/terms"
-                    className="text-cyan-300"
-                >
+                <Link href="/admin/configuration/terms" className={QUIET}>
                     General terms →
                 </Link>
                 {isMother && (
-                    <Link
-                        href="/admin/configuration/modules"
-                        className="text-cyan-300"
-                    >
+                    <Link href="/admin/configuration/modules" className={QUIET}>
                         Module switches →
                     </Link>
                 )}
                 {isMother && (
-                    <Link
-                        href="/admin/configuration/restore"
-                        className="text-cyan-300"
-                    >
+                    <Link href="/admin/configuration/restore" className={QUIET}>
                         Restore a backup →
                     </Link>
                 )}

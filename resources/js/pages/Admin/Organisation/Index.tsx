@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
@@ -357,7 +358,7 @@ export default function OrganisationIndex({
                 </h1>
                 <Link
                     href={adminRoutes.employees.index.url()}
-                    className="text-sm text-cyan-300"
+                    className={QUIET}
                 >
                     ← Employees
                 </Link>
