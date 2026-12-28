@@ -152,7 +152,7 @@ export default function StaffChat({
             <h1 className="text-3xl font-black">Chat</h1>
             {echoReady && room && <Listener roomId={room.id} />}
 
-            <div className="staff-chat mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[14rem_minmax(0,1fr)]">
+            <div className="portal-chat mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[14rem_minmax(0,1fr)]">
                 <aside
                     className={`neo-panel space-y-3 rounded-2xl p-4 text-sm ${room ? 'max-sm:hidden' : ''}`}
                 >

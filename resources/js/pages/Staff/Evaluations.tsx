@@ -160,7 +160,7 @@ export default function StaffEvaluations({
             <div
                 className={
                     asked.length > 0 || team.length > 0 || rollups.year
-                        ? 'staff-split'
+                        ? 'portal-split'
                         : ''
                 }
             >

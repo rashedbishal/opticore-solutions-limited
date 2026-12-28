@@ -91,23 +91,49 @@ test.describe('staff', () => {
 test.describe('client', () => {
     test.use(as('client'));
 
-    test('1.4.3 every header link opens its page', async ({ page }) => {
+    const panel = (page: Page) =>
+        page.getByRole('navigation', { name: 'My workspace' });
+
+    test('1.4.3 every panel item opens its page and is marked', async ({
+        page,
+    }) => {
+        test.setTimeout(90_000);
         await open(page, '/dashboard');
-        const links = page.locator('header nav a:visible');
-        const hrefs = await links.evaluateAll((all) =>
-            all.map((a) => a.getAttribute('href') ?? ''),
-        );
+        const hrefs = await panel(page)
+            .locator('a')
+            .evaluateAll((all) => all.map((a) => a.getAttribute('href') ?? ''));
         expect(hrefs.length).toBeGreaterThanOrEqual(6);
+        const pill = page.locator('#client-menu .cms-nav-pill');
 
         for (const href of hrefs) {
-            await open(page, '/dashboard');
-            await page
-                .locator(`header nav a[href="${href}"]:visible`)
-                .first()
-                .click();
+            const link = panel(page).locator(`a[href="${href}"]`);
+            await link.click();
             await expect(page).toHaveURL((url) => url.pathname === href);
             await expect(page.locator('h1').first()).toBeAttached();
             await expect(page).not.toHaveTitle(/40\d|500/);
+            await expect(link).toHaveAttribute('aria-current', 'page');
+            await expect
+                .poll(async () => {
+                    const [a, b] = await Promise.all([
+                        pill.boundingBox(),
+                        link.boundingBox(),
+                    ]);
+
+                    return a && b ? Math.abs(a.y - b.y) : 99;
+                })
+                .toBeLessThan(2);
+        }
+
+        // the website is one click away
+        const site = page.getByRole('navigation', { name: 'Our website' });
+
+        for (const href of await site
+            .locator('a')
+            .evaluateAll((all) =>
+                all.map((a) => a.getAttribute('href') ?? ''),
+            )) {
+            const reply = await page.request.get(href);
+            expect(reply.status(), href).toBe(200);
         }
     });
 
@@ -117,55 +143,52 @@ test.describe('client', () => {
         for (const width of [768, 820, 912, 1023]) {
             await page.setViewportSize({ width, height: 1100 });
             await open(page, '/dashboard');
-            await expect(
-                page.getByRole('button', { name: 'Open navigation menu' }),
-            ).toBeInViewport();
+            const button = page.locator('[aria-controls="client-menu"]');
+            await expect(button).toBeInViewport();
+            await button.click();
             const ratio = await page
-                .locator('header img:visible')
+                .locator('#client-menu img:visible')
                 .first()
-                .evaluate((el) => {
-                    const style = getComputedStyle(el);
-
-                    return (
-                        (el.clientWidth -
-                            parseFloat(style.paddingLeft) -
-                            parseFloat(style.paddingRight)) /
-                        (el.clientHeight -
-                            parseFloat(style.paddingTop) -
-                            parseFloat(style.paddingBottom))
-                    );
-                });
+                .evaluate((el) => el.clientWidth / el.clientHeight);
             // the file is 623 by 168
             expect(Math.abs(ratio - 623 / 168)).toBeLessThan(0.4);
         }
     });
 
-    test('1.4.5 on a phone, focus follows the menu', async ({ page }) => {
+    test('1.4.5 on a phone the menu closes after a choice, outside and with Escape', async ({
+        page,
+    }) => {
         await page.setViewportSize(PHONE);
         await open(page, '/dashboard');
-        await page
-            .getByRole('button', { name: 'Open navigation menu' })
-            .click();
-        await expect(
-            page.getByRole('button', { name: 'Close navigation menu' }),
-        ).toBeFocused();
-        await expect(page.getByText('Appearance')).toBeVisible();
-        await page.keyboard.press('Tab');
-        expect(
-            await page.evaluate(
-                () =>
-                    !!document.activeElement?.closest('.z-60') &&
-                    document.activeElement.tagName === 'A',
-            ),
-        ).toBe(true);
+        const button = page.locator('[aria-controls="client-menu"]');
+        const menu = page.locator('#client-menu');
+        const closed = async () => {
+            await expect(button).toHaveAttribute('aria-expanded', 'false');
+            await expect(menu).not.toBeInViewport();
+        };
+        await closed();
+
+        await button.click();
+        await expect(panel(page)).toBeInViewport();
+        await panel(page).getByRole('link', { name: 'My invoices' }).click();
+        await expect(page).toHaveURL(/\/invoices$/);
+        await closed();
+
+        await button.click();
+        await expect(panel(page)).toBeInViewport();
         await page.keyboard.press('Escape');
-        await expect(
-            page.getByRole('button', { name: 'Open navigation menu' }),
-        ).toBeFocused();
+        await closed();
+        await expect(button).toBeFocused();
+
+        await button.click();
+        await expect(panel(page)).toBeInViewport();
+        await page.mouse.click(PHONE.width - 12, PHONE.height / 2);
+        await closed();
     });
 
     test('1.4.6 every footer link leads to a real page', async ({ page }) => {
-        await open(page, '/dashboard');
+        // the portal has no footer of its own: the website's, as a signed-in client sees it
+        await open(page, '/old-web');
         const links = await page.locator('footer a').evaluateAll((all) =>
             all.map((a) => ({
                 href: (a as HTMLAnchorElement).href,
@@ -209,22 +232,23 @@ test.describe('client', () => {
         }
     });
 
-    test('1.4.7 on a very tall screen the footer stands at the bottom', async ({
+    test('1.4.7 on a very tall screen the portal fills the screen', async ({
         page,
     }) => {
         await page.setViewportSize({ width: 1440, height: 3200 });
-        await open(page, '/profile');
+        await open(page, '/invoices');
         await expect
             .poll(() =>
-                page.evaluate(() => {
-                    const footer = document.querySelector('footer')!;
-
-                    return Math.round(
-                        document.documentElement.scrollHeight -
-                            footer.getBoundingClientRect().bottom -
-                            scrollY,
-                    );
-                }),
+                page.evaluate(() =>
+                    Math.round(
+                        innerHeight -
+                            document
+                                .querySelector(
+                                    '.client-glass, .client-glass-dark',
+                                )!
+                                .getBoundingClientRect().bottom,
+                    ),
+                ),
             )
             .toBeLessThanOrEqual(1);
     });

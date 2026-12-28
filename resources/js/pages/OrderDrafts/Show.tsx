@@ -5,7 +5,6 @@ import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OptionPreviews from '@/components/Catalogue/OptionPreviews';
-import OrderTabs from '@/components/Orders/OrderTabs';
 import { api } from '@/lib/apiFetch';
 import { money, shortDate } from '@/lib/money';
 import orderDrafts from '@/routes/order-drafts';
@@ -188,9 +187,8 @@ export default function OrderDraftShow({
     const fields = visibleFields(form.fields, answers);
 
     return (
-        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
             <Head title={`Order: ${draft.service}`} />
-            <OrderTabs />
             <h1 className="text-3xl font-black text-foreground">
                 {draft.service}
             </h1>

@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
-import OrderTabs from '@/components/Orders/OrderTabs';
 import { money } from '@/lib/money';
 import invoiceRoutes from '@/routes/invoices';
 
@@ -26,9 +25,8 @@ const STATUS: Record<string, string> = {
 
 export default function InvoicesIndex({ invoices }: { invoices: Row[] }) {
     return (
-        <div className="mx-auto max-w-3xl px-4 pt-28 pb-24 md:pt-36">
+        <div className="px-4 py-6 sm:px-6 md:py-8 lg:px-8">
             <Head title="My invoices" />
-            <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
                 My invoices
             </h1>
@@ -38,7 +36,7 @@ export default function InvoicesIndex({ invoices }: { invoices: Row[] }) {
                     quotation.
                 </p>
             ) : (
-                <ul className="space-y-3">
+                <ul className="portal-cols-2 space-y-3">
                     {invoices.map((invoice) => (
                         <li
                             key={invoice.id}

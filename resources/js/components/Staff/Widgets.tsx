@@ -58,7 +58,7 @@ export default function Widgets({
             </button>
             {/* in the wide column the boxes sit in two columns, in the person's own order */}
             {!arranging && (
-                <div className="staff-split">
+                <div className="portal-split">
                     {ordered
                         .filter((widget) => !layout.hidden.includes(widget.key))
                         .map((widget) => (

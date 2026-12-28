@@ -6,11 +6,8 @@ import {
     Clock,
     AlertCircle,
     Star,
-    MessageSquare,
     ChevronRight,
     Bell,
-    Settings,
-    LayoutDashboard,
     Briefcase,
     CreditCard,
     Zap,
@@ -549,7 +546,7 @@ export default function UserDashboard({ tasks, notices = [] }: Props) {
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
 
-            <div className="min-h-screen bg-black px-4 pt-32 pb-24">
+            <div className="px-4 py-6 sm:px-6 md:py-8 lg:px-8">
                 <div className="mx-auto max-w-7xl">
                     {notices.map((n) => (
                         <div
@@ -612,38 +609,8 @@ export default function UserDashboard({ tasks, notices = [] }: Props) {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-12 lg:grid-cols-[280px_1fr]">
-                        <aside className="flex gap-2 max-lg:overflow-visible lg:block lg:space-y-2">
-                            {[
-                                {
-                                    id: 'dashboard',
-                                    label: 'Dashboard',
-                                    icon: LayoutDashboard,
-                                    href: '/dashboard',
-                                },
-                                {
-                                    id: 'messages',
-                                    label: 'Messages',
-                                    icon: MessageSquare,
-                                    href: '#chat',
-                                },
-                                {
-                                    id: 'settings',
-                                    label: 'Settings',
-                                    icon: Settings,
-                                    href: '/profile',
-                                },
-                            ].map((item) => (
-                                <Link
-                                    key={item.id}
-                                    href={item.href}
-                                    className={`flex flex-1 items-center justify-center gap-3 rounded-2xl px-3 py-3 text-sm font-bold transition-all lg:w-full lg:justify-start lg:px-6 lg:py-4 lg:text-base ${item.id === 'dashboard' ? 'bg-foreground text-background' : 'text-zinc-400 hover:text-zinc-300'}`}
-                                >
-                                    <item.icon className="h-5 w-5 max-sm:hidden" />
-                                    {item.label}
-                                </Link>
-                            ))}
-                        </aside>
+                    <div>
+                        {/* the portal panel holds Dashboard, Messages and Settings */}
 
                         <div className="space-y-8">
                             <Deferred

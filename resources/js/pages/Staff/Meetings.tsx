@@ -113,7 +113,7 @@ export default function StaffMeetings({
             <Head title="Meetings" />
             <h1 className="text-3xl font-black">Meetings</h1>
             {/* the wide column: the form on the left, coming up and earlier on the right */}
-            <div className="staff-split staff-split-wide">
+            <div className="portal-split portal-split-wide">
                 <List title="Coming up" rows={upcoming} />
 
                 <form
@@ -121,7 +121,7 @@ export default function StaffMeetings({
                         e.preventDefault();
                         form.post('/staff/meetings');
                     }}
-                    className="staff-lead neo-panel mt-8 space-y-3 rounded-2xl p-6"
+                    className="portal-lead neo-panel mt-8 space-y-3 rounded-2xl p-6"
                 >
                     <h2 className="text-lg font-bold">Set up a meeting</h2>
                     {text('title', 'Title')}

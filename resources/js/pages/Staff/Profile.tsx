@@ -174,7 +174,7 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
             </p>
 
             {/* the wide column: my details on the left, my contact details on the right */}
-            <div className="staff-split">
+            <div className="portal-split">
                 <div>
                     <dl className="neo-panel mt-6 grid gap-3 rounded-2xl p-6 text-sm sm:grid-cols-2">
                         {[

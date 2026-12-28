@@ -1,6 +1,5 @@
 import { Head, router } from '@inertiajs/react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
-import OrderTabs from '@/components/Orders/OrderTabs';
 
 interface Props {
     meetings: {
@@ -18,16 +17,15 @@ interface Props {
 
 export default function Meetings({ meetings }: Props) {
     return (
-        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
+        <div className="px-4 py-6 sm:px-6 md:py-8 lg:px-8">
             <Head title="My meetings" />
-            <OrderTabs />
             <h1 className="mb-6 text-3xl font-black text-foreground">
                 My meetings
             </h1>
             {meetings.length === 0 && (
                 <p className="text-sm text-theme-muted">No meetings planned.</p>
             )}
-            <ul className="space-y-3">
+            <ul className="portal-cols-2 space-y-3">
                 {meetings.map((m) => (
                     <li
                         key={m.id}

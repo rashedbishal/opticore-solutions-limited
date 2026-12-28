@@ -63,11 +63,11 @@ Signed in as: staff, client. Start at: /staff, /dashboard
 | :-: | --- | --- | --- | --- |
 | ☐ | 1.4.1 | Staff, laptop: press every item in the side panel | Each page opens, the header names it and the blue pill moves onto its item |  |
 | ☐ | 1.4.2 | Staff, phone: open the menu button | The panel opens over the page, closes after a choice, by pressing outside and with Escape |  |
-| ☐ | 1.4.3 | Client, laptop: press each header link | Each page opens |  |
-| ☐ | 1.4.4 | Client, 768 to 1023 px wide: look at the header | The menu button is shown and the logo is not crushed |  |
-| ☐ | 1.4.5 | Client, phone: open the menu and close it with Escape | Focus moves in and returns to the menu button |  |
-| ☐ | 1.4.6 | Client: press every footer link | Each opens a real page; social links open the right profile in a new tab |  |
-| ☐ | 1.4.7 | Client: open a short page on a very tall screen | The footer stands at the bottom, with no coloured strip under it |  |
+| ☐ | 1.4.3 | Client, laptop: press each item in the side panel | Each page opens and the brand pill moves onto its item; the website links open |  |
+| ☐ | 1.4.4 | Client, 768 to 1023 px wide: open the menu | The menu button is shown and the panel's logo is not crushed |  |
+| ☐ | 1.4.5 | Client, phone: open the menu, choose, press outside, Escape | It closes each time; after Escape focus is back on the button |  |
+| ☐ | 1.4.6 | Website (signed in): press every footer link | Each opens a real page; social links open the right profile in a new tab |  |
+| ☐ | 1.4.7 | Client: open a short page on a very tall screen | The portal fills the screen, with no strip under the page |  |
 
 ## 1.5 Moving between pages
 

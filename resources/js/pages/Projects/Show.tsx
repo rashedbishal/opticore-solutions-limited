@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
-import OrderTabs from '@/components/Orders/OrderTabs';
 import RoomPanel from '@/components/Projects/RoomPanel';
 import clientProjects from '@/routes/projects';
 
@@ -179,9 +178,8 @@ export default function ProjectShow({
         usePage<SharedPageProps>().props.siteSettings?.whatsappLink;
 
     return (
-        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
             <Head title={project.name} />
-            <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
                 {project.reference}
             </p>
@@ -201,11 +199,11 @@ export default function ProjectShow({
             {project.delivered_on && <ReviewBox project={project} />}
 
             {milestones.length > 0 && (
-                <>
+                <section className="neo-panel mb-6 rounded-2xl p-6">
                     <h2 className="mb-2 text-lg font-bold text-foreground">
                         Milestones
                     </h2>
-                    <ul className="mb-6 space-y-1 text-sm text-theme">
+                    <ul className="space-y-1 text-sm text-theme">
                         {milestones.map((m) => (
                             <li key={m.id} className="flex flex-wrap gap-2">
                                 <span aria-hidden>{m.done ? '✓' : '○'}</span>
@@ -224,7 +222,7 @@ export default function ProjectShow({
                             </li>
                         ))}
                     </ul>
-                </>
+                </section>
             )}
 
             <h2 className="mb-2 text-lg font-bold text-foreground">

@@ -165,7 +165,7 @@ export default function StaffLeave({
             )}
 
             {/* the wide column: the request form beside my requests */}
-            <div className="staff-split staff-split-wide">
+            <div className="portal-split portal-split-wide">
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();

@@ -580,6 +580,7 @@ export default function SupportWidget({
 
     return (
         <div
+            data-support-widget
             className="fixed bottom-2 left-2 z-[55] flex flex-col items-start sm:left-5"
             onKeyDown={(e) => {
                 if (e.key === 'Escape' && isOpen) {

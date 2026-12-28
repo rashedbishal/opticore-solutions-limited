@@ -24,6 +24,7 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import '../../../css/portal-layout.css';
 import '../../../css/staff-shell.css';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
@@ -410,7 +411,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
 
                     <main className="relative flex-1 py-6 md:py-8">
                         <CmsLoadingOverlay page />
-                        <div className="staff-page relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                        <div className="portal-page relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                             {children}
                         </div>
                     </main>

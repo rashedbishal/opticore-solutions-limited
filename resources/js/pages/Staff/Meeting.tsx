@@ -144,7 +144,7 @@ export default function StaffMeeting({
             )}
 
             {/* the wide column: people beside the notes, the action items below */}
-            <div className="staff-split">
+            <div className="portal-split">
                 <section className="neo-panel mt-8 rounded-2xl p-6">
                     <h2 className="mb-1 text-lg font-bold">People</h2>
                     <ul className="text-sm">

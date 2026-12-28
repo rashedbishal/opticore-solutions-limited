@@ -27,7 +27,7 @@ export default function StaffAnnouncements({
             {/* the wide column: the form on the left, the posts on the right (only when there is a form) */}
             <div
                 className={
-                    can_post_to_team ? 'staff-split staff-split-wide' : ''
+                    can_post_to_team ? 'portal-split portal-split-wide' : ''
                 }
             >
                 {can_post_to_team && (

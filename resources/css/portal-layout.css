@@ -1,0 +1,66 @@
+/* ======================================================================================
+   Page layouts of the portals' wide column (staff portal and client portal). Loaded with
+   their layouts only. Page column: `portal-page` (a size container).
+   ====================================================================================== */
+
+/* ---------- Page layouts for the wide column ----------
+   They follow the column's own width (a container query), not the screen's: with the panel open on a 1024-1280 px
+   screen the column is too narrow for two, closed it is not. Below that width they change nothing, so phones and
+   tablets keep today's single column and spacing. In a grid the blocks' own top margins are dropped: the gap spaces
+   them. */
+.portal-page {
+    container-type: inline-size;
+}
+@container (min-width: 640px) {
+    .portal-cols-3 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        align-items: start;
+    }
+    .portal-cols-3 > * {
+        margin-top: 0 !important;
+    }
+}
+@container (min-width: 880px) {
+    .portal-split,
+    .portal-cols-2,
+    .portal-chat {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+        align-items: start;
+    }
+    .portal-cols-2 {
+        gap: 1rem;
+    }
+    .portal-cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* the blocks' own top margins go in a grid, so the grid keeps the distance from what is above instead */
+    :is(.portal-split, .portal-chat) {
+        margin-top: 2rem;
+    }
+    .portal-split-wide {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+    /* a form that holds the left column while the lists around it (before and after it on a phone) fill the right */
+    .portal-lead {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+    }
+    .portal-split:has(> .portal-lead) > :not(.portal-lead) {
+        grid-column: 2;
+    }
+    /* list and conversation: a fixed list beside the open conversation */
+    .portal-chat {
+        grid-template-columns: 300px minmax(0, 1fr);
+    }
+    :is(.portal-split, .portal-cols-2, .portal-chat) > *,
+    :is(.portal-split, .portal-chat) > * > :first-child {
+        margin-top: 0 !important;
+    }
+    :is(.portal-split, .portal-cols-2, .portal-chat) > * {
+        min-width: 0;
+    }
+}

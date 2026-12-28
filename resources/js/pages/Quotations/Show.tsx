@@ -1,7 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { clientLayout } from '@/cms-glass/ClientGlass';
-import OrderTabs from '@/components/Orders/OrderTabs';
 import { money } from '@/lib/money';
 import quotationRoutes from '@/routes/quotations';
 
@@ -50,9 +49,8 @@ export default function QuotationShow({ quotation, version }: Props) {
     const open = quotation.status === 'sent';
 
     return (
-        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
             <Head title={`Quotation ${quotation.reference}`} />
-            <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
                 {quotation.reference} · version {version.version}
             </p>

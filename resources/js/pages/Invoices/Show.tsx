@@ -1,7 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
-import OrderTabs from '@/components/Orders/OrderTabs';
 import { money } from '@/lib/money';
 import invoiceRoutes from '@/routes/invoices';
 
@@ -37,9 +36,8 @@ export default function InvoiceShow({ invoice, payments }: Props) {
     const canPayOnline = !paid && invoice.currency === 'BDT';
 
     return (
-        <div className="mx-auto max-w-2xl px-4 pt-28 pb-24 md:pt-36">
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 md:py-8 lg:px-8">
             <Head title={`Invoice ${invoice.reference}`} />
-            <OrderTabs />
             <p className="text-xs font-bold tracking-widest text-theme-muted uppercase">
                 {invoice.reference} · order {invoice.order}
             </p>
