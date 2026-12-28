@@ -61,6 +61,12 @@ and 3840, Add Task's "Choose file" included: nothing to mend, no page errors. De
 (`/admin/employee-setup`) reorganised at the project lead's request, alignment only: aligned rows under column
 headings (container queries in `css/admin/employee-setup.css`, loaded by that page only), "after months" beside the
 festival bonus, job titles beside the leaving checklist; one labelled block per item on phones. 37 sizes: 0 faults.
+
+**Automated tests, faster approach (decided 2026-12-28):** the automated tests must cover every manual test that can
+be automated; each chapter first challenges its manual-only tests (148 in all) and keeps a test manual only with a
+concrete reason. Table-driven tests, risk first. Chapter 2 is being written by three background agents (2.1-2.2
+buttons/fields, 2.3-2.4 dropdowns/controls, 2.5-2.6 dialogs/tables) in `e2e/frontend/02-*.spec.ts`; they do not edit
+the documents or the app: marks, hand-only reasons and faults come back in their reports and are merged here.
 Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
 
 **Afternoon, four reports from the project lead (approved plan, pushed):**
