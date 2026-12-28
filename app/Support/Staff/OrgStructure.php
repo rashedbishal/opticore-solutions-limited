@@ -80,7 +80,10 @@ class OrgStructure
             }
         }
 
-        $employee->update(['reports_to_employee_id' => $manager?->id]);
+        // Nothing to do (and no "reports to nobody" history line) when the manager is already this one.
+        if ($employee->reports_to_employee_id !== $manager?->id) {
+            $employee->update(['reports_to_employee_id' => $manager?->id]);
+        }
 
         return $employee;
     }

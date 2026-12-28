@@ -337,6 +337,10 @@ it('PS-31 asks for the password again before the payroll actions that move money
     foreach (['generate', 'adjust', 'approval', 'reopen', 'advances.store', 'items.store', 'salary', 'paid'] as $action) {
         expect(config('security.sensitive_routes'))->toContain("admin.payroll.{$action}");
     }
+
+    foreach (['employees.store', 'employees.suspend', 'employees.reinstate', 'employees.offboarding.complete', 'payroll.cash', 'payroll.items.toggle'] as $route) {
+        expect(config('security.sensitive_routes'))->toContain("admin.{$route}");
+    }
 });
 
 it('keeps office hours seasons from overlapping', function () {
