@@ -118,6 +118,30 @@ it('lists only announcements meant for this person', function () {
     $this->getJson('/api/v1/staff/announcements')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'For all');
 });
 
+it('gives the person’s own leave balances', function () {
+    $type = insertRow('leave_types', ['name' => 'Casual', 'is_active' => true]);
+    insertRow('leave_types', ['name' => 'Retired type', 'is_active' => false]);
+    insertRow('leave_entitlements', ['employment_type_id' => $this->me->employment_type_id, 'leave_type_id' => $type, 'days' => 10]);
+    asStaff($this->account);
+
+    $rows = collect($this->getJson('/api/v1/staff/leave')->assertOk()->json('data'))->keyBy('type');
+
+    // (the hidden type is not offered; other types come with the database)
+    expect($rows->has('Retired type'))->toBeFalse()->and((float) $rows['Casual']['entitled'])->toBe(10.0)->and((float) $rows['Casual']['left'])->toBe(10.0);
+});
+
+it('gives only the person’s own payslips, and only for months that are paid', function () {
+    $paid = insertRow('payroll_runs', ['period' => '2026-10', 'status' => 'paid']);
+    $draft = insertRow('payroll_runs', ['period' => '2026-11', 'status' => 'draft']);
+    $slip = fn (int $run, int $employee) => insertRow('payslips', ['payroll_run_id' => $run, 'employee_id' => $employee, 'gross' => 100, 'net' => 100, 'lines' => '[]', 'pay_method' => 'bank']);
+    $slip($paid, $this->me->id);
+    $slip($draft, $this->me->id);
+    $slip($paid, $this->other->id);
+    asStaff($this->account);
+
+    $this->getJson('/api/v1/staff/payslips')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.period', '2026-10');
+});
+
 /** A day some days ahead that is not the Friday weekly off day (leave on an off day alone is refused). */
 function leaveDay(int $ahead): Carbon
 {

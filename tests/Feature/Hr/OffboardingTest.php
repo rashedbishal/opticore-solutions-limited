@@ -86,6 +86,17 @@ describe('finishing', function () {
         $this->record = startLeaving($this);
         $this->record->items()->get()->each(fn (OffboardingItem $i) => $this->leaving->tick($i, true, null, $this->boss));
         $this->record->refresh();
+        // Completing is possible from the last working day.
+        Carbon::setTestNow($this->record->last_working_day->copy()->setTime(18, 0));
+    });
+
+    afterEach(fn () => Carbon::setTestNow());
+
+    it('refuses before the last working day, and leaves the login on', function () {
+        Carbon::setTestNow($this->record->last_working_day->copy()->subDay());
+
+        expect(fn () => $this->leaving->complete($this->record, null))->toThrow(ValidationException::class, 'last working day');
+        expect($this->account->refresh()->disabled_at)->toBeNull()->and($this->employee->refresh()->status)->toBe('offboarding');
     });
 
     it('marks the person as left, switches off the login and signs out their tokens', function () {

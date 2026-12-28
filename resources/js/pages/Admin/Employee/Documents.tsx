@@ -1,7 +1,9 @@
+import type { Paging } from '@/components/Admin/PageLinks';
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import PageLinks from '@/components/Admin/PageLinks';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -15,6 +17,7 @@ const BUTTON =
 interface Props {
     employees: { id: number; name: string }[];
     documents: { id: number; employee: string; title: string; file: string }[];
+    paging: Paging;
     policies: {
         id: number;
         title: string;
@@ -26,7 +29,12 @@ interface Props {
 
 const routes = adminRoutes.employees.documents;
 
-export default function Documents({ employees, documents, policies }: Props) {
+export default function Documents({
+    employees,
+    documents,
+    paging,
+    policies,
+}: Props) {
     const [employee, setEmployee] = useState('');
     const [title, setTitle] = useState('');
     const [file, setFile] = useState<File | null>(null);
@@ -70,6 +78,9 @@ export default function Documents({ employees, documents, policies }: Props) {
                         </li>
                     ))}
                 </ul>
+                <div className="mb-3">
+                    <PageLinks paging={paging} noun="documents" />
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <GlassSelect
                         aria-label="Employee"

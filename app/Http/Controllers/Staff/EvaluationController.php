@@ -34,6 +34,12 @@ class EvaluationController extends Controller
         $team = $employee->isTeamLeader()
             ? Employee::query()->where('department_id', $employee->department_id)->where('status', 'active')->where('id', '!=', $employee->id)->orderBy('full_name')->get()
             : collect();
+        $asked = EvaluationParticipant::query()->where('marker_employee_id', $employee->id)->orderByDesc('period')->limit(20)->get();
+        // Names and published months for the whole list at once.
+        $names = Employee::query()->whereIn('id', $asked->pluck('employee_id'))->pluck('full_name', 'id');
+        $published = Evaluation::query()->where('status', 'published')->whereIn('employee_id', $asked->pluck('employee_id'))->get(['employee_id', 'period'])
+            ->mapWithKeys(fn (Evaluation $e): array => ["{$e->employee_id}:{$e->period}" => true]);
+
         $done = Evaluation::query()->where('period', $period)->whereIn('employee_id', $team->pluck('id'))->get()->keyBy('employee_id');
 
         return Inertia::render('Staff/Evaluations', [
@@ -49,12 +55,12 @@ class EvaluationController extends Controller
             ])->all(),
             'rollups' => $this->evaluations->rollups($employee, (int) now()->year),
             // People this employee was asked to mark.
-            'asked' => EvaluationParticipant::query()->where('marker_employee_id', $employee->id)->orderByDesc('period')->limit(20)->get()->map(fn (EvaluationParticipant $p): array => [
+            'asked' => $asked->map(fn (EvaluationParticipant $p): array => [
                 'id' => $p->id,
-                'name' => Employee::query()->whereKey($p->employee_id)->value('full_name'),
+                'name' => $names[$p->employee_id] ?? null,
                 'period' => $p->period,
                 'score' => $p->score,
-                'open' => ! Evaluation::query()->where('employee_id', $p->employee_id)->where('period', $p->period)->where('status', 'published')->exists(),
+                'open' => ! $published->has("{$p->employee_id}:{$p->period}"),
             ])->all(),
             'team' => $team->map(fn (Employee $m): array => ['id' => $m->id, 'name' => $m->full_name, 'status' => $done->get($m->id)?->status])->all(),
         ]);

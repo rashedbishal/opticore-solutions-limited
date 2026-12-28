@@ -92,7 +92,7 @@ class AttendanceController extends Controller
             'office_start' => ['required', 'date_format:H:i'],
             'office_end' => ['required', 'date_format:H:i', 'after:office_start'],
             'grace_minutes' => ['required', 'integer', 'min:0', 'max:180'],
-            'office_ips' => ['nullable', 'string', 'max:2000', function (string $attribute, mixed $value, \Closure $fail): void {
+            'office_ips' => ['bail', 'nullable', 'string', 'max:2000', function (string $attribute, mixed $value, \Closure $fail): void {
                 // One address or range (like 203.0.113.0/24) per line: a typo here would lock every employee out.
                 foreach (preg_split('/\R/', (string) $value) ?: [] as $number => $line) {
                     $line = trim($line);

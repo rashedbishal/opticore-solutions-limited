@@ -32,6 +32,34 @@ use LogicException;
  */
 class ApprovalEngine
 {
+    /** Who each rule stands for, remembered only while a whole list is being checked. */
+    private ?array $memo = null;
+
+    /**
+     * Which of these approvals the admin may decide now (approval id => true). Load them with `steps` (and, for leave,
+     * `subject.employee`): the approver lists are then read once for the whole list instead of once per request.
+     *
+     * @param  iterable<int, ApprovalRequest>  $requests
+     * @return array<string, bool>
+     */
+    public function decidableAmong(iterable $requests, Admin $admin): array
+    {
+        $this->memo = [];
+
+        try {
+            $result = [];
+
+            foreach ($requests as $request) {
+                $step = $request->steps->firstWhere('status', ApprovalStep::PENDING);
+                $result[$request->id] = $step !== null && $this->canDecide($request, $step, $admin);
+            }
+
+            return $result;
+        } finally {
+            $this->memo = null;
+        }
+    }
+
     /**
      * @param  array<int, string>  $rules  One rule per step, in order.
      * @param  array<string, mixed>  $payload
@@ -139,11 +167,38 @@ class ApprovalEngine
             return true;
         }
 
+        if ($this->settlesAlone($request, $admin)) {
+            return true;
+        }
+
         if ($this->scopedPermissionAllows($request, $admin)) {
             return true;
         }
 
         return $this->eligibleApprovers($request, $step)->contains(fn (Admin $a): bool => $a->is($admin));
+    }
+
+    /**
+     * An attendance request (a correction or field work) also goes straight to the Super Admins: one of them settles it
+     * alone, without waiting for the Team Leader or HR. The usual two steps still work, and once they are done there is
+     * nothing left for a Super Admin to decide. A Super Admin's own request still goes to the mother admin (PRM-17).
+     */
+    public function settlesAlone(ApprovalRequest $request, Admin $admin): bool
+    {
+        if (! str_starts_with((string) $request->type, 'attendance_')) {
+            return false;
+        }
+
+        $requester = $request->requester_type === 'admin' ? $request->requester_id : null;
+        $supers = $this->superAdmins();
+
+        if (! $admin->isMotherAdmin() && ! $supers->contains(fn (Admin $a): bool => $a->is($admin))) {
+            return false;
+        }
+
+        return $admin->isMotherAdmin()
+            ? $requester !== $admin->getKey()
+            : $requester !== $admin->getKey() && ! $supers->contains(fn (Admin $a): bool => $a->getKey() === $requester);
     }
 
     /**
@@ -179,7 +234,7 @@ class ApprovalEngine
 
         return $me !== null && $theirs !== null && $theirs->id !== $me->id
             && ($theirs->reports_to_employee_id === $me->id
-                || $theirs->secondaryManagers()->whereKey($me->id)->exists()
+                || $theirs->secondaryManagers->contains(fn ($manager): bool => $manager->id === $me->id)
                 || $theirs->department?->team_leader_employee_id === $me->id);
     }
 
@@ -244,6 +299,19 @@ class ApprovalEngine
                 return $request->load('steps');
             }
 
+            // A Super Admin's yes on an attendance request is the whole answer: the later steps are not asked.
+            if ($this->settlesAlone($request, $approver)) {
+                foreach ($request->steps()->where('status', ApprovalStep::WAITING)->get() as $later) {
+                    $later->update([
+                        'status' => ApprovalStep::APPROVED,
+                        'decided_by_id' => $approver->getKey(),
+                        'decided_by_name' => $approver->name,
+                        'is_override' => true,
+                        'decided_at' => now(),
+                    ]);
+                }
+            }
+
             $next = $request->steps()->where('status', ApprovalStep::WAITING)->first();
 
             if ($next === null) {
@@ -260,6 +328,20 @@ class ApprovalEngine
      * @return Collection<int, Admin>
      */
     private function resolveRule(string $rule): Collection
+    {
+        return $this->remembered($rule, fn (): Collection => $this->lookUp($rule));
+    }
+
+    private function remembered(string $key, \Closure $find): Collection
+    {
+        if ($this->memo === null) {
+            return $find();
+        }
+
+        return $this->memo[$key] ??= $find();
+    }
+
+    private function lookUp(string $rule): Collection
     {
         return match (true) {
             $rule === 'super_admin' => $this->superAdmins(),
@@ -284,7 +366,7 @@ class ApprovalEngine
      */
     private function superAdmins(): Collection
     {
-        return Admin::query()->where('is_super_admin', false)->where('full_access', true)->whereNull('disabled_at')->get();
+        return $this->remembered('super_admin', fn (): Collection => Admin::query()->where('is_super_admin', false)->where('full_access', true)->whereNull('disabled_at')->get());
     }
 
     /**
@@ -292,7 +374,7 @@ class ApprovalEngine
      */
     private function motherAdmin(): Collection
     {
-        return Admin::query()->where('is_super_admin', true)->whereNull('disabled_at')->get();
+        return $this->remembered('mother_admin', fn (): Collection => Admin::query()->where('is_super_admin', true)->whereNull('disabled_at')->get());
     }
 
     private function assertValidRule(string $rule): void

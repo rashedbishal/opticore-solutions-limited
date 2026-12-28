@@ -13,6 +13,7 @@ use App\Models\Offboarding;
 use App\Models\PayItem;
 use App\Models\PayrollAdjustment;
 use App\Models\PayrollRun;
+use App\Models\Payslip;
 use App\Models\Salary;
 use App\Models\SalaryAdvance;
 use App\Support\AgencySettings;
@@ -79,13 +80,24 @@ class Payroll
         return DB::connection('admin')->transaction(function () use ($period, $by, $month, $run, $festivalBonus): array {
             $run ??= PayrollRun::create(['period' => $period, 'created_by_name' => $by->name]);
             $run->update(['festival_bonus' => $festivalBonus]);
+            // What a reopened month had already taken from advances when it was paid (read before the slips are replaced).
+            $paidBefore = [];
+
+            foreach ($run->payslips()->get() as $slip) {
+                foreach ($slip->lines as $line) {
+                    if (isset($line['advance_id']) && ($line['paid_before'] ?? false)) {
+                        $paidBefore[$line['advance_id']] = ltrim($line['amount'], '-');
+                    }
+                }
+            }
+
             $run->payslips()->delete();
             $skipped = [];
             $warnings = [];
 
             $employees = Employee::query()->with('employmentType')->where('joined_on', '<=', $month->copy()->endOfMonth()->toDateString())->get();
             // Everything a payslip needs is read once for all people, not once per person (600 people were 5,000+ queries).
-            $this->preload = $this->preloadFor($employees, $month, $run->id);
+            $this->preload = $this->preloadFor($employees, $month, $run->id, $paidBefore);
 
             foreach ($employees as $employee) {
                 $end = $this->lastDay($employee, $month);
@@ -116,9 +128,10 @@ class Payroll
 
     /**
      * @param  Collection<int, Employee>  $employees
+     * @param  array<int, string>  $paidBefore
      * @return array<string, mixed>
      */
-    private function preloadFor($employees, CarbonImmutable $month, int $runId): array
+    private function preloadFor($employees, CarbonImmutable $month, int $runId, array $paidBefore): array
     {
         $ids = $employees->pluck('id')->all();
         $last = $month->copy()->endOfMonth();
@@ -140,9 +153,64 @@ class Payroll
             'leaves' => LeaveRequest::query()->whereIn('employee_id', $ids)->whereIn('status', ['approved', 'cancel_requested'])->where('from_date', '<=', $last->toDateString())->where('to_date', '>=', $month->toDateString())->get()->groupBy('employee_id'),
             'items' => PayItem::query()->whereIn('employee_id', $ids)->where('is_active', true)->get()->groupBy('employee_id'),
             'adjustments' => PayrollAdjustment::query()->where('payroll_run_id', $runId)->whereIn('employee_id', $ids)->orderBy('id')->get()->groupBy('employee_id'),
-            'advances' => SalaryAdvance::query()->whereIn('employee_id', $ids)->where('status', 'active')->get()->groupBy('employee_id'),
+            // A stopped advance stays only where the money had already been taken before the month was reopened.
+            'advances' => SalaryAdvance::query()->whereIn('employee_id', $ids)->where(fn ($q) => $q->where('status', 'active')->orWhereIn('id', array_keys($paidBefore)))->orderBy('id')->get()->groupBy('employee_id'),
+            'paid_before' => $paidBefore,
+            'reserved' => $this->reservedByOtherRuns($ids, $runId),
             'former' => $former,
         ];
+    }
+
+    /**
+     * Advance money that other months, worked out but not yet paid, are already going to take.
+     *
+     * @param  array<int, int>  $employeeIds
+     * @return array<int, BigDecimal> advance id => amount
+     */
+    private function reservedByOtherRuns(array $employeeIds, int $runId): array
+    {
+        $reserved = [];
+        $unpaid = PayrollRun::query()->where('status', '!=', 'paid')->where('id', '!=', $runId)->select('id');
+
+        foreach (Payslip::query()->whereIn('payroll_run_id', $unpaid)->whereIn('employee_id', $employeeIds)->get(['id', 'lines']) as $slip) {
+            foreach ($slip->lines as $line) {
+                if (isset($line['advance_id'])) {
+                    $reserved[$line['advance_id']] = ($reserved[$line['advance_id']] ?? BigDecimal::zero())->plus(ltrim($line['amount'], '-'));
+                }
+            }
+        }
+
+        return $reserved;
+    }
+
+    /**
+     * Take no more instalments from an advance (entered by mistake, or settled another way). Payrolls still being
+     * worked on are worked out again without it; one already sent for approval or approved has to be finished first.
+     */
+    public function stopAdvance(SalaryAdvance $advance, Admin $by): void
+    {
+        DB::connection('admin')->transaction(function () use ($advance, $by): void {
+            $advance = SalaryAdvance::query()->lockForUpdate()->findOrFail($advance->id);
+
+            if ($advance->status !== 'active') {
+                throw ValidationException::withMessages(['advance' => 'Only an advance that is still being repaid can be stopped.']);
+            }
+
+            $affected = PayrollRun::query()->where('status', '!=', 'paid')->with('payslips')->orderBy('period')->get()
+                ->filter(fn (PayrollRun $run): bool => $run->payslips->contains(fn (Payslip $slip): bool => in_array($advance->id, array_column($slip->lines, 'advance_id'), true)));
+
+            foreach ($affected as $run) {
+                if ($run->status !== 'draft' || ($run->approval_request_id !== null && ApprovalRequest::on('admin')->find($run->approval_request_id)?->status === ApprovalRequest::PENDING)) {
+                    throw ValidationException::withMessages(['advance' => "The {$run->period} payroll already includes this advance and is waiting for approval or payment. Finish or send back that payroll first."]);
+                }
+            }
+
+            $advance->update(['status' => 'stopped']);
+
+            foreach ($affected as $run) {
+                $this->generate($run->period, $by, (bool) $run->getAttribute('festival_bonus'));
+            }
+        });
     }
 
     /**
@@ -255,7 +323,17 @@ class Payroll
         }
 
         foreach ($this->preload !== null ? ($this->preload['advances'][$employee->id] ?? []) : SalaryAdvance::query()->where('employee_id', $employee->id)->where('status', 'active')->get() as $advance) {
-            $due = BigDecimal::of($advance->installment)->isGreaterThan($advance->remaining) ? BigDecimal::of($advance->remaining) : BigDecimal::of($advance->installment);
+            // Another unpaid month may already be taking part of what is left, so only the rest can be taken here.
+            $open = BigDecimal::of($advance->remaining)->minus($this->preload['reserved'][$advance->id] ?? BigDecimal::zero());
+            $paidBefore = $this->preload['paid_before'][$advance->id] ?? null;
+            // A stopped advance keeps exactly what was taken when the month was paid.
+            $due = BigDecimal::of($advance->status === 'stopped' ? $paidBefore : $advance->installment);
+            $due = $due->isGreaterThan($open) ? $open : $due;
+
+            if (! $due->isPositive()) {
+                continue;
+            }
+
             $room = $net->isPositive() ? $net : BigDecimal::zero();
             $take = $due->isGreaterThan($room) ? $room : $due;
 
@@ -269,7 +347,7 @@ class Payroll
 
             $deduct = $deduct->plus($take);
             $net = $net->minus($take);
-            $lines[] = ['label' => 'Advance repayment', 'amount' => '-'.$take->toScale(2), 'advance_id' => $advance->id];
+            $lines[] = ['label' => 'Advance repayment', 'amount' => '-'.$take->toScale(2), 'advance_id' => $advance->id] + ($paidBefore === null ? [] : ['paid_before' => true]);
         }
 
         return [
@@ -428,14 +506,23 @@ class Payroll
             DB::connection('admin')->transaction(function () use ($run): void {
                 // Give back what this run had taken off any advance, so re-working it cannot take it twice.
                 foreach ($run->payslips as $slip) {
-                    foreach ($slip->lines as $line) {
+                    $lines = $slip->lines;
+
+                    foreach ($lines as $i => $line) {
                         $advance = isset($line['advance_id']) ? SalaryAdvance::query()->lockForUpdate()->find($line['advance_id']) : null;
 
-                        $advance?->update([
+                        if ($advance === null) {
+                            continue;
+                        }
+
+                        $advance->update([
                             'remaining' => (string) BigDecimal::of($advance->remaining)->plus(ltrim($line['amount'], '-'))->toScale(2),
-                            'status' => 'active',
+                            'status' => $advance->status === 'stopped' ? 'stopped' : 'active',
                         ]);
+                        $lines[$i]['paid_before'] = true;
                     }
+
+                    $slip->update(['lines' => $lines]);
                 }
 
                 $run->update(['status' => 'draft', 'paid_at' => null, 'approval_request_id' => null]);
@@ -478,7 +565,8 @@ class Payroll
 
                     $advance = SalaryAdvance::query()->lockForUpdate()->find($line['advance_id']);
                     $left = max(BigDecimal::zero(), BigDecimal::of($advance->remaining)->minus(ltrim($line['amount'], '-')));
-                    $advance->update(['remaining' => (string) $left->toScale(2), 'status' => $left->isZero() ? 'settled' : 'active']);
+                    $status = $advance->status === 'stopped' ? 'stopped' : ($left->isZero() ? 'settled' : 'active');
+                    $advance->update(['remaining' => (string) $left->toScale(2), 'status' => $status]);
                 }
             }
 

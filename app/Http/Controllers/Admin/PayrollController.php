@@ -72,6 +72,10 @@ class PayrollController extends Controller
 
     public function setSalary(Request $request, Employee $employee): RedirectResponse
     {
+        if ($refused = $this->refuseOwnPay($request, $employee->id)) {
+            return $refused;
+        }
+
         $validated = $request->validate([
             'gross' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'effective_from' => ['required', 'date'],
@@ -86,12 +90,18 @@ class PayrollController extends Controller
 
     public function storeItem(Request $request): RedirectResponse
     {
-        PayItem::create($request->validate([
+        $validated = $request->validate([
             'employee_id' => ['required', 'integer', 'exists:admin.employees,id'],
             'name' => ['required', 'string', 'max:120'],
             'kind' => ['required', 'in:allowance,deduction'],
             'amount' => ['required', 'numeric', 'min:0', 'max:100000000'],
-        ]));
+        ]);
+
+        if ($refused = $this->refuseOwnPay($request, (int) $validated['employee_id'])) {
+            return $refused;
+        }
+
+        PayItem::create($validated);
 
         return back()->with('success', 'Added.');
     }
@@ -105,13 +115,32 @@ class PayrollController extends Controller
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 
+        if ($refused = $this->refuseOwnPay($request, (int) $validated['employee_id'])) {
+            return $refused;
+        }
+
         SalaryAdvance::create($validated + ['remaining' => $validated['amount']]);
 
         return back()->with('success', 'Advance recorded. It is taken back in monthly instalments.');
     }
 
+    public function stopAdvance(Request $request, SalaryAdvance $advance): RedirectResponse
+    {
+        if ($refused = $this->refuseOwnPay($request, $advance->employee_id)) {
+            return $refused;
+        }
+
+        $this->payroll->stopAdvance($advance, $request->user('admin'));
+
+        return back()->with('success', 'Stopped. No more instalments will be taken for this advance.');
+    }
+
     public function setBank(Request $request, Employee $employee): RedirectResponse
     {
+        if ($refused = $this->refuseOwnPay($request, $employee->id)) {
+            return $refused;
+        }
+
         $employee->update($request->validate(['bank_name' => ['nullable', 'string', 'max:120'], 'bank_account_number' => ['nullable', 'string', 'max:60']]));
 
         return back()->with('success', 'Bank details saved.');
@@ -133,8 +162,12 @@ class PayrollController extends Controller
         }, "bank-list-{$run->period}.csv", ['Content-Type' => 'text/csv']);
     }
 
-    public function toggleItem(PayItem $item): RedirectResponse
+    public function toggleItem(Request $request, PayItem $item): RedirectResponse
     {
+        if ($refused = $this->refuseOwnPay($request, $item->employee_id)) {
+            return $refused;
+        }
+
         $item->update(['is_active' => ! $item->is_active]);
 
         return back();
@@ -191,6 +224,10 @@ class PayrollController extends Controller
      */
     public function adjust(Request $request, PayrollRun $run, Payslip $payslip): RedirectResponse
     {
+        if ($refused = $this->refuseOwnPay($request, $payslip->employee_id)) {
+            return $refused;
+        }
+
         abort_unless($payslip->payroll_run_id === $run->id && $run->status === 'draft', 404);
         $this->payroll->assertEditable($run);
 
@@ -252,5 +289,20 @@ class PayrollController extends Controller
         }
 
         return back()->with('success', 'Marked as paid. Employees can now see their payslips.');
+    }
+
+    /**
+     * Nobody changes their own pay or the account it is paid into: another person with payroll access does it. The
+     * mother admin has nobody above, so may.
+     */
+    private function refuseOwnPay(Request $request, int $employeeId): ?RedirectResponse
+    {
+        $admin = $request->user('admin');
+
+        if ($admin->isMotherAdmin() || ! Employee::query()->whereKey($employeeId)->where('admin_id', $admin->getKey())->exists()) {
+            return null;
+        }
+
+        return back()->with('error', 'You cannot change your own pay or bank details. Ask someone else with payroll access, or the mother admin.');
     }
 }

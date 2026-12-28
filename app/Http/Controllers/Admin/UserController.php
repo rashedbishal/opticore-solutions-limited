@@ -9,6 +9,7 @@ use App\Leads\Models\Lead;
 use App\Leads\Models\LeadSource;
 use App\Leads\Services\LeadPeople;
 use App\Models\Admin;
+use App\Models\Employee;
 use App\Models\Role;
 use App\Support\AdminPermissions;
 use App\Support\AdminSections;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -90,7 +92,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:admin.admins,email',
-            'password' => 'required|string|min:8',
+            'password' => ['required', 'string', Password::defaults()],
             'full_access' => 'sometimes|boolean',
             'permissions' => 'sometimes|array',
             'permissions.*' => ['string', Rule::in(AdminPermissions::grantableKeys())],
@@ -173,7 +175,7 @@ class UserController extends Controller
         if ($canEditProfile) {
             $rules['name'] = 'required|string|max:255';
             $rules['email'] = ['required', 'email', 'max:255', Rule::unique('admin.admins', 'email')->ignore($user->id)];
-            $rules['password'] = 'nullable|string|min:8';
+            $rules['password'] = ['nullable', 'string', Password::defaults()];
         }
 
         if ($canEditPermissions) {
@@ -262,6 +264,12 @@ class UserController extends Controller
 
         if ($this->actor()->id === $user->id) {
             return back()->with('error', 'You cannot delete your own account.');
+        }
+
+        // The database removes an employee record together with its account, and with it the person's documents and
+        // history. Someone who works here is offboarded or suspended, never deleted.
+        if (Employee::withTrashed()->where('admin_id', $user->id)->exists()) {
+            return back()->with('error', 'This account belongs to an employee, so it cannot be deleted: their records would be lost. Offboard or suspend them under Employees instead.');
         }
 
         // Leads they still own go to whoever the mother admin picked.

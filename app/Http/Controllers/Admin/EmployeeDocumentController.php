@@ -25,7 +25,8 @@ class EmployeeDocumentController extends Controller
     {
         $employees = Employee::query()->where('status', 'active')->orderBy('full_name')->get();
         // Names for the document list include people working out their notice (and, with trashed, the ones who left).
-        $documents = EmployeeDocument::query()->latest()->limit(100)->get();
+        $page = EmployeeDocument::query()->latest()->latest('id')->paginate(25)->withQueryString();
+        $documents = $page->getCollection();
         $names = Employee::query()->withTrashed()->whereIn('id', $documents->pluck('employee_id')->unique())->pluck('full_name', 'id');
         // Only a count per policy, and the people who did acknowledge: no more row-by-row loading of every acknowledgement.
         $ackedBy = DB::connection('admin')->table('policy_acknowledgements')->select('policy_id', 'employee_id')->get()->groupBy('policy_id')->map(fn ($rows) => $rows->pluck('employee_id')->flip());
@@ -38,6 +39,7 @@ class EmployeeDocumentController extends Controller
                 'title' => $d->title,
                 'file' => $d->original_name,
             ])->all(),
+            'paging' => ['total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'links' => $page->linkCollection()->all()],
             'policies' => Policy::query()->latest()->get()->map(fn (Policy $p): array => [
                 'id' => $p->id,
                 'title' => $p->title,
