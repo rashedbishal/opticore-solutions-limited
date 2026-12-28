@@ -39,7 +39,7 @@ describe('Staff sign in', () => {
             'password',
         );
         expect(
-            screen.getByRole('button', { name: /sign in/i }),
+            screen.getByRole('button', { name: /log in/i }),
         ).toBeInTheDocument();
     });
 });

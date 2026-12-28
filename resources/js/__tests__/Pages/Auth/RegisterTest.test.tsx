@@ -13,23 +13,21 @@ vi.mock('@inertiajs/react', async () => {
     };
 });
 
-vi.mock('@/components/Layout/GuestLayout', () => ({
-    default: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-}));
-
 describe('Register', () => {
     it('renders without crashing', () => {
         render(<Register />);
 
         expect(
-            screen.getByRole('heading', { name: /start your journey/i }),
-        ).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('Full Name')).toBeInTheDocument();
-        expect(
-            screen.getByPlaceholderText('Email Address'),
+            screen.getByRole('heading', { name: /sign up/i }),
         ).toBeInTheDocument();
         expect(
-            screen.getByPlaceholderText('Create Password'),
+            screen.getByPlaceholderText('Enter your full name'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByPlaceholderText('Enter your email address'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByPlaceholderText('Create a password'),
         ).toBeInTheDocument();
     });
 
@@ -37,10 +35,14 @@ describe('Register', () => {
         const user = userEvent.setup();
         render(<Register />);
 
-        const nameInput = screen.getByPlaceholderText('Full Name');
-        const emailInput = screen.getByPlaceholderText('Email Address');
-        const passwordInput = screen.getByPlaceholderText('Create Password');
-        const confirmInput = screen.getByPlaceholderText('Confirm Password');
+        const nameInput = screen.getByPlaceholderText('Enter your full name');
+        const emailInput = screen.getByPlaceholderText(
+            'Enter your email address',
+        );
+        const passwordInput = screen.getByPlaceholderText('Create a password');
+        const confirmInput = screen.getByPlaceholderText(
+            'Confirm your password',
+        );
 
         await user.type(nameInput, 'Jane Doe');
         await user.type(emailInput, 'jane@example.com');

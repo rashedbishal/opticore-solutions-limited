@@ -24,7 +24,7 @@ vi.mock('@inertiajs/react', async () => {
 
 const choices = {
     departments: [{ id: 1, name: 'Video' }],
-    designations: [{ id: 1, name: 'Editor' }],
+    designations: [{ id: 1, name: 'Editor', department_id: null }],
     employmentTypes: [{ id: 1, name: 'Full-time' }],
     bloodGroups: ['A+', 'O+'],
     colleagues: [{ id: 7, name: 'Karim', code: 'OPT-7' }],

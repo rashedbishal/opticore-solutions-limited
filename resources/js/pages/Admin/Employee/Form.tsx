@@ -1,5 +1,5 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, useForm, router } from '@inertiajs/react';
+import { Link, useForm, usePage, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
@@ -54,7 +54,7 @@ interface Props {
     } | null;
     hidden_fields?: string[];
     departments: Named[];
-    designations: Named[];
+    designations: (Named & { department_id: number | null })[];
     employmentTypes: Named[];
     bloodGroups: string[];
     colleagues: { id: number; name: string; code: string }[];
@@ -101,6 +101,16 @@ function OtherDepartments({
                     </label>
                 ))}
         </fieldset>
+    );
+}
+
+/** The job titles of one department, plus the titles that belong to every department. */
+function titlesOf(
+    designations: { id: number; name: string; department_id: number | null }[],
+    departmentId: number | undefined,
+) {
+    return designations.filter(
+        (t) => t.department_id === null || t.department_id === departmentId,
     );
 }
 
@@ -184,6 +194,8 @@ function ExtraFields({
         Object.fromEntries(fields.map((f) => [f.id, f.value])),
     );
     const [label, setLabel] = useState('');
+    // what the server refused: "values.<id>" for a detail, "label" for a new field
+    const problems = (usePage().props.errors ?? {}) as Record<string, string>;
     const input =
         'rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-sm text-white';
     const button = 'rounded-lg border border-white/10 px-3 py-1.5 text-sm';
@@ -191,18 +203,34 @@ function ExtraFields({
     return (
         <div className="mx-auto mt-6 max-w-4xl space-y-2 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 text-sm text-zinc-300">
             <h2 className="text-lg font-bold text-white">Extra details</h2>
-            {fields.map((f) => (
-                <label key={f.id} className="flex items-center gap-3">
-                    <span className="w-48">{f.label}</span>
-                    <input
-                        value={values[f.id] ?? ''}
-                        onChange={(e) =>
-                            setValues({ ...values, [f.id]: e.target.value })
-                        }
-                        className={`${input} flex-1`}
-                    />
-                </label>
-            ))}
+            {fields.map((f) => {
+                const problem = problems[`values.${f.id}`];
+
+                return (
+                    <div key={f.id}>
+                        <label className="flex items-center gap-3">
+                            <span className="w-48">{f.label}</span>
+                            <input
+                                value={values[f.id] ?? ''}
+                                maxLength={1000}
+                                aria-invalid={Boolean(problem)}
+                                onChange={(e) =>
+                                    setValues({
+                                        ...values,
+                                        [f.id]: e.target.value,
+                                    })
+                                }
+                                className={`${input} flex-1 ${problem ? 'border-red-500/60' : ''}`}
+                            />
+                        </label>
+                        {problem && (
+                            <p className="mt-1 ml-[12.75rem] text-xs text-red-400">
+                                {problem}
+                            </p>
+                        )}
+                    </div>
+                );
+            })}
             {fields.length > 0 && (
                 <button
                     type="button"
@@ -224,6 +252,8 @@ function ExtraFields({
                 <input
                     aria-label="New field name"
                     placeholder="Add a field for all employees"
+                    maxLength={120}
+                    aria-invalid={Boolean(problems.label)}
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                     className={input}
@@ -246,6 +276,9 @@ function ExtraFields({
                     Add field
                 </button>
             </div>
+            {problems.label && (
+                <p className="text-xs text-red-400">{problems.label}</p>
+            )}
         </div>
     );
 }
@@ -279,7 +312,10 @@ export default function EmployeeForm({
         emergency_contact_name: employee?.emergency_contact_name ?? '',
         emergency_contact_phone: employee?.emergency_contact_phone ?? '',
         department_id: employee?.department_id ?? departments[0]?.id ?? 0,
-        designation_id: employee?.designation_id ?? designations[0]?.id ?? 0,
+        designation_id:
+            employee?.designation_id ??
+            titlesOf(designations, departments[0]?.id)[0]?.id ??
+            0,
         employment_type_id:
             employee?.employment_type_id ?? employmentTypes[0]?.id ?? 0,
         reports_to_employee_id: employee?.reports_to_employee_id ?? '',
@@ -288,6 +324,31 @@ export default function EmployeeForm({
         probation_ends_on: employee?.probation_ends_on ?? '',
         contract_ends_on: employee?.contract_ends_on ?? '',
     });
+    // A person chosen under "Reports to" cannot also be a second manager. Their tick is taken away while they
+    // are the main manager, and given back when someone else (or nobody) is chosen.
+    const [heldBack, setHeldBack] = useState<number | null>(null);
+    const chooseManager = (value: string) => {
+        const next = value === '' ? null : Number(value);
+        let ids = data.secondary_manager_ids;
+        let held = heldBack;
+
+        if (held !== null && held !== next) {
+            ids = [...ids, held];
+            held = null;
+        }
+
+        if (next !== null && ids.includes(next)) {
+            ids = ids.filter((id) => id !== next);
+            held = next;
+        }
+
+        setHeldBack(held);
+        setData((d) => ({
+            ...d,
+            reports_to_employee_id: next ?? '',
+            secondary_manager_ids: ids,
+        }));
+    };
     const errorMap = errors as Record<string, string | undefined>;
     const messages = Object.values(errorMap).filter(Boolean) as string[];
     const errorBox = useRef<HTMLDivElement>(null);
@@ -342,6 +403,20 @@ export default function EmployeeForm({
         </div>
     );
 
+    const titles = titlesOf(designations, Number(data.department_id));
+
+    // Choosing a department loads its job titles: the title stays if the new department has it, else the first one
+    const chooseDepartment = (departmentId: number) => {
+        const allowed = titlesOf(designations, departmentId);
+        const keep = allowed.some((t) => t.id === Number(data.designation_id));
+
+        setData((d) => ({
+            ...d,
+            department_id: departmentId,
+            designation_id: keep ? d.designation_id : (allowed[0]?.id ?? 0),
+        }));
+    };
+
     const select = (
         id: keyof typeof data,
         label: string,
@@ -356,12 +431,14 @@ export default function EmployeeForm({
                 id={id}
                 value={String(data[id] ?? '')}
                 onChange={(e) =>
-                    setData(
-                        id,
-                        (blank !== undefined && e.target.value === ''
-                            ? ''
-                            : Number(e.target.value)) as never,
-                    )
+                    id === 'department_id'
+                        ? chooseDepartment(Number(e.target.value))
+                        : setData(
+                              id,
+                              (blank !== undefined && e.target.value === ''
+                                  ? ''
+                                  : Number(e.target.value)) as never,
+                          )
                 }
                 className={`${INPUT} ${errorMap[id] ? 'border-red-500/60' : ''}`}
             >
@@ -458,7 +535,15 @@ export default function EmployeeForm({
                     })}
                     {text('full_name', 'Full name', 'text', { required: true })}
                     {select('department_id', 'Department', departments)}
-                    {select('designation_id', 'Job title', designations)}
+                    <div>
+                        {select('designation_id', 'Job title', titles)}
+                        {titles.length === 0 && (
+                            <p className="mt-1 text-xs text-amber-300">
+                                This department has no job titles yet. Add one
+                                under Departments and titles.
+                            </p>
+                        )}
+                    </div>
                     {select(
                         'employment_type_id',
                         'Employment type',
@@ -477,14 +562,7 @@ export default function EmployeeForm({
                         <GlassSelect
                             id="reports_to_employee_id"
                             value={String(data.reports_to_employee_id)}
-                            onChange={(e) =>
-                                setData(
-                                    'reports_to_employee_id',
-                                    e.target.value === ''
-                                        ? ''
-                                        : (Number(e.target.value) as never),
-                                )
-                            }
+                            onChange={(e) => chooseManager(e.target.value)}
                             className={INPUT}
                         >
                             <option value="">Nobody</option>
@@ -500,34 +578,41 @@ export default function EmployeeForm({
                             Also reports to (optional)
                         </legend>
                         <div className="flex flex-wrap gap-x-5 gap-y-2">
-                            {colleagues.map((c) => (
-                                <label
-                                    key={c.id}
-                                    className="flex items-center gap-2 text-sm text-zinc-300"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={data.secondary_manager_ids.includes(
-                                            c.id,
-                                        )}
-                                        onChange={(e) =>
-                                            setData(
-                                                'secondary_manager_ids',
-                                                e.target.checked
-                                                    ? [
-                                                          ...data.secondary_manager_ids,
-                                                          c.id,
-                                                      ]
-                                                    : data.secondary_manager_ids.filter(
-                                                          (id) => id !== c.id,
-                                                      ),
-                                            )
-                                        }
-                                        className="h-4 w-4 accent-violet-500"
-                                    />
-                                    {c.name}
-                                </label>
-                            ))}
+                            {colleagues
+                                .filter(
+                                    (c) =>
+                                        c.id !==
+                                        Number(data.reports_to_employee_id),
+                                )
+                                .map((c) => (
+                                    <label
+                                        key={c.id}
+                                        className="flex items-center gap-2 text-sm text-zinc-300"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={data.secondary_manager_ids.includes(
+                                                c.id,
+                                            )}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'secondary_manager_ids',
+                                                    e.target.checked
+                                                        ? [
+                                                              ...data.secondary_manager_ids,
+                                                              c.id,
+                                                          ]
+                                                        : data.secondary_manager_ids.filter(
+                                                              (id) =>
+                                                                  id !== c.id,
+                                                          ),
+                                                )
+                                            }
+                                            className="h-4 w-4 accent-violet-500"
+                                        />
+                                        {c.name}
+                                    </label>
+                                ))}
                         </div>
                     </fieldset>
                 </div>

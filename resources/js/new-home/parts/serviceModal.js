@@ -2380,7 +2380,7 @@ export function initServiceModal(trigger, layer, backdrop) {
             el.classList.remove('om-active');
         });
         menu.removeAttribute('aria-activedescendant');
-        value.textContent = 'Select a service';
+        value.textContent = 'Select a platform';
         select.classList.add('om-empty');
     }
 

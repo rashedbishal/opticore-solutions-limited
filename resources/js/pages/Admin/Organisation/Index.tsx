@@ -32,6 +32,8 @@ interface Counted {
     id: number;
     name: string;
     employees_count: number;
+    /** job titles only: the department the title belongs to, or null for every department */
+    department_id?: number | null;
     notice_period_days?: number;
     festival_bonus_percent?: number;
     festival_bonus_after_months?: number;
@@ -72,6 +74,12 @@ function NameRow({
     const [recordsHours, setRecordsHours] = useState(
         item.records_extra_hours ?? true,
     );
+    const [department, setDepartment] = useState(
+        String(item.department_id ?? ''),
+    );
+    const departments =
+        (usePage().props.departments as { id: number; name: string }[]) ?? [];
+    const isTitle = item.department_id !== undefined;
     const letterTemplates =
         (usePage().props.letterTemplates as { id: number; name: string }[]) ??
         [];
@@ -92,6 +100,24 @@ function NameRow({
                     className={INPUT}
                 />
             </label>
+            {isTitle && (
+                <div className="setup-cell">
+                    <span className="setup-label">Department</span>
+                    <GlassSelect
+                        aria-label={`${item.name}: department`}
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        className={INPUT}
+                    >
+                        <option value="">Every department</option>
+                        {departments.map((d) => (
+                            <option key={d.id} value={d.id}>
+                                {d.name}
+                            </option>
+                        ))}
+                    </GlassSelect>
+                </div>
+            )}
             {isType && (
                 <label className="setup-cell setup-num">
                     <span className="setup-label">Notice days</span>
@@ -170,7 +196,17 @@ function NameRow({
                             'put',
                             saveUrl,
                             notice === ''
-                                ? { name }
+                                ? {
+                                      name,
+                                      ...(isTitle
+                                          ? {
+                                                department_id:
+                                                    department === ''
+                                                        ? null
+                                                        : Number(department),
+                                            }
+                                          : {}),
+                                  }
                                 : {
                                       name,
                                       notice_period_days: Number(notice),
@@ -215,13 +251,19 @@ function AddRow({
     label,
     url,
     field = 'name',
+    withDepartment = false,
 }: {
     label: string;
     url: string;
+    /** job titles: also choose the department the new title belongs to */
+    withDepartment?: boolean;
     /** what the server calls the text (a checklist step has a title, the rest a name) */
     field?: string;
 }) {
     const [name, setName] = useState('');
+    const [department, setDepartment] = useState('');
+    const departments =
+        (usePage().props.departments as { id: number; name: string }[]) ?? [];
 
     return (
         <div className="setup-add">
@@ -232,6 +274,21 @@ function AddRow({
                 placeholder={`New ${label}`}
                 className={`${INPUT} max-w-xs`}
             />
+            {withDepartment && (
+                <GlassSelect
+                    aria-label={`New ${label}: department`}
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                    className={`${INPUT} max-w-xs`}
+                >
+                    <option value="">Every department</option>
+                    {departments.map((d) => (
+                        <option key={d.id} value={d.id}>
+                            {d.name}
+                        </option>
+                    ))}
+                </GlassSelect>
+            )}
             <button
                 type="button"
                 className={BUTTON}
@@ -239,11 +296,24 @@ function AddRow({
                 onClick={() =>
                     router.post(
                         url,
-                        { [field]: name },
+                        {
+                            [field]: name,
+                            ...(withDepartment
+                                ? {
+                                      department_id:
+                                          department === ''
+                                              ? null
+                                              : Number(department),
+                                  }
+                                : {}),
+                        },
                         {
                             preserveScroll: true,
                             // (only a name that was accepted is cleared: a refused one stays to be changed)
-                            onSuccess: () => setName(''),
+                            onSuccess: () => {
+                                setName('');
+                                setDepartment('');
+                            },
                         },
                     )
                 }
@@ -485,6 +555,7 @@ export default function OrganisationIndex({
                         aria-hidden="true"
                     >
                         <span>Job title</span>
+                        <span>Department</span>
                         <span>People</span>
                         <span />
                     </div>
@@ -504,6 +575,7 @@ export default function OrganisationIndex({
                     <AddRow
                         label="job title"
                         url={setup.designations.store.url()}
+                        withDepartment
                     />
                 </section>
 

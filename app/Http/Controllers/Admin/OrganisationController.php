@@ -41,7 +41,7 @@ class OrganisationController extends Controller
                     'team_leader' => $d->teamLeader?->full_name,
                     'candidates' => ($candidates[$d->id] ?? collect())->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->values()->all(),
                 ]),
-            'designations' => Designation::query()->withCount('employees')->orderBy('name')->get(['id', 'name']),
+            'designations' => Designation::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'department_id']),
             'employmentTypes' => EmploymentType::query()->withCount('employees')->orderBy('name')->get(['id', 'name', 'notice_period_days', 'festival_bonus_percent', 'festival_bonus_after_months', 'joining_template_id', 'records_extra_hours']),
             'letterTemplates' => DocumentTemplate::query()->orderBy('title')->get(['id', 'title as name']),
             'checklist' => OffboardingTemplate::query()->orderBy('sort_order')->orderBy('id')->get(['id', 'title', 'is_active']),
@@ -88,14 +88,20 @@ class OrganisationController extends Controller
 
     public function storeDesignation(Request $request): RedirectResponse
     {
-        Designation::create($request->validate(['name' => ['required', 'string', 'max:255', Rule::unique('admin.designations', 'name')->whereNull('deleted_at')]]));
+        Designation::create($request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('admin.designations', 'name')->whereNull('deleted_at')],
+            'department_id' => ['nullable', 'integer', Rule::exists('admin.departments', 'id')->whereNull('deleted_at')],
+        ]));
 
         return back()->with('success', 'Job title added.');
     }
 
     public function updateDesignation(Request $request, Designation $designation): RedirectResponse
     {
-        $designation->update($request->validate(['name' => ['required', 'string', 'max:255', Rule::unique('admin.designations', 'name')->ignore($designation->id)->whereNull('deleted_at')]]));
+        $designation->update($request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('admin.designations', 'name')->ignore($designation->id)->whereNull('deleted_at')],
+            'department_id' => ['sometimes', 'nullable', 'integer', Rule::exists('admin.departments', 'id')->whereNull('deleted_at')],
+        ]));
 
         return back()->with('success', 'Job title saved.');
     }

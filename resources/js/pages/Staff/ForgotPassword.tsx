@@ -1,52 +1,56 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
+import type { FormEvent, ReactNode } from 'react';
+import { useForm, usePage } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
+import {
+    AuthField,
+    AuthShell,
+    Notice,
+    OutlineButton,
+    SubmitButton,
+} from '@/components/Auth/AuthShell';
 
 export default function ForgotPassword() {
     const form = useForm({ email: '' });
     const flash = usePage().props.flash as { success?: string } | undefined;
 
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post('/staff/forgot-password');
+    };
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-28 pb-10 text-foreground">
-            <Head title="Forgot password">
-                <meta name="robots" content="noindex, nofollow" />
-            </Head>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.post('/staff/forgot-password');
-                }}
-                className="neo-panel w-full max-w-sm space-y-4 rounded-2xl p-8"
-            >
-                <h1 className="text-2xl font-black">Forgot your password?</h1>
-                <label htmlFor="email" className="block text-sm">
-                    Your company email
-                </label>
-                <input
-                    id="email"
+        <AuthShell
+            title="Forgot password"
+            heading="Forgot your password?"
+            intro="Your company email"
+        >
+            {flash?.success && <Notice>{flash.success}</Notice>}
+
+            <form onSubmit={submit} className="space-y-4">
+                <AuthField
+                    icon={<Mail className="h-6 w-6" strokeWidth={1.6} />}
+                    label="Your company email"
+                    error={form.errors.email}
                     type="email"
-                    required
+                    name="email"
                     value={form.data.email}
-                    onChange={(e) => form.setData('email', e.target.value)}
-                    className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm"
+                    onChange={(v) => form.setData('email', v)}
+                    placeholder="Enter your company email"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    required
+                    autoFocus
                 />
-                {flash?.success && (
-                    <p role="status" className="text-sm text-emerald-500">
-                        {flash.success}
-                    </p>
-                )}
-                <button
-                    type="submit"
-                    disabled={form.processing}
-                    className="w-full rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
-                >
-                    Email me a link
-                </button>
-                <a
-                    href="/staff/login"
-                    className="block py-2.5 text-xs text-cyan-700 dark:text-cyan-400"
-                >
-                    ← Back to sign in
-                </a>
+                <SubmitButton
+                    processing={form.processing}
+                    label="Email me a link"
+                    busy="Sending…"
+                />
             </form>
-        </div>
+
+            <OutlineButton href="/staff/login">Back to login</OutlineButton>
+        </AuthShell>
     );
 }
+
+ForgotPassword.layout = (page: ReactNode) => <>{page}</>;

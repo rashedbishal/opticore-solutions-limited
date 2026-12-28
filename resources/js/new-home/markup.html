@@ -102,7 +102,7 @@
     <div class="om-shade"></div>
     <canvas class="om-lens" aria-hidden="true"></canvas>
     <div class="om-ghost" aria-hidden="true">START NOW</div>
-    <div class="om-panel" role="dialog" aria-modal="true" aria-label="Select a service" tabindex="-1">
+    <div class="om-panel" role="dialog" aria-modal="true" aria-label="Select a platform" tabindex="-1">
         <div class="om-content">
           <div class="om-row">
           <div class="om-field">
@@ -131,7 +131,7 @@
               <g filter="url(#omGoo)"><rect class="om-goo-solo"/></g>   <!-- a pill being held: on its own, so it never merges -->
             </svg>
             <button type="button" class="om-select om-glossy om-empty" aria-haspopup="listbox" aria-expanded="false" aria-controls="serviceList">
-              <span class="om-value">Select a service</span>
+              <span class="om-value">Select a platform</span>
               <span class="om-light" aria-hidden="true"></span>
               <svg class="om-chevron" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
@@ -140,19 +140,18 @@
               <span class="om-glow" aria-hidden="true"></span>
               <span class="om-drop-label" aria-hidden="true"><span></span><svg width="16" height="10" viewBox="0 0 16 10"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               <div class="om-clip">
-              <ul class="om-menu" id="serviceList" role="listbox" aria-label="Select a service" tabindex="-1">
+              <ul class="om-menu" id="serviceList" role="listbox" aria-label="Select a platform" tabindex="-1">
                 <li class="om-option" role="option" id="service-1" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2a2.1 2.1 0 013 0l.4.4a2.1 2.1 0 010 3L8.6 18.8 4 20zM14.5 6.1l3.4 3.4"/></svg><span>Graphic Design</span></li>
                 <li class="om-option" role="option" id="service-2" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg><span>Video Production</span></li>
                 <li class="om-option" role="option" id="service-3" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.4 5.5l-2.8 13"/></svg><span>Web Development</span></li>
               </ul>
               </div>
             </div>
-            <!-- Company / Individual / Other's: pills that bud out of the field one after another
+            <!-- Company / Individual: pills that bud out of the field one after another
                  (links later; for now they announce the choice with the "opticore:choose" event) -->
-            <div class="om-pills" id="servicePills" role="group" aria-label="Select a service">
+            <div class="om-pills" id="servicePills" role="group" aria-label="Select a platform">
               <a class="om-pill om-glossy" href="#" data-choice="company" tabindex="-1" draggable="false"><span class="om-pill-label">Company</span><span class="om-light" aria-hidden="true"></span></a>
               <a class="om-pill om-glossy" href="#" data-choice="individual" tabindex="-1" draggable="false"><span class="om-pill-label">Individual</span><span class="om-light" aria-hidden="true"></span></a>
-              <a class="om-pill om-glossy" href="#" data-choice="others" tabindex="-1" draggable="false"><span class="om-pill-label">Other's</span><span class="om-light" aria-hidden="true"></span></a>
             </div>
           </div>
           <div class="om-next">
