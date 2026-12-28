@@ -164,7 +164,7 @@ export default function StaffProfile({ profile, extra_fields = [] }: Props) {
                     className={`${QUIET_SMALL} mt-2`}
                     onClick={async () =>
                         (await ask('Make a personal API token?', {
-                            detail: 'It is shown once. Anyone with it can read your tasks, alerts, leave and payslips.',
+                            detail: 'It is shown once. Anyone with it can read your tasks, leave and payslips, and can ask for leave or record your attendance as you.',
                             yes: 'Make token',
                         })) && router.post('/staff/api-token')
                     }

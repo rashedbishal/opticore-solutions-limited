@@ -18,7 +18,7 @@ class StaffApiUser
     {
         $admin = $request->user();
 
-        if (! $admin instanceof Admin || $admin->disabled_at !== null || ! Employee::query()->where('admin_id', $admin->getKey())->where('status', 'active')->exists()) {
+        if (! $admin instanceof Admin || $admin->disabled_at !== null || ! Employee::query()->where('admin_id', $admin->getKey())->whereIn('status', ['active', 'offboarding'])->exists()) {
             return response()->json(['message' => 'This token cannot use the staff API.'], 403);
         }
 

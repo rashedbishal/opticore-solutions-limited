@@ -8,6 +8,7 @@ use App\Models\CompanyHoliday;
 use App\Models\Employee;
 use App\Models\PayrollRun;
 use App\Models\Project;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Orders\OrderNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class HolidayController extends Controller
 {
     public function index(Request $request): Response
     {
-        $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'between:2000,2100']])['year'] ?? now()->year);
+        $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'between:2000,2100']])['year'] ?? substr(app(AttendanceClock::class)->today(), 0, 4));
         $from = sprintf('%04d-01-01', $year);
         $to = sprintf('%04d-12-31', $year);
 
@@ -110,7 +111,7 @@ class HolidayController extends Controller
     public function destroy(CompanyHoliday $holiday): RedirectResponse
     {
         // Pay for that month was worked out with this day off, so it cannot be taken back afterwards.
-        if ($holiday->holiday_on->isPast() && PayrollRun::query()->where('period', $holiday->holiday_on->format('Y-m'))->where('status', '!=', 'draft')->exists()) {
+        if ($holiday->holiday_on->toDateString() <= app(AttendanceClock::class)->today() && PayrollRun::query()->where('period', $holiday->holiday_on->format('Y-m'))->where('status', '!=', 'draft')->exists()) {
             return back()->with('error', "The {$holiday->holiday_on->format('F Y')} payroll is already approved or paid, so this holiday has to stay.");
         }
 

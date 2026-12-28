@@ -55,7 +55,7 @@ class StaffApiController extends Controller
     {
         $request->validate(['device' => ['nullable', 'string', 'max:60']]);
 
-        return back()->with('success', 'Your token (copy it now, it is not shown again): '.$request->user('admin')->createToken($request->input('device', 'staff api'))->plainTextToken);
+        return back()->with('success', 'Your token (copy it now, it is not shown again): '.$request->user('admin')->createToken($request->input('device') ?? 'staff api')->plainTextToken);
     }
 
     public function me(Request $request): JsonResponse
@@ -86,7 +86,7 @@ class StaffApiController extends Controller
         $e = $this->employee($request);
 
         return response()->json(['data' => LeaveType::query()->where('is_active', true)->get()
-            ->map(fn (LeaveType $t): array => ['type' => $t->name, 'entitled' => $leaves->entitled($e, $t->id), 'left' => $leaves->balance($e, $t->id, (int) now()->year)])->all()]);
+            ->map(fn (LeaveType $t): array => ['type' => $t->name, 'entitled' => $leaves->entitled($e, $t->id), 'left' => $leaves->balance($e, $t->id, (int) substr(app(AttendanceClock::class)->today(), 0, 4))])->all()]);
     }
 
     public function payslips(Request $request): JsonResponse

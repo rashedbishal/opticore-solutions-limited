@@ -86,6 +86,14 @@ class Admin extends Authenticatable
         static::saved(function (self $admin): void {
             $admin->applyPendingAccess();
         });
+
+        // A changed password signs out the staff API too: its tokens never expire. The calling app's
+        // tokens carry their own narrow ability and are paired separately, so they stay.
+        static::updated(function (self $admin): void {
+            if ($admin->wasChanged('password')) {
+                $admin->tokens()->get()->filter(fn ($token): bool => $token->can('*'))->each->delete();
+            }
+        });
     }
 
     /** Whatever is assigned to `module_permissions` becomes this person's own (direct) permissions. */

@@ -90,7 +90,7 @@ export default function Discipline({
         kind: 'verbal',
         subject: '',
         details: '',
-        issued_on: new Date().toISOString().slice(0, 10),
+        issued_on: new Date().toLocaleDateString('en-CA'),
     });
 
     return (

@@ -78,8 +78,9 @@ class Evaluations
         }
 
         return DB::connection('admin')->transaction(function () use ($employee, $period, $scores, $comment, $submit, $by, $criteria): Evaluation {
-            $evaluation = Evaluation::query()->where('employee_id', $employee->id)->where('period', $period)->lockForUpdate()->first()
-                ?? Evaluation::create(['employee_id' => $employee->id, 'period' => $period]);
+            // Saved twice at once: the second takes the row the first one made, and waits for it.
+            $made = Evaluation::query()->createOrFirst(['employee_id' => $employee->id, 'period' => $period]);
+            $evaluation = Evaluation::query()->lockForUpdate()->findOrFail($made->id);
 
             if ($evaluation->status === 'published') {
                 throw ValidationException::withMessages(['evaluation' => 'This evaluation is already published. HR can reopen it after an appeal.']);
@@ -265,11 +266,15 @@ class Evaluations
             throw ValidationException::withMessages(['appeal' => "The {$days}-day window to appeal has closed."]);
         }
 
-        if ($evaluation->appeal()->exists()) {
-            throw ValidationException::withMessages(['appeal' => 'You have already appealed this month.']);
-        }
+        return DB::connection('admin')->transaction(function () use ($evaluation, $reason): EvaluationAppeal {
+            Evaluation::query()->whereKey($evaluation->id)->lockForUpdate()->first();
 
-        return $evaluation->appeal()->create(['reason' => $reason, 'status' => 'open']);
+            if ($evaluation->appeal()->exists()) {
+                throw ValidationException::withMessages(['appeal' => 'You have already appealed this month.']);
+            }
+
+            return $evaluation->appeal()->create(['reason' => $reason, 'status' => 'open']);
+        });
     }
 
     /**

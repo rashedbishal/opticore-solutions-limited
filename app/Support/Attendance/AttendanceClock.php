@@ -10,6 +10,7 @@ use App\Models\CompanyHoliday;
 use App\Models\Employee;
 use App\Models\RemoteWorkDay;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
@@ -85,9 +86,8 @@ class AttendanceClock
         $now = now();
         $opens = Carbon::parse("{$date} {$settings->hoursOn($date)['start']}", self::TIMEZONE)->addMinutes($settings->grace_minutes);
 
-        return AttendanceRecord::create([
-            'employee_id' => $employee->id,
-            'work_date' => $date,
+        // (two sign-ins at the same moment: the second takes the row the first one wrote)
+        return AttendanceRecord::query()->createOrFirst(['employee_id' => $employee->id, 'work_date' => $date], [
             'started_at' => $now,
             'start_ip' => $ip,
             'start_source' => $source,
@@ -106,15 +106,19 @@ class AttendanceClock
      */
     public function toggleBreak(AttendanceRecord $record): void
     {
-        $running = AttendanceBreak::query()->where('attendance_record_id', $record->id)->whereNull('ended_at')->first();
+        DB::connection('admin')->transaction(function () use ($record): void {
+            // The day is held so two presses at once cannot start two breaks.
+            AttendanceRecord::query()->whereKey($record->id)->lockForUpdate()->first();
+            $running = AttendanceBreak::query()->where('attendance_record_id', $record->id)->whereNull('ended_at')->first();
 
-        if ($running !== null) {
-            $running->update(['ended_at' => now()]);
+            if ($running !== null) {
+                $running->update(['ended_at' => now()]);
 
-            return;
-        }
+                return;
+            }
 
-        AttendanceBreak::create(['attendance_record_id' => $record->id, 'started_at' => now()]);
+            AttendanceBreak::create(['attendance_record_id' => $record->id, 'started_at' => now()]);
+        });
     }
 
     /**

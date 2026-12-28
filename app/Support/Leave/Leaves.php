@@ -10,6 +10,7 @@ use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\ProjectTask;
 use App\Support\Approvals\ApprovalEngine;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Staff\OrgStructure;
 use Brick\Math\BigDecimal;
@@ -67,7 +68,7 @@ class Leaves
             throw ValidationException::withMessages(['half_day' => 'Half days are only possible for a single day, and only if the office allows them.']);
         }
 
-        if ($from->copy()->startOfDay()->lt(now(config('app.timezone'))->startOfDay()->subDays(30))) {
+        if ($from->copy()->startOfDay()->lt($this->officeToday()->subDays(30))) {
             throw ValidationException::withMessages(['from_date' => 'That date is too far in the past.']);
         }
 
@@ -201,10 +202,16 @@ class Leaves
 
     private function onLeaveToday(Employee $employee): bool
     {
-        $today = now(config('app.timezone'))->toDateString();
+        $today = $this->officeToday()->toDateString();
 
         return LeaveRequest::query()->where('employee_id', $employee->id)->where('status', 'approved')
             ->where('from_date', '<=', $today)->where('to_date', '>=', $today)->exists();
+    }
+
+    /** The office's calendar day, which is ahead of the server's clock for the first hours of the night. */
+    private function officeToday(): Carbon
+    {
+        return Carbon::parse(app(AttendanceClock::class)->today());
     }
 
     /**
@@ -275,7 +282,7 @@ class Leaves
             return $leave;
         }
 
-        if ($leave->status !== 'approved' || $leave->to_date->lt(now()->startOfDay())) {
+        if ($leave->status !== 'approved' || $leave->to_date->lt($this->officeToday())) {
             throw ValidationException::withMessages(['leave' => 'This leave cannot be cancelled.']);
         }
 

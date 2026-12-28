@@ -17,7 +17,13 @@ const BUTTON =
 
 interface Props {
     employees: { id: number; name: string }[];
-    documents: { id: number; employee: string; title: string; file: string }[];
+    documents: {
+        id: number;
+        employee: string;
+        title: string;
+        file: string;
+        can_open: boolean;
+    }[];
     paging: Paging;
     policies: {
         id: number;
@@ -57,12 +63,19 @@ export default function Documents({
                         <li key={d.id} className="flex items-center gap-3">
                             <span className="min-w-0 flex-1 wrap-anywhere">
                                 {d.employee}: {d.title}{' '}
-                                <a
-                                    href={routes.download.url(d.id)}
-                                    className="text-cyan-300"
-                                >
-                                    {d.file}
-                                </a>
+                                {d.can_open ? (
+                                    <a
+                                        href={routes.download.url(d.id)}
+                                        className="text-cyan-300"
+                                    >
+                                        {d.file}
+                                    </a>
+                                ) : (
+                                    <span className="text-theme-muted">
+                                        {d.file} (shows a salary: needs Payroll
+                                        access)
+                                    </span>
+                                )}
                             </span>
                             <button
                                 type="button"

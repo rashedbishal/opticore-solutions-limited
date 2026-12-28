@@ -10,6 +10,7 @@ use App\Models\Evaluation;
 use App\Models\EvaluationAppeal;
 use App\Models\EvaluationCriterion;
 use App\Models\EvaluationParticipant;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Performance\DepartmentRanking;
 use App\Support\Performance\Evaluations;
 use App\Support\Performance\Measured;
@@ -29,7 +30,7 @@ class EvaluationController extends Controller
 
     public function index(Request $request): Response
     {
-        $period = $request->validate(['period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'] ?? now()->format('Y-m');
+        $period = $request->validate(['period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'] ?? now(AttendanceClock::TIMEZONE)->format('Y-m');
         $admin = $request->user('admin');
         $done = Evaluation::query()->with('appeal')->where('period', $period)->get()->keyBy('employee_id');
         $markers = EvaluationParticipant::query()->where('period', $period)->orderBy('id')->get()->groupBy('employee_id');
@@ -90,7 +91,7 @@ class EvaluationController extends Controller
 
     public function ranking(Request $request, DepartmentRanking $ranking): Response
     {
-        $period = $request->validate(['period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'] ?? now()->subMonth()->format('Y-m');
+        $period = $request->validate(['period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']])['period'] ?? now(AttendanceClock::TIMEZONE)->subMonthNoOverflow()->format('Y-m');
         $admin = $request->user('admin');
 
         return Inertia::render('Admin/Evaluations/Ranking', [
@@ -190,7 +191,7 @@ class EvaluationController extends Controller
         EvaluationCriterion::create($request->validate([
             'name' => ['required', 'string', 'max:120'],
             'weight' => ['required', 'integer', 'min:1', 'max:100'],
-            'department_id' => ['nullable', 'integer'],
+            'department_id' => ['nullable', 'integer', Rule::exists('admin.departments', 'id')],
             'source' => ['sometimes', Rule::in(array_keys(Measured::SOURCES))],
         ]));
 

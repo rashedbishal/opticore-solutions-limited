@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Evaluation;
 use App\Models\EvaluationParticipant;
 use App\Support\AgencySettings;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Performance\Evaluations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class EvaluationController extends Controller
             return redirect()->route('admin.home');
         }
 
-        $period = now()->format('Y-m');
+        $period = now(AttendanceClock::TIMEZONE)->format('Y-m');
         $windowDays = AgencySettings::int('performance.appeal_window_days');
         $team = $employee->isTeamLeader()
             ? Employee::query()->where('department_id', $employee->department_id)->where('status', 'active')->where('id', '!=', $employee->id)->orderBy('full_name')->get()
@@ -53,7 +54,7 @@ class EvaluationController extends Controller
                 'can_appeal' => $e->appeal === null && $e->published_at?->addDays($windowDays)->isFuture() === true,
                 'appeal' => $e->appeal === null ? null : ['status' => $e->appeal->status, 'response' => $e->appeal->response],
             ])->all(),
-            'rollups' => $this->evaluations->rollups($employee, (int) now()->year),
+            'rollups' => $this->evaluations->rollups($employee, (int) substr(app(AttendanceClock::class)->today(), 0, 4)),
             // People this employee was asked to mark.
             'asked' => $asked->map(fn (EvaluationParticipant $p): array => [
                 'id' => $p->id,

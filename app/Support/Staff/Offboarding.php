@@ -36,6 +36,11 @@ class Offboarding
         }
 
         return DB::connection('admin')->transaction(function () use ($employee, $type, $reason, $noticeGivenOn, $lastDay, $by): OffboardingRecord {
+            // Checked again with the row held: two presses at once start one leaving process.
+            if (Employee::query()->whereKey($employee->id)->lockForUpdate()->value('status') !== 'active') {
+                throw ValidationException::withMessages(['employee' => 'Only an active employee can start leaving.']);
+            }
+
             /** @var OffboardingRecord $record */
             $record = $employee->offboardings()->create([
                 'type' => $type,

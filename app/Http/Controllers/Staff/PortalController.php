@@ -142,8 +142,12 @@ class PortalController extends Controller
             return back()->withErrors(['full_name' => 'Fill in what should change.']);
         }
 
-        ProfileChangeRequest::query()->where('employee_id', $employee->id)->where('status', 'pending')->delete();
-        ProfileChangeRequest::create(['employee_id' => $employee->id, 'changes' => $changes]);
+        DB::connection('admin')->transaction(function () use ($employee, $changes): void {
+            // Sent twice at once: only one request is left waiting.
+            Employee::query()->whereKey($employee->id)->lockForUpdate()->first();
+            ProfileChangeRequest::query()->where('employee_id', $employee->id)->where('status', 'pending')->delete();
+            ProfileChangeRequest::create(['employee_id' => $employee->id, 'changes' => $changes]);
+        });
 
         return back()->with('success', 'Sent to HR. Nothing changes until they approve.');
     }

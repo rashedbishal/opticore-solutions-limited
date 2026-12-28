@@ -21,7 +21,7 @@ class UpdateJobListingRequest extends FormRequest
             'location' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:3000'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_active' => ['boolean'],
         ];
     }

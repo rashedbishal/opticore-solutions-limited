@@ -39,7 +39,7 @@ class JobListingController extends Controller
 
     public function store(StoreJobListingRequest $request): RedirectResponse
     {
-        JobListing::create($request->validated());
+        JobListing::create($this->data($request->validated()));
         Cache::forget('career.jobListings');
 
         return redirect()->route('admin.job-listings.index')->with('success', 'Job listing created.');
@@ -67,7 +67,7 @@ class JobListingController extends Controller
 
     public function update(UpdateJobListingRequest $request, JobListing $jobListing): RedirectResponse
     {
-        $jobListing->update($request->validated());
+        $jobListing->update($this->data($request->validated()));
         Cache::forget('career.jobListings');
 
         return redirect()->route('admin.job-listings.index')->with('success', 'Job listing updated.');
@@ -79,5 +79,20 @@ class JobListingController extends Controller
         Cache::forget('career.jobListings');
 
         return back()->with('success', 'Job listing deleted.');
+    }
+
+    /**
+     * An emptied "order" box arrives as null, which the column does not take.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function data(array $data): array
+    {
+        if (array_key_exists('sort_order', $data)) {
+            $data['sort_order'] ??= 0;
+        }
+
+        return $data;
     }
 }

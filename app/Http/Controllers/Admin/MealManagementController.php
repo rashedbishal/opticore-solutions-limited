@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -291,9 +292,20 @@ class MealManagementController extends Controller
             'password' => 'required|string',
         ]);
 
+        // Wrong passwords are counted: an unattended session is no place to guess from.
+        $key = "meal-override:{$admin->id}";
+
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return back()->withErrors(['password' => 'Too many wrong passwords. Try again in '.(int) ceil(RateLimiter::availableIn($key) / 60).' minute(s).']);
+        }
+
         if (! Hash::check($data['password'], $admin->password)) {
+            RateLimiter::hit($key, 15 * 60);
+
             return back()->withErrors(['password' => 'Incorrect password.']);
         }
+
+        RateLimiter::clear($key);
 
         MealSelection::updateOrCreate(
             ['date' => $data['date'], 'admin_id' => $data['admin_id']],

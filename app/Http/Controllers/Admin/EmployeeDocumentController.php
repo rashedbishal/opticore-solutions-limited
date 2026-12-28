@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\Policy;
@@ -31,6 +32,9 @@ class EmployeeDocumentController extends Controller
         // Only a count per policy, and the people who did acknowledge: no more row-by-row loading of every acknowledgement.
         $ackedBy = DB::connection('admin')->table('policy_acknowledgements')->select('policy_id', 'employee_id')->get()->groupBy('policy_id')->map(fn ($rows) => $rows->pluck('employee_id')->flip());
 
+        $admin = request()->user('admin');
+        $ownId = Employee::query()->where('admin_id', $admin->getKey())->value('id');
+
         return Inertia::render('Admin/Employee/Documents', [
             'employees' => $employees->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name])->all(),
             'documents' => $documents->map(fn (EmployeeDocument $d): array => [
@@ -38,6 +42,7 @@ class EmployeeDocumentController extends Controller
                 'employee' => $names[$d->employee_id] ?? 'Former employee',
                 'title' => $d->title,
                 'file' => $d->original_name,
+                'can_open' => $this->mayOpen($admin, $d, $ownId),
             ])->all(),
             'paging' => ['total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'links' => $page->linkCollection()->all()],
             'policies' => Policy::query()->latest()->get()->map(fn (Policy $p): array => [
@@ -67,11 +72,20 @@ class EmployeeDocumentController extends Controller
         return back()->with('success', 'Document saved. The employee can see it in their portal.');
     }
 
-    public function download(EmployeeDocument $document): StreamedResponse
+    public function download(Request $request, EmployeeDocument $document): StreamedResponse
     {
+        abort_unless($this->mayOpen($request->user('admin'), $document), 403, 'This letter shows a salary, so it needs Payroll access.');
         abort_unless(Storage::disk('local')->exists($document->file_path), 404);
 
         return Storage::disk('local')->download($document->file_path, $document->original_name);
+    }
+
+    /** A letter that prints a salary is for Payroll, and for the person it is about. */
+    private function mayOpen(Admin $admin, EmployeeDocument $document, ?int $ownId = null): bool
+    {
+        return ! $document->getAttribute('shows_salary')
+            || $admin->canAccess('payroll')
+            || $document->employee_id === ($ownId ?? Employee::query()->where('admin_id', $admin->getKey())->value('id'));
     }
 
     public function destroy(EmployeeDocument $document): RedirectResponse

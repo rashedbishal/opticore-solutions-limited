@@ -4,7 +4,9 @@ namespace App\Support\Staff;
 
 use App\Models\Admin;
 use App\Models\Employee;
+use App\Support\Attendance\AttendanceClock;
 use App\Support\Orders\OrderNotifications;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,12 +23,12 @@ class HrReminders
 
     public function run(): int
     {
-        $recipients = Admin::query()->with(['roles.permissions', 'permissions'])->get()->filter(fn (Admin $a): bool => $a->canAccess('employees'));
+        $recipients = Admin::query()->whereNull('disabled_at')->with(['roles.permissions', 'permissions'])->get()->filter(fn (Admin $a): bool => $a->canAccess('employees'));
         $sent = 0;
 
         foreach ([['contract', 'contract_ends_on', self::CONTRACT_DAYS, 'Contract ending'], ['probation', 'probation_ends_on', self::PROBATION_DAYS, 'Probation ending']] as [$kind, $column, $days, $label]) {
             foreach ($days as $ahead) {
-                $date = now()->addDays($ahead)->toDateString();
+                $date = CarbonImmutable::parse(app(AttendanceClock::class)->today())->addDays($ahead)->toDateString();
 
                 Employee::query()->where('status', 'active')->whereDate($column, $date)->get()->each(function (Employee $e) use ($kind, $ahead, $date, $recipients, $label, &$sent): void {
                     $claimed = DB::connection('admin')->table('hr_reminder_log')->insertOrIgnore(['kind' => "{$kind}_{$ahead}", 'employee_id' => $e->id, 'due_on' => $date, 'sent_at' => now()]);
