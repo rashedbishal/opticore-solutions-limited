@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+**Start of every session (binding):** read `docs/frontend-redesign/SESSION.md` first. It holds the current status with
+estimates, and says to open the session by asking the project lead, as a multiple-choice question, which work this
+session is for (manual testing, automated testing, bug fixing, development), and, in testing mode, to end every
+response with the progress (how many tests of how many are done).
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
