@@ -4,7 +4,6 @@ namespace App\Support\Backup;
 
 use App\Support\DatabaseBackupService;
 use App\Support\Meal\MealDataMover;
-use App\Support\NightlyBackup;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +21,9 @@ use ZipArchive;
 class RestoreBackup
 {
     private const DATABASES = ['client' => 'pgsql', 'admin' => 'admin'];
+
+    /** Where backup zips are kept (the folder keeps its old name so zips already there still show). */
+    public const FOLDER = 'nightly-backups';
 
     /** Backups made before meal management moved into the main database also hold a dump of the old meal database. */
     private const LEGACY_MEAL = 'meal-database.sql';
@@ -64,7 +66,7 @@ class RestoreBackup
 
         try {
             // A way back, taken before anything is touched.
-            $safety = storage_path('app/private/'.NightlyBackup::FOLDER);
+            $safety = storage_path('app/private/'.RestoreBackup::FOLDER);
             File::ensureDirectoryExists($safety, 0700);
             File::move($this->databases->createZipArchive(), $safety.'/'.now()->format('Y-m-d_His').'-before-restore-databases.zip');
 

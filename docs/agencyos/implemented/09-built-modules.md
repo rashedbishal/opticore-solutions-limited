@@ -36,13 +36,12 @@ without being run end to end: check it before deploying. Progress by module is i
 
 `bootstrap/app.php` registers them; production needs the one-minute `schedule:run` cron entry.
 Order and quotation expiry, invoice reminders, attendance closing, project, HR, meeting and approval
-reminders, staff digests, book posting, automation rules and the nightly backup.
+reminders, staff digests, book posting and automation rules. (The nightly backup was removed in December 2026 at the owner's request.)
 
 ## Settings needed before use
 
 | Setting | For |
 | --- | --- |
-| `BACKUP_COPY_DISK` | a second copy of the nightly backup, off this server |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | the AI assistant |
 | SSLCommerz credentials (existing) | paying invoices online; try success, fail and cancel in the sandbox |
 

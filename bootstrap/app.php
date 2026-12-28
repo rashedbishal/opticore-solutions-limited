@@ -9,13 +9,11 @@ use App\Console\Commands\ExpireQuotations;
 use App\Console\Commands\PostBooks;
 use App\Console\Commands\PruneJobApplications;
 use App\Console\Commands\PruneOrphanedCheckoutUploads;
-use App\Console\Commands\RehearseBackupRestore;
 use App\Console\Commands\RemindClientsToReply;
 use App\Console\Commands\RemindEditApprovals;
 use App\Console\Commands\RemindPayroll;
 use App\Console\Commands\RetryDeferredTasks;
 use App\Console\Commands\RunAutomation;
-use App\Console\Commands\RunNightlyBackup;
 use App\Console\Commands\SendApprovalReminders;
 use App\Console\Commands\SendClientDigests;
 use App\Console\Commands\SendHrReminders;
@@ -228,14 +226,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command(PostBooks::class)->dailyAt('23:30')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(SendStaffDigests::class)->dailyAt('17:00')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(SendClientDigests::class)->dailyAt('18:05')->timezone('Asia/Dhaka');
-        $schedule->command(RunNightlyBackup::class)->dailyAt('02:00')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(RunAutomation::class)->hourly()->withoutOverlapping();
         $schedule->command(SendApprovalReminders::class)->dailyAt('10:00')->timezone('Asia/Dhaka')->withoutOverlapping();
         $schedule->command(RemindPayroll::class)->monthlyOn(9, '09:30')->timezone('Asia/Dhaka');
         $schedule->command(RemindEditApprovals::class)->dailyAt('10:00')->timezone('Asia/Dhaka');
         $schedule->command(RemindClientsToReply::class)->dailyAt('10:30')->timezone('Asia/Dhaka');
         $schedule->command(BillRetainers::class)->monthlyOn(1, '07:00')->timezone('Asia/Dhaka');
-        $schedule->command(RehearseBackupRestore::class)->weeklyOn(0, '03:30')->timezone('Asia/Dhaka');
         $schedule->command(RetryDeferredTasks::class)->everyThirtyMinutes();
         $schedule->command(SendProjectAlerts::class)->dailyAt('08:30')->timezone('Asia/Dhaka')->withoutOverlapping();
 
