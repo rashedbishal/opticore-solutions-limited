@@ -62,6 +62,27 @@ in one document but not in the other, and a failed test without a fault number.
 
 ## Running the manual tests
 
+### The procedure (binding: the project lead's order, 2026-12-28)
+
+Every session and every AI follows this without being asked again.
+
+1. **Every manual test is run by hand, every one**, also the ones the automated tests already cover. The automated
+   pass does not replace the manual one; it comes first, so the manual run finds fewer faults.
+2. **The AI guides the project lead through each test, one at a time, interactively.** For each test it gives:
+   which account to sign in with, which page to open (the exact address), which screen size and browser, then numbered
+   steps in plain words, and what the person should see. It prepares whatever it can itself (data, sizes, the
+   address), then waits for what the person saw. When the answer is unclear it asks one question.
+3. **Each test ends Passed or Failed.** The AI marks it in the manual chapter at once (✅ or ❌), with no mark the
+   person did not confirm.
+4. **A failed test is fixed and run again until it passes.** The AI writes the fault in [FAULTS.md](FAULTS.md) (its
+   number behind the ❌), fixes it (frontend; a backend fault goes to `docs/agencyos/testing/BUGS.md` for the backend
+   developer), then guides the same test again, and the other tests of that section that the fix could touch.
+5. **The goal is every test passed.** A chapter is done only when all its tests are ✅.
+6. **Order:** a chapter's manual run starts once its automated tests pass. Chapters whose automated tests are still
+   being written wait; the others need not.
+7. At the end of each session: run `node e2e/audit/test-progress.mjs`, fill in the session list below, commit.
+
+
 **The person or AI that runs a session is the QA lead**, not a clicker of steps. That means:
 
 - Test as the person who uses the page. The steps are the least to do. Look around: what else could that person try?

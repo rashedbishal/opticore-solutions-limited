@@ -8,6 +8,7 @@ import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
+import '../../../../css/admin/employee-setup.css';
 
 const INPUT =
     'block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 outline-none focus:border-violet-500/50';
@@ -78,43 +79,64 @@ function NameRow({
         String(item.festival_bonus_after_months ?? ''),
     );
 
+    const isType = item.notice_period_days !== undefined;
+
     return (
-        <li className="flex flex-wrap items-center gap-2">
-            <input
-                aria-label={`${label} name`}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={`${INPUT} max-w-xs`}
-            />
-            {item.notice_period_days !== undefined && (
-                <label className="flex items-center gap-2 text-sm text-zinc-400">
-                    Notice days
+        <li className={`setup-row ${isType ? 'setup-type' : 'setup-title'}`}>
+            <label className="setup-cell">
+                <span className="setup-label">{label}</span>
+                <input
+                    aria-label={`${label} name`}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={INPUT}
+                />
+            </label>
+            {isType && (
+                <label className="setup-cell setup-num">
+                    <span className="setup-label">Notice days</span>
                     <input
                         type="number"
+                        aria-label={`${item.name}: notice days`}
                         min={0}
                         max={365}
                         value={notice}
                         onChange={(e) => setNotice(e.target.value)}
-                        className={`${INPUT} !w-20`}
+                        className={INPUT}
                     />
                 </label>
             )}
             {item.festival_bonus_percent !== undefined && (
                 <>
-                    <label className="flex items-center gap-2 text-sm text-zinc-400">
-                        Festival bonus %
+                    {/* the festival bonus and the months of service it needs, side by side */}
+                    <label className="setup-cell setup-num">
+                        <span className="setup-label">Festival bonus %</span>
                         <input
                             type="number"
+                            aria-label={`${item.name}: festival bonus %`}
                             min={0}
                             max={100}
                             value={bonus}
                             onChange={(e) => setBonus(e.target.value)}
-                            className={`${INPUT} !w-20`}
+                            className={INPUT}
                         />
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-zinc-400">
-                        Joining letter
+                    <label className="setup-cell setup-num">
+                        <span className="setup-label">After (months)</span>
+                        <input
+                            type="number"
+                            aria-label={`${item.name}: festival bonus after months`}
+                            min={0}
+                            max={120}
+                            value={bonusMonths}
+                            onChange={(e) => setBonusMonths(e.target.value)}
+                            className={INPUT}
+                        />
+                    </label>
+                    <div className="setup-cell">
+                        <span className="setup-label">Joining letter</span>
                         <GlassSelect
+                            aria-label={`${item.name}: joining letter`}
                             value={letter}
                             onChange={(e) => setLetter(e.target.value)}
                             className={INPUT}
@@ -126,75 +148,65 @@ function NameRow({
                                 </option>
                             ))}
                         </GlassSelect>
-                    </label>
-                    <label className="flex items-center gap-2 text-sm text-zinc-400">
+                    </div>
+                    <label className="setup-check">
                         <input
                             type="checkbox"
+                            aria-label={`${item.name}: records extra hours`}
                             checked={recordsHours}
                             onChange={(e) => setRecordsHours(e.target.checked)}
                         />
-                        Records extra hours
-                    </label>
-                    <label className="flex items-center gap-2 text-sm text-zinc-400">
-                        after months
-                        <input
-                            type="number"
-                            min={0}
-                            max={120}
-                            value={bonusMonths}
-                            onChange={(e) => setBonusMonths(e.target.value)}
-                            className={`${INPUT} !w-20`}
-                        />
+                        <span className="setup-label">Records extra hours</span>
                     </label>
                 </>
             )}
-            <SaveAction
-                label="Save"
-                type="button"
-                onClick={() =>
-                    act(
-                        'put',
-                        saveUrl,
-                        notice === ''
-                            ? { name }
-                            : {
-                                  name,
-                                  notice_period_days: Number(notice),
-                                  ...(bonus === ''
-                                      ? {}
-                                      : {
-                                            festival_bonus_percent:
-                                                Number(bonus),
-                                            festival_bonus_after_months:
-                                                Number(bonusMonths),
-                                            joining_template_id:
-                                                letter === ''
-                                                    ? null
-                                                    : Number(letter),
-                                            records_extra_hours: recordsHours,
-                                        }),
-                              },
-                    )
-                }
-            />
-            <BlockedButton
-                type="button"
-                className={GHOST}
-                blocked={
-                    item.employees_count > 0
-                        ? `${people(item.employees_count)} still ${item.employees_count === 1 ? 'uses' : 'use'} this ${label.toLowerCase()}. Give them another one first.`
-                        : null
-                }
-                onClick={async () =>
-                    (await askDelete(item.name)) && act('delete', deleteUrl)
-                }
-            >
-                Delete
-            </BlockedButton>
-            <span className="text-xs text-zinc-500">
-                {item.employees_count} employee
-                {item.employees_count === 1 ? '' : 's'}
-            </span>
+            <span className="setup-count">{people(item.employees_count)}</span>
+            <div className="setup-actions">
+                <SaveAction
+                    label="Save"
+                    type="button"
+                    onClick={() =>
+                        act(
+                            'put',
+                            saveUrl,
+                            notice === ''
+                                ? { name }
+                                : {
+                                      name,
+                                      notice_period_days: Number(notice),
+                                      ...(bonus === ''
+                                          ? {}
+                                          : {
+                                                festival_bonus_percent:
+                                                    Number(bonus),
+                                                festival_bonus_after_months:
+                                                    Number(bonusMonths),
+                                                joining_template_id:
+                                                    letter === ''
+                                                        ? null
+                                                        : Number(letter),
+                                                records_extra_hours:
+                                                    recordsHours,
+                                            }),
+                                  },
+                        )
+                    }
+                />
+                <BlockedButton
+                    type="button"
+                    className={GHOST}
+                    blocked={
+                        item.employees_count > 0
+                            ? `${people(item.employees_count)} still ${item.employees_count === 1 ? 'uses' : 'use'} this ${label.toLowerCase()}. Give them another one first.`
+                            : null
+                    }
+                    onClick={async () =>
+                        (await askDelete(item.name)) && act('delete', deleteUrl)
+                    }
+                >
+                    Delete
+                </BlockedButton>
+            </div>
         </li>
     );
 }
@@ -212,7 +224,7 @@ function AddRow({
     const [name, setName] = useState('');
 
     return (
-        <div className="mt-3 flex gap-2">
+        <div className="setup-add">
             <input
                 aria-label={`New ${label}`}
                 value={name}
@@ -251,40 +263,24 @@ function DepartmentRow({ department }: { department: Department }) {
     const routes = adminRoutes.employees.setup.departments;
 
     return (
-        <li className="space-y-2 border-b border-white/5 pb-4 last:border-0">
-            <div className="flex flex-wrap items-center gap-2">
+        <li className="setup-row setup-dept">
+            <label className="setup-cell">
+                <span className="setup-label">Department</span>
                 <input
                     aria-label="Department name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className={`${INPUT} max-w-xs`}
+                    className={INPUT}
                 />
-                <label className="flex items-center gap-2 text-sm text-zinc-300">
-                    <input
-                        type="checkbox"
-                        checked={active}
-                        onChange={(e) => setActive(e.target.checked)}
-                        className="h-4 w-4 accent-violet-500"
-                    />
-                    Active
-                </label>
-                <span className="text-xs text-zinc-500">
-                    {department.employees} employee
-                    {department.employees === 1 ? '' : 's'}
-                </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-                <label
-                    htmlFor={`leader_${department.id}`}
-                    className="text-sm text-zinc-400"
-                >
-                    Team Leader
-                </label>
+            </label>
+            <div className="setup-cell">
+                <span className="setup-label">Team Leader</span>
                 <GlassSelect
                     id={`leader_${department.id}`}
+                    aria-label={`${department.name}: Team Leader`}
                     value={leader}
                     onChange={(e) => setLeader(e.target.value)}
-                    className={`${INPUT} max-w-xs`}
+                    className={INPUT}
                 >
                     <option value="">
                         {department.candidates.length === 0
@@ -297,6 +293,18 @@ function DepartmentRow({ department }: { department: Department }) {
                         </option>
                     ))}
                 </GlassSelect>
+            </div>
+            <label className="setup-check">
+                <input
+                    type="checkbox"
+                    checked={active}
+                    onChange={(e) => setActive(e.target.checked)}
+                    className="h-4 w-4 accent-violet-500"
+                />
+                Active
+            </label>
+            <span className="setup-count">{people(department.employees)}</span>
+            <div className="setup-actions">
                 <SaveAction
                     label="Save"
                     type="button"
@@ -327,7 +335,7 @@ function DepartmentRow({ department }: { department: Department }) {
                 </BlockedButton>
             </div>
             {!department.team_leader && (
-                <p className="text-xs text-amber-300">
+                <p className="setup-note text-xs text-amber-300">
                     This department has no Team Leader yet.
                 </p>
             )}
@@ -340,30 +348,32 @@ function StepRow({ step }: { step: Step }) {
     const routes = adminRoutes.employees.setup.checklist;
 
     return (
-        <li className="flex flex-wrap items-center gap-2">
+        <li className="setup-row setup-step">
             <input
                 aria-label="Checklist step"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className={`${INPUT} max-w-lg`}
+                className={INPUT}
             />
-            <SaveAction
-                label="Save"
-                type="button"
-                onClick={() =>
-                    act('put', routes.update.url(step.id), { title })
-                }
-            />
-            <button
-                type="button"
-                className={GHOST}
-                onClick={async () =>
-                    (await askDelete(step.title, 'Remove')) &&
-                    act('delete', routes.destroy.url(step.id))
-                }
-            >
-                Remove
-            </button>
+            <div className="setup-actions">
+                <SaveAction
+                    label="Save"
+                    type="button"
+                    onClick={() =>
+                        act('put', routes.update.url(step.id), { title })
+                    }
+                />
+                <button
+                    type="button"
+                    className={GHOST}
+                    onClick={async () =>
+                        (await askDelete(step.title, 'Remove')) &&
+                        act('delete', routes.destroy.url(step.id))
+                    }
+                >
+                    Remove
+                </button>
+            </div>
         </li>
     );
 }
@@ -382,7 +392,7 @@ export default function OrganisationIndex({
     const setup = adminRoutes.employees.setup;
 
     return (
-        <div className="mx-auto max-w-4xl space-y-6">
+        <div className="mx-auto max-w-6xl space-y-6">
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">
                     Departments and job titles
@@ -395,7 +405,7 @@ export default function OrganisationIndex({
                 </Link>
             </div>
 
-            <section className={CARD}>
+            <section className={`setup-section ${CARD}`}>
                 <h2 className="mb-1 text-lg font-bold text-white">
                     Departments
                 </h2>
@@ -403,7 +413,18 @@ export default function OrganisationIndex({
                     Each department has one Team Leader, chosen from the people
                     who work in it.
                 </p>
-                <ul className="space-y-4">
+                {/* column headings for the aligned rows (each field also names itself to screen readers) */}
+                <div
+                    className="setup-head setup-dept font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                    aria-hidden="true"
+                >
+                    <span>Department</span>
+                    <span>Team Leader</span>
+                    <span>Status</span>
+                    <span>People</span>
+                    <span />
+                </div>
+                <ul className="setup-list">
                     {departments.map((department) => (
                         <DepartmentRow
                             key={department.id}
@@ -417,32 +438,24 @@ export default function OrganisationIndex({
                 />
             </section>
 
-            <section className={CARD}>
-                <h2 className="mb-3 text-lg font-bold text-white">
-                    Job titles
-                </h2>
-                <ul className="space-y-2">
-                    {designations.map((item) => (
-                        <NameRow
-                            key={item.id}
-                            item={item}
-                            label="Job title"
-                            saveUrl={setup.designations.update.url(item.id)}
-                            deleteUrl={setup.designations.destroy.url(item.id)}
-                        />
-                    ))}
-                </ul>
-                <AddRow
-                    label="job title"
-                    url={setup.designations.store.url()}
-                />
-            </section>
-
-            <section className={CARD}>
-                <h2 className="mb-3 text-lg font-bold text-white">
+            <section className={`setup-section ${CARD}`}>
+                <h2 className="mb-4 text-lg font-bold text-white">
                     Employment types
                 </h2>
-                <ul className="space-y-2">
+                <div
+                    className="setup-head setup-type font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                    aria-hidden="true"
+                >
+                    <span>Type</span>
+                    <span>Notice days</span>
+                    <span>Festival bonus %</span>
+                    <span>After (months)</span>
+                    <span>Joining letter</span>
+                    <span>Extra hours</span>
+                    <span>People</span>
+                    <span />
+                </div>
+                <ul className="setup-list">
                     {employmentTypes.map((item) => (
                         <NameRow
                             key={item.id}
@@ -461,25 +474,59 @@ export default function OrganisationIndex({
                 />
             </section>
 
-            <section className={CARD}>
-                <h2 className="mb-1 text-lg font-bold text-white">
-                    Leaving checklist
-                </h2>
-                <p className="mb-3 text-sm text-zinc-400">
-                    These steps are copied onto everyone who starts leaving.
-                    Changes apply to people who start leaving from now on.
-                </p>
-                <ul className="space-y-2">
-                    {checklist.map((step) => (
-                        <StepRow key={step.id} step={step} />
-                    ))}
-                </ul>
-                <AddRow
-                    label="checklist step"
-                    field="title"
-                    url={setup.checklist.store.url()}
-                />
-            </section>
+            {/* the two short lists side by side */}
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+                <section className={`setup-section ${CARD}`}>
+                    <h2 className="mb-4 text-lg font-bold text-white">
+                        Job titles
+                    </h2>
+                    <div
+                        className="setup-head setup-title font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
+                        aria-hidden="true"
+                    >
+                        <span>Job title</span>
+                        <span>People</span>
+                        <span />
+                    </div>
+                    <ul className="setup-list">
+                        {designations.map((item) => (
+                            <NameRow
+                                key={item.id}
+                                item={item}
+                                label="Job title"
+                                saveUrl={setup.designations.update.url(item.id)}
+                                deleteUrl={setup.designations.destroy.url(
+                                    item.id,
+                                )}
+                            />
+                        ))}
+                    </ul>
+                    <AddRow
+                        label="job title"
+                        url={setup.designations.store.url()}
+                    />
+                </section>
+
+                <section className={`setup-section ${CARD}`}>
+                    <h2 className="mb-1 text-lg font-bold text-white">
+                        Leaving checklist
+                    </h2>
+                    <p className="mb-4 text-sm text-zinc-400">
+                        These steps are copied onto everyone who starts leaving.
+                        Changes apply to people who start leaving from now on.
+                    </p>
+                    <ul className="setup-list">
+                        {checklist.map((step) => (
+                            <StepRow key={step.id} step={step} />
+                        ))}
+                    </ul>
+                    <AddRow
+                        label="checklist step"
+                        field="title"
+                        url={setup.checklist.store.url()}
+                    />
+                </section>
+            </div>
         </div>
     );
 }

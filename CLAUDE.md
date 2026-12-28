@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+**Start of every session (binding):** read `docs/frontend-redesign/SESSION.md` first. It holds the current status with
+estimates, and says to open the session by asking the project lead, as a multiple-choice question, which work this
+session is for (manual testing, automated testing, bug fixing, development), and, in testing mode, to end every
+response with the progress (how many tests of how many are done).
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
@@ -211,6 +216,11 @@ Design improvements and bug fixes only: no backend change, no functionality chan
 only misuse of it is corrected. Floating things use `CmsModal`, `HeaderPanel` or `GlassSelect`, never glass inside glass.
 The frontend tests, manual and automated under the same numbers, are in `docs/frontend-redesign/testing/README.md`: mark them
 there, then run `node e2e/audit/test-progress.mjs`.
+**Manual testing (binding, the project lead's order, 2026-12-28):** every manual test is run by hand, including the
+automated ones. The AI guides the project lead through each test interactively, one at a time (account, address,
+screen size, numbered steps, what should be seen), marks Passed or Failed at once, fixes every failure and runs the
+test again until it passes. A chapter's manual run starts once its automated tests pass. The full procedure is under
+"Running the manual tests" in `docs/frontend-redesign/testing/README.md`.
 
 **Brand:** the final guideline (December 2026) is summed up in `docs/frontend-redesign/brand.md`: colours, SF Pro, logo rules.
 
