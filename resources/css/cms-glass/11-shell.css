@@ -217,6 +217,18 @@ a.cms-side-label:hover {
     color: #fff;
 }
 
+/* a short screen (a phone on its side): the whole panel scrolls as one, so the pages are not squeezed behind the
+   footer (the CMS and the staff portal) */
+@media (max-height: 560px) {
+    .cms-sidebar {
+        overflow-y: auto;
+    }
+    .cms-sidebar .cms-side-scroll {
+        flex: none;
+        overflow: visible;
+    }
+}
+
 /* ---------- Page header: one pattern for the ~110 pages that start with a title row ---------- */
 .cms-glass main h1 {
     font-size: clamp(1.4rem, 1.05rem + 1.1vw, 1.85rem);

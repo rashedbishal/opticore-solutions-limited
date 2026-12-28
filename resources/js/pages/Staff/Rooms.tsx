@@ -28,30 +28,39 @@ export default function Rooms({
                     You are not in any project room yet.
                 </p>
             )}
-            <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-                {rooms.map((r) => (
-                    <li key={r.id}>
-                        <Link
-                            href={`/staff/rooms/${r.id}`}
-                            className={`max-w-full rounded-2xl border border-theme px-4 py-1.5 wrap-anywhere whitespace-normal! ${selected === r.id ? 'bg-foreground text-background' : ''}`}
-                        >
-                            {r.name}
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-            {selected && (
-                <div className="mt-6">
-                    <RoomPanel
-                        key={selected}
-                        staff
-                        messages={messages}
-                        threads={sub_projects}
-                        postUrl={`/staff/rooms/${selected}`}
-                        fileUrl={(id) => `/staff/rooms/files/${id}`}
-                    />
-                </div>
-            )}
+            {/* the wide column: the rooms beside the open room */}
+            <div className="staff-chat">
+                <ul className="neo-panel mt-4 flex flex-wrap gap-2 rounded-2xl p-4 text-sm">
+                    {rooms.map((r) => (
+                        <li key={r.id}>
+                            <Link
+                                href={`/staff/rooms/${r.id}`}
+                                className={`max-w-full rounded-2xl border border-theme px-4 py-1.5 wrap-anywhere whitespace-normal! ${selected === r.id ? 'bg-foreground text-background' : ''}`}
+                            >
+                                {r.name}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                {selected ? (
+                    <div className="mt-6">
+                        <RoomPanel
+                            key={selected}
+                            staff
+                            messages={messages}
+                            threads={sub_projects}
+                            postUrl={`/staff/rooms/${selected}`}
+                            fileUrl={(id) => `/staff/rooms/files/${id}`}
+                        />
+                    </div>
+                ) : (
+                    rooms.length > 0 && (
+                        <p className="neo-panel mt-6 rounded-2xl p-8 text-center text-sm text-theme-muted">
+                            Pick a room.
+                        </p>
+                    )
+                )}
+            </div>
         </>
     );
 }

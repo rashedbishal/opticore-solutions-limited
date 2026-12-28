@@ -21,6 +21,33 @@ had to be regenerated for Rashed's payroll `stop` route). The project lead appro
 from the list below: step 2 (the look at a phone, phone on its side, tablet, laptop and 4K, and Add Task's "Choose
 file" button), then chapter 2 of the automated tests.
 
+**In progress (2026-12-28): the staff portal gets a shell of its own.** The project lead asked for a side panel and a
+header like the CMS, in a staff style. Decided: the theme's light frosted glass for the panel (not the CMS's navy), the
+Electric Blue pill; three groups (My day: Home, Attendance, Leave, Tasks; Together: Chat, Rooms, Meetings, News,
+Alerts; My records: Payslips, Expenses, Documents, Evaluations; My profile, Lock and Sign out in the footer); header
+with menu button, "Staff > page" and an alerts bell; and wider pages (about 1100 px instead of 768), so every staff
+page gets its own design pass after the shell. Same mechanics as the CMS panel (`morphPanel`, `useSelectionPill`),
+`localStorage` key `staff-sidebar`. Design only: no page loses or gains a function.
+
+State: the shell is built, not committed (`StaffLayout.tsx`, `css/staff-shell.css`, shared `cms-glass/useGlassSidebar.ts`
+which the CMS now uses too; CMS fold re-probed, unchanged). Escape on a phone had been blocked by the staff call
+window's hidden `role="dialog"`: the hook now ignores hidden dialogs. Tests 1.4.1 and 1.4.2 rewritten for the panel
+and pass. Pushed separately (`ebe3de3a`): a card took the pointer on every press, so clicks on lead rows never arrived.
+Then each staff page was laid out for the wide column (plan approved): Home's boxes in two columns in the person's
+order, Leave's form beside its requests, Tasks in two columns, Chat and Rooms as list beside conversation (with an
+empty-state card), Meetings / Expenses / News with the form on the left (`staff-lead`, phone order kept), Evaluations
+and Profile side by side, Payslips three across. All 19 staff pages measured at all 37 sizes: 0 faults (the header's
+"Staff" link was made larger to press). Looked at with the glass on at 375, 844x390, 768, 1280 and 3840.
+Pushed as `e62f2837`. Then (project lead): every staff section that sat loose on the background is a card now
+(Home's tasks and team, Leave and Attendance requests, Attendance's table, Evaluations, My claims, Meetings' lists and
+the meeting page's People / Notes / Action items, Profile's forms, Chat's list, Rooms' list, Alerts' settings, Org
+chart, My activity, Call check); sections whose items are already cards stay open, so no glass inside glass. The
+CMS panel also scrolls as one on short screens (rule moved to `cms-glass/11-shell.css`, shared with the staff panel).
+Flaky under load, passes alone: Vitest `Dialogs.test.tsx` CmsModal focus test (once, 2026-12-28).
+Next: the client portal has two navigations (website header plus a dashboard menu or order tabs) and a narrow column:
+a client shell with a side panel is proposed to the project lead.
+Dev-only: on `/order-drafts` (client) SF Pro is asked from the Vite address and fails (test 1.2.3); check on a build.
+
 **Afternoon, four reports from the project lead (approved plan, pushed):**
 
 - Cards' text can be selected and copied: pressing on a letter no longer drags the card (`GlassEngine.isOnText`, every

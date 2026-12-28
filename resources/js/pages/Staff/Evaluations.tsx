@@ -156,65 +156,76 @@ export default function StaffEvaluations({
             <Head title="My evaluations" />
             <h1 className="text-3xl font-black">My evaluations</h1>
 
-            {asked.length > 0 && (
-                <section className="mt-6">
-                    <h2 className="mb-2 text-lg font-bold">
-                        You were asked to mark
-                    </h2>
-                    <ul className="space-y-2 text-sm">
-                        {asked.map((a) => (
-                            <MarkRow key={a.id} item={a} />
-                        ))}
-                    </ul>
+            {/* the wide column: what you mark on the left, your results on the right (when there is anything to mark) */}
+            <div
+                className={
+                    asked.length > 0 || team.length > 0 || rollups.year
+                        ? 'staff-split'
+                        : ''
+                }
+            >
+                <div>
+                    {asked.length > 0 && (
+                        <section className="neo-panel mt-6 rounded-2xl p-6">
+                            <h2 className="mb-2 text-lg font-bold">
+                                You were asked to mark
+                            </h2>
+                            <ul className="space-y-2 text-sm">
+                                {asked.map((a) => (
+                                    <MarkRow key={a.id} item={a} />
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    {team.length > 0 && (
+                        <section className="neo-panel mt-6 rounded-2xl p-6">
+                            <h2 className="mb-2 text-lg font-bold">
+                                Score your team for {period}
+                            </h2>
+                            <ul className="space-y-1 text-sm">
+                                {team.map((m) => (
+                                    <li key={m.id}>
+                                        <Link
+                                            href={`/staff/evaluations/team/${m.id}?period=${period}`}
+                                            className="font-bold text-cyan-700 dark:text-cyan-400"
+                                        >
+                                            {m.name}
+                                        </Link>{' '}
+                                        <span className="text-xs text-theme-muted">
+                                            {m.status ?? 'not started'}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    {rollups.year && (
+                        <p className="neo-panel mt-6 rounded-2xl p-6 text-sm">
+                            This year so far: <strong>{rollups.year}/10</strong>
+                            {Object.entries(rollups.quarters)
+                                .filter(([, v]) => v !== null)
+                                .map(([q, v]) => ` · Q${q}: ${v}`)}
+                        </p>
+                    )}
+                </div>
+
+                <section className="mt-8">
+                    <h2 className="mb-2 text-lg font-bold">My results</h2>
+                    {results.length === 0 ? (
+                        <p className="text-sm text-theme-muted">
+                            Nothing published yet.
+                        </p>
+                    ) : (
+                        <ul className="space-y-3">
+                            {results.map((r) => (
+                                <ResultCard key={r.id} result={r} />
+                            ))}
+                        </ul>
+                    )}
                 </section>
-            )}
-
-            {team.length > 0 && (
-                <section className="mt-6">
-                    <h2 className="mb-2 text-lg font-bold">
-                        Score your team for {period}
-                    </h2>
-                    <ul className="space-y-1 text-sm">
-                        {team.map((m) => (
-                            <li key={m.id}>
-                                <Link
-                                    href={`/staff/evaluations/team/${m.id}?period=${period}`}
-                                    className="font-bold text-cyan-700 dark:text-cyan-400"
-                                >
-                                    {m.name}
-                                </Link>{' '}
-                                <span className="text-xs text-theme-muted">
-                                    {m.status ?? 'not started'}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
-
-            {rollups.year && (
-                <p className="mt-6 text-sm">
-                    This year so far: <strong>{rollups.year}/10</strong>
-                    {Object.entries(rollups.quarters)
-                        .filter(([, v]) => v !== null)
-                        .map(([q, v]) => ` · Q${q}: ${v}`)}
-                </p>
-            )}
-
-            <section className="mt-8">
-                <h2 className="mb-2 text-lg font-bold">My results</h2>
-                {results.length === 0 ? (
-                    <p className="text-sm text-theme-muted">
-                        Nothing published yet.
-                    </p>
-                ) : (
-                    <ul className="space-y-3">
-                        {results.map((r) => (
-                            <ResultCard key={r.id} result={r} />
-                        ))}
-                    </ul>
-                )}
-            </section>
+            </div>
         </>
     );
 }

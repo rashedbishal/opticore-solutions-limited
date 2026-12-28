@@ -1,10 +1,34 @@
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { domMax, LazyMotion } from 'framer-motion';
-import { Lock, LogOut, Menu, X } from 'lucide-react';
+import { AnimatePresence, domMax, LazyMotion, motion } from 'framer-motion';
+import {
+    Bell,
+    ChevronRight,
+    ClipboardCheck,
+    Clock,
+    DoorOpen,
+    FileText,
+    Home,
+    Lock,
+    LogOut,
+    Megaphone,
+    Menu,
+    MessageCircle,
+    Palmtree,
+    Receipt,
+    Star,
+    UserRound,
+    Video,
+    Wallet,
+    X,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import '../../../css/staff-shell.css';
 import CmsBackground from '@/cms-glass/CmsBackground';
 import useCmsLight from '@/cms-glass/useCmsLight';
+import useGlassSidebar from '@/cms-glass/useGlassSidebar';
+import useSelectionPill from '@/cms-glass/useSelectionPill';
 import AskDialog from '@/components/Admin/AskDialog';
 import CmsLoadingOverlay from '@/components/Admin/CmsLoadingOverlay';
 import { Notice, Notices } from '@/components/Admin/Notices';
@@ -12,24 +36,55 @@ import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
 import CallCenter from '@/components/Calls/CallCenter';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
-import useEscapeKey from '@/hooks/useEscapeKey';
 
-const TABS = [
-    { label: 'Home', href: '/staff' },
-    { label: 'Attendance', href: '/staff/attendance' },
-    { label: 'Leave', href: '/staff/leave' },
-    { label: 'Evaluations', href: '/staff/evaluations' },
-    { label: 'News', href: '/staff/announcements' },
-    { label: 'Tasks', href: '/staff/tasks' },
-    { label: 'Rooms', href: '/staff/rooms' },
-    { label: 'Alerts', href: '/staff/alerts' },
-    { label: 'Chat', href: '/staff/chat' },
-    { label: 'Meetings', href: '/staff/meetings' },
-    { label: 'Documents', href: '/staff/documents' },
-    { label: 'Payslips', href: '/staff/payslips' },
-    { label: 'Expenses', href: '/staff/expenses' },
-    { label: 'My profile', href: '/staff/profile' },
+type Page = { label: string; href: string; icon: LucideIcon };
+
+const GROUPS: { label: string; pages: Page[] }[] = [
+    {
+        label: 'My day',
+        pages: [
+            { label: 'Home', href: '/staff', icon: Home },
+            { label: 'Attendance', href: '/staff/attendance', icon: Clock },
+            { label: 'Leave', href: '/staff/leave', icon: Palmtree },
+            { label: 'Tasks', href: '/staff/tasks', icon: ClipboardCheck },
+        ],
+    },
+    {
+        label: 'Together',
+        pages: [
+            { label: 'Chat', href: '/staff/chat', icon: MessageCircle },
+            { label: 'Rooms', href: '/staff/rooms', icon: DoorOpen },
+            { label: 'Meetings', href: '/staff/meetings', icon: Video },
+            { label: 'News', href: '/staff/announcements', icon: Megaphone },
+            { label: 'Alerts', href: '/staff/alerts', icon: Bell },
+        ],
+    },
+    {
+        label: 'My records',
+        pages: [
+            { label: 'Payslips', href: '/staff/payslips', icon: Wallet },
+            { label: 'Expenses', href: '/staff/expenses', icon: Receipt },
+            { label: 'Documents', href: '/staff/documents', icon: FileText },
+            { label: 'Evaluations', href: '/staff/evaluations', icon: Star },
+        ],
+    },
 ];
+const PROFILE: Page = {
+    label: 'My profile',
+    href: '/staff/profile',
+    icon: UserRound,
+};
+const ALERTS = '/staff/alerts';
+const PAGES = [...GROUPS.flatMap((g) => g.pages), PROFILE];
+// pages reached from other pages, not from the panel: the header still names them
+const ELSEWHERE = [
+    { label: 'My activity', href: '/staff/activity' },
+    { label: 'Org chart', href: '/staff/org-chart' },
+    { label: 'Call check', href: '/staff/call-check' },
+];
+
+const isCurrent = (path: string, href: string) =>
+    path === href || (href !== '/staff' && path.startsWith(`${href}/`));
 
 /** A message from the server (saved, refused, a one-time token): stays until it is closed. */
 function FlashNotice({
@@ -56,7 +111,11 @@ function FlashNotice({
     );
 }
 
-/** Plain shell for the employee portal: its pages and sign out. */
+/**
+ * The employee portal's shell: a side panel of light frosted glass (the CMS's is navy) with the pages in three groups,
+ * and a header with the menu button, where you are and the alerts. The panel moves exactly like the CMS one
+ * (`useGlassSidebar`). Pages sit in a column of about 1100 px.
+ */
 export default function StaffLayout({ children }: { children: ReactNode }) {
     useCmsLight();
     const { url, props } = usePage();
@@ -65,45 +124,51 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
     const lockMinutes = Number(props.screenLockMinutes ?? 0);
     const flash = (props.flash ?? {}) as { success?: string; error?: string };
     const notice = flash.error ?? flash.success ?? null;
+    const name =
+        (props.auth as { user?: { name?: string } } | undefined)?.user?.name ??
+        '';
     // a new visit shows its own message even when the words are the same as last time
     const [visit, setVisit] = useState(0);
-    const [menuOpen, setMenuOpen] = useState(false);
-    const header = useRef<HTMLElement>(null);
-    const menuButton = useRef<HTMLButtonElement>(null);
     const path = url.split('?')[0];
-    const current = TABS.find(
-        ({ href }) =>
-            path === href || (href !== '/staff' && path.startsWith(`${href}/`)),
-    );
+    const current = PAGES.find(({ href }) => isCurrent(path, href));
+    const where =
+        current ?? ELSEWHERE.find(({ href }) => isCurrent(path, href));
+
+    const { sidebarVisible, sidebarRef, menuBtnRef, mainRef, toggleSidebar } =
+        useGlassSidebar('staff-sidebar');
+    const navRef = useRef<HTMLElement>(null);
+    const pillRef = useRef<HTMLSpanElement>(null);
+    useSelectionPill(navRef, pillRef, path);
 
     useEffect(() => router.on('success', () => setVisit((v) => v + 1)), []);
 
-    // the phone's list of pages closes with Escape and by pressing outside it
-    useEscapeKey(() => {
-        setMenuOpen(false);
-        menuButton.current?.focus({ preventScroll: true });
-    }, menuOpen);
+    const link = (page: Page, badge = 0) => {
+        const here = page === current;
 
-    useEffect(() => {
-        if (!menuOpen) {
-            return;
-        }
-
-        const onDown = (event: PointerEvent) => {
-            if (!header.current?.contains(event.target as Node)) {
-                setMenuOpen(false);
-            }
-        };
-
-        document.addEventListener('pointerdown', onDown);
-
-        return () => document.removeEventListener('pointerdown', onDown);
-    }, [menuOpen]);
+        return (
+            <Link
+                key={page.href}
+                href={page.href}
+                data-plain
+                aria-current={here ? 'page' : undefined}
+                className={`cms-nav-link ${here ? 'is-active' : ''}`}
+            >
+                <page.icon className="cms-nav-icon" aria-hidden="true" />
+                <span className="cms-nav-text">{page.label}</span>
+                {badge > 0 && (
+                    <span className="staff-count ml-auto">
+                        {badge}
+                        <span className="sr-only"> new</span>
+                    </span>
+                )}
+            </Link>
+        );
+    };
 
     return (
         // (the lock card and other motion elements need LazyMotion, as in the admin layout, or they stay invisible)
         <LazyMotion features={domMax}>
-            <div className="cms-glass min-h-screen">
+            <div className="cms-glass staff-shell min-h-screen">
                 <CmsBackground />
                 <PasswordConfirmModal />
                 <IdleLock />
@@ -117,102 +182,237 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                         text={notice}
                     />
                 )}
-                {typeof props.viewingAs === 'string' && (
-                    <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">
-                        You are viewing as {props.viewingAs}. Nothing can be
-                        changed.
+
+                {/* phones and tablets: the panel lies over the page, which is dimmed behind it */}
+                <AnimatePresence>
+                    {sidebarVisible && (
+                        <motion.div
+                            key="overlay"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="staff-scrim fixed inset-0 z-40 lg:hidden"
+                            onClick={toggleSidebar}
+                        />
+                    )}
+                </AnimatePresence>
+
+                <div
+                    ref={sidebarRef}
+                    id="staff-menu"
+                    data-gl-skip
+                    className={`cms-sidebar staff-side fixed inset-y-0 left-0 z-50 flex w-72 max-w-[86vw] transform flex-col lg:w-64 ${
+                        sidebarVisible ? 'translate-x-0' : '-translate-x-full'
+                    }`}
+                    // closed, it is off the screen: out of the keyboard's way and hidden from screen readers
+                    inert={!sidebarVisible}
+                >
+                    <div className="cms-side-brand relative flex h-16 shrink-0 items-center justify-between px-5">
                         <Link
-                            href="/staff/view-as/stop"
-                            method="post"
-                            as="button"
-                            className="underline"
+                            href="/staff"
+                            data-plain
+                            className="flex items-center gap-3"
                         >
-                            Stop viewing
-                        </Link>
-                    </p>
-                )}
-                <header ref={header} className="border-b border-theme">
-                    <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:flex-nowrap md:gap-4">
-                        {/* phones: one button that names the page and opens the list, instead of six rows of links */}
-                        <button
-                            ref={menuButton}
-                            type="button"
-                            aria-expanded={menuOpen}
-                            aria-controls="staff-menu"
-                            onClick={() => setMenuOpen(!menuOpen)}
-                            className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold md:hidden"
-                        >
-                            {menuOpen ? (
-                                <X className="h-4 w-4" />
-                            ) : (
-                                <Menu className="h-4 w-4" />
-                            )}
-                            {current?.label ?? 'Menu'}
-                            {unread > 0 && !menuOpen && (
-                                <span className="rounded-full bg-cyan-500 px-1.5 text-xs text-white">
-                                    {unread}
-                                    <span className="sr-only"> new alerts</span>
+                            <span className="cms-side-logo relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                                <img
+                                    src="/images/logo/opticore-icon.webp"
+                                    alt=""
+                                    decoding="async"
+                                    width={20}
+                                    height={20}
+                                    className="relative h-6 w-6 object-contain"
+                                />
+                            </span>
+                            <span>
+                                <span className="cms-side-name block">
+                                    Opticore Solutions
                                 </span>
-                            )}
-                        </button>
-                        <nav
-                            id="staff-menu"
-                            aria-label="Staff portal"
-                            className={`order-last w-full grid-cols-2 gap-2 md:order-none md:flex md:w-auto md:flex-wrap ${menuOpen ? 'grid' : 'hidden'}`}
+                                <span className="cms-side-sub block">
+                                    Staff portal
+                                </span>
+                            </span>
+                        </Link>
+                        <button
+                            type="button"
+                            aria-label="Close menu"
+                            data-plain
+                            onClick={toggleSidebar}
+                            className="cms-side-close lg:hidden"
                         >
-                            {TABS.map((tab) => (
-                                <Link
-                                    key={tab.href}
-                                    href={tab.href}
-                                    aria-current={
-                                        tab === current ? 'page' : undefined
-                                    }
-                                    onClick={() => setMenuOpen(false)}
-                                    className={`rounded-full px-4 py-2 text-xs font-bold ${
-                                        tab === current
-                                            ? 'bg-foreground text-background'
-                                            : 'text-theme-muted hover:text-foreground'
-                                    }`}
+                            <X className="h-5 w-5" />
+                        </button>
+                    </div>
+
+                    <div className="cms-side-scroll relative flex-1 overflow-y-auto px-3 py-4">
+                        <nav
+                            ref={navRef}
+                            aria-label="Staff portal"
+                            className="relative space-y-1"
+                        >
+                            <span
+                                ref={pillRef}
+                                className="cms-nav-pill"
+                                aria-hidden="true"
+                            />
+                            {GROUPS.map((group, i) => (
+                                <div
+                                    key={group.label}
+                                    className={i === 0 ? '' : 'pt-3'}
                                 >
-                                    {tab.label}
-                                    {tab.href === '/staff/alerts' &&
-                                        unread > 0 && (
-                                            <span className="ml-1 rounded-full bg-cyan-500 px-1.5 text-white">
-                                                {unread}
-                                            </span>
+                                    <p className="cms-side-label mb-1 px-3">
+                                        {group.label}
+                                    </p>
+                                    <div className="space-y-0.5">
+                                        {group.pages.map((page) =>
+                                            link(
+                                                page,
+                                                page.href === ALERTS
+                                                    ? unread
+                                                    : 0,
+                                            ),
                                         )}
-                                </Link>
+                                    </div>
+                                </div>
                             ))}
                         </nav>
-                        <div className="flex shrink-0 items-center gap-2">
+                    </div>
+
+                    <div className="cms-side-foot relative shrink-0 space-y-1 p-4">
+                        <div className="cms-side-user mb-2 flex items-center gap-3">
+                            <span
+                                aria-hidden="true"
+                                className="staff-initial flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                            >
+                                {name.charAt(0).toUpperCase() || 'S'}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className="cms-side-user-name block truncate">
+                                    {name}
+                                </span>
+                                <span className="cms-side-user-role block">
+                                    Staff
+                                </span>
+                            </span>
+                        </div>
+                        <nav aria-label="My account" className="space-y-0.5">
+                            {link(PROFILE)}
                             {lockMinutes > 0 && (
                                 <button
                                     type="button"
+                                    data-plain
                                     onClick={() =>
                                         window.dispatchEvent(
                                             new Event('opticore:lock-screen'),
                                         )
                                     }
-                                    className="flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                                    className="cms-nav-link w-full"
                                 >
-                                    <Lock className="h-4 w-4" /> Lock
+                                    <Lock
+                                        className="cms-nav-icon"
+                                        aria-hidden="true"
+                                    />
+                                    <span className="cms-nav-text">
+                                        Lock screen
+                                    </span>
                                 </button>
                             )}
+                        </nav>
+                        <Link
+                            href="/staff/logout"
+                            method="post"
+                            as="button"
+                            data-plain
+                            className="cms-side-signout mt-2 flex w-full items-center justify-center gap-2"
+                        >
+                            <LogOut className="h-3.5 w-3.5" />
+                            Sign out
+                        </Link>
+                    </div>
+                </div>
+
+                <div
+                    ref={mainRef}
+                    className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-[800ms] ease-[cubic-bezier(0.3,0.05,0.15,1)] motion-reduce:transition-none ${sidebarVisible ? 'lg:pl-64' : 'lg:pl-0'}`}
+                >
+                    {typeof props.viewingAs === 'string' && (
+                        <p className="flex flex-wrap items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-xs font-bold text-black">
+                            You are viewing as {props.viewingAs}. Nothing can be
+                            changed.
                             <Link
-                                href="/staff/logout"
+                                href="/staff/view-as/stop"
                                 method="post"
                                 as="button"
-                                className="flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold whitespace-nowrap text-theme-muted hover:text-foreground"
+                                className="underline"
                             >
-                                <LogOut className="h-4 w-4" /> Sign out
+                                Stop viewing
+                            </Link>
+                        </p>
+                    )}
+                    <header className="staff-header sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 px-4 sm:px-6 lg:px-8">
+                        <button
+                            ref={menuBtnRef}
+                            type="button"
+                            aria-controls="staff-menu"
+                            aria-expanded={sidebarVisible}
+                            onClick={toggleSidebar}
+                            className="-m-2 rounded-lg p-2"
+                        >
+                            <span className="sr-only">
+                                {sidebarVisible ? 'Hide menu' : 'Show menu'}
+                            </span>
+                            <Menu className="h-5 w-5" />
+                        </button>
+                        <div className="flex min-w-0 items-center gap-2">
+                            <Link
+                                href="/staff"
+                                className="staff-crumb hidden shrink-0 sm:block"
+                            >
+                                Staff
+                            </Link>
+                            {where && (
+                                <>
+                                    <ChevronRight
+                                        aria-hidden="true"
+                                        className="staff-crumb-sep hidden h-3.5 w-3.5 shrink-0 sm:block"
+                                        strokeWidth={2}
+                                    />
+                                    <span className="staff-crumb staff-crumb-here truncate">
+                                        {where.label}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                        <div className="flex flex-1 items-center justify-end">
+                            <Link
+                                href={ALERTS}
+                                className="relative rounded-full p-2"
+                                aria-label={
+                                    unread > 0
+                                        ? `Alerts, ${unread} new`
+                                        : 'Alerts'
+                                }
+                            >
+                                <Bell className="h-5 w-5" aria-hidden="true" />
+                                {unread > 0 && (
+                                    <span
+                                        aria-hidden="true"
+                                        className="staff-count absolute -top-0.5 -right-0.5"
+                                    >
+                                        {unread}
+                                    </span>
+                                )}
                             </Link>
                         </div>
+                    </header>
+                    <div className="pointer-events-none sticky top-14 z-20 h-0">
+                        <div className="cms-scroll-edge" aria-hidden="true" />
                     </div>
-                </header>
-                <div className="relative min-h-[70vh]">
-                    <CmsLoadingOverlay page />
-                    <main className="relative z-10 mx-auto max-w-3xl px-4 py-6 md:py-10">
-                        {children}
+
+                    <main className="relative flex-1 py-6 md:py-8">
+                        <CmsLoadingOverlay page />
+                        <div className="staff-page relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                            {children}
+                        </div>
                     </main>
                 </div>
             </div>

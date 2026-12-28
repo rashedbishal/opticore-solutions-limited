@@ -474,7 +474,7 @@ export default function Tasks({
                 </section>
             )}
 
-            <ul className="mt-6 space-y-2">
+            <ul className="staff-cols-2 mt-6 space-y-2">
                 {mine.length === 0 && (
                     <li className="text-sm text-theme-muted">
                         No open tasks for you.
@@ -496,7 +496,7 @@ export default function Tasks({
                     <h2 className="mb-2 text-lg font-bold">
                         My department&apos;s tasks
                     </h2>
-                    <ul className="space-y-2">
+                    <ul className="staff-cols-2 space-y-2">
                         {team_tasks.map((t) => (
                             <TaskCard
                                 key={t.id}
@@ -512,7 +512,7 @@ export default function Tasks({
             )}
 
             {members.length > 0 && (
-                <section className="mt-8">
+                <section className="neo-panel mt-8 rounded-2xl p-6">
                     <h2 className="mb-1 text-lg font-bold">
                         My team&apos;s level and skills
                     </h2>

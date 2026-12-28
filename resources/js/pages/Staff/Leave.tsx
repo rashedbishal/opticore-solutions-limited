@@ -77,7 +77,7 @@ export default function StaffLeave({
             <Head title="My leave" />
             <h1 className="text-3xl font-black">Leave {year}</h1>
             {optional && optional.holidays.length > 0 && (
-                <section className="mt-6 text-sm">
+                <section className="neo-panel mt-6 rounded-2xl p-6 text-sm">
                     <h2 className="mb-2 text-lg font-bold">
                         Optional holidays (you may take {optional.allowed} a
                         year)
@@ -164,197 +164,210 @@ export default function StaffLeave({
                 </section>
             )}
 
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.post('/staff/leave', {
-                        preserveScroll: true,
-                        onSuccess: () =>
-                            form.reset('from_date', 'to_date', 'reason'),
-                    });
-                }}
-                className="neo-panel mt-8 space-y-3 rounded-2xl p-6"
-            >
-                <h2 className="text-lg font-bold">Ask for leave</h2>
-                <div className="grid gap-3 sm:grid-cols-3">
-                    <div>
-                        <label
-                            htmlFor="leave_type"
-                            className="mb-1 block text-xs font-bold"
-                        >
-                            Kind of leave
-                        </label>
-                        <GlassSelect
-                            id="leave_type"
-                            value={form.data.leave_type_id}
-                            onChange={(e) =>
-                                form.setData('leave_type_id', e.target.value)
-                            }
-                            className={INPUT}
-                        >
-                            {balances.map((b) => (
-                                <option key={b.id} value={b.id}>
-                                    {b.name}
-                                </option>
-                            ))}
-                        </GlassSelect>
-                        {errors.leave_type_id && (
-                            <p className="mt-1 text-xs text-red-500">
-                                {errors.leave_type_id}
-                            </p>
-                        )}
-                    </div>
-                    <div>
-                        <label
-                            htmlFor="from_date"
-                            className="mb-1 block text-xs font-bold"
-                        >
-                            First day
-                        </label>
-                        <GlassDate
-                            id="from_date"
-                            type="date"
-                            value={form.data.from_date}
-                            onChange={(e) =>
-                                form.setData('from_date', e.target.value)
-                            }
-                            className={INPUT}
-                        />
-                        {errors.from_date && (
-                            <p className="mt-1 text-xs text-red-500">
-                                {errors.from_date}
-                            </p>
-                        )}
-                    </div>
-                    <div>
-                        <label
-                            htmlFor="to_date"
-                            className="mb-1 block text-xs font-bold"
-                        >
-                            Last day
-                        </label>
-                        <GlassDate
-                            id="to_date"
-                            type="date"
-                            value={form.data.to_date}
-                            onChange={(e) =>
-                                form.setData('to_date', e.target.value)
-                            }
-                            className={INPUT}
-                        />
-                        {errors.to_date && (
-                            <p className="mt-1 text-xs text-red-500">
-                                {errors.to_date}
-                            </p>
-                        )}
-                    </div>
-                </div>
-                {allow_half_day && (
-                    <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
-                            checked={form.data.half_day}
-                            onChange={(e) =>
-                                form.setData('half_day', e.target.checked)
-                            }
-                        />
-                        Half day (one day only)
-                    </label>
-                )}
-                {hour_step && (
-                    <div>
-                        <label
-                            htmlFor="hours"
-                            className="mb-1 block text-xs font-bold"
-                        >
-                            Or only some hours of one day (steps of {hour_step},
-                            less than {Number(hours_per_day)})
-                        </label>
-                        <input
-                            id="hours"
-                            type="number"
-                            min={hour_step}
-                            step={hour_step}
-                            value={form.data.hours}
-                            onChange={(e) =>
-                                form.setData('hours', e.target.value)
-                            }
-                            className={INPUT}
-                        />
-                        {errors.hours && (
-                            <p className="mt-1 text-xs text-red-500">
-                                {errors.hours}
-                            </p>
-                        )}
-                    </div>
-                )}
-                {errors.half_day && (
-                    <p className="text-xs text-red-500">{errors.half_day}</p>
-                )}
-                <div>
-                    <label
-                        htmlFor="reason"
-                        className="mb-1 block text-xs font-bold"
-                    >
-                        Reason (optional)
-                    </label>
-                    <input
-                        id="reason"
-                        value={form.data.reason}
-                        onChange={(e) => form.setData('reason', e.target.value)}
-                        className={INPUT}
-                    />
-                </div>
-                <button
-                    type="submit"
-                    disabled={
-                        form.processing ||
-                        !form.data.from_date ||
-                        !form.data.to_date
-                    }
-                    className="rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+            {/* the wide column: the request form beside my requests */}
+            <div className="staff-split staff-split-wide">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post('/staff/leave', {
+                            preserveScroll: true,
+                            onSuccess: () =>
+                                form.reset('from_date', 'to_date', 'reason'),
+                        });
+                    }}
+                    className="neo-panel mt-8 space-y-3 rounded-2xl p-6"
                 >
-                    Send request
-                </button>
-            </form>
-
-            <section className="mt-8">
-                <h2 className="mb-2 text-lg font-bold">My requests</h2>
-                {mine.length === 0 ? (
-                    <p className="text-sm text-theme-muted">Nothing yet.</p>
-                ) : (
-                    <ul className="space-y-2 text-sm">
-                        {mine.map((l) => (
-                            <li
-                                key={l.id}
-                                className="flex flex-wrap items-center gap-2"
+                    <h2 className="text-lg font-bold">Ask for leave</h2>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        <div>
+                            <label
+                                htmlFor="leave_type"
+                                className="mb-1 block text-xs font-bold"
                             >
-                                <span>
-                                    {l.type}: {l.from} to {l.to} ({length(l)})
-                                </span>
-                                <span className="text-xs text-theme-muted">
-                                    <StatusChip
-                                        status={l.status}
-                                        label={STATUS[l.status]}
-                                    />
-                                </span>
-                                {(l.status === 'pending' ||
-                                    l.status === 'approved') && (
-                                    <button
-                                        type="button"
-                                        className={QUIET_DANGER}
-                                        onClick={() =>
-                                            post(`/staff/leave/${l.id}/cancel`)
-                                        }
-                                    >
-                                        Cancel
-                                    </button>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
+                                Kind of leave
+                            </label>
+                            <GlassSelect
+                                id="leave_type"
+                                value={form.data.leave_type_id}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'leave_type_id',
+                                        e.target.value,
+                                    )
+                                }
+                                className={INPUT}
+                            >
+                                {balances.map((b) => (
+                                    <option key={b.id} value={b.id}>
+                                        {b.name}
+                                    </option>
+                                ))}
+                            </GlassSelect>
+                            {errors.leave_type_id && (
+                                <p className="mt-1 text-xs text-red-500">
+                                    {errors.leave_type_id}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <label
+                                htmlFor="from_date"
+                                className="mb-1 block text-xs font-bold"
+                            >
+                                First day
+                            </label>
+                            <GlassDate
+                                id="from_date"
+                                type="date"
+                                value={form.data.from_date}
+                                onChange={(e) =>
+                                    form.setData('from_date', e.target.value)
+                                }
+                                className={INPUT}
+                            />
+                            {errors.from_date && (
+                                <p className="mt-1 text-xs text-red-500">
+                                    {errors.from_date}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <label
+                                htmlFor="to_date"
+                                className="mb-1 block text-xs font-bold"
+                            >
+                                Last day
+                            </label>
+                            <GlassDate
+                                id="to_date"
+                                type="date"
+                                value={form.data.to_date}
+                                onChange={(e) =>
+                                    form.setData('to_date', e.target.value)
+                                }
+                                className={INPUT}
+                            />
+                            {errors.to_date && (
+                                <p className="mt-1 text-xs text-red-500">
+                                    {errors.to_date}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                    {allow_half_day && (
+                        <label className="flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={form.data.half_day}
+                                onChange={(e) =>
+                                    form.setData('half_day', e.target.checked)
+                                }
+                            />
+                            Half day (one day only)
+                        </label>
+                    )}
+                    {hour_step && (
+                        <div>
+                            <label
+                                htmlFor="hours"
+                                className="mb-1 block text-xs font-bold"
+                            >
+                                Or only some hours of one day (steps of{' '}
+                                {hour_step}, less than {Number(hours_per_day)})
+                            </label>
+                            <input
+                                id="hours"
+                                type="number"
+                                min={hour_step}
+                                step={hour_step}
+                                value={form.data.hours}
+                                onChange={(e) =>
+                                    form.setData('hours', e.target.value)
+                                }
+                                className={INPUT}
+                            />
+                            {errors.hours && (
+                                <p className="mt-1 text-xs text-red-500">
+                                    {errors.hours}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                    {errors.half_day && (
+                        <p className="text-xs text-red-500">
+                            {errors.half_day}
+                        </p>
+                    )}
+                    <div>
+                        <label
+                            htmlFor="reason"
+                            className="mb-1 block text-xs font-bold"
+                        >
+                            Reason (optional)
+                        </label>
+                        <input
+                            id="reason"
+                            value={form.data.reason}
+                            onChange={(e) =>
+                                form.setData('reason', e.target.value)
+                            }
+                            className={INPUT}
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        disabled={
+                            form.processing ||
+                            !form.data.from_date ||
+                            !form.data.to_date
+                        }
+                        className="rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                    >
+                        Send request
+                    </button>
+                </form>
+
+                <section className="neo-panel mt-8 rounded-2xl p-6">
+                    <h2 className="mb-2 text-lg font-bold">My requests</h2>
+                    {mine.length === 0 ? (
+                        <p className="text-sm text-theme-muted">Nothing yet.</p>
+                    ) : (
+                        <ul className="space-y-2 text-sm">
+                            {mine.map((l) => (
+                                <li
+                                    key={l.id}
+                                    className="flex flex-wrap items-center gap-2"
+                                >
+                                    <span>
+                                        {l.type}: {l.from} to {l.to} (
+                                        {length(l)})
+                                    </span>
+                                    <span className="text-xs text-theme-muted">
+                                        <StatusChip
+                                            status={l.status}
+                                            label={STATUS[l.status]}
+                                        />
+                                    </span>
+                                    {(l.status === 'pending' ||
+                                        l.status === 'approved') && (
+                                        <button
+                                            type="button"
+                                            className={QUIET_DANGER}
+                                            onClick={() =>
+                                                post(
+                                                    `/staff/leave/${l.id}/cancel`,
+                                                )
+                                            }
+                                        >
+                                            Cancel
+                                        </button>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            </div>
         </>
     );
 }

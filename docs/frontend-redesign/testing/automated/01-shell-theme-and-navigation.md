@@ -49,8 +49,8 @@ Signed in as: staff, client. Start at: /staff, /dashboard. Playwright file: `e2e
 
 | Mark | Test  | Steps                                                 | Must be true                                                                             | Tool       |
 | :--: | ----- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------- |
-|  ✅  | 1.4.1 | Staff, laptop: press every navigation item            | Each page opens and its item is blue                                                     | Playwright |
-|  ✅  | 1.4.2 | Staff, phone: open the page-name button               | The list opens over the page, closes after a choice, by pressing outside and with Escape | Playwright |
+|  ✅  | 1.4.1 | Staff, laptop: press every item in the side panel     | Each page opens, the header names it and the blue pill moves onto its item               | Playwright |
+|  ✅  | 1.4.2 | Staff, phone: open the menu button                    | The panel opens over the page, closes after a choice, by pressing outside and with Escape | Playwright |
 |  ✅  | 1.4.3 | Client, laptop: press each header link                | Each page opens                                                                          | Playwright |
 |  ✅  | 1.4.4 | Client, 768 to 1023 px wide: look at the header       | The menu button is shown and the logo is not crushed                                     | Playwright |
 |  ✅  | 1.4.5 | Client, phone: open the menu and close it with Escape | Focus moves in and returns to the menu button                                            | Playwright |

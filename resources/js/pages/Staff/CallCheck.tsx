@@ -95,36 +95,42 @@ export default function CallCheck() {
             <p className="mt-1 text-sm text-theme-muted">
                 Try this on each computer before you rely on calls.
             </p>
-            <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                    setBusy(true);
-                    setResults(await check());
-                    setBusy(false);
-                }}
-                className="mt-4 rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
-            >
-                {busy ? 'Checking…' : 'Run the check'}
-            </button>
-            <ul className="mt-6 space-y-2 text-sm">
+            <div className="neo-panel mt-6 rounded-2xl p-6">
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                        setBusy(true);
+                        setResults(await check());
+                        setBusy(false);
+                    }}
+                    className="rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
+                >
+                    {busy ? 'Checking…' : 'Run the check'}
+                </button>
                 {results && (
-                    <li>
-                        <strong>{live ? '✓' : '✗'} Live connection:</strong>{' '}
-                        {live
-                            ? 'connected, so a call will ring.'
-                            : 'not connected, so calls will not ring. Tell the developer.'}
-                    </li>
+                    <ul className="mt-6 space-y-2 text-sm">
+                        {results && (
+                            <li>
+                                <strong>
+                                    {live ? '✓' : '✗'} Live connection:
+                                </strong>{' '}
+                                {live
+                                    ? 'connected, so a call will ring.'
+                                    : 'not connected, so calls will not ring. Tell the developer.'}
+                            </li>
+                        )}
+                        {results?.map((r) => (
+                            <li key={r.label}>
+                                <strong>
+                                    {r.ok ? '✓' : '✗'} {r.label}:
+                                </strong>{' '}
+                                {r.note}
+                            </li>
+                        ))}
+                    </ul>
                 )}
-                {results?.map((r) => (
-                    <li key={r.label}>
-                        <strong>
-                            {r.ok ? '✓' : '✗'} {r.label}:
-                        </strong>{' '}
-                        {r.note}
-                    </li>
-                ))}
-            </ul>
+            </div>
             <Link href="/staff/chat" className={`${QUIET} mt-6`}>
                 ← Back to chat
             </Link>

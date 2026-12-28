@@ -152,9 +152,9 @@ export default function StaffChat({
             <h1 className="text-3xl font-black">Chat</h1>
             {echoReady && room && <Listener roomId={room.id} />}
 
-            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[14rem_minmax(0,1fr)]">
+            <div className="staff-chat mt-6 grid grid-cols-1 gap-6 sm:grid-cols-[14rem_minmax(0,1fr)]">
                 <aside
-                    className={`space-y-3 text-sm ${room ? 'max-sm:hidden' : ''}`}
+                    className={`neo-panel space-y-3 rounded-2xl p-4 text-sm ${room ? 'max-sm:hidden' : ''}`}
                 >
                     <label className="flex items-center gap-2">
                         My status
@@ -293,7 +293,7 @@ export default function StaffChat({
 
                 <section>
                     {room === null ? (
-                        <p className="text-sm text-theme-muted">
+                        <p className="neo-panel rounded-2xl p-8 text-center text-sm text-theme-muted">
                             Pick a conversation.
                         </p>
                     ) : (

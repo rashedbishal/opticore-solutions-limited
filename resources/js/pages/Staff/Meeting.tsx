@@ -143,151 +143,170 @@ export default function StaffMeeting({
                 </p>
             )}
 
-            <h2 className="mt-8 mb-1 text-lg font-bold">People</h2>
-            <ul className="text-sm">
-                {attendees.map((a) => (
-                    <li key={a.name}>
-                        {a.name}{' '}
-                        <span className="text-xs text-theme-muted">
-                            {a.response}
-                        </span>
-                    </li>
-                ))}
-            </ul>
-
-            <h2 className="mt-8 mb-1 text-lg font-bold">Notes</h2>
-            {is_organizer ? (
-                <>
-                    <textarea
-                        aria-label="Meeting notes"
-                        rows={5}
-                        value={minutes}
-                        onChange={(e) => setMinutes(e.target.value)}
-                        className={`${INPUT} w-full`}
-                    />
-                    <button
-                        type="button"
-                        className={`${BUTTON} mt-2`}
-                        onClick={() =>
-                            router.put(
-                                `${base}/minutes`,
-                                { minutes },
-                                { preserveScroll: true },
-                            )
-                        }
-                    >
-                        Save notes
-                    </button>
-                </>
-            ) : (
-                <p className="text-sm whitespace-pre-line">
-                    {meeting.minutes ?? 'No notes yet.'}
-                </p>
-            )}
-
-            <h2 className="mt-8 mb-1 text-lg font-bold">Action items</h2>
-            <ul className="space-y-2 text-sm">
-                {actions.map((a) => (
-                    <li
-                        key={a.id}
-                        className="flex flex-wrap items-center gap-2"
-                    >
-                        <input
-                            type="checkbox"
-                            aria-label={`${a.title} done`}
-                            checked={a.done}
-                            onChange={() =>
-                                post(`${base}/actions/${a.id}/toggle`)
-                            }
-                        />
-                        <span className={a.done ? 'line-through' : undefined}>
-                            {a.title}
-                        </span>
-                        <span className="text-xs text-theme-muted">
-                            {a.assignee}
-                            {a.due_on && ` · due ${a.due_on}`}
-                            {a.is_task && ' · on the project'}
-                        </span>
-                        {is_organizer &&
-                            !a.is_task &&
-                            sub_projects.length > 0 && (
-                                <GlassSelect
-                                    aria-label={`Make ${a.title} a project task`}
-                                    value=""
-                                    onChange={(e) =>
-                                        e.target.value &&
-                                        post(`${base}/actions/${a.id}/task`, {
-                                            sub_project_id: e.target.value,
-                                        })
-                                    }
-                                    className={INPUT}
-                                >
-                                    <option value="">Make it a task in…</option>
-                                    {sub_projects.map((s) => (
-                                        <option key={s.id} value={s.id}>
-                                            {s.name}
-                                        </option>
-                                    ))}
-                                </GlassSelect>
-                            )}
-                    </li>
-                ))}
-            </ul>
-            {errors.sub_project_id && (
-                <p className="text-xs text-red-500">{errors.sub_project_id}</p>
-            )}
-            {is_organizer && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                    <input
-                        aria-label="New action item"
-                        placeholder="What needs doing"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        className={`${INPUT} flex-1`}
-                    />
-                    <GlassSelect
-                        aria-label="Who does it"
-                        value={assignee}
-                        onChange={(e) => setAssignee(e.target.value)}
-                        className={INPUT}
-                    >
-                        <option value="">Who?</option>
-                        {employees.map((p) => (
-                            <option key={p.id} value={p.id}>
-                                {p.name}
-                            </option>
+            {/* the wide column: people beside the notes, the action items below */}
+            <div className="staff-split">
+                <section className="neo-panel mt-8 rounded-2xl p-6">
+                    <h2 className="mb-1 text-lg font-bold">People</h2>
+                    <ul className="text-sm">
+                        {attendees.map((a) => (
+                            <li key={a.name}>
+                                {a.name}{' '}
+                                <span className="text-xs text-theme-muted">
+                                    {a.response}
+                                </span>
+                            </li>
                         ))}
-                    </GlassSelect>
-                    <GlassDate
-                        aria-label="Due date"
-                        type="date"
-                        value={due}
-                        onChange={(e) => setDue(e.target.value)}
-                        className={INPUT}
-                    />
-                    <button
-                        type="button"
-                        className={BUTTON}
-                        disabled={!title}
-                        onClick={() =>
-                            router.post(
-                                `${base}/actions`,
-                                {
-                                    title,
-                                    assignee_employee_id: assignee || null,
-                                    due_on: due || null,
-                                },
-                                {
-                                    preserveScroll: true,
-                                    onSuccess: () => setTitle(''),
-                                },
-                            )
-                        }
-                    >
-                        Add
-                    </button>
-                </div>
-            )}
+                    </ul>
+                </section>
+
+                <section className="neo-panel mt-8 rounded-2xl p-6">
+                    <h2 className="mb-1 text-lg font-bold">Notes</h2>
+                    {is_organizer ? (
+                        <>
+                            <textarea
+                                aria-label="Meeting notes"
+                                rows={5}
+                                value={minutes}
+                                onChange={(e) => setMinutes(e.target.value)}
+                                className={`${INPUT} w-full`}
+                            />
+                            <button
+                                type="button"
+                                className={`${BUTTON} mt-2`}
+                                onClick={() =>
+                                    router.put(
+                                        `${base}/minutes`,
+                                        { minutes },
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                Save notes
+                            </button>
+                        </>
+                    ) : (
+                        <p className="text-sm whitespace-pre-line">
+                            {meeting.minutes ?? 'No notes yet.'}
+                        </p>
+                    )}
+                </section>
+            </div>
+
+            <section className="neo-panel mt-8 rounded-2xl p-6">
+                <h2 className="mb-1 text-lg font-bold">Action items</h2>
+                <ul className="space-y-2 text-sm">
+                    {actions.map((a) => (
+                        <li
+                            key={a.id}
+                            className="flex flex-wrap items-center gap-2"
+                        >
+                            <input
+                                type="checkbox"
+                                aria-label={`${a.title} done`}
+                                checked={a.done}
+                                onChange={() =>
+                                    post(`${base}/actions/${a.id}/toggle`)
+                                }
+                            />
+                            <span
+                                className={a.done ? 'line-through' : undefined}
+                            >
+                                {a.title}
+                            </span>
+                            <span className="text-xs text-theme-muted">
+                                {a.assignee}
+                                {a.due_on && ` · due ${a.due_on}`}
+                                {a.is_task && ' · on the project'}
+                            </span>
+                            {is_organizer &&
+                                !a.is_task &&
+                                sub_projects.length > 0 && (
+                                    <GlassSelect
+                                        aria-label={`Make ${a.title} a project task`}
+                                        value=""
+                                        onChange={(e) =>
+                                            e.target.value &&
+                                            post(
+                                                `${base}/actions/${a.id}/task`,
+                                                {
+                                                    sub_project_id:
+                                                        e.target.value,
+                                                },
+                                            )
+                                        }
+                                        className={INPUT}
+                                    >
+                                        <option value="">
+                                            Make it a task in…
+                                        </option>
+                                        {sub_projects.map((s) => (
+                                            <option key={s.id} value={s.id}>
+                                                {s.name}
+                                            </option>
+                                        ))}
+                                    </GlassSelect>
+                                )}
+                        </li>
+                    ))}
+                </ul>
+                {errors.sub_project_id && (
+                    <p className="text-xs text-red-500">
+                        {errors.sub_project_id}
+                    </p>
+                )}
+                {is_organizer && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                        <input
+                            aria-label="New action item"
+                            placeholder="What needs doing"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            className={`${INPUT} flex-1`}
+                        />
+                        <GlassSelect
+                            aria-label="Who does it"
+                            value={assignee}
+                            onChange={(e) => setAssignee(e.target.value)}
+                            className={INPUT}
+                        >
+                            <option value="">Who?</option>
+                            {employees.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                    {p.name}
+                                </option>
+                            ))}
+                        </GlassSelect>
+                        <GlassDate
+                            aria-label="Due date"
+                            type="date"
+                            value={due}
+                            onChange={(e) => setDue(e.target.value)}
+                            className={INPUT}
+                        />
+                        <button
+                            type="button"
+                            className={BUTTON}
+                            disabled={!title}
+                            onClick={() =>
+                                router.post(
+                                    `${base}/actions`,
+                                    {
+                                        title,
+                                        assignee_employee_id: assignee || null,
+                                        due_on: due || null,
+                                    },
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () => setTitle(''),
+                                    },
+                                )
+                            }
+                        >
+                            Add
+                        </button>
+                    </div>
+                )}
+            </section>
         </>
     );
 }

@@ -99,7 +99,7 @@ export default function StaffAttendance({
                 </section>
             )}
 
-            <div className="mt-6 overflow-x-auto">
+            <div className="neo-panel mt-6 overflow-x-auto rounded-2xl p-4 sm:p-6">
                 <table data-cards="off" className="w-full text-left text-sm">
                     <thead className="text-xs text-theme-muted">
                         <tr>
@@ -271,7 +271,7 @@ export default function StaffAttendance({
             </form>
 
             {mine.length > 0 && (
-                <section className="mt-6">
+                <section className="neo-panel mt-6 rounded-2xl p-6">
                     <h2 className="mb-2 text-lg font-bold">My requests</h2>
                     <ul className="space-y-1 text-sm">
                         {mine.map((r) => (
