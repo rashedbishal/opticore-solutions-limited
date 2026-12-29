@@ -2086,10 +2086,9 @@ export function initServiceModal(trigger, layer, backdrop) {
         pills.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
         pillsDraw();
     }
-    // for now each pill announces the choice; later they become real links
+    // each pill is a link to the services page, and announces the choice on the way
     pills.forEach((el, i) => {
-        on(el, 'click', (e) => {
-            e.preventDefault();
+        on(el, 'click', () => {
             document.dispatchEvent(
                 new CustomEvent('opticore:choose', {
                     detail: { choice: el.dataset.choice },

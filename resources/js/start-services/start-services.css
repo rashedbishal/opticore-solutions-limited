@@ -1,5 +1,5 @@
 /*
- * "Start now → services" demo: illustrated tiles, in the brand's
+ * "Start now → services" page: illustrated tiles, in the brand's
  * colours and SF Pro. One window, no scrolling; CSS and SVG only. Classes are
  * prefixed osl; no html/body/@theme rules.
  */
@@ -46,11 +46,6 @@
     font-family: 'OSL Bento SF', system-ui, sans-serif;
 }
 
-/* The lab's floating back button would sit on the tiles; Back still works. */
-.osl-bento ~ a {
-    display: none;
-}
-
 .osl-bento :is(h1:not(.osl-sr), h2, h3, p, ul) {
     margin: 0;
     padding: 0;
@@ -83,9 +78,14 @@
     animation: osl-up 0.7s var(--ease) both;
 }
 
+.osl-head a {
+    display: flex;
+    height: 66%;
+}
+
 .osl-head img {
     width: auto;
-    height: 66%;
+    height: 100%;
 }
 
 .osl-body {

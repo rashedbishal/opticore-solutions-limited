@@ -61,7 +61,7 @@ class CategoryController extends Controller
 
     /**
      * The animated scenes and brand colours of a service's tile on the "Start now" page; keep in step with
-     * resources/js/design-lab/start-services (art.tsx and data.ts).
+     * resources/js/start-services (art.tsx and data.ts).
      */
     public const SCENES = [
         'design', 'marketing', 'video', '3d', 'web', 'photography',

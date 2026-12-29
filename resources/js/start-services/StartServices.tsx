@@ -71,7 +71,7 @@ function scale(width: number, height: number) {
     };
 }
 
-export default function StartServicesDemo() {
+export default function StartServices() {
     const { services = [] } = usePage<{ services?: Service[] }>().props;
     const [slug, setSlug] = useState(() => slugFromHash(services));
     const activeIndex = services.findIndex((service) => service.slug === slug);
@@ -218,12 +218,15 @@ export default function StartServicesDemo() {
     return (
         <div className="osl-bento">
             <header className="osl-head">
-                <img
-                    src="/images/logo/opticore-logo.webp"
-                    alt="Opticore Solutions Ltd."
-                    width={624}
-                    height={168}
-                />
+                {/* The home page is its own app, so a plain link. */}
+                <a href="/">
+                    <img
+                        src="/images/logo/opticore-logo.webp"
+                        alt="Opticore Solutions Ltd. home"
+                        width={624}
+                        height={168}
+                    />
+                </a>
             </header>
 
             <main className="osl-body">

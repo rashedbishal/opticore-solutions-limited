@@ -529,7 +529,9 @@ it('saves a service\'s tile scene and colour and sends them to the Start now pag
         ])
         ->assertRedirect(route('admin.categories.index'));
 
-    $this->get('/design-lab/start-services')
+    // as a visitor: signed-in staff are sent to the CMS, as from the home page
+    auth('admin')->logout();
+    $this->get('/start-services')
         ->assertInertia(fn ($page) => $page
             ->where('services.0.scene', 'photography')
             ->where('services.0.color', 'navy'));
@@ -545,4 +547,8 @@ it('rejects a scene or tile colour that does not exist', function () {
             'tile_color' => 'pink',
         ])
         ->assertSessionHasErrors(['scene', 'tile_color']);
+});
+
+it('sends the old Design Lab address to the services page', function () {
+    $this->get('/design-lab/start-services')->assertRedirect('/start-services')->assertStatus(301);
 });

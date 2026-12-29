@@ -49,6 +49,8 @@ class HandleInertiaRequests extends Middleware
         'gpay/*',
         'offer/*',
         'orders/*',
+        // sizes itself from the window, so there is nothing to render on the server
+        'start-services',
     ];
 
     /**
