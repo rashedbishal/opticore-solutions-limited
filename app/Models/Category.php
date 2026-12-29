@@ -25,6 +25,8 @@ class Category extends Model
         'sort_order',
         'icon',
         'color',
+        'scene',
+        'tile_color',
         'long_description',
         'headings',
         'sub_services',
@@ -279,6 +281,37 @@ class Category extends Model
                 'svg' => IconCatalogue::svg($category->icon),
             ])
             ->filter(fn (array $button) => $button['svg'] !== null)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The tiles of the "Start now" services page: every active category in the CMS order.
+     *
+     * @return list<array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{name: string, line: string}>}>
+     */
+    public static function startServices(): array
+    {
+        return self::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (self $category) => [
+                'slug' => $category->slug,
+                'name' => $category->label,
+                'line' => (string) $category->description,
+                'scene' => $category->scene,
+                'color' => $category->tile_color,
+                'icon' => IconCatalogue::svg($category->icon),
+                'items' => collect($category->sub_services ?? [])
+                    ->map(fn ($item) => [
+                        'name' => (string) data_get($item, 'title'),
+                        'line' => (string) data_get($item, 'description'),
+                    ])
+                    ->values()
+                    ->all(),
+            ])
             ->values()
             ->all();
     }

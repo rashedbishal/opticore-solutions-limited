@@ -61,6 +61,8 @@ interface CategoryData {
     sort_order: number;
     icon: string | null;
     color: string | null;
+    scene: string | null;
+    tile_color: string | null;
     meta_title: string | null;
     meta_description: string | null;
     og_title: string | null;
@@ -83,6 +85,8 @@ interface CategoryData {
 interface Props {
     category: CategoryData;
     allowed_colors: string[];
+    scenes: string[];
+    tile_colors: string[];
 }
 
 const HEADING_SECTIONS: { id: keyof Headings; label: string }[] = [
@@ -92,7 +96,12 @@ const HEADING_SECTIONS: { id: keyof Headings; label: string }[] = [
     { id: 'selectedWork', label: 'Selected Work' },
 ];
 
-export default function CategoryEdit({ category, allowed_colors }: Props) {
+export default function CategoryEdit({
+    category,
+    allowed_colors,
+    scenes,
+    tile_colors,
+}: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const [deleteName, setDeleteName] = useState('');
@@ -113,6 +122,8 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
         sort_order: category.sort_order,
         icon: category.icon ?? '',
         color: category.color ?? allowed_colors[0] ?? '',
+        scene: category.scene ?? '',
+        tile_color: category.tile_color ?? '',
         meta_title: category.meta_title ?? '',
         meta_description: category.meta_description ?? '',
         og_title: category.og_title ?? '',
@@ -553,6 +564,60 @@ export default function CategoryEdit({ category, allowed_colors }: Props) {
                                         ))}
                                     </GlassSelect>
                                 </div>
+                            </div>
+                        </div>
+                        <div className="grid gap-6 sm:grid-cols-2">
+                            <div>
+                                <label
+                                    htmlFor="category-edit-scene"
+                                    className={LABEL}
+                                >
+                                    Animated scene{' '}
+                                    <span className="font-normal text-zinc-500 normal-case">
+                                        (drawing on the Start now page)
+                                    </span>
+                                </label>
+                                <GlassSelect
+                                    id="category-edit-scene"
+                                    value={data.scene}
+                                    onChange={(e) =>
+                                        setData('scene', e.target.value)
+                                    }
+                                    className={INPUT}
+                                >
+                                    <option value="">Automatic</option>
+                                    {scenes.map((option) => (
+                                        <option key={option} value={option}>
+                                            {option}
+                                        </option>
+                                    ))}
+                                </GlassSelect>
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="category-edit-tile-color"
+                                    className={LABEL}
+                                >
+                                    Tile colour{' '}
+                                    <span className="font-normal text-zinc-500 normal-case">
+                                        (its tile on the Start now page)
+                                    </span>
+                                </label>
+                                <GlassSelect
+                                    id="category-edit-tile-color"
+                                    value={data.tile_color}
+                                    onChange={(e) =>
+                                        setData('tile_color', e.target.value)
+                                    }
+                                    className={INPUT}
+                                >
+                                    <option value="">Automatic</option>
+                                    {tile_colors.map((option) => (
+                                        <option key={option} value={option}>
+                                            {option}
+                                        </option>
+                                    ))}
+                                </GlassSelect>
                             </div>
                         </div>
                         <div>

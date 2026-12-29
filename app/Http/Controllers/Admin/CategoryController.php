@@ -59,6 +59,17 @@ class CategoryController extends Controller
         'sky', 'lime', 'yellow',
     ];
 
+    /**
+     * The animated scenes and brand colours of a service's tile on the "Start now" page; keep in step with
+     * resources/js/design-lab/start-services (art.tsx and data.ts).
+     */
+    public const SCENES = [
+        'design', 'marketing', 'video', '3d', 'web', 'photography',
+        'writing', 'app', 'branding', 'audio', 'commerce', 'cloud',
+    ];
+
+    public const TILE_COLORS = ['lilac', 'sky', 'purple', 'cloud', 'navy', 'blue'];
+
     public function index(): Response
     {
         return Inertia::render('Admin/Category/Index', [
@@ -127,6 +138,8 @@ class CategoryController extends Controller
                 'sort_order' => $category->sort_order,
                 'icon' => $category->icon,
                 'color' => $category->color,
+                'scene' => $category->scene,
+                'tile_color' => $category->tile_color,
                 'meta_title' => $category->meta_title,
                 'meta_description' => $category->meta_description,
                 'og_title' => $category->og_title,
@@ -164,6 +177,8 @@ class CategoryController extends Controller
                 ])->values(),
             ],
             'allowed_colors' => self::ALLOWED_COLORS,
+            'scenes' => self::SCENES,
+            'tile_colors' => self::TILE_COLORS,
         ]);
     }
 

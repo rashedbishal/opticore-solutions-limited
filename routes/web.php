@@ -250,7 +250,11 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 // staff can open it while logged in to the CMS. Unknown slugs are handled by
 // the page itself (it falls back to the demo index).
 Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = null) {
-    $response = Inertia::render('DesignLab/Index', ['demo' => $demo])->toResponse($request);
+    $props = ['demo' => $demo];
+    if ($demo === 'start-services') {
+        $props['services'] = Category::startServices();
+    }
+    $response = Inertia::render('DesignLab/Index', $props)->toResponse($request);
     $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
     return $response;
