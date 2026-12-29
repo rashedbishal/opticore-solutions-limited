@@ -14,7 +14,7 @@ export interface Service {
         slug: string;
         name: string;
         line: string;
-        /** Its portfolio sub category's thumbnail, on the services page only. */
+        /** The sub category's thumbnail (CMS: Sub Categories). */
         image?: string | null;
     }[];
 }

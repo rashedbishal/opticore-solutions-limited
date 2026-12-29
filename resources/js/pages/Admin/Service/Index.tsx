@@ -1,3 +1,4 @@
+import type { SubCategoryOption } from '@/components/Admin/ServiceOfferFields';
 import type { ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
 import { ListChecks } from 'lucide-react';
@@ -17,6 +18,9 @@ interface ServiceRow {
     id: string;
     name: string;
     category: string | null;
+    sub_category: string | null;
+    price: string | null;
+    is_custom: boolean;
     is_active: boolean;
     questions: number;
     published_version: number | null;
@@ -28,9 +32,11 @@ const HEAD =
 export default function ServiceIndex({
     services,
     categories,
+    subCategories,
 }: {
     services: ServiceRow[];
     categories: { id: number; label: string }[];
+    subCategories: SubCategoryOption[];
 }) {
     const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
@@ -57,6 +63,7 @@ export default function ServiceIndex({
             >
                 <ServiceForm
                     categories={categories}
+                    subCategories={subCategories}
                     onDone={() => setFormOpen(false)}
                 />
             </FormModal>
@@ -74,6 +81,8 @@ export default function ServiceIndex({
                         <tr className="border-b border-violet-500/10 bg-violet-500/5">
                             <th className={HEAD}>Service</th>
                             <th className={HEAD}>Category</th>
+                            <th className={HEAD}>Sub category</th>
+                            <th className={HEAD}>Price</th>
                             <th className={HEAD}>Questions</th>
                             <th className={HEAD}>Published form</th>
                             <th className={HEAD}>Status</th>
@@ -84,7 +93,7 @@ export default function ServiceIndex({
                         {services.length === 0 && (
                             <tr>
                                 <td
-                                    colSpan={6}
+                                    colSpan={8}
                                     className="px-6 py-8 text-center text-sm text-zinc-500"
                                 >
                                     No services yet. Add the first one.
@@ -106,6 +115,14 @@ export default function ServiceIndex({
                                 </td>
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {service.category ?? '—'}
+                                </td>
+                                <td className="px-6 py-2 text-sm text-zinc-400">
+                                    {service.sub_category ?? '—'}
+                                </td>
+                                <td className="px-6 py-2 text-sm text-zinc-400">
+                                    {service.is_custom
+                                        ? 'Custom'
+                                        : (service.price ?? '—')}
                                 </td>
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {service.questions}

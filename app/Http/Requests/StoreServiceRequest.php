@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Category;
+use App\Models\PortfolioSubCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -15,9 +17,15 @@ class StoreServiceRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'slug' => Str::slug($this->textInput('slug') ?: $this->textInput('name')),
-        ]);
+        $slug = Str::slug($this->textInput('slug') ?: $this->textInput('name'));
+        $sub = is_numeric($this->input('sub_category_id')) ? PortfolioSubCategory::query()->find((int) $this->input('sub_category_id')) : null;
+
+        // (a sub category's services share one address space: "logo-basic", "video-editing-basic")
+        if ($sub !== null && $slug !== '' && ! str_starts_with($slug, $sub->slug.'-')) {
+            $slug = Str::slug($sub->slug.'-'.$slug);
+        }
+
+        $this->merge(['slug' => $slug]);
     }
 
     /**
@@ -40,6 +48,19 @@ class StoreServiceRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('services', 'slug')->where('category_id', $this->input('category_id'))],
             'description' => ['nullable', 'string', 'max:3000'],
+            // a service belongs to a sub category of its category; asked for whenever the category has any
+            'sub_category_id' => [
+                Rule::requiredIf(fn () => ($slug = Category::query()->whereKey($this->input('category_id'))->value('slug')) !== null
+                    && PortfolioSubCategory::query()->where('category_slug', $slug)->exists()),
+                'nullable', 'integer',
+                Rule::exists('portfolio_sub_categories', 'id')->where(fn ($query) => $query->where('category_slug', Category::query()->whereKey($this->input('category_id'))->value('slug'))),
+            ],
+            'is_custom' => ['boolean'],
+            // a Custom service has the same details but no price
+            'price' => ['nullable', 'string', 'max:50'],
+            'delivery' => ['nullable', 'string', 'max:50'],
+            'features' => ['nullable', 'array', 'max:30'],
+            'features.*' => ['nullable', 'string', 'max:200'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['boolean'],
         ];

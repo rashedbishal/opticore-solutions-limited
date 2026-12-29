@@ -5,9 +5,11 @@ use App\Models\Category;
 use App\Models\CategoryPortfolioItem;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
+use App\Models\Service;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -553,32 +555,60 @@ it('sends the old Design Lab address to the services page', function () {
     $this->get('/design-lab/start-services')->assertRedirect('/services')->assertStatus(301);
 });
 
-it('shows each sub service on its own page with the packages the CMS holds', function () {
-    $admin = Admin::motherAdmin() ?? Admin::factory()->create(['is_super_admin' => true]);
+/** A service of a sub category (CMS: Services): Basic, Advanced, Premium, Custom, or any others. */
+function subCategoryWithServices(): PortfolioSubCategory
+{
     $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+    $sub = PortfolioSubCategory::create([
+        'category_slug' => 'graphic-design', 'name' => 'Logo Design', 'slug' => 'logo-design', 'description' => 'A mark of your own.',
+        'price' => '500', 'rating' => 5, 'reviews_count' => 0, 'sort_order' => 1,
+        'faqs' => [['question' => 'How long?', 'answer' => 'A few days.']],
+        'description_points' => [['label' => 'Vector files', 'icon' => 'Palette'], ['label' => 'Colour guide', 'icon' => 'Palette']],
+    ]);
 
-    $this->actingAs($admin, 'admin')
-        ->put(route('admin.categories.update', $category), [
-            'label' => $category->label,
-            'sub_services' => [[
-                'title' => 'Logo Design',
-                'description' => 'A mark of your own.',
-                'includes' => "Vector files\n\n Colour guide ",
-                'packages' => ['basic' => ['price' => '900', 'features' => 'One concept']],
-            ]],
-        ])
-        ->assertRedirect(route('admin.categories.index'));
+    foreach ([
+        ['Starter', '900', '3 days', ['One concept', ' '], false, 1],
+        ['Studio', '5000', '10 days', ['Five concepts'], false, 2],
+        ['Tailored', '777', null, null, true, 3],   // (marked Custom: the price is never shown)
+    ] as [$name, $price, $delivery, $features, $custom, $order]) {
+        Service::create([
+            'category_id' => $category->id, 'sub_category_id' => $sub->id, 'name' => $name, 'slug' => 'logo-design-'.Str::slug($name),
+            'price' => $price, 'delivery' => $delivery, 'features' => $features, 'is_custom' => $custom, 'sort_order' => $order, 'is_active' => true,
+        ]);
+    }
 
-    auth('admin')->logout();
+    Service::create([
+        'category_id' => $category->id, 'sub_category_id' => $sub->id, 'name' => 'Hidden', 'slug' => 'logo-design-hidden',
+        'price' => '1', 'sort_order' => 4, 'is_active' => false,
+    ]);
+
+    return $sub;
+}
+
+it('lists the sub categories of a service, and shows each on its own page with its own services', function () {
+    subCategoryWithServices();
+
+    // the service lists its sub categories
+    $this->get('/services')
+        ->assertInertia(fn ($page) => $page->where('services', fn ($services) => collect($services)
+            ->firstWhere('slug', 'graphic-design')['items'][0]['name'] === 'Logo Design'));
 
     $this->get('/services/graphic-design/logo-design')
         ->assertInertia(fn ($page) => $page
             ->component('StartServiceDetail')
+            ->where('service.name', 'Logo Design')
             ->where('service.includes', ['Vector files', 'Colour guide'])
+            ->has('service.packages', 3)                       // (the inactive one is not offered)
+            ->where('service.packages.0.name', 'Starter')
             ->where('service.packages.0.price', '900')
-            ->where('service.packages.1.price', '')
+            ->where('service.packages.0.delivery', '3 days')
             ->where('service.packages.0.features', ['One concept'])
-            ->where('service.packages.2.price', ''));
+            ->where('service.packages.0.custom', false)
+            ->where('service.packages.1.name', 'Studio')
+            ->where('service.packages.2.name', 'Tailored')
+            ->where('service.packages.2.custom', true)
+            ->where('service.packages.2.price', '')            // a Custom service shows no price
+            ->where('service.faqs', [['question' => 'How long?', 'answer' => 'A few days.']]));
 
     $this->get('/services/graphic-design/nothing-here')->assertNotFound();
     $this->get('/services/nothing/logo-design')->assertNotFound();
@@ -600,75 +630,37 @@ it('opens the services list and one category from clean addresses, and sends the
     $this->get('/start-services/graphic-design/logo-design?for=company')->assertRedirect('/services/graphic-design/logo-design');
 });
 
-it('keeps one price for each package, and shows an older entry with its company price', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
-    $category->update(['sub_services' => [[
-        'title' => 'Logo Design',
-        'description' => 'A mark of your own.',
-        'packages' => [
-            'basic' => ['price' => '700', 'price_company' => '900'],
-            'advanced' => ['price_individual' => '300'],
-        ],
-    ]]]);
-
-    expect(Category::packagePrice($category->fresh()->sub_services[0], 'basic'))->toBe('700')
-        ->and(Category::packagePrice($category->fresh()->sub_services[0], 'advanced'))->toBe('300')
-        ->and(Category::packagePrice($category->fresh()->sub_services[0], 'premium'))->toBe('');
-});
-
-it('keeps the stashed price list in the Design Lab', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
-    $category->update(['sub_services' => [[
-        'title' => 'Logo Design',
-        'description' => 'A mark of your own.',
-        'packages' => ['basic' => ['price_company' => '900'], 'premium' => ['price_company' => '5000']],
-    ]]]);
+it('keeps the price list of every sub category and service in the Design Lab, and sends the old address to the services page', function () {
+    subCategoryWithServices();
 
     $this->get('/services/all')->assertRedirect('/services');
     $this->get('/design-lab/all-services')
         ->assertInertia(fn ($page) => $page
             ->component('DesignLab/Index')
             ->where('categories', fn ($categories) => collect($categories)
-                ->firstWhere('slug', 'graphic-design')['items'][0]['packages'][2]['price'] === '5000'));
+                ->firstWhere('slug', 'graphic-design')['items'][0]['packages'][1]['price'] === '5000'
+                && collect($categories)->firstWhere('slug', 'graphic-design')['items'][0]['packages'][2]['custom'] === true));
 });
 
-it('shows a sub service the gallery of the same name, or the one picked in the CMS', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
-    $album = fn (string $slug, string $name) => PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => $slug, 'name' => $name]);
-    $same = $album('test-logo', 'Test Logo');
-    $other = $album('test-other', 'Other work');
-    Portfolio::query()->create(['title' => 'A mark', 'category' => 'graphic-design', 'sub_category_id' => $same->id, 'media_path' => 'portfolio/a.webp', 'media_type' => 'image']);
+it('shows a sub category the works filed under it, and a search of every sub category', function () {
+    $sub = subCategoryWithServices();
+    $other = PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => 'test-other', 'name' => 'Other work', 'price' => '1', 'rating' => 5, 'reviews_count' => 0]);
+    Portfolio::query()->create(['title' => 'A mark', 'category' => 'graphic-design', 'sub_category_id' => $sub->id, 'media_path' => 'portfolio/a.webp', 'media_type' => 'image']);
     Portfolio::query()->create(['title' => 'A film', 'category' => 'graphic-design', 'sub_category_id' => $other->id, 'media_type' => 'youtube', 'youtube_video_id' => 'abc12345678']);
-    $item = ['title' => 'Test Logo', 'description' => 'x'];
 
-    $category->update(['sub_services' => [$item]]);
-    $this->get('/services/graphic-design/test-logo')
+    $this->get('/services/graphic-design/logo-design')
         ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.title', 'A mark')->has('search'));
 
-    $category->update(['sub_services' => [[...$item, 'gallery' => 'test-other']]]);
-    $this->get('/services/graphic-design/test-logo')
+    $this->get('/services/graphic-design/test-other')
         ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.youtube', 'abc12345678'));
 });
 
-it('gives each sub service on the services page the thumbnail of its portfolio sub category', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
-    $album = fn (string $slug, ?string $image) => PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => $slug, 'name' => $slug, 'image' => $image]);
-    $album('test-logo', 'sub-categories/logo.webp');
-    $album('test-other', 'sub-categories/other.webp');
-    $album('test-bare', null);
-    $category->update(['sub_services' => [
-        ['title' => 'Test Logo', 'description' => 'x'],
-        ['title' => 'Test Picked', 'description' => 'x', 'gallery' => 'test-other'],
-        ['title' => 'Test Bare', 'description' => 'x'],
-        ['title' => 'Test Alone', 'description' => 'x'],
-    ]]);
+it('gives each sub category on the services page its own thumbnail', function () {
+    subCategoryWithServices()->update(['image' => 'sub-categories/logo.webp']);
+    PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => 'test-bare', 'name' => 'Bare', 'price' => '1', 'rating' => 5, 'reviews_count' => 0]);
 
-    $items = collect(Category::startServices())->firstWhere('slug', 'graphic-design')['items'];
+    $items = collect(collect(Category::startServices())->firstWhere('slug', 'graphic-design')['items'])->keyBy('slug');
 
-    expect(array_column($items, 'image'))->toBe([
-        asset('storage/sub-categories/logo.webp'),
-        asset('storage/sub-categories/other.webp'),
-        null,
-        null,
-    ]);
+    expect($items['logo-design']['image'])->toBe(asset('storage/sub-categories/logo.webp'))
+        ->and($items['test-bare']['image'])->toBeNull();
 });

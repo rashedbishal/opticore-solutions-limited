@@ -1,3 +1,4 @@
+import type { SubCategoryOption } from '@/components/Admin/ServiceOfferFields';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import {
@@ -13,6 +14,9 @@ import { useState } from 'react';
 import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { AddAction } from '@/components/Admin/RowActions';
+import ServiceOfferFields, {
+    featuresFrom,
+} from '@/components/Admin/ServiceOfferFields';
 import PreviewUpload from '@/components/Catalogue/PreviewUpload';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -55,9 +59,15 @@ interface ServerQuestion {
 
 interface Props {
     categories: { id: number; label: string }[];
+    subCategories: SubCategoryOption[];
     service: {
         id: string;
         category_id: number;
+        sub_category_id: number | null;
+        is_custom: boolean;
+        price: string | null;
+        delivery: string | null;
+        features: string[];
         name: string;
         slug: string;
         description: string | null;
@@ -182,20 +192,32 @@ function EstimateCard({
 
 export default function ServiceEdit({
     categories,
+    subCategories,
     service,
     fields,
     versions,
     fieldTypes,
 }: Props) {
-    const { data, setData, put, processing, errors, isDirty } = useForm({
-        category_id: service.category_id,
-        name: service.name,
-        slug: service.slug,
-        description: service.description ?? '',
-        sort_order: service.sort_order,
-        is_active: service.is_active,
-        fields: fields.map(toQuestion),
-    });
+    const { data, setData, put, processing, errors, isDirty, transform } =
+        useForm({
+            category_id: service.category_id,
+            sub_category_id: service.sub_category_id,
+            is_custom: service.is_custom,
+            price: service.price ?? '',
+            delivery: service.delivery ?? '',
+            features_text: service.features.join('\n'),
+            name: service.name,
+            slug: service.slug,
+            description: service.description ?? '',
+            sort_order: service.sort_order,
+            is_active: service.is_active,
+            fields: fields.map(toQuestion),
+        });
+
+    transform(({ features_text, ...rest }) => ({
+        ...rest,
+        features: featuresFrom(features_text),
+    }));
 
     const errorMap = errors as Record<string, string | undefined>;
     const messages = Object.values(errorMap).filter(Boolean) as string[];
@@ -279,9 +301,17 @@ export default function ServiceEdit({
                             id="service-edit-category"
                             aria-label="Category"
                             value={data.category_id}
-                            onChange={(e) =>
-                                setData('category_id', Number(e.target.value))
-                            }
+                            onChange={(e) => {
+                                const id = Number(e.target.value);
+                                setData({
+                                    ...data,
+                                    category_id: id,
+                                    sub_category_id:
+                                        subCategories.find(
+                                            (sub) => sub.category_id === id,
+                                        )?.id ?? null,
+                                });
+                            }}
                             className={INPUT}
                         >
                             {categories.map((category) => (
@@ -290,6 +320,16 @@ export default function ServiceEdit({
                                 </option>
                             ))}
                         </GlassSelect>
+                    </div>
+                    <div className="grid gap-6 sm:col-span-2">
+                        <ServiceOfferFields
+                            subCategories={subCategories}
+                            data={data}
+                            setData={(key, value) =>
+                                setData(key, value as never)
+                            }
+                            errors={errorMap}
+                        />
                     </div>
                     <div>
                         <label

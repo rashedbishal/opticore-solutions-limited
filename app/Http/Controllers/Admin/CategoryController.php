@@ -152,16 +152,7 @@ class CategoryController extends Controller
                     'process' => $category->headings['process'] ?? $emptyHeading,
                     'selectedWork' => $category->headings['selectedWork'] ?? $emptyHeading,
                 ],
-                // each package has one price: older entries (a price for companies, a price for individuals) show theirs here
-                'sub_services' => collect($category->sub_services ?? [])->map(function (array $item): array {
-                    foreach (Category::PACKAGE_TIERS as $tier) {
-                        if (isset($item['packages'][$tier]) && is_array($item['packages'][$tier])) {
-                            $item['packages'][$tier]['price'] = Category::packagePrice($item, $tier);
-                        }
-                    }
-
-                    return $item;
-                })->all(),
+                'sub_services' => $category->sub_services ?? [],
                 'reasons' => $category->reasons ?? [],
                 'process' => $category->process ?? [],
                 'floating_card_enabled' => $category->floating_card_enabled,
@@ -188,12 +179,6 @@ class CategoryController extends Controller
             'allowed_colors' => self::ALLOWED_COLORS,
             'scenes' => self::SCENES,
             'tile_colors' => self::TILE_COLORS,
-            // the portfolio galleries a sub service's page can show
-            'galleries' => PortfolioSubCategory::query()
-                ->where('category_slug', $category->slug)
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(['slug', 'name']),
         ]);
     }
 

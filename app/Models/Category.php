@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 
 /**
  * @property array<int, array<string, mixed>>|null $sub_services
@@ -332,56 +331,62 @@ class Category extends Model
      */
     public static function startServices(): array
     {
-        $albums = PortfolioSubCategory::query()->get(['id', 'category_slug', 'slug', 'name', 'image'])->groupBy('category_slug');
-
         return self::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(function (self $category) use ($albums): array {
-                $tile = $category->startService();
-                $stored = collect($category->sub_services)->values()->all();
-                $mine = $albums->get($category->slug, collect());
-
-                // each sub service carries the thumbnail of its portfolio sub category
-                foreach ($tile['items'] as $index => $item) {
-                    $album = self::albumFor($mine, $item, (string) data_get($stored[$index], 'gallery'));
-                    $tile['items'][$index]['image'] = self::publicMediaUrl($album?->image);
-                }
-
-                return $tile;
-            })
+            ->map(fn (self $category) => $category->startService())
             ->values()
             ->all();
     }
 
     /**
-     * One package's price. A package has a single price; entries saved when there were separate prices for companies and for
-     * individuals still show the company price, or else the individual one.
+     * The sub categories of this service (CMS: Sub Categories), in their order.
      *
-     * @param  array<string, mixed>  $item
+     * @return Collection<int, PortfolioSubCategory>
      */
-    public static function packagePrice(array $item, string $tier): string
+    private function startSubCategories(): Collection
     {
-        foreach (['price', 'price_company', 'price_individual'] as $key) {
-            $value = trim((string) data_get($item, "packages.{$tier}.{$key}"));
-
-            if ($value !== '') {
-                return $value;
-            }
-        }
-
-        return '';
+        return PortfolioSubCategory::query()
+            ->where('category_slug', $this->slug)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
     }
 
-    /** The package sizes a sub service can be bought in; a custom quote sits beside them. */
-    public const PACKAGE_TIERS = ['basic', 'advanced', 'premium'];
+    /**
+     * A sub category's services as the page's packages: its active services in their order (CMS: Services), each with its own
+     * price, delivery time and features. A service marked Custom has the same but no price.
+     *
+     * @return list<array{slug: string, name: string, summary: string, price: string, delivery: string, features: list<string>, custom: bool}>
+     */
+    private static function startPackages(PortfolioSubCategory $sub): array
+    {
+        return $sub->services()
+            ->where('is_active', true)
+            ->get()
+            ->map(fn (Service $service) => [
+                'slug' => $service->slug,
+                'name' => $service->name,
+                'summary' => trim((string) $service->description),
+                'price' => $service->is_custom ? '' : trim((string) $service->price),
+                'delivery' => trim((string) $service->delivery),
+                'features' => collect((array) $service->features)
+                    ->map(fn ($line) => trim((string) $line))
+                    ->filter()
+                    ->values()
+                    ->all(),
+                'custom' => (bool) $service->is_custom,
+            ])
+            ->values()
+            ->all();
+    }
 
     /**
-     * One sub service's details page, or null when there is no such page.
+     * One sub category's details page, or null when there is no such page.
      *
-     * @return array{category: array<string, mixed>, position: int, service: array<string, mixed>, steps: list<array{name: string, line: string}>}|null
+     * @return array<string, mixed>|null
      */
     public static function startServiceDetail(string $categorySlug, string $serviceSlug): ?array
     {
@@ -397,25 +402,16 @@ class Category extends Model
         }
 
         $category = $categories[$position];
-        $tile = $category->startService();
-        $index = array_search($serviceSlug, array_column($tile['items'], 'slug'), true);
+        $sub = $category->startSubCategories()->firstWhere('slug', $serviceSlug);
 
-        if ($index === false) {
+        if ($sub === null) {
             return null;
         }
 
-        $item = collect($category->sub_services)->values()->all()[$index];
-        $lines = fn (string $key): array => collect(preg_split('/\R/', (string) data_get($item, $key)))
-            ->map(fn (string $line) => trim($line))
-            ->filter()
-            ->values()
-            ->all();
-        $text = fn (string $key): string => trim((string) data_get($item, $key));
-
         return [
-            'category' => $tile,
+            'category' => $category->startService(),
             'position' => (int) $position,
-            'gallery' => self::gallery($category->slug, $tile['items'][$index], (string) data_get($item, 'gallery')),
+            'gallery' => self::gallery($sub),
             'search' => $categories
                 ->map(function (self $other) {
                     $tile = $other->startService();
@@ -426,17 +422,24 @@ class Category extends Model
                 ->values()
                 ->all(),
             'service' => [
-                ...$tile['items'][$index],
-                'overview' => $text('overview'),
-                'includes' => $lines('includes'),
-                'packages' => array_map(fn (string $tier) => [
-                    'tier' => $tier,
-                    'summary' => $text("packages.{$tier}.summary"),
-                    'price' => self::packagePrice($item, $tier),
-                    'delivery' => $text("packages.{$tier}.delivery"),
-                    'revisions' => $text("packages.{$tier}.revisions"),
-                    'features' => $lines("packages.{$tier}.features"),
-                ], self::PACKAGE_TIERS),
+                'slug' => $sub->slug,
+                'name' => $sub->name,
+                'line' => (string) $sub->description,
+                'overview' => '',
+                'includes' => collect((array) $sub->description_points)
+                    ->map(fn ($point) => trim((string) data_get($point, 'label')))
+                    ->filter()
+                    ->values()
+                    ->all(),
+                'packages' => self::startPackages($sub),
+                'faqs' => collect((array) $sub->faqs)
+                    ->map(fn ($faq) => [
+                        'question' => trim((string) data_get($faq, 'question')),
+                        'answer' => trim((string) data_get($faq, 'answer')),
+                    ])
+                    ->filter(fn (array $faq) => $faq['question'] !== '')
+                    ->values()
+                    ->all(),
             ],
             'steps' => collect($category->process ?? [])
                 ->map(fn ($step) => [
@@ -449,35 +452,12 @@ class Category extends Model
     }
 
     /**
-     * The portfolio sub category a sub service belongs with: the one picked for it in the CMS, or else the one of the
-     * same name.
+     * The work shown on a sub category's page: the portfolio works filed under that sub category.
      *
-     * @param  Collection<int, PortfolioSubCategory>  $albums  those of the sub service's category
-     * @param  array{slug: string, name: string, line: string}  $service
-     */
-    private static function albumFor(Collection $albums, array $service, string $picked): ?PortfolioSubCategory
-    {
-        return $picked !== ''
-            ? $albums->firstWhere('slug', $picked)
-            : $albums->first(fn (PortfolioSubCategory $album) => $album->slug === $service['slug']
-                || Str::slug($album->name) === $service['slug']);
-    }
-
-    /**
-     * The work shown for a sub service: everything in its portfolio sub category (albumFor()).
-     *
-     * @param  array{slug: string, name: string, line: string}  $service
      * @return list<array{id: int, title: string, type: string, src: string|null, youtube: string|null}>
      */
-    private static function gallery(string $categorySlug, array $service, string $picked): array
+    private static function gallery(PortfolioSubCategory $album): array
     {
-        $albums = PortfolioSubCategory::query()->where('category_slug', $categorySlug)->get(['id', 'slug', 'name']);
-        $album = self::albumFor($albums, $service, $picked);
-
-        if ($album === null) {
-            return [];
-        }
-
         return Portfolio::query()
             ->where('sub_category_id', $album->id)
             ->latest()
@@ -496,8 +476,8 @@ class Category extends Model
     }
 
     /**
-     * Every service and sub service on one page, each with the price of every package.
-     * A category without sub services has nothing to price and is left out.
+     * Every service and sub category on one page, each with the price of every package.
+     * A service without sub categories has nothing to price and is left out.
      *
      * @return list<array<string, mixed>>
      */
@@ -511,16 +491,19 @@ class Category extends Model
             // the place in the CMS order picks the automatic colour, as on the tiles
             ->map(function (self $category, int $position) {
                 $tile = $category->startService();
-                $stored = collect($category->sub_services)->values();
-                $tile['items'] = array_map(fn (array $item, int $index) => [
-                    ...$item,
-                    'packages' => array_map(fn (string $tier) => [
-                        'tier' => $tier,
-                        'price' => self::packagePrice($stored[$index], $tier),
-                        'delivery' => trim((string) data_get($stored[$index], "packages.{$tier}.delivery")),
-                        'revisions' => trim((string) data_get($stored[$index], "packages.{$tier}.revisions")),
-                    ], self::PACKAGE_TIERS),
-                ], $tile['items'], array_keys($tile['items']));
+                $subs = $category->startSubCategories()->values();
+                $tile['items'] = $subs->map(fn (PortfolioSubCategory $sub) => [
+                    'slug' => $sub->slug,
+                    'name' => $sub->name,
+                    'line' => (string) $sub->description,
+                    'packages' => array_map(fn (array $package) => [
+                        'slug' => $package['slug'],
+                        'name' => $package['name'],
+                        'price' => $package['price'],
+                        'delivery' => $package['delivery'],
+                        'custom' => $package['custom'],
+                    ], self::startPackages($sub)),
+                ])->all();
 
                 return [...$tile, 'position' => $position];
             })
@@ -529,20 +512,18 @@ class Category extends Model
             ->all();
     }
 
-    /** @return array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string}>} */
+    /** @return array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string, image: string|null}>} */
     private function startService(): array
     {
-        $taken = [];
-        $items = [];
-
-        foreach (collect($this->sub_services)->values()->all() as $index => $item) {
-            $title = (string) data_get($item, 'title');
-            // A title with no latin letters has no slug of its own, and two titles may share one.
-            $slug = Str::slug($title) ?: 'service-'.($index + 1);
-            $slug = in_array($slug, $taken, true) ? $slug.'-'.($index + 1) : $slug;
-            $taken[] = $slug;
-            $items[] = ['slug' => $slug, 'name' => $title, 'line' => (string) data_get($item, 'description')];
-        }
+        $items = $this->startSubCategories()
+            ->map(fn (PortfolioSubCategory $sub) => [
+                'slug' => $sub->slug,
+                'name' => $sub->name,
+                'line' => (string) $sub->description,
+                'image' => self::publicMediaUrl($sub->image), // its thumbnail (CMS: Sub Categories)
+            ])
+            ->values()
+            ->all();
 
         return [
             'slug' => $this->slug,

@@ -31,6 +31,16 @@ class PortfolioSubCategory extends Model
     ];
 
     /**
+     * The services of this sub category (Basic, Advanced, Premium, Custom, or any others), in their order.
+     *
+     * @return HasMany<Service, $this>
+     */
+    public function services(): HasMany
+    {
+        return $this->hasMany(Service::class, 'sub_category_id')->orderBy('sort_order')->orderBy('name');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

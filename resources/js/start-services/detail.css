@@ -941,3 +941,24 @@
     width: 100%;
     height: auto;
 }
+
+/* The sub category's questions and answers. */
+.osd-faq details {
+    padding: 1em 1.2em;
+    border: 2px solid var(--edge);
+    border-radius: 1.2em;
+    background: #fff;
+}
+
+.osd-faq details + details {
+    margin-top: 0.6em;
+}
+
+.osd-faq summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.osd-faq p {
+    margin: 0.7em 0 0;
+}

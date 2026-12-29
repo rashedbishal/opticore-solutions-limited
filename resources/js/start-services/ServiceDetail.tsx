@@ -7,7 +7,7 @@ import type { Service } from './data';
 import type { Work } from './Gallery';
 import type { SearchGroup } from './Search';
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Check, Clock, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Art } from './art';
 import { themeOf } from './data';
@@ -18,13 +18,16 @@ import { Search } from './Search';
 import './start-services.css';
 import './detail.css';
 
+/** One of the sub category's services (CMS: Services): Basic, Advanced, Premium, Custom, or any others. */
 interface Package {
-    tier: 'basic' | 'advanced' | 'premium';
+    slug: string;
+    name: string;
     summary: string;
     price: string;
     delivery: string;
-    revisions: string;
     features: string[];
+    /** A Custom service has everything the others have, but no price: it is quoted. */
+    custom: boolean;
 }
 
 interface Props {
@@ -37,19 +40,22 @@ interface Props {
         overview: string;
         includes: string[];
         packages: Package[];
+        faqs: { question: string; answer: string }[];
     };
     steps: { name: string; line: string }[];
     gallery: Work[];
     search: SearchGroup[];
 }
 
-const TIERS = {
-    basic: { name: 'Basic', line: 'The essentials, done well.' },
-    advanced: { name: 'Advanced', line: 'More room to explore and refine.' },
-    premium: { name: 'Premium', line: 'The complete treatment.' },
-};
+function Price({ value, custom }: { value: string; custom: boolean }) {
+    if (custom) {
+        return (
+            <p className="osd-price" data-none>
+                Custom quote
+            </p>
+        );
+    }
 
-function Price({ value }: { value: string }) {
     return (
         <p className="osd-price" data-none={!value || undefined}>
             {value || 'Price on request'}
@@ -156,30 +162,26 @@ export default function ServiceDetail({
 
                     <ul className="osd-packs">
                         {service.packages.map((pack) => {
-                            const tier = TIERS[pack.tier];
-                            const on = chosen === pack.tier;
+                            const on = chosen === pack.slug;
 
                             return (
-                                <li key={pack.tier} data-on={on || undefined}>
-                                    <h3>{tier.name}</h3>
-                                    <p className="osd-summary">
-                                        {pack.summary || tier.line}
-                                    </p>
-                                    <Price value={pack.price} />
-                                    {(pack.delivery || pack.revisions) && (
+                                <li key={pack.slug} data-on={on || undefined}>
+                                    <h3>{pack.name}</h3>
+                                    {pack.summary && (
+                                        <p className="osd-summary">
+                                            {pack.summary}
+                                        </p>
+                                    )}
+                                    <Price
+                                        value={pack.price}
+                                        custom={pack.custom}
+                                    />
+                                    {pack.delivery && (
                                         <p className="osd-terms">
-                                            {pack.delivery && (
-                                                <span>
-                                                    <Clock aria-hidden="true" />
-                                                    {pack.delivery}
-                                                </span>
-                                            )}
-                                            {pack.revisions && (
-                                                <span>
-                                                    <RefreshCw aria-hidden="true" />
-                                                    {pack.revisions}
-                                                </span>
-                                            )}
+                                            <span>
+                                                <Clock aria-hidden="true" />
+                                                {pack.delivery}
+                                            </span>
                                         </p>
                                     )}
                                     <ul>
@@ -193,39 +195,37 @@ export default function ServiceDetail({
                                     <button
                                         type="button"
                                         aria-pressed={on}
-                                        aria-label={`Choose ${tier.name}`}
-                                        onClick={() => setChosen(pack.tier)}
+                                        aria-label={`Choose ${pack.name}`}
+                                        onClick={() => setChosen(pack.slug)}
                                     >
-                                        {on ? 'Selected' : 'Choose'}
+                                        {on
+                                            ? 'Selected'
+                                            : pack.custom
+                                              ? 'Get a custom quote'
+                                              : 'Choose'}
                                         {on && <Check aria-hidden="true" />}
                                     </button>
                                 </li>
                             );
                         })}
                     </ul>
-
-                    <div
-                        className="osd-custom"
-                        data-on={chosen === 'custom' || undefined}
-                    >
-                        <div>
-                            <h3>Need something different?</h3>
-                            <p>
-                                Tell us what you have in mind and we’ll quote
-                                it.
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            aria-pressed={chosen === 'custom'}
-                            onClick={() => setChosen('custom')}
-                        >
-                            {chosen === 'custom'
-                                ? 'Custom quote selected'
-                                : 'Get a custom quote'}
-                        </button>
-                    </div>
                 </section>
+
+                {service.faqs.length > 0 && (
+                    <section id="questions">
+                        <div className="osd-head">
+                            <h2>Questions</h2>
+                        </div>
+                        <div className="osd-faq">
+                            {service.faqs.map((faq) => (
+                                <details key={faq.question}>
+                                    <summary>{faq.question}</summary>
+                                    <p>{faq.answer}</p>
+                                </details>
+                            ))}
+                        </div>
+                    </section>
+                )}
 
                 {others.length > 0 && (
                     <nav aria-label={`More in ${category.name}`}>

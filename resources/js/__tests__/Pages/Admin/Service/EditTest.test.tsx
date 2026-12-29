@@ -16,9 +16,15 @@ vi.mock('@inertiajs/react', async () => {
 
 const props = {
     categories: [{ id: 1, label: 'Video Production' }],
+    subCategories: [],
     service: {
         id: 'svc1',
         category_id: 1,
+        sub_category_id: null,
+        is_custom: false,
+        price: null,
+        delivery: null,
+        features: [],
         name: 'Video Editing',
         slug: 'video-editing',
         description: null,
