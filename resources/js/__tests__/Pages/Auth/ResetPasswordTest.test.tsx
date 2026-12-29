@@ -24,9 +24,11 @@ describe('ResetPassword', () => {
         expect(
             screen.getByRole('heading', { name: /new credentials/i }),
         ).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('New Password')).toBeInTheDocument();
         expect(
-            screen.getByPlaceholderText('Confirm New Password'),
+            screen.getByPlaceholderText('Enter a new password'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByPlaceholderText('Confirm your new password'),
         ).toBeInTheDocument();
     });
 
@@ -34,10 +36,14 @@ describe('ResetPassword', () => {
         const user = userEvent.setup();
         render(<ResetPassword token="reset-token" email="" />);
 
-        const emailInput = screen.getByPlaceholderText('Email Address');
-        const passwordInput = screen.getByPlaceholderText('New Password');
+        const emailInput = screen.getByPlaceholderText(
+            'Enter your email address',
+        );
+        const passwordInput = screen.getByPlaceholderText(
+            'Enter a new password',
+        );
         const confirmInput = screen.getByPlaceholderText(
-            'Confirm New Password',
+            'Confirm your new password',
         );
 
         await user.type(emailInput, 'jane@example.com');

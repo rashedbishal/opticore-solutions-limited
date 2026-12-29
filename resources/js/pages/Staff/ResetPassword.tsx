@@ -1,7 +1,11 @@
-import { Head, useForm } from '@inertiajs/react';
-
-const FIELD =
-    'w-full rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm';
+import type { FormEvent, ReactNode } from 'react';
+import { useForm } from '@inertiajs/react';
+import {
+    AuthShell,
+    OutlineButton,
+    PasswordField,
+    SubmitButton,
+} from '@/components/Auth/AuthShell';
 
 export default function ResetPassword({
     token,
@@ -18,56 +22,42 @@ export default function ResetPassword({
     });
     const errors = form.errors as Record<string, string | undefined>;
 
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post('/staff/reset-password');
+    };
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-28 pb-10 text-foreground">
-            <Head title="New password">
-                <meta name="robots" content="noindex, nofollow" />
-            </Head>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.post('/staff/reset-password');
-                }}
-                className="neo-panel w-full max-w-sm space-y-3 rounded-2xl p-8"
-            >
-                <h1 className="text-2xl font-black">Choose a new password</h1>
-                {(['password', 'password_confirmation'] as const).map(
-                    (field) => (
-                        <input
-                            key={field}
-                            type="password"
-                            autoComplete="new-password"
-                            aria-label={
-                                field === 'password'
-                                    ? 'New password'
-                                    : 'New password again'
-                            }
-                            placeholder={
-                                field === 'password'
-                                    ? 'New password'
-                                    : 'New password again'
-                            }
-                            value={form.data[field]}
-                            onChange={(e) =>
-                                form.setData(field, e.target.value)
-                            }
-                            className={FIELD}
-                        />
-                    ),
-                )}
-                {(errors.password || errors.email) && (
-                    <p className="text-xs text-red-500">
-                        {errors.password ?? errors.email}
-                    </p>
-                )}
-                <button
-                    type="submit"
-                    disabled={form.processing}
-                    className="w-full rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
-                >
-                    Save password
-                </button>
+        <AuthShell title="New password" heading="Choose a new password">
+            <form onSubmit={submit} className="space-y-4">
+                <PasswordField
+                    label="New password"
+                    error={errors.password ?? errors.email}
+                    name="password"
+                    value={form.data.password}
+                    onChange={(v) => form.setData('password', v)}
+                    placeholder="New password"
+                    autoComplete="new-password"
+                    autoFocus
+                />
+                <PasswordField
+                    label="New password again"
+                    name="password_confirmation"
+                    value={form.data.password_confirmation}
+                    onChange={(v) => form.setData('password_confirmation', v)}
+                    placeholder="New password again"
+                    autoComplete="new-password"
+                />
+                <SubmitButton
+                    processing={form.processing}
+                    label="Save password"
+                    busy="Saving…"
+                />
             </form>
-        </div>
+
+            <OutlineButton href="/staff/login">Back to login</OutlineButton>
+        </AuthShell>
     );
 }
+
+ResetPassword.layout = (page: ReactNode) => <>{page}</>;

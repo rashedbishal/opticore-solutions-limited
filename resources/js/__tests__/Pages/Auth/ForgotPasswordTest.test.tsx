@@ -25,7 +25,7 @@ describe('ForgotPassword', () => {
             screen.getByRole('heading', { name: /recover access/i }),
         ).toBeInTheDocument();
         expect(
-            screen.getByPlaceholderText('Email Address'),
+            screen.getByPlaceholderText('Enter your email address'),
         ).toBeInTheDocument();
         expect(
             screen.getByRole('button', { name: /send reset link/i }),
@@ -36,7 +36,9 @@ describe('ForgotPassword', () => {
         const user = userEvent.setup();
         render(<ForgotPassword />);
 
-        const emailInput = screen.getByPlaceholderText('Email Address');
+        const emailInput = screen.getByPlaceholderText(
+            'Enter your email address',
+        );
 
         await user.type(emailInput, 'jane@example.com');
 

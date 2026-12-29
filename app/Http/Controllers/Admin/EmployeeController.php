@@ -371,7 +371,7 @@ class EmployeeController extends Controller
     {
         return [
             'departments' => Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'designations' => Designation::query()->orderBy('name')->get(['id', 'name']),
+            'designations' => Designation::query()->orderBy('name')->get(['id', 'name', 'department_id']),
             'employmentTypes' => EmploymentType::query()->orderBy('name')->get(['id', 'name']),
             'bloodGroups' => self::BLOOD_GROUPS,
             'colleagues' => Employee::query()

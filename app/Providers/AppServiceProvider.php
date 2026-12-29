@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Support\Ai\AiProvider;
 use App\Support\Ai\GeminiProvider;
 use App\Support\ApplicationLogFiles;
+use App\Support\Health\FailedJobsCheck;
+use App\Support\Health\SslCertificateExpiryCheck;
 use App\Support\Health\VirusScannerCheck;
 use App\Support\Security\AccountLock;
 use App\Support\Security\NewDeviceAlert;
@@ -35,7 +37,10 @@ use Laravel\Sanctum\Sanctum;
 use Spatie\Health\Checks\Checks\CacheCheck;
 use Spatie\Health\Checks\Checks\DatabaseCheck;
 use Spatie\Health\Checks\Checks\DebugModeCheck;
+use Spatie\Health\Checks\Checks\HorizonCheck;
 use Spatie\Health\Checks\Checks\OptimizedAppCheck;
+use Spatie\Health\Checks\Checks\QueueCheck;
+use Spatie\Health\Checks\Checks\RedisCheck;
 use Spatie\Health\Checks\Checks\ScheduleCheck;
 use Spatie\Health\Checks\Checks\UsedDiskSpaceCheck;
 use Spatie\Health\Facades\Health;
@@ -127,6 +132,10 @@ class AppServiceProvider extends ServiceProvider
      * Register Spatie Health's checks. ScheduleCheck relies on
      * ScheduleCheckHeartbeatCommand being scheduled every minute (see
      * bootstrap/app.php) — without it, it always reports "did not run yet".
+     * QueueCheck likewise relies on `health:queue-check-heartbeat`, scheduled
+     * there too: a test job is put on the `high` and `default` queues every
+     * minute and the check fails if a worker has not run one for 5 minutes.
+     * (`low` is left out: bulk mail can keep it busy for a long time.)
      */
     protected function configureHealthChecks(): void
     {
@@ -139,6 +148,12 @@ class AppServiceProvider extends ServiceProvider
             DebugModeCheck::new(),
             OptimizedAppCheck::new(),
             VirusScannerCheck::new()->name('Virus scanner'),
+            RedisCheck::new()->connectionName('default')->name('Redis (queues and sessions)'),
+            RedisCheck::new()->connectionName('cache')->name('Redis (cache)'),
+            HorizonCheck::new(),
+            QueueCheck::new()->onQueue(['high', 'default']),
+            FailedJobsCheck::new()->name('Failed background tasks'),
+            SslCertificateExpiryCheck::new()->name('SSL certificate'),
         ]);
     }
 

@@ -18,7 +18,6 @@ interface Props {
         name: string;
         email: string;
         full_access: boolean;
-        permissions: string[] | null;
         lead_role: LeadRoleValue | null;
     };
     permissionOptions: { key: string; label: string }[];

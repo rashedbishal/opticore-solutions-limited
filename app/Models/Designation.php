@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @property int $id
  * @property string $name
+ * @property int|null $department_id The department this title belongs to; null means every department.
  */
 class Designation extends Model
 {

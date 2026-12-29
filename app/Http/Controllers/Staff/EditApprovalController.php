@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\EditPermission;
 use App\Support\Orders\OrderNotifications;
+use App\Support\PageNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,12 +17,19 @@ use Inertia\Response;
  */
 class EditApprovalController extends Controller
 {
+    private const PER_PAGE = 25;
+
     public function index(Request $request): Response
     {
         $admin = $this->superAdmin($request);
 
+        $open = fn () => EditPermission::query()->whereIn('status', ['pending', 'approved']);
+        $pages = PageNumber::of($request, $open()->count(), self::PER_PAGE);
+
         return Inertia::render('Security/EditApprovals', [
-            'requests' => EditPermission::query()->whereIn('status', ['pending', 'approved'])->oldest()->get()->map(fn (EditPermission $p): array => [
+            'pages' => $pages,
+            // what still needs a decision comes first, the longest waiting at the top
+            'requests' => $open()->orderByRaw("case when status = 'pending' then 0 else 1 end")->oldest()->orderBy('id')->forPage($pages['page'], self::PER_PAGE)->get()->map(fn (EditPermission $p): array => [
                 'id' => $p->id,
                 'summary' => $p->summary,
                 'url' => $p->url,

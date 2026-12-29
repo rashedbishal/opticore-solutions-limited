@@ -97,7 +97,8 @@ class DatabaseBackupService
      */
     private function zip(array $sqlFiles): string
     {
-        $zipPath = storage_path('app/private/db-backups/opticore-backup-'.now()->format('Y-m-d_His').'.zip');
+        // (the random part keeps two downloads in the same second apart)
+        $zipPath = storage_path('app/private/db-backups/opticore-backup-'.now()->format('Y-m-d_His').'-'.Str::lower(Str::random(6)).'.zip');
 
         $zip = new ZipArchive;
 
@@ -109,8 +110,18 @@ class DatabaseBackupService
             $zip->addFile($path, "{$label}-database.sql");
         }
 
-        $zip->close();
-        app(BackupSeal::class)->seal($zipPath);
+        try {
+            // (close() is where a full disk shows up)
+            if (! $zip->close()) {
+                throw new RuntimeException('The backup archive could not be written. Check free disk space.');
+            }
+
+            app(BackupSeal::class)->seal($zipPath);
+        } catch (RuntimeException $e) {
+            File::delete($zipPath);
+
+            throw $e;
+        }
 
         return $zipPath;
     }

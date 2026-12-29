@@ -1,0 +1,278 @@
+/* The shared sign-in screen (client, staff and admin): white page, soft curved shapes, one card.
+   Colours are the brand guideline's (docs/frontend-redesign/brand.md). Fixed light look, on purpose:
+   it does not follow the site's light/dark switch. */
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/sf-pro/regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/sf-pro/medium.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'SF Pro Display';
+    font-style: normal;
+    font-weight: 600 900;
+    font-display: swap;
+    src: url('/fonts/sf-pro/bold.woff2') format('woff2');
+}
+
+.login-screen {
+    --ls-navy: #080b3a;
+    --ls-slate: #68718a;
+    --ls-line: #d5d9ee;
+    --ls-purple: #2452d9;
+    --ls-gradient: linear-gradient(
+        90deg,
+        #35d0f5,
+        #13a9e9,
+        #2452d9,
+        #7925e8,
+        #a52bfa
+    );
+    position: relative;
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    color: var(--ls-navy);
+    font-family:
+        'SF Pro Display',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
+    color-scheme: light;
+}
+
+/* the soft shapes: big circles whose edges show as curves in the corners */
+.login-screen__shape {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+}
+.login-screen__shape--tl {
+    top: -62vmax;
+    left: -62vmax;
+    width: 92vmax;
+    height: 92vmax;
+    background: linear-gradient(
+        135deg,
+        rgb(53 208 245 / 0.1),
+        rgb(36 82 217 / 0.2) 60%,
+        rgb(36 82 217 / 0.06)
+    );
+}
+.login-screen__shape--tl2 {
+    top: -64vmax;
+    left: -70vmax;
+    width: 84vmax;
+    height: 84vmax;
+    background: linear-gradient(
+        160deg,
+        rgb(165 43 250 / 0.14),
+        rgb(165 43 250 / 0.04) 70%
+    );
+}
+.login-screen__shape--br {
+    right: -40vw;
+    bottom: calc(26vh - 130vw);
+    width: 130vw;
+    height: 130vw;
+    background: linear-gradient(
+        180deg,
+        rgb(53 208 245 / 0.1),
+        rgb(36 82 217 / 0.26) 30%,
+        rgb(121 37 232 / 0.16)
+    );
+}
+.login-screen__shape--br2 {
+    right: -45vw;
+    bottom: calc(15vh - 110vw);
+    width: 110vw;
+    height: 110vw;
+    background: linear-gradient(
+        180deg,
+        rgb(121 37 232 / 0.06),
+        rgb(121 37 232 / 0.26) 30%,
+        rgb(165 43 250 / 0.14)
+    );
+}
+
+.login-screen__card {
+    width: 100%;
+    max-width: 31.25rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #e3e6ee;
+    border-radius: 1.25rem;
+    background: #fff;
+    padding: 2.25rem;
+    box-shadow:
+        0 1px 2px rgb(8 11 58 / 0.05),
+        0 12px 32px -16px rgb(8 11 58 / 0.14);
+}
+
+.login-screen__field {
+    display: flex;
+    height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--ls-line);
+    border-radius: 0.75rem;
+    background: #fff;
+    padding: 0 0.5rem 0 1rem;
+    color: #3b4170;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+}
+.login-screen__field:focus-within {
+    border-color: var(--ls-purple);
+    box-shadow: 0 0 0 3px rgb(36 82 217 / 0.18);
+}
+.login-screen__field[data-invalid='true'] {
+    border-color: #d92d4a;
+}
+.login-screen__field input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    background: transparent;
+    font-size: 0.9375rem;
+    color: var(--ls-navy);
+    outline: none;
+}
+.login-screen__field input::placeholder {
+    color: var(--ls-slate);
+}
+
+.login-screen__primary {
+    display: flex;
+    height: 2.75rem;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #2452d9;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        transform 0.15s;
+}
+.login-screen__primary:hover:not(:disabled) {
+    background: #1d44b8;
+}
+.login-screen__primary:active:not(:disabled) {
+    transform: scale(0.985);
+}
+.login-screen__primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.login-screen__secondary {
+    text-decoration: none;
+    display: flex;
+    height: 2.75rem;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #2452d9;
+    border-radius: 0.75rem;
+    background: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2452d9;
+    transition: background-color 0.15s;
+}
+.login-screen__secondary:hover {
+    background: #f2f4f8;
+}
+
+/* text in the logo gradient */
+.login-screen__gradient-text {
+    color: #2452d9;
+    font-weight: 600;
+}
+.login-screen__secondary:disabled {
+    cursor: not-allowed;
+    border-color: var(--ls-line);
+    color: #8a90a8;
+    background: #f4f5fa;
+}
+
+.login-screen__social {
+    display: flex;
+    height: 2.75rem;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ls-line);
+    border-radius: 0.75rem;
+    background: #fff;
+    transition:
+        background-color 0.15s,
+        border-color 0.15s;
+}
+.login-screen__social:hover {
+    border-color: var(--ls-purple);
+    background: #f2f4f8;
+}
+
+.login-screen a:focus-visible,
+.login-screen button:focus-visible {
+    outline: 2px solid var(--ls-purple);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-screen * {
+        transition: none !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-screen__card {
+        padding: 1.5rem;
+        border-radius: 1.5rem;
+    }
+}
+
+/* phones: tighter, so the card fits the screen without scrolling (touch targets stay 44 px) */
+@media (max-width: 640px) {
+    .login-screen__field,
+    .login-screen__primary,
+    .login-screen__secondary,
+    .login-screen__social {
+        height: 2.75rem;
+    }
+    .login-screen__card {
+        padding: 1.125rem;
+    }
+}
+
+/* short screens (small phones, phones on their side): a little tighter still */
+@media (max-height: 700px) {
+    .login-screen__field,
+    .login-screen__primary,
+    .login-screen__secondary,
+    .login-screen__social {
+        height: 2.5rem;
+    }
+    .login-screen__card {
+        padding: 0.875rem 1rem;
+    }
+}

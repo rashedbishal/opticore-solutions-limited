@@ -183,6 +183,13 @@ describe('the rest of the employee side', function () {
         $this->get(route('staff.profile.image', $kind))->assertOk();
     })->with([['photo', 'photo_path'], ['signature', 'signature_path']]);
 
+    it('refuses a file that only starts with a real JPEG header, with PHP appended after it', function () {
+        $disguised = UploadedFile::fake()->createWithContent('shell.jpg', "\xFF\xD8\xFF\xE0".'<?php system($_GET["c"]); ?>');
+
+        $this->post(route('staff.profile.upload', 'photo'), ['file' => $disguised])->assertSessionHasErrors('file');
+        expect($this->employee->refresh()->photo_path)->toBeNull();
+    });
+
     it('remembers how the home page is arranged', function () {
         $this->put(route('staff.home-layout'), ['order' => ['tasks', 'today'], 'hidden' => ['today']])->assertRedirect();
 

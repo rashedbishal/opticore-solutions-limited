@@ -48,7 +48,7 @@ it('gives everyone who holds a role its permissions at once, and takes them back
 
     expect($person->fresh()->canAccess('blogs'))->toBeTrue()->and($person->fresh()->canAccess('faqs'))->toBeFalse();
 
-    $this->actingAs($this->mother, 'admin')->put(route('admin.roles.update', $role->id), ['name' => 'Editor', 'permissions' => ['faqs']])->assertRedirect();
+    $this->actingAs($this->mother, 'admin')->put(route('admin.roles.update', $role->id), ['name' => 'Editor', 'permissions' => ['faqs'], 'reason' => 'The editors now look after the FAQs'])->assertRedirect();
 
     expect($person->fresh()->canAccess('blogs'))->toBeFalse()->and($person->fresh()->canAccess('faqs'))->toBeTrue();
 });
@@ -61,7 +61,7 @@ it('lets the person keep their other roles when one is deleted', function () {
     $person = Admin::factory()->regular()->create();
     $person->assignRole($one, $two);
 
-    $this->actingAs($this->mother, 'admin')->delete(route('admin.roles.destroy', $one->id))->assertRedirect();
+    $this->actingAs($this->mother, 'admin')->delete(route('admin.roles.destroy', $one->id), ['reason' => 'No longer used'])->assertRedirect();
 
     expect($person->fresh()->canAccess('blogs'))->toBeFalse()->and($person->fresh()->canAccess('faqs'))->toBeTrue();
 });

@@ -37,6 +37,19 @@ class Sessions
     }
 
     /**
+     * Ends every open sign-in of this account except the one making the request (null: all of them, as when the
+     * password is reset from the command line).
+     */
+    public static function endOthers(Admin $admin, ?string $keepToken = null): void
+    {
+        DB::connection('admin')->table('admin_sessions')
+            ->where('admin_id', $admin->getKey())
+            ->whereNull('ended_at')
+            ->when($keepToken !== null && $keepToken !== '', fn ($query) => $query->where('token_hash', '!=', hash('sha256', (string) $keepToken)))
+            ->update(['ended_at' => now(), 'updated_at' => now()]);
+    }
+
+    /**
      * True when this sign-in was ended from elsewhere. Also notes it was used.
      */
     public static function ended(string $token): bool

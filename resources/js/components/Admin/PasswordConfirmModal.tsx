@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import useEscapeKey from '@/hooks/useEscapeKey';
+import { onPasswordNeeded } from '@/lib/confirmPassword';
 import CmsModal from './CmsModal';
 
 type Pending = Parameters<typeof router.visit>;
@@ -17,7 +18,7 @@ export default function PasswordConfirmModal() {
     const [busy, setBusy] = useState(false);
     // the last change (not a page view or a background refresh) the person made
     const last = useRef<Pending | null>(null);
-    const retry = useRef<Pending | null>(null);
+    const retry = useRef<(() => void) | null>(null);
 
     useEffect(() => {
         // Every post, put and delete goes through router.visit, and only there are the form's own follow-ups to be
@@ -33,6 +34,15 @@ export default function PasswordConfirmModal() {
 
             return visit.call(router, href, options as Pending[1]);
         };
+        const ask = (again: () => void) => {
+            retry.current = again;
+            setPassword('');
+            setError('');
+            setOpen(true);
+        };
+
+        onPasswordNeeded(ask);
+
         const offError = router.on('httpException', (event) => {
             const response = event.detail.response;
             const body = response.data as unknown;
@@ -43,17 +53,17 @@ export default function PasswordConfirmModal() {
                 'password_confirmation_required' in body;
 
             if (wanted && last.current) {
+                const [href, options] = last.current;
+
                 event.preventDefault();
-                retry.current = last.current;
-                setPassword('');
-                setError('');
-                setOpen(true);
+                ask(() => router.visit(href, options));
             }
         });
 
         return () => {
             router.visit = visit;
             offError();
+            onPasswordNeeded(null);
         };
     }, []);
 
@@ -94,9 +104,7 @@ export default function PasswordConfirmModal() {
                 setPassword('');
                 retry.current = null;
 
-                if (again) {
-                    router.visit(again[0], again[1]);
-                }
+                again?.();
             } else if (response.status === 429) {
                 setError('Too many tries. Wait a minute and try again.');
             } else {
@@ -127,8 +135,8 @@ export default function PasswordConfirmModal() {
                     Confirm it is you
                 </h2>
                 <p className="mt-1 text-sm text-[#3a3f55]">
-                    This change needs your password again. It is asked once,
-                    then not again for a few minutes.
+                    This needs your password again. It is asked once, then not
+                    again for a few minutes.
                 </p>
                 <input
                     type="password"

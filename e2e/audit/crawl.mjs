@@ -64,6 +64,7 @@ async function signIn(context, [url, email]) {
 }
 
 const browser = await chromium.launch({
+    channel: process.env.AUDIT_CHANNEL, // e.g. chrome, to use the installed one
     args: process.env.AUDIT_GPU
         ? ['--use-angle=gl', '--ignore-gpu-blocklist']
         : ['--disable-3d-apis'],

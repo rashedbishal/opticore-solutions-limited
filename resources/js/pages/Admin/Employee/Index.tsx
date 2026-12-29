@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Settings } from 'lucide-react';
+import { Settings, X } from 'lucide-react';
 import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
@@ -74,6 +74,20 @@ export default function EmployeeIndex({
         );
     };
 
+    const picks = employees.filter((e) => picked.includes(e.id));
+    const pickedActive = picks.filter((e) => !e.suspended).map((e) => e.id);
+    const pickedSuspended = picks.filter((e) => e.suspended).map((e) => e.id);
+    const filtering = Boolean(filters.q || filters.status || department);
+
+    const clearFilters = () => {
+        setSearch('');
+        router.get(
+            adminRoutes.employees.index.url(),
+            {},
+            { preserveState: true, replace: true },
+        );
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -133,14 +147,33 @@ export default function EmployeeIndex({
                     apply({ q: search });
                 }}
             >
-                <input
-                    type="search"
-                    aria-label="Search employees"
-                    placeholder="Search name, ID, e-mail or phone"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="min-w-64 rounded-lg border border-white/10 bg-white/4 px-3 py-2 text-sm text-white"
-                />
+                <div className="relative">
+                    <input
+                        type="search"
+                        aria-label="Search employees"
+                        placeholder="Search name, ID, e-mail or phone"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="min-w-64 rounded-lg border border-white/10 bg-white/4 py-2 pr-9 pl-3 text-sm text-white [&::-webkit-search-cancel-button]:hidden"
+                    />
+                    {search && (
+                        <button
+                            type="button"
+                            aria-label="Clear the search text"
+                            data-plain
+                            onClick={() => {
+                                setSearch('');
+
+                                if (filters.q) {
+                                    apply({ q: '' });
+                                }
+                            }}
+                            className="absolute top-1/2 right-1 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:text-white"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
                 <label
                     htmlFor="department_filter"
                     className="text-sm text-zinc-400"
@@ -179,54 +212,69 @@ export default function EmployeeIndex({
                 >
                     Search
                 </button>
+                {filtering && (
+                    <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="rounded-lg px-2 py-2 text-sm text-cyan-300 hover:text-cyan-200"
+                    >
+                        Clear filters
+                    </button>
+                )}
             </form>
 
             {can.accounts && picked.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-300">
                     {picked.length} selected
-                    <input
-                        aria-label="Reason for suspending"
-                        placeholder="Reason (needed to suspend)"
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                        className="rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-white"
-                    />
-                    <button
-                        type="button"
-                        disabled={!reason}
-                        className="rounded-lg border border-red-500/40 px-3 py-1.5 text-red-300 disabled:opacity-40"
-                        onClick={() =>
-                            router.post(
-                                '/admin/employees/suspend',
-                                { ids: picked, reason },
-                                {
-                                    preserveScroll: true,
-                                    onSuccess: () => {
-                                        setPicked([]);
-                                        setReason('');
+                    {pickedActive.length > 0 && (
+                        <input
+                            aria-label="Reason for suspending"
+                            placeholder="Reason (needed to suspend)"
+                            value={reason}
+                            onChange={(e) => setReason(e.target.value)}
+                            className="rounded-lg border border-white/8 bg-white/4 px-3 py-1.5 text-white"
+                        />
+                    )}
+                    {pickedActive.length > 0 && (
+                        <button
+                            type="button"
+                            disabled={!reason}
+                            className="rounded-lg border border-red-500/40 px-3 py-1.5 text-red-300 disabled:opacity-40"
+                            onClick={() =>
+                                router.post(
+                                    '/admin/employees/suspend',
+                                    { ids: pickedActive, reason },
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () => {
+                                            setPicked([]);
+                                            setReason('');
+                                        },
                                     },
-                                },
-                            )
-                        }
-                    >
-                        Suspend
-                    </button>
-                    <button
-                        type="button"
-                        className="rounded-lg border border-white/10 px-3 py-1.5"
-                        onClick={() =>
-                            router.post(
-                                '/admin/employees/reinstate',
-                                { ids: picked },
-                                {
-                                    preserveScroll: true,
-                                    onSuccess: () => setPicked([]),
-                                },
-                            )
-                        }
-                    >
-                        Switch back on
-                    </button>
+                                )
+                            }
+                        >
+                            Suspend
+                        </button>
+                    )}
+                    {pickedSuspended.length > 0 && (
+                        <button
+                            type="button"
+                            className="rounded-lg border border-white/10 px-3 py-1.5"
+                            onClick={() =>
+                                router.post(
+                                    '/admin/employees/reinstate',
+                                    { ids: pickedSuspended },
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () => setPicked([]),
+                                    },
+                                )
+                            }
+                        >
+                            Switch back on
+                        </button>
+                    )}
                 </div>
             )}
 

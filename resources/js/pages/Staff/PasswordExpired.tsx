@@ -1,5 +1,11 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { QUIET_SMALL } from '@/cms-glass/buttons';
+import type { FormEvent, ReactNode } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import {
+    AuthShell,
+    OutlineButton,
+    PasswordField,
+    SubmitButton,
+} from '@/components/Auth/AuthShell';
 
 export default function PasswordExpired({
     first = false,
@@ -13,63 +19,65 @@ export default function PasswordExpired({
     });
     const errors = form.errors as Record<string, string | undefined>;
 
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post('/staff/password-expired');
+    };
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 pt-28 pb-10 text-foreground">
-            <Head title="Change your password" />
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.post('/staff/password-expired');
-                }}
-                className="neo-panel w-full max-w-sm space-y-3 rounded-2xl p-8"
-            >
-                <h1 className="text-2xl font-black">
-                    {first
-                        ? 'Choose your own password'
-                        : 'Time to change your password'}
-                </h1>
-                <p className="text-sm">
-                    {first
-                        ? 'HR set your first password, so someone else knows it. Replace it with one only you know.'
-                        : 'Passwords are changed every few months to keep accounts safe.'}
-                </p>
-                {(
-                    [
-                        ['current_password', 'Current password'],
-                        ['password', 'New password'],
-                        ['password_confirmation', 'New password again'],
-                    ] as const
-                ).map(([field, label]) => (
-                    <input
-                        key={field}
-                        type="password"
-                        aria-label={label}
-                        placeholder={label}
-                        value={form.data[field]}
-                        onChange={(e) => form.setData(field, e.target.value)}
-                        className="w-full rounded-xl border border-theme bg-theme-surface px-4 py-3 text-sm"
-                    />
-                ))}
-                {(errors.current_password || errors.password) && (
-                    <p className="text-xs text-red-500">
-                        {errors.current_password ?? errors.password}
-                    </p>
-                )}
-                <button
-                    type="submit"
-                    disabled={form.processing}
-                    className="w-full rounded-xl bg-foreground py-3 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
-                >
-                    Change password
-                </button>
-                <button
-                    type="button"
-                    onClick={() => router.post('/staff/logout')}
-                    className={`${QUIET_SMALL} w-full`}
-                >
-                    Sign out
-                </button>
+        <AuthShell
+            title="Change your password"
+            heading={
+                first
+                    ? 'Choose your own password'
+                    : 'Time to change your password'
+            }
+            intro={
+                first
+                    ? 'HR set your first password, so someone else knows it. Replace it with one only you know.'
+                    : 'Passwords are changed every few months to keep accounts safe.'
+            }
+        >
+            <form onSubmit={submit} className="space-y-4">
+                <PasswordField
+                    label="Current password"
+                    error={errors.current_password}
+                    name="current_password"
+                    value={form.data.current_password}
+                    onChange={(v) => form.setData('current_password', v)}
+                    placeholder="Current password"
+                    autoComplete="current-password"
+                    autoFocus
+                />
+                <PasswordField
+                    label="New password"
+                    error={errors.password}
+                    name="password"
+                    value={form.data.password}
+                    onChange={(v) => form.setData('password', v)}
+                    placeholder="New password"
+                    autoComplete="new-password"
+                />
+                <PasswordField
+                    label="New password again"
+                    name="password_confirmation"
+                    value={form.data.password_confirmation}
+                    onChange={(v) => form.setData('password_confirmation', v)}
+                    placeholder="New password again"
+                    autoComplete="new-password"
+                />
+                <SubmitButton
+                    processing={form.processing}
+                    label="Change password"
+                    busy="Saving…"
+                />
             </form>
-        </div>
+
+            <OutlineButton onClick={() => router.post('/staff/logout')}>
+                Sign out
+            </OutlineButton>
+        </AuthShell>
     );
 }
+
+PasswordExpired.layout = (page: ReactNode) => <>{page}</>;

@@ -15,8 +15,10 @@ use Inertia\Response;
  */
 class AgencySettingsController extends Controller
 {
-    public function edit(): Response
+    public function edit(Request $request): Response
     {
+        $super = $this->isSuper($request);
+
         return Inertia::render('Admin/Configuration/Agency', [
             'fields' => collect(AgencySettings::FIELDS)->map(fn (array $f, string $key): array => [
                 'key' => $key,
@@ -25,6 +27,7 @@ class AgencySettingsController extends Controller
                 'max' => $f[3],
                 'group' => $f[4],
                 'value' => AgencySettings::int($key),
+                'locked' => ! $super && in_array($key, AgencySettings::SUPER_ADMIN_ONLY, true),
             ])->values()->all(),
             'changes' => AgencySettings::recentChanges(),
         ]);
@@ -38,12 +41,46 @@ class AgencySettingsController extends Controller
             $rules['values.'.str_replace('.', '_', $key)] = ['required', 'integer', "min:{$f[2]}", "max:{$f[3]}"];
         }
 
-        $validated = $request->validate(['values' => ['required', 'array']] + $rules);
+        // Settings that only make sense together (support is open during the day: it ends after it starts; the Team Leader is nudged before the Super Admins are told).
+        $rules['values.support_hours_to'][] = 'gt:values.support_hours_from';
+        $rules['values.projects_alerts_approval_escalate_days'][] = 'gt:values.projects_alerts_approval_reminder_days';
+
+        $validated = $request->validate(['values' => ['required', 'array']] + $rules, [
+            'values.support_hours_to.gt' => 'Support must end later in the day than it starts.',
+            'values.projects_alerts_approval_escalate_days.gt' => 'Telling the Super Admins must wait longer than nudging the Team Leader: use more days than the nudge.',
+        ]);
+
+        // Only what differs from the stored value is written: each write reads and writes the table again.
+        $stored = AgencySettings::all();
+        $super = $this->isSuper($request);
+        $changes = [];
 
         foreach (AgencySettings::FIELDS as $key => $f) {
-            AgencySettings::set($key, (int) $validated['values'][str_replace('.', '_', $key)]);
+            $value = (int) $validated['values'][str_replace('.', '_', $key)];
+
+            if (! $super && in_array($key, AgencySettings::SUPER_ADMIN_ONLY, true)) {
+                // refused before anything is saved, so a form is never half applied
+                abort_if($value !== AgencySettings::int($key), 403);
+
+                continue;
+            }
+
+            if (($stored[$key] ?? null) !== (string) $value) {
+                $changes[$key] = $value;
+            }
+        }
+
+        foreach ($changes as $key => $value) {
+            AgencySettings::set($key, $value);
         }
 
         return back()->with('success', 'Settings saved.');
+    }
+
+    private function isSuper(Request $request): bool
+    {
+        $admin = $request->user('admin');
+
+        return $admin->isMotherAdmin() || $admin->full_access;
     }
 }

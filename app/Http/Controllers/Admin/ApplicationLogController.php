@@ -32,44 +32,38 @@ class ApplicationLogController extends Controller
         $this->mother();
 
         $all = $files->all();
-        $current = collect($all)->firstWhere('name', (string) $request->query('file', '')) ?? ($all[0] ?? null);
+        // (`?file[]=x` and friends are ignored rather than crashing the page)
+        $query = fn (string $key, string $default = ''): string => is_string($value = $request->query($key, $default)) ? $value : $default;
+        $current = collect($all)->firstWhere('name', $query('file')) ?? ($all[0] ?? null);
         $log = $current !== null ? $files->log($current['name']) : null;
 
         // Plain text, ignoring case, matched against each entry's full text.
-        $search = mb_substr(trim((string) $request->query('search', '')), 0, self::MAX_SEARCH_LENGTH);
+        $search = mb_substr(trim($query('search')), 0, self::MAX_SEARCH_LENGTH);
         $search = $search !== '' ? $search : null;
 
-        $index = $log !== null ? array_reverse($log->index($search)) : [];
-        $matches = array_values(array_filter($index, fn (array $entry): bool => $entry['matched']));
+        // One pass counts; a second keeps only the 50 entries shown, so a big log never fills the memory.
+        $summary = $log?->summary($search) ?? ['entries' => 0, 'matches' => 0, 'levels' => []];
 
         // Every level in the file gets a chip; its count is how many entries
         // of that level match the search (the whole file without one).
-        $levels = array_fill_keys(array_column($index, 'level'), 0);
-        ksort($levels);
+        $levels = $summary['levels'];
+        $level = $query('level');
+        $activeLevel = $level !== '' && isset($levels[$level]) ? $level : null;
 
-        foreach ($matches as $entry) {
-            $levels[$entry['level']]++;
-        }
-
-        $level = (string) $request->query('level', '');
-        $filtered = $level !== '' && isset($levels[$level])
-            ? array_values(array_filter($matches, fn (array $entry): bool => $entry['level'] === $level))
-            : $matches;
-
-        $total = count($filtered);
+        $total = $activeLevel !== null ? $levels[$activeLevel] : $summary['matches'];
         $lastPage = max(1, (int) ceil($total / self::PER_PAGE));
-        $page = min(max(1, (int) $request->query('page', '1')), $lastPage);
+        $page = min(max(1, (int) $query('page', '1')), $lastPage);
 
         return Inertia::render('Admin/ApplicationLog/Index', [
             'files' => $all,
             'totalSize' => array_sum(array_column($all, 'size')),
-            'file' => $current !== null ? [...$current, 'entries' => count($index)] : null,
-            'entries' => $log?->read(array_slice($filtered, ($page - 1) * self::PER_PAGE, self::PER_PAGE)) ?? [],
+            'file' => $current !== null ? [...$current, 'entries' => $summary['entries']] : null,
+            'entries' => $log?->read($log->slice($search, $activeLevel, $total, ($page - 1) * self::PER_PAGE, self::PER_PAGE)) ?? [],
             'pagination' => ['page' => $page, 'lastPage' => $lastPage, 'total' => $total, 'perPage' => self::PER_PAGE],
             'levels' => $levels,
-            'level' => isset($levels[$level]) ? $level : null,
+            'level' => $activeLevel,
             'search' => $search,
-            'matches' => count($matches),
+            'matches' => $summary['matches'],
         ]);
     }
 

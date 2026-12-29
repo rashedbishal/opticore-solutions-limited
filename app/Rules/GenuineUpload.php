@@ -10,9 +10,22 @@ use Illuminate\Http\UploadedFile;
  * An upload must really be what its name says: not empty, and its content (not only its extension) must match.
  * `extensions:` alone accepts PHP code renamed to `x.png`; this reads the file's own signature. Used together with
  * the `extensions:` and `max:` rules of each upload area (config/uploads.php).
+ *
+ * The mime check alone only reads the first few bytes, so a real JPEG header followed by appended PHP source
+ * still "looks like" a jpg. For the raster image extensions, `getimagesize()` is asked to actually decode the
+ * file, which a header alone cannot fake.
  */
 class GenuineUpload implements ValidationRule
 {
+    /** Extensions `getimagesize()` can decode, and the IMAGETYPE constant each must come back as. */
+    private const RASTER_IMAGE_TYPES = [
+        'jpg' => [IMAGETYPE_JPEG],
+        'jpeg' => [IMAGETYPE_JPEG],
+        'png' => [IMAGETYPE_PNG],
+        'gif' => [IMAGETYPE_GIF],
+        'webp' => [IMAGETYPE_WEBP],
+    ];
+
     /** What the content may be for the extensions that have a known signature. */
     private const EXPECTED = [
         'pdf' => ['application/pdf'],
@@ -55,10 +68,23 @@ class GenuineUpload implements ValidationRule
             return;
         }
 
-        $expected = self::EXPECTED[strtolower($value->getClientOriginalExtension())] ?? null;
+        $extension = strtolower($value->getClientOriginalExtension());
+        $expected = self::EXPECTED[$extension] ?? null;
 
         if ($expected !== null && ! in_array($mime, $expected, true)) {
-            $fail('The file is not really a .'.strtolower($value->getClientOriginalExtension()).' file.');
+            $fail('The file is not really a .'.$extension.' file.');
+
+            return;
+        }
+
+        $imageTypes = self::RASTER_IMAGE_TYPES[$extension] ?? null;
+
+        if ($imageTypes !== null) {
+            $decoded = @getimagesize($value->getRealPath());
+
+            if ($decoded === false || ! in_array($decoded[2], $imageTypes, true)) {
+                $fail('The file is not really a .'.$extension.' file.');
+            }
         }
     }
 }

@@ -27,10 +27,14 @@ class AccountLock
             return;
         }
 
-        $failures = (int) $admin->getAttribute('failed_logins') + 1;
+        // Counted in the database in one statement: guesses that arrive together cannot be counted as one.
+        $row = $admin->getConnection()->selectOne('update '.$admin->getTable().' set failed_logins = coalesce(failed_logins, 0) + 1 where id = ? returning failed_logins', [$admin->getKey()], false);
+        $failures = (int) ($row->failed_logins ?? 1);
         $lock = $failures >= (int) config('security.lock_after');
 
-        Admin::query()->whereKey($admin->getKey())->toBase()->update(['failed_logins' => $failures] + ($lock ? ['locked_at' => now()] : []));
+        if ($lock) {
+            Admin::query()->whereKey($admin->getKey())->toBase()->update(['locked_at' => now()]);
+        }
 
         if ($lock) {
             // (a query-builder update is not seen by the automatic history, so it is written here)

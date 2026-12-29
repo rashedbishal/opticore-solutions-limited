@@ -73,6 +73,18 @@ return [
             'after_commit' => false,
         ],
 
+        // The restore of a backup (App\Jobs\RunBackupRestore) runs once, for up to 30 minutes. `retry_after` is how long
+        // the queue waits before it offers a job to a worker again, so it must be longer than the longest run and than the
+        // worker's own timeout (1900 s, see config/horizon.php): the default 90 s would start a second restore while the first still runs.
+        'restore' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'restore',
+            'retry_after' => 2100,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],

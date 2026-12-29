@@ -14,6 +14,7 @@ interface Field {
     max: number;
     group: string;
     value: number;
+    locked?: boolean;
 }
 
 interface Change {
@@ -77,19 +78,34 @@ export default function Agency({
                                         >
                                             {f.label}
                                         </label>
+                                        {f.locked && (
+                                            <p
+                                                id={`${id}-locked`}
+                                                className="mb-1 text-xs text-zinc-500"
+                                            >
+                                                Only a Super Admin can change
+                                                this.
+                                            </p>
+                                        )}
                                         <input
                                             id={id}
                                             type="number"
                                             min={f.min}
                                             max={f.max}
                                             value={form.data.values[id]}
+                                            disabled={f.locked}
+                                            aria-describedby={
+                                                f.locked
+                                                    ? `${id}-locked`
+                                                    : undefined
+                                            }
                                             onChange={(e) =>
                                                 form.setData('values', {
                                                     ...form.data.values,
                                                     [id]: e.target.value,
                                                 })
                                             }
-                                            className="w-28 rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white"
+                                            className="w-28 rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white disabled:opacity-50"
                                         />
                                         {errors[`values.${id}`] && (
                                             <p className="mt-1 text-xs text-red-400">

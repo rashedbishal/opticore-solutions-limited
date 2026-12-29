@@ -3,7 +3,6 @@
 namespace App\Support\StorageCleanup;
 
 use Illuminate\Support\Facades\DB;
-use Throwable;
 
 /**
  * Every stored-file path the database mentions anywhere. Rather than a
@@ -95,45 +94,45 @@ class ReferenceIndex
             return;
         }
 
-        try {
-            $db = DB::connection($connection);
+        // A database that cannot be read must stop the whole search: carrying on would report its files as unused.
+        $db = DB::connection($connection);
 
-            if ($db->getDriverName() !== 'pgsql') {
-                return;
-            }
-
-            $columns = $db->select(
-                "select table_name, column_name from information_schema.columns
-                 where table_schema = current_schema()
-                   and data_type in ('character varying', 'text', 'json', 'jsonb')",
-            );
-        } catch (Throwable) {
+        if ($db->getDriverName() !== 'pgsql') {
             return;
         }
+
+        $columns = $db->select(
+            "select table_name, column_name from information_schema.columns
+             where table_schema = current_schema()
+               and data_type in ('character varying', 'text', 'json', 'jsonb')",
+        );
 
         $patterns = array_map(fn (string $f): string => '%'.str_replace(['%', '_'], ['\\%', '\\_'], $f).'/%', $folders);
         $placeholders = implode(',', array_fill(0, count($patterns), '?'));
         $regex = $this->regex($folders);
 
+        $tables = [];
+
         foreach ($columns as $column) {
-            $table = (string) $column->table_name;
+            if (! in_array((string) $column->table_name, self::SKIP_TABLES, true)) {
+                $tables[(string) $column->table_name][] = (string) $column->column_name;
+            }
+        }
 
-            if (in_array($table, self::SKIP_TABLES, true)) {
-                continue;
+        // One query for each table, not one for each column.
+        foreach ($tables as $table => $names) {
+            $query = $db->table($table)->select($names);
+
+            foreach ($names as $name) {
+                $query->orWhereRaw('"'.str_replace('"', '""', $name)."\"::text like any (array[{$placeholders}])", $patterns);
             }
 
-            $col = (string) $column->column_name;
-
-            try {
-                $values = $db->table($table)
-                    ->whereRaw('"'.str_replace('"', '""', $col)."\"::text like any (array[{$placeholders}])", $patterns)
-                    ->pluck($col);
-            } catch (Throwable) {
-                continue;
-            }
-
-            foreach ($values as $value) {
-                $this->collect(is_string($value) ? $value : (string) json_encode($value), $regex);
+            foreach ($query->cursor() as $row) {
+                foreach ((array) $row as $value) {
+                    if ($value !== null) {
+                        $this->collect(is_string($value) ? $value : (string) json_encode($value), $regex);
+                    }
+                }
             }
         }
     }

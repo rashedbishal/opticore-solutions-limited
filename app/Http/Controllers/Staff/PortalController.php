@@ -9,6 +9,7 @@ use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Models\ProfileChangeRequest;
 use App\Models\ProjectTask;
+use App\Rules\GenuineUpload;
 use App\Support\AdminSections;
 use App\Support\Announcements\Announcements;
 use App\Support\Attendance\AttendanceClock;
@@ -155,7 +156,7 @@ class PortalController extends Controller
     public function uploadImage(Request $request, string $kind): RedirectResponse
     {
         $employee = $this->employee($request) ?? abort(403);
-        $request->validate(['file' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:2048']]);
+        $request->validate(['file' => ['required', 'file', 'mimes:jpg,jpeg,png', new GenuineUpload, 'max:2048']]);
 
         $column = $kind === 'photo' ? 'photo_path' : 'signature_path';
         $old = $employee->getAttribute($column);

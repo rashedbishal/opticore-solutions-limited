@@ -42,9 +42,18 @@ return [
         'admin.payroll.generate', 'admin.payroll.adjust', 'admin.payroll.approval', 'admin.payroll.reopen', 'admin.payroll.advances.store', 'admin.payroll.advances.stop', 'admin.payroll.items.store',
         'admin.employees.store', 'admin.employees.suspend', 'admin.employees.reinstate', 'admin.employees.offboarding.complete',
         'admin.payroll.cash', 'admin.payroll.items.toggle',
-        'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.companies.merge',
+        'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.emergency.restore', 'admin.companies.merge',
+        'admin.roles.store', 'admin.roles.update', 'admin.roles.destroy',
+        'admin.configuration.modules.update',
+        'admin.configuration.agency.update',
+        // erasing the record of what happened, or the rule that a reason must be written
+        'admin.application-log.destroy', 'admin.application-log.clear',
+        'screen.reasons.save',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',
         'admin.storage-cleanup.*',
         'screen.recycle-bin.erase',
     ],
+
+    // Downloads that ask for the password too: these hand over everything.
+    'sensitive_downloads' => ['admin.configuration.backup'],
 ];

@@ -36,20 +36,6 @@ class GuardStaffSession
             return redirect()->to('/staff/login', 303)->with('error', 'This sign-in was ended from another device.');
         }
 
-        // Every export of data is recorded (SEC-16).
-        if ($request->routeIs(...config('security.export_routes'))) {
-            AuditLog::on('admin')->create([
-                'occurred_at' => now(),
-                'actor_type' => 'admin',
-                'actor_id' => $admin->getKey(),
-                'actor_name' => $admin->name,
-                'action' => 'exported',
-                'auditable_type' => 'export',
-                'auditable_id' => mb_substr($request->path(), 0, 255),
-                'ip_address' => $request->ip(),
-            ]);
-        }
-
         $viewOnly = false;
 
         if ($request->session()->get('screen_locked') === $admin->getKey()
@@ -63,13 +49,17 @@ class GuardStaffSession
             }
         }
 
-        if (config('security.confirm_sensitive') && ! $request->isMethodSafe() && $request->routeIs(...config('security.sensitive_routes'))) {
+        $sensitive = ($request->routeIs(...config('security.sensitive_routes')) && ! $request->isMethodSafe())
+            || $request->routeIs(...config('security.sensitive_downloads'));
+
+        if (config('security.confirm_sensitive') && $sensitive) {
             $confirmed = (int) $request->session()->get('password_confirmed_for_'.$admin->getKey(), 0);
 
             if ($confirmed < now()->subMinutes((int) config('security.confirm_minutes'))->getTimestamp()) {
                 // A screen of the CMS asks for the password in a box on the same page and then sends the change again,
                 // so nothing typed is lost; everything else is sent to the confirm page.
-                if ($request->header('X-Inertia')) {
+                // (a download is fetched in the background, so it is answered the same way)
+                if ($request->header('X-Inertia') || ($request->isMethodSafe() && $request->expectsJson())) {
                     return response()->json(['password_confirmation_required' => true], 423);
                 }
 
@@ -79,6 +69,20 @@ class GuardStaffSession
                 // 303 so the browser follows with a plain GET, whatever the method was.
                 return redirect()->to('/screen/confirm-password', 303);
             }
+        }
+
+        // Every export of data is recorded (SEC-16).
+        if ($request->routeIs(...config('security.export_routes'))) {
+            AuditLog::on('admin')->create([
+                'occurred_at' => now(),
+                'actor_type' => 'admin',
+                'actor_id' => $admin->getKey(),
+                'actor_name' => $admin->name,
+                'action' => 'exported',
+                'auditable_type' => 'export',
+                'auditable_id' => mb_substr($request->path(), 0, 255),
+                'ip_address' => $request->ip(),
+            ]);
         }
 
         $route = $request->route()?->getName();

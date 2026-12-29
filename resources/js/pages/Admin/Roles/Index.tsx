@@ -3,7 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
-import { ask } from '@/lib/ask';
+import { askWhy } from '@/lib/ask';
 
 interface Role {
     id: number;
@@ -41,13 +41,18 @@ export default function RolesIndex({
     scopedOptions,
 }: Props) {
     const [editing, setEditing] = useState<Role | null>(null);
-    const form = useForm({ name: '', permissions: [] as string[] });
+    const form = useForm({
+        name: '',
+        permissions: [] as string[],
+        reason: '',
+    });
 
     const start = (role: Role | null) => {
         setEditing(role);
         form.setData({
             name: role?.name ?? '',
             permissions: role?.permissions ?? [],
+            reason: '',
         });
         form.clearErrors();
     };
@@ -106,8 +111,11 @@ export default function RolesIndex({
                                 {role.name}
                             </p>
                             <p className="text-xs text-zinc-500">
-                                {role.permissions.length} permissions ·{' '}
-                                {role.people}{' '}
+                                {role.permissions.length}{' '}
+                                {role.permissions.length === 1
+                                    ? 'permission'
+                                    : 'permissions'}{' '}
+                                · {role.people}{' '}
                                 {role.people === 1 ? 'person' : 'people'}
                             </p>
                             <div className="mt-3 flex gap-2">
@@ -121,19 +129,20 @@ export default function RolesIndex({
                                 <button
                                     type="button"
                                     onClick={async () => {
-                                        if (
-                                            await ask(
-                                                `Delete the role "${role.name}"?`,
-                                                {
-                                                    detail: `${role.people} people hold it.`,
-                                                    yes: 'Delete role',
-                                                    danger: true,
-                                                },
-                                            )
-                                        ) {
+                                        const reason = await askWhy(
+                                            `Why are you deleting the role "${role.name}"?`,
+                                            {
+                                                detail: `${role.people} people hold it. They will be told, and the reason is kept in the history.`,
+                                                yes: 'Delete role',
+                                                danger: true,
+                                            },
+                                        );
+
+                                        if (reason !== null) {
                                             router.delete(
                                                 `/admin/roles/${role.id}`,
                                                 {
+                                                    data: { reason },
                                                     preserveScroll: true,
                                                 },
                                             );
@@ -227,13 +236,40 @@ export default function RolesIndex({
                         </div>
                     </div>
 
+                    {editing && (
+                        <div className="mt-6">
+                            <label className={LABEL} htmlFor="role-reason">
+                                Why are you changing this role?
+                            </label>
+                            <textarea
+                                id="role-reason"
+                                rows={2}
+                                maxLength={500}
+                                value={form.data.reason}
+                                onChange={(e) =>
+                                    form.setData('reason', e.target.value)
+                                }
+                                className={INPUT}
+                                placeholder="Everyone who holds this role is told, and the reason is kept in the history."
+                            />
+                            {form.errors.reason && (
+                                <p className="mt-1 text-xs text-red-400">
+                                    {form.errors.reason}
+                                </p>
+                            )}
+                        </div>
+                    )}
+
                     <div className="mt-6 flex gap-3">
                         <SaveAction
-                            label="Create role"
+                            label={editing ? 'Save role' : 'Create role'}
                             type="button"
                             onClick={save}
                             disabled={
-                                form.processing || form.data.name.trim() === ''
+                                form.processing ||
+                                form.data.name.trim() === '' ||
+                                (editing !== null &&
+                                    form.data.reason.trim() === '')
                             }
                         />
                         {editing && (

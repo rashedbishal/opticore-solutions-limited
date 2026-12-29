@@ -47,6 +47,16 @@ class AgencySettings
         'performance.appeal_window_days' => ['performance.appeal_window_days', 'Days an employee has to appeal a published evaluation', 1, 90, 'Evaluations'],
     ];
 
+    /**
+     * Settings about other people's private details and about money controls: the `configuration` permission
+     * alone shows them, only a Super Admin changes them.
+     */
+    public const SUPER_ADMIN_ONLY = [
+        'privacy.hide_birth', 'privacy.hide_home', 'privacy.hide_personal',
+        'invoicing.credit_approval_over', 'finance.receipt_required_over', 'finance.year_starts_month',
+        'accounting.require_signoff', 'attendance.off_day_pay_percent',
+    ];
+
     public static function int(string $key): int
     {
         $stored = self::all()[$key] ?? null;

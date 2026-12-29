@@ -56,8 +56,10 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Sentry\Laravel\Integration;
+use Spatie\Health\Commands\DispatchQueueCheckJobsCommand;
 use Spatie\Health\Commands\RunHealthChecksCommand;
 use Spatie\Health\Commands\ScheduleCheckHeartbeatCommand;
+use Spatie\Health\Models\HealthCheckResultHistoryItem;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -213,6 +215,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // dying — e.g. if the VPS's `* * * * * php artisan schedule:run`
         // crontab entry ever gets removed, nothing else here would notice.
         $schedule->command(ScheduleCheckHeartbeatCommand::class)->everyMinute();
+        // The Queue check's test job: a worker that stopped shows up as a failed check within 5 minutes.
+        $schedule->command(DispatchQueueCheckJobsCommand::class)->everyMinute();
 
         // Reminders on days 23 and 29 and expiry of unfinished order drafts.
         $schedule->command(ExpireOrderDrafts::class)->dailyAt('03:00')->withoutOverlapping();
@@ -244,6 +248,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // this, latestResults() stays null forever and the dashboard shows
         // nothing.
         $schedule->command(RunHealthChecksCommand::class)->everyMinute()->withoutOverlapping();
+        // Every check writes a row each minute: keep only the days set in config/health.php, and a week of failed jobs.
+        $schedule->command('model:prune', ['--model' => [HealthCheckResultHistoryItem::class]])->dailyAt('03:20')->timezone(LeadClock::TIMEZONE)->withoutOverlapping();
+        $schedule->command('queue:prune-failed', ['--hours' => 168])->weeklyOn(0, '04:30')->timezone(LeadClock::TIMEZONE)->withoutOverlapping();
 
         // Lead Management: daily bell alerts for leads whose meeting or
         // follow-up reminder is showing (no-op while reminders are off).
