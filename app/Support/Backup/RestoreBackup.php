@@ -43,12 +43,32 @@ class RestoreBackup
         $folder = storage_path('app/private/'.self::FOLDER);
 
         if (! is_dir($folder)) {
-            // (a made folder gets the process's umask taken off its mode, hence the chmod)
             @mkdir($folder, 0770, true);
-            @chmod($folder, 0770);
+        }
+
+        // 2770, not 0770: the leading 2 makes every file made in here belong to the folder's group. The web server and the
+        // queue worker are two users of one group, and each must be able to read what the other wrote (the status file,
+        // the locks, an uploaded zip). A plain chmod 0770 would wipe that bit the parent folder passes down.
+        // (a mode only its owner may change: whoever owns it fixes it the first time they come by)
+        if ((@fileperms($folder) & 07777) !== 02770) {
+            @chmod($folder, 02770);
         }
 
         return $folder;
+    }
+
+    /**
+     * Makes a file in the backups folder usable by the folder's whole group, whichever of them made it.
+     */
+    public static function shareWithGroup(string $path): void
+    {
+        @chmod($path, 0660);
+
+        $group = @filegroup(self::folderPath());
+
+        if ($group !== false && @filegroup($path) !== $group) {
+            @chgrp($path, $group);
+        }
     }
 
     /**
