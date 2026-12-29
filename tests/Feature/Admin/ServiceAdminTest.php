@@ -3,6 +3,7 @@
 use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Models\Category;
+use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -157,4 +158,51 @@ it('deletes a service into the recycle bin and records the actor', function () {
 it('lists the services module in the website section for staff with the permission', function () {
     $this->actingAs($this->editor, 'admin')->get('/admin/sections/website')
         ->assertInertia(fn (Assert $page) => $page->where('section.modules', fn ($modules) => collect($modules)->contains('key', 'services')));
+});
+
+it('puts a service in a sub category of its own category, and asks for one when the category has any', function () {
+    $sub = PortfolioSubCategory::create([
+        'category_slug' => $this->category->slug, 'name' => 'Logo', 'slug' => 'logo', 'price' => '1', 'rating' => 5, 'reviews_count' => 0,
+    ]);
+    $other = PortfolioSubCategory::create([
+        'category_slug' => 'some-other-category', 'name' => 'Elsewhere', 'slug' => 'elsewhere', 'price' => '1', 'rating' => 5, 'reviews_count' => 0,
+    ]);
+    $base = ['category_id' => $this->category->id, 'name' => 'Basic', 'is_active' => true];
+
+    $this->actingAs($this->editor, 'admin')->post(route('admin.services.store'), $base)->assertSessionHasErrors('sub_category_id');
+    $this->actingAs($this->editor, 'admin')->post(route('admin.services.store'), $base + ['sub_category_id' => $other->id])->assertSessionHasErrors('sub_category_id');
+
+    $this->actingAs($this->editor, 'admin')->post(route('admin.services.store'), $base + ['sub_category_id' => $sub->id])->assertSessionHasNoErrors();
+
+    $service = Service::query()->where('sub_category_id', $sub->id)->firstOrFail();
+    expect($service->slug)->toBe('logo-basic');   // (so two sub categories can each have a "Basic")
+
+    // a second sub category's "Basic" does not clash
+    $second = PortfolioSubCategory::create([
+        'category_slug' => $this->category->slug, 'name' => 'Banner', 'slug' => 'banner', 'price' => '1', 'rating' => 5, 'reviews_count' => 0,
+    ]);
+    $this->actingAs($this->editor, 'admin')->post(route('admin.services.store'), $base + ['sub_category_id' => $second->id])->assertSessionHasNoErrors();
+    expect(Service::query()->where('name', 'Basic')->count())->toBe(2);
+});
+
+it('saves price, delivery time and features, and a Custom service has no price', function () {
+    $service = serviceFor($this->category);
+
+    $this->actingAs($this->editor, 'admin')
+        ->put(route('admin.services.update', $service), formPayload($service, [], [
+            'price' => '500', 'delivery' => '3 days', 'features' => ['One concept', '  ', 'Source files'],
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $service->refresh();
+    expect($service->price)->toBe('500')
+        ->and($service->delivery)->toBe('3 days')
+        ->and($service->features)->toBe(['One concept', 'Source files'])
+        ->and($service->is_custom)->toBeFalse();
+
+    $this->actingAs($this->editor, 'admin')
+        ->put(route('admin.services.update', $service), formPayload($service, [], ['price' => '500', 'is_custom' => true]))
+        ->assertSessionHasNoErrors();
+
+    expect($service->refresh()->is_custom)->toBeTrue()->and($service->price)->toBeNull();
 });

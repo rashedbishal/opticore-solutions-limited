@@ -1,8 +1,12 @@
+import type { SubCategoryOption } from '@/components/Admin/ServiceOfferFields';
 import type { FormEventHandler, ReactNode } from 'react';
 import { useForm } from '@inertiajs/react';
 
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
+import ServiceOfferFields, {
+    featuresFrom,
+} from '@/components/Admin/ServiceOfferFields';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -13,17 +17,32 @@ const LABEL =
 
 export function ServiceForm({
     categories,
+    subCategories = [],
     onDone,
 }: {
     categories: { id: number; label: string }[];
+    subCategories?: SubCategoryOption[];
     onDone?: () => void;
 }) {
-    const { data, setData, post, processing, errors } = useForm({
-        category_id: categories[0]?.id ?? 0,
+    const firstCategory = categories[0]?.id ?? 0;
+    const { data, setData, post, processing, errors, transform } = useForm({
+        category_id: firstCategory,
+        sub_category_id: (subCategories.find(
+            (sub) => sub.category_id === firstCategory,
+        )?.id ?? null) as number | null,
         name: '',
         description: '',
         is_active: true,
+        is_custom: false,
+        price: '',
+        delivery: '',
+        features_text: '',
     });
+
+    transform(({ features_text, ...rest }) => ({
+        ...rest,
+        features: featuresFrom(features_text),
+    }));
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -49,9 +68,17 @@ export function ServiceForm({
                     <GlassSelect
                         aria-label="Category"
                         value={data.category_id}
-                        onChange={(e) =>
-                            setData('category_id', Number(e.target.value))
-                        }
+                        onChange={(e) => {
+                            const id = Number(e.target.value);
+                            setData({
+                                ...data,
+                                category_id: id,
+                                sub_category_id:
+                                    subCategories.find(
+                                        (sub) => sub.category_id === id,
+                                    )?.id ?? null,
+                            });
+                        }}
                         className={INPUT}
                     >
                         {categories.map((category) => (
@@ -66,6 +93,12 @@ export function ServiceForm({
                         </p>
                     )}
                 </div>
+                <ServiceOfferFields
+                    subCategories={subCategories}
+                    data={data}
+                    setData={(key, value) => setData(key, value as never)}
+                    errors={errors as Record<string, string | undefined>}
+                />
                 <div>
                     <label className={LABEL}>Service name</label>
                     <input
@@ -118,10 +151,14 @@ export function ServiceForm({
 
 export default function ServiceCreate({
     categories,
+    subCategories,
 }: {
     categories: { id: number; label: string }[];
+    subCategories: SubCategoryOption[];
 }) {
-    return <ServiceForm categories={categories} />;
+    return (
+        <ServiceForm categories={categories} subCategories={subCategories} />
+    );
 }
 
 ServiceCreate.layout = (page: ReactNode) => (

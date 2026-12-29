@@ -317,10 +317,12 @@ test('4.3.5 a sub service shows Basic, Advanced and Premium with one price each,
     await page.locator('.osl-grid button').first().click();
     await page.locator('a[href^="/services/"][href*="/"]').first().click();
     await expect(page).toHaveURL(/\/services\/[a-z0-9-]+\/[a-z0-9-]+$/);
+
     for (const tier of ['Basic', 'Advanced', 'Premium']) {
         await expect(
             page.getByRole('heading', { name: tier, exact: true }),
         ).toBeVisible();
     }
+
     await expect(page.getByText('Get a custom quote')).toBeVisible();
 });

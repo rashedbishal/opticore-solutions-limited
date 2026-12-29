@@ -538,7 +538,7 @@
 /* company, individual and custom, side by side */
 .osd-offers {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.8em;
     margin-top: 1em;
 }
@@ -616,4 +616,25 @@
 
 .osd.osd-all {
     padding: 0;
+}
+
+/* The sub category's questions and answers. */
+.osd-faq details {
+    padding: 1em 1.2em;
+    border: 2px solid var(--edge);
+    border-radius: 1.2em;
+    background: #fff;
+}
+
+.osd-faq details + details {
+    margin-top: 0.6em;
+}
+
+.osd-faq summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.osd-faq p {
+    margin: 0.7em 0 0;
 }

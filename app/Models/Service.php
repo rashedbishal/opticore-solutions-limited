@@ -26,11 +26,11 @@ class Service extends Model
 {
     use Auditable, HasUlids, SoftDeletes;
 
-    protected $fillable = ['category_id', 'name', 'slug', 'description', 'is_active', 'sort_order'];
+    protected $fillable = ['category_id', 'sub_category_id', 'name', 'slug', 'description', 'is_active', 'sort_order', 'price', 'delivery', 'features', 'is_custom'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'sort_order' => 'integer'];
+        return ['is_active' => 'boolean', 'sort_order' => 'integer', 'features' => 'array', 'is_custom' => 'boolean'];
     }
 
     /**
@@ -39,6 +39,16 @@ class Service extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * The sub category this service belongs to (Basic, Advanced, Premium, Custom, or any others of its sub category).
+     *
+     * @return BelongsTo<PortfolioSubCategory, $this>
+     */
+    public function subCategory(): BelongsTo
+    {
+        return $this->belongsTo(PortfolioSubCategory::class, 'sub_category_id');
     }
 
     /**

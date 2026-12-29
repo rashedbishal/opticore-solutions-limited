@@ -24,6 +24,19 @@ service dropdown, Company / Individual, Skip) are still in the files but nothing
 `/services/company...` and `/start-services...` addresses redirect (301) to the pages without it.
 
 Its tiles are the active categories in CMS order (`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or
+automatically. A tile's sub services are the category's **Sub Categories** in the CMS (`PortfolioSubCategory`, matched by `category_slug`, in their order): the same records the older
+Hire Us page and checkout use. Opening a service (`/services/{category}`, no `#`) lists them; Back closes it. A header link, "All services and prices", leads to `/services/all`.
+
+A sub category's page is `/services/{category}/{sub-category}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): its description, the six description points as
+"what is included", its **services** as the packages, its FAQs, and the category's Process list as "How it works". The services are the CMS **Services** records of that sub category
+(`services.sub_category_id`, edited in the Services module): any number, any names (typically Basic, Advanced, Premium, Custom), each with its own price, delivery time, features and
+a **Custom** switch; a Custom service has everything the others have but no price (it shows "Custom quote"). Only active services are shown, in their sort order. The order form questions and
+estimates the Services module already had stay on each service. The sub category's older fixed `plans` (Basic, Standard, Premium) are untouched: the older Hire Us checkout under `/old-web`
+still pays from them. The migration that added the sub category to services copied each sub category's plans once into Basic, Advanced, Premium and Custom services. A service's address
+is the sub category's slug plus its name (`logo-basic`). Empty fields are left out. The sub category's page address comes from its slug.
+(The category form's own "Sub services" list is only the capabilities on the older `/old-web/{slug}` page: title and description.)
+
+Its tiles are the active categories in CMS order (`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or
 automatically. Opening a category (`/services/{category}`, no `#`) shows its sub services; Back closes it. A header link, "All services and prices", leads to `/services/all`.
 
 A sub service leads to `/services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`). Its overview, included list and

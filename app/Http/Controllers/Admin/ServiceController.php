@@ -7,6 +7,7 @@ use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\UpdateServiceRequest;
 use App\Models\Admin;
 use App\Models\Category;
+use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use App\Models\ServiceField;
 use App\Models\ServiceFormVersion;
@@ -30,8 +31,9 @@ class ServiceController extends Controller
     {
         return Inertia::render('Admin/Service/Index', [
             'categories' => $this->categories(),
+            'subCategories' => $this->subCategories(),
             'services' => Service::query()
-                ->with('category:id,label')
+                ->with('category:id,label', 'subCategory:id,name')
                 ->withCount('fields')
                 ->withMax('formVersions as published_version', 'version')
                 ->orderBy('category_id')
@@ -42,6 +44,9 @@ class ServiceController extends Controller
                     'id' => $service->id,
                     'name' => $service->name,
                     'category' => $service->category?->label,
+                    'sub_category' => $service->subCategory?->name,
+                    'price' => $service->is_custom ? null : $service->price,
+                    'is_custom' => $service->is_custom,
                     'is_active' => $service->is_active,
                     'questions' => $service->fields_count,
                     'published_version' => $service->published_version,
@@ -51,12 +56,12 @@ class ServiceController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Service/Create', ['categories' => $this->categories()]);
+        return Inertia::render('Admin/Service/Create', ['categories' => $this->categories(), 'subCategories' => $this->subCategories()]);
     }
 
     public function store(StoreServiceRequest $request): RedirectResponse
     {
-        $service = Service::create($request->validated());
+        $service = Service::create($this->tidy($request->validated()));
 
         return redirect()->route('admin.services.edit', $service)->with('success', 'Service created. Add its questions, then publish the form.');
     }
@@ -89,9 +94,15 @@ class ServiceController extends Controller
     {
         return Inertia::render('Admin/Service/Edit', [
             'categories' => $this->categories(),
+            'subCategories' => $this->subCategories(),
             'service' => [
                 'id' => $service->id,
                 'category_id' => $service->category_id,
+                'sub_category_id' => $service->sub_category_id,
+                'is_custom' => $service->is_custom,
+                'price' => $service->price,
+                'delivery' => $service->delivery,
+                'features' => $service->features ?? [],
                 'name' => $service->name,
                 'slug' => $service->slug,
                 'description' => $service->description,
@@ -130,7 +141,7 @@ class ServiceController extends Controller
         unset($validated['fields']);
 
         DB::transaction(function () use ($service, $validated, $fields) {
-            $service->update($validated);
+            $service->update($this->tidy($validated));
 
             $service->fields()->whereNotIn('key', array_column($fields, 'key'))->delete();
 
@@ -176,6 +187,34 @@ class ServiceController extends Controller
     /**
      * @return array<int, array{id: int, label: string}>
      */
+    /**
+     * Every sub category with the id of its category, for the pickers.
+     *
+     * @return list<array{id: int, name: string, category_id: int}>
+     */
+    private function subCategories(): array
+    {
+        $ids = Category::query()->pluck('id', 'slug');
+
+        return PortfolioSubCategory::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'category_slug'])
+            ->filter(fn (PortfolioSubCategory $sub) => isset($ids[$sub->category_slug]))
+            ->map(fn (PortfolioSubCategory $sub): array => ['id' => $sub->id, 'name' => $sub->name, 'category_id' => (int) $ids[$sub->category_slug]])
+            ->values()
+            ->all();
+    }
+
+    /** What is saved for a service: a Custom one has no price, and the features are one clean line each. */
+    private function tidy(array $validated): array
+    {
+        $validated['is_custom'] = (bool) ($validated['is_custom'] ?? false);
+        $validated['price'] = $validated['is_custom'] ? null : (trim((string) ($validated['price'] ?? '')) ?: null);
+        $validated['delivery'] = trim((string) ($validated['delivery'] ?? '')) ?: null;
+        $features = array_values(array_filter(array_map(fn ($line) => trim((string) $line), (array) ($validated['features'] ?? []))));
+        $validated['features'] = $features === [] ? null : $features;
+
+        return $validated;
+    }
+
     private function categories(): array
     {
         return Category::query()->orderBy('sort_order')->orderBy('label')->get(['id', 'label'])

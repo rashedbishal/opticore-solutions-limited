@@ -15,18 +15,17 @@ import './detail.css';
 gsap.registerPlugin(ScrollTrigger);
 
 interface Pack {
-    tier: 'basic' | 'advanced' | 'premium';
+    slug: string;
+    name: string;
     price: string;
     delivery: string;
-    revisions: string;
+    custom: boolean;
 }
 
 interface Group extends Omit<Service, 'items'> {
     position: number;
     items: (Service['items'][number] & { packages: Pack[] })[];
 }
-
-const TIERS = { basic: 'Basic', advanced: 'Advanced', premium: 'Premium' };
 
 /** A panel's own place in the page: while pinned, GSAP's spacer holds it. */
 const placeOf = (panel: HTMLElement) =>
@@ -202,44 +201,28 @@ export default function AllServices({ categories }: { categories: Group[] }) {
                                                     {item.packages.map(
                                                         (pack) => (
                                                             <div
-                                                                key={pack.tier}
+                                                                key={pack.slug}
                                                             >
                                                                 <dt>
-                                                                    {
-                                                                        TIERS[
-                                                                            pack
-                                                                                .tier
-                                                                        ]
-                                                                    }
-                                                                    <small>
-                                                                        {[
-                                                                            pack.delivery,
-                                                                            pack.revisions,
-                                                                        ]
-                                                                            .filter(
-                                                                                Boolean,
-                                                                            )
-                                                                            .join(
-                                                                                ' · ',
-                                                                            )}
-                                                                    </small>
+                                                                    {pack.name}
+                                                                    {pack.delivery && (
+                                                                        <small>
+                                                                            {
+                                                                                pack.delivery
+                                                                            }
+                                                                        </small>
+                                                                    )}
                                                                 </dt>
                                                                 <dd>
-                                                                    {pack.price ||
-                                                                        'On request'}
+                                                                    {pack.custom
+                                                                        ? 'Custom quote'
+                                                                        : pack.price ||
+                                                                          'On request'}
                                                                 </dd>
                                                             </div>
                                                         ),
                                                     )}
                                                 </dl>
-                                            </div>
-                                            <div className="osd-quote">
-                                                <h4>Custom</h4>
-                                                <p>
-                                                    Something different in mind?
-                                                    We price it to your brief.
-                                                </p>
-                                                <strong>Custom quote</strong>
                                             </div>
                                         </div>
                                     </li>
