@@ -544,7 +544,14 @@ const ART: Record<string, ReactNode> = {
 
 const SCENES: Record<string, ReactNode> = { ...ART, ...MORE };
 
-export function Art({ service }: { service: Service }) {
+export function Art({
+    service,
+    labels = false,
+}: {
+    service: Service;
+    /** Sub-service names in the automatic scene: only where large enough to read. */
+    labels?: boolean;
+}) {
     return (
         <svg
             className="osl-art"
@@ -553,7 +560,7 @@ export function Art({ service }: { service: Service }) {
             focusable="false"
         >
             {(service.scene && SCENES[service.scene]) || (
-                <AutoScene service={service} />
+                <AutoScene service={service} labels={labels} />
             )}
         </svg>
     );

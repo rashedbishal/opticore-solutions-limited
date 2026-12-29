@@ -17,7 +17,13 @@ const PLACES = [
 const short = (name: string) =>
     name.length > 17 ? `${name.slice(0, 16)}…` : name;
 
-export function AutoScene({ service }: { service: Service }) {
+export function AutoScene({
+    service,
+    labels,
+}: {
+    service: Service;
+    labels: boolean;
+}) {
     return (
         <>
             {[0, 1].map((i) => (
@@ -68,16 +74,35 @@ export function AutoScene({ service }: { service: Service }) {
                             rx="13"
                             fill="#fff"
                         />
-                        <text
-                            x={x}
-                            y={y + 3.5}
-                            textAnchor="middle"
-                            fontSize="10"
-                            fontWeight="600"
-                            fill="#080B3A"
-                        >
-                            {short(item.name)}
-                        </text>
+                        {labels ? (
+                            <text
+                                x={x}
+                                y={y + 3.5}
+                                textAnchor="middle"
+                                fontSize="10"
+                                fontWeight="600"
+                                fill="#080B3A"
+                            >
+                                {short(item.name)}
+                            </text>
+                        ) : (
+                            <>
+                                <circle
+                                    cx={x - 34}
+                                    cy={y}
+                                    r="6"
+                                    fill="#A52BFA"
+                                />
+                                <rect
+                                    x={x - 20}
+                                    y={y - 3}
+                                    width="56"
+                                    height="6"
+                                    rx="3"
+                                    fill="#C9CDE0"
+                                />
+                            </>
+                        )}
                     </g>
                 );
             })}

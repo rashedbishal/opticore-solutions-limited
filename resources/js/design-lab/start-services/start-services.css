@@ -78,15 +78,14 @@
     display: flex;
     flex: none;
     align-items: center;
-    height: clamp(2.75rem, 8dvh, 5rem);
+    height: clamp(2.75rem, 8dvh, 11rem);
     padding: 0 clamp(0.25rem, 1vw, 1rem);
     animation: osl-up 0.7s var(--ease) both;
 }
 
 .osl-head img {
     width: auto;
-    height: 72%;
-    max-height: 3.5rem;
+    height: 66%;
 }
 
 .osl-body {
@@ -102,27 +101,36 @@
 }
 
 /* ---------- tiles ---------- */
+/* sizes come from fit.ts; a row that is not full stretches to fill */
 .osl-grid {
     display: flex;
-    flex: 1;
+    flex: 1 1 0;
     flex-wrap: wrap;
+    align-content: flex-start;
     min-height: 0;
+    overflow: hidden;
     gap: var(--gap);
     width: 100%;
 }
 
 .osl-grid > * {
-    flex: 1 1 calc(100% / var(--cols) - var(--gap));
+    flex: 1 1 var(--w);
+    height: var(--h);
 }
 
 /* five services: the hand-arranged bento */
 .osl-grid[data-services='5'] {
     display: grid;
+    align-content: stretch;
     grid-template-areas:
         'one three four five'
         'count two two five';
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.osl-grid[data-services='5'] > * {
+    height: auto;
 }
 
 [data-services='5'] > :nth-child(1) {
@@ -188,20 +196,20 @@
 
 .osl-bento .osl-tile {
     position: relative;
-    container-type: size;
+    contain: layout paint;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    padding: clamp(0.6rem, 1.8vmin, 1.5rem);
-    border-radius: clamp(0.75rem, 1.6vmin, 1.25rem);
+    padding: var(--pad);
+    border-radius: min(2.5rem, calc(var(--pad) + 4px));
     background: var(--bg);
     color: var(--fg, var(--navy));
     text-align: left;
     animation: osl-tile 0.9s var(--ease) both;
-    animation-delay: calc(var(--i) * 90ms + 0.6s);
+    animation-delay: calc(var(--i) * var(--step) + 0.3s);
     transition:
         translate 0.45s var(--spring),
         box-shadow 0.45s;
@@ -217,36 +225,56 @@
 }
 
 .osl-tile-name {
-    padding-right: 1.75rem;
-    font-size: clamp(0.9375rem, min(8cqw, 12cqh), 2.25rem);
+    display: -webkit-box;
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: var(--name);
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.1;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
-.osl-tile-line {
+[data-arrow] .osl-tile-name {
+    padding-right: max(1.75rem, var(--name));
+}
+
+.osl-bento .osl-tile-line {
+    display: none;
+    flex: none;
     margin-top: 0.3em;
     color: var(--sub, var(--slate));
-    font-size: clamp(0.75rem, min(4cqw, 6cqh), 1.0625rem);
+    font-size: var(--line);
     line-height: 1.35;
+}
+
+.osl-bento [data-roomy] .osl-tile-line {
+    display: -webkit-box;
 }
 
 .osl-tile-go {
     position: absolute;
-    top: clamp(0.4rem, 1.4vmin, 1.1rem);
-    right: clamp(0.4rem, 1.4vmin, 1.1rem);
-    display: grid;
+    top: var(--pad);
+    right: var(--pad);
+    display: none;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: max(1.75rem, var(--name));
+    height: max(1.75rem, var(--name));
     border-radius: 50%;
     background: color-mix(in srgb, currentcolor 10%, transparent);
     transition: rotate 0.45s var(--spring);
 }
 
+[data-arrow] .osl-tile-go {
+    display: grid;
+}
+
 .osl-tile-go svg {
-    width: 1rem;
-    height: 1rem;
+    width: 58%;
+    height: 58%;
 }
 
 .osl-tile:hover .osl-tile-go {
@@ -257,36 +285,51 @@
     flex: 1;
     width: 100%;
     min-height: 0;
-    margin-top: 0.4rem;
+    margin-top: 0.4em;
     overflow: visible;
+    contain: layout;
 }
 
 .osl-count {
-    font-size: min(46cqh, 34cqw);
+    flex: none;
+    font-size: min(calc(var(--h) * 0.36), calc(var(--w) * 0.3));
     font-weight: 700;
     letter-spacing: -0.06em;
     line-height: 0.95;
 }
 
-[data-tile='count'] .osl-tile-name {
+.osl-bento [data-tile='count'] .osl-tile-name {
     margin-top: auto;
     padding: 0;
-    font-size: clamp(0.8125rem, min(7cqw, 9cqh), 1.5rem);
     text-decoration: underline;
     text-underline-offset: 0.25em;
 }
 
-/* Too small for more than the name, or for the drawing. */
-@container (max-height: 9.5rem) {
-    .osl-tile-line {
-        display: none;
+.osl-grid:not([data-art]) .osl-art {
+    display: none;
+}
+
+/*
+ * Whose turn it is not: the finished picture, drifting. Only the drawing as a
+ * whole moves, which the graphics card does on its own.
+ */
+.osl-grid > :not([data-play], :hover, :focus-visible) .osl-art * {
+    animation: none !important;
+}
+
+.osl-grid > :not([data-play]) .osl-art {
+    animation: osl-idle 5s calc(var(--i) * -370ms) ease-in-out infinite;
+}
+
+@keyframes osl-idle {
+    50% {
+        transform: translateY(-3%);
     }
 }
 
-@container (max-height: 4.5rem) {
-    .osl-art {
-        display: none;
-    }
+/* nothing moves behind an open service */
+.osl-home[inert] * {
+    animation-play-state: paused !important;
 }
 
 /* ---------- drawings in motion ---------- */
@@ -322,6 +365,7 @@
 .osl-sheet-in {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: var(--gap);
     height: 100%;
     padding: var(--gap);
@@ -351,17 +395,17 @@
     align-items: center;
     gap: 0.4rem;
     min-height: 2.75rem;
-    padding: 0 1rem;
+    padding: 0 1.1em;
     border-radius: 99px;
     background: #fff;
     color: var(--navy);
-    font-size: 0.875rem;
+    font-size: clamp(0.875rem, 1.4vmin, 2rem);
     font-weight: 500;
 }
 
 .osl-back svg {
-    width: 1rem;
-    height: 1rem;
+    width: 1.15em;
+    height: 1.15em;
     transition: translate 0.35s var(--spring);
 }
 
@@ -371,7 +415,7 @@
 
 .osl-sheet h2 {
     margin-top: clamp(0.5rem, 3cqh, 2rem);
-    font-size: clamp(1.375rem, min(4.6cqw, 9cqh), 4rem);
+    font-size: clamp(1.375rem, min(4.6cqw, 9cqh), 9rem);
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.05;
@@ -380,32 +424,30 @@
 .osl-sheet-head > p {
     margin-top: 0.4em;
     color: var(--sub, var(--slate));
-    font-size: clamp(0.8125rem, min(1.8cqw, 3cqh), 1.25rem);
+    font-size: clamp(0.8125rem, min(1.6cqw, 2.8cqh), 2.75rem);
 }
 
 .osl-sheet ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--gap);
+    align-content: flex-start;
     min-height: 0;
+    overflow: hidden;
+    gap: var(--gap);
 }
 
 .osl-sheet li {
     display: flex;
-    flex: 1 1 calc(100% / var(--cols) - var(--gap));
+    flex: 1 1 var(--w);
     flex-direction: column;
     justify-content: flex-end;
-    min-height: 0;
+    height: var(--h);
     overflow: hidden;
-    padding: clamp(0.5rem, 2.4cqmin, 1.75rem);
-    border-radius: 1rem;
+    padding: min(var(--pad), calc(var(--h) / 8)) var(--pad);
+    border-radius: min(2rem, calc(var(--pad) + 4px));
     background: #fff;
     animation: osl-tile 0.6s var(--ease) both;
-    animation-delay: calc(var(--i) * 70ms + 0.25s);
-    transition:
-        translate 0.4s var(--spring),
-        background-color 0.3s,
-        color 0.3s;
+    animation-delay: calc(var(--i) * var(--step) + 0.25s);
 }
 
 .osl-sheet-in:has(ul[data-count='0']) {
@@ -423,20 +465,27 @@
     color: #fff;
 }
 
-.osl-sheet li p {
+.osl-bento .osl-sheet li p {
+    display: none;
+    flex: none;
     margin-top: 0.25em;
     color: var(--slate);
-    font-size: clamp(0.6875rem, min(1.4cqw, 2.6cqh), 1.0625rem);
+    font-size: var(--line);
     line-height: 1.35;
     transition: color 0.3s;
 }
 
-.osl-sheet li:hover p {
+.osl-bento .osl-sheet ul[data-lines] li p {
+    display: -webkit-box;
+}
+
+.osl-bento .osl-sheet li:hover p {
     color: #c4c9e6;
 }
 
 .osl-sheet h3 {
-    font-size: clamp(0.875rem, min(2.1cqw, 3.8cqh), 1.75rem);
+    flex: none;
+    font-size: var(--name);
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.15;
@@ -444,10 +493,6 @@
 
 /* ---------- upright screens ---------- */
 @media (max-aspect-ratio: 1/1) {
-    .osl-grid > * {
-        flex-basis: calc(100% / var(--cols-up) - var(--gap));
-    }
-
     .osl-grid[data-services='5'] {
         grid-template-areas:
             'one three'
@@ -473,24 +518,7 @@
     }
 
     .osl-sheet ul {
-        display: flex;
         flex: 1;
-        flex-direction: column;
-        flex-wrap: nowrap;
-    }
-
-    .osl-sheet li {
-        flex: 1;
-        justify-content: center;
-        padding-block: 0.25rem;
-    }
-
-    .osl-sheet h3 {
-        font-size: clamp(0.875rem, min(4.4cqw, 2.6cqh), 1.5rem);
-    }
-
-    .osl-sheet li p {
-        font-size: clamp(0.71875rem, min(3.3cqw, 1.9cqh), 1.0625rem);
     }
 
     .osl-sheet h2 {
@@ -560,11 +588,11 @@
 /* ---------- arrival: the parts of each tile, in turn ---------- */
 .osl-grid :is(.osl-tile-name, .osl-tile-line, .osl-tile-go, .osl-count) {
     animation: osl-up 0.7s var(--ease) both;
-    animation-delay: calc(var(--i) * 90ms + 0.85s);
+    animation-delay: calc(var(--i) * var(--step) + 0.5s);
 }
 
 .osl-grid .osl-tile-line {
-    animation-delay: calc(var(--i) * 90ms + 0.95s);
+    animation-delay: calc(var(--i) * var(--step) + 0.6s);
 }
 
 @property --shown {
@@ -673,7 +701,7 @@
     flex: none;
     width: 0;
     height: 3px;
-    margin-bottom: 0.4rem;
+    margin-bottom: min(0.4rem, calc(var(--h) / 30));
     border-radius: 3px;
     background: #35d0f5;
     transition: width 0.45s var(--spring);
