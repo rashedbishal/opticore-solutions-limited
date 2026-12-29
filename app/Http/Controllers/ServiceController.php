@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\CategoryPortfolioItem;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,8 +19,10 @@ class ServiceController extends Controller
                 ->with('portfolioItems')
                 ->firstOrFail();
 
-            return $this->present($category);
+            return $category->servicePagePayload();
         });
+
+        $serviceData = $this->withPortfolioAsList($serviceData);
 
         return Inertia::render('Services/Show', [
             'service' => $serviceData,
@@ -41,33 +43,22 @@ class ServiceController extends Controller
     }
 
     /**
+     * Whatever is in the cache, the page gets `portfolio` as a plain list. An entry written by older code may hold a
+     * Collection, and a Collection that comes back unreadable becomes an object on the page: `.map` then fails there.
+     *
+     * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function present(Category $category): array
+    private function withPortfolioAsList(array $data): array
     {
-        return [
-            'name' => $category->label,
-            'shortDescription' => $category->description,
-            'metaTitle' => $category->meta_title,
-            'metaDescription' => $category->meta_description,
-            'ogTitle' => $category->og_title,
-            'ogDescription' => $category->og_description,
-            'longDescription' => $category->long_description,
-            'href' => '/old-web/'.$category->slug,
-            'icon' => $category->icon,
-            'subServices' => $category->sub_services ?? [],
-            'headings' => $category->headings,
-            'reasons' => $category->reasons ?? [],
-            'process' => $category->process ?? [],
-            'portfolio' => $category->portfolioItems->map(fn (CategoryPortfolioItem $item) => [
-                'title' => $item->title,
-                'category' => $item->category,
-                'description' => $item->description,
-                'alt' => $item->alt,
-                'image' => str_starts_with($item->image, '/') || str_starts_with($item->image, 'http')
-                    ? $item->image
-                    : asset('storage/'.$item->image),
-            ])->toArray(),
-        ];
+        $portfolio = $data['portfolio'] ?? [];
+
+        $data['portfolio'] = match (true) {
+            $portfolio instanceof Collection => $portfolio->values()->all(),
+            is_array($portfolio) => array_values($portfolio),
+            default => [],
+        };
+
+        return $data;
     }
 }

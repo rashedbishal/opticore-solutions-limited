@@ -175,3 +175,30 @@ it('leaves a file where it is, and nothing in the bin, when its move cannot be r
         ->assertSessionHas('success', '0 file(s) moved to the recycle bin. 1 skipped (now in use or already gone).');
     Storage::disk('public')->assertExists('zz/keep.txt');
 });
+
+it('still opens the storage clean-up when a folder is locked to the web server, and names the folder it could not read', function () {
+    if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+        $this->markTestSkipped('The root user can open any folder, so none is locked to it.');
+    }
+
+    Storage::fake('local');
+    Storage::fake('public');
+    $this->actingAs(Admin::factory()->create(['is_super_admin' => true]), 'admin');
+
+    // As on the live server: an old leftover folder owned by someone else, closed to the web server's user.
+    Storage::disk('local')->put('old-leftover/a.txt', 'x');
+    Storage::disk('local')->put('resumes/cv.txt', 'x');
+    $locked = Storage::disk('local')->path('old-leftover');
+    chmod($locked, 0000);
+
+    try {
+        $props = $this->get('/admin/storage-cleanup')->assertOk()->viewData('page')['props'];
+    } finally {
+        chmod($locked, 0755);
+    }
+
+    expect($props['problem'])->toContain('local:old-leftover')
+        // the readable folder is still counted
+        ->and(collect($props['usage'])->pluck('folder')->all())->toContain('resumes')
+        ->and(collect($props['usage'])->pluck('folder')->all())->not->toContain('old-leftover');
+});

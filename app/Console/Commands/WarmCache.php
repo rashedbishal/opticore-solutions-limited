@@ -6,7 +6,6 @@ use App\Http\Controllers\SitemapController;
 use App\Models\Blog;
 use App\Models\Brand;
 use App\Models\Category;
-use App\Models\CategoryPortfolioItem;
 use App\Models\Faq;
 use App\Models\JobListing;
 use App\Models\Portfolio;
@@ -130,38 +129,10 @@ class WarmCache extends Command
         foreach ($activeCategories as $category) {
             $key = "categories.service-page.{$category->slug}";
             Cache::forget($key);
-            Cache::remember($key, now()->addMinutes(60), fn () => $this->presentCategory($category));
+            Cache::remember($key, now()->addMinutes(60), fn () => $category->servicePagePayload());
         }
 
         $this->line("  ✓ categories.service-page.* ({$activeCategories->count()} slugs)");
-    }
-
-    private function presentCategory(Category $category): array
-    {
-        return [
-            'name' => $category->label,
-            'shortDescription' => $category->description,
-            'metaTitle' => $category->meta_title,
-            'metaDescription' => $category->meta_description,
-            'ogTitle' => $category->og_title,
-            'ogDescription' => $category->og_description,
-            'longDescription' => $category->long_description,
-            'href' => '/'.$category->slug,
-            'icon' => $category->icon,
-            'subServices' => $category->sub_services ?? [],
-            'headings' => $category->headings,
-            'reasons' => $category->reasons ?? [],
-            'process' => $category->process ?? [],
-            'portfolio' => $category->portfolioItems->map(fn (CategoryPortfolioItem $item) => [
-                'title' => $item->title,
-                'category' => $item->category,
-                'description' => $item->description,
-                'alt' => $item->alt,
-                'image' => str_starts_with($item->image, '/') || str_starts_with($item->image, 'http')
-                    ? $item->image
-                    : asset('storage/'.$item->image),
-            ])->values(),
-        ];
     }
 
     private function warmPortfolioIndex(): void

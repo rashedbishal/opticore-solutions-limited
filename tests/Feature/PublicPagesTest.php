@@ -1,11 +1,16 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Blog;
 use App\Models\Category;
+use App\Models\CategoryPortfolioItem;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the homepage', function () {
@@ -52,6 +57,49 @@ it('renders a cms-managed service page', function () {
             ->component('Services/Show')
             ->where('service.name', $category->label)
         );
+});
+
+it('gives the service page its portfolio as a plain list and its current address, whoever filled the cache', function () {
+    $category = Category::query()->where('slug', 'video-editing')->first();
+    CategoryPortfolioItem::factory()->count(3)->create(['category_id' => $category->id]);
+    $items = $category->portfolioItems()->count();
+    $key = "categories.service-page.{$category->slug}";
+
+    $service = function () use ($category) {
+        return $this->get('/old-web/'.$category->slug)->assertSuccessful()->viewData('page')['props']['service'];
+    };
+
+    // The page itself fills the cache.
+    Cache::forget($key);
+    expect($service())->toMatchArray(['href' => '/old-web/video-editing'])
+        ->and(array_is_list($service()['portfolio']))->toBeTrue()
+        ->and($service()['portfolio'])->toHaveCount($items);
+
+    // The scheduled warm-up used to cache its own copy: a Collection, and the address from before /old-web.
+    Artisan::call('cache:warm');
+    expect($service())->toMatchArray(['href' => '/old-web/video-editing'])
+        ->and(array_is_list($service()['portfolio']))->toBeTrue()
+        ->and($service()['portfolio'])->toHaveCount($items);
+
+    // An entry some older code left behind: a Collection, or something that came back from the cache unreadable.
+    $payload = $category->load('portfolioItems')->servicePagePayload();
+    Cache::put($key, ['portfolio' => collect($payload['portfolio'])->keyBy('title')] + $payload, 60);
+    expect(array_is_list($service()['portfolio']))->toBeTrue()->and($service()['portfolio'])->toHaveCount($items);
+
+    Cache::put($key, ['portfolio' => (object) ['__PHP_Incomplete_Class_Name' => 'Illuminate\\Support\\Collection']] + $payload, 60);
+    expect($service()['portfolio'])->toBe([]);
+});
+
+it('keeps the client project room out of server rendering, where its chat panel needs the browser', function () {
+    $withoutSsr = (fn () => $this->withoutSsr)->call(app(HandleInertiaRequests::class));
+
+    foreach (['projects', 'projects/12', 'projects/12/anything'] as $path) {
+        expect(Request::create("/{$path}")->is(...$withoutSsr))->toBeTrue($path);
+    }
+
+    // the public marketing pages stay server-rendered
+    expect(Request::create('/old-web/video-editing')->is(...$withoutSsr))->toBeFalse()
+        ->and(Request::create('/old-web')->is(...$withoutSsr))->toBeFalse();
 });
 
 it('returns 404 for an inactive or unknown service slug', function () {

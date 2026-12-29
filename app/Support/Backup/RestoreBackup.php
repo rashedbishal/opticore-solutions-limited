@@ -32,7 +32,22 @@ class RestoreBackup
     /** Backups made before meal management moved into the main database also hold a dump of the old meal database. */
     private const LEGACY_MEAL = 'meal-database.sql';
 
+    /** How long loading one database may take, in seconds (null: as long as it takes). */
+    private ?int $loadSeconds = 900;
+
     public function __construct(private readonly BackupSeal $seal, private readonly DatabaseBackupService $databases) {}
+
+    /**
+     * For `backup:restore` in a terminal, which is the way to restore a backup too large for the screen: nothing in a terminal cuts a
+     * long job off, so neither loading a database nor taking the safety copy of the current data has a time limit there.
+     */
+    public function forTheCommandLine(): static
+    {
+        $this->loadSeconds = null;
+        $this->databases->withoutTimeLimit();
+
+        return $this;
+    }
 
     /**
      * The backups folder, made if it is not there. Group-writable, so the web server and the person who runs
@@ -245,13 +260,27 @@ class RestoreBackup
             '--host='.$config['host'], '--port='.$config['port'], '--username='.$config['username'], '--dbname='.$config['database'],
             '--file='.$clear, '--file='.$sql,
         ]);
-        $process->setTimeout(900);
-        $process->setEnv(['PGPASSWORD' => (string) $config['password']]);
+        $process->setTimeout($this->loadSeconds);
+        // (without the notices: emptying the schema first prints "drop cascades to 65 other objects", which buries the real error)
+        $process->setEnv(['PGPASSWORD' => (string) $config['password'], 'PGOPTIONS' => '-c client_min_messages=warning']);
         $process->run();
 
         if (! $process->isSuccessful()) {
-            throw new RuntimeException("Restoring {$connection} failed and that database was left as it was: ".Str::limit($process->getErrorOutput(), 300));
+            throw new RuntimeException("Restoring {$connection} failed and that database was left as it was: ".self::plainReason($process->getErrorOutput()));
         }
+    }
+
+    /**
+     * What psql complained about, for the person looking at the screen: the error lines only, and not the server's folders.
+     */
+    public static function plainReason(string $stderr): string
+    {
+        $lines = array_values(array_filter(array_map('trim', explode("\n", $stderr)), fn (string $line): bool => $line !== ''));
+        $errors = array_values(array_filter($lines, fn (string $line): bool => str_contains($line, 'ERROR:')));
+        // psql starts each line with the path of the file it was reading ("psql:/some/folder/x.sql:12: ERROR: ..."): keep the line number only
+        $text = preg_replace('#psql:.+?:(\d+):#', 'line $1:', implode(' ', $errors !== [] ? $errors : $lines));
+
+        return Str::limit(trim((string) $text), 300);
     }
 
     private function files(ZipArchive $zip): string

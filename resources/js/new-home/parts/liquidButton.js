@@ -527,12 +527,15 @@ export function initLiquidButton(button, backdrop, opts = {}) {
 
     // forms like a drop of glass: starts as a small bright drop, blooms out, wobbles and settles
     // the reverse: lights up and shrinks back into a small bright drop (the caller then hides it)
-    button.lgUnform = () => {
+    // (smooth: one even shrink all the way down to nothing, with no kick, bounce or hang on the way)
+    button.lgUnform = (smooth) => {
         state.leaving = true;
-        squash.v -= 0.8;
+        state.smoothLeave = !!smooth;
+        if (!smooth) squash.v -= 0.8;
     };
     button.lgForm = () => {
         state.leaving = false;
+        state.smoothLeave = false;
         state.formedAt = performance.now();
         grow.x = -0.85;
         grow.v = 0;
@@ -791,9 +794,15 @@ export function initLiquidButton(button, backdrop, opts = {}) {
             step(swell, pressed || state.over ? 0.07 : 0, 320, 17, s);
             step(
                 grow,
-                state.leaving ? -0.92 : pressed ? 0.17 : 0,
-                state.leaving ? 260 : 330,
-                pressed ? 24 : 21,
+                state.leaving
+                    ? state.smoothLeave
+                        ? -0.985
+                        : -0.92
+                    : pressed
+                      ? 0.17
+                      : 0,
+                state.leaving ? (state.smoothLeave ? 150 : 260) : 330,
+                state.leaving && state.smoothLeave ? 24.5 : pressed ? 24 : 21, // (24.5 = critically damped at 150)
                 s,
             ); // touched: the glass grows evenly (leaving: shrinks to a drop)
             step(
@@ -868,17 +877,22 @@ export function initLiquidButton(button, backdrop, opts = {}) {
 
         // label floats inside the glass, a little behind the surface
         const b = Math.max(blur.x, 0);
+        // (the smooth leave: the text shrinks with the glass and fades out gradually while it does)
+        const fading = state.leaving && state.smoothLeave;
+        const tie = fading ? 1 : 0.7;
         label.style.transform =
             `translate(${pullX.x * 0.3 + bodyX.x + mouseX.x * 0.012 * hover.x}px, ` +
             `${pullY.x * 0.3 + bodyY.x + mouseY.x * 0.04 * hover.x}px) ` +
-            `scale(${1 + (scaleX - 1) * 0.7}, ${1 + (scaleY - 1) * 0.7}) ` +
+            `scale(${1 + (scaleX - 1) * tie}, ${1 + (scaleY - 1) * tie}) ` +
             `skewX(${(opts.round ? 0 : -pullX.x * pullY.x * 0.008) - slosh.x * 14}deg)`;
         const motion =
             Math.min(Math.hypot(pullX.v, pullY.v) / (h * 14), 1) * 1.2;
         // touched: only the letters near the fingertip sink into the light (see each letter below)
         const soft = motion;
         label.style.filter = soft > 0.08 ? `blur(${soft}px)` : 'none';
-        label.style.opacity = '';
+        label.style.opacity = fading
+            ? String(Math.max(0, Math.min(1, (1 + grow.x - 0.15) / 0.55)))
+            : '';
         letters.forEach((el, index) => {
             const x = el.offsetLeft + el.offsetWidth / 2 - w / 2; // offsetParent is the button
             const col = Math.round((x / w + 0.5) * COLS);

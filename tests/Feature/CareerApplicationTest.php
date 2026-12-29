@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\JobApplication;
+use App\Support\Health\VirusScannerCheck;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -122,6 +123,10 @@ function fakeVirusScanner(): string
     file_put_contents($dir.'/scan.sh', <<<'SH'
 #!/bin/sh
 echo "$@" >> "$0.args"
+if [ "$1" = "--ping" ]; then
+  if [ -e "$0.deaf" ]; then echo "ERROR: Could not connect to clamd" >&2; exit 2; fi
+  echo PONG; exit 0
+fi
 for last; do :; done
 if grep -q EICAR "$last"; then echo "$last: Test-Signature FOUND"; exit 1; fi
 if grep -q BROKEN "$last"; then echo "$last: The scanner could not read this file ERROR"; exit 2; fi
@@ -169,6 +174,46 @@ it('refuses an upload, and logs why, when the scanner cannot check it, and lets 
         ->assertSessionHas('success');
 
     expect(JobApplication::count())->toBe(1);
+
+    File::deleteDirectory(dirname($scanner));
+});
+
+it('reports the virus scanner as fine only when its service answers a ping', function () {
+    $scanner = fakeVirusScanner();
+    config(['security.clamav' => $scanner]);
+    $check = VirusScannerCheck::new();
+
+    expect($check->run()->status->value)->toBe('ok')
+        // the ping is clamdscan's own; --fdpass would fail inside PHP-FPM
+        ->and(file_get_contents($scanner.'.args'))->toContain('--ping 1')->not->toContain('--fdpass');
+
+    // the program is still there, but its service has stopped: every upload would be refused while Health stayed green
+    touch($scanner.'.deaf');
+    $result = $check->run();
+
+    expect($result->status->value)->toBe('failed')
+        ->and($result->getNotificationMessage())->toContain('service is not answering')->toContain('clamav-daemon');
+
+    File::deleteDirectory(dirname($scanner));
+});
+
+it('fails the virus scanner check when the program cannot be run, and keeps its old answers when none is set up', function () {
+    $scanner = fakeVirusScanner();
+    chmod($scanner, 0644);
+    config(['security.clamav' => $scanner]);
+
+    $result = VirusScannerCheck::new()->run();
+
+    expect($result->status->value)->toBe('failed')
+        ->and($result->getNotificationMessage())->toContain('cannot be run');
+
+    config(['security.clamav' => null]);
+
+    expect(VirusScannerCheck::new()->run()->status->value)->toBe('warning');
+
+    app()->detectEnvironment(fn (): string => 'production');
+
+    expect(VirusScannerCheck::new()->run()->status->value)->toBe('failed');
 
     File::deleteDirectory(dirname($scanner));
 });

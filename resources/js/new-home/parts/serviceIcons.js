@@ -5,6 +5,7 @@
 
 import {
     PHONE,
+    LOGO_EXTRA_FRAMES,
     SELECTED_CATEGORY,
     SERVICE_BUTTONS,
     cleanups,
@@ -281,6 +282,40 @@ export function initServiceIcons(icon, backdrop) {
             }, 380),
         ];
     }
+    // Start Now comes and goes with the category buttons: hidden at the very beginning, formed as a drop of
+    // glass when they appear, un-formed when they leave (it is hidden by the class `oc-start-off`)
+    let startTimer = 0;
+    function startShow() {
+        clearTimeout(startTimer);
+        start.tabIndex = 0;
+        start.removeAttribute('aria-hidden');
+        // it is formed (small, text and all) while still invisible, and shown only once a frame of that has
+        // been drawn: otherwise its last, full-size look flashes for a frame before the drop blooms
+        if (start.lgForm) start.lgForm();
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+                if (startOn) start.classList.remove('oc-start-off');
+            }),
+        );
+    }
+    function startHide(now) {
+        clearTimeout(startTimer);
+        start.tabIndex = -1;
+        start.setAttribute('aria-hidden', 'true');
+        if (document.activeElement === start) start.blur();
+        if (now) {
+            start.style.transition = start.style.opacity = '';
+            return start.classList.add('oc-start-off');
+        }
+        // it shrinks evenly all the way down to nothing (no bounce, no drop left hanging), then is hidden
+        if (start.lgUnform) start.lgUnform(true);
+        startTimer = setTimeout(() => start.classList.add('oc-start-off'), 800);
+    }
+    startHide(true);
+    // Start Now is there with the category buttons, and goes as soon as "Make your sales grow" starts to scroll up
+    // (the sprout view lifts from frame 605 on)
+    let startOn = false;
+    const START_END = 605 + LOGO_EXTRA_FRAMES;
     function hideAll() {
         clearTimers();
         [...items]
@@ -294,6 +329,14 @@ export function initServiceIcons(icon, backdrop) {
         const st = icon.logoState;
         const f = st ? st.f : 0;
         const inState = f >= STABLE;
+        const wantStart = inState && f <= START_END;
+        if (wantStart && !startOn) {
+            startOn = true;
+            startShow();
+        } else if (!wantStart && startOn) {
+            startOn = false;
+            startHide();
+        }
         if (inState && !shown) {
             shown = true;
             clearTimers();
@@ -387,6 +430,8 @@ export function initServiceIcons(icon, backdrop) {
     // everything starting over (initLogoScroll): gone at once, with no un-forming
     const onRestart = () => {
         clearTimers();
+        startOn = false;
+        startHide(true);
         shown = false;
         items.forEach((it) => {
             (it.done || []).forEach(clearTimeout);
@@ -408,6 +453,9 @@ export function initServiceIcons(icon, backdrop) {
         cancelAnimationFrame(frame);
         clearTimers();
         removeEventListener('resize', onResize);
+        clearTimeout(startTimer);
+        start.classList.remove('oc-start-off');
+        start.tabIndex = 0;
         stops.forEach((stop) => stop && stop());
         box.remove();
     };

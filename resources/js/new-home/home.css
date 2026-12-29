@@ -263,6 +263,8 @@
       transition-duration: .12s;
     }
     .lg-btn:active .lg-light { opacity: 1; }
+    #startNow.lg-btn { animation: none; }   /* Start Now has no entrance of its own: it comes with the category buttons */
+    .lg-btn.oc-start-off { opacity: 0; pointer-events: none; }   /* Start Now before the category buttons are out */
     .lg-btn.lg-away { visibility: hidden; }          /* covered by the modal's glass */
     .lg-btn:focus-visible {
       outline: 3px solid rgba(0, 113, 227, .75);

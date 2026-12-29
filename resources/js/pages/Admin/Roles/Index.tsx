@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askWhy } from '@/lib/ask';
@@ -41,6 +41,7 @@ export default function RolesIndex({
     scopedOptions,
 }: Props) {
     const [editing, setEditing] = useState<Role | null>(null);
+    const formPanel = useRef<HTMLDivElement>(null);
     const form = useForm({
         name: '',
         permissions: [] as string[],
@@ -55,6 +56,17 @@ export default function RolesIndex({
             reason: '',
         });
         form.clearErrors();
+
+        // Below the wide layout the form sits under the list, out of sight: bring it into view (gently, unless motion is reduced).
+        if (!window.matchMedia('(min-width: 1024px)').matches) {
+            formPanel.current?.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+                    .matches
+                    ? 'auto'
+                    : 'smooth',
+                block: 'start',
+            });
+        }
     };
 
     const toggle = (key: string, on: boolean) =>
@@ -157,7 +169,10 @@ export default function RolesIndex({
                     ))}
                 </div>
 
-                <div className="rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6">
+                <div
+                    ref={formPanel}
+                    className="scroll-mt-20 rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6"
+                >
                     <h2 className="mb-4 text-lg font-semibold text-white">
                         {editing ? `Edit "${editing.name}"` : 'New role'}
                     </h2>
