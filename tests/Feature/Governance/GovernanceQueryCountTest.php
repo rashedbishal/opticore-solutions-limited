@@ -44,7 +44,8 @@ it('reads each Governance page with the same number of queries, however many row
     $pages = ['/admin/users', '/admin/users?search=a', '/admin/users/create', '/admin/roles', '/admin/emergency', '/admin/configuration', '/admin/configuration/agency', '/admin/configuration/messages', '/admin/configuration/modules', '/admin/configuration/restore', '/admin/configuration/terms', '/admin/storage-cleanup', '/admin/application-log', '/admin/sections/governance', '/admin/locked-accounts', '/screen/recycle-bin', '/screen/sessions', '/screen/reasons', '/screen/edit-approvals', 'EDIT'];
     $measure = function () use (&$log, $pages) {
         $out = [];
-        $first = Admin::query()->where('is_super_admin', false)->value('id');
+        // Always the same admin: how many queries the edit page needs depends on who is edited (a person with permissions needs one more), not on how many rows exist.
+        $first = Admin::query()->where('is_super_admin', false)->orderBy('id')->value('id');
         foreach ($pages as $p) {
             $url = $p === 'EDIT' ? "/admin/users/$first/edit" : $p;
             $this->get($url);
