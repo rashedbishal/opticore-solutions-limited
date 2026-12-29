@@ -241,7 +241,8 @@ it('lists the backups from a folder the web server makes itself and can always w
 
     expect(basename($folder))->toBe(RestoreBackup::FOLDER)
         ->and(is_dir($folder))->toBeTrue()
-        ->and(substr(sprintf('%o', fileperms($folder)), -4))->toBe('0770')
+        // 2770: group may use it, and files made in it belong to that group (so the web server and the queue worker can share them)
+        ->and(substr(sprintf('%o', fileperms($folder)), -4))->toBe('2770')
         ->and(UnusedFiles::PROTECTED['local'])->toContain(RestoreBackup::FOLDER);
 
     file_put_contents("{$folder}/2026-12-29_100000-before-restore-databases.zip", 'x');
@@ -323,6 +324,27 @@ it('lets only one holder have the backup lock, and frees it when released', func
 
     $first->release();
     expect(BackupLock::busy())->toBeFalse();
+
+    File::deleteDirectory($root);
+});
+
+it('keeps the backups folder shared with its group, so the web server and the queue worker can read each other\'s files', function () {
+    $root = governanceStorageRoot();
+
+    // As it was on the live server: made with a plain 0770, which wiped the "files belong to the folder's group" bit. Then the
+    // queue worker's status file belonged to its own group and the web server could not read it: the screen showed nothing.
+    $folder = storage_path('app/private/'.RestoreBackup::FOLDER);
+    mkdir($folder, 0770, true);
+    chmod($folder, 0770);
+
+    expect(RestoreBackup::folderPath())->toBe($folder)
+        ->and(fileperms($folder) & 07777)->toBe(02770);
+
+    RestoreStatus::queued('x.zip', 'Someone');
+    $status = $folder.'/restore-status.json';
+
+    expect(fileperms($status) & 07777)->toBe(0660)
+        ->and(filegroup($status))->toBe(filegroup($folder));
 
     File::deleteDirectory($root);
 });

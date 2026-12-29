@@ -84,9 +84,9 @@ class RestoreBackupController extends Controller
         try {
             // An upload is gone when this request ends: keep a copy where the background job can reach it.
             if ($upload !== null) {
-                File::ensureDirectoryExists($this->folder().'/uploads', 0770);
-                // (the queue worker may be another user of the same group, and removes the copy afterwards)
-                @chmod($this->folder().'/uploads', 0770);
+                File::ensureDirectoryExists($this->folder().'/uploads', 02770);
+                // (the queue worker may be another user of the same group, and removes the copy afterwards; the leading 2 keeps the group)
+                @chmod($this->folder().'/uploads', 02770);
                 $copy = $this->folder().'/uploads/'.Str::uuid().'.zip';
                 File::copy($path, $copy);
             }

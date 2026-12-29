@@ -36,7 +36,7 @@ final class BackupLock
         $handle = @fopen($file, 'c') ?: (is_file($file) ? @fopen($file, 'r') : false);
 
         if ($created && $handle !== false) {
-            @chmod($file, 0660);
+            RestoreBackup::shareWithGroup($file);
         }
 
         if ($handle === false) {

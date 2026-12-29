@@ -93,8 +93,8 @@ final class RestoreStatus
         $temporary = self::path().'.'.bin2hex(random_bytes(4)).'.tmp';
 
         file_put_contents($temporary, (string) json_encode(array_merge(is_array($saved) ? $saved : [], $changes), JSON_PRETTY_PRINT));
-        // (the web server and the queue worker may be different users in one group)
-        @chmod($temporary, 0660);
+        // (the web server and the queue worker are different users of one group: both must read it)
+        RestoreBackup::shareWithGroup($temporary);
         rename($temporary, self::path());
     }
 }
