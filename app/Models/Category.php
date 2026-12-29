@@ -328,16 +328,30 @@ class Category extends Model
     /**
      * The tiles of the "Start now" services page: every active category in the CMS order.
      *
-     * @return list<array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string}>}>
+     * @return list<array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string, image: string|null}>}>
      */
     public static function startServices(): array
     {
+        $albums = PortfolioSubCategory::query()->get(['id', 'category_slug', 'slug', 'name', 'image'])->groupBy('category_slug');
+
         return self::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(fn (self $category) => $category->startService())
+            ->map(function (self $category) use ($albums): array {
+                $tile = $category->startService();
+                $stored = collect($category->sub_services)->values()->all();
+                $mine = $albums->get($category->slug, collect());
+
+                // each sub service carries the thumbnail of its portfolio sub category
+                foreach ($tile['items'] as $index => $item) {
+                    $album = self::albumFor($mine, $item, (string) data_get($stored[$index], 'gallery'));
+                    $tile['items'][$index]['image'] = self::publicMediaUrl($album?->image);
+                }
+
+                return $tile;
+            })
             ->values()
             ->all();
     }
@@ -435,8 +449,22 @@ class Category extends Model
     }
 
     /**
-     * The work shown for a sub service: the portfolio sub category picked for it in the CMS, or else the one of
-     * the same name in this category.
+     * The portfolio sub category a sub service belongs with: the one picked for it in the CMS, or else the one of the
+     * same name.
+     *
+     * @param  Collection<int, PortfolioSubCategory>  $albums  those of the sub service's category
+     * @param  array{slug: string, name: string, line: string}  $service
+     */
+    private static function albumFor(Collection $albums, array $service, string $picked): ?PortfolioSubCategory
+    {
+        return $picked !== ''
+            ? $albums->firstWhere('slug', $picked)
+            : $albums->first(fn (PortfolioSubCategory $album) => $album->slug === $service['slug']
+                || Str::slug($album->name) === $service['slug']);
+    }
+
+    /**
+     * The work shown for a sub service: everything in its portfolio sub category (albumFor()).
      *
      * @param  array{slug: string, name: string, line: string}  $service
      * @return list<array{id: int, title: string, type: string, src: string|null, youtube: string|null}>
@@ -444,10 +472,7 @@ class Category extends Model
     private static function gallery(string $categorySlug, array $service, string $picked): array
     {
         $albums = PortfolioSubCategory::query()->where('category_slug', $categorySlug)->get(['id', 'slug', 'name']);
-        $album = $picked !== ''
-            ? $albums->firstWhere('slug', $picked)
-            : $albums->first(fn (PortfolioSubCategory $album) => $album->slug === $service['slug']
-                || Str::slug($album->name) === $service['slug']);
+        $album = self::albumFor($albums, $service, $picked);
 
         if ($album === null) {
             return [];

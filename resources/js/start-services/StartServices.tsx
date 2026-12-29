@@ -131,6 +131,23 @@ export default function StartServices() {
     const rowGap = Math.round(clamp(2, room.height / 6 / (items + 1), 16));
     const rows = fit(items, room, rowGap, 1.9);
     const su = clamp(0, Math.min(rows.width / 340, rows.height / 190), 3);
+    const nameSize = clamp(Math.min(13, rows.height / 2.4), 26 * su, 60);
+    const lineSize = clamp(12, 15.5 * su, 36);
+    const pad = clamp(2, 24 * su, 56);
+    // Thumbnails go over the words where two lines of each leave room, beside
+    // them on a low, wide card, and nowhere on a card with room for neither.
+    const spare =
+        rows.height -
+        (nameSize * 2.6 +
+            lineSize * 2.7 +
+            Math.min(pad, rows.height / 8) +
+            pad);
+    const thumb =
+        spare >= 44
+            ? 'top'
+            : rows.height >= 58 && rows.width >= rows.height * 1.2 + 200
+              ? 'side'
+              : undefined;
 
     const [turn, setTurn] = useState(0);
     const crowded = count > PLAYING;
@@ -377,14 +394,15 @@ export default function StartServices() {
                                 ref={list}
                                 data-count={active.items.length}
                                 data-lines={rows.height >= 58 || undefined}
+                                data-thumb={thumb}
                                 style={
                                     {
                                         '--gap': `${rowGap}px`,
                                         '--w': `${Math.floor(rows.width) - 1}px`,
                                         '--h': `${Math.floor(rows.height) - 1}px`,
-                                        '--name': `${clamp(Math.min(13, rows.height / 2.4), 26 * su, 60)}px`,
-                                        '--line': `${clamp(12, 15.5 * su, 36)}px`,
-                                        '--pad': `${clamp(2, 24 * su, 56)}px`,
+                                        '--name': `${nameSize}px`,
+                                        '--line': `${lineSize}px`,
+                                        '--pad': `${pad}px`,
                                         '--step': `${Math.min(70, 500 / (items || 1))}ms`,
                                     } as CSSProperties
                                 }
@@ -394,6 +412,13 @@ export default function StartServices() {
                                         key={item.slug}
                                         style={{ '--i': i } as CSSProperties}
                                     >
+                                        {thumb && item.image && (
+                                            <img
+                                                src={item.image}
+                                                alt=""
+                                                decoding="async"
+                                            />
+                                        )}
                                         <h3>
                                             <Link
                                                 href={`${base}/${active.slug}/${item.slug}`}

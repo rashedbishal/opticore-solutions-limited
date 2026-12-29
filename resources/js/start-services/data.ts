@@ -10,7 +10,13 @@ export interface Service {
     color: string | null;
     /** The inner SVG of the service's Lucide icon, from the package itself. */
     icon: string | null;
-    items: { slug: string; name: string; line: string }[];
+    items: {
+        slug: string;
+        name: string;
+        line: string;
+        /** Its portfolio sub category's thumbnail, on the services page only. */
+        image?: string | null;
+    }[];
 }
 
 /** Brand colours, in the order tiles take them when none is chosen. */

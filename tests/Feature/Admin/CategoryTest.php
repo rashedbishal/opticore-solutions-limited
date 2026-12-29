@@ -649,3 +649,26 @@ it('shows a sub service the gallery of the same name, or the one picked in the C
     $this->get('/services/graphic-design/test-logo')
         ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.youtube', 'abc12345678'));
 });
+
+it('gives each sub service on the services page the thumbnail of its portfolio sub category', function () {
+    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+    $album = fn (string $slug, ?string $image) => PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => $slug, 'name' => $slug, 'image' => $image]);
+    $album('test-logo', 'sub-categories/logo.webp');
+    $album('test-other', 'sub-categories/other.webp');
+    $album('test-bare', null);
+    $category->update(['sub_services' => [
+        ['title' => 'Test Logo', 'description' => 'x'],
+        ['title' => 'Test Picked', 'description' => 'x', 'gallery' => 'test-other'],
+        ['title' => 'Test Bare', 'description' => 'x'],
+        ['title' => 'Test Alone', 'description' => 'x'],
+    ]]);
+
+    $items = collect(Category::startServices())->firstWhere('slug', 'graphic-design')['items'];
+
+    expect(array_column($items, 'image'))->toBe([
+        asset('storage/sub-categories/logo.webp'),
+        asset('storage/sub-categories/other.webp'),
+        null,
+        null,
+    ]);
+});
