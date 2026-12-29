@@ -2,6 +2,8 @@
 
 use App\Models\JobApplication;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -110,4 +112,63 @@ it('throttles repeated career application submissions', function () {
         ...$payload,
         'resume' => UploadedFile::fake()->create('resume.pdf', 200, 'application/pdf'),
     ])->assertStatus(429);
+});
+
+/** A stand-in for the virus scanner program: it notes how it was called, and answers by what the file says. */
+function fakeVirusScanner(): string
+{
+    $dir = sys_get_temp_dir().'/fake-scanner-'.bin2hex(random_bytes(4));
+    mkdir($dir);
+    file_put_contents($dir.'/scan.sh', <<<'SH'
+#!/bin/sh
+echo "$@" >> "$0.args"
+for last; do :; done
+if grep -q EICAR "$last"; then echo "$last: Test-Signature FOUND"; exit 1; fi
+if grep -q BROKEN "$last"; then echo "$last: The scanner could not read this file ERROR"; exit 2; fi
+echo "$last: OK"
+SH);
+    chmod($dir.'/scan.sh', 0755);
+
+    return $dir.'/scan.sh';
+}
+
+function careerForm(UploadedFile $resume): array
+{
+    return ['name' => 'Alice Applicant', 'email' => 'alice@example.com', 'phone' => '+1 555 123 4567', 'role' => 'Frontend Developer', 'resume' => $resume];
+}
+
+it('refuses an infected upload and keeps it apart, calling the scanner so that it works inside PHP-FPM', function () {
+    $scanner = fakeVirusScanner();
+    config(['security.clamav' => $scanner]);
+
+    $this->post(route('careerApply'), careerForm(UploadedFile::fake()->createWithContent('resume.pdf', 'EICAR test')))
+        ->assertSessionHasErrors(['file' => 'This file looks infected and was refused.']);
+
+    expect(JobApplication::count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles('quarantine'))->toHaveCount(1)
+        // --fdpass fails inside PHP-FPM's sandbox ("Not a regular file"); --stream sends the bytes and works there
+        ->and(file_get_contents($scanner.'.args'))->toContain('--stream')->not->toContain('--fdpass');
+
+    File::deleteDirectory(dirname($scanner));
+});
+
+it('refuses an upload, and logs why, when the scanner cannot check it, and lets a clean one through', function () {
+    $scanner = fakeVirusScanner();
+    config(['security.clamav' => $scanner]);
+    Log::spy();
+
+    $this->post(route('careerApply'), careerForm(UploadedFile::fake()->createWithContent('resume.pdf', 'BROKEN')))
+        ->assertSessionHasErrors(['file' => 'Files cannot be checked right now. Please try again shortly.']);
+
+    // The scanner prints its own complaint on stdout: the log must carry it, or nobody can tell what went wrong.
+    Log::shouldHaveReceived('error')->withArgs(fn (string $message, array $context): bool => $message === 'The virus scanner failed.'
+        && $context['exit'] === 2
+        && str_contains($context['output'], 'could not read this file'));
+
+    $this->post(route('careerApply'), careerForm(UploadedFile::fake()->create('resume.pdf', 200, 'application/pdf')))
+        ->assertSessionHas('success');
+
+    expect(JobApplication::count())->toBe(1);
+
+    File::deleteDirectory(dirname($scanner));
 });
