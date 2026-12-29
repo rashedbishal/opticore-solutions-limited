@@ -22,6 +22,7 @@ const TAG = `${WIDTH}${EVERY_SIZE ? 'all' : ''}`;
 
 mkdirSync(`${OUT}/open`, { recursive: true });
 const browser = await chromium.launch({
+    channel: process.env.AUDIT_CHANNEL, // e.g. chrome, to use the installed one
     args: SHOTS
         ? ['--use-angle=gl', '--ignore-gpu-blocklist']
         : ['--disable-3d-apis'],

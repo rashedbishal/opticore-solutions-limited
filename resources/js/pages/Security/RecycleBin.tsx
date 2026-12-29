@@ -1,6 +1,8 @@
+import type { PagerInfo } from '@/components/Admin/Pager';
 import { Head, Link, router } from '@inertiajs/react';
 import { QUIET } from '@/cms-glass/buttons';
 import { securityLayout } from '@/cms-glass/securityLayout';
+import Pager from '@/components/Admin/Pager';
 import { askWhy } from '@/lib/ask';
 
 interface Props {
@@ -12,9 +14,39 @@ interface Props {
         deleted: string;
         erasable?: boolean;
     }[];
+    pages: PagerInfo;
 }
 
-export default function RecycleBin({ records }: Props) {
+// Asks until the reason is long enough (or the person cancels): a short one must not just close the box.
+async function erase(type: string, id: string) {
+    let detail = 'It cannot be undone. Write at least 5 characters.';
+
+    for (;;) {
+        const reason = await askWhy('Why erase this for good?', {
+            detail,
+            yes: 'Erase',
+            danger: true,
+        });
+
+        if (reason === null) {
+            return;
+        }
+
+        if (reason.trim().length >= 5) {
+            router.delete(`/screen/recycle-bin/${type}/${id}`, {
+                data: { reason },
+                preserveScroll: true,
+            });
+
+            return;
+        }
+
+        detail =
+            'That reason is too short. Write at least 5 characters. It cannot be undone.';
+    }
+}
+
+export default function RecycleBin({ records, pages }: Props) {
     return (
         <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-foreground">
             <Head title="Recycle bin" />
@@ -29,7 +61,7 @@ export default function RecycleBin({ records }: Props) {
                         key={`${r.type}-${r.id}`}
                         className="neo-panel flex items-center gap-3 rounded-2xl p-4"
                     >
-                        <span className="flex-1">
+                        <span className="min-w-0 flex-1 break-words">
                             <strong>{r.name}</strong> · {r.kind}
                             <span className="block text-xs text-theme-muted">
                                 deleted {r.deleted}
@@ -52,26 +84,7 @@ export default function RecycleBin({ records }: Props) {
                             <button
                                 type="button"
                                 className="rounded-lg border border-red-500/40 px-3 py-1 text-xs font-bold text-red-500"
-                                onClick={async () => {
-                                    const reason = await askWhy(
-                                        'Why erase this for good?',
-                                        {
-                                            detail: 'It cannot be undone. Write at least 5 characters.',
-                                            yes: 'Erase',
-                                            danger: true,
-                                        },
-                                    );
-
-                                    if (reason && reason.trim().length >= 5) {
-                                        router.delete(
-                                            `/screen/recycle-bin/${r.type}/${r.id}`,
-                                            {
-                                                data: { reason },
-                                                preserveScroll: true,
-                                            },
-                                        );
-                                    }
-                                }}
+                                onClick={() => void erase(r.type, r.id)}
                             >
                                 Erase
                             </button>
@@ -79,6 +92,7 @@ export default function RecycleBin({ records }: Props) {
                     </li>
                 ))}
             </ul>
+            <Pager pages={pages} url="/screen/recycle-bin" />
             <Link href="/admin" className={`${QUIET} mt-6`}>
                 ← Back
             </Link>

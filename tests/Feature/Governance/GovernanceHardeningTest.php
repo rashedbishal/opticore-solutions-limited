@@ -175,3 +175,21 @@ it('asks for the password again before settings, reason rules or logs are change
     ['DELETE', '/admin/application-log/entries'],
     ['DELETE', '/admin/application-log'],
 ]);
+
+it('asks for the password again before the database backup is handed over', function () {
+    config(['security.confirm_sensitive' => true]);
+    $zip = tempnam(sys_get_temp_dir(), 'backup');
+    file_put_contents($zip, 'zip');
+    $this->mock(DatabaseBackupService::class)->shouldReceive('createZipArchive')->once()->andReturn($zip);
+    $this->actingAs($this->mother, 'admin');
+    $exports = fn (): int => DB::connection('admin')->table('audit_logs')->where('action', 'exported')->count();
+
+    // the button (fetched in the background) is told to ask; a plain visit goes to the password page
+    $this->get('/admin/configuration/backup', ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'])->assertStatus(423)->assertJson(['password_confirmation_required' => true]);
+    $this->flushHeaders()->get('/admin/configuration/backup')->assertRedirect('/screen/confirm-password');
+    expect($exports())->toBe(0);
+
+    $this->withSession(['password_confirmed_for_'.$this->mother->id => now()->getTimestamp()])
+        ->get('/admin/configuration/backup')->assertOk()->assertDownload(basename($zip));
+    expect($exports())->toBe(1);
+});

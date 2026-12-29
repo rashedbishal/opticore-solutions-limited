@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
+import { confirmPasswordThen } from '@/lib/confirmPassword';
 
 const listeners: Record<string, (event: unknown) => void> = {};
 
@@ -56,5 +57,32 @@ describe('PasswordConfirmModal', () => {
             data: { amount: 500 },
             onSuccess,
         });
+    });
+
+    it('runs a download again once the password is confirmed, and not before', async () => {
+        const retry = vi.fn();
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValueOnce({ ok: false, status: 422 })
+                .mockResolvedValueOnce({ ok: true, status: 200 }),
+        );
+        render(<PasswordConfirmModal />);
+
+        act(() => confirmPasswordThen(retry));
+        await userEvent.type(
+            await screen.findByLabelText('Your password'),
+            'wrong{enter}',
+        );
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'That password is not right.',
+        );
+        expect(retry).not.toHaveBeenCalled();
+
+        await userEvent.type(screen.getByLabelText('Your password'), '{enter}');
+
+        await waitFor(() => expect(retry).toHaveBeenCalledOnce());
     });
 });

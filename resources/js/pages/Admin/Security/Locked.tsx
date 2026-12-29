@@ -13,7 +13,7 @@ export default function Locked({
             {accounts.length === 0 && <p>No account is locked.</p>}
             {accounts.map((a) => (
                 <p key={a.id} className="flex items-center gap-3">
-                    <span className="flex-1">
+                    <span className="min-w-0 flex-1 break-words">
                         {a.name} · {a.email}
                     </span>
                     <button

@@ -1,6 +1,8 @@
+import type { PagerInfo } from '@/components/Admin/Pager';
 import { Head, router } from '@inertiajs/react';
 import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import { securityLayout } from '@/cms-glass/securityLayout';
+import Pager from '@/components/Admin/Pager';
 
 interface Item {
     id: number;
@@ -11,7 +13,13 @@ interface Item {
     since: string;
 }
 
-export default function EditApprovals({ requests }: { requests: Item[] }) {
+export default function EditApprovals({
+    requests,
+    pages,
+}: {
+    requests: Item[];
+    pages: PagerInfo;
+}) {
     return (
         <div className="mx-auto max-w-xl px-4 py-16 text-sm text-foreground">
             <Head title="Changes waiting for approval" />
@@ -60,6 +68,7 @@ export default function EditApprovals({ requests }: { requests: Item[] }) {
                     </li>
                 ))}
             </ul>
+            <Pager pages={pages} url="/screen/edit-approvals" />
             <a href="/admin" className={`${QUIET} mt-6`}>
                 ← Back
             </a>

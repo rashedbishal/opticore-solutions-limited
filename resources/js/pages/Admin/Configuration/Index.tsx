@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { confirmPasswordThen } from '@/lib/confirmPassword';
 import adminRoutes from '@/routes/admin';
 
 const SECTION_TITLE =
@@ -29,8 +30,20 @@ export default function ConfigurationIndex() {
         try {
             const response = await fetch(
                 adminRoutes.configuration.backup.url(),
-                { headers: { 'X-Requested-With': 'XMLHttpRequest' } },
+                {
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                },
             );
+
+            // the password box takes it from here, then asks for the file again
+            if (response.status === 423) {
+                confirmPasswordThen(() => void handleDownloadBackup());
+
+                return;
+            }
 
             if (!response.ok) {
                 const body = await response.json().catch(() => null);

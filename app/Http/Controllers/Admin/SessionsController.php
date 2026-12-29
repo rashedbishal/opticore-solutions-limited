@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Support\PageNumber;
 use App\Support\Security\Sessions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,23 +18,28 @@ use Inertia\Response;
  */
 class SessionsController extends Controller
 {
+    private const PER_PAGE = 25;
+
     public function index(Request $request): Response
     {
         $admin = $request->user('admin');
         $current = hash('sha256', (string) $request->session()->get(Sessions::KEY));
-        $names = Admin::query()->pluck('name', 'id');
+        $open = fn () => DB::connection('admin')->table('admin_sessions')->whereNull('ended_at')->where('last_seen_at', '>=', now()->subDays(14))
+            ->when(! $this->isSuper($admin), fn ($q) => $q->where('admin_id', $admin->getKey()));
+        $pages = PageNumber::of($request, $open()->count(), self::PER_PAGE);
+        $sessions = $open()->orderByDesc('last_seen_at')->orderByDesc('id')->forPage($pages['page'], self::PER_PAGE)->get();
+        $names = Admin::query()->whereIn('id', $sessions->pluck('admin_id')->unique())->pluck('name', 'id');
 
         return Inertia::render('Security/Sessions', [
-            'sessions' => DB::connection('admin')->table('admin_sessions')->whereNull('ended_at')->where('last_seen_at', '>=', now()->subDays(14))
-                ->when(! $this->isSuper($admin), fn ($q) => $q->where('admin_id', $admin->getKey()))
-                ->orderByDesc('last_seen_at')->limit(100)->get()->map(fn ($s): array => [
-                    'id' => $s->id,
-                    'who' => $names[$s->admin_id] ?? '?',
-                    'device' => $s->user_agent,
-                    'ip' => $s->ip_address,
-                    'last' => Carbon::parse($s->last_seen_at)->timezone('Asia/Dhaka')->format('d M H:i'),
-                    'current' => $s->token_hash === $current,
-                ])->all(),
+            'sessions' => $sessions->map(fn ($s): array => [
+                'id' => $s->id,
+                'who' => $names[$s->admin_id] ?? '?',
+                'device' => $s->user_agent,
+                'ip' => $s->ip_address,
+                'last' => Carbon::parse($s->last_seen_at)->timezone('Asia/Dhaka')->format('d M H:i'),
+                'current' => $s->token_hash === $current,
+            ])->all(),
+            'pages' => $pages,
         ]);
     }
 

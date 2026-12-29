@@ -95,7 +95,7 @@ function governanceRecords(): array
         'role' => Role::create(['name' => 'Target role', 'guard_name' => 'admin'])->id,
         'employee' => $employee->id,
         'item' => $item,
-        'permission' => insertRow('edit_permissions', ['requester_admin_id' => 999999, 'status' => 'pending'], (new EditPermission)->getConnectionName() ?? config('database.default')),
+        'permission' => insertRow('edit_permissions', ['requester_admin_id' => 999999, 'status' => 'pending', 'created_at' => now()], (new EditPermission)->getConnectionName() ?? config('database.default')),
     ];
 }
 
@@ -149,6 +149,11 @@ it('refuses everyone who may not use a Governance route, and lets the others in'
         $status = $this->actingAs($admin, 'admin')->call($method, $url)->status();
         // "not found" for a made-up record and "fill this in" both mean the person got past the door
         $refused = $status === 403;
+
+        // a page that breaks has not shown who it is for (the backup is made to fail on purpose here)
+        if ($status >= 500 && $name !== 'admin.configuration.backup') {
+            $wrong[] = "{$method} {$url} broke with {$status}";
+        }
 
         if ($refused === $allowed($rule)) {
             $wrong[] = "{$method} {$url} answered {$status}, but it is for {$rule}";

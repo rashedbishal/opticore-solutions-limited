@@ -29,12 +29,11 @@ class EmergencyController extends Controller
 
         return Inertia::render('Admin/Emergency/Index', [
             'switches' => array_map(fn (string $key): bool => EmergencyControls::on($key), self::SWITCHES),
-            'employees' => Employee::query()->whereIn('status', ['active', 'offboarding'])->with('account')->orderBy('full_name')->get()->map(fn (Employee $e): array => [
-                'id' => $e->id,
-                'name' => $e->full_name,
-                'suspended' => $e->account?->disabled_at !== null,
-                'reason' => $e->account?->suspension_reason,
-            ])->all(),
+            // one joined read of the four values shown, not a model for each person and their account
+            'employees' => Employee::query()->whereIn('employees.status', ['active', 'offboarding'])
+                ->leftJoin('admins', 'admins.id', '=', 'employees.admin_id')->orderBy('employees.full_name')->toBase()
+                ->get(['employees.id', 'employees.full_name', 'admins.disabled_at', 'admins.suspension_reason'])
+                ->map(fn (object $e): array => ['id' => $e->id, 'name' => $e->full_name, 'suspended' => $e->disabled_at !== null, 'reason' => $e->suspension_reason])->all(),
         ]);
     }
 

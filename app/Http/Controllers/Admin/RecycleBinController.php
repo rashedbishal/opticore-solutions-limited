@@ -14,6 +14,7 @@ use App\Models\Quotation;
 use App\Models\Service;
 use App\Models\ServiceOrder;
 use App\Models\User;
+use App\Support\PageNumber;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -29,6 +30,8 @@ use Inertia\Response;
  */
 class RecycleBinController extends Controller
 {
+    private const PER_PAGE = 25;
+
     /** @var array<string, array{0: class-string<Model>, 1: string, 2: string}> type => [model, label, name column] */
     private const TYPES = [
         'company' => [Company::class, 'Client company', 'name'],
@@ -50,17 +53,31 @@ class RecycleBinController extends Controller
     public function index(Request $request): Response
     {
         $this->onlySuper($request);
+
+        $query = fn (string $model): Builder => $this->trashed($model)->when($model === User::class, fn ($q) => $q->where('email', 'not like', 'anonymised-%'));
+        $total = 0;
+
+        foreach (self::TYPES as [$model]) {
+            $total += $query($model)->count();
+        }
+
+        $pages = PageNumber::of($request, $total, self::PER_PAGE);
         $rows = [];
 
+        // The kinds live in two databases, so no one query can sort them: the newest of each kind up to the end of
+        // this page are put together, and the page is cut from that.
         foreach (self::TYPES as $type => [$model, $label, $column]) {
-            foreach ($this->trashed($model)->when($model === User::class, fn ($q) => $q->where('email', 'not like', 'anonymised-%'))->latest('deleted_at')->limit(50)->get() as $record) {
-                $rows[] = ['type' => $type, 'id' => (string) $record->getKey(), 'kind' => $label, 'name' => (string) ($record->getAttribute($column) ?? $record->getKey()), 'deleted' => (string) $record->getAttribute('deleted_at'), 'erasable' => in_array($type, self::ERASABLE, true)];
+            $key = (new $model)->getKeyName();
+
+            // plain rows: a late page reads thousands, and building a model for each is what made it slow
+            foreach ($query($model)->orderByDesc('deleted_at')->orderByDesc($key)->limit($pages['page'] * self::PER_PAGE)->toBase()->get(array_unique([$key, $column, 'deleted_at'])) as $record) {
+                $rows[] = ['type' => $type, 'id' => (string) $record->{$key}, 'kind' => $label, 'name' => (string) ($record->{$column} ?? $record->{$key}), 'deleted' => (string) $record->deleted_at, 'erasable' => in_array($type, self::ERASABLE, true)];
             }
         }
 
-        usort($rows, fn (array $a, array $b): int => $b['deleted'] <=> $a['deleted']);
+        usort($rows, fn (array $a, array $b): int => [$b['deleted'], $a['type'], $b['id']] <=> [$a['deleted'], $b['type'], $a['id']]);
 
-        return Inertia::render('Security/RecycleBin', ['records' => $rows]);
+        return Inertia::render('Security/RecycleBin', ['records' => array_slice($rows, ($pages['page'] - 1) * self::PER_PAGE, self::PER_PAGE), 'pages' => $pages]);
     }
 
     public function restore(Request $request, string $type, string $id): RedirectResponse

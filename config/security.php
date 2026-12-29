@@ -53,4 +53,7 @@ return [
         'admin.storage-cleanup.*',
         'screen.recycle-bin.erase',
     ],
+
+    // Downloads that ask for the password too: these hand over everything.
+    'sensitive_downloads' => ['admin.configuration.backup'],
 ];
