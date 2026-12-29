@@ -1,7 +1,7 @@
 /*
  * The stories the drawings tell (art.tsx). Transform, opacity and colour only.
- * Every loop opens and closes on the finished picture. Reduced motion switches
- * them all off (start-services.css).
+ * Every loop opens and closes on the finished picture. Reduced motion swaps
+ * them for a gentle float (start-services.css).
  */
 .osl-art [class] {
     --loop: 10s;

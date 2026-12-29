@@ -76,7 +76,6 @@ export default function StartServicesDemo() {
     const [slug, setSlug] = useState(() => slugFromHash(services));
     const activeIndex = services.findIndex((service) => service.slug === slug);
     const active = services[activeIndex];
-    const total = services.reduce((sum, s) => sum + s.items.length, 0);
     // The contact tile counts too.
     const count = services.length + 1;
     const grid = useRef<HTMLDivElement>(null);
@@ -288,20 +287,15 @@ export default function StartServicesDemo() {
                             href="/old-web/contact"
                             style={{ '--i': services.length } as CSSProperties}
                         >
-                            <span
-                                className="osl-count"
-                                style={{ '--total': total } as CSSProperties}
-                                aria-hidden="true"
-                            />
-                            <span className="osl-sr">{total}</span>
-                            <span className="osl-tile-line">
-                                services across {services.length}{' '}
-                                {services.length === 1
-                                    ? 'discipline'
-                                    : 'disciplines'}
-                            </span>
                             <span className="osl-tile-name">
-                                Not sure? Ask us
+                                Not sure what you need?
+                            </span>
+                            <span className="osl-tile-line">
+                                Tell us about your project and we’ll help you
+                                choose the right service.
+                            </span>
+                            <span className="osl-tile-ask">
+                                Contact us <ArrowUpRight aria-hidden="true" />
                             </span>
                         </a>
                     </div>

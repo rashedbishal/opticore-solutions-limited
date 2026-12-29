@@ -290,19 +290,44 @@
     contain: layout;
 }
 
-.osl-count {
-    flex: none;
-    font-size: min(calc(var(--h) * 0.36), calc(var(--w) * 0.3));
-    font-weight: 700;
-    letter-spacing: -0.06em;
-    line-height: 0.95;
+/* The contact tile has no drawing: its question gets the room instead. */
+.osl-bento [data-roomy] [data-tile='count'] .osl-tile-name {
+    font-size: calc(var(--name) * 1.3);
 }
 
-.osl-bento [data-tile='count'] .osl-tile-name {
+/* what pressing the tile does, spelled out */
+.osl-tile-ask {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25em;
     margin-top: auto;
-    padding: 0;
+    font-size: var(--name);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
     text-decoration: underline;
     text-underline-offset: 0.25em;
+}
+
+.osl-tile-ask svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
+}
+
+/* too small for both: the action alone */
+.osl-grid:not([data-arrow]) [data-tile='count'] .osl-tile-name {
+    display: none;
+}
+
+.osl-grid:not([data-arrow]) .osl-tile-ask {
+    margin-block: auto;
+    font-size: min(var(--name), calc(var(--w) / 7));
+}
+
+.osl-grid:not([data-arrow]) .osl-tile-ask svg {
+    display: none;
 }
 
 .osl-grid:not([data-art]) .osl-art {
@@ -572,11 +597,54 @@
 
 /* The drawings' own stories are in scenes.css. */
 
+/*
+ * Reduced motion: the stories, slides and zooms stop, and each drawing shows
+ * its finished picture. What is left is calm: tiles fade in, and the parts of a
+ * drawing float a few pixels. `translate` only, so nothing hidden is revealed.
+ */
 @media (prefers-reduced-motion: reduce) {
     .osl-bento,
     .osl-bento * {
         animation: none !important;
         transition: none !important;
+    }
+
+    .osl-bento :is(.osl-tile, .osl-sheet) {
+        animation: osl-fade 0.6s ease both !important;
+    }
+
+    .osl-bento .osl-grid > [data-play] .osl-art [class],
+    .osl-bento .osl-sheet .osl-art [class] {
+        animation: osl-float 5s ease-in-out infinite !important;
+    }
+
+    .osl-bento .osl-art [class]:nth-child(3n + 1) {
+        animation-delay: -1.7s !important;
+    }
+
+    .osl-bento .osl-art [class]:nth-child(3n + 2) {
+        animation-delay: -3.4s !important;
+    }
+
+    /* the tiles waiting their turn: the drawing drifts as a whole */
+    .osl-bento .osl-grid > :not([data-play]) .osl-art {
+        animation: osl-float 7s calc(var(--i) * -370ms) ease-in-out infinite !important;
+    }
+
+    .osl-bento .osl-home[inert] * {
+        animation-play-state: paused !important;
+    }
+}
+
+@keyframes osl-float {
+    50% {
+        translate: 0 -5px;
+    }
+}
+
+@keyframes osl-fade {
+    from {
+        opacity: 0;
     }
 }
 
@@ -586,27 +654,13 @@
 }
 
 /* ---------- arrival: the parts of each tile, in turn ---------- */
-.osl-grid :is(.osl-tile-name, .osl-tile-line, .osl-tile-go, .osl-count) {
+.osl-grid :is(.osl-tile-name, .osl-tile-line, .osl-tile-go, .osl-tile-ask) {
     animation: osl-up 0.7s var(--ease) both;
     animation-delay: calc(var(--i) * var(--step) + 0.5s);
 }
 
 .osl-grid .osl-tile-line {
     animation-delay: calc(var(--i) * var(--step) + 0.6s);
-}
-
-@property --shown {
-    syntax: '<integer>';
-    inherits: false;
-    initial-value: 0;
-}
-
-.osl-count::after {
-    --shown: var(--total);
-    counter-reset: shown var(--shown);
-    content: counter(shown);
-    font-variant-numeric: tabular-nums;
-    animation: osl-count 1.4s 1.3s var(--ease) both;
 }
 
 .osl-sr {
@@ -709,10 +763,4 @@
 
 .osl-sheet li:hover::before {
     width: 2rem;
-}
-
-@keyframes osl-count {
-    from {
-        --shown: 0;
-    }
 }
