@@ -1,0 +1,404 @@
+/*
+ * The sub service details page. Everything is sized in em from one fluid size
+ * on .osd, so it reads the same from a small phone to 4K. Classes are prefixed
+ * osd; no html/body/@theme rules. Palettes and drawings: start-services.css.
+ */
+.osd {
+    --navy: #080b3a;
+    --slate: #5a627a;
+    --cloud: #f2f4f8;
+    --blue: #2452d9;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --edge: #e4e7f0;
+    min-height: 100dvh;
+    padding: 0 max(1.25em, env(safe-area-inset-right)) 4em
+        max(1.25em, env(safe-area-inset-left));
+    background: #fff;
+    color: var(--navy);
+    font-family: 'OSL Bento SF', system-ui, sans-serif;
+    font-size: clamp(16px, 0.6vw + 8px, 30px);
+    line-height: 1.5;
+}
+
+.osd :is(h1, h2, h3, p, ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.osd :is(h1, h2, h3) {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.osd h2 {
+    font-size: 1.6em;
+}
+
+.osd button {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.osd :is(a, button):focus-visible {
+    outline: 3px solid #13a9e9;
+    outline-offset: 2px;
+}
+
+.osd svg.lucide {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.osd-top,
+.osd-main {
+    width: min(100%, 68em);
+    margin: 0 auto;
+}
+
+.osd-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75em;
+    padding: max(1em, env(safe-area-inset-top)) 0 0.5em;
+}
+
+.osd-logo {
+    display: flex;
+    height: 2.5em;
+}
+
+.osd-logo img {
+    width: auto;
+    height: 100%;
+}
+
+.osd-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75em;
+    padding: 0 1.1em;
+    border-radius: 3em;
+    background: var(--cloud);
+    color: inherit;
+    text-decoration: none;
+}
+
+.osd-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5em;
+    padding-top: 1.5em;
+}
+
+.osd-main > * {
+    animation: osd-up 0.6s var(--ease) both;
+}
+
+.osd-hero {
+    display: grid;
+    align-items: center;
+    gap: 2em;
+}
+
+.osd-kicker {
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.osd h1 {
+    margin: 0.15em 0 0.35em;
+    font-size: clamp(2.1em, 7vw, 3.4em);
+    font-weight: 700;
+}
+
+.osd-lead {
+    font-size: 1.2em;
+}
+
+.osd-overview {
+    margin-top: 0.8em !important;
+    color: var(--slate);
+    white-space: pre-line;
+}
+
+.osd-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 3em;
+    margin-top: 1.4em;
+    padding: 0 1.5em;
+    border-radius: 3em;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.osd-art {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    padding: 1.5em;
+    border-radius: 2em;
+    background: var(--bg);
+}
+
+.osd-art .osl-art {
+    margin: 0;
+}
+
+.osd-includes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr));
+    gap: 0.6em;
+    margin-top: 1em !important;
+}
+
+.osd-includes li {
+    display: flex;
+    gap: 0.6em;
+    padding: 0.85em 1em;
+    border-radius: 1em;
+    background: var(--cloud);
+}
+
+.osd li svg.lucide-check {
+    margin-top: 0.2em;
+    color: var(--blue);
+}
+
+.osd-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+    gap: 1.5em;
+    margin-top: 1.2em !important;
+    counter-reset: step;
+}
+
+.osd-steps li {
+    border-top: 2px solid var(--edge);
+    padding-top: 0.9em;
+    counter-increment: step;
+}
+
+.osd-steps li::before {
+    content: counter(step, decimal-leading-zero);
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.osd-steps p {
+    margin-top: 0.3em;
+    color: var(--slate);
+    font-size: 0.93em;
+}
+
+#packages {
+    scroll-margin-top: 1em;
+}
+
+.osd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+}
+
+.osd-for {
+    color: var(--slate);
+}
+
+.osd-for a {
+    display: inline-block;
+    padding: 0.6em 0;
+    color: var(--blue);
+}
+
+.osd-packs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+    gap: 1em;
+    margin-top: 1.4em !important;
+}
+
+.osd-packs > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9em;
+    padding: 1.6em;
+    border: 2px solid var(--edge);
+    border-radius: 1.6em;
+    transition:
+        border-color 0.3s,
+        translate 0.3s var(--ease),
+        box-shadow 0.3s;
+}
+
+.osd-packs > li:hover {
+    translate: 0 -4px;
+    box-shadow: 0 1.5em 2em -1.5em rgb(8 11 58 / 0.35);
+}
+
+.osd-packs > li[data-on],
+.osd-custom[data-on] {
+    border-color: var(--blue);
+}
+
+.osd-packs h3 {
+    font-size: 1.25em;
+}
+
+.osd-summary {
+    color: var(--slate);
+}
+
+.osd-price {
+    font-size: 2em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.osd-price[data-none] {
+    font-size: 1.25em;
+}
+
+.osd-terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em 1.2em;
+    font-size: 0.93em;
+    font-weight: 500;
+}
+
+.osd-terms span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.osd-packs ul {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.45em;
+}
+
+.osd-packs ul li {
+    display: flex;
+    gap: 0.55em;
+}
+
+.osd-packs button,
+.osd-custom button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    min-height: 3em;
+    padding: 0 1.4em;
+    border-radius: 3em;
+    background: var(--cloud);
+    color: var(--navy);
+    font-weight: 600;
+    transition:
+        background-color 0.25s,
+        color 0.25s,
+        scale 0.2s;
+}
+
+.osd-packs button:hover,
+.osd-custom button:hover,
+.osd-packs button[aria-pressed='true'],
+.osd-custom button[aria-pressed='true'] {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osd :is(.osd-packs, .osd-custom) button:active {
+    scale: 0.97;
+}
+
+.osd-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    margin-top: 1em;
+    padding: 1.4em 1.6em;
+    border: 2px dashed var(--edge);
+    border-radius: 1.6em;
+}
+
+.osd-custom p {
+    color: var(--slate);
+}
+
+.osd-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    margin-top: 1em !important;
+}
+
+.osd-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75em;
+    padding: 0.4em 1.1em;
+    border: 1px solid var(--edge);
+    border-radius: 3em;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.25s;
+}
+
+.osd-more a:hover {
+    background: var(--cloud);
+}
+
+@media (min-width: 760px) {
+    .osd-hero {
+        grid-template-columns: 1.05fr 1fr;
+    }
+}
+
+@media (max-width: 759px) {
+    .osd-custom button {
+        width: 100%;
+    }
+}
+
+@keyframes osd-up {
+    from {
+        opacity: 0;
+        translate: 0 1em;
+    }
+}
+
+/* as on the services page: the stories stop, the parts float a few pixels */
+@media (prefers-reduced-motion: reduce) {
+    .osd,
+    .osd * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .osd .osd-art .osl-art [class] {
+        animation: osl-float 5s ease-in-out infinite !important;
+    }
+}

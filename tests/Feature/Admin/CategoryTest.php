@@ -552,3 +552,33 @@ it('rejects a scene or tile colour that does not exist', function () {
 it('sends the old Design Lab address to the services page', function () {
     $this->get('/design-lab/start-services')->assertRedirect('/start-services')->assertStatus(301);
 });
+
+it('shows each sub service on its own page with the packages the CMS holds', function () {
+    $admin = Admin::motherAdmin() ?? Admin::factory()->create(['is_super_admin' => true]);
+    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+
+    $this->actingAs($admin, 'admin')
+        ->put(route('admin.categories.update', $category), [
+            'label' => $category->label,
+            'sub_services' => [[
+                'title' => 'Logo Design',
+                'description' => 'A mark of your own.',
+                'includes' => "Vector files\n\n Colour guide ",
+                'packages' => ['basic' => ['price_company' => '900', 'price_individual' => '500', 'features' => 'One concept']],
+            ]],
+        ])
+        ->assertRedirect(route('admin.categories.index'));
+
+    auth('admin')->logout();
+
+    $this->get('/start-services/graphic-design/logo-design?for=company')
+        ->assertInertia(fn ($page) => $page
+            ->component('StartServiceDetail')
+            ->where('service.includes', ['Vector files', 'Colour guide'])
+            ->where('service.packages.0.price', ['individual' => '500', 'company' => '900'])
+            ->where('service.packages.0.features', ['One concept'])
+            ->where('service.packages.2.price.company', ''));
+
+    $this->get('/start-services/graphic-design/nothing-here')->assertNotFound();
+    $this->get('/start-services/nothing/logo-design')->assertNotFound();
+});

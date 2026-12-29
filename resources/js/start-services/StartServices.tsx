@@ -6,7 +6,7 @@
  */
 import type { Service } from './data';
 import type { CSSProperties } from 'react';
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import {
     useEffect,
@@ -178,7 +178,11 @@ export default function StartServices() {
         };
         const escape = (event: KeyboardEvent) => {
             if (event.key === 'Escape' && window.location.hash) {
-                window.history.pushState(window.history.state, '', here);
+                window.history.pushState(
+                    window.history.state,
+                    '',
+                    here + window.location.search,
+                );
                 onHistory();
             }
         };
@@ -349,10 +353,16 @@ export default function StartServices() {
                             >
                                 {active.items.map((item, i) => (
                                     <li
-                                        key={item.name}
+                                        key={item.slug}
                                         style={{ '--i': i } as CSSProperties}
                                     >
-                                        <h3>{item.name}</h3>
+                                        <h3>
+                                            <Link
+                                                href={`/start-services/${active.slug}/${item.slug}${window.location.search}`}
+                                            >
+                                                {item.name}
+                                            </Link>
+                                        </h3>
                                         <p>{item.line}</p>
                                     </li>
                                 ))}

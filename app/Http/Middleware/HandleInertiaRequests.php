@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
         'orders/*',
         // sizes itself from the window, so there is nothing to render on the server
         'start-services',
+        'start-services/*',
     ];
 
     /**

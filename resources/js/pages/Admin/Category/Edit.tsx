@@ -53,6 +53,33 @@ interface PortfolioItem {
     image_url: string;
 }
 
+const PACKAGE_TIERS = ['basic', 'advanced', 'premium'] as const;
+
+const PACKAGE_FIELDS = [
+    { key: 'summary', label: 'One-line summary' },
+    { key: 'price_individual', label: 'Price for individuals' },
+    { key: 'price_company', label: 'Price for companies' },
+    { key: 'delivery', label: 'Delivery time' },
+    { key: 'revisions', label: 'Revisions' },
+] as const;
+
+type PackageKey = (typeof PACKAGE_FIELDS)[number]['key'] | 'features';
+
+type Packages = Partial<
+    Record<
+        (typeof PACKAGE_TIERS)[number],
+        Partial<Record<PackageKey, string | null>> | null
+    >
+>;
+
+interface SubService {
+    title: string;
+    description: string;
+    overview?: string | null;
+    includes?: string | null;
+    packages?: Packages | null;
+}
+
 interface CategoryData {
     id: number;
     slug: string;
@@ -70,7 +97,7 @@ interface CategoryData {
     long_description: string | null;
     is_active: boolean;
     headings: Headings;
-    sub_services: TitledItem[];
+    sub_services: SubService[];
     reasons: TitledItem[];
     process: TitledItem[];
     portfolio_items: PortfolioItem[];
@@ -723,6 +750,21 @@ export default function CategoryEdit({
                     onAdd={subServiceHandlers.add}
                     onRemove={subServiceHandlers.remove}
                     onUpdate={subServiceHandlers.update}
+                    extra={(index) => (
+                        <SubServiceDetails
+                            item={data.sub_services[index]}
+                            onChange={(change) =>
+                                setData(
+                                    'sub_services',
+                                    data.sub_services.map((item, i) =>
+                                        i === index
+                                            ? { ...item, ...change }
+                                            : item,
+                                    ),
+                                )
+                            }
+                        />
+                    )}
                 />
 
                 <TitledListSection
@@ -1203,7 +1245,9 @@ function TitledListSection({
     onAdd,
     onRemove,
     onUpdate,
+    extra,
 }: {
+    extra?: (index: number) => ReactNode;
     title: string;
     description: string;
     items: TitledItem[];
@@ -1270,6 +1314,7 @@ function TitledListSection({
                                 placeholder="Description"
                                 className="block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
                             />
+                            {extra?.(index)}
                         </div>
                     </div>
                 ))}
@@ -1289,6 +1334,104 @@ function TitledListSection({
                 Save these with the blue tick above.
             </p>
         </div>
+    );
+}
+
+const FIELD =
+    'block w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5';
+
+/** What a sub service's own page shows under Start Now. Anything left empty is left out there. */
+function SubServiceDetails({
+    item,
+    onChange,
+}: {
+    item: SubService;
+    onChange: (change: Partial<SubService>) => void;
+}) {
+    return (
+        <details className="rounded-lg border border-white/8 px-3 py-2">
+            <summary className="cursor-pointer py-1 text-sm text-zinc-300">
+                Details page and packages
+            </summary>
+            <div className="mt-3 space-y-3">
+                <label className="block text-xs text-zinc-400">
+                    Overview
+                    <textarea
+                        rows={4}
+                        maxLength={3000}
+                        value={item.overview ?? ''}
+                        onChange={(e) => onChange({ overview: e.target.value })}
+                        className={`mt-1 ${FIELD}`}
+                    />
+                </label>
+                <label className="block text-xs text-zinc-400">
+                    What is included (one per line)
+                    <textarea
+                        rows={4}
+                        maxLength={2000}
+                        value={item.includes ?? ''}
+                        onChange={(e) => onChange({ includes: e.target.value })}
+                        className={`mt-1 ${FIELD}`}
+                    />
+                </label>
+                <div className="grid gap-3 lg:grid-cols-3">
+                    {PACKAGE_TIERS.map((tier) => {
+                        const pack = item.packages?.[tier] ?? {};
+                        const set = (key: PackageKey, value: string) =>
+                            onChange({
+                                packages: {
+                                    ...item.packages,
+                                    [tier]: { ...pack, [key]: value },
+                                },
+                            });
+
+                        return (
+                            <fieldset
+                                key={tier}
+                                className="space-y-2 rounded-lg border border-white/8 p-3"
+                            >
+                                <legend className="px-1 text-sm text-white capitalize">
+                                    {tier}
+                                </legend>
+                                {PACKAGE_FIELDS.map((field) => (
+                                    <label
+                                        key={field.key}
+                                        className="block text-xs text-zinc-400"
+                                    >
+                                        {field.label}
+                                        <input
+                                            type="text"
+                                            maxLength={
+                                                field.key === 'summary'
+                                                    ? 200
+                                                    : 40
+                                            }
+                                            value={pack[field.key] ?? ''}
+                                            onChange={(e) =>
+                                                set(field.key, e.target.value)
+                                            }
+                                            className={`mt-1 ${FIELD}`}
+                                        />
+                                    </label>
+                                ))}
+                                <label className="block text-xs text-zinc-400">
+                                    Features (one per line)
+                                    <textarea
+                                        rows={4}
+                                        maxLength={1000}
+                                        value={pack.features ?? ''}
+                                        onChange={(e) =>
+                                            set('features', e.target.value)
+                                        }
+                                        className={`mt-1 ${FIELD}`}
+                                    />
+                                </label>
+                            </fieldset>
+                        );
+                    })}
+                </div>
+            </div>
+        </details>
     );
 }
 

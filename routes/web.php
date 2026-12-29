@@ -268,6 +268,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
 
     // Where Start Now leads, after Company or Individual (resources/js/start-services).
     Route::get('/start-services', fn () => Inertia::render('StartServices', ['services' => Category::startServices()]))->name('startServices');
+    Route::get('/start-services/{category}/{service}', fn (string $category, string $service) => Inertia::render('StartServiceDetail', Category::startServiceDetail($category, $service) ?? abort(404)))->name('startServiceDetail');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.

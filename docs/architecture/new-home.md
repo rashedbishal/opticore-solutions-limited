@@ -14,5 +14,10 @@
 
 The Company and Individual pills are plain links to `/start-services` (an Inertia page, `pages/StartServices.tsx`, code in
 `resources/js/start-services/`, client-rendered). Its tiles are the active categories in CMS order (`Category::startServices()`);
-each category's animated scene and tile colour are chosen on its edit page, or automatically. The choice of customer type
-is not passed on.
+each category's animated scene and tile colour are chosen on its edit page, or automatically. The pills add `?for=company` or `?for=individual`, which is carried to the details pages.
+
+A sub service in an opened tile leads to `/start-services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`,
+`Category::startServiceDetail()`). Its overview, included list and Basic / Advanced / Premium packages (with separate
+individual and company prices) are stored inside `categories.sub_services` and edited under each Capability on the
+category's edit page; empty fields are left out. "How it works" is the category's Process list. The sub service's address
+comes from its title, so renaming it changes the address. Choosing a package only marks it for now.

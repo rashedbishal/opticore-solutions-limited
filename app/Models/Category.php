@@ -9,7 +9,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
+/**
+ * @property array<int, array<string, mixed>>|null $sub_services
+ */
 class Category extends Model
 {
     use Auditable, HasFactory;
@@ -288,7 +292,7 @@ class Category extends Model
     /**
      * The tiles of the "Start now" services page: every active category in the CMS order.
      *
-     * @return list<array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{name: string, line: string}>}>
+     * @return list<array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string}>}>
      */
     public static function startServices(): array
     {
@@ -297,23 +301,101 @@ class Category extends Model
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(fn (self $category) => [
-                'slug' => $category->slug,
-                'name' => $category->label,
-                'line' => (string) $category->description,
-                'scene' => $category->scene,
-                'color' => $category->tile_color,
-                'icon' => IconCatalogue::svg($category->icon),
-                'items' => collect($category->sub_services ?? [])
-                    ->map(fn ($item) => [
-                        'name' => (string) data_get($item, 'title'),
-                        'line' => (string) data_get($item, 'description'),
-                    ])
-                    ->values()
-                    ->all(),
-            ])
+            ->map(fn (self $category) => $category->startService())
             ->values()
             ->all();
+    }
+
+    /** The package sizes a sub service can be bought in; a custom quote sits beside them. */
+    public const PACKAGE_TIERS = ['basic', 'advanced', 'premium'];
+
+    /**
+     * One sub service's details page, or null when there is no such page.
+     *
+     * @return array{category: array<string, mixed>, position: int, service: array<string, mixed>, steps: list<array{name: string, line: string}>}|null
+     */
+    public static function startServiceDetail(string $categorySlug, string $serviceSlug): ?array
+    {
+        $categories = self::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+        $position = $categories->search(fn (self $category) => $category->slug === $categorySlug);
+
+        if ($position === false) {
+            return null;
+        }
+
+        $category = $categories[$position];
+        $tile = $category->startService();
+        $index = array_search($serviceSlug, array_column($tile['items'], 'slug'), true);
+
+        if ($index === false) {
+            return null;
+        }
+
+        $item = collect($category->sub_services)->values()->all()[$index];
+        $lines = fn (string $key): array => collect(preg_split('/\R/', (string) data_get($item, $key)))
+            ->map(fn (string $line) => trim($line))
+            ->filter()
+            ->values()
+            ->all();
+        $text = fn (string $key): string => trim((string) data_get($item, $key));
+
+        return [
+            'category' => $tile,
+            'position' => (int) $position,
+            'service' => [
+                ...$tile['items'][$index],
+                'overview' => $text('overview'),
+                'includes' => $lines('includes'),
+                'packages' => array_map(fn (string $tier) => [
+                    'tier' => $tier,
+                    'summary' => $text("packages.{$tier}.summary"),
+                    'price' => [
+                        'individual' => $text("packages.{$tier}.price_individual"),
+                        'company' => $text("packages.{$tier}.price_company"),
+                    ],
+                    'delivery' => $text("packages.{$tier}.delivery"),
+                    'revisions' => $text("packages.{$tier}.revisions"),
+                    'features' => $lines("packages.{$tier}.features"),
+                ], self::PACKAGE_TIERS),
+            ],
+            'steps' => collect($category->process ?? [])
+                ->map(fn ($step) => [
+                    'name' => (string) data_get($step, 'title'),
+                    'line' => (string) data_get($step, 'description'),
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /** @return array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string}>} */
+    private function startService(): array
+    {
+        $taken = [];
+        $items = [];
+
+        foreach (collect($this->sub_services)->values()->all() as $index => $item) {
+            $title = (string) data_get($item, 'title');
+            // A title with no latin letters has no slug of its own, and two titles may share one.
+            $slug = Str::slug($title) ?: 'service-'.($index + 1);
+            $slug = in_array($slug, $taken, true) ? $slug.'-'.($index + 1) : $slug;
+            $taken[] = $slug;
+            $items[] = ['slug' => $slug, 'name' => $title, 'line' => (string) data_get($item, 'description')];
+        }
+
+        return [
+            'slug' => $this->slug,
+            'name' => $this->label,
+            'line' => (string) $this->description,
+            'scene' => $this->scene,
+            'color' => $this->tile_color,
+            'icon' => IconCatalogue::svg($this->icon),
+            'items' => $items,
+        ];
     }
 
     /**

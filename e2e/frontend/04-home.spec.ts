@@ -313,7 +313,9 @@ for (const choice of ['company', 'individual']) {
         await page.locator('.om-select').click();
         await page.locator(`.om-pill[data-choice="${choice}"]`).click();
 
-        await expect(page).toHaveURL(/\/start-services$/);
+        await expect(page).toHaveURL(
+            new RegExp(`/start-services\\?for=${choice}$`),
+        );
         await expect(
             page.getByRole('heading', { name: 'Our services' }),
         ).toBeAttached();

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Models\Category;
 use App\Support\IconCatalogue;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -55,6 +56,11 @@ class UpdateCategoryRequest extends FormRequest
             'sub_services' => ['nullable', 'array'],
             'sub_services.*.title' => ['required', 'string', 'max:100'],
             'sub_services.*.description' => ['required', 'string', 'max:500'],
+            // the details page of each sub service; lists are one entry per line
+            'sub_services.*.overview' => ['nullable', 'string', 'max:3000'],
+            'sub_services.*.includes' => ['nullable', 'string', 'max:2000'],
+            'sub_services.*.packages' => ['nullable', 'array'],
+            ...$this->packageRules(),
 
             'reasons' => ['nullable', 'array'],
             'reasons.*.title' => ['required', 'string', 'max:100'],
@@ -69,5 +75,22 @@ class UpdateCategoryRequest extends FormRequest
             'floating_card_description' => ['nullable', 'string', 'max:600'],
             'floating_card_sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ];
+    }
+
+    /** @return array<string, list<string>> */
+    private function packageRules(): array
+    {
+        $rules = [];
+
+        foreach (Category::PACKAGE_TIERS as $tier) {
+            $key = "sub_services.*.packages.{$tier}";
+            $rules[$key] = ['nullable', 'array'];
+
+            foreach (['summary' => 200, 'price_individual' => 40, 'price_company' => 40, 'delivery' => 40, 'revisions' => 40, 'features' => 1000] as $field => $max) {
+                $rules["{$key}.{$field}"] = ['nullable', 'string', "max:{$max}"];
+            }
+        }
+
+        return $rules;
     }
 }
