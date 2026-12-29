@@ -34,7 +34,8 @@ class ScanUploads
             // --stream sends the file's bytes to the scanner. (--fdpass, which hands over an open file instead, fails with
             // "Not a regular file" inside PHP-FPM's sandbox, and the scanner's own message arrives on stdout, not stderr.)
             $process = new Process([$scanner, '--no-summary', '--stream', $file->getRealPath()]);
-            $process->setTimeout(60);
+            // Up to five minutes: the scanner now reads files up to 500 MB, and a big one takes a while.
+            $process->setTimeout(300);
             $process->run();
 
             // 0 clean, 1 infected, anything else means it could not be checked.

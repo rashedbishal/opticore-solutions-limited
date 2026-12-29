@@ -69,6 +69,42 @@ class Category extends Model
     }
 
     /**
+     * What the public service page receives. The ONE place that builds it: the page's controller and the cache warm-up
+     * both store it under the same cache key, and when each had its own copy they drifted apart (the warm-up cached a
+     * Collection and an old address), and the server-rendered page crashed on `service.portfolio.map`.
+     *
+     * @return array<string, mixed>
+     */
+    public function servicePagePayload(): array
+    {
+        return [
+            'name' => $this->label,
+            'shortDescription' => $this->description,
+            'metaTitle' => $this->meta_title,
+            'metaDescription' => $this->meta_description,
+            'ogTitle' => $this->og_title,
+            'ogDescription' => $this->og_description,
+            'longDescription' => $this->long_description,
+            'href' => '/old-web/'.$this->slug,
+            'icon' => $this->icon,
+            'subServices' => $this->sub_services ?? [],
+            'headings' => $this->headings,
+            'reasons' => $this->reasons ?? [],
+            'process' => $this->process ?? [],
+            // a plain list (never a Collection, never keyed): the page calls .map() on it
+            'portfolio' => $this->portfolioItems->map(fn (CategoryPortfolioItem $item): array => [
+                'title' => $item->title,
+                'category' => $item->category,
+                'description' => $item->description,
+                'alt' => $item->alt,
+                'image' => str_starts_with($item->image, '/') || str_starts_with($item->image, 'http')
+                    ? $item->image
+                    : asset('storage/'.$item->image),
+            ])->values()->all(),
+        ];
+    }
+
+    /**
      * Cached category list keyed by slug, in the same shape as the former
      * config('portfolio.categories') array. `icon`/`color` are additive —
      * consumers that only destructure `label`/`description` are unaffected.

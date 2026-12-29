@@ -59,6 +59,17 @@ final class RestoreStatus
         return $status;
     }
 
+    /**
+     * A restore was marked "running", but nothing holds the lock any more: the process doing it died (it was killed, or the
+     * machine restarted). The system drops a file lock by itself the moment its process ends, so a free lock means it is over.
+     */
+    public static function stoppedMidway(): bool
+    {
+        $saved = is_file(self::path()) ? json_decode((string) @file_get_contents(self::path()), true) : null;
+
+        return is_array($saved) && ($saved['state'] ?? null) === self::RUNNING && ! BackupLock::busy();
+    }
+
     public static function active(): bool
     {
         return in_array(self::read()['state'], [self::QUEUED, self::RUNNING], true);

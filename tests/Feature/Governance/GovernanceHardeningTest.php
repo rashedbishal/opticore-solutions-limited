@@ -13,6 +13,7 @@ use App\Support\Backup\RestoreStatus;
 use App\Support\DatabaseBackupService;
 use App\Support\ModuleFlags;
 use App\Support\StorageCleanup\UnusedFiles;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\Artisan;
@@ -557,4 +558,171 @@ it('keeps a record of who made, changed and removed each client email wording', 
         ->and($trail->pluck('actor_id')->unique()->all())->toBe([$this->mother->id])
         ->and($changed->old_values['subject'])->toBe('First subject')
         ->and($changed->new_values['subject'])->toBe('Second subject');
+});
+
+it('says plainly, before asking anything, that the backup file given to the terminal command is not there', function () {
+    $root = governanceStorageRoot();
+
+    $this->artisan('backup:restore', ['file' => '/nonexistent/x.zip'])
+        ->expectsOutputToContain('There is no file at /nonexistent/x.zip.')
+        ->assertFailed();
+
+    expect(RestoreStatus::read()['state'])->toBe('idle');
+
+    File::deleteDirectory($root);
+});
+
+it('will not run in a terminal while a backup or restore holds the lock, or a restore from the screen waits for its worker', function (string $busy) {
+    $root = governanceStorageRoot();
+    $zip = governanceSealedBackup(['client-database.sql' => 'x']);
+    $lock = $busy === 'the lock is held' ? BackupLock::acquire() : null;
+    $busy === 'a restore is queued' && RestoreStatus::queued('waiting.zip', 'Someone');
+    $this->mock(RestoreBackup::class)->shouldNotReceive('restore');
+
+    $this->artisan('backup:restore', ['file' => $zip])
+        ->expectsConfirmation('This overwrites current data with the backup. Continue?', 'yes')
+        ->expectsOutputToContain('already running')
+        ->assertFailed();
+
+    // Nothing was recorded over what was there.
+    expect(RestoreStatus::read()['by'] ?? null)->toBe($busy === 'a restore is queued' ? 'Someone' : null);
+
+    $lock?->release();
+    File::deleteDirectory($root);
+})->with(['the lock is held', 'a restore is queued']);
+
+it('says what is wrong in one line, with no stack trace, when the terminal command is given something that is not a backup', function () {
+    $root = governanceStorageRoot();
+    $junk = tempnam(sys_get_temp_dir(), 'junk').'.zip';
+    $zip = new ZipArchive;
+    $zip->open($junk, ZipArchive::CREATE);
+    $zip->addFromString('readme.txt', 'not a backup');
+    $zip->close();
+
+    $this->artisan('backup:restore', ['file' => $junk])
+        ->expectsConfirmation('This overwrites current data with the backup. Continue?', 'yes')
+        ->expectsOutputToContain('This is not an unchanged backup made by this site, so it will not be restored.')
+        ->doesntExpectOutputToContain('RuntimeException')
+        ->assertFailed();
+
+    $status = RestoreStatus::read();
+
+    expect($status['state'])->toBe('failed')
+        ->and($status['by'])->toStartWith('the command line')
+        ->and(BackupLock::busy())->toBeFalse();
+
+    File::delete($junk);
+    File::deleteDirectory($root);
+});
+
+it('records a restore made in a terminal like one made from the screen, holding the lock while it runs', function () {
+    $root = governanceStorageRoot();
+    $zip = governanceSealedBackup(['client-database.sql' => 'x']);
+    $restore = $this->mock(RestoreBackup::class);
+    $restore->shouldReceive('forTheCommandLine')->once()->andReturnSelf();
+    $restore->shouldReceive('restore')->once()->withArgs(function (string $path) use ($zip): bool {
+        // what the Restore screen would see, and what a second restore would run into, while this one works
+        expect(BackupLock::busy())->toBeTrue()->and(RestoreStatus::read()['state'])->toBe('running');
+
+        return $path === $zip;
+    })->andReturn('The databases (client) were restored and brought up to date.');
+
+    $this->artisan('backup:restore', ['file' => $zip])
+        ->expectsConfirmation('This overwrites current data with the backup. Continue?', 'yes')
+        ->expectsOutputToContain('were restored and brought up to date')
+        ->assertSuccessful();
+
+    $status = RestoreStatus::read();
+
+    expect($status['state'])->toBe('done')
+        ->and($status['by'])->toStartWith('the command line')
+        ->and($status['message'])->toBe('The databases (client) were restored and brought up to date.')
+        ->and($status['started_at'])->not->toBeNull()
+        ->and($status['finished_at'])->not->toBeNull()
+        ->and(BackupLock::busy())->toBeFalse();
+
+    File::deleteDirectory($root);
+});
+
+it('gives a restore made in a terminal no time limit, where the screen keeps its limits', function () {
+    $limits = function (RestoreBackup $restore): array {
+        $databases = (new ReflectionProperty($restore, 'databases'))->getValue($restore);
+
+        return [(new ReflectionProperty($restore, 'loadSeconds'))->getValue($restore), (new ReflectionProperty($databases, 'dumpSeconds'))->getValue($databases)];
+    };
+
+    // loading a database 15 minutes at most and taking the safety copy 4 minutes, for a web restore; nothing cuts a terminal short
+    expect($limits(app(RestoreBackup::class)))->toBe([900, 240])
+        ->and($limits(app(RestoreBackup::class)->forTheCommandLine()))->toBe([null, null]);
+});
+
+it('shows what psql complained about, without its notices or the server folders', function (string $stderr, string $shown) {
+    expect(RestoreBackup::plainReason($stderr))->toBe($shown);
+})->with([
+    'notices come first, the error after them' => [
+        "psql:/var/www/opticore/storage/app/private/db-backups/restore-1/admin-database.sql.clear:1: NOTICE:  drop cascades to 65 other objects\nDETAIL:  drop cascades to table admin_sessions\npsql:/var/www/opticore/storage/app/private/db-backups/restore-1/admin-database.sql:7: ERROR:  syntax error at or near \"THIS\"\nLINE 1: THIS IS NOT SQL;\n        ^\n",
+        'line 7: ERROR:  syntax error at or near "THIS"',
+    ],
+    'a folder with spaces in its name' => [
+        "psql:/media/me/HDD Drive 1/site/storage/restore-2/client-database.sql:3: ERROR:  relation \"x\" does not exist\n",
+        'line 3: ERROR:  relation "x" does not exist',
+    ],
+    'no error line at all' => ["psql: could not connect to server\n", 'psql: could not connect to server'],
+]);
+
+it('reopens the site and records a failure when a restore was killed halfway', function () {
+    $root = governanceStorageRoot();
+    @mkdir("{$root}/framework", 0770, true);
+
+    // Marked running, the site closed by it, but nobody holds the lock: its worker was killed.
+    RestoreStatus::queued('x.zip', 'Someone');
+    RestoreStatus::running();
+    Artisan::call('down');
+    expect(app()->isDownForMaintenance())->toBeTrue();
+
+    Artisan::call('backup:rescue');
+
+    expect(app()->isDownForMaintenance())->toBeFalse()
+        ->and(RestoreStatus::read()['state'])->toBe(RestoreStatus::FAILED)
+        ->and(RestoreStatus::read()['message'])->toContain('reopened');
+
+    File::deleteDirectory($root);
+});
+
+it('leaves the site alone while a restore really is running, and when no restore is running', function () {
+    $root = governanceStorageRoot();
+    @mkdir("{$root}/framework", 0770, true);
+
+    // A restore that is alive holds the lock: the site stays closed and the status stays "running".
+    RestoreStatus::queued('x.zip', 'Someone');
+    RestoreStatus::running();
+    $lock = BackupLock::acquire();
+    Artisan::call('down');
+
+    Artisan::call('backup:rescue');
+
+    expect(app()->isDownForMaintenance())->toBeTrue()
+        ->and(RestoreStatus::read()['state'])->toBe(RestoreStatus::RUNNING);
+
+    $lock->release();
+    Artisan::call('up');
+
+    // No restore at all (a deploy closes the site on its own): never opened by this command.
+    File::delete(RestoreStatus::path());
+    Artisan::call('down');
+    Artisan::call('backup:rescue');
+
+    expect(app()->isDownForMaintenance())->toBeTrue()
+        ->and(RestoreStatus::read()['state'])->toBe(RestoreStatus::IDLE);
+
+    Artisan::call('up');
+    File::deleteDirectory($root);
+});
+
+it('checks every minute, also while the site is closed, for a restore that stopped halfway', function () {
+    $event = collect(app(Schedule::class)->events())->first(fn ($e): bool => str_contains((string) $e->command, 'backup:rescue'));
+
+    expect($event)->not->toBeNull()
+        ->and($event->expression)->toBe('* * * * *')
+        ->and($event->evenInMaintenanceMode)->toBeTrue();
 });

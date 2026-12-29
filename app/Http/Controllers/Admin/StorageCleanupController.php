@@ -200,6 +200,7 @@ class StorageCleanupController extends Controller
 
         try {
             $scan = ['files' => $unused->find(), 'usage' => $unused->usage(), 'problem' => null];
+            $scan['problem'] = $unused->unreadable() === [] ? null : 'Some folders could not be opened by the web server, so their files are missing from this list and from the totals: '.implode(', ', $unused->unreadable()).'. Check who owns them on the server.';
         } catch (QueryException $e) {
             report($e);
 

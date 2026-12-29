@@ -8,6 +8,7 @@ use App\Console\Commands\ExpireOrderDrafts;
 use App\Console\Commands\ExpireQuotations;
 use App\Console\Commands\PostBooks;
 use App\Console\Commands\PruneJobApplications;
+use App\Console\Commands\PruneOldLogs;
 use App\Console\Commands\PruneOrphanedCheckoutUploads;
 use App\Console\Commands\RemindClientsToReply;
 use App\Console\Commands\RemindEditApprovals;
@@ -196,11 +197,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // refresh at or under 50 minutes, safely inside the 60-minute TTL.
         $schedule->command(WarmCache::class)->cron('*/50 * * * *')->withoutOverlapping();
 
+        // A restore closes the site; if its worker is killed nothing would open it again. Checked every minute, also while closed.
+        $schedule->command('backup:rescue')->everyMinute()->evenInMaintenanceMode()->withoutOverlapping();
+
         // Clean up files pre-uploaded at checkout but never paid for
         // (user abandoned mid-flow or refreshed before clicking Pay Now).
         // everyTwentyMinutes() isn't real either; 20 evenly divides 60, so
         // this cron expression is a true, evenly-spaced every-20-minutes.
         $schedule->command(PruneOrphanedCheckoutUploads::class)->cron('*/20 * * * *');
+
+        // Dated log files older than LOG_DAILY_DAYS (15) are deleted every night. The logger also does this when it
+        // starts a new day's file, but only if something is logged that day; this makes it certain.
+        $schedule->command(PruneOldLogs::class)->dailyAt('03:30')->withoutOverlapping();
 
         // Mother admin sets the daily lock time once and it applies every
         // day thereafter, so there's no fixed cron time to hang this off —

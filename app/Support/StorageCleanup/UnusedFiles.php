@@ -4,6 +4,7 @@ namespace App\Support\StorageCleanup;
 
 use App\Support\Backup\RestoreBackup;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\FilesystemException;
 
 /**
  * Finds stored files nothing in the CMS uses any more, on the public disk
@@ -78,7 +79,7 @@ class UnusedFiles
         foreach (self::DISKS as $disk) {
             $storage = Storage::disk($disk);
 
-            foreach ($storage->allFiles() as $path) {
+            foreach ($this->paths($disk) as $path) {
                 if (str_starts_with(basename($path), '.')) {
                     continue;
                 }
@@ -116,6 +117,41 @@ class UnusedFiles
         return ! in_array($folder, self::PROTECTED[$disk], true);
     }
 
+    /** @var array<int, string> folders (as "disk:folder") this server could not open */
+    private array $unreadable = [];
+
+    /**
+     * The folders that could not be read during this scan, so the page can say so.
+     *
+     * @return array<int, string>
+     */
+    public function unreadable(): array
+    {
+        return array_values(array_unique($this->unreadable));
+    }
+
+    /**
+     * Every file on a disk. A folder the server may not open (a leftover with the wrong owner, say) is skipped and
+     * remembered instead of failing the whole scan.
+     *
+     * @return array<int, string>
+     */
+    private function paths(string $disk): array
+    {
+        $storage = Storage::disk($disk);
+        $paths = $storage->files();
+
+        foreach ($storage->directories() as $directory) {
+            try {
+                array_push($paths, ...$storage->allFiles($directory));
+            } catch (FilesystemException) {
+                $this->unreadable[] = "{$disk}:{$directory}";
+            }
+        }
+
+        return $paths;
+    }
+
     /**
      * @return array<int, array{disk: string, path: string, folder: string, size: int, modified: int}>
      */
@@ -125,7 +161,7 @@ class UnusedFiles
         $cutoff = now()->subDay()->getTimestamp();
         $found = [];
 
-        foreach ($storage->allFiles() as $path) {
+        foreach ($this->paths($disk) as $path) {
             if (! $this->allowed($disk, $path)) {
                 continue;
             }

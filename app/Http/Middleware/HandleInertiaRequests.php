@@ -49,6 +49,9 @@ class HandleInertiaRequests extends Middleware
         'gpay/*',
         'offer/*',
         'orders/*',
+        // the client's project room: its chat panel reads the browser's address while rendering, which crashed server rendering
+        'projects',
+        'projects/*',
     ];
 
     /**

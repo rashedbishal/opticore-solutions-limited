@@ -76,11 +76,17 @@ export let CLIENT_CASES = [];
 export const CLIENT_FRAMES_PER_CARD = 20;
 export let CLIENT_CARD_FRAMES = 0;
 
+// The Clients Success section is switched off (the project lead's order, 2026-12-29): after "Make your sales grow"
+// the page starts again from the top. Set this to true to bring the section back (the CMS cards are kept).
+export const SHOW_CLIENTS_SECTION = false;
+
 export function beginStart(videos, services, brands, testimonials) {
     cleanups = [];
-    CLIENT_CASES = (Array.isArray(testimonials) ? testimonials : []).filter(
-        (t) => t && t.description,
-    );
+    CLIENT_CASES = SHOW_CLIENTS_SECTION
+        ? (Array.isArray(testimonials) ? testimonials : []).filter(
+              (t) => t && t.description,
+          )
+        : [];
     CLIENT_CARD_FRAMES =
         CLIENT_CASES.length >= 3
             ? (CLIENT_CASES.length - 1) * CLIENT_FRAMES_PER_CARD

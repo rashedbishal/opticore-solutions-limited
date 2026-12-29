@@ -30,6 +30,20 @@ class DatabaseBackupService
         'admin' => 'admin',
     ];
 
+    /** How long pg_dump may take for one database, in seconds (null: as long as it takes). */
+    private ?int $dumpSeconds = 240;
+
+    /**
+     * For a restore run in a terminal: nothing there cuts a long job off, and the safety copy taken before it must not be
+     * the thing that stops a very large database from being restored.
+     */
+    public function withoutTimeLimit(): static
+    {
+        $this->dumpSeconds = null;
+
+        return $this;
+    }
+
     /**
      * @return string absolute path to the generated zip archive — caller is
      *                responsible for deleting it once sent
@@ -78,7 +92,7 @@ class DatabaseBackupService
         // pg_dump's own timeout, independent of the 5-minute ceiling set on
         // the whole request in the controller — each individual database
         // gets its own budget rather than sharing one across all three.
-        $process->setTimeout(240);
+        $process->setTimeout($this->dumpSeconds);
         // Password via env, never argv — argv is visible to any other
         // process on the box via `ps aux`, env vars of another process
         // are not.

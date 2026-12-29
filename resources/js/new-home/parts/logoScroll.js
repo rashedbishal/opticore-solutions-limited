@@ -67,7 +67,7 @@ export function initLogoScroll(hero, modal) {
     // (with more than 20 logos the logos' part is longer, and every frame after it moves on by this much; see shared.js)
     const EXTRA = LOGO_EXTRA_FRAMES;
     const CARDS = CLIENT_CARD_FRAMES; // (the frames in which the scroll moves the Clients Success cards along: none with fewer than 3 cards)
-    const FRAMES = (CLIENT_CASES.length ? 785 - 60 + CARDS : 605) + EXTRA; // (with no testimonials the Clients Success section is left out)// (then the sprout view grows from a dot in the centre, 545-605, the Clients Success section rises, 605-665, its cards move along one after another with the scroll, 665 to 725 (more with more cards), and it leaves upwards, the 60 frames after that, after which everything restarts) then the brand story: the headline builds (245-265), shrinks into place (265-295), the curve (295-375), "friends" (375-425), the logos (425-525), the curve clears the screen (525-545)
+    const FRAMES = (CLIENT_CASES.length ? 785 - 60 + CARDS : 665) + EXTRA; // (with no testimonials the Clients Success section is left out)// (then the sprout view grows from a dot in the centre, 545-605, the Clients Success section rises, 605-665, its cards move along one after another with the scroll, 665 to 725 (more with more cards), and it leaves upwards, the 60 frames after that, after which everything restarts) then the brand story: the headline builds (245-265), shrinks into place (265-295), the curve (295-375), "friends" (375-425), the logos (425-525), the curve clears the screen (525-545)
     // where the ring's centre and radius go, as fractions of the screen (width for x and size, height for y)
     const HOLD = { x: 0.891, y: 0.83, r: 0.349 },
         END = { x: 0.509, y: 0.96, r: 0.35 };
@@ -114,7 +114,7 @@ export function initLogoScroll(hero, modal) {
               ...(CARDS ? [[665 + EXTRA + CARDS, (CARDS * 1.38) / 60]] : []),
               [725 + EXTRA + CARDS, 1.38],
           ]
-        : [];
+        : [[665 + EXTRA, 1.38]]; // (no Clients Success section: "Make your sales grow" itself scrolls up and away, then the page starts again)
     const PARTS = [...SHIFTED, ...CLIENTS];
     const BASE_PLAY_TIME = BASE_PARTS.reduce((t, p) => t + p[1], 0);
     const PLAY_TIME = PARTS.reduce((t, p) => t + p[1], 0); // (the parts' total, used to share the scroll out)
