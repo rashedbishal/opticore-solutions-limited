@@ -1,15 +1,20 @@
 /**
- * The details page of one sub service: what it is, what is included, how the
- * work goes, and the packages. Words and prices come from the CMS; whatever is
+ * The details page of one sub service: its gallery, what it is, what is
+ * included, how the work goes, and the packages. Words and prices come from the CMS; whatever is
  * empty there is left out. Choosing a package only marks it for now.
  */
 import type { Service } from './data';
+import type { Work } from './Gallery';
+import type { SearchGroup } from './Search';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Art } from './art';
 import { themeOf } from './data';
 import { leaves, reportPath } from './frame';
+import { Gallery } from './Gallery';
+import { PayFooter } from './PayFooter';
+import { Search } from './Search';
 import './start-services.css';
 import './detail.css';
 
@@ -38,6 +43,8 @@ interface Props {
         faqs: { question: string; answer: string }[];
     };
     steps: { name: string; line: string }[];
+    gallery: Work[];
+    search: SearchGroup[];
 }
 
 function Price({ value, custom }: { value: string; custom: boolean }) {
@@ -61,6 +68,8 @@ export default function ServiceDetail({
     position,
     service,
     steps,
+    gallery,
+    search,
 }: Props) {
     const base = '/services';
     useEffect(() => reportPath(), []);
@@ -79,10 +88,16 @@ export default function ServiceDetail({
                         height={168}
                     />
                 </a>
-                <Link href={`${base}/${category.slug}`} className="osd-back">
-                    <ArrowLeft aria-hidden="true" />
-                    {category.name}
-                </Link>
+                <div className="osd-actions">
+                    <Search groups={search} />
+                    <Link
+                        href={`${base}/${category.slug}`}
+                        className="osd-back"
+                    >
+                        <ArrowLeft aria-hidden="true" />
+                        {category.name}
+                    </Link>
+                </div>
             </header>
 
             <main className="osd-main">
@@ -99,13 +114,17 @@ export default function ServiceDetail({
                             <ArrowRight aria-hidden="true" />
                         </a>
                     </div>
-                    <div
-                        className="osd-art"
-                        data-theme={themeOf(category, position)}
-                        aria-hidden="true"
-                    >
-                        <Art service={category} />
-                    </div>
+                    {gallery.length > 0 ? (
+                        <Gallery works={gallery} />
+                    ) : (
+                        <div
+                            className="osd-art"
+                            data-theme={themeOf(category, position)}
+                            aria-hidden="true"
+                        >
+                            <Art service={category} />
+                        </div>
+                    )}
                 </section>
 
                 {service.includes.length > 0 && (
@@ -225,6 +244,8 @@ export default function ServiceDetail({
                     </nav>
                 )}
             </main>
+
+            <PayFooter />
         </div>
     );
 }

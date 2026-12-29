@@ -1,0 +1,210 @@
+/**
+ * "Grow your business" becomes the services page. The page is loaded out of sight as soon as the button shows (an iframe,
+ * same address), so pressing the button only uncovers it: the button's own shape grows to the whole screen and the page
+ * is simply there. It then STAYS there: the address changes to /services without any reload (a reload would paint a blank
+ * page for a moment: a blink), the page keeps telling us where it goes next so the address bar follows
+ * (start-services/frame.ts), and Back takes the frame away again, to the home page underneath. With reduced motion the
+ * page is opened by a normal load. The button can be dragged about like a drop of water: a press that moved it is not a
+ * click. Returns a cleanup function.
+ */
+export function initStartLink(button) {
+    const undo = new AbortController();
+    const on = (target, type, fn) =>
+        target.addEventListener(type, fn, { signal: undo.signal });
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const homeTitle = document.title;
+    const homePage = document.querySelector('main');
+    let downAt = null,
+        leaving = false,
+        preview = null,
+        attached = false,
+        timer = 0;
+
+    // the button's glass exactly as it is on screen (it grows when pressed)
+    function shape() {
+        const r = button.getBoundingClientRect(),
+            g = button.lgShape || { sx: 1, sy: 1, dx: 0, dy: 0 };
+
+        return {
+            x: r.left + r.width / 2 + g.dx,
+            y: r.top + r.height / 2 + g.dy,
+            w: r.width * g.sx,
+            h: r.height * g.sy,
+        };
+    }
+
+    function preload() {
+        if (preview || calm()) {
+            return;
+        }
+
+        preview = document.createElement('iframe');
+        preview.src = '/services';
+        preview.title = 'Our services';
+        preview.tabIndex = -1;
+        preview.allow =
+            'fullscreen; autoplay; encrypted-media; picture-in-picture'; // the galleries' videos
+        preview.setAttribute('aria-hidden', 'true');
+        preview.style.cssText =
+            'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:2147483000;visibility:hidden;pointer-events:none';
+        document.body.appendChild(preview);
+    }
+
+    function attach() {
+        attached = true;
+        preview.getAnimations().forEach((a) => a.cancel());
+        preview.style.clipPath = 'none';
+        preview.style.opacity = '1';
+        preview.style.pointerEvents = 'auto';
+        preview.removeAttribute('aria-hidden');
+        preview.removeAttribute('tabindex');
+
+        if (homePage) {
+            homePage.inert = true;
+        }
+
+        document.documentElement.style.overflow = 'hidden';
+        window.history.pushState({ oslFrame: true }, '', '/services');
+
+        try {
+            document.title = preview.contentDocument.title || 'Our services';
+        } catch {
+            // (the page sets its own title as soon as it reports)
+        }
+
+        preview.contentWindow.focus();
+    }
+
+    function detach() {
+        attached = false;
+        leaving = false;
+
+        if (preview) {
+            preview.remove();
+        }
+
+        preview = null;
+
+        if (homePage) {
+            homePage.inert = false;
+        }
+
+        document.documentElement.style.overflow = '';
+        document.title = homeTitle;
+        timer = setTimeout(preload, 400);
+    }
+
+    function expand() {
+        const go = () => {
+            if (undo.signal.aborted) {
+                return;
+            }
+
+            try {
+                sessionStorage.setItem('osl-instant', '1');
+            } catch {
+                // (the page then simply plays its arrival)
+            }
+
+            window.location.assign('/services');
+        };
+
+        if (calm()) {
+            return go();
+        }
+
+        preload();
+        const from = shape();
+        const left = Math.max(from.x - from.w / 2, 0),
+            top = Math.max(from.y - from.h / 2, 0),
+            right = Math.max(innerWidth - (from.x + from.w / 2), 0),
+            bottom = Math.max(innerHeight - (from.y + from.h / 2), 0);
+        const start = `inset(${top}px ${right}px ${bottom}px ${left}px round ${from.h / 2}px)`;
+        preview.style.clipPath = start;
+        preview.style.visibility = 'visible';
+        preview
+            .animate(
+                [
+                    { clipPath: start, opacity: 0 },
+                    { opacity: 1, offset: 0.12 },
+                    {
+                        clipPath: 'inset(0px 0px 0px 0px round 0px)',
+                        opacity: 1,
+                    },
+                ],
+                {
+                    duration: 650,
+                    easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
+                    fill: 'forwards',
+                },
+            )
+            .finished.then(attach, go);
+    }
+
+    on(document, 'opticore:start-ready', () => {
+        timer = setTimeout(preload, 400);
+    });
+    on(button, 'pointerdown', (e) => {
+        downAt = [e.clientX, e.clientY];
+    });
+    on(button, 'click', (e) => {
+        const dragged =
+            e.detail !== 0 &&
+            downAt &&
+            Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8;
+        downAt = null;
+
+        if (dragged || leaving) {
+            return;
+        }
+
+        leaving = true;
+        expand();
+    });
+    // the page reports where it is (frame.ts): the address bar and the title follow it
+    on(window, 'message', (e) => {
+        const d = e.data;
+
+        if (
+            !attached ||
+            e.origin !== location.origin ||
+            !d ||
+            d.osl !== 'path' ||
+            typeof d.path !== 'string' ||
+            !d.path.startsWith('/services')
+        ) {
+            return;
+        }
+
+        window.history.replaceState(window.history.state, '', d.path);
+
+        if (d.title) {
+            document.title = d.title;
+        }
+    });
+    // Back from the services page: the frame goes, the home page is there as it was left
+    on(window, 'popstate', () => {
+        const there = location.pathname.startsWith('/services');
+
+        if (attached && !there) {
+            detach();
+        } else if (!attached && there) {
+            window.location.reload();
+        } // (Forward again: the page itself)
+    });
+    // coming back with the Back button shows the page as it was left: start it afresh
+    on(window, 'pageshow', (e) => {
+        if (e.persisted) {
+            window.location.reload();
+        }
+    });
+
+    return () => {
+        undo.abort();
+        clearTimeout(timer);
+
+        if (preview) {
+            preview.remove();
+        }
+    };
+}

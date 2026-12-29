@@ -268,10 +268,6 @@ export default function StartServices() {
                         height={168}
                     />
                 </a>
-                {/* A plain link: the all-prices page is its own page. */}
-                <a href="/services/all" target={leaves()} className="osl-all">
-                    All services and prices
-                </a>
             </header>
 
             <main className="osl-body">

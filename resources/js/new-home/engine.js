@@ -24,7 +24,8 @@ import { initLogoGlow } from './parts/logoGlow.js';
 import { initBrandStory } from './parts/brandStory.js';
 import { initSproutReveal } from './parts/sproutReveal.js';
 import { initClientsSection } from './parts/clientsSection.js';
-import { initServiceModal } from './parts/serviceModal.js';
+import { initStartLink } from './parts/startLink.js';
+import { initScrollCue } from './parts/scrollCue.js';
 
 export function startNewHome(videos, services, brands, testimonials) {
     // the values the parts share (cleanups, PHONE, the CMS's videos, the clip pools) are made afresh for this start
@@ -55,12 +56,7 @@ export function startNewHome(videos, services, brands, testimonials) {
     );
     // ------------------------------------------------------------ script block 2
     cleanups.push(
-        run('scroll', () =>
-            initLogoScroll(
-                document.querySelector('.oc-hero'),
-                document.getElementById('serviceModal'),
-            ),
-        ),
+        run('scroll', () => initLogoScroll(document.querySelector('.oc-hero'))),
     );
     // ------------------------------------------------------------ script block 3
 
@@ -139,11 +135,13 @@ export function startNewHome(videos, services, brands, testimonials) {
     // ------------------------------------------------------------ script block 13
 
     cleanups.push(
-        run('modal', () =>
-            initServiceModal(
-                document.getElementById('startNow'),
-                document.getElementById('serviceModal'),
-                document.getElementById('waveCanvas'),
+        run('start', () => initStartLink(document.getElementById('startNow'))),
+    );
+    cleanups.push(
+        run('cue', () =>
+            initScrollCue(
+                document.getElementById('scrollCue'),
+                document.querySelector('.oc-icon'),
             ),
         ),
     );

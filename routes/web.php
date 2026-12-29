@@ -253,7 +253,11 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 Route::redirect('/design-lab/start-services', '/services', 301);
 
 Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = null) {
-    $response = Inertia::render('DesignLab/Index', ['demo' => $demo])->toResponse($request);
+    $props = ['demo' => $demo];
+    if ($demo === 'all-services') {
+        $props['categories'] = Category::startPriceList();
+    }
+    $response = Inertia::render('DesignLab/Index', $props)->toResponse($request);
     $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
     return $response;
@@ -267,7 +271,8 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
     Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome(), 'testimonials' => Testimonial::forNewHome()]))->name('home');
 
     // Where Start Now leads (resources/js/start-services): /services, then the open category, then one sub service.
-    Route::get('/services/all', fn () => Inertia::render('StartAllServices', ['categories' => Category::startPriceList()]))->name('startAllServices');
+    // (the page of every price is stashed in the Design Lab: /design-lab/all-services)
+    Route::redirect('/services/all', '/services');
     // (the earlier addresses, with Company or Individual in them, lead to the same pages without it)
     Route::get('/services/{audience}', fn () => redirect('/services', 301))->whereIn('audience', ['company', 'individual']);
     Route::get('/services/{audience}/{category}', fn (string $audience, string $category) => redirect("/services/{$category}", 301))->whereIn('audience', ['company', 'individual']);
@@ -283,7 +288,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
 
     // The first addresses (/start-services) keep working too.
     Route::get('/start-services', fn () => redirect('/services', 301));
-    Route::get('/start-services/all', fn () => redirect('/services/all', 301));
+    Route::get('/start-services/all', fn () => redirect('/services', 301));
     Route::get('/start-services/{category}/{service}', fn (string $category, string $service) => redirect("/services/{$category}/{$service}", 301));
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).

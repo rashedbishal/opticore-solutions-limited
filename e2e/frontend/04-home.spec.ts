@@ -1,8 +1,22 @@
+import type { Page } from '@playwright/test';
 import { as, expect, open, SITE, test } from './helpers';
+
+/** The button comes out with the service buttons, once the visitor scrolls. */
+async function pressGrow(page: Page) {
+    const button = page.locator('#startNow');
+    await page.mouse.move(400, 250);
+    await expect(async () => {
+        await page.mouse.wheel(0, 200);
+        await expect(button).not.toHaveClass(/oc-start-off/, { timeout: 500 });
+    }).toPass({ timeout: 60000 });
+    await button.click();
+    await expect(page).toHaveURL(/\/services$/);
+}
 
 test('4.1.6 reloading halfway down keeps the home page interactive', async ({
     page,
 }) => {
+    test.slow();
     await open(page, '/');
     await page.evaluate(() =>
         window.scrollTo(0, document.documentElement.scrollHeight / 2),
@@ -11,19 +25,13 @@ test('4.1.6 reloading halfway down keeps the home page interactive', async ({
 
     await expect(page.locator('#new-home-root')).toBeAttached();
     await expect(page.locator('.oc-hero')).toBeAttached();
-    await expect(page.locator('#startNow')).toHaveAttribute(
-        'aria-haspopup',
-        'dialog',
-    );
-    await page.locator('#startNow').click();
-    await expect(
-        page.getByRole('dialog', { name: 'Select a service' }),
-    ).toBeVisible();
+    await pressGrow(page);
 });
 
 test('4.1.7 reduced motion keeps the home page and its controls reachable', async ({
     page,
 }) => {
+    test.slow();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
 
@@ -37,9 +45,7 @@ test('4.1.7 reduced motion keeps the home page and its controls reachable', asyn
             .locator('.oc-icon')
             .evaluate((element) => getComputedStyle(element).animationName),
     ).toBe('none');
-    await expect(page.locator('#startNow')).toBeVisible();
-    await page.locator('#startNow').click();
-    await expect(page.locator('#serviceModal [role="dialog"]')).toBeVisible();
+    await pressGrow(page);
 });
 
 test('4.2.4 the home service buttons match the CMS categories in order', async ({
@@ -90,30 +96,25 @@ test('4.2.3 each service button announces its own service', async ({
     page,
 }) => {
     await open(page, '/');
-    await page.evaluate(() => {
+    // read in the same step as the clicks: each click also leaves for the services page
+    const { services, labels } = await page.evaluate(() => {
         const services: Array<{ service: string; label: string }> = [];
         document.addEventListener('opticore:service', (event) => {
             services.push((event as CustomEvent).detail);
-            document.body.dataset.services = JSON.stringify(services);
         });
-        document
-            .querySelectorAll<HTMLButtonElement>('.oc-svc-btn')
-            .forEach((button) => button.click());
+        const buttons = [
+            ...document.querySelectorAll<HTMLButtonElement>('.oc-svc-btn'),
+        ];
+        buttons.forEach((button) => button.click());
+
+        return {
+            services,
+            labels: buttons.map((button) => button.getAttribute('aria-label')),
+        };
     });
 
-    const services = JSON.parse(
-        (await page.locator('body').getAttribute('data-services')) ?? '[]',
-    );
-    const labels = await page
-        .locator('.oc-svc-btn')
-        .evaluateAll((buttons) =>
-            buttons.map((button) => button.getAttribute('aria-label')),
-        );
-
     expect(services).toHaveLength(labels.length);
-    expect(services.map((service: { label: string }) => service.label)).toEqual(
-        labels,
-    );
+    expect(services.map((service) => service.label)).toEqual(labels);
 });
 
 test('4.2.5 the Clients Success cards match the active CMS testimonials', async ({
@@ -254,21 +255,23 @@ test.describe('4.2.6 disabling a testimonial removes it from the home page', () 
     });
 });
 
-test('4.3.1 START NOW grows over the screen and opens the services page', async ({
+test('4.3.1 Grow your business grows over the screen and opens the services page', async ({
     page,
 }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    test.slow();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/');
-
-    await page.getByRole('button', { name: 'START NOW' }).click();
+    await pressGrow(page);
 
     // the page opens inside a frame that stays (no reload), with the address following it
-    await expect(page).toHaveURL(/\/services$/, { timeout: 15000 });
     await expect(
         page
             .frameLocator('iframe[src="/services"]')
             .getByRole('heading', { name: 'Our services' }),
     ).toBeAttached();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#startNow')).toBeVisible();
 });
 
 test('4.3.2 a category opens its sub services at its own address, and Back closes it', async ({
@@ -295,17 +298,19 @@ test('4.3.3 the old Company and Individual addresses lead to the services page',
     }
 });
 
-test('4.3.4 All services and prices opens the page with every service', async ({
+test('4.3.4 a service button on the film reel opens the services page with that service open', async ({
     page,
 }) => {
+    test.slow();
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, '/services');
+    await open(page, '/');
+    await page
+        .locator('.oc-svc-btn')
+        .first()
+        .evaluate((button: HTMLButtonElement) => button.click());
 
-    await page.getByRole('link', { name: 'All services and prices' }).click();
-    await expect(page).toHaveURL(/\/services\/all$/);
-    await expect(
-        page.getByRole('heading', { name: 'Services and pricing' }),
-    ).toBeAttached();
+    await expect(page).toHaveURL(/\/services\/[a-z0-9-]+$/);
+    await expect(page.locator('.osl-sheet')).toBeVisible();
 });
 
 test('4.3.5 a sub service shows Basic, Advanced and Premium with one price each, and a custom quote', async ({

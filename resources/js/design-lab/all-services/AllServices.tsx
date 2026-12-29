@@ -3,14 +3,16 @@
  * holds the one you are reading and brings the next up over it. Each sub
  * service is a row with the price of each package, and a custom quote. Display only.
  */
-import type { Service } from './data';
+import type { Service } from '@/start-services/data';
+import { usePage } from '@inertiajs/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLayoutEffect, useRef } from 'react';
-import { Art } from './art';
-import { themeOf } from './data';
-import './start-services.css';
-import './detail.css';
+import { Art } from '@/start-services/art';
+import { themeOf } from '@/start-services/data';
+import '@/start-services/start-services.css';
+import '@/start-services/detail.css';
+import './all-services.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,7 +46,8 @@ const goTo = (id: string, behavior: ScrollBehavior) => {
     }
 };
 
-export default function AllServices({ categories }: { categories: Group[] }) {
+export default function AllServices() {
+    const { categories = [] } = usePage<{ categories?: Group[] }>().props;
     const stack = useRef<HTMLElement>(null);
 
     useLayoutEffect(() => {

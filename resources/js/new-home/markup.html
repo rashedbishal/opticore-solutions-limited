@@ -93,79 +93,11 @@
 
     <button type="button" class="lg-btn oc-start-off" id="startNow" tabindex="-1">
       <span class="lg-light" aria-hidden="true"></span>
-      START NOW
+      GROW YOUR BUSINESS
     </button>
-  </main>
-
-  <!-- data-style: "lens" = clear see-through glass, like Start Now; "frost" = soft blurred glass -->
-  <div class="om-layer" id="serviceModal" data-style="lens" hidden>
-    <div class="om-shade"></div>
-    <canvas class="om-lens" aria-hidden="true"></canvas>
-    <div class="om-ghost" aria-hidden="true">START NOW</div>
-    <div class="om-panel" role="dialog" aria-modal="true" aria-label="Select a platform" tabindex="-1">
-        <div class="om-content">
-          <div class="om-row">
-          <div class="om-field">
-            <!-- one liquid surface for the field and its pills: shapes are blurred and sharpened again
-                 (metaballs), so they flow into each other, pinch, snap apart and join like water -->
-            <svg class="om-goo" aria-hidden="true">
-              <defs>
-                <filter id="omGoo" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                  <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>
-                  <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 22 -10" result="goo"/>
-                  <feMorphology in="goo" operator="erode" radius="0.8" result="core"/>
-                  <feComposite in="goo" in2="core" operator="out" result="rimA"/>
-                  <feFlood flood-color="#fff" flood-opacity=".6"/><feComposite in2="rimA" operator="in" result="rim"/>
-                  <feOffset in="goo" dy="1.2" result="down"/>
-                  <feComposite in="goo" in2="down" operator="out" result="topA"/>
-                  <feFlood flood-color="#fff" flood-opacity=".45"/><feComposite in2="topA" operator="in" result="top"/>
-                  <feFlood class="om-goo-body" flood-color="#fff" flood-opacity=".2"/><feComposite in2="goo" operator="in" result="body"/>
-                  <feGaussianBlur in="goo" stdDeviation="7" result="sb"/>
-                  <feOffset in="sb" dy="7" result="so"/>
-                  <feFlood flood-color="#14141a" flood-opacity=".15"/><feComposite in2="so" operator="in" result="sh"/>
-                  <feComposite in="sh" in2="goo" operator="out" result="shadow"/>
-                  <feMerge><feMergeNode in="shadow"/><feMergeNode in="body"/><feMergeNode in="rim"/><feMergeNode in="top"/></feMerge>
-                </filter>
-              </defs>
-              <g filter="url(#omGoo)"><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><rect/><path/><path/><path/></g>
-              <g filter="url(#omGoo)"><rect class="om-goo-solo"/></g>   <!-- a pill being held: on its own, so it never merges -->
-            </svg>
-            <button type="button" class="om-select om-glossy om-empty" aria-haspopup="listbox" aria-expanded="false" aria-controls="serviceList">
-              <span class="om-value">Select a platform</span>
-              <span class="om-light" aria-hidden="true"></span>
-              <svg class="om-chevron" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="om-drop">
-              <svg class="om-bump" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C30 30 32 0 60 0S90 30 120 30Z"/></svg>
-              <span class="om-glow" aria-hidden="true"></span>
-              <span class="om-drop-label" aria-hidden="true"><span></span><svg width="16" height="10" viewBox="0 0 16 10"><path d="M2 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <div class="om-clip">
-              <ul class="om-menu" id="serviceList" role="listbox" aria-label="Select a platform" tabindex="-1">
-                <li class="om-option" role="option" id="service-1" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2a2.1 2.1 0 013 0l.4.4a2.1 2.1 0 010 3L8.6 18.8 4 20zM14.5 6.1l3.4 3.4"/></svg><span>Graphic Design</span></li>
-                <li class="om-option" role="option" id="service-2" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg><span>Video Production</span></li>
-                <li class="om-option" role="option" id="service-3" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.4 5.5l-2.8 13"/></svg><span>Web Development</span></li>
-              </ul>
-              </div>
-            </div>
-            <!-- Company / Individual: pills that bud out of the field one after another
-                 (both open the services page; the choice is also announced with the "opticore:choose" event) -->
-            <div class="om-pills" id="servicePills" role="group" aria-label="Select a platform">
-              <a class="om-pill om-glossy" href="/services/company" data-choice="company" tabindex="-1" draggable="false"><span class="om-pill-label">Company</span><span class="om-light" aria-hidden="true"></span></a>
-              <a class="om-pill om-glossy" href="/services/individual" data-choice="individual" tabindex="-1" draggable="false"><span class="om-pill-label">Individual</span><span class="om-light" aria-hidden="true"></span></a>
-            </div>
-          </div>
-          <div class="om-next">
-            <svg class="om-neck" aria-hidden="true"><path class="om-neck-fill"/><path class="om-neck-edge"/></svg>
-            <div class="om-split">
-              <button type="button" class="om-continue om-glossy" aria-label="Continue" disabled>
-                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 001.5.86l10.2-6.4a1 1 0 000-1.72L9.500 4.74A1 1 0 008 5.600z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
-              </button>
-            </div>
-          </div>
-          </div>
-          <div class="om-skip-row">
-            <button type="button" class="om-skip om-glossy"><span class="om-skip-label">Skip and continue</span><span class="om-light" aria-hidden="true"></span></button>
-          </div>
-        </div>
+    <!-- the invitation to scroll, at the start of the page only (engine.js) -->
+    <div class="oc-cue" id="scrollCue">
+      <span class="oc-cue-glass" aria-hidden="true"><span class="oc-cue-bead"></span></span>
+      <span class="oc-cue-text">Scroll</span>
     </div>
-  </div>
+  </main>

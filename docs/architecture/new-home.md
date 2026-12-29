@@ -10,22 +10,23 @@
 
 - **Swarm items belong to categories, and can be images:** a `swarm` item in `home_videos` has a `kind` (`video`/`image`) and a required `category_id` (active categories; reels stay category-free and videos only). An image of any format is converted by the same queued job to a WebP (longest side 1000 px, quality 80, max upload 20 MB, `config/home-videos.php`) through ffmpeg; its file path is kept in `video_path`. A category with swarm items cannot be deleted (`CategoryController::destroy`, plus a restricting FK). On the home page the first category in CMS order that has swarm content is selected at the start (its name bold); a click on a category button (not a drag) selects it (`selectCategory()` in `new-home/shared.js`, event `opticore:category`). `new-home/swarmPool.js` holds the swarm's 8 player slots: a slot is only given another item while no tile uses it, tiles pick only from the selected category's slots, and one slot stays in reserve so a switch loads at once. Tiles already on screen never change; with no content in the chosen category nothing changes; with the built-in buttons all swarm content shows.
 
-## Where Start Now leads
+## Where the buttons lead
 
-Start Now no longer opens the modal. As soon as it shows, the real `/services` page is loaded out of sight in an iframe (`serviceModal.js`, `preload()`); pressing the button
-uncovers that page through a window that starts as the button's own shape and grows to the whole screen (650 ms, clip-path), so the page is simply there.
-The frame then **stays as the page**: the address changes to `/services` with `pushState` and nothing is reloaded (a reload painted a blank page for a moment, a visible blink).
-The page inside reports where it goes (`start-services/frame.ts`, `postMessage`), so the address bar and the title follow it; its plain links that leave (logo, contact, all prices) open
-in the whole window (`target=_top`). Back goes through the frame's own steps and then removes the frame, to the home page underneath (kept alive, inert meanwhile); Forward again reloads
-the page itself. The frame and a direct visit are drawn without the page's arrival animation (class `osl-instant`). With reduced motion there is no growing: it opens the page at once, by a
-normal load. The frame is same-origin, which the site's `X-Frame-Options: SAMEORIGIN` and CSP allow. The page is an Inertia page (`pages/StartServices.tsx`, code in `resources/js/start-services/`,
-client-rendered). The modal's own markup and code (the
-service dropdown, Company / Individual, Skip) are still in the files but nothing reaches them. There is no Company / Individual choice any more; the old
-`/services/company...` and `/start-services...` addresses redirect (301) to the pages without it.
+"Grow your business" (`#startNow`, `parts/startLink.js`) opens the services page in place; there is no popup any more. As soon as the button shows, the real
+`/services` page is loaded out of sight in an iframe (`preload()`); pressing the button uncovers that page through a window that starts as the button's own shape and
+grows to the whole screen (650 ms, clip-path). The frame then **stays as the page**: the address changes to `/services` with `pushState` and nothing is reloaded (a
+reload painted a blank page for a moment, a visible blink). The page inside reports where it goes (`start-services/frame.ts`, `postMessage`), so the address bar and
+the title follow it; its plain links that leave (logo, contact, the footer's links) open in the whole window (`target=_top`), so give any new one `target={leaves()}`.
+Back goes through the frame's own steps and then removes the frame, to the home page underneath (kept alive, inert meanwhile); Forward again reloads the page itself.
+The frame is drawn without the page's arrival animation (class `osl-instant`). With reduced motion there is no growing: the page opens by a normal load. The frame is
+same-origin, which the site's `X-Frame-Options: SAMEORIGIN` and CSP allow.
+
+A service button on the film reel opens `/services/{category}`, with that container open, by a normal load. `parts/scrollCue.js` shows the scroll indicator while the
+page is at its start.
 
 Its tiles are the active categories in CMS order (`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or
 automatically. A tile's sub services are the category's **Sub Categories** in the CMS (`PortfolioSubCategory`, matched by `category_slug`, in their order): the same records the older
-Hire Us page and checkout use. Opening a service (`/services/{category}`, no `#`) lists them; Back closes it. A header link, "All services and prices", leads to `/services/all`.
+Hire Us page and checkout use. Opening a service (`/services/{category}`, no `#`) lists them; Back closes it.
 
 A sub category's page is `/services/{category}/{sub-category}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): its description, the six description points as
 "what is included", its **services** as the packages, its FAQs, and the category's Process list as "How it works". The services are the CMS **Services** records of that sub category
@@ -36,15 +37,16 @@ still pays from them. The migration that added the sub category to services copi
 is the sub category's slug plus its name (`logo-basic`). Empty fields are left out. The sub category's page address comes from its slug.
 (The category form's own "Sub services" list is only the capabilities on the older `/old-web/{slug}` page: title and description.)
 
-Its tiles are the active categories in CMS order (`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or
-automatically. Opening a category (`/services/{category}`, no `#`) shows its sub services; Back closes it. A header link, "All services and prices", leads to `/services/all`.
+The services page (`pages/StartServices.tsx`, code in `resources/js/start-services/`, client-rendered) has one tile per active category in CMS order
+(`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or automatically. Opening a category
+(`/services/{category}`, no `#`) shows its sub services; Back closes it. The old `/services/company...`, `/services/individual...` and `/start-services...` addresses redirect.
 
-A sub service leads to `/services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`). Its overview, included list and
-Basic / Advanced / Premium packages are stored inside `categories.sub_services` and edited under each Capability on the category's edit page; **each package has one
-price** (`packages.{tier}.price`; entries saved with the earlier `price_company` / `price_individual` still show the company price, else the individual one, see
-`Category::packagePrice()`). Custom is a quote with no price. Empty fields are left out. "How it works" is the category's Process list. The sub service's address comes
-from its title, so renaming it changes the address.
+A sub service leads to `/services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): search in the header, gallery,
+overview, included list, the category's Process ("How it works"), Basic / Advanced / Premium packages, and a footer (contact details from the website settings, policy
+links, the SSLCommerz payment channels). Its texts are stored inside `categories.sub_services` and edited under each Capability on the category's edit page; **each
+package has one price** (`packages.{tier}.price`; entries saved with the earlier `price_company` / `price_individual` still show the company price, else the
+individual one, see `Category::packagePrice()`). Custom is a quote with no price. Empty fields are left out. The gallery is a portfolio sub category's work: the one
+picked there ("Gallery from"), or the one with the same name; without one the category's animated graphic shows. The sub service's address comes from its title, so
+renaming it changes the address.
 
-`/services/all` (`Category::startPriceList()`): every category and sub
-service on one page. Each service is a panel that rises over the one before it (GSAP ScrollTrigger); each sub service is
-a row with its packages and their prices, and a custom quote. The rows link nowhere.
+A page listing every price at once (`Category::startPriceList()`) is stashed in the Design Lab (`/design-lab/all-services`); `/services/all` leads to `/services`.

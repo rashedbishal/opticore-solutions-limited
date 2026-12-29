@@ -626,17 +626,31 @@ it('opens the services list and one category from clean addresses, and sends the
     $this->get('/services/company/graphic-design/logo-design')->assertRedirect('/services/graphic-design/logo-design');
     $this->get('/services/all/graphic-design/logo-design')->assertRedirect('/services/graphic-design/logo-design');
     $this->get('/start-services?for=individual')->assertRedirect('/services')->assertStatus(301);
-    $this->get('/start-services/all')->assertRedirect('/services/all')->assertStatus(301);
+    $this->get('/start-services/all')->assertRedirect('/services')->assertStatus(301);
     $this->get('/start-services/graphic-design/logo-design?for=company')->assertRedirect('/services/graphic-design/logo-design');
 });
 
-it('lists every sub category with the price of each of its services on the all-prices page', function () {
+it('keeps the price list of every sub category and service in the Design Lab, and sends the old address to the services page', function () {
     subCategoryWithServices();
 
-    $this->get('/services/all')
+    $this->get('/services/all')->assertRedirect('/services');
+    $this->get('/design-lab/all-services')
         ->assertInertia(fn ($page) => $page
-            ->component('StartAllServices')
+            ->component('DesignLab/Index')
             ->where('categories', fn ($categories) => collect($categories)
                 ->firstWhere('slug', 'graphic-design')['items'][0]['packages'][1]['price'] === '5000'
                 && collect($categories)->firstWhere('slug', 'graphic-design')['items'][0]['packages'][2]['custom'] === true));
+});
+
+it('shows a sub category the works filed under it, and a search of every sub category', function () {
+    $sub = subCategoryWithServices();
+    $other = PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => 'test-other', 'name' => 'Other work', 'price' => '1', 'rating' => 5, 'reviews_count' => 0]);
+    Portfolio::query()->create(['title' => 'A mark', 'category' => 'graphic-design', 'sub_category_id' => $sub->id, 'media_path' => 'portfolio/a.webp', 'media_type' => 'image']);
+    Portfolio::query()->create(['title' => 'A film', 'category' => 'graphic-design', 'sub_category_id' => $other->id, 'media_type' => 'youtube', 'youtube_video_id' => 'abc12345678']);
+
+    $this->get('/services/graphic-design/logo-design')
+        ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.title', 'A mark')->has('search'));
+
+    $this->get('/services/graphic-design/test-other')
+        ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.youtube', 'abc12345678'));
 });
