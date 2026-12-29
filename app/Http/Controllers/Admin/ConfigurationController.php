@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Support\DatabaseBackupService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -21,9 +22,13 @@ class ConfigurationController extends Controller
      * Streams a zip of plain-SQL pg_dump backups for all three Postgres
      * databases (client and admin) — see DatabaseBackupService for why
      * pg_dump rather than a hand-rolled export.
+     *
+     * Mother admin only: the file holds everything, password hashes and salaries included.
      */
-    public function downloadBackup(DatabaseBackupService $backups): BinaryFileResponse|JsonResponse
+    public function downloadBackup(Request $request, DatabaseBackupService $backups): BinaryFileResponse|JsonResponse
     {
+        abort_unless($request->user('admin')->isMotherAdmin(), 403);
+
         // Each pg_dump already has its own 240s budget; this is the ceiling
         // for all three plus zipping, comfortably above that.
         set_time_limit(300);

@@ -2,6 +2,8 @@
 
 use App\Models\Admin;
 use App\Models\Role;
+use App\Support\AgencySettings;
+use App\Support\DatabaseBackupService;
 use App\Support\ModuleFlags;
 use App\Support\StorageCleanup\UnusedFiles;
 use Illuminate\Support\Facades\DB;
@@ -112,3 +114,64 @@ it('lists nothing as unused when the database cannot be searched', function () {
 
     expect(fn () => app(UnusedFiles::class)->find())->toThrow(Exception::class);
 });
+
+it('lets only the mother admin download the database backup', function (string $kind) {
+    $admin = $kind === 'full access' ? Admin::factory()->fullAccess()->create() : Admin::factory()->withPermissions(['configuration'])->create();
+    $this->mock(DatabaseBackupService::class)->shouldNotReceive('createZipArchive');
+
+    $this->actingAs($admin, 'admin')->get('/admin/configuration/backup')->assertForbidden();
+})->with(['full access', 'configuration permission']);
+
+it('gives the mother admin the database backup', function () {
+    $zip = tempnam(sys_get_temp_dir(), 'backup');
+    file_put_contents($zip, 'zip');
+    $this->mock(DatabaseBackupService::class)->shouldReceive('createZipArchive')->once()->andReturn($zip);
+
+    $this->actingAs($this->mother, 'admin')->get('/admin/configuration/backup')->assertOk()->assertDownload(basename($zip));
+});
+
+function agencyValues(array $changed = []): array
+{
+    return collect(AgencySettings::FIELDS)->keys()
+        ->mapWithKeys(fn (string $key): array => [str_replace('.', '_', $key) => $changed[$key] ?? AgencySettings::int($key)])->all();
+}
+
+it('lets only a Super Admin change privacy and money settings', function (string $key) {
+    $admin = Admin::factory()->withPermissions(['configuration'])->create();
+    $old = AgencySettings::int($key);
+    $new = $old === 0 ? 1 : 0;
+    $new = $key === 'finance.year_starts_month' ? 7 : $new;
+
+    // refused as a whole: the ordinary setting sent with it is not saved either
+    $this->actingAs($admin, 'admin')
+        ->put('/admin/configuration/agency', ['values' => agencyValues([$key => $new, 'projects.pm_capacity' => 9])])
+        ->assertForbidden();
+
+    expect(AgencySettings::int($key))->toBe($old)->and(AgencySettings::int('projects.pm_capacity'))->not->toBe(9);
+})->with(AgencySettings::SUPER_ADMIN_ONLY);
+
+it('still lets the configuration permission change the other settings, and a Super Admin change all', function () {
+    $this->actingAs(Admin::factory()->withPermissions(['configuration'])->create(), 'admin')
+        ->put('/admin/configuration/agency', ['values' => agencyValues(['projects.pm_capacity' => 9])])
+        ->assertSessionHas('success');
+    expect(AgencySettings::int('projects.pm_capacity'))->toBe(9);
+
+    $this->app['auth']->forgetGuards();
+    $this->flushSession();
+
+    $this->actingAs(Admin::factory()->fullAccess()->create(), 'admin')
+        ->put('/admin/configuration/agency', ['values' => agencyValues(['privacy.hide_birth' => 1])])
+        ->assertSessionHas('success');
+    expect(AgencySettings::int('privacy.hide_birth'))->toBe(1);
+});
+
+it('asks for the password again before settings, reason rules or logs are changed', function (string $method, string $url) {
+    config(['security.confirm_sensitive' => true]);
+
+    $this->actingAs($this->mother, 'admin')->call($method, $url)->assertRedirect('/screen/confirm-password');
+})->with([
+    ['PUT', '/admin/configuration/agency'],
+    ['PUT', '/screen/reasons'],
+    ['DELETE', '/admin/application-log/entries'],
+    ['DELETE', '/admin/application-log'],
+]);

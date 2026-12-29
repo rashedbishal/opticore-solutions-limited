@@ -45,6 +45,10 @@ return [
         'admin.emergency.toggle', 'admin.emergency.suspend', 'admin.emergency.restore', 'admin.companies.merge',
         'admin.roles.store', 'admin.roles.update', 'admin.roles.destroy',
         'admin.configuration.modules.update',
+        'admin.configuration.agency.update',
+        // erasing the record of what happened, or the rule that a reason must be written
+        'admin.application-log.destroy', 'admin.application-log.clear',
+        'screen.reasons.save',
         'admin.users.store', 'admin.users.update', 'admin.users.destroy',
         'admin.storage-cleanup.*',
         'screen.recycle-bin.erase',

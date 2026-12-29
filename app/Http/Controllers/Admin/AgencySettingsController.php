@@ -15,8 +15,10 @@ use Inertia\Response;
  */
 class AgencySettingsController extends Controller
 {
-    public function edit(): Response
+    public function edit(Request $request): Response
     {
+        $super = $this->isSuper($request);
+
         return Inertia::render('Admin/Configuration/Agency', [
             'fields' => collect(AgencySettings::FIELDS)->map(fn (array $f, string $key): array => [
                 'key' => $key,
@@ -25,6 +27,7 @@ class AgencySettingsController extends Controller
                 'max' => $f[3],
                 'group' => $f[4],
                 'value' => AgencySettings::int($key),
+                'locked' => ! $super && in_array($key, AgencySettings::SUPER_ADMIN_ONLY, true),
             ])->values()->all(),
             'changes' => AgencySettings::recentChanges(),
         ]);
@@ -42,15 +45,35 @@ class AgencySettingsController extends Controller
 
         // Only what differs from the stored value is written: each write reads and writes the table again.
         $stored = AgencySettings::all();
+        $super = $this->isSuper($request);
+        $changes = [];
 
         foreach (AgencySettings::FIELDS as $key => $f) {
             $value = (int) $validated['values'][str_replace('.', '_', $key)];
 
+            if (! $super && in_array($key, AgencySettings::SUPER_ADMIN_ONLY, true)) {
+                // refused before anything is saved, so a form is never half applied
+                abort_if($value !== AgencySettings::int($key), 403);
+
+                continue;
+            }
+
             if (($stored[$key] ?? null) !== (string) $value) {
-                AgencySettings::set($key, $value);
+                $changes[$key] = $value;
             }
         }
 
+        foreach ($changes as $key => $value) {
+            AgencySettings::set($key, $value);
+        }
+
         return back()->with('success', 'Settings saved.');
+    }
+
+    private function isSuper(Request $request): bool
+    {
+        $admin = $request->user('admin');
+
+        return $admin->isMotherAdmin() || $admin->full_access;
     }
 }
