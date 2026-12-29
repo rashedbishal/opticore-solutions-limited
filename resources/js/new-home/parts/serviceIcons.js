@@ -9,7 +9,6 @@ import {
     SELECTED_CATEGORY,
     SERVICE_BUTTONS,
     cleanups,
-    selectCategory,
 } from '../shared.js';
 import { initLiquidButton } from './liquidButton.js';
 
@@ -19,7 +18,8 @@ import { initLiquidButton } from './liquidButton.js';
  * look, hover, press, drag and wobble. When the scroll reaches the stable state (the end of the logo
  * animation, frame 205) they form one by one, left to right, each like a drop of glass, then its
  * icon and label fade in. Scrolling back up fades them out together; while the centre circle grows
- * it covers them. A click dispatches `opticore:service` (detail: { service, label }) until real
+ * it covers them. A click dispatches `opticore:service` (detail: { service, label }) and opens
+ * the services page
  * links exist. Returns a cleanup function.
  */
 export function initServiceIcons(icon, backdrop) {
@@ -159,8 +159,6 @@ export function initServiceIcons(icon, backdrop) {
                 downAt &&
                 Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8;
             downAt = null;
-            // (with the CMS's categories, a click selects the category: its name turns bold and the swarm follows)
-            if (svc.cms && !dragged) selectCategory(svc.id);
             document.dispatchEvent(
                 new CustomEvent('opticore:service', {
                     detail: {
@@ -169,6 +167,13 @@ export function initServiceIcons(icon, backdrop) {
                     },
                 }),
             );
+            // the services page, with this category's container open
+            if (!dragged)
+                window.location.assign(
+                    svc.cms
+                        ? `/start-services#${encodeURIComponent(svc.id)}`
+                        : '/start-services',
+                );
         });
         return { wrap, btn, svc, x: 0, y: 0, d: 0, covered: false };
     });

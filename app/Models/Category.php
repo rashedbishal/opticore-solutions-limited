@@ -382,6 +382,16 @@ class Category extends Model
         return [
             'category' => $tile,
             'position' => (int) $position,
+            'gallery' => self::gallery($category->slug, $tile['items'][$index], (string) data_get($item, 'gallery')),
+            'search' => $categories
+                ->map(function (self $other) {
+                    $tile = $other->startService();
+
+                    return ['slug' => $tile['slug'], 'name' => $tile['name'], 'items' => $tile['items']];
+                })
+                ->filter(fn (array $group) => $group['items'] !== [])
+                ->values()
+                ->all(),
             'service' => [
                 ...$tile['items'][$index],
                 'overview' => $text('overview'),
@@ -406,6 +416,42 @@ class Category extends Model
                 ->values()
                 ->all(),
         ];
+    }
+
+    /**
+     * The work shown for a sub service: the portfolio sub category picked for it in the CMS, or else the one of
+     * the same name in this category.
+     *
+     * @param  array{slug: string, name: string, line: string}  $service
+     * @return list<array{id: int, title: string, type: string, src: string|null, youtube: string|null}>
+     */
+    private static function gallery(string $categorySlug, array $service, string $picked): array
+    {
+        $albums = PortfolioSubCategory::query()->where('category_slug', $categorySlug)->get(['id', 'slug', 'name']);
+        $album = $picked !== ''
+            ? $albums->firstWhere('slug', $picked)
+            : $albums->first(fn (PortfolioSubCategory $album) => $album->slug === $service['slug']
+                || Str::slug($album->name) === $service['slug']);
+
+        if ($album === null) {
+            return [];
+        }
+
+        return Portfolio::query()
+            ->where('sub_category_id', $album->id)
+            ->latest()
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Portfolio $work) => [
+                'id' => $work->id,
+                'title' => (string) ($work->alt ?: $work->title),
+                'type' => $work->media_type ?? 'image',
+                'src' => $work->media_path ? asset('storage/'.$work->media_path) : null,
+                'youtube' => $work->youtube_video_id,
+            ])
+            ->filter(fn (array $work) => $work['type'] === 'youtube' ? (bool) $work['youtube'] : (bool) $work['src'])
+            ->values()
+            ->all();
     }
 
     /**

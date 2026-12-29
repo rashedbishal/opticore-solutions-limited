@@ -10,18 +10,18 @@
 
 - **Swarm items belong to categories, and can be images:** a `swarm` item in `home_videos` has a `kind` (`video`/`image`) and a required `category_id` (active categories; reels stay category-free and videos only). An image of any format is converted by the same queued job to a WebP (longest side 1000 px, quality 80, max upload 20 MB, `config/home-videos.php`) through ffmpeg; its file path is kept in `video_path`. A category with swarm items cannot be deleted (`CategoryController::destroy`, plus a restricting FK). On the home page the first category in CMS order that has swarm content is selected at the start (its name bold); a click on a category button (not a drag) selects it (`selectCategory()` in `new-home/shared.js`, event `opticore:category`). `new-home/swarmPool.js` holds the swarm's 8 player slots: a slot is only given another item while no tile uses it, tiles pick only from the selected category's slots, and one slot stays in reserve so a switch loads at once. Tiles already on screen never change; with no content in the chosen category nothing changes; with the built-in buttons all swarm content shows.
 
-## Where Start Now leads
+## Where the buttons lead
 
-The Company and Individual pills are plain links to `/start-services` (an Inertia page, `pages/StartServices.tsx`, code in
-`resources/js/start-services/`, client-rendered). Its tiles are the active categories in CMS order (`Category::startServices()`);
-each category's animated scene and tile colour are chosen on its edit page, or automatically. The pills add `?for=company` or `?for=individual`, which is carried to the details pages.
+"Grow your business" (`#startNow`, `parts/startLink.js`) opens `/start-services`; a service button on the film reel opens
+`/start-services#{category}`, with that container open. There is no popup any more. `parts/scrollCue.js` shows the scroll
+indicator while the page is at its start.
 
-A sub service in an opened tile leads to `/start-services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`,
-`Category::startServiceDetail()`). Its overview, included list and Basic / Advanced / Premium packages (with separate
-individual and company prices) are stored inside `categories.sub_services` and edited under each Capability on the
-category's edit page; empty fields are left out. "How it works" is the category's Process list. The sub service's address
+`/start-services` (`pages/StartServices.tsx`) has one tile per active category. A sub service in an opened tile leads to
+`/start-services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): search,
+gallery, overview, included list, the category's Process, Basic / Advanced / Premium packages (company and individual
+prices side by side) and the SSLCommerz payment footer. Texts and prices are stored inside `categories.sub_services` and
+edited under each Capability on the category's edit page. The gallery is a portfolio sub category's work: the one picked
+there, or the one with the same name. Without a gallery the category's animated graphic shows. The sub service's address
 comes from its title, so renaming it changes the address. Choosing a package only marks it for now.
 
-The modal's Skip and Continue both open `/start-services/all` (`Category::startPriceList()`): every category and sub
-service on one page. Each service is a panel that rises over the one before it (GSAP ScrollTrigger); each sub service is
-a row with Company, Individual and Custom side by side, showing every package's price. The rows link nowhere.
+A page listing every price at once is stashed in the Design Lab (`/design-lab/all-services`).

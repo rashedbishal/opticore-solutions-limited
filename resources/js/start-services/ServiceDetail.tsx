@@ -1,14 +1,19 @@
 /**
- * The details page of one sub service: what it is, what is included, how the
- * work goes, and the packages. Words and prices come from the CMS; whatever is
+ * The details page of one sub service: its gallery, what it is, what is
+ * included, how the work goes, and the packages. Words and prices come from the CMS; whatever is
  * empty there is left out. Choosing a package only marks it for now.
  */
 import type { Customer, Service } from './data';
+import type { Work } from './Gallery';
+import type { SearchGroup } from './Search';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, Check, Clock, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { Art } from './art';
-import { customerFrom, themeOf } from './data';
+import { themeOf } from './data';
+import { Gallery } from './Gallery';
+import { PayFooter } from './PayFooter';
+import { Search } from './Search';
 import './start-services.css';
 import './detail.css';
 
@@ -33,6 +38,8 @@ interface Props {
         packages: Package[];
     };
     steps: { name: string; line: string }[];
+    gallery: Work[];
+    search: SearchGroup[];
 }
 
 const TIERS = {
@@ -59,10 +66,9 @@ export default function ServiceDetail({
     position,
     service,
     steps,
+    gallery,
+    search,
 }: Props) {
-    // Chosen on the home page, and only there. Skip and Continue choose neither.
-    const customer = customerFrom(window.location.search);
-    const query = customer ? `?for=${customer}` : '';
     const [chosen, setChosen] = useState<string | null>(null);
     const others = category.items.filter((item) => item.slug !== service.slug);
 
@@ -78,17 +84,16 @@ export default function ServiceDetail({
                         height={168}
                     />
                 </a>
-                <Link
-                    href={
-                        customer
-                            ? `/start-services${query}#${category.slug}`
-                            : `/start-services/all#${category.slug}`
-                    }
-                    className="osd-back"
-                >
-                    <ArrowLeft aria-hidden="true" />
-                    {customer ? category.name : 'All services'}
-                </Link>
+                <div className="osd-actions">
+                    <Search groups={search} />
+                    <Link
+                        href={`/start-services#${category.slug}`}
+                        className="osd-back"
+                    >
+                        <ArrowLeft aria-hidden="true" />
+                        {category.name}
+                    </Link>
+                </div>
             </header>
 
             <main className="osd-main">
@@ -105,13 +110,17 @@ export default function ServiceDetail({
                             <ArrowRight aria-hidden="true" />
                         </a>
                     </div>
-                    <div
-                        className="osd-art"
-                        data-theme={themeOf(category, position)}
-                        aria-hidden="true"
-                    >
-                        <Art service={category} />
-                    </div>
+                    {gallery.length > 0 ? (
+                        <Gallery works={gallery} />
+                    ) : (
+                        <div
+                            className="osd-art"
+                            data-theme={themeOf(category, position)}
+                            aria-hidden="true"
+                        >
+                            <Art service={category} />
+                        </div>
+                    )}
                 </section>
 
                 {service.includes.length > 0 && (
@@ -158,26 +167,20 @@ export default function ServiceDetail({
                                     <p className="osd-summary">
                                         {pack.summary || tier.line}
                                     </p>
-                                    {customer ? (
-                                        <Price value={pack.price[customer]} />
-                                    ) : (
-                                        <dl className="osd-both">
-                                            {CUSTOMERS.map((who) => (
-                                                <div key={who.id}>
-                                                    <dt>{who.label}</dt>
-                                                    <dd>
-                                                        <Price
-                                                            value={
-                                                                pack.price[
-                                                                    who.id
-                                                                ]
-                                                            }
-                                                        />
-                                                    </dd>
-                                                </div>
-                                            ))}
-                                        </dl>
-                                    )}
+                                    <dl className="osd-both">
+                                        {CUSTOMERS.map((who) => (
+                                            <div key={who.id}>
+                                                <dt>{who.label}</dt>
+                                                <dd>
+                                                    <Price
+                                                        value={
+                                                            pack.price[who.id]
+                                                        }
+                                                    />
+                                                </dd>
+                                            </div>
+                                        ))}
+                                    </dl>
                                     {(pack.delivery || pack.revisions) && (
                                         <p className="osd-terms">
                                             {pack.delivery && (
@@ -246,7 +249,7 @@ export default function ServiceDetail({
                             {others.map((item) => (
                                 <li key={item.slug}>
                                     <Link
-                                        href={`/start-services/${category.slug}/${item.slug}${query}`}
+                                        href={`/start-services/${category.slug}/${item.slug}`}
                                     >
                                         {item.name}
                                     </Link>
@@ -256,6 +259,8 @@ export default function ServiceDetail({
                     </nav>
                 )}
             </main>
+
+            <PayFooter />
         </div>
     );
 }

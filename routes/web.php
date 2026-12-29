@@ -253,7 +253,11 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 Route::redirect('/design-lab/start-services', '/start-services', 301);
 
 Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = null) {
-    $response = Inertia::render('DesignLab/Index', ['demo' => $demo])->toResponse($request);
+    $props = ['demo' => $demo];
+    if ($demo === 'all-services') {
+        $props['categories'] = Category::startPriceList();
+    }
+    $response = Inertia::render('DesignLab/Index', $props)->toResponse($request);
     $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
     return $response;
@@ -268,8 +272,8 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
 
     // Where Start Now leads, after Company or Individual (resources/js/start-services).
     Route::get('/start-services', fn () => Inertia::render('StartServices', ['services' => Category::startServices()]))->name('startServices');
-    // Where Skip and Continue lead: everything at once.
-    Route::get('/start-services/all', fn () => Inertia::render('StartAllServices', ['categories' => Category::startPriceList()]))->name('startAllServices');
+    // Its page of every price is stashed in the Design Lab.
+    Route::redirect('/start-services/all', '/start-services');
     Route::get('/start-services/{category}/{service}', fn (string $category, string $service) => Inertia::render('StartServiceDetail', Category::startServiceDetail($category, $service) ?? abort(404)))->name('startServiceDetail');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).

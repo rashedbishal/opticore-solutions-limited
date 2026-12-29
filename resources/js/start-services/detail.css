@@ -10,8 +10,10 @@
     --blue: #2452d9;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --edge: #e4e7f0;
+    display: flex;
+    flex-direction: column;
     min-height: 100dvh;
-    padding: 0 max(1.25em, env(safe-area-inset-right)) 4em
+    padding: 0 max(1.25em, env(safe-area-inset-right)) 0
         max(1.25em, env(safe-area-inset-left));
     background: #fff;
     color: var(--navy);
@@ -417,203 +419,549 @@
     }
 }
 
-/* ---------- every service on one page (/start-services/all) ---------- */
-.osd-title {
+.osd-main {
+    flex: 1 0 auto;
+    padding-bottom: 4em;
+}
+
+.osd-hero > * {
+    min-width: 0;
+}
+
+/* ---------- search: a button that turns into a field, the list under it ---------- */
+.osd-top {
+    position: relative;
+}
+
+.osd-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-left: auto;
+}
+
+.osd .osd-seek,
+.osd-find-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2.75em;
+    border: 1px solid var(--edge);
+    border-radius: 3em;
+    background: #fff;
+    color: var(--navy);
+}
+
+.osd .osd-seek {
+    padding: 0 1em;
+    transition: border-color 0.25s;
+}
+
+.osd .osd-seek:hover {
+    border-color: var(--slate);
+}
+
+.osd-seek b {
+    color: var(--slate);
+    font-weight: 500;
+}
+
+.osd-seek kbd {
+    padding: 0 0.55em;
+    border: 1px solid var(--edge);
+    border-radius: 0.4em;
+    color: var(--slate);
+    font: inherit;
+    font-size: max(0.8em, 12px);
+}
+
+.osd-find-bar {
+    padding-left: 1em;
+}
+
+.osd-find-bar:focus-within {
+    border-color: var(--blue);
+}
+
+.osd-find-bar svg {
+    flex: none;
+}
+
+.osd-find-bar input {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 2.6em;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: max(1em, 16px);
+}
+
+.osd-find-bar input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.osd .osd-find-bar button,
+.osd-channels > button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    border-radius: 50%;
+    color: var(--navy);
+}
+
+.osd-channels > button {
+    background: var(--cloud);
+}
+
+.osd-found {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% - 0.4em);
+    right: 0;
+    left: 0;
+    max-height: max(11em, min(26em, calc(100dvh - 9em)));
+    overflow-y: auto;
+    padding: 0.5em 0.7em 1em;
+    border: 1px solid var(--edge);
+    border-radius: 1.4em;
+    background: #fff;
+    box-shadow: 0 1.5em 3em -1.5em rgb(8 11 58 / 0.35);
+    animation: osd-up 0.25s var(--ease);
+}
+
+@media (min-width: 700px) {
+    .osd-search {
+        position: relative;
+    }
+
+    .osd-search[data-open] .osd-find-bar {
+        width: min(22em, 40vw);
+    }
+
+    .osd-found {
+        top: calc(100% + 0.5em);
+        left: auto;
+        width: 24em;
+    }
+}
+
+@media (max-width: 699px) {
+    .osd-seek b,
+    .osd-seek kbd {
+        display: none;
+    }
+
+    .osd .osd-seek {
+        justify-content: center;
+        width: 2.75em;
+        padding: 0;
+    }
+
+    /* the field takes the row; the way back returns when it closes */
+    .osd-actions:has(.osd-search[data-open]) {
+        width: 100%;
+    }
+
+    .osd-actions:has(.osd-search[data-open]) .osd-back {
+        display: none;
+    }
+
+    .osd-search[data-open] {
+        flex: 1;
+    }
+}
+
+.osd dialog {
+    padding: 0;
+    border: 0;
+    border-radius: 1.6em;
+    background: #fff;
+    color: var(--navy);
+    box-shadow: 0 2em 5em -1em rgb(8 11 58 / 0.45);
+}
+
+.osd dialog::backdrop {
+    background: rgb(8 11 58 / 0.35);
+    backdrop-filter: blur(8px);
+}
+
+.osd dialog[open] {
+    animation: osd-up 0.3s var(--ease);
+}
+
+.osd-found h3 {
+    padding: 0.8em 0.6em 0.3em;
+    color: var(--slate);
+    font-size: max(0.8em, 12px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.osd-found a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    min-height: 2.75em;
+    padding: 0.4em 0.8em;
+    border-radius: 0.9em;
+    color: inherit;
+    text-decoration: none;
+}
+
+.osd-found a svg {
+    opacity: 0;
+}
+
+.osd-found a:is(:hover, :focus-visible, [data-on]) {
+    background: var(--cloud);
+}
+
+.osd-found a:is(:hover, :focus-visible, [data-on]) svg {
+    opacity: 1;
+}
+
+.osd-found > p {
+    padding: 1.2em 0.8em;
+    color: var(--slate);
+}
+
+/* ---------- gallery ---------- */
+.osd-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7em;
+}
+
+.osd-stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    /* A phone on its side: the whole picture stays on the screen. */
+    max-height: max(11em, 72svh);
+    overflow: hidden;
+    border-radius: 2em;
+    background: var(--cloud);
+    touch-action: pan-y;
+}
+
+.osd-shot {
+    position: absolute;
+    inset: 0;
+    animation: osd-fade 0.35s ease;
+}
+
+.osd-shot :is(img, video, iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: contain;
+}
+
+.osd .osd-play {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: var(--navy);
+}
+
+.osd-play span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 4em;
+    height: 4em;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--navy);
+    translate: -50% -50%;
+}
+
+.osd .osd-turn {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    color: var(--navy);
+    box-shadow: 0 6px 16px -8px rgb(8 11 58 / 0.5);
+    translate: 0 -50%;
+}
+
+.osd-turn[data-side='left'] {
+    left: 0.7em;
+}
+
+.osd-turn[data-side='right'] {
+    right: 0.7em;
+}
+
+.osd .osd-full-button {
+    position: absolute;
+    z-index: 1;
+    top: 0.7em;
+    left: 0.7em;
+    display: grid;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.85);
+    color: var(--navy);
+    box-shadow: 0 6px 16px -8px rgb(8 11 58 / 0.5);
+}
+
+.osd .osd-enlarge {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    cursor: zoom-in;
+}
+
+/* the same frame over the whole window */
+.osd dialog.osd-full {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    background: #05071f;
+    overscroll-behavior: contain;
+}
+
+.osd-full .osd-stage {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: transparent;
+}
+
+.osd-full .osd-shot {
+    inset: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.osd .osd-full .osd-play {
+    background: transparent;
+}
+
+.osd-full .osd-play img {
+    object-fit: contain;
+}
+
+:root:has(.osd-full[open]) {
+    overflow: hidden;
+}
+
+.osd-count {
+    position: absolute;
+    top: 0.8em;
+    right: 0.8em;
+    padding: 0.1em 0.8em !important;
+    border-radius: 3em;
+    background: rgb(8 11 58 / 0.7);
+    color: #fff;
+    font-size: max(0.8em, 12px);
+}
+
+.osd-strip {
+    position: relative;
+    display: flex;
+    gap: 0.6em;
+    overflow-x: auto;
+    padding: 4px !important;
+    scrollbar-width: thin;
+}
+
+.osd-strip li {
+    flex: none;
+}
+
+.osd .osd-strip button {
+    position: relative;
+    display: block;
+    width: 5em;
+    height: 3.75em;
+    overflow: hidden;
+    padding: 0;
+    border-radius: 0.9em;
+    background: var(--cloud);
+    opacity: 0.6;
+    transition: opacity 0.25s;
+}
+
+.osd .osd-strip button:hover,
+.osd .osd-strip button[aria-current='true'] {
+    opacity: 1;
+}
+
+.osd .osd-strip button[aria-current='true'] {
+    box-shadow: 0 0 0 3px var(--blue);
+}
+
+.osd-strip :is(img, video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.osd-strip svg {
+    position: absolute;
+    right: 0.25em;
+    bottom: 0.25em;
+    color: #fff;
+    filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
+}
+
+@keyframes osd-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+/* ---------- payment footer ---------- */
+.osd-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2em;
+    margin: 0 calc(-1 * max(1.25em, env(safe-area-inset-right))) 0
+        calc(-1 * max(1.25em, env(safe-area-inset-left)));
+    padding: 2.5em 1.25em max(1.5em, env(safe-area-inset-bottom));
+    background: var(--cloud);
     text-align: center;
 }
 
-.osd-title p {
-    color: var(--slate);
+.osd .osd-foot h2 {
     font-size: 1.15em;
 }
 
-.osd-jumps {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6em;
-    margin-top: 1.4em !important;
-}
-
-/*
- * Each service is a panel a window tall or more. Scrolling holds the panel you
- * are reading and brings the next one up over it (GSAP, AllServices.tsx).
- */
-.osd-stack {
+.osd .osd-pay {
     width: 100%;
-}
-
-.osd-panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
-    padding: 2.5em max(1.25em, env(safe-area-inset-right)) 2.5em
-        max(1.25em, env(safe-area-inset-left));
-    border-radius: 2.2em 2.2em 0 0;
-    background: #fff;
-    box-shadow: 0 -1.2em 3em -1.6em rgb(8 11 58 / 0.28);
-}
-
-.osd-panel[data-alt] {
-    background: #f7f8fc;
-}
-
-/* the opening panel: the logo at the top, the title in the middle */
-.osd-panel.osd-first {
-    justify-content: flex-start;
-    padding-top: 0;
-    border-radius: 0;
-    box-shadow: none;
-}
-
-.osd-first .osd-panel-in {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-}
-
-.osd-first .osd-top {
-    width: 100%;
-}
-
-.osd-first .osd-title {
-    margin: auto 0;
-}
-
-/* fully covered: nothing to draw or animate */
-.osd-panel[data-covered] {
-    visibility: hidden;
-}
-
-.osd-panel[data-covered] * {
-    animation-play-state: paused !important;
-}
-
-.osd-panel-in {
-    width: min(100%, 68em);
-    margin: 0 auto;
-}
-
-.osd-group-head {
-    display: flex;
-    align-items: center;
-    gap: 1.4em;
-}
-
-.osd-group-head .osd-art {
-    flex: none;
-    width: 9em;
+    max-width: 20em;
     padding: 0.6em;
-    border-radius: 1.4em;
-}
-
-.osd-group-head p {
-    margin-top: 0.3em !important;
-    color: var(--slate);
-}
-
-.osd-rows {
-    margin-top: 1.6em !important;
-}
-
-.osd-rows > li {
-    border-top: 1px solid var(--edge);
-    padding: 1.4em 0;
-}
-
-.osd-rows h3 {
-    font-size: 1.3em;
-}
-
-.osd-rows > li > p {
-    margin-top: 0.3em;
-    color: var(--slate);
-    font-size: 0.93em;
-}
-
-/* company, individual and custom, side by side */
-.osd-offers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.8em;
-    margin-top: 1em;
-}
-
-.osd-offers > div {
-    min-width: 0;
-    padding: 1em 1.1em;
-    border: 2px solid var(--edge);
     border-radius: 1.2em;
     background: #fff;
 }
 
-.osd-offers h4 {
-    margin: 0 0 0.5em;
-    color: var(--blue);
-    font-size: 1em;
-    font-weight: 600;
-}
-
-.osd-offers dl {
-    margin: 0;
-}
-
-.osd-offers dl > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 0.8em;
-    padding: 0.4em 0;
-}
-
-.osd-offers dl > div + div {
-    border-top: 1px solid var(--edge);
-}
-
-.osd-offers dt small {
+.osd-pay img {
     display: block;
-    color: var(--slate);
-    font-size: max(0.8em, 12px);
+    width: 100%;
+    height: auto;
 }
 
-.osd-offers dd {
-    margin: 0;
-    font-weight: 700;
+@media (min-width: 640px) {
+    .osd .osd-pay {
+        max-width: min(100%, 68em);
+    }
+}
+
+.osd-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+    gap: 1.8em;
+    width: 100%;
+    max-width: 68em;
+    padding-bottom: 2em;
+    border-bottom: 1px solid var(--edge);
+    text-align: left;
+}
+
+.osd .osd-info h2 {
+    margin-bottom: 0.4em;
+    font-size: 1em;
+}
+
+.osd-info p,
+.osd-info li {
+    color: var(--slate);
+    font-size: max(0.95em, 12px);
+}
+
+.osd .osd-info a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-width: 2.75em;
+    min-height: 2.75em;
+    color: inherit;
+    text-decoration: none;
     overflow-wrap: anywhere;
 }
 
-.osd-offers .osd-quote {
+.osd .osd-info a:hover,
+.osd .osd-social a:hover {
+    color: var(--blue);
+}
+
+.osd-info svg {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.osd-where {
     display: flex;
-    flex-direction: column;
+    gap: 0.6em;
+    padding: 0.4em 0;
+}
+
+.osd-where svg {
+    margin-top: 0.2em;
+}
+
+.osd-social {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    border-style: dashed;
+    gap: 0.4em;
 }
 
-.osd-quote p {
+.osd .osd-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75em;
+    min-height: 2.75em;
+    padding: 0 0.9em;
+    border-radius: 3em;
+    background: #fff;
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.osd-foot > p {
     color: var(--slate);
+    font-size: max(0.85em, 12px);
 }
 
-.osd-quote strong {
-    margin-top: 0.4em;
-    font-size: 1.2em;
+.osd dialog.osd-channels {
+    width: min(64em, calc(100% - 1.5em));
+    max-height: calc(100dvh - 2em);
+    margin: auto;
+    padding: 0.8em;
 }
 
-/* phones: the three stay side by side from 560px, and stack below it */
-@media (max-width: 559px) {
-    .osd-offers {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .osd-group-head .osd-art {
-        width: 6em;
-    }
+.osd-channels > button {
+    margin-left: auto;
 }
 
-.osd.osd-all {
-    padding: 0;
+.osd-channels img {
+    display: block;
+    width: 100%;
+    height: auto;
 }

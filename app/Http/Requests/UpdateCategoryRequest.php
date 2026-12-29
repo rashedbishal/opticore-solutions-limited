@@ -57,6 +57,7 @@ class UpdateCategoryRequest extends FormRequest
             'sub_services.*.title' => ['required', 'string', 'max:100'],
             'sub_services.*.description' => ['required', 'string', 'max:500'],
             // the details page of each sub service; lists are one entry per line
+            'sub_services.*.gallery' => ['nullable', 'string', 'max:150'],
             'sub_services.*.overview' => ['nullable', 'string', 'max:3000'],
             'sub_services.*.includes' => ['nullable', 'string', 'max:2000'],
             'sub_services.*.packages' => ['nullable', 'array'],

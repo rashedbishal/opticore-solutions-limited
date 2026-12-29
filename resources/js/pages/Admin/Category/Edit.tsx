@@ -75,6 +75,7 @@ type Packages = Partial<
 interface SubService {
     title: string;
     description: string;
+    gallery?: string | null;
     overview?: string | null;
     includes?: string | null;
     packages?: Packages | null;
@@ -114,6 +115,7 @@ interface Props {
     allowed_colors: string[];
     scenes: string[];
     tile_colors: string[];
+    galleries: { slug: string; name: string }[];
 }
 
 const HEADING_SECTIONS: { id: keyof Headings; label: string }[] = [
@@ -128,6 +130,7 @@ export default function CategoryEdit({
     allowed_colors,
     scenes,
     tile_colors,
+    galleries,
 }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
@@ -752,6 +755,7 @@ export default function CategoryEdit({
                     onUpdate={subServiceHandlers.update}
                     extra={(index) => (
                         <SubServiceDetails
+                            galleries={galleries}
                             item={data.sub_services[index]}
                             onChange={(change) =>
                                 setData(
@@ -1343,8 +1347,10 @@ const FIELD =
 /** What a sub service's own page shows under Start Now. Anything left empty is left out there. */
 function SubServiceDetails({
     item,
+    galleries,
     onChange,
 }: {
+    galleries: Props['galleries'];
     item: SubService;
     onChange: (change: Partial<SubService>) => void;
 }) {
@@ -1354,6 +1360,22 @@ function SubServiceDetails({
                 Details page and packages
             </summary>
             <div className="mt-3 space-y-3">
+                <div className="text-xs text-zinc-400">
+                    Gallery from (the portfolio’s sub categories)
+                    <GlassSelect
+                        aria-label="Gallery from"
+                        value={item.gallery ?? ''}
+                        onChange={(e) => onChange({ gallery: e.target.value })}
+                        className={`mt-1 ${FIELD}`}
+                    >
+                        <option value="">Automatic (same name)</option>
+                        {galleries.map((gallery) => (
+                            <option key={gallery.slug} value={gallery.slug}>
+                                {gallery.name}
+                            </option>
+                        ))}
+                    </GlassSelect>
+                </div>
                 <label className="block text-xs text-zinc-400">
                     Overview
                     <textarea

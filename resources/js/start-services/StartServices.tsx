@@ -358,7 +358,7 @@ export default function StartServices() {
                                     >
                                         <h3>
                                             <Link
-                                                href={`/start-services/${active.slug}/${item.slug}${window.location.search}`}
+                                                href={`/start-services/${active.slug}/${item.slug}`}
                                             >
                                                 {item.name}
                                             </Link>

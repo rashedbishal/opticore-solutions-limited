@@ -263,7 +263,16 @@
       transition-duration: .12s;
     }
     .lg-btn:active .lg-light { opacity: 1; }
-    #startNow.lg-btn { animation: none; }   /* Start Now has no entrance of its own: it comes with the category buttons */
+    /* the longer invitation needs a wider drop than the shared glass button */
+    #startNow.lg-btn { --w: clamp(268px, 19vw, 500px); font-size: calc(var(--w) * .07); }
+    #startNow.lg-btn { animation: none; }
+    /* narrow upright screens: lower, so it stays clear of the service buttons' names */
+    @media (max-width: 500px) and (orientation: portrait) { #startNow.lg-btn { top: 87%; } }   /* Start Now has no entrance of its own: it comes with the category buttons */
+    @media (max-width: 360px) and (orientation: portrait) { #startNow.lg-btn { top: 90.5%; } }
+    /* a phone on its side: smaller and lower, under the service buttons' names */
+    @media (max-height: 500px) and (orientation: landscape) { #startNow.lg-btn { --w: 220px; top: 89.5%; } }
+    /* an open foldable on its side */
+    @media (max-width: 900px) and (min-height: 501px) and (orientation: landscape) { #startNow.lg-btn { top: 88%; } }
     .lg-btn.oc-start-off { opacity: 0; pointer-events: none; }   /* Start Now before the category buttons are out */
     .lg-btn.lg-away { visibility: hidden; }          /* covered by the modal's glass */
     .lg-btn:focus-visible {
@@ -414,160 +423,65 @@
     @media (orientation: portrait) { .oc-reveal span { font-size: 7vw; } }
   
 
-    /* ---------- Service modal: the Start Now droplet grows into a glass sheet ---------- */
-    .om-layer { position: fixed; inset: 0; z-index: 10;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    .om-layer[hidden] { display: none; }
-    /* only catches outside clicks: even a faint full-screen tint costs frames on modest graphics */
-    .om-shade { position: absolute; inset: 0; }
-    .om-lens { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
-    .om-panel {
-      position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-      width: min(580px, calc(100vw - 28px)); height: min(260px, calc(100% - 28px));
-      border-radius: 54px; outline: none; color: #17163a;
-      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    /* ---------- the scroll indicator: a drop of the logo's purple falling through a small glass capsule ---------- */
+    .oc-cue {
+      position: absolute;
+      left: 50%;
+      bottom: max(3.2%, env(safe-area-inset-bottom));
+      translate: -50% 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      color: #3d2a86;
+      font: 600 12px / 1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      transition: opacity .45s ease;
+      animation: oc-cue-in .9s ease 2.6s backwards;
     }
-    /* desktop: a larger sheet (its height is mirrored in setRoom) */
-    @media (min-width: 920px) {
-      .om-panel { width: min(820px, calc(100vw - 28px)); height: min(390px, calc(100% - 28px)); }
-    }
-    .om-content {
-      box-sizing: border-box; width: 100%; height: 100%; padding: 0 28px;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-    }
-    .om-content > * { width: 100%; max-width: 380px; }
-    .om-ghost {
-      position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; opacity: 0;
-      font-weight: 600; font-size: clamp(21px, 1.43vw, 37px); color: #151a28;
-    }
-    /* plain glass where WebGL is unavailable or transparency is reduced */
-    .om-flat .om-lens { display: none; }
-    .om-flat .om-panel { background: rgba(244, 245, 252, .9); box-shadow: 0 18px 44px -20px rgba(20, 20, 26, .22);
-      -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
-    .om-layer button { font: inherit; color: inherit; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
-    .om-layer button:focus-visible { outline: 3px solid rgba(0,113,227,.75); outline-offset: 2px; }
-
-    /* the same glass as Start Now: milky body, clear white rim, neutral shadow, soft light under the pointer */
-    .om-glossy, .om-drop {
-      --mx: 50%; --my: 0%;
-      background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.1) 55%, rgba(255,255,255,.18));
+    .oc-cue-off { opacity: 0; }
+    .oc-cue-text { padding-left: .28em; }   /* the letter spacing after the last letter, matched in front */
+    .oc-cue-glass {
+      position: relative;
+      width: clamp(22px, 1.7vw, 40px);
+      aspect-ratio: 5 / 8.4;
+      border-radius: 999px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,.3));
       box-shadow:
-        inset 0 -8px 12px -9px rgba(30,30,36,.12),
-        inset 0 1px 1px rgba(255,255,255,.6),
-        0 10px 22px -10px rgba(20,20,26,.22),
-        0 2px 5px rgba(20,20,26,.07);
+        inset 0 1px 2px #fff,
+        inset 0 -6px 10px -7px rgba(60, 30, 140, .35),
+        0 0 0 1px rgba(150, 120, 230, .35),
+        0 8px 18px -8px rgba(60, 30, 140, .45);
     }
-    .om-drop {
-      background: linear-gradient(180deg, rgba(255,255,255,.36), rgba(255,255,255,.18) 50%, rgba(255,255,255,.28));
+    .oc-cue-bead {
+      position: absolute;
+      left: 50%;
+      top: 9%;
+      width: 42%;
+      aspect-ratio: 1;
+      translate: -50% 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #fff, #c56bff 34%, #7c28ea 68%, #3b2bbf);
+      box-shadow: 0 0 10px 2px rgba(150, 60, 255, .45);
+      animation: oc-cue-drop 2s cubic-bezier(.6, 0, .35, 1) infinite;
     }
-    .om-glossy::before, .om-drop::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 0.5px; pointer-events: none; opacity: .75;   /* a hairline rim */
-      background: linear-gradient(135deg,
-        #fff 0%, rgba(255,255,255,.45) 28%, rgba(150,150,158,.35) 52%, rgba(255,255,255,.45) 74%, #fff 100%);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    @keyframes oc-cue-in { from { opacity: 0; transform: translateY(12px); } }
+    @keyframes oc-cue-drop {
+      0%       { top: 9%;  transform: scaleY(1);    opacity: 0; }
+      15%      { opacity: 1; }
+      45%      { transform: scaleY(1.7); }
+      75%      { top: 66%; transform: scaleY(.82);  opacity: 1; }
+      100%     { top: 68%; transform: scaleY(1);    opacity: 0; }
     }
-    .om-glossy { position: relative; isolation: isolate; border-radius: 999px;
-      transition: transform .45s cubic-bezier(.34,1.7,.5,1); }
-    .om-glossy::after {
-      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; pointer-events: none;
-      background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.8), rgba(255,255,255,0) 28%);
-      transition: opacity .35s ease;
+    /* reduced motion: the drop stays gentle, breathing where it is */
+    @media (prefers-reduced-motion: reduce) {
+      .oc-cue-bead { top: 34%; animation: oc-cue-breathe 3s ease-in-out infinite; }
     }
-    .om-glossy:hover:not(:disabled) { transform: scale(1.022); }
-    .om-glossy:hover:not(:disabled)::after { opacity: .85; }
-    .om-glossy:active:not(:disabled) { transform: scale(.965, .91); }
+    @keyframes oc-cue-breathe { 50% { opacity: .5; } }
 
-    .om-field { position: relative; z-index: 2; }
-    .om-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
-      height: 56px; padding: 0 24px; font-size: 17px !important; text-align: left; }
-    .om-select.om-empty .om-value { color: #565773; }
-    /* the same press light as Start Now: a soft disc under the pointer that washes out what is near it */
-    .om-layer .om-light { position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0;
-      background: radial-gradient(circle 85px at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.9) 20%, rgba(255,255,255,0) 100%); }
-    /* held: lifted, so the shadow drops further */
-    .om-layer .om-held {
-      box-shadow:
-        inset 0 -8px 12px -9px rgba(30,30,36,.12),
-        inset 0 1px 1px rgba(255,255,255,.6),
-        0 16px 28px -12px rgba(20,20,26,.26),
-        0 3px 7px rgba(20,20,26,.07);
-    }
-    .om-chevron { flex: none; }
-
-    /* the list: the field bulges, turns into a bright drop, and the drop blooms into this */
-    .om-drop {
-      position: absolute; z-index: 3; left: 0; top: 0; visibility: hidden; border-radius: 36px; color: #151a28;
-      -webkit-backdrop-filter: blur(22px) saturate(1.1);
-      backdrop-filter: blur(22px) saturate(1.1);
-    }
-    .om-glow { position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none;
-      background: rgba(255,255,255,.97); box-shadow: 0 0 16px 2px rgba(255,255,255,.85); }
-    .om-bump { position: absolute; left: 24%; width: 52%; bottom: calc(100% - 3px); height: 17px; opacity: 0;
-      transform-origin: 50% 100%; pointer-events: none; fill: #fff; filter: drop-shadow(0 -1px 2px rgba(20,20,26,.14)); }
-    .om-drop-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
-      font-size: 17px; white-space: nowrap; overflow: hidden; pointer-events: none; opacity: 0; }
-    .om-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
-    .om-menu {
-      position: absolute; left: 50%; top: 50%; box-sizing: border-box;
-      margin: 0; padding: 10px; list-style: none; outline: none; transform: translate(-50%, -50%);
-    }
-    .om-option { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 16px; white-space: nowrap;
-      border-radius: 27px; font-size: 17px; cursor: pointer;
-      transition: background-color .18s ease, box-shadow .18s ease, transform .35s cubic-bezier(.34,1.7,.5,1); }
-    .om-option svg { flex: none; }
-    .om-option.om-active { background: rgba(255,255,255,.62);
-      box-shadow: inset 0 1px 1px #fff, 0 6px 14px -8px rgba(20,20,26,.28); }
-    .om-option:active { transform: scale(.97, .93); }
-    .om-option::after { content: ""; width: 6px; height: 11px; margin: 0 2px 3px auto; border: solid #4a32b8;
-      border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
-    .om-option[aria-selected="true"] { font-weight: 600; }
-    .om-option[aria-selected="true"]::after { opacity: 1; }
-
-    .om-row { display: flex; align-items: flex-start; }
-    /* below the field: a quieter glass button to move on without choosing */
-    .om-skip-row { display: flex; justify-content: center; margin-top: 16px; }
-    .om-layer .om-skip { width: 100%; height: 56px; padding: 0 26px; border-radius: 999px; font-size: 15px; font-weight: 500;
-      color: #3a3c52; white-space: nowrap; }                       /* as wide as the field above it */
-    .om-skip-label { position: relative; z-index: 1; }
-    .om-row .om-field { flex: 1; min-width: 0; }
-    .om-value { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .om-layer .om-continue { width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #151a28; }
-    .om-layer .om-continue svg { margin-left: 3px; }
-    .om-layer .om-continue:disabled { cursor: default; }
-    /* the round button separates from the select field like a drop of liquid, and flows back into it */
-    .om-next { position: relative; z-index: 1; flex: none; width: 0; height: 56px; visibility: hidden; }
-    .om-split { position: absolute; left: -56px; top: 0; width: 56px; height: 56px; }
-    .om-neck { position: absolute; left: 0; top: 0; width: 1px; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
-    .om-neck-fill { fill: rgba(250,250,252,.78); filter: drop-shadow(0 2px 3px rgba(20,20,26,.16)); }
-    .om-neck-edge { fill: none; stroke: rgba(255,255,255,.9); stroke-width: 1.2; }
-    /* the three pills under the field, and the liquid necks that join them as they bud out */
-    .om-pills { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 1; pointer-events: none; }
-    .om-pill { position: absolute; left: 0; top: 0; width: 100%; box-sizing: border-box; display: flex; align-items: center;
-      justify-content: center; border-radius: 999px; font: inherit; font-size: 17px; color: #151a28; text-decoration: none;
-      visibility: hidden; transform-origin: 50% 50%; pointer-events: none; -webkit-tap-highlight-color: transparent; outline: none;
-      /* links, but they drag like the other glass controls: no browser link-drag or text selection */
-      -webkit-user-drag: none; user-select: none; -webkit-user-select: none; touch-action: none; }
-    .om-pill:focus-visible { outline: 3px solid rgba(0,113,227,.75); outline-offset: 2px; }
-    .om-pill-label { position: relative; z-index: 1; }
-    /* the liquid surface: while pills are out it draws the field and the pills as one body of water,
-       so their own glass steps aside (it looks the same: clear body, white rim, soft shadow below) */
-    .om-goo { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none;
-      display: none; z-index: 0; }
-    .om-goo.on { display: block; }
-    .om-layer .om-select.om-goo-on, .om-layer .om-select.om-goo-on.om-held { background: none; box-shadow: none; }
-    .om-layer .om-select.om-goo-on::before { opacity: 0; }
-    .om-layer .om-pill.om-glossy, .om-layer .om-pill.om-held { background: none; box-shadow: none; }
-    .om-layer .om-pill.om-glossy::before { display: none; }
-    /* like a dropdown: the arrow turns while the pills are out */
-    .om-chevron { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-    .om-select.om-pills-open .om-chevron { transform: rotate(180deg); }
-    .om-layer .om-continue:disabled { cursor: default; }
-
-    @media (prefers-reduced-transparency: reduce) {
-      .om-drop { background: #f4f4fb; }
-    }
   
 
     /* ---------- the hovered reel's title and description (top left) ---------- */

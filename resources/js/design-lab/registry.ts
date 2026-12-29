@@ -18,6 +18,14 @@ export interface DesignLabDemo {
 
 export const DEMOS: DesignLabDemo[] = [
     {
+        slug: 'all-services',
+        title: 'Services and pricing (stashed)',
+        description:
+            'Every service and sub service with its package prices, one panel per service rising over the last. Not used by the live site.',
+        tags: ['GSAP', 'Pricing'],
+        Component: lazy(() => import('./all-services/AllServices')),
+    },
+    {
         slug: 'start-lens',
         title: 'Start now: the lens (paused)',
         description:

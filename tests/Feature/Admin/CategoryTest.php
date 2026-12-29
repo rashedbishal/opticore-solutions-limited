@@ -583,7 +583,7 @@ it('shows each sub service on its own page with the packages the CMS holds', fun
     $this->get('/start-services/nothing/logo-design')->assertNotFound();
 });
 
-it('lists every sub service with its package prices where Skip and continue leads', function () {
+it('keeps the stashed price list in the Design Lab', function () {
     $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
     $category->update(['sub_services' => [[
         'title' => 'Logo Design',
@@ -591,9 +591,28 @@ it('lists every sub service with its package prices where Skip and continue lead
         'packages' => ['basic' => ['price_company' => '900'], 'premium' => ['price_company' => '5000']],
     ]]]);
 
-    $this->get('/start-services/all')
+    $this->get('/start-services/all')->assertRedirect('/start-services');
+    $this->get('/design-lab/all-services')
         ->assertInertia(fn ($page) => $page
-            ->component('StartAllServices')
+            ->component('DesignLab/Index')
             ->where('categories', fn ($categories) => collect($categories)
                 ->firstWhere('slug', 'graphic-design')['items'][0]['packages'][2]['company'] === '5000'));
+});
+
+it('shows a sub service the gallery of the same name, or the one picked in the CMS', function () {
+    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+    $album = fn (string $slug, string $name) => PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => $slug, 'name' => $name]);
+    $same = $album('test-logo', 'Test Logo');
+    $other = $album('test-other', 'Other work');
+    Portfolio::query()->create(['title' => 'A mark', 'category' => 'graphic-design', 'sub_category_id' => $same->id, 'media_path' => 'portfolio/a.webp', 'media_type' => 'image']);
+    Portfolio::query()->create(['title' => 'A film', 'category' => 'graphic-design', 'sub_category_id' => $other->id, 'media_type' => 'youtube', 'youtube_video_id' => 'abc12345678']);
+    $item = ['title' => 'Test Logo', 'description' => 'x'];
+
+    $category->update(['sub_services' => [$item]]);
+    $this->get('/start-services/graphic-design/test-logo')
+        ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.title', 'A mark')->has('search'));
+
+    $category->update(['sub_services' => [[...$item, 'gallery' => 'test-other']]]);
+    $this->get('/start-services/graphic-design/test-logo')
+        ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.youtube', 'abc12345678'));
 });

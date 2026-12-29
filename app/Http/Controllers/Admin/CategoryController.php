@@ -179,6 +179,12 @@ class CategoryController extends Controller
             'allowed_colors' => self::ALLOWED_COLORS,
             'scenes' => self::SCENES,
             'tile_colors' => self::TILE_COLORS,
+            // the portfolio galleries a sub service's page can show
+            'galleries' => PortfolioSubCategory::query()
+                ->where('category_slug', $category->slug)
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(['slug', 'name']),
         ]);
     }
 
