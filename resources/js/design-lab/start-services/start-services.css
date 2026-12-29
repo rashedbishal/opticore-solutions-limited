@@ -1,5 +1,5 @@
 /*
- * "Start now → services" demo: headline and illustrated tiles, in the brand's
+ * "Start now → services" demo: illustrated tiles, in the brand's
  * colours and SF Pro. One window, no scrolling; CSS and SVG only. Classes are
  * prefixed osl; no html/body/@theme rules.
  */
@@ -37,20 +37,21 @@
     flex-direction: column;
     height: 100dvh;
     overflow: hidden;
-    padding: 0 max(clamp(0.625rem, 3vw, 4rem), env(safe-area-inset-right))
-        max(clamp(0.625rem, 2vh, 1.5rem), env(safe-area-inset-bottom))
-        max(clamp(0.625rem, 3vw, 4rem), env(safe-area-inset-left));
+    padding: max(var(--gap), env(safe-area-inset-top))
+        max(var(--gap), env(safe-area-inset-right))
+        max(var(--gap), env(safe-area-inset-bottom))
+        max(var(--gap), env(safe-area-inset-left));
     background: #fff;
     color: var(--navy);
     font-family: 'OSL Bento SF', system-ui, sans-serif;
 }
 
-/* The lab's floating back button would cover the logo; Back still works. */
+/* The lab's floating back button would sit on the tiles; Back still works. */
 .osl-bento ~ a {
     display: none;
 }
 
-.osl-bento :is(h1, h2, h3, p, ul) {
+.osl-bento :is(h1:not(.osl-sr), h2, h3, p, ul) {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -73,70 +74,21 @@
     outline: none;
 }
 
-/* ---------- top bar ---------- */
-.osl-nav {
+.osl-head {
     display: flex;
     flex: none;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    height: clamp(3.25rem, 9vh, 5.5rem);
-    animation: osl-down 0.8s var(--ease) both;
+    height: clamp(2.75rem, 8dvh, 5rem);
+    padding: 0 clamp(0.25rem, 1vw, 1rem);
+    animation: osl-up 0.7s var(--ease) both;
 }
 
-.osl-nav img {
-    width: clamp(7rem, 5rem + 5vmin, 12rem);
-    height: auto;
+.osl-head img {
+    width: auto;
+    height: 72%;
+    max-height: 3.5rem;
 }
 
-.osl-nav nav {
-    display: flex;
-    gap: clamp(0.25rem, 2vw, 2rem);
-}
-
-.osl-bento .osl-nav nav button {
-    min-height: 2.75rem;
-    padding: 0 0.5rem;
-    background: linear-gradient(var(--blue), var(--blue)) no-repeat 50% 80% / 0
-        2px;
-    color: var(--slate);
-    font-size: clamp(0.875rem, 1.7vmin, 1.25rem);
-    transition:
-        background-size 0.4s var(--ease),
-        color 0.3s;
-}
-
-.osl-bento .osl-nav nav button:is(:hover, [aria-current]) {
-    background-size: 60% 2px;
-    color: var(--navy);
-}
-
-.osl-btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0 1.125rem;
-    border-radius: 0.7rem;
-    background: var(--navy);
-    color: #fff;
-    font-size: clamp(0.8125rem, 1.7vmin, 1.125rem);
-    font-weight: 500;
-    white-space: nowrap;
-    transition:
-        translate 0.35s var(--spring),
-        background-color 0.3s;
-}
-
-.osl-btn:hover {
-    translate: 0 -2px;
-    background: var(--blue);
-}
-
-.osl-btn:active {
-    scale: 0.96;
-}
-
-/* ---------- headline ---------- */
 .osl-body {
     position: relative;
     flex: 1;
@@ -149,114 +101,89 @@
     height: 100%;
 }
 
-.osl-hero {
-    flex: none;
-    padding: clamp(0.25rem, 2.5dvh, 2.5rem) 0 clamp(0.75rem, 3dvh, 3rem);
-    text-align: center;
-}
-
-.osl-hero h1 {
-    font-size: min(7.4vw, 6.8dvh, 6rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.04;
-}
-
-.osl-line {
-    display: block;
-}
-
-.osl-word {
-    display: inline-block;
-    overflow: hidden;
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
-    vertical-align: top;
-    white-space: pre;
-}
-
-.osl-word > span {
-    display: inline-block;
-    animation: osl-rise 0.9s var(--ease) both;
-    animation-delay: calc(var(--w) * 70ms + 0.2s);
-}
-
-/* navy warming into purple along each line, as in the reference */
-.osl-word:nth-child(3) > span {
-    color: #2a1a78;
-}
-
-.osl-line:last-child .osl-word:nth-child(1) > span {
-    color: #172070;
-}
-
-.osl-line:last-child .osl-word:nth-child(2) > span {
-    color: #3a2396;
-}
-
-.osl-line:last-child .osl-word:nth-child(3) > span {
-    color: #5a24bd;
-}
-
-.osl-line:last-child .osl-word:nth-child(4) > span {
-    color: #7925e8;
-}
-
-.osl-hero p {
-    max-width: 40rem;
-    margin: clamp(0.4rem, 1.5dvh, 1.25rem) auto 0;
-    color: var(--slate);
-    font-size: clamp(0.8125rem, 2dvh, 1.3125rem);
-    line-height: 1.45;
-    text-wrap: balance;
-    animation: osl-up 0.8s 0.8s var(--ease) both;
-}
-
 /* ---------- tiles ---------- */
 .osl-grid {
-    display: grid;
+    display: flex;
     flex: 1;
+    flex-wrap: wrap;
     min-height: 0;
     gap: var(--gap);
-    grid-template-areas:
-        'graphic video three web'
-        'count market market web';
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
-    max-width: 110rem;
-    margin: 0 auto;
 }
 
-[data-tile='graphic-design'] {
-    grid-area: graphic;
+.osl-grid > * {
+    flex: 1 1 calc(100% / var(--cols) - var(--gap));
+}
+
+/* five services: the hand-arranged bento */
+.osl-grid[data-services='5'] {
+    display: grid;
+    grid-template-areas:
+        'one three four five'
+        'count two two five';
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+[data-services='5'] > :nth-child(1) {
+    grid-area: one;
+}
+[data-services='5'] > :nth-child(2) {
+    grid-area: two;
+}
+[data-services='5'] > :nth-child(3) {
+    grid-area: three;
+}
+[data-services='5'] > :nth-child(4) {
+    grid-area: four;
+}
+[data-services='5'] > :nth-child(5) {
+    grid-area: five;
+}
+[data-services='5'] > :nth-child(6) {
+    grid-area: count;
+}
+
+/* brand colours; --ink and --accent are what the drawings paint with */
+.osl-bento [data-theme] {
+    --ink: var(--navy);
+    --accent: #2452d9;
+}
+.osl-bento [data-theme='lilac'] {
     --bg: #f3ecfd;
 }
-[data-tile='video-editing'] {
-    grid-area: video;
-    --bg: #7925e8;
-    --fg: #fff;
-    --sub: #eadcfd;
+.osl-bento [data-theme='sky'] {
+    --bg: #eaf7fd;
 }
-[data-tile='3d-production'] {
-    grid-area: three;
+.osl-bento [data-theme='cloud'] {
     --bg: #f2f4f8;
 }
-[data-tile='web-development'] {
-    grid-area: web;
-    --bg: #080b3a;
+.osl-bento
+    :is([data-theme='purple'], [data-theme='navy'], [data-theme='blue']) {
+    --ink: #fff;
+    --accent: #35d0f5;
     --fg: #fff;
+}
+.osl-bento [data-theme='purple'] {
+    --bg: #7925e8;
+    --sub: #eadcfd;
+}
+.osl-bento [data-theme='navy'] {
+    --bg: #080b3a;
     --sub: #c4c9e6;
 }
-[data-tile='count'] {
-    grid-area: count;
+.osl-bento [data-theme='blue'] {
     --bg: #2452d9;
-    --fg: #fff;
     --sub: #dbe4ff;
 }
-[data-tile='digital-marketing'] {
-    grid-area: market;
-    --bg: #eaf7fd;
+
+/* the CMS's descriptions may run long */
+.osl-tile-line,
+.osl-sheet li p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
 
 .osl-bento .osl-tile {
@@ -375,19 +302,6 @@
     animation-name: osl-grow;
 }
 
-.osl-art .draw {
-    stroke-dasharray: 1 1;
-    animation: osl-draw 1.3s 1.4s var(--ease) both;
-}
-
-.osl-art .float {
-    animation: osl-float 4.5s ease-in-out infinite;
-}
-
-.osl-art .slide {
-    animation: osl-slide 5s ease-in-out infinite alternate;
-}
-
 .osl-art .lift {
     transition: translate 0.5s var(--spring);
 }
@@ -401,7 +315,7 @@
     position: absolute;
     inset: 0;
     container-type: size;
-    border-radius: 1.25rem;
+    border-radius: clamp(0.75rem, 1.6vmin, 1.25rem);
     background: var(--cloud);
 }
 
@@ -470,16 +384,15 @@
 }
 
 .osl-sheet ul {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--gap);
     min-height: 0;
 }
 
 .osl-sheet li {
     display: flex;
-    grid-column: span 3;
+    flex: 1 1 calc(100% / var(--cols) - var(--gap));
     flex-direction: column;
     justify-content: flex-end;
     min-height: 0;
@@ -495,13 +408,13 @@
         color 0.3s;
 }
 
-/* five: three short and two wide, so no gap is left */
-.osl-sheet ul[data-count='5'] li {
-    grid-column: span 2;
+.osl-sheet-in:has(ul[data-count='0']) {
+    display: flex;
+    flex-direction: column;
 }
 
-.osl-sheet ul[data-count='5'] li:nth-child(n + 4) {
-    grid-column: span 3;
+.osl-sheet-in:has(ul[data-count='0']) .osl-sheet-head {
+    flex: 1;
 }
 
 .osl-sheet li:hover {
@@ -531,20 +444,17 @@
 
 /* ---------- upright screens ---------- */
 @media (max-aspect-ratio: 1/1) {
-    .osl-nav nav {
-        display: none;
+    .osl-grid > * {
+        flex-basis: calc(100% / var(--cols-up) - var(--gap));
     }
 
-    .osl-grid {
+    .osl-grid[data-services='5'] {
         grid-template-areas:
-            'graphic video'
-            'three web'
-            'market web'
-            'market count';
-        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
-                0,
-                0.8fr
-            );
+            'one three'
+            'four five'
+            'two five'
+            'two count';
+        grid-template-rows: repeat(3, minmax(0, 1fr)) minmax(0, 0.8fr);
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -566,6 +476,7 @@
         display: flex;
         flex: 1;
         flex-direction: column;
+        flex-wrap: nowrap;
     }
 
     .osl-sheet li {
@@ -589,7 +500,6 @@
 
 /* Small phones and phones on their side: give the room to the tiles. */
 @media (max-height: 640px) {
-    .osl-hero p,
     .osl-sheet-head > p {
         display: none;
     }
@@ -600,37 +510,8 @@
 }
 
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
-    .osl-hero {
-        padding: 0 0 0.4rem;
-    }
-
-    .osl-hero h1 {
-        font-size: 1.25rem;
-    }
-
-    .osl-line {
-        display: inline;
-    }
-
-    .osl-nav {
-        height: 3rem;
-    }
-
     .osl-sheet h2 {
         margin-top: 0.5rem;
-    }
-}
-
-@keyframes osl-down {
-    from {
-        opacity: 0;
-        translate: 0 -100%;
-    }
-}
-
-@keyframes osl-rise {
-    from {
-        translate: 0 110%;
     }
 }
 
@@ -661,23 +542,7 @@
     }
 }
 
-@keyframes osl-draw {
-    from {
-        stroke-dashoffset: 1;
-    }
-}
-
-@keyframes osl-float {
-    50% {
-        transform: translateY(-7px);
-    }
-}
-
-@keyframes osl-slide {
-    to {
-        transform: translateX(170px);
-    }
-}
+/* The drawings' own stories are in scenes.css. */
 
 @media (prefers-reduced-motion: reduce) {
     .osl-bento,
@@ -687,52 +552,12 @@
     }
 }
 
-/* Behind an open service the tiles bow out, so none peek past its corners. */
-.osl-home {
-    transition: opacity 0.3s;
-}
-
-.osl-home[inert] {
-    opacity: 0;
-    transition: opacity 0.2s 0.55s;
-}
-
 /* Opened drawings don't wait for the page's opening sequence. */
 .osl-sheet-head .osl-art :is(.pop, .grow) {
     animation-delay: calc(var(--d) * 70ms + 0.3s);
 }
 
-.osl-sheet-head .osl-art .draw {
-    animation-delay: 0.45s;
-}
-
-/* ---------- arrival: the parts of the bar and of each tile, in turn ---------- */
-.osl-nav > img,
-.osl-nav nav button,
-.osl-nav > .osl-btn {
-    animation: osl-up 0.7s var(--ease) both;
-    animation-delay: calc(var(--n, 0) * 60ms + 0.25s);
-}
-
-.osl-nav nav button:nth-child(1) {
-    --n: 1;
-}
-.osl-nav nav button:nth-child(2) {
-    --n: 2;
-}
-.osl-nav nav button:nth-child(3) {
-    --n: 3;
-}
-.osl-nav nav button:nth-child(4) {
-    --n: 4;
-}
-.osl-nav nav button:nth-child(5) {
-    --n: 5;
-}
-.osl-nav > .osl-btn {
-    --n: 6;
-}
-
+/* ---------- arrival: the parts of each tile, in turn ---------- */
 .osl-grid :is(.osl-tile-name, .osl-tile-line, .osl-tile-go, .osl-count) {
     animation: osl-up 0.7s var(--ease) both;
     animation-delay: calc(var(--i) * 90ms + 0.85s);
@@ -776,10 +601,6 @@
     translate: 0 -4px;
 }
 
-.osl-home[inert] .osl-tile {
-    scale: 0.95;
-}
-
 .osl-art {
     transition: scale 0.7s var(--spring);
 }
@@ -812,27 +633,6 @@
     translate: 3px 0;
 }
 
-.osl-nav img {
-    transition: scale 0.4s var(--spring);
-}
-
-.osl-nav img:hover {
-    scale: 1.05;
-}
-
-.osl-bento .osl-nav nav button {
-    transition:
-        background-size 0.4s var(--ease),
-        color 0.3s,
-        translate 0.35s var(--spring),
-        scale 0.3s var(--spring);
-}
-
-.osl-bento .osl-nav nav button:hover {
-    translate: 0 -2px;
-}
-
-.osl-bento .osl-btn,
 .osl-bento .osl-back {
     transition:
         translate 0.35s var(--spring),
@@ -846,7 +646,7 @@
     box-shadow: 0 8px 18px -10px rgb(8 11 58 / 0.4);
 }
 
-.osl-bento :is(.osl-nav nav button, .osl-btn, .osl-back):active {
+.osl-bento .osl-back:active {
     scale: 0.94;
 }
 

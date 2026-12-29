@@ -1,10 +1,12 @@
 /**
  * The page a visitor reaches after "Start now" → Company / Individual: a
- * headline over a grid of tiles, one per service. A tile grows into its
- * sub-services. It fits the window. Same page for both kinds of visitor;
- * display only, nothing is sent anywhere.
+ * grid of tiles, one per service, filling the window. A tile grows into its
+ * sub-services and shrinks back into its place. Same page for both kinds of
+ * visitor; display only, nothing is sent anywhere.
  */
+import type { Service } from './data';
 import type { CSSProperties } from 'react';
+import { usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import {
     useEffect,
@@ -15,15 +17,13 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { Art } from './art';
-import { SERVICES } from './data';
+import { themeOf } from './data';
 import './start-services.css';
 
-const TOTAL = SERVICES.reduce((sum, service) => sum + service.items.length, 0);
-
-const slugFromHash = () => {
+const slugFromHash = (services: Service[]) => {
     const slug = window.location.hash.slice(1);
 
-    return SERVICES.some((service) => service.slug === slug) ? slug : null;
+    return services.some((service) => service.slug === slug) ? slug : null;
 };
 
 const still = () =>
@@ -40,9 +40,18 @@ function over(sheet: HTMLElement, tile: HTMLElement) {
 const FULL = 'inset(0px 0px 0px 0px round 20px)';
 const TIMING = { duration: 650, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' };
 
+/** Sub-services per row: never a gap, as the last row stretches. */
+const subColumns = (n: number) => (n === 5 || n > 8 ? 3 : n > 2 ? 2 : 1);
+
 export default function StartServicesDemo() {
-    const [slug, setSlug] = useState(slugFromHash);
-    const active = SERVICES.find((service) => service.slug === slug);
+    const { services = [] } = usePage<{ services?: Service[] }>().props;
+    const [slug, setSlug] = useState(() => slugFromHash(services));
+    const activeIndex = services.findIndex((service) => service.slug === slug);
+    const active = services[activeIndex];
+    const total = services.reduce((sum, s) => sum + s.items.length, 0);
+    // The contact tile counts too: two rows up to eight tiles, then three.
+    const count = services.length + 1;
+    const columns = count <= 3 ? count : Math.ceil(count / (count > 8 ? 3 : 2));
     const sheet = useRef<HTMLElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const tiles = useRef(new Map<string, HTMLButtonElement>());
@@ -62,21 +71,15 @@ export default function StartServicesDemo() {
             const shrink = node.animate(
                 [
                     { clipPath: FULL, opacity: 1 },
+                    // Solid almost to the end: it closes over the page, which
+                    // has stayed in place, then melts into its own tile.
+                    { opacity: 1, offset: 0.7 },
                     { clipPath: over(node, tile), opacity: 0 },
                 ],
                 { ...TIMING, fill: 'forwards' },
             );
             await shrink.finished.catch(() => {});
             flushSync(() => setSlug(null));
-            closing.current = false;
-        } else if (next && slug && node?.firstElementChild && !still()) {
-            closing.current = true;
-            const leave = node.firstElementChild.animate(
-                [{}, { opacity: 0, transform: 'translateY(-0.75rem)' }],
-                { duration: 200, easing: 'ease-in', fill: 'forwards' },
-            );
-            await leave.finished.catch(() => {});
-            flushSync(() => setSlug(next));
             closing.current = false;
         } else {
             setSlug(next);
@@ -96,7 +99,7 @@ export default function StartServicesDemo() {
         void show(next);
     };
 
-    const onHistory = useEffectEvent(() => void show(slugFromHash()));
+    const onHistory = useEffectEvent(() => void show(slugFromHash(services)));
 
     useEffect(() => {
         // Back and Forward within this page are ours: left to Inertia they
@@ -147,116 +150,84 @@ export default function StartServicesDemo() {
         }
     }, [slug]);
 
-    const tile = (index: number) => {
-        const service = SERVICES[index];
-
-        return (
-            <button
-                type="button"
-                className="osl-tile"
-                data-tile={service.slug}
-                style={{ '--i': index } as CSSProperties}
-                ref={(node) => {
-                    if (node) {
-                        tiles.current.set(service.slug, node);
-                    }
-                }}
-                onClick={() => open(service.slug)}
-            >
-                <span className="osl-tile-name">{service.name}</span>
-                <span className="osl-tile-line">{service.line}</span>
-                <span className="osl-tile-go" aria-hidden="true">
-                    <ArrowUpRight />
-                </span>
-                <Art slug={service.slug} />
-            </button>
-        );
-    };
-
     return (
         <div className="osl-bento">
-            <header className="osl-nav">
+            <header className="osl-head">
                 <img
                     src="/images/logo/opticore-logo.webp"
                     alt="Opticore Solutions Ltd."
                     width={624}
                     height={168}
                 />
-                <nav aria-label="Services">
-                    {SERVICES.map((service) => (
-                        <button
-                            key={service.slug}
-                            type="button"
-                            aria-current={
-                                service.slug === slug ? 'page' : undefined
-                            }
-                            onClick={() => open(service.slug)}
-                        >
-                            {service.short}
-                        </button>
-                    ))}
-                </nav>
-                <a href="/old-web/contact" className="osl-btn">
-                    Contact us
-                </a>
             </header>
 
             <main className="osl-body">
                 <div className="osl-home" inert={Boolean(active)}>
-                    <div className="osl-hero">
-                        <h1>
-                            {[
-                                ['Ideas', 'deserve', 'to', 'be'],
-                                ['seen,', 'felt', 'and', 'remembered'],
-                            ].map((words, line) => (
-                                <span className="osl-line" key={line}>
-                                    {words.map((word, i) => (
-                                        <span
-                                            className="osl-word"
-                                            key={word}
-                                            style={
-                                                {
-                                                    '--w': line * 4 + i,
-                                                } as CSSProperties
-                                            }
-                                        >
-                                            <span>{word}</span>{' '}
-                                        </span>
-                                    ))}
-                                </span>
-                            ))}
-                        </h1>
-                        <p>
-                            Design, marketing, video, 3D and web from one team.
-                            Pick a service to see what it includes.
-                        </p>
-                    </div>
+                    <h1 className="osl-sr">Our services</h1>
 
-                    <div className="osl-grid">
-                        {tile(0)}
-                        {tile(2)}
-                        {tile(3)}
-                        {tile(4)}
+                    <div
+                        className="osl-grid"
+                        data-services={services.length}
+                        style={
+                            {
+                                '--cols': columns,
+                                '--cols-up': count <= 3 ? 1 : 2,
+                            } as CSSProperties
+                        }
+                    >
+                        {services.map((service, index) => (
+                            <button
+                                key={service.slug}
+                                type="button"
+                                className="osl-tile"
+                                data-theme={themeOf(service, index)}
+                                data-tile={service.slug}
+                                style={{ '--i': index } as CSSProperties}
+                                ref={(node) => {
+                                    if (node) {
+                                        tiles.current.set(service.slug, node);
+                                    }
+                                }}
+                                onClick={() => open(service.slug)}
+                            >
+                                <span className="osl-tile-name">
+                                    {service.name}
+                                </span>
+                                <span className="osl-tile-line">
+                                    {service.line}
+                                </span>
+                                <span
+                                    className="osl-tile-go"
+                                    aria-hidden="true"
+                                >
+                                    <ArrowUpRight />
+                                </span>
+                                <Art service={service} />
+                            </button>
+                        ))}
                         <a
                             className="osl-tile"
+                            data-theme="blue"
                             data-tile="count"
                             href="/old-web/contact"
-                            style={{ '--i': 5 } as CSSProperties}
+                            style={{ '--i': services.length } as CSSProperties}
                         >
                             <span
                                 className="osl-count"
-                                style={{ '--total': TOTAL } as CSSProperties}
+                                style={{ '--total': total } as CSSProperties}
                                 aria-hidden="true"
                             />
-                            <span className="osl-sr">{TOTAL}</span>
+                            <span className="osl-sr">{total}</span>
                             <span className="osl-tile-line">
-                                services across five disciplines
+                                services across {services.length}{' '}
+                                {services.length === 1
+                                    ? 'discipline'
+                                    : 'disciplines'}
                             </span>
                             <span className="osl-tile-name">
                                 Not sure? Ask us
                             </span>
                         </a>
-                        {tile(1)}
                     </div>
                 </div>
 
@@ -264,7 +235,7 @@ export default function StartServicesDemo() {
                     <section
                         ref={sheet}
                         className="osl-sheet"
-                        data-tile={active.slug}
+                        data-theme={themeOf(active, activeIndex)}
                         aria-labelledby="osl-sheet-title"
                     >
                         <div className="osl-sheet-in" key={active.slug}>
@@ -285,9 +256,18 @@ export default function StartServicesDemo() {
                                     {active.name}
                                 </h2>
                                 <p>{active.line}</p>
-                                <Art slug={active.slug} />
+                                <Art service={active} />
                             </div>
-                            <ul data-count={active.items.length}>
+                            <ul
+                                data-count={active.items.length}
+                                style={
+                                    {
+                                        '--cols': subColumns(
+                                            active.items.length,
+                                        ),
+                                    } as CSSProperties
+                                }
+                            >
                                 {active.items.map((item, i) => (
                                     <li
                                         key={item.name}

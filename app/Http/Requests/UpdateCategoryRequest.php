@@ -31,6 +31,8 @@ class UpdateCategoryRequest extends FormRequest
             // Marketing/service-page fields — all optional so a category
             // can keep being a plain hire-us grouping with none of this set.
             'icon' => ['nullable', 'string', Rule::in(IconCatalogue::names())],
+            'scene' => ['nullable', 'string', Rule::in(CategoryController::SCENES)],
+            'tile_color' => ['nullable', 'string', Rule::in(CategoryController::TILE_COLORS)],
             'color' => ['nullable', 'string', Rule::in(CategoryController::ALLOWED_COLORS)],
             // Required only when publishing — otherwise a category can be
             // marked active with an empty hero paragraph on a live page.

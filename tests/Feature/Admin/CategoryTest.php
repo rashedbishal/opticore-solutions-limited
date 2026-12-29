@@ -516,3 +516,33 @@ it('blocks a regular admin without the categories permission from the gallery ro
     $this->assertDatabaseMissing('category_portfolio_items', ['title' => 'Injected']);
     $this->assertDatabaseHas('category_portfolio_items', ['id' => $item->id]);
 });
+
+it('saves a service\'s tile scene and colour and sends them to the Start now page', function () {
+    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+    expect($category->scene)->toBe('design');
+
+    $this->actingAs($this->admin, 'admin')
+        ->put(route('admin.categories.update', $category), [
+            'label' => $category->label,
+            'scene' => 'photography',
+            'tile_color' => 'navy',
+        ])
+        ->assertRedirect(route('admin.categories.index'));
+
+    $this->get('/design-lab/start-services')
+        ->assertInertia(fn ($page) => $page
+            ->where('services.0.scene', 'photography')
+            ->where('services.0.color', 'navy'));
+});
+
+it('rejects a scene or tile colour that does not exist', function () {
+    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+
+    $this->actingAs($this->admin, 'admin')
+        ->put(route('admin.categories.update', $category), [
+            'label' => $category->label,
+            'scene' => 'nope',
+            'tile_color' => 'pink',
+        ])
+        ->assertSessionHasErrors(['scene', 'tile_color']);
+});
