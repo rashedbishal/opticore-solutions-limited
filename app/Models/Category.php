@@ -408,6 +408,41 @@ class Category extends Model
         ];
     }
 
+    /**
+     * Every service and sub service on one page, each with the price of every package.
+     * A category without sub services has nothing to price and is left out.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function startPriceList(): array
+    {
+        return self::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            // the place in the CMS order picks the automatic colour, as on the tiles
+            ->map(function (self $category, int $position) {
+                $tile = $category->startService();
+                $stored = collect($category->sub_services)->values();
+                $tile['items'] = array_map(fn (array $item, int $index) => [
+                    ...$item,
+                    'packages' => array_map(fn (string $tier) => [
+                        'tier' => $tier,
+                        'individual' => trim((string) data_get($stored[$index], "packages.{$tier}.price_individual")),
+                        'company' => trim((string) data_get($stored[$index], "packages.{$tier}.price_company")),
+                        'delivery' => trim((string) data_get($stored[$index], "packages.{$tier}.delivery")),
+                        'revisions' => trim((string) data_get($stored[$index], "packages.{$tier}.revisions")),
+                    ], self::PACKAGE_TIERS),
+                ], $tile['items'], array_keys($tile['items']));
+
+                return [...$tile, 'position' => $position];
+            })
+            ->filter(fn (array $category) => $category['items'] !== [])
+            ->values()
+            ->all();
+    }
+
     /** @return array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string}>} */
     private function startService(): array
     {

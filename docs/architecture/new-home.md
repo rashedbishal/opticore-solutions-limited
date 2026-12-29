@@ -21,3 +21,7 @@ A sub service in an opened tile leads to `/start-services/{category}/{sub-servic
 individual and company prices) are stored inside `categories.sub_services` and edited under each Capability on the
 category's edit page; empty fields are left out. "How it works" is the category's Process list. The sub service's address
 comes from its title, so renaming it changes the address. Choosing a package only marks it for now.
+
+The modal's Skip and Continue both open `/start-services/all` (`Category::startPriceList()`): every category and sub
+service on one page. Each service is a panel that rises over the one before it (GSAP ScrollTrigger); each sub service is
+a row with Company, Individual and Custom side by side, showing every package's price. The rows link nowhere.

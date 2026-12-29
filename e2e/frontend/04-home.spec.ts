@@ -278,8 +278,9 @@ test('4.3.2 Continue announces the selected service and keeps it selected', asyn
     await open(page, '/');
     await page.evaluate(() => {
         document.addEventListener('opticore:continue', (event) => {
-            document.body.dataset.continueDetail = JSON.stringify(
-                (event as CustomEvent).detail,
+            sessionStorage.setItem(
+                'continueDetail',
+                JSON.stringify((event as CustomEvent).detail),
             );
         });
     });
@@ -294,7 +295,7 @@ test('4.3.2 Continue announces the selected service and keeps it selected', asyn
     await page.locator('.om-continue').click();
 
     expect(
-        await page.locator('body').getAttribute('data-continue-detail'),
+        await page.evaluate(() => sessionStorage.getItem('continueDetail')),
     ).toBe(JSON.stringify({ service: 'Graphic Design' }));
     await expect(page.locator('.om-value')).toHaveText('Graphic Design');
     await expect(
@@ -329,8 +330,9 @@ test('4.3.4 Skip and continue announces that no service was selected', async ({
     await open(page, '/');
     await page.evaluate(() => {
         document.addEventListener('opticore:continue', (event) => {
-            document.body.dataset.continueDetail = JSON.stringify(
-                (event as CustomEvent).detail,
+            sessionStorage.setItem(
+                'continueDetail',
+                JSON.stringify((event as CustomEvent).detail),
             );
         });
     });
@@ -339,7 +341,7 @@ test('4.3.4 Skip and continue announces that no service was selected', async ({
     await page.locator('#serviceModal .om-skip').click();
 
     expect(
-        await page.locator('body').getAttribute('data-continue-detail'),
+        await page.evaluate(() => sessionStorage.getItem('continueDetail')),
     ).toBe(JSON.stringify({ service: null, skipped: true }));
 });
 

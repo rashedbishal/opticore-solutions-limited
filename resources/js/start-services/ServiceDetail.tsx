@@ -41,15 +41,28 @@ const TIERS = {
     premium: { name: 'Premium', line: 'The complete treatment.' },
 };
 
+const CUSTOMERS: { id: Customer; label: string }[] = [
+    { id: 'company', label: 'Company' },
+    { id: 'individual', label: 'Individual' },
+];
+
+function Price({ value }: { value: string }) {
+    return (
+        <p className="osd-price" data-none={!value || undefined}>
+            {value || 'Price on request'}
+        </p>
+    );
+}
+
 export default function ServiceDetail({
     category,
     position,
     service,
     steps,
 }: Props) {
-    // Chosen on the home page, and only there.
-    const customer: Customer =
-        customerFrom(window.location.search) ?? 'individual';
+    // Chosen on the home page, and only there. Skip and Continue choose neither.
+    const customer = customerFrom(window.location.search);
+    const query = customer ? `?for=${customer}` : '';
     const [chosen, setChosen] = useState<string | null>(null);
     const others = category.items.filter((item) => item.slug !== service.slug);
 
@@ -66,11 +79,15 @@ export default function ServiceDetail({
                     />
                 </a>
                 <Link
-                    href={`/start-services?for=${customer}#${category.slug}`}
+                    href={
+                        customer
+                            ? `/start-services${query}#${category.slug}`
+                            : `/start-services/all#${category.slug}`
+                    }
                     className="osd-back"
                 >
                     <ArrowLeft aria-hidden="true" />
-                    {category.name}
+                    {customer ? category.name : 'All services'}
                 </Link>
             </header>
 
@@ -128,19 +145,11 @@ export default function ServiceDetail({
                 <section id="packages">
                     <div className="osd-head">
                         <h2>Choose a package</h2>
-                        <p className="osd-for">
-                            Prices for{' '}
-                            {customer === 'company'
-                                ? 'companies'
-                                : 'individuals'}
-                            . <a href="/">Change on the home page</a>
-                        </p>
                     </div>
 
                     <ul className="osd-packs">
                         {service.packages.map((pack) => {
                             const tier = TIERS[pack.tier];
-                            const price = pack.price[customer];
                             const on = chosen === pack.tier;
 
                             return (
@@ -149,12 +158,26 @@ export default function ServiceDetail({
                                     <p className="osd-summary">
                                         {pack.summary || tier.line}
                                     </p>
-                                    <p
-                                        className="osd-price"
-                                        data-none={!price || undefined}
-                                    >
-                                        {price || 'Price on request'}
-                                    </p>
+                                    {customer ? (
+                                        <Price value={pack.price[customer]} />
+                                    ) : (
+                                        <dl className="osd-both">
+                                            {CUSTOMERS.map((who) => (
+                                                <div key={who.id}>
+                                                    <dt>{who.label}</dt>
+                                                    <dd>
+                                                        <Price
+                                                            value={
+                                                                pack.price[
+                                                                    who.id
+                                                                ]
+                                                            }
+                                                        />
+                                                    </dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    )}
                                     {(pack.delivery || pack.revisions) && (
                                         <p className="osd-terms">
                                             {pack.delivery && (
@@ -223,7 +246,7 @@ export default function ServiceDetail({
                             {others.map((item) => (
                                 <li key={item.slug}>
                                     <Link
-                                        href={`/start-services/${category.slug}/${item.slug}?for=${customer}`}
+                                        href={`/start-services/${category.slug}/${item.slug}${query}`}
                                     >
                                         {item.name}
                                     </Link>

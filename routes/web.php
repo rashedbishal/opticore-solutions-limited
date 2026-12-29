@@ -268,6 +268,8 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
 
     // Where Start Now leads, after Company or Individual (resources/js/start-services).
     Route::get('/start-services', fn () => Inertia::render('StartServices', ['services' => Category::startServices()]))->name('startServices');
+    // Where Skip and Continue lead: everything at once.
+    Route::get('/start-services/all', fn () => Inertia::render('StartAllServices', ['categories' => Category::startPriceList()]))->name('startAllServices');
     Route::get('/start-services/{category}/{service}', fn (string $category, string $service) => Inertia::render('StartServiceDetail', Category::startServiceDetail($category, $service) ?? abort(404)))->name('startServiceDetail');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).

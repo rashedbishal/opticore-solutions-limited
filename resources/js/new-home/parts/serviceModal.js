@@ -8,7 +8,8 @@ import { PHONE, REDUCE } from '../shared.js';
 /**
  * Service modal: a clear glass lens. The Start Now droplet shrinks to a bead, blooms into
  * the panel, and behaves like the button (hover ripples, press, drag, jelly release).
- * Returns a cleanup function. Continue fires "opticore:continue" with { service }.
+ * Returns a cleanup function. Skip and Continue fire "opticore:continue" and open
+ * /start-services/all.
  */
 export function initServiceModal(trigger, layer, backdrop) {
     const find = (sel) => layer.querySelector(sel);
@@ -2478,21 +2479,18 @@ export function initServiceModal(trigger, layer, backdrop) {
             select.focus({ preventScroll: true });
         } else close();
     });
-    // Skip: move on without choosing a service
-    on(skip, 'click', () => {
+    // Skip and Continue both lead to the page with every service and its prices; each announces what
+    // was picked on the way
+    function proceed(detail) {
         document.dispatchEvent(
-            new CustomEvent('opticore:continue', {
-                detail: { service: null, skipped: true },
-            }),
+            new CustomEvent('opticore:continue', { detail }),
         );
-    });
-    on(next, 'click', () => {
-        document.dispatchEvent(
-            new CustomEvent('opticore:continue', {
-                detail: { service: options[chosen].textContent.trim() },
-            }),
-        );
-    });
+        window.location.assign('/start-services/all');
+    }
+    on(skip, 'click', () => proceed({ service: null, skipped: true }));
+    on(next, 'click', () =>
+        proceed({ service: options[chosen].textContent.trim() }),
+    );
 
     return function destroy() {
         document.removeEventListener('opticore:logomove', onLogoMove);

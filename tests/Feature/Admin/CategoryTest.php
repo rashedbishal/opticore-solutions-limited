@@ -582,3 +582,18 @@ it('shows each sub service on its own page with the packages the CMS holds', fun
     $this->get('/start-services/graphic-design/nothing-here')->assertNotFound();
     $this->get('/start-services/nothing/logo-design')->assertNotFound();
 });
+
+it('lists every sub service with its package prices where Skip and continue leads', function () {
+    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+    $category->update(['sub_services' => [[
+        'title' => 'Logo Design',
+        'description' => 'A mark of your own.',
+        'packages' => ['basic' => ['price_company' => '900'], 'premium' => ['price_company' => '5000']],
+    ]]]);
+
+    $this->get('/start-services/all')
+        ->assertInertia(fn ($page) => $page
+            ->component('StartAllServices')
+            ->where('categories', fn ($categories) => collect($categories)
+                ->firstWhere('slug', 'graphic-design')['items'][0]['packages'][2]['company'] === '5000'));
+});

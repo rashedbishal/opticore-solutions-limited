@@ -34,7 +34,7 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 |  ◐   | 4.3.1 | Press START NOW                                      | The labelled dialog opens and makes the page inert; visual readability still needs checking                                                                          | Playwright |
 |  ◐   | 4.3.2 | Choose a service, press Continue                     | The regression spec checks the service option and Continue event; the current dialog does not expose its options, and the next step/back behavior is not implemented | Playwright |
 |  ◐   | 4.3.3 | Choose Company, then Individual                      | Each opens the services page                                                                                                                                         | Playwright |
-|  ◐   | 4.3.4 | Press Skip and continue                              | The event announces that no service was selected; the next destination is not implemented yet                                                                        | Playwright |
+|  ◐   | 4.3.4 | Press Skip and continue                              | Skip announces that no service was selected and opens the services and pricing page                                                                                  | Playwright |
 |  ◐   | 4.3.5 | Close the window with Escape and by pressing outside | It closes and releases the page; scroll recovery still needs checking                                                                                                | Playwright |
 
 ## 4.5 Search engines and sharing

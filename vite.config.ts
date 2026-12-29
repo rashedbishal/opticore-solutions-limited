@@ -124,6 +124,15 @@ export default defineConfig(({ command, mode }) => {
                                         return 'vendor-three';
                                     }
 
+                                    // Only the pages that scroll-pin need it, so it stays out of the shared chunk.
+                                    if (
+                                        id.includes(
+                                            'node_modules/gsap/ScrollTrigger',
+                                        )
+                                    ) {
+                                        return 'gsap-scroll';
+                                    }
+
                                     if (id.includes('node_modules/gsap/')) {
                                         return 'vendor-gsap';
                                     }

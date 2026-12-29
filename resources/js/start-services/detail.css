@@ -216,16 +216,6 @@
     gap: 1em;
 }
 
-.osd-for {
-    color: var(--slate);
-}
-
-.osd-for a {
-    display: inline-block;
-    padding: 0.6em 0;
-    color: var(--blue);
-}
-
 .osd-packs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
@@ -274,6 +264,30 @@
 
 .osd-price[data-none] {
     font-size: 1.25em;
+}
+
+.osd-both {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    margin: 0;
+}
+
+.osd-both dt {
+    color: var(--slate);
+    font-size: 0.85em;
+}
+
+.osd-both dd {
+    margin: 0;
+}
+
+.osd-both .osd-price {
+    font-size: 1.5em;
+}
+
+.osd-both .osd-price[data-none] {
+    font-size: 1.1em;
 }
 
 .osd-terms {
@@ -401,4 +415,205 @@
     .osd .osd-art .osl-art [class] {
         animation: osl-float 5s ease-in-out infinite !important;
     }
+}
+
+/* ---------- every service on one page (/start-services/all) ---------- */
+.osd-title {
+    text-align: center;
+}
+
+.osd-title p {
+    color: var(--slate);
+    font-size: 1.15em;
+}
+
+.osd-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6em;
+    margin-top: 1.4em !important;
+}
+
+/*
+ * Each service is a panel a window tall or more. Scrolling holds the panel you
+ * are reading and brings the next one up over it (GSAP, AllServices.tsx).
+ */
+.osd-stack {
+    width: 100%;
+}
+
+.osd-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 2.5em max(1.25em, env(safe-area-inset-right)) 2.5em
+        max(1.25em, env(safe-area-inset-left));
+    border-radius: 2.2em 2.2em 0 0;
+    background: #fff;
+    box-shadow: 0 -1.2em 3em -1.6em rgb(8 11 58 / 0.28);
+}
+
+.osd-panel[data-alt] {
+    background: #f7f8fc;
+}
+
+/* the opening panel: the logo at the top, the title in the middle */
+.osd-panel.osd-first {
+    justify-content: flex-start;
+    padding-top: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.osd-first .osd-panel-in {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.osd-first .osd-top {
+    width: 100%;
+}
+
+.osd-first .osd-title {
+    margin: auto 0;
+}
+
+/* fully covered: nothing to draw or animate */
+.osd-panel[data-covered] {
+    visibility: hidden;
+}
+
+.osd-panel[data-covered] * {
+    animation-play-state: paused !important;
+}
+
+.osd-panel-in {
+    width: min(100%, 68em);
+    margin: 0 auto;
+}
+
+.osd-group-head {
+    display: flex;
+    align-items: center;
+    gap: 1.4em;
+}
+
+.osd-group-head .osd-art {
+    flex: none;
+    width: 9em;
+    padding: 0.6em;
+    border-radius: 1.4em;
+}
+
+.osd-group-head p {
+    margin-top: 0.3em !important;
+    color: var(--slate);
+}
+
+.osd-rows {
+    margin-top: 1.6em !important;
+}
+
+.osd-rows > li {
+    border-top: 1px solid var(--edge);
+    padding: 1.4em 0;
+}
+
+.osd-rows h3 {
+    font-size: 1.3em;
+}
+
+.osd-rows > li > p {
+    margin-top: 0.3em;
+    color: var(--slate);
+    font-size: 0.93em;
+}
+
+/* company, individual and custom, side by side */
+.osd-offers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8em;
+    margin-top: 1em;
+}
+
+.osd-offers > div {
+    min-width: 0;
+    padding: 1em 1.1em;
+    border: 2px solid var(--edge);
+    border-radius: 1.2em;
+    background: #fff;
+}
+
+.osd-offers h4 {
+    margin: 0 0 0.5em;
+    color: var(--blue);
+    font-size: 1em;
+    font-weight: 600;
+}
+
+.osd-offers dl {
+    margin: 0;
+}
+
+.osd-offers dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 0.8em;
+    padding: 0.4em 0;
+}
+
+.osd-offers dl > div + div {
+    border-top: 1px solid var(--edge);
+}
+
+.osd-offers dt small {
+    display: block;
+    color: var(--slate);
+    font-size: max(0.8em, 12px);
+}
+
+.osd-offers dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.osd-offers .osd-quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-style: dashed;
+}
+
+.osd-quote p {
+    color: var(--slate);
+}
+
+.osd-quote strong {
+    margin-top: 0.4em;
+    font-size: 1.2em;
+}
+
+/* phones: the three stay side by side from 560px, and stack below it */
+@media (max-width: 559px) {
+    .osd-offers {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .osd-group-head .osd-art {
+        width: 6em;
+    }
+}
+
+.osd.osd-all {
+    padding: 0;
 }

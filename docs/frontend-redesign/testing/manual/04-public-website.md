@@ -42,7 +42,7 @@ Signed in as: visitor. Start at: /
 |  ☐   | 4.3.1 | Press START NOW                                      | The window opens from the button and is readable                       |          |
 |  ☐   | 4.3.2 | Choose a service, press Continue                     | The next step opens; going back keeps the choice                       |          |
 |  ☐   | 4.3.3 | Choose Company, then Individual                      | Each opens the services page                                           |          |
-|  ☐   | 4.3.4 | Press Skip and continue                              | You go on without choosing                                             |          |
+|  ☐   | 4.3.4 | Press Skip and continue                              | Services and pricing opens                                             |          |
 |  ☐   | 4.3.5 | Close the window with Escape and by pressing outside | It closes; the page can be scrolled again                              |          |
 |  ☐   | 4.3.6 | Go through it on a phone with your thumb             | Every choice is easy to press; nothing hides behind the browser's bars | **Hand** |
 |  ☐   | 4.3.7 | Drag and press the liquid button again and again     | It stretches and returns; it never stays deformed                      | **Hand** |
