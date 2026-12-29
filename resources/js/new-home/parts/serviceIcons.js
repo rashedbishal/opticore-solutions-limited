@@ -292,6 +292,7 @@ export function initServiceIcons(icon, backdrop) {
         // it is formed (small, text and all) while still invisible, and shown only once a frame of that has
         // been drawn: otherwise its last, full-size look flashes for a frame before the drop blooms
         if (start.lgForm) start.lgForm();
+        document.dispatchEvent(new CustomEvent('opticore:start-ready'));
         requestAnimationFrame(() =>
             requestAnimationFrame(() => {
                 if (startOn) start.classList.remove('oc-start-off');

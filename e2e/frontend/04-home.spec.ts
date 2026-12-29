@@ -254,112 +254,73 @@ test.describe('4.2.6 disabling a testimonial removes it from the home page', () 
     });
 });
 
-test('4.3.1 START NOW opens its labelled service dialog', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, '/');
-
-    await page.getByRole('button', { name: 'START NOW' }).click();
-
-    await expect(page.locator('#serviceModal')).toBeVisible();
-    await expect(
-        page.getByRole('dialog', { name: 'Select a service' }),
-    ).toBeVisible();
-    await expect(page.locator('main')).toHaveJSProperty('inert', true);
-});
-
-test('4.3.2 Continue announces the selected service and keeps it selected', async ({
+test('4.3.1 START NOW grows over the screen and opens the services page', async ({
     page,
 }) => {
-    test.fail(
-        true,
-        'The current modal does not expose its service options to the visitor.',
-    );
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
-    await page.evaluate(() => {
-        document.addEventListener('opticore:continue', (event) => {
-            sessionStorage.setItem(
-                'continueDetail',
-                JSON.stringify((event as CustomEvent).detail),
-            );
-        });
-    });
 
     await page.getByRole('button', { name: 'START NOW' }).click();
-    await page.getByRole('button', { name: 'Select a service' }).click();
-    await expect(
-        page.getByRole('option', { name: 'Graphic Design' }),
-    ).toBeVisible({ timeout: 2_000 });
-    await page.getByRole('option', { name: 'Graphic Design' }).click();
-    await expect(page.locator('.om-continue')).toBeEnabled();
-    await page.locator('.om-continue').click();
 
-    expect(
-        await page.evaluate(() => sessionStorage.getItem('continueDetail')),
-    ).toBe(JSON.stringify({ service: 'Graphic Design' }));
-    await expect(page.locator('.om-value')).toHaveText('Graphic Design');
+    // the page opens inside a frame that stays (no reload), with the address following it
+    await expect(page).toHaveURL(/\/services$/, { timeout: 15000 });
     await expect(
-        page.getByRole('option', { name: 'Graphic Design' }),
-    ).toHaveAttribute('aria-selected', 'true');
+        page
+            .frameLocator('iframe[src="/services"]')
+            .getByRole('heading', { name: 'Our services' }),
+    ).toBeAttached();
 });
 
-for (const choice of ['company', 'individual']) {
-    test(`4.3.3 Choosing ${choice} opens the services page`, async ({
-        page,
-    }) => {
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        await open(page, '/');
+test('4.3.2 a category opens its sub services at its own address, and Back closes it', async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/services');
 
-        await page.getByRole('button', { name: 'START NOW' }).click();
-        await page.locator('.om-select').click();
-        await page.locator(`.om-pill[data-choice="${choice}"]`).click();
+    const tile = page.locator('.osl-grid button').first();
+    await tile.click();
+    await expect(page).toHaveURL(/\/services\/[a-z0-9-]+$/);
+    await expect(page.locator('a[href^="/services/"]').first()).toBeAttached();
 
-        await expect(page).toHaveURL(
-            new RegExp(`/start-services\\?for=${choice}$`),
-        );
+    await page.goBack();
+    await expect(page).toHaveURL(/\/services$/);
+});
+
+test('4.3.3 the old Company and Individual addresses lead to the services page', async ({
+    page,
+}) => {
+    for (const old of ['/services/company', '/services/individual']) {
+        await page.goto(old);
+        await expect(page).toHaveURL(/\/services$/);
+    }
+});
+
+test('4.3.4 All services and prices opens the page with every service', async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/services');
+
+    await page.getByRole('link', { name: 'All services and prices' }).click();
+    await expect(page).toHaveURL(/\/services\/all$/);
+    await expect(
+        page.getByRole('heading', { name: 'Services and pricing' }),
+    ).toBeAttached();
+});
+
+test('4.3.5 a sub service shows Basic, Advanced and Premium with one price each, and a custom quote', async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/services');
+
+    await page.locator('.osl-grid button').first().click();
+    await page.locator('a[href^="/services/"][href*="/"]').first().click();
+    await expect(page).toHaveURL(/\/services\/[a-z0-9-]+\/[a-z0-9-]+$/);
+    for (const tier of ['Basic', 'Advanced', 'Premium']) {
         await expect(
-            page.getByRole('heading', { name: 'Our services' }),
-        ).toBeAttached();
-    });
-}
-
-test('4.3.4 Skip and continue announces that no service was selected', async ({
-    page,
-}) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, '/');
-    await page.evaluate(() => {
-        document.addEventListener('opticore:continue', (event) => {
-            sessionStorage.setItem(
-                'continueDetail',
-                JSON.stringify((event as CustomEvent).detail),
-            );
-        });
-    });
-
-    await page.getByRole('button', { name: 'START NOW' }).click();
-    await page.locator('#serviceModal .om-skip').click();
-
-    expect(
-        await page.evaluate(() => sessionStorage.getItem('continueDetail')),
-    ).toBe(JSON.stringify({ service: null, skipped: true }));
-});
-
-test('4.3.5 Escape and clicking outside close the dialog and release the page', async ({
-    page,
-}) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, '/');
-
-    await page.getByRole('button', { name: 'START NOW' }).click();
-    await expect(page.locator('#serviceModal')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#serviceModal')).toBeHidden();
-    await expect(page.locator('main')).toHaveJSProperty('inert', false);
-
-    await page.getByRole('button', { name: 'START NOW' }).click();
-    await expect(page.locator('#serviceModal')).toBeVisible();
-    await page.locator('.om-shade').click({ position: { x: 2, y: 2 } });
-    await expect(page.locator('#serviceModal')).toBeHidden();
-    await expect(page.locator('main')).toHaveJSProperty('inert', false);
+            page.getByRole('heading', { name: tier, exact: true }),
+        ).toBeVisible();
+    }
+    await expect(page.getByText('Get a custom quote')).toBeVisible();
 });

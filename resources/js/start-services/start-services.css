@@ -88,6 +88,24 @@
     height: 100%;
 }
 
+/* The way to the page with every service and its prices. */
+.osl-head a.osl-all {
+    height: auto;
+    margin-left: auto;
+    padding: 0.55em 1.1em;
+    border-radius: 999px;
+    background: #f1f2f7;
+    color: #0b0b3b;
+    font-size: clamp(0.8rem, 1.1vw, 1.05rem);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.osl-head a.osl-all:hover,
+.osl-head a.osl-all:focus-visible {
+    background: #e2e4f1;
+}
+
 .osl-body {
     position: relative;
     flex: 1;
@@ -790,4 +808,17 @@
 .osl-bento .osl-sheet li:focus-within {
     outline: 3px solid #13a9e9;
     outline-offset: 2px;
+}
+
+/* Arriving from Start Now: the page is just there, with no arrival animation (the drawings keep moving). */
+html.osl-instant
+    :is(
+        .osl-head,
+        .osl-grid > *,
+        .osl-grid
+            :is(.osl-tile-name, .osl-tile-line, .osl-tile-go, .osl-tile-ask),
+        .osl-art :is(.pop, .grow)
+    ) {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
 }

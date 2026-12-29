@@ -37,15 +37,15 @@ Signed in as: visitor. Start at: /
 
 Signed in as: visitor. Start at: /
 
-| Mark | Test  | Do this                                              | You should see                                                         |          |
-| :--: | ----- | ---------------------------------------------------- | ---------------------------------------------------------------------- | -------- |
-|  ☐   | 4.3.1 | Press START NOW                                      | The window opens from the button and is readable                       |          |
-|  ☐   | 4.3.2 | Choose a service, press Continue                     | The next step opens; going back keeps the choice                       |          |
-|  ☐   | 4.3.3 | Choose Company, then Individual                      | Each opens the services page                                           |          |
-|  ☐   | 4.3.4 | Press Skip and continue                              | Services and pricing opens                                             |          |
-|  ☐   | 4.3.5 | Close the window with Escape and by pressing outside | It closes; the page can be scrolled again                              |          |
-|  ☐   | 4.3.6 | Go through it on a phone with your thumb             | Every choice is easy to press; nothing hides behind the browser's bars | **Hand** |
-|  ☐   | 4.3.7 | Drag and press the liquid button again and again     | It stretches and returns; it never stays deformed                      | **Hand** |
+| Mark | Test  | Do this                                          | You should see                                                                         |          |
+| :--: | ----- | ------------------------------------------------ | -------------------------------------------------------------------------------------- | -------- |
+|  ☐   | 4.3.1 | Press START NOW                                  | The button grows over the whole screen, then the services page opens                   |          |
+|  ☐   | 4.3.2 | On the services page, press a category           | Its sub services open; the address is /services/ and the category name; Back closes it |          |
+|  ☐   | 4.3.3 | Open /services/company and /services/individual  | Both lead to /services                                                                 |          |
+|  ☐   | 4.3.4 | Press All services and prices                    | Services and pricing opens at /services/all                                            |          |
+|  ☐   | 4.3.5 | Open a sub service                               | Basic, Advanced and Premium each show one price; Custom has none                       |          |
+|  ☐   | 4.3.6 | Go through it on a phone with your thumb         | Every choice is easy to press; nothing hides behind the browser's bars                 | **Hand** |
+|  ☐   | 4.3.7 | Drag and press the liquid button again and again | It stretches and returns; it never stays deformed                                      | **Hand** |
 
 ## 4.4 Home page on phones
 

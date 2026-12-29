@@ -250,7 +250,7 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 // staff can open it while logged in to the CMS. Unknown slugs are handled by
 // the page itself (it falls back to the demo index).
 // The services page started life as a demo here.
-Route::redirect('/design-lab/start-services', '/start-services', 301);
+Route::redirect('/design-lab/start-services', '/services', 301);
 
 Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = null) {
     $response = Inertia::render('DesignLab/Index', ['demo' => $demo])->toResponse($request);
@@ -266,11 +266,25 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
     Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome(), 'testimonials' => Testimonial::forNewHome()]))->name('home');
 
-    // Where Start Now leads, after Company or Individual (resources/js/start-services).
-    Route::get('/start-services', fn () => Inertia::render('StartServices', ['services' => Category::startServices()]))->name('startServices');
-    // Where Skip and Continue lead: everything at once.
-    Route::get('/start-services/all', fn () => Inertia::render('StartAllServices', ['categories' => Category::startPriceList()]))->name('startAllServices');
-    Route::get('/start-services/{category}/{service}', fn (string $category, string $service) => Inertia::render('StartServiceDetail', Category::startServiceDetail($category, $service) ?? abort(404)))->name('startServiceDetail');
+    // Where Start Now leads (resources/js/start-services): /services, then the open category, then one sub service.
+    Route::get('/services/all', fn () => Inertia::render('StartAllServices', ['categories' => Category::startPriceList()]))->name('startAllServices');
+    // (the earlier addresses, with Company or Individual in them, lead to the same pages without it)
+    Route::get('/services/{audience}', fn () => redirect('/services', 301))->whereIn('audience', ['company', 'individual']);
+    Route::get('/services/{audience}/{category}', fn (string $audience, string $category) => redirect("/services/{$category}", 301))->whereIn('audience', ['company', 'individual']);
+    Route::get('/services/{audience}/{category}/{service}', fn (string $audience, string $category, string $service) => redirect("/services/{$category}/{$service}", 301))->whereIn('audience', ['company', 'individual', 'all']);
+    Route::get('/services', fn () => Inertia::render('StartServices', ['services' => Category::startServices(), 'active' => null]))->name('startServices');
+    Route::get('/services/{category}', function (string $category) {
+        $services = Category::startServices();
+        abort_unless(collect($services)->contains('slug', $category), 404);
+
+        return Inertia::render('StartServices', ['services' => $services, 'active' => $category]);
+    })->name('startServicesOpen');
+    Route::get('/services/{category}/{service}', fn (string $category, string $service) => Inertia::render('StartServiceDetail', Category::startServiceDetail($category, $service) ?? abort(404)))->name('startServiceDetail');
+
+    // The first addresses (/start-services) keep working too.
+    Route::get('/start-services', fn () => redirect('/services', 301));
+    Route::get('/start-services/all', fn () => redirect('/services/all', 301));
+    Route::get('/start-services/{category}/{service}', fn (string $category, string $service) => redirect("/services/{$category}/{$service}", 301));
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.
@@ -1181,7 +1195,7 @@ Route::post('/csp-report', [CspReportController::class, 'store'])->name('csp.rep
 // (unlike Pulse), only its own secret-token-gated JSON endpoint for external
 // monitors. Gated to the mother admin only via the viewHealth gate
 // (AppServiceProvider) — must stay above the /{slug} wildcard below.
-Route::get('/health', HealthCheckResultsController::class)->middleware('can:viewHealth')->name('health');
+Route::get('/health', HealthCheckResultsController::class)->middleware(['admin.session', 'can:viewHealth'])->name('health');
 
 // CMS-managed service pages (e.g. /video-editing). Single-segment wildcard —
 // Laravel matches routes in registration order across the *entire* file, not

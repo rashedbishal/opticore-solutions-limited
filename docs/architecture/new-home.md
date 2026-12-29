@@ -12,16 +12,26 @@
 
 ## Where Start Now leads
 
-The Company and Individual pills are plain links to `/start-services` (an Inertia page, `pages/StartServices.tsx`, code in
-`resources/js/start-services/`, client-rendered). Its tiles are the active categories in CMS order (`Category::startServices()`);
-each category's animated scene and tile colour are chosen on its edit page, or automatically. The pills add `?for=company` or `?for=individual`, which is carried to the details pages.
+Start Now no longer opens the modal. As soon as it shows, the real `/services` page is loaded out of sight in an iframe (`serviceModal.js`, `preload()`); pressing the button
+uncovers that page through a window that starts as the button's own shape and grows to the whole screen (650 ms, clip-path), so the page is simply there.
+The frame then **stays as the page**: the address changes to `/services` with `pushState` and nothing is reloaded (a reload painted a blank page for a moment, a visible blink).
+The page inside reports where it goes (`start-services/frame.ts`, `postMessage`), so the address bar and the title follow it; its plain links that leave (logo, contact, all prices) open
+in the whole window (`target=_top`). Back goes through the frame's own steps and then removes the frame, to the home page underneath (kept alive, inert meanwhile); Forward again reloads
+the page itself. The frame and a direct visit are drawn without the page's arrival animation (class `osl-instant`). With reduced motion there is no growing: it opens the page at once, by a
+normal load. The frame is same-origin, which the site's `X-Frame-Options: SAMEORIGIN` and CSP allow. The page is an Inertia page (`pages/StartServices.tsx`, code in `resources/js/start-services/`,
+client-rendered). The modal's own markup and code (the
+service dropdown, Company / Individual, Skip) are still in the files but nothing reaches them. There is no Company / Individual choice any more; the old
+`/services/company...` and `/start-services...` addresses redirect (301) to the pages without it.
 
-A sub service in an opened tile leads to `/start-services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`,
-`Category::startServiceDetail()`). Its overview, included list and Basic / Advanced / Premium packages (with separate
-individual and company prices) are stored inside `categories.sub_services` and edited under each Capability on the
-category's edit page; empty fields are left out. "How it works" is the category's Process list. The sub service's address
-comes from its title, so renaming it changes the address. Choosing a package only marks it for now.
+Its tiles are the active categories in CMS order (`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or
+automatically. Opening a category (`/services/{category}`, no `#`) shows its sub services; Back closes it. A header link, "All services and prices", leads to `/services/all`.
 
-The modal's Skip and Continue both open `/start-services/all` (`Category::startPriceList()`): every category and sub
+A sub service leads to `/services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`). Its overview, included list and
+Basic / Advanced / Premium packages are stored inside `categories.sub_services` and edited under each Capability on the category's edit page; **each package has one
+price** (`packages.{tier}.price`; entries saved with the earlier `price_company` / `price_individual` still show the company price, else the individual one, see
+`Category::packagePrice()`). Custom is a quote with no price. Empty fields are left out. "How it works" is the category's Process list. The sub service's address comes
+from its title, so renaming it changes the address.
+
+`/services/all` (`Category::startPriceList()`): every category and sub
 service on one page. Each service is a panel that rises over the one before it (GSAP ScrollTrigger); each sub service is
-a row with Company, Individual and Custom side by side, showing every package's price. The rows link nowhere.
+a row with its packages and their prices, and a custom quote. The rows link nowhere.

@@ -19,10 +19,12 @@ import { flushSync } from 'react-dom';
 import { Art } from './art';
 import { themeOf } from './data';
 import { fit, useBox } from './fit';
+import { leaves, reportPath } from './frame';
 import './start-services.css';
 
-const slugFromHash = (services: Service[]) => {
-    const slug = window.location.hash.slice(1);
+/** The open category, from the address: /services/video-motion. */
+const slugFromPath = (services: Service[]) => {
+    const slug = window.location.pathname.split('/')[2] ?? '';
 
     return services.some((service) => service.slug === slug) ? slug : null;
 };
@@ -71,9 +73,38 @@ function scale(width: number, height: number) {
     };
 }
 
+/**
+ * Start Now uncovers this very page (loaded out of sight in a frame) and then opens it for real: both are drawn already
+ * arrived, without the arrival animation, so it does not play twice.
+ */
+const arrivesAtOnce = () => {
+    try {
+        const flagged = window.sessionStorage.getItem('osl-instant') === '1';
+        window.sessionStorage.removeItem('osl-instant');
+
+        return flagged || window.self !== window.top;
+    } catch {
+        return window.self !== window.top;
+    }
+};
+
 export default function StartServices() {
-    const { services = [] } = usePage<{ services?: Service[] }>().props;
-    const [slug, setSlug] = useState(() => slugFromHash(services));
+    useEffect(() => reportPath(), []);
+    useLayoutEffect(() => {
+        if (arrivesAtOnce()) {
+            document.documentElement.classList.add('osl-instant');
+        }
+    }, []);
+
+    const { services = [], active: openSlug = null } = usePage<{
+        services?: Service[];
+        active?: string | null;
+    }>().props;
+    // The list is /services; an open category adds its name: /services/video-motion.
+    const base = '/services';
+    const [slug, setSlug] = useState(() =>
+        services.some((service) => service.slug === openSlug) ? openSlug : null,
+    );
     const activeIndex = services.findIndex((service) => service.slug === slug);
     const active = services[activeIndex];
     // The contact tile counts too.
@@ -156,33 +187,39 @@ export default function StartServices() {
             return;
         }
 
-        const url = next
-            ? `#${next}`
-            : window.location.pathname + window.location.search;
+        const url = next ? `${base}/${next}` : base;
         // Keep Inertia's history state, so Back closes the service.
         window.history.pushState(window.history.state, '', url);
+        reportPath();
         void show(next);
     };
 
-    const onHistory = useEffectEvent(() => void show(slugFromHash(services)));
+    const onHistory = useEffectEvent(() => {
+        reportPath();
+        void show(slugFromPath(services));
+    });
 
     useEffect(() => {
         // Back and Forward within this page are ours: left to Inertia they
         // would remount it instead of animating.
-        const here = window.location.pathname;
+        // (this page is the list and any open category: /services and /services/video-motion)
+        const isHere = () => {
+            const path = window.location.pathname;
+
+            return (
+                path === base ||
+                (path.startsWith(`${base}/`) && path.split('/').length === 3)
+            );
+        };
         const travel = (event: PopStateEvent) => {
-            if (window.location.pathname === here) {
+            if (isHere()) {
                 event.stopImmediatePropagation();
                 onHistory();
             }
         };
         const escape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && window.location.hash) {
-                window.history.pushState(
-                    window.history.state,
-                    '',
-                    here + window.location.search,
-                );
+            if (event.key === 'Escape' && window.location.pathname !== base) {
+                window.history.pushState(window.history.state, '', base);
                 onHistory();
             }
         };
@@ -193,7 +230,7 @@ export default function StartServices() {
             window.removeEventListener('popstate', travel, { capture: true });
             window.removeEventListener('keydown', escape);
         };
-    }, []);
+    }, [base]);
 
     useLayoutEffect(() => {
         const from = previous.current;
@@ -223,13 +260,17 @@ export default function StartServices() {
         <div className="osl-bento">
             <header className="osl-head">
                 {/* The home page is its own app, so a plain link. */}
-                <a href="/">
+                <a href="/" target={leaves()}>
                     <img
                         src="/images/logo/opticore-logo.webp"
                         alt="Opticore Solutions Ltd. home"
                         width={624}
                         height={168}
                     />
+                </a>
+                {/* A plain link: the all-prices page is its own page. */}
+                <a href="/services/all" target={leaves()} className="osl-all">
+                    All services and prices
                 </a>
             </header>
 
@@ -292,6 +333,7 @@ export default function StartServices() {
                             data-theme="blue"
                             data-tile="count"
                             href="/old-web/contact"
+                            target={leaves()}
                             style={{ '--i': services.length } as CSSProperties}
                         >
                             <span className="osl-tile-name">
@@ -358,7 +400,7 @@ export default function StartServices() {
                                     >
                                         <h3>
                                             <Link
-                                                href={`/start-services/${active.slug}/${item.slug}${window.location.search}`}
+                                                href={`${base}/${active.slug}/${item.slug}`}
                                             >
                                                 {item.name}
                                             </Link>

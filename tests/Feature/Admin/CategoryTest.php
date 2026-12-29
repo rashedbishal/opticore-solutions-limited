@@ -531,7 +531,7 @@ it('saves a service\'s tile scene and colour and sends them to the Start now pag
 
     // as a visitor: signed-in staff are sent to the CMS, as from the home page
     auth('admin')->logout();
-    $this->get('/start-services')
+    $this->get('/services')
         ->assertInertia(fn ($page) => $page
             ->where('services.0.scene', 'photography')
             ->where('services.0.color', 'navy'));
@@ -550,7 +550,7 @@ it('rejects a scene or tile colour that does not exist', function () {
 });
 
 it('sends the old Design Lab address to the services page', function () {
-    $this->get('/design-lab/start-services')->assertRedirect('/start-services')->assertStatus(301);
+    $this->get('/design-lab/start-services')->assertRedirect('/services')->assertStatus(301);
 });
 
 it('shows each sub service on its own page with the packages the CMS holds', function () {
@@ -564,23 +564,56 @@ it('shows each sub service on its own page with the packages the CMS holds', fun
                 'title' => 'Logo Design',
                 'description' => 'A mark of your own.',
                 'includes' => "Vector files\n\n Colour guide ",
-                'packages' => ['basic' => ['price_company' => '900', 'price_individual' => '500', 'features' => 'One concept']],
+                'packages' => ['basic' => ['price' => '900', 'features' => 'One concept']],
             ]],
         ])
         ->assertRedirect(route('admin.categories.index'));
 
     auth('admin')->logout();
 
-    $this->get('/start-services/graphic-design/logo-design?for=company')
+    $this->get('/services/graphic-design/logo-design')
         ->assertInertia(fn ($page) => $page
             ->component('StartServiceDetail')
             ->where('service.includes', ['Vector files', 'Colour guide'])
-            ->where('service.packages.0.price', ['individual' => '500', 'company' => '900'])
+            ->where('service.packages.0.price', '900')
+            ->where('service.packages.1.price', '')
             ->where('service.packages.0.features', ['One concept'])
-            ->where('service.packages.2.price.company', ''));
+            ->where('service.packages.2.price', ''));
 
-    $this->get('/start-services/graphic-design/nothing-here')->assertNotFound();
-    $this->get('/start-services/nothing/logo-design')->assertNotFound();
+    $this->get('/services/graphic-design/nothing-here')->assertNotFound();
+    $this->get('/services/nothing/logo-design')->assertNotFound();
+});
+
+it('opens the services list and one category from clean addresses, and sends the older ones there', function () {
+    $this->get('/services')
+        ->assertInertia(fn ($page) => $page->component('StartServices')->where('active', null));
+    $this->get('/services/graphic-design')
+        ->assertInertia(fn ($page) => $page->component('StartServices')->where('active', 'graphic-design'));
+    $this->get('/services/nothing')->assertNotFound();
+
+    $this->get('/services/company')->assertRedirect('/services')->assertStatus(301);
+    $this->get('/services/individual/graphic-design')->assertRedirect('/services/graphic-design')->assertStatus(301);
+    $this->get('/services/company/graphic-design/logo-design')->assertRedirect('/services/graphic-design/logo-design');
+    $this->get('/services/all/graphic-design/logo-design')->assertRedirect('/services/graphic-design/logo-design');
+    $this->get('/start-services?for=individual')->assertRedirect('/services')->assertStatus(301);
+    $this->get('/start-services/all')->assertRedirect('/services/all')->assertStatus(301);
+    $this->get('/start-services/graphic-design/logo-design?for=company')->assertRedirect('/services/graphic-design/logo-design');
+});
+
+it('keeps one price for each package, and shows an older entry with its company price', function () {
+    $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
+    $category->update(['sub_services' => [[
+        'title' => 'Logo Design',
+        'description' => 'A mark of your own.',
+        'packages' => [
+            'basic' => ['price' => '700', 'price_company' => '900'],
+            'advanced' => ['price_individual' => '300'],
+        ],
+    ]]]);
+
+    expect(Category::packagePrice($category->fresh()->sub_services[0], 'basic'))->toBe('700')
+        ->and(Category::packagePrice($category->fresh()->sub_services[0], 'advanced'))->toBe('300')
+        ->and(Category::packagePrice($category->fresh()->sub_services[0], 'premium'))->toBe('');
 });
 
 it('lists every sub service with its package prices where Skip and continue leads', function () {
@@ -591,9 +624,9 @@ it('lists every sub service with its package prices where Skip and continue lead
         'packages' => ['basic' => ['price_company' => '900'], 'premium' => ['price_company' => '5000']],
     ]]]);
 
-    $this->get('/start-services/all')
+    $this->get('/services/all')
         ->assertInertia(fn ($page) => $page
             ->component('StartAllServices')
             ->where('categories', fn ($categories) => collect($categories)
-                ->firstWhere('slug', 'graphic-design')['items'][0]['packages'][2]['company'] === '5000'));
+                ->firstWhere('slug', 'graphic-design')['items'][0]['packages'][2]['price'] === '5000'));
 });

@@ -57,8 +57,7 @@ const PACKAGE_TIERS = ['basic', 'advanced', 'premium'] as const;
 
 const PACKAGE_FIELDS = [
     { key: 'summary', label: 'One-line summary' },
-    { key: 'price_individual', label: 'Price for individuals' },
-    { key: 'price_company', label: 'Price for companies' },
+    { key: 'price', label: 'Price' },
     { key: 'delivery', label: 'Delivery time' },
     { key: 'revisions', label: 'Revisions' },
 ] as const;

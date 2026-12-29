@@ -9,7 +9,7 @@ import { PHONE, REDUCE } from '../shared.js';
  * Service modal: a clear glass lens. The Start Now droplet shrinks to a bead, blooms into
  * the panel, and behaves like the button (hover ripples, press, drag, jelly release).
  * Returns a cleanup function. Skip and Continue fire "opticore:continue" and open
- * /start-services/all.
+ * /services/all.
  */
 export function initServiceModal(trigger, layer, backdrop) {
     const find = (sel) => layer.querySelector(sel);
@@ -2401,8 +2401,8 @@ export function initServiceModal(trigger, layer, backdrop) {
 
     // a drag only wobbles the droplet; a tap or click opens the modal
     let downAt = null;
-    trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.setAttribute('aria-expanded', 'false');
+    trigger.removeAttribute('aria-haspopup');
+    trigger.removeAttribute('aria-expanded');
     on(trigger, 'pointerdown', (e) => {
         downAt = [e.clientX, e.clientY];
         snapshotLogo();
@@ -2413,9 +2413,125 @@ export function initServiceModal(trigger, layer, backdrop) {
             downAt &&
             Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 12;
         if (dragged) return;
-        clearTimeout(timer);
-        requestAnimationFrame(prepare); // inside a frame, after the waves have drawn
-        timer = setTimeout(open, 110); // let the press be seen first
+        if (leaving) return;
+        leaving = true;
+        expandToServices();
+    });
+    // Start Now becomes the services page. The page itself is loaded out of sight as soon as Start Now shows (an iframe,
+    // same address), so that pressing the button only uncovers it: the button's own shape grows to the whole screen, and the
+    // page is simply there. It then STAYS there: the address changes to /services without any reload (a reload would paint a blank
+    // page for a moment: a blink), the page keeps telling us where it goes next so the address bar follows (frame.ts), and Back
+    // takes the frame away again, to the home page underneath.
+    let leaving = false,
+        preview = null,
+        attached = false;
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const home = () => document.querySelector('main');
+    function preload() {
+        if (preview || calm()) return;
+        preview = document.createElement('iframe');
+        preview.src = '/services';
+        preview.title = 'Our services';
+        preview.tabIndex = -1;
+        preview.setAttribute('aria-hidden', 'true');
+        preview.style.cssText =
+            'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:2147483000;visibility:hidden;pointer-events:none';
+        document.body.appendChild(preview);
+    }
+    on(document, 'opticore:start-ready', () => setTimeout(preload, 400));
+    const homeTitle = document.title;
+    function attach() {
+        attached = true;
+        preview.getAnimations().forEach((a) => a.cancel());
+        preview.style.clipPath = 'none';
+        preview.style.opacity = '1';
+        preview.style.pointerEvents = 'auto';
+        preview.removeAttribute('aria-hidden');
+        preview.removeAttribute('tabindex');
+        const m = home();
+        if (m) m.inert = true;
+        document.documentElement.style.overflow = 'hidden';
+        window.history.pushState({ oslFrame: true }, '', '/services');
+        try {
+            document.title = preview.contentDocument.title || 'Our services';
+        } catch {
+            // (the page sets its own title as soon as it reports)
+        }
+        preview.contentWindow.focus();
+    }
+    function detach() {
+        attached = false;
+        leaving = false;
+        if (preview) preview.remove();
+        preview = null;
+        const m = home();
+        if (m) m.inert = false;
+        document.documentElement.style.overflow = '';
+        document.title = homeTitle;
+        document.dispatchEvent(new CustomEvent('opticore:start-ready'));
+    }
+    // the page reports where it is (frame.ts): the address bar and the title follow it
+    on(window, 'message', (e) => {
+        const d = e.data;
+        if (
+            !attached ||
+            e.origin !== location.origin ||
+            !d ||
+            d.osl !== 'path' ||
+            typeof d.path !== 'string' ||
+            !d.path.startsWith('/services')
+        )
+            return;
+        window.history.replaceState(window.history.state, '', d.path);
+        if (d.title) document.title = d.title;
+    });
+    // Back from the services page: the frame goes, the home page is there as it was left
+    on(window, 'popstate', () => {
+        if (attached && !location.pathname.startsWith('/services')) detach();
+        else if (!attached && location.pathname.startsWith('/services'))
+            window.location.reload(); // (Forward again: the page itself)
+    });
+    function expandToServices() {
+        document.dispatchEvent(
+            new CustomEvent('opticore:continue', { detail: { service: null } }),
+        );
+        const go = () => {
+            try {
+                sessionStorage.setItem('osl-instant', '1');
+            } catch {
+                // (the page then simply plays its arrival)
+            }
+            window.location.assign('/services');
+        };
+        if (calm()) return go();
+        preload();
+        const from = source(),
+            W = innerWidth,
+            H = innerHeight;
+        const left = Math.max(from.x - from.w / 2, 0),
+            top = Math.max(from.y - from.h / 2, 0),
+            right = Math.max(W - (from.x + from.w / 2), 0),
+            bottom = Math.max(H - (from.y + from.h / 2), 0);
+        const start = `inset(${top}px ${right}px ${bottom}px ${left}px round ${from.h / 2}px)`;
+        preview.style.clipPath = start;
+        preview.style.visibility = 'visible';
+        const grow = preview.animate(
+            [
+                { clipPath: start, opacity: 0 },
+                { opacity: 1, offset: 0.12 },
+                { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+            ],
+            {
+                duration: 650,
+                easing: 'cubic-bezier(0.7, 0, 0.15, 1)',
+                fill: 'forwards',
+            },
+        );
+        grow.finished.then(attach, go);
+    }
+    // coming back with the Back button shows the page as it was left: start it afresh
+    on(window, 'pageshow', (e) => {
+        if (e.persisted) window.location.reload();
     });
 
     // close by clicking outside (the press has to start outside too)
@@ -2485,7 +2601,7 @@ export function initServiceModal(trigger, layer, backdrop) {
         document.dispatchEvent(
             new CustomEvent('opticore:continue', { detail }),
         );
-        window.location.assign('/start-services/all');
+        window.location.assign('/services/all');
     }
     on(skip, 'click', () => proceed({ service: null, skipped: true }));
     on(next, 'click', () =>

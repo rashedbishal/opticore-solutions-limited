@@ -3,19 +3,20 @@
  * work goes, and the packages. Words and prices come from the CMS; whatever is
  * empty there is left out. Choosing a package only marks it for now.
  */
-import type { Customer, Service } from './data';
+import type { Service } from './data';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, Check, Clock, RefreshCw } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Art } from './art';
-import { customerFrom, themeOf } from './data';
+import { themeOf } from './data';
+import { leaves, reportPath } from './frame';
 import './start-services.css';
 import './detail.css';
 
 interface Package {
     tier: 'basic' | 'advanced' | 'premium';
     summary: string;
-    price: Record<Customer, string>;
+    price: string;
     delivery: string;
     revisions: string;
     features: string[];
@@ -41,11 +42,6 @@ const TIERS = {
     premium: { name: 'Premium', line: 'The complete treatment.' },
 };
 
-const CUSTOMERS: { id: Customer; label: string }[] = [
-    { id: 'company', label: 'Company' },
-    { id: 'individual', label: 'Individual' },
-];
-
 function Price({ value }: { value: string }) {
     return (
         <p className="osd-price" data-none={!value || undefined}>
@@ -60,9 +56,8 @@ export default function ServiceDetail({
     service,
     steps,
 }: Props) {
-    // Chosen on the home page, and only there. Skip and Continue choose neither.
-    const customer = customerFrom(window.location.search);
-    const query = customer ? `?for=${customer}` : '';
+    const base = '/services';
+    useEffect(() => reportPath(), []);
     const [chosen, setChosen] = useState<string | null>(null);
     const others = category.items.filter((item) => item.slug !== service.slug);
 
@@ -70,7 +65,7 @@ export default function ServiceDetail({
         <div className="osd">
             <header className="osd-top">
                 {/* The home page is its own app, so a plain link. */}
-                <a href="/" className="osd-logo">
+                <a href="/" target={leaves()} className="osd-logo">
                     <img
                         src="/images/logo/opticore-logo.webp"
                         alt="Opticore Solutions Ltd. home"
@@ -78,16 +73,9 @@ export default function ServiceDetail({
                         height={168}
                     />
                 </a>
-                <Link
-                    href={
-                        customer
-                            ? `/start-services${query}#${category.slug}`
-                            : `/start-services/all#${category.slug}`
-                    }
-                    className="osd-back"
-                >
+                <Link href={`${base}/${category.slug}`} className="osd-back">
                     <ArrowLeft aria-hidden="true" />
-                    {customer ? category.name : 'All services'}
+                    {category.name}
                 </Link>
             </header>
 
@@ -158,26 +146,7 @@ export default function ServiceDetail({
                                     <p className="osd-summary">
                                         {pack.summary || tier.line}
                                     </p>
-                                    {customer ? (
-                                        <Price value={pack.price[customer]} />
-                                    ) : (
-                                        <dl className="osd-both">
-                                            {CUSTOMERS.map((who) => (
-                                                <div key={who.id}>
-                                                    <dt>{who.label}</dt>
-                                                    <dd>
-                                                        <Price
-                                                            value={
-                                                                pack.price[
-                                                                    who.id
-                                                                ]
-                                                            }
-                                                        />
-                                                    </dd>
-                                                </div>
-                                            ))}
-                                        </dl>
-                                    )}
+                                    <Price value={pack.price} />
                                     {(pack.delivery || pack.revisions) && (
                                         <p className="osd-terms">
                                             {pack.delivery && (
@@ -246,7 +215,7 @@ export default function ServiceDetail({
                             {others.map((item) => (
                                 <li key={item.slug}>
                                     <Link
-                                        href={`/start-services/${category.slug}/${item.slug}${query}`}
+                                        href={`${base}/${category.slug}/${item.slug}`}
                                     >
                                         {item.name}
                                     </Link>

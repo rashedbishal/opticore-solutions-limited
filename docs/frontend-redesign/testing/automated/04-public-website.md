@@ -29,13 +29,13 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 
 Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.ts`
 
-| Mark | Test  | Steps                                                | Must be true                                                                                                                                                         | Tool       |
-| :--: | ----- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-|  ◐   | 4.3.1 | Press START NOW                                      | The labelled dialog opens and makes the page inert; visual readability still needs checking                                                                          | Playwright |
-|  ◐   | 4.3.2 | Choose a service, press Continue                     | The regression spec checks the service option and Continue event; the current dialog does not expose its options, and the next step/back behavior is not implemented | Playwright |
-|  ◐   | 4.3.3 | Choose Company, then Individual                      | Each opens the services page                                                                                                                                         | Playwright |
-|  ◐   | 4.3.4 | Press Skip and continue                              | Skip announces that no service was selected and opens the services and pricing page                                                                                  | Playwright |
-|  ◐   | 4.3.5 | Close the window with Escape and by pressing outside | It closes and releases the page; scroll recovery still needs checking                                                                                                | Playwright |
+| Mark | Test  | Steps                                           | Must be true                                                                           | Tool       |
+| :--: | ----- | ----------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- |
+|  ◐   | 4.3.1 | Press START NOW                                 | The button grows over the whole screen, then the services page opens                   | Playwright |
+|  ◐   | 4.3.2 | On the services page, press a category          | Its sub services open; the address is /services/ and the category name; Back closes it | Playwright |
+|  ◐   | 4.3.3 | Open /services/company and /services/individual | Both lead to /services                                                                 | Playwright |
+|  ◐   | 4.3.4 | Press All services and prices                   | Services and pricing opens at /services/all                                            | Playwright |
+|  ◐   | 4.3.5 | Open a sub service                              | Basic, Advanced and Premium each show one price; Custom has none                       | Playwright |
 
 ## 4.5 Search engines and sharing
 

@@ -342,6 +342,25 @@ class Category extends Model
             ->all();
     }
 
+    /**
+     * One package's price. A package has a single price; entries saved when there were separate prices for companies and for
+     * individuals still show the company price, or else the individual one.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public static function packagePrice(array $item, string $tier): string
+    {
+        foreach (['price', 'price_company', 'price_individual'] as $key) {
+            $value = trim((string) data_get($item, "packages.{$tier}.{$key}"));
+
+            if ($value !== '') {
+                return $value;
+            }
+        }
+
+        return '';
+    }
+
     /** The package sizes a sub service can be bought in; a custom quote sits beside them. */
     public const PACKAGE_TIERS = ['basic', 'advanced', 'premium'];
 
@@ -389,10 +408,7 @@ class Category extends Model
                 'packages' => array_map(fn (string $tier) => [
                     'tier' => $tier,
                     'summary' => $text("packages.{$tier}.summary"),
-                    'price' => [
-                        'individual' => $text("packages.{$tier}.price_individual"),
-                        'company' => $text("packages.{$tier}.price_company"),
-                    ],
+                    'price' => self::packagePrice($item, $tier),
                     'delivery' => $text("packages.{$tier}.delivery"),
                     'revisions' => $text("packages.{$tier}.revisions"),
                     'features' => $lines("packages.{$tier}.features"),
@@ -429,8 +445,7 @@ class Category extends Model
                     ...$item,
                     'packages' => array_map(fn (string $tier) => [
                         'tier' => $tier,
-                        'individual' => trim((string) data_get($stored[$index], "packages.{$tier}.price_individual")),
-                        'company' => trim((string) data_get($stored[$index], "packages.{$tier}.price_company")),
+                        'price' => self::packagePrice($stored[$index], $tier),
                         'delivery' => trim((string) data_get($stored[$index], "packages.{$tier}.delivery")),
                         'revisions' => trim((string) data_get($stored[$index], "packages.{$tier}.revisions")),
                     ], self::PACKAGE_TIERS),
