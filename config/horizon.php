@@ -98,6 +98,8 @@ return [
 
     'waits' => [
         'redis:default' => 60,
+        // a restore may wait for a backup download to end, and then runs for minutes
+        'restore:restore' => 3600,
     ],
 
     /*
@@ -211,6 +213,21 @@ return [
             'timeout' => 60,
             'nice' => 0,
         ],
+
+        // Only the restore of a backup (App\Jobs\RunBackupRestore, queue connection "restore"): one process and one job
+        // at a time, run once (tries 1), and allowed to run longer than the job's own 1800 s. The ordinary supervisor stops a job at 60 s.
+        'supervisor-restore' => [
+            'connection' => 'restore',
+            'queue' => ['restore'],
+            'balance' => false,
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 1,
+            'timeout' => 1900,
+            'nice' => 0,
+        ],
     ],
 
     'environments' => [
@@ -220,11 +237,17 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+            'supervisor-restore' => [
+                'maxProcesses' => 1,
+            ],
         ],
 
         'local' => [
             'supervisor-1' => [
                 'maxProcesses' => 3,
+            ],
+            'supervisor-restore' => [
+                'maxProcesses' => 1,
             ],
         ],
     ],

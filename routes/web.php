@@ -647,7 +647,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('companies/{company}/reinstate', [AdminCompanyController::class, 'reinstate'])->name('companies.reinstate');
     Route::get('change-history', [AdminAuditLogController::class, 'index'])->name('audit-log.index');
     Route::get('locked-accounts', [AccountSecurityController::class, 'locked'])->name('locked-accounts.index');
-    Route::post('locked-accounts/{admin}', [AccountSecurityController::class, 'unlockByAdmin'])->whereNumber('admin')->name('locked-accounts.unlock');
+    Route::post('locked-accounts/{admin}', [AccountSecurityController::class, 'unlockByAdmin'])->where('admin', '[0-9]{1,18}')->name('locked-accounts.unlock');
     Route::get('agency-overview', [AdminOverviewController::class, 'index'])->name('agency-overview.index');
     Route::put('agency-overview/hidden', [AdminOverviewController::class, 'hide'])->name('agency-overview.hide');
     Route::get('staff-chat/{room?}', [AdminStaffChatController::class, 'index'])->name('staff-chat.index');
@@ -898,11 +898,11 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::post('home-videos/{home_video}/move', [AdminHomeVideoController::class, 'move'])->name('home-videos.move');
     Route::resource('chats', ChatSessionController::class)->only(['index', 'show', 'destroy']);
     Route::resource('contacts', AdminContactController::class)->only(['index', 'destroy']);
-    Route::resource('users', UserController::class)->except(['show']);
+    Route::resource('users', UserController::class)->except(['show'])->where(['user' => '[0-9]{1,18}']);
     Route::get('/roles', [AdminRoleController::class, 'index'])->name('roles.index');
     Route::post('/roles', [AdminRoleController::class, 'store'])->name('roles.store');
-    Route::put('/roles/{role}', [AdminRoleController::class, 'update'])->name('roles.update');
-    Route::delete('/roles/{role}', [AdminRoleController::class, 'destroy'])->name('roles.destroy');
+    Route::put('/roles/{role}', [AdminRoleController::class, 'update'])->where('role', '[0-9]{1,18}')->name('roles.update');
+    Route::delete('/roles/{role}', [AdminRoleController::class, 'destroy'])->where('role', '[0-9]{1,18}')->name('roles.destroy');
     Route::get('clients', [ClientController::class, 'index'])->name('clients.index');
     Route::get('clients/{user}', [ClientController::class, 'show'])->name('clients.show')->withTrashed();
     Route::delete('clients/{user}', [ClientController::class, 'destroy'])->name('clients.destroy')->withTrashed();

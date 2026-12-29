@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Symfony\Component\Process\Process;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -22,13 +23,33 @@ class RestoreBackup
 {
     private const DATABASES = ['client' => 'pgsql', 'admin' => 'admin'];
 
-    /** Where backup zips are kept (the folder keeps its old name so zips already there still show). */
-    public const FOLDER = 'nightly-backups';
+    /**
+     * Where backup zips are kept: the ones the screen lists, and the safety copy taken before a restore. A folder the web server
+     * itself creates and can always write to (the older 'nightly-backups' one was made by hand on the server and the web server could not open it).
+     */
+    public const FOLDER = 'backups';
 
     /** Backups made before meal management moved into the main database also hold a dump of the old meal database. */
     private const LEGACY_MEAL = 'meal-database.sql';
 
     public function __construct(private readonly BackupSeal $seal, private readonly DatabaseBackupService $databases) {}
+
+    /**
+     * The backups folder, made if it is not there. Group-writable, so the web server and the person who runs
+     * `backup:restore` in a terminal (the same group) can both use it; the zips hold every password hash, so not open to anyone else.
+     */
+    public static function folderPath(): string
+    {
+        $folder = storage_path('app/private/'.self::FOLDER);
+
+        if (! is_dir($folder)) {
+            // (a made folder gets the process's umask taken off its mode, hence the chmod)
+            @mkdir($folder, 0770, true);
+            @chmod($folder, 0770);
+        }
+
+        return $folder;
+    }
 
     /**
      * @return string what was restored, for the person who asked
@@ -63,12 +84,12 @@ class RestoreBackup
     {
         $work = storage_path('app/private/db-backups/restore-'.Str::uuid());
         File::makeDirectory($work, 0700, true);
+        $safety = null;
+        $changed = false;
 
         try {
             // A way back, taken before anything is touched.
-            $safety = storage_path('app/private/'.RestoreBackup::FOLDER);
-            File::ensureDirectoryExists($safety, 0700);
-            File::move($this->databases->createZipArchive(), $safety.'/'.now()->format('Y-m-d_His').'-before-restore-databases.zip');
+            $safety = $this->keepSafetyCopy();
 
             $zip->extractTo($work, [...array_map(fn (string $label): string => "{$label}-database.sql", array_keys($parts)), ...($legacyMeal ? [self::LEGACY_MEAL] : [])]);
             // Left closed afterwards if someone had already closed it.
@@ -89,7 +110,11 @@ class RestoreBackup
                     }
 
                     $done[] = $label;
+                    $changed = true;
                 }
+
+                // An older backup lacks what later deploys added: bring it up to the code that is running (once, before the meal copy needs its tables).
+                $this->migrate($done);
 
                 if ($legacyMeal) {
                     $this->loadLegacyMeal("{$work}/".self::LEGACY_MEAL);
@@ -100,9 +125,57 @@ class RestoreBackup
                 $wasDown || Artisan::call('up');
             }
 
-            return 'The databases ('.implode(', ', array_keys($parts)).($legacyMeal ? ', meal management' : '').') were restored. The state from just before is saved with the backups.';
+            return 'The databases ('.implode(', ', array_keys($parts)).($legacyMeal ? ', meal management' : '').') were restored and brought up to date. The state from just before is saved with the backups.';
+        } catch (Throwable $e) {
+            // Nothing was replaced yet: the safety copy (a full dump) must not be left lying around. Once something was, it is the way back.
+            if (! $changed && $safety !== null) {
+                File::delete($safety);
+            }
+
+            throw $e instanceof RuntimeException ? $e : new RuntimeException('The restore stopped: '.Str::limit($e->getMessage(), 200).($changed ? '' : ' Nothing was changed.'), previous: $e);
         } finally {
             File::deleteDirectory($work);
+        }
+    }
+
+    /**
+     * @return string the path of the zip that holds the data as it is now
+     */
+    private function keepSafetyCopy(): string
+    {
+        $made = $this->databases->createZipArchive();
+        $target = self::folderPath().'/'.now()->format('Y-m-d_His').'-before-restore-databases.zip';
+
+        try {
+            if (! File::move($made, $target)) {
+                throw new RuntimeException('could not move it');
+            }
+        } catch (Throwable $e) {
+            File::delete($made);
+
+            throw new RuntimeException('The safety copy of the current data could not be kept in the backups folder, so nothing was changed. Check that the folder is writable.', previous: $e);
+        }
+
+        return $target;
+    }
+
+    /**
+     * @param  array<int, string>  $done  the databases already put back, for the message
+     */
+    private function migrate(array $done): void
+    {
+        DB::purge('pgsql');
+        DB::purge('admin');
+
+        try {
+            $code = Artisan::call('migrate', ['--force' => true]);
+            $failure = $code === 0 ? null : Str::limit(trim(Artisan::output()), 200);
+        } catch (Throwable $e) {
+            $failure = Str::limit($e->getMessage(), 200);
+        }
+
+        if ($failure !== null) {
+            throw new RuntimeException('The databases ('.implode(', ', $done).') were restored, but bringing them up to date failed: '.$failure.' Run "php artisan migrate --force" on the server. The "before-restore" backup is saved with the backups.');
         }
     }
 
@@ -125,9 +198,6 @@ class RestoreBackup
                 throw new RuntimeException("{$binary} failed while restoring the old meal data: ".Str::limit($process->getErrorOutput(), 200));
             }
         };
-
-        DB::purge('pgsql');
-        Artisan::call('migrate', ['--force' => true]);
 
         $tool('createdb', true);
 

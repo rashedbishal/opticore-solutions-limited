@@ -21,8 +21,6 @@ interface UserRecord {
     email: string;
     is_super_admin: boolean;
     full_access: boolean;
-    permissions: string[] | null;
-    email_verified_at: string | null;
     created_at: string;
     owned_leads_count: number;
 }

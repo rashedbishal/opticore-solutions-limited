@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ModuleFlags
 {
-    /** Never switched off, or nobody could switch anything back on. */
-    public const ALWAYS_ON = ['dashboard', 'configuration', 'users'];
+    /** Never switched off, or nobody could switch anything back on (and the emergency controls are needed most when something is wrong). */
+    public const ALWAYS_ON = ['dashboard', 'configuration', 'users', 'emergency'];
 
     public static function off(string $module): bool
     {
@@ -27,7 +27,8 @@ class ModuleFlags
      */
     public static function disabled(): array
     {
-        return Cache::memo()->rememberForever('module_flags_off', fn (): array => DB::table('module_flags')->where('enabled', false)->pluck('module')->all());
+        // (a switch saved before a module became always-on does not count)
+        return Cache::memo()->rememberForever('module_flags_off', fn (): array => DB::table('module_flags')->where('enabled', false)->whereNotIn('module', self::ALWAYS_ON)->pluck('module')->all());
     }
 
     public static function set(string $module, bool $enabled): void

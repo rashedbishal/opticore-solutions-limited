@@ -7,6 +7,7 @@ use App\Leads\Models\AdminNotification;
 use App\Support\AdminPermissions;
 use App\Support\AdminSections;
 use App\Support\Permissions\PermissionCatalogue;
+use App\Support\Security\Sessions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -92,6 +93,13 @@ class Admin extends Authenticatable
         static::updated(function (self $admin): void {
             if ($admin->wasChanged('password')) {
                 $admin->tokens()->get()->filter(fn ($token): bool => $token->can('*'))->each->delete();
+
+                // Everyone else is signed out by the changed security stamp. The mother admin is exempt from it, so a
+                // changed password (say, after a suspected leak) must end her other sign-ins itself, and keep this one.
+                if ($admin->isMotherAdmin()) {
+                    $here = request()->hasSession() && auth('admin')->id() === $admin->getKey() ? (string) request()->session()->get(Sessions::KEY) : null;
+                    Sessions::endOthers($admin, $here);
+                }
             }
         });
     }

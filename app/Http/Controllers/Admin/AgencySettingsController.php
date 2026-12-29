@@ -41,7 +41,14 @@ class AgencySettingsController extends Controller
             $rules['values.'.str_replace('.', '_', $key)] = ['required', 'integer', "min:{$f[2]}", "max:{$f[3]}"];
         }
 
-        $validated = $request->validate(['values' => ['required', 'array']] + $rules);
+        // Settings that only make sense together (support is open during the day: it ends after it starts; the Team Leader is nudged before the Super Admins are told).
+        $rules['values.support_hours_to'][] = 'gt:values.support_hours_from';
+        $rules['values.projects_alerts_approval_escalate_days'][] = 'gt:values.projects_alerts_approval_reminder_days';
+
+        $validated = $request->validate(['values' => ['required', 'array']] + $rules, [
+            'values.support_hours_to.gt' => 'Support must end later in the day than it starts.',
+            'values.projects_alerts_approval_escalate_days.gt' => 'Telling the Super Admins must wait longer than nudging the Team Leader: use more days than the nudge.',
+        ]);
 
         // Only what differs from the stored value is written: each write reads and writes the table again.
         $stored = AgencySettings::all();

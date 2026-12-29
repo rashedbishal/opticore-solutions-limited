@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\StorageRecycleItem;
 use App\Models\TermsVersion;
 use App\Support\Permissions\PermissionCatalogue;
+use App\Support\StorageCleanup\StorageRecycleBin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -107,4 +108,69 @@ it('empties a recycle bin of more than a thousand files completely', function ()
     $this->delete('/admin/storage-cleanup/bin')->assertSessionHas('success');
 
     expect(StorageRecycleItem::query()->count())->toBe(0);
+});
+
+it('keeps the storage scan for a few minutes, and forgets it after any action on the files', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    $this->actingAs(Admin::factory()->create(['is_super_admin' => true]), 'admin');
+    $old = function (string $path): void {
+        Storage::disk('public')->put($path, 'x');
+        touch(Storage::disk('public')->path($path), time() - 200000);
+    };
+    $old('zz/first.txt');
+    $queries = 0;
+    DB::listen(function () use (&$queries) {
+        $queries++;
+    });
+    $load = function () use (&$queries): array {
+        $queries = 0;
+        $props = $this->get('/admin/storage-cleanup')->assertOk()->viewData('page')['props'];
+
+        return [$queries, $props];
+    };
+
+    [$cold, $first] = $load();
+    [$warm, $second] = $load();
+
+    expect($first['unused'])->toHaveCount(1)
+        ->and($second['unused'])->toBe($first['unused'])
+        ->and($second['usage'])->toBe($first['usage'])
+        ->and($warm)->toBeLessThan($cold);
+
+    // a file that appears meanwhile is not looked for again within the few minutes
+    $old('zz/second.txt');
+    expect($load()[1]['unused'])->toHaveCount(1);
+
+    // moving a file is an action: the next page is fresh
+    $filesIn = fn (array $props): int => collect($props['usage'])->firstWhere('folder', 'zz')['files'];
+    $this->post('/admin/storage-cleanup/recycle', ['files' => [['disk' => 'public', 'path' => 'zz/first.txt']]])->assertSessionHas('success');
+    $after = $load()[1];
+    expect($after['unused'])->toHaveCount(1)
+        ->and($after['unused'][0]['path'])->toBe('zz/second.txt')
+        ->and($filesIn($after))->toBe(1);
+
+    // and so is bringing it back (a file back from the bin is new, so it is counted but not offered)
+    $this->post('/admin/storage-cleanup/bin/'.StorageRecycleItem::query()->value('id').'/restore')->assertSessionHas('success');
+    expect($filesIn($load()[1]))->toBe(2);
+});
+
+it('leaves a file where it is, and nothing in the bin, when its move cannot be recorded', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    $this->actingAs(Admin::factory()->create(['is_super_admin' => true]), 'admin');
+    Storage::disk('public')->put('zz/keep.txt', 'precious');
+    StorageRecycleItem::creating(fn () => throw new RuntimeException('no record today'));
+
+    expect(fn () => app(StorageRecycleBin::class)->move('public', 'zz/keep.txt', 'Tester'))->toThrow(RuntimeException::class, 'left where it is');
+
+    Storage::disk('public')->assertExists('zz/keep.txt');
+    expect(Storage::disk('public')->get('zz/keep.txt'))->toBe('precious')
+        ->and(Storage::disk('local')->allFiles(StorageRecycleBin::FOLDER))->toBe([])
+        ->and(StorageRecycleItem::query()->count())->toBe(0);
+
+    // from the screen it is one skipped file, not a crashed page
+    $this->post('/admin/storage-cleanup/recycle', ['files' => [['disk' => 'public', 'path' => 'zz/keep.txt']]])
+        ->assertSessionHas('success', '0 file(s) moved to the recycle bin. 1 skipped (now in use or already gone).');
+    Storage::disk('public')->assertExists('zz/keep.txt');
 });

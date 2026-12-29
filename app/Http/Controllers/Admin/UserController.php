@@ -51,11 +51,16 @@ class UserController extends Controller
             ->selectRaw('assigned_to, count(*) as total')
             ->pluck('total', 'assigned_to');
 
-        $admins->through(function (Admin $admin) use ($leadCounts): Admin {
-            $admin->setAttribute('owned_leads_count', (int) ($leadCounts[$admin->id] ?? 0));
-
-            return $admin;
-        });
+        // Only what the screen shows: not the lock counters, 2FA times, suspension notes or digest settings.
+        $admins->through(fn (Admin $admin): array => [
+            'id' => $admin->id,
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'is_super_admin' => (bool) $admin->is_super_admin,
+            'full_access' => (bool) $admin->full_access,
+            'created_at' => $admin->created_at?->toJSON(),
+            'owned_leads_count' => (int) ($leadCounts[$admin->id] ?? 0),
+        ]);
 
         return Inertia::render('Admin/User/Index', [
             'createOptions' => $this->actor()->isMotherAdmin() ? [
@@ -94,7 +99,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:admin.admins,email',
-            'password' => ['required', 'string', Password::defaults()],
+            'password' => ['required', 'string', 'max:200', Password::defaults()],
             'full_access' => 'sometimes|boolean',
             'permissions' => 'sometimes|array',
             'permissions.*' => ['string', Rule::in(AdminPermissions::grantableKeys())],
@@ -110,22 +115,42 @@ class UserController extends Controller
         $fullAccess = (bool) ($validated['full_access'] ?? false);
         [$sectionRoles, $permissions] = $this->normalizeAccess($fullAccess, $validated);
 
-        $admin = Admin::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'full_access' => $fullAccess,
-            'module_permissions' => $permissions,
-            'section_roles' => $sectionRoles,
-            // Independent of full_access: the mother admin always picks the
-            // lead role explicitly.
-            'lead_role' => $validated['lead_role'] ?? null,
-        ]);
+        $actor = $this->actor();
+        $roles = $fullAccess ? [] : array_values(array_unique($validated['roles'] ?? []));
 
-        $admin->setCustomRoles($fullAccess ? [] : ($validated['roles'] ?? []));
-        $this->syncUnassignedLeadSources($admin, $validated['unassigned_lead_source_ids'] ?? []);
+        // The leads side lives in the other database, so the two transactions are nested: a failure in either undoes both.
+        DB::transaction(fn () => DB::connection('admin')->transaction(function () use ($validated, $fullAccess, $permissions, $sectionRoles, $roles, $actor): void {
+            $admin = new Admin;
+            $admin->fill([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'full_access' => $fullAccess,
+                'module_permissions' => $permissions,
+                'section_roles' => $sectionRoles,
+                // Independent of full_access: the mother admin always picks the
+                // lead role explicitly.
+                'lead_role' => $validated['lead_role'] ?? null,
+            ]);
+            // The mother admin chose this first password, so its owner replaces it at the first sign-in, and the
+            // yearly-style expiry counts from today (SEC-09).
+            $admin->forceFill(['must_change_password' => true, 'password_changed_at' => now()])->save();
 
-        return redirect()->route('admin.users.index')->with('success', 'Admin created.');
+            $admin->setCustomRoles($roles);
+            app(AuditLogger::class)->record($admin, 'created', [], [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'full_access' => $fullAccess,
+                'roles' => $roles,
+                'extra_permissions' => $permissions,
+                'sections' => $sectionRoles,
+                'lead_role' => $validated['lead_role'] ?? null,
+                'created_by' => $actor->name,
+            ]);
+            $this->syncUnassignedLeadSources($admin, $validated['unassigned_lead_source_ids'] ?? []);
+        }));
+
+        return redirect()->route('admin.users.index')->with('success', 'Admin created. They choose their own password when they first sign in.');
     }
 
     public function edit(Admin $user): Response
@@ -139,7 +164,14 @@ class UserController extends Controller
         $editingSelf = $actor->id === $user->id;
 
         return Inertia::render('Admin/User/Edit', [
-            'user' => $user,
+            // Only what the form reads: not the lock counters, 2FA times, suspension notes or digest settings.
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'full_access' => (bool) $user->full_access,
+                'lead_role' => $this->leadRoleValue($user),
+            ],
             'permissionOptions' => AdminPermissions::all(),
             'sectionOptions' => AdminSections::grantableOptions(),
             'roleOptions' => $this->roleOptions(),
@@ -177,7 +209,7 @@ class UserController extends Controller
         if ($canEditProfile) {
             $rules['name'] = 'required|string|max:255';
             $rules['email'] = ['required', 'email', 'max:255', Rule::unique('admin.admins', 'email')->ignore($user->id)];
-            $rules['password'] = ['nullable', 'string', Password::defaults()];
+            $rules['password'] = ['nullable', 'string', 'max:200', Password::defaults()];
         }
 
         if ($canEditPermissions) {
@@ -192,6 +224,11 @@ class UserController extends Controller
             $rules['reason'] = ['nullable', 'string', 'max:500'];
             $rules['unassigned_lead_source_ids'] = ['sometimes', 'array'];
             $rules['unassigned_lead_source_ids.*'] = ['string', Rule::in($this->leadSourceIds($request))];
+        }
+
+        // An admin who may only open this screen cannot change anyone: say so instead of "Admin updated."
+        if ($rules === []) {
+            return redirect()->route('admin.users.index')->with('error', 'Nothing was changed. Only the mother admin can change another admin\'s details or access.');
         }
 
         $validated = $request->validate($rules);
@@ -240,27 +277,38 @@ class UserController extends Controller
             }
         }
 
-        $actor = $this->actor();
-
         // The yearly-style password expiry counts from this change, not from the old one (SEC-09).
         if (isset($payload['password'])) {
             $user->forceFill(['password_changed_at' => now()]);
         }
 
-        $user->update($payload);
+        // All or nothing (the leads side is in the other database, so the two transactions are nested). The person is
+        // told only once everything is saved.
+        $accessChanged = $accessChanged ?? false;
 
-        if ($canEditPermissions && ! $user->isMotherAdmin()) {
-            $user->setCustomRoles($newRoles);
-        }
+        $notice = DB::transaction(fn (): ?array => DB::connection('admin')->transaction(function () use ($user, $payload, $canEditPermissions, $newRoles, $newDirect, $accessBefore, $validated, $actor, $accessChanged): ?array {
+            $notice = null;
+            $user->update($payload);
 
-        if (($accessChanged ?? false) === true) {
-            $accessAfter = ['full_access' => $payload['full_access'], 'roles' => $newRoles, 'extra_permissions' => $newDirect, 'sections' => $payload['section_roles'] ?? [], 'lead_role' => $payload['lead_role']];
-            app(AuditLogger::class)->record($user, 'updated', ['access' => $accessBefore], ['access' => $accessAfter, 'access_changed_by' => $actor->name], $validated['reason']);
-            app(OrderNotifications::class)->toStaff($user, 'Your access was changed', 'Your access changed', ["{$actor->name} changed what you can open. Reason: {$validated['reason']}"], 'Open', url('/admin'));
-        }
+            if ($canEditPermissions && ! $user->isMotherAdmin()) {
+                $user->setCustomRoles($newRoles);
+            }
 
-        if ($canEditPermissions && ! $user->isMotherAdmin()) {
-            $this->syncUnassignedLeadSources($user, $validated['unassigned_lead_source_ids'] ?? []);
+            if ($accessChanged) {
+                $accessAfter = ['full_access' => $payload['full_access'], 'roles' => $newRoles, 'extra_permissions' => $newDirect, 'sections' => $payload['section_roles'] ?? [], 'lead_role' => $payload['lead_role']];
+                app(AuditLogger::class)->record($user, 'updated', ['access' => $accessBefore], ['access' => $accessAfter, 'access_changed_by' => $actor->name], $validated['reason']);
+                $notice = ["{$actor->name} changed what you can open. Reason: {$validated['reason']}"];
+            }
+
+            if ($canEditPermissions && ! $user->isMotherAdmin()) {
+                $this->syncUnassignedLeadSources($user, $validated['unassigned_lead_source_ids'] ?? []);
+            }
+
+            return $notice;
+        }));
+
+        if ($notice !== null) {
+            app(OrderNotifications::class)->toStaff($user, 'Your access was changed', 'Your access changed', $notice, 'Open', url('/admin'));
         }
 
         return redirect()->route('admin.users.index')->with('success', 'Admin updated.');
@@ -292,13 +340,27 @@ class UserController extends Controller
             }
         }
 
-        $transferLeads->handle($user, $receiver, $this->actor());
+        $actor = $this->actor();
 
-        // Their sign-ins and app tokens go with the account.
-        DB::connection('admin')->table('admin_sessions')->where('admin_id', $user->id)->whereNull('ended_at')->update(['ended_at' => now()]);
-        $user->tokens()->delete();
+        // All or nothing: the leads move, the sign-ins end and the account goes together, or none of it happens.
+        DB::transaction(fn () => DB::connection('admin')->transaction(function () use ($transferLeads, $user, $receiver, $actor): void {
+            $transferLeads->handle($user, $receiver, $actor);
 
-        $user->delete();
+            // Their sign-ins and app tokens go with the account.
+            DB::connection('admin')->table('admin_sessions')->where('admin_id', $user->id)->whereNull('ended_at')->update(['ended_at' => now()]);
+            $user->tokens()->delete();
+
+            app(AuditLogger::class)->record($user, 'deleted', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'full_access' => (bool) $user->full_access,
+                'roles' => $user->customRoleNames(),
+                'extra_permissions' => $user->directPermissionNames(),
+                'lead_role' => $this->leadRoleValue($user),
+            ], ['deleted_by' => $actor->name]);
+
+            $user->delete();
+        }));
 
         return back()->with('success', 'Admin deleted.');
     }
@@ -347,6 +409,13 @@ class UserController extends Controller
     {
         /** @var Admin */
         return Auth::guard('admin')->user();
+    }
+
+    private function leadRoleValue(Admin $admin): ?string
+    {
+        $role = $admin->getAttribute('lead_role');
+
+        return $role instanceof LeadRole ? $role->value : (is_string($role) ? $role : null);
     }
 
     /**

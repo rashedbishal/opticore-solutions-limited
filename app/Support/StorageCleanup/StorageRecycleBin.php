@@ -6,6 +6,7 @@ use App\Models\StorageRecycleItem;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Throwable;
 
 /**
  * Removed files wait here (on the private disk) for 7 days so they can be
@@ -17,31 +18,54 @@ class StorageRecycleBin
 
     public const int KEEP_DAYS = 7;
 
+    /**
+     * Copies the file into the bin, records it, and only then removes the original: whatever fails on the way, the
+     * original is still there and no file is left in the bin without a record.
+     */
     public function move(string $disk, string $path, ?string $by): StorageRecycleItem
     {
         $source = Storage::disk($disk);
+        $bin = Storage::disk('local');
         $binPath = self::FOLDER.'/'.Str::lower((string) Str::ulid()).'/'.basename($path);
         $size = (int) $source->size($path);
         $stream = $source->readStream($path);
-
-        if ($stream === null || ! Storage::disk('local')->writeStream($binPath, $stream)) {
-            throw new RuntimeException("Could not move {$path} to the recycle bin.");
-        }
+        $copied = $stream !== null && $bin->writeStream($binPath, $stream);
 
         if (is_resource($stream)) {
             fclose($stream);
         }
 
-        $source->delete($path);
+        if (! $copied) {
+            $bin->deleteDirectory(dirname($binPath));
 
-        return StorageRecycleItem::create([
-            'disk' => $disk,
-            'original_path' => $path,
-            'bin_path' => $binPath,
-            'size' => $size,
-            'deleted_by_name' => $by,
-            'expires_at' => now()->addDays(self::KEEP_DAYS),
-        ]);
+            throw new RuntimeException("Could not move {$path} to the recycle bin.");
+        }
+
+        try {
+            $item = StorageRecycleItem::create([
+                'disk' => $disk,
+                'original_path' => $path,
+                'bin_path' => $binPath,
+                'size' => $size,
+                'deleted_by_name' => $by,
+                'expires_at' => now()->addDays(self::KEEP_DAYS),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+            $bin->deleteDirectory(dirname($binPath));
+
+            throw new RuntimeException("Could not record {$path} in the recycle bin, so it was left where it is.", previous: $e);
+        }
+
+        if (! $source->delete($path)) {
+            // Cannot remove the original: undo, so the file is not both in use and in the bin.
+            $item->delete();
+            $bin->deleteDirectory(dirname($binPath));
+
+            throw new RuntimeException("Could not remove {$path} after copying it, so it was left where it is.");
+        }
+
+        return $item;
     }
 
     public function restore(StorageRecycleItem $item): void

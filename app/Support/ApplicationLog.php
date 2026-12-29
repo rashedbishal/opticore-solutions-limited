@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Generator;
 use RuntimeException;
 
 /**
@@ -45,22 +46,85 @@ class ApplicationLog
     }
 
     /**
-     * Every entry's position and level, oldest first. Only the header line
-     * of each entry is parsed, so this stays cheap on large files.
+     * How many entries the file has, how many contain the search (all of
+     * them without one) and, per level, how many of those matches there are
+     * (every level in the file is listed, even with 0). One streaming pass:
+     * memory does not grow with the size of the file.
      *
-     * With $search, every line (message, stack trace and context alike) is
-     * also checked for that plain text, ignoring case, in the same single
-     * pass, and `matched` says whether the entry contains it. Without a
-     * search, `matched` is always true.
+     * @return array{entries: int, matches: int, levels: array<string, int>}
+     */
+    public function summary(?string $search = null): array
+    {
+        $summary = ['entries' => 0, 'matches' => 0, 'levels' => []];
+
+        if (! $this->exists()) {
+            return $summary;
+        }
+
+        return $this->shared(function ($handle) use ($search, $summary): array {
+            foreach ($this->entries($handle, $search) as $entry) {
+                $summary['entries']++;
+                $summary['levels'][$entry['level']] ??= 0;
+
+                if ($entry['matched']) {
+                    $summary['matches']++;
+                    $summary['levels'][$entry['level']]++;
+                }
+            }
+
+            ksort($summary['levels']);
+
+            return $summary;
+        });
+    }
+
+    /**
+     * The positions of one page of entries, newest first. Only entries that
+     * contain the search and (when given) have the level are counted;
+     * `$total` is how many there are (from summary()). A second streaming
+     * pass keeps just the entries of the page, never the whole file.
      *
      * @return array<int, array{offset: int, length: int, level: string, matched: bool}>
      */
-    public function index(?string $search = null): array
+    public function slice(?string $search, ?string $level, int $total, int $skip, int $take): array
     {
-        if (! $this->exists()) {
+        $to = $total - $skip;
+        $from = max(0, $to - $take);
+
+        if ($to <= 0 || $take <= 0 || ! $this->exists()) {
             return [];
         }
 
+        return $this->shared(function ($handle) use ($search, $level, $from, $to): array {
+            $page = [];
+            $seen = 0;
+
+            foreach ($this->entries($handle, $search) as $entry) {
+                if (! $entry['matched'] || ($level !== null && $entry['level'] !== $level)) {
+                    continue;
+                }
+
+                if ($seen >= $from) {
+                    $page[] = $entry;
+                }
+
+                if (++$seen >= $to) {
+                    break;
+                }
+            }
+
+            return array_reverse($page);
+        });
+    }
+
+    /**
+     * @template T
+     *
+     * @param  callable(resource): T  $use
+     * @return T
+     */
+    private function shared(callable $use): mixed
+    {
         $handle = fopen($this->path, 'rb');
 
         if ($handle === false) {
@@ -70,7 +134,7 @@ class ApplicationLog
         try {
             flock($handle, LOCK_SH);
 
-            return $this->scan($handle, $search);
+            return $use($handle);
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);
@@ -78,13 +142,20 @@ class ApplicationLog
     }
 
     /**
+     * The entries one at a time, oldest first, each as soon as its last line
+     * has been read (so only the current entry is ever in memory). Only the
+     * header line of each entry is parsed; with $search every line (message,
+     * stack trace and context alike) is also checked for that plain text,
+     * ignoring case, and `matched` says whether the entry contains it.
+     * Without a search, `matched` is always true.
+     *
      * @param  resource  $handle
-     * @return array<int, array{offset: int, length: int, level: string, matched: bool}>
+     * @return Generator<int, array{offset: int, length: int, level: string, matched: bool}>
      */
-    private function scan($handle, ?string $search = null): array
+    private function entries($handle, ?string $search = null): Generator
     {
         rewind($handle);
-        $entries = [];
+        $current = null;
         $offset = 0;
         $search = $search === '' ? null : $search;
         // An ASCII needle can never match inside a multi-byte UTF-8
@@ -93,16 +164,20 @@ class ApplicationLog
 
         while (($line = fgets($handle)) !== false) {
             if ($line[0] === '[' && preg_match(self::HEADER, rtrim($line, "\r\n"), $m) === 1) {
-                $entries[] = ['offset' => $offset, 'length' => 0, 'level' => strtolower($m[3]), 'matched' => $search === null];
-            } elseif ($entries === []) {
+                if ($current !== null) {
+                    $current['length'] = $offset - $current['offset'];
+
+                    yield $current;
+                }
+
+                $current = ['offset' => $offset, 'length' => 0, 'level' => strtolower($m[3]), 'matched' => $search === null];
+            } elseif ($current === null) {
                 // Text before the first header (rare): keep it as its own entry.
-                $entries[] = ['offset' => 0, 'length' => 0, 'level' => 'unknown', 'matched' => $search === null];
+                $current = ['offset' => 0, 'length' => 0, 'level' => 'unknown', 'matched' => $search === null];
             }
 
-            $last = array_key_last($entries);
-
-            if ($search !== null && ! $entries[$last]['matched']) {
-                $entries[$last]['matched'] = $ascii
+            if ($search !== null && ! $current['matched']) {
+                $current['matched'] = $ascii
                     ? stripos($line, $search) !== false
                     : mb_stripos(mb_scrub($line), $search) !== false;
             }
@@ -110,18 +185,15 @@ class ApplicationLog
             $offset += strlen($line);
         }
 
-        $count = count($entries);
+        if ($current !== null) {
+            $current['length'] = $offset - $current['offset'];
 
-        foreach ($entries as $i => $entry) {
-            $end = $i + 1 < $count ? $entries[$i + 1]['offset'] : $offset;
-            $entries[$i]['length'] = $end - $entry['offset'];
+            yield $current;
         }
-
-        return $entries;
     }
 
     /**
-     * Full details of the given entries (from index()).
+     * Full details of the given entries (from slice()).
      *
      * @param  array<int, array{offset: int, length: int, level: string, matched?: bool}>  $entries
      * @return array<int, array{id: string, datetime: string|null, environment: string|null, level: string, message: string, details: string, truncated: bool, size: int}>
@@ -186,18 +258,28 @@ class ApplicationLog
         }
 
         return $this->rewrite(function ($handle, int $size) use ($wanted): array {
-            $remove = [];
+            $last = max(array_keys($wanted));
+            $candidates = [];
 
-            foreach ($this->scan($handle) as $entry) {
-                $target = $wanted[$entry['offset']] ?? null;
-
-                if ($target === null || $target['length'] !== $entry['length'] || $size < $entry['offset'] + $entry['length']) {
-                    continue;
+            // Finish the scan before reading any bytes: both use the same handle.
+            foreach ($this->entries($handle) as $entry) {
+                if ($entry['offset'] > $last) {
+                    break;
                 }
 
+                $target = $wanted[$entry['offset']] ?? null;
+
+                if ($target !== null && $target['length'] === $entry['length'] && $size >= $entry['offset'] + $entry['length']) {
+                    $candidates[] = ['entry' => $entry, 'hash' => $target['hash']];
+                }
+            }
+
+            $remove = [];
+
+            foreach ($candidates as ['entry' => $entry, 'hash' => $hash]) {
                 $raw = $this->bytes($handle, $entry['offset'], $entry['length']);
 
-                if (hash_equals($target['hash'], $this->hash($raw))) {
+                if (hash_equals($hash, $this->hash($raw))) {
                     $remove[] = [$entry['offset'], $entry['length']];
                 }
             }
