@@ -15,6 +15,13 @@ return [
     // SEC-14: path of the ClamAV scanner, e.g. /usr/bin/clamdscan. Empty = uploads are not scanned.
     'clamav' => env('CLAMAV_PATH'),
 
+    // Nightly off-site backup (`backup:offsite`): an rclone "remote:folder" (e.g. a Google Drive crypt remote), empty = switched off.
+    'offsite' => [
+        'remote' => env('OFFSITE_BACKUP_REMOTE'),
+        'binary' => env('OFFSITE_BACKUP_RCLONE', '/usr/bin/rclone'),
+        'keep_days' => (int) env('OFFSITE_BACKUP_KEEP_DAYS', 14),
+    ],
+
     // PAY-11: path of qpdf, e.g. /usr/bin/qpdf. Empty = payslips are not emailed as files.
     'qpdf' => env('QPDF_PATH'),
 

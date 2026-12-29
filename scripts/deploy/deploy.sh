@@ -245,6 +245,25 @@ trap 'exit 143' TERM  # SIGTERM → triggers EXIT trap with code 143.
 acquire_lock
 
 # -------------------------------------------------------------------------
+# A backup restore replaces the databases and keeps the site closed while it runs. A deploy meanwhile would migrate a schema
+# that is being dropped, reopen the site halfway through, and stop the queue worker that is doing the restore. So refuse:
+# run the deploy again once the restore has finished. (Set DEPLOY_IGNORE_RESTORE=1 only if that restore is known to be dead.)
+BACKUPS_DIR="$SHARED_DIR/storage/app/private/backups"
+if [ "${DEPLOY_IGNORE_RESTORE:-0}" != "1" ] && [ -d "$BACKUPS_DIR" ]; then
+    restore_busy=false
+    if [ -f "$BACKUPS_DIR/.run.lock" ] && ! flock -n "$BACKUPS_DIR/.run.lock" true 2>/dev/null; then
+        restore_busy=true
+    fi
+    if [ -f "$BACKUPS_DIR/restore-status.json" ] && grep -Eq '"state": *"(queued|running)"' "$BACKUPS_DIR/restore-status.json"; then
+        restore_busy=true
+    fi
+    if [ "$restore_busy" = "true" ]; then
+        err "A backup restore or download is in progress. Deploying now could damage the data. Run this deploy again when it has finished."
+        exit 1
+    fi
+fi
+
+# -------------------------------------------------------------------------
 # health_check — uses return 1 on failure, never exit.
 #
 # Using exit inside this function would bypass set -e's normal flow and

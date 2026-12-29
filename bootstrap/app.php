@@ -86,8 +86,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // limiters accurate without affecting TLS/scheme detection.
         $middleware->trustProxies(
             at: '*',
-            headers: Request::HEADER_X_FORWARDED_HOST
-                | Request::HEADER_X_FORWARDED_PORT
+            // (no X-Forwarded-Host: a client could send its own, and the reset and unlock links emailed to staff would then point at its site)
+            headers: Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO
                 | Request::HEADER_X_FORWARDED_PREFIX,
             // (not HEADER_X_FORWARDED_AWS_ELB: that group contains the X-Forwarded-For bit, so it would trust a
@@ -198,6 +198,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command(WarmCache::class)->cron('*/50 * * * *')->withoutOverlapping();
 
         // A restore closes the site; if its worker is killed nothing would open it again. Checked every minute, also while closed.
+        // A sealed copy of both databases off this server every night (does nothing until OFFSITE_BACKUP_REMOTE is set).
+        $schedule->command('backup:offsite')->dailyAt('02:15')->timezone('Asia/Dhaka')->withoutOverlapping(240)->runInBackground();
         $schedule->command('backup:rescue')->everyMinute()->evenInMaintenanceMode()->withoutOverlapping();
 
         // Clean up files pre-uploaded at checkout but never paid for
