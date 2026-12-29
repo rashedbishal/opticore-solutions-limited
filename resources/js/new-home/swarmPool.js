@@ -19,7 +19,8 @@ export function createSwarmPool() {
     const items = VIDEOS.swarm;
     const SLOTS = Math.min(MAX_SLOTS, items.length);
     // With the built-in service buttons (no CMS categories) there is nothing to select: all items count.
-    const byCategory = SERVICE_BUTTONS.length > 0;
+    // (the swarm no longer follows the category buttons: every item counts, shown in random order)
+    const byCategory = false;
     let effective = SELECTED_CATEGORY; // the category whose content new tiles show
     let active = false;
     let loaded = false;

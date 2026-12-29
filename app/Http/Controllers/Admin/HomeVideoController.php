@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ConvertHomeVideo;
-use App\Models\Category;
 use App\Models\HomeVideo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,11 +25,9 @@ class HomeVideoController extends Controller
         $lists = [];
 
         foreach (config('home-videos.lists') as $list) {
-            $lists[$list] = HomeVideo::query()->inList($list)->with('category:id,label')->get()->map(fn (HomeVideo $video) => [
+            $lists[$list] = HomeVideo::query()->inList($list)->get()->map(fn (HomeVideo $video) => [
                 'id' => $video->id,
                 'kind' => $video->kind,
-                'category_id' => $video->category_id,
-                'category' => $video->category?->label,
                 'title' => $video->title,
                 'description' => $video->description,
                 'status' => $video->status,
@@ -47,9 +44,6 @@ class HomeVideoController extends Controller
 
         return Inertia::render('Admin/HomeVideos/Index', [
             'lists' => $lists,
-            // the categories a swarm item can belong to (the active ones, in the CMS order)
-            'categories' => Category::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')
-                ->get(['id', 'label'])->map(fn (Category $category) => ['id' => $category->id, 'label' => $category->label])->values(),
             'maxImageKb' => (int) config('home-videos.max_image_upload_kb'),
             'maxUploadKb' => (int) config('home-videos.max_upload_kb'),
             'maxDescription' => (int) config('home-videos.max_description'),
@@ -63,8 +57,6 @@ class HomeVideoController extends Controller
             'list' => ['required', Rule::in(config('home-videos.lists'))],
             'title' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:'.config('home-videos.max_description')],
-            // a swarm item (video or image) belongs to one of the active categories
-            'category_id' => [Rule::requiredIf($request->input('list') === 'swarm'), 'nullable', Rule::exists('categories', 'id')->where('is_active', true)],
             'file' => ['required', 'file', 'max:'.config('home-videos.max_upload_kb')],
         ]);
 
@@ -75,7 +67,6 @@ class HomeVideoController extends Controller
         $video = DB::transaction(fn () => HomeVideo::create([
             'list' => $data['list'],
             'kind' => $kind,
-            'category_id' => $data['list'] === 'swarm' ? (int) $data['category_id'] : null,
             'title' => $this->titleFor($data['title'] ?? null, $file),
             'description' => $this->cleanText($data['description'] ?? null),
             'status' => HomeVideo::PROCESSING,
@@ -96,7 +87,6 @@ class HomeVideoController extends Controller
             'title' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:'.config('home-videos.max_description')],
             'is_active' => ['required', 'boolean'],
-            'category_id' => ['sometimes', Rule::requiredIf($homeVideo->list === 'swarm'), 'nullable', Rule::exists('categories', 'id')->where('is_active', true)],
             'file' => ['nullable', 'file', 'max:'.config('home-videos.max_upload_kb')],
         ]);
 
@@ -104,11 +94,6 @@ class HomeVideoController extends Controller
             'title' => $data['title'],
             'is_active' => $data['is_active'],
         ]);
-
-        // (the category is only changed when the form sent it, and only a swarm item has one)
-        if ($homeVideo->list === 'swarm' && array_key_exists('category_id', $data)) {
-            $homeVideo->update(['category_id' => (int) $data['category_id']]);
-        }
 
         // (the description is only changed when the form sent it: the active switch in the list does not)
         if (array_key_exists('description', $data)) {
