@@ -57,7 +57,7 @@ class AutomaticCleanup
             ->where('status', MessageStatus::Failed)
             ->whereNotNull('attachment_path')
             ->where('updated_at', '<', now()->subDays(7))
-            ->each(function (LeadMessage $message) use (&$count): void {
+            ->eachById(function (LeadMessage $message) use (&$count): void {
                 Storage::disk('local')->delete((string) $message->attachment_path);
                 $message->forceFill(['attachment_path' => null])->saveQuietly();
                 $count++;

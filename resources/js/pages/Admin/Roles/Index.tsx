@@ -106,8 +106,11 @@ export default function RolesIndex({
                                 {role.name}
                             </p>
                             <p className="text-xs text-zinc-500">
-                                {role.permissions.length} permissions ·{' '}
-                                {role.people}{' '}
+                                {role.permissions.length}{' '}
+                                {role.permissions.length === 1
+                                    ? 'permission'
+                                    : 'permissions'}{' '}
+                                · {role.people}{' '}
                                 {role.people === 1 ? 'person' : 'people'}
                             </p>
                             <div className="mt-3 flex gap-2">

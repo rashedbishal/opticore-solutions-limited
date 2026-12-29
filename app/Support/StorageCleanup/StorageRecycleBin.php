@@ -76,7 +76,7 @@ class StorageRecycleBin
     {
         $count = 0;
 
-        StorageRecycleItem::query()->where('expires_at', '<=', now())->each(function (StorageRecycleItem $item) use (&$count): void {
+        StorageRecycleItem::query()->where('expires_at', '<=', now())->eachById(function (StorageRecycleItem $item) use (&$count): void {
             $this->forget($item);
             $count++;
         });

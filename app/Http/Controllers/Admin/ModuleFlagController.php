@@ -32,6 +32,9 @@ class ModuleFlagController extends Controller
         abort_unless($request->user('admin')->isMotherAdmin(), 403);
         abort_unless(collect(AdminSections::all())->flatMap(fn (array $s): array => array_column($s['modules'], 'key'))->contains($module), 404);
 
+        // These cannot be switched, so do not answer "Saved" for them.
+        abort_if(in_array($module, ModuleFlags::ALWAYS_ON, true) || in_array($module, AdminSections::EXTERNAL_KEYS, true), 422);
+
         ModuleFlags::set($module, (bool) $request->validate(['enabled' => ['required', 'boolean']])['enabled']);
 
         return back()->with('success', 'Saved.');

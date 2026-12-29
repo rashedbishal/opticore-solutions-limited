@@ -40,8 +40,15 @@ class AgencySettingsController extends Controller
 
         $validated = $request->validate(['values' => ['required', 'array']] + $rules);
 
+        // Only what differs from the stored value is written: each write reads and writes the table again.
+        $stored = AgencySettings::all();
+
         foreach (AgencySettings::FIELDS as $key => $f) {
-            AgencySettings::set($key, (int) $validated['values'][str_replace('.', '_', $key)]);
+            $value = (int) $validated['values'][str_replace('.', '_', $key)];
+
+            if (($stored[$key] ?? null) !== (string) $value) {
+                AgencySettings::set($key, $value);
+            }
         }
 
         return back()->with('success', 'Settings saved.');

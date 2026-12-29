@@ -974,7 +974,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
         Route::get('/', 'index')->name('index');
         Route::delete('entries', 'destroy')->name('destroy');
         Route::delete('/', 'clear')->name('clear');
-        Route::delete('files', 'destroyFile')->name('files.destroy');
+        Route::delete('files', 'destroyFile')->name('files.destroy')->middleware('throttle:6,1,log-file-delete');
     });
 
     // Lead Management. Route-name keys `leads` (any lead role) and

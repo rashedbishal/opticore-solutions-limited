@@ -195,7 +195,7 @@ export default function UserIndex({
                     <h1 className="text-2xl font-bold text-white">Admins</h1>
                     <p className="mt-1 text-sm text-zinc-500">
                         {users.total} {users.total === 1 ? 'admin' : 'admins'}{' '}
-                        registered
+                        {filters.search ? 'found' : 'registered'}
                     </p>
                 </div>
                 {auth.user.is_super_admin && createOptions && (

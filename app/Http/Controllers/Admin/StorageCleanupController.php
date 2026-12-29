@@ -8,6 +8,7 @@ use App\Models\StorageRecycleItem;
 use App\Support\StorageCleanup\AutomaticCleanup;
 use App\Support\StorageCleanup\StorageRecycleBin;
 use App\Support\StorageCleanup\UnusedFiles;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +31,16 @@ class StorageCleanupController extends Controller
     public function index(UnusedFiles $unused): Response
     {
         $this->mother();
-        $files = $unused->find();
+        $problem = null;
+
+        try {
+            $files = $unused->find();
+        } catch (QueryException $e) {
+            report($e);
+            $files = [];
+            $problem = 'The database could not be searched, so no files are listed as unused. Try again later.';
+        }
+
         usort($files, fn (array $a, array $b): int => $b['size'] <=> $a['size']);
 
         return Inertia::render('Admin/StorageCleanup/Index', [
@@ -57,6 +67,7 @@ class StorageCleanupController extends Controller
                 'is_image' => $this->isImage($item->original_path),
             ])->all(),
             'keepDays' => StorageRecycleBin::KEEP_DAYS,
+            'problem' => $problem,
         ]);
     }
 
@@ -80,13 +91,21 @@ class StorageCleanupController extends Controller
             'files.*.path' => ['required', 'string', 'max:1024'],
         ]);
 
-        $moved = 0;
-        $skipped = 0;
+        // Checked again right now: something may have started using them since the page was opened.
+        try {
+            $free = $unused->stillUnused($validated['files']);
+        } catch (QueryException $e) {
+            report($e);
 
-        foreach ($validated['files'] as $file) {
-            // Checked again right now: something may have started using it
-            // since the page was opened.
-            if (! $unused->isUnused($file['disk'], $file['path'])) {
+            return back()->with('error', 'The database could not be searched, so no files were moved.');
+        }
+
+        $moved = 0;
+        $skipped = count($validated['files']) - count($free);
+
+        foreach ($free as $file) {
+            // The same file named twice is already gone the second time.
+            if (! Storage::disk($file['disk'])->exists($file['path'])) {
                 $skipped++;
 
                 continue;
@@ -143,7 +162,7 @@ class StorageCleanupController extends Controller
         $this->mother();
         $count = 0;
 
-        StorageRecycleItem::query()->each(function (StorageRecycleItem $item) use ($bin, &$count): void {
+        StorageRecycleItem::query()->eachById(function (StorageRecycleItem $item) use ($bin, &$count): void {
             $bin->forget($item);
             $count++;
         });

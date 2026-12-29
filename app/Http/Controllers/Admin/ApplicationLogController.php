@@ -32,11 +32,13 @@ class ApplicationLogController extends Controller
         $this->mother();
 
         $all = $files->all();
-        $current = collect($all)->firstWhere('name', (string) $request->query('file', '')) ?? ($all[0] ?? null);
+        // (`?file[]=x` and friends are ignored rather than crashing the page)
+        $query = fn (string $key, string $default = ''): string => is_string($value = $request->query($key, $default)) ? $value : $default;
+        $current = collect($all)->firstWhere('name', $query('file')) ?? ($all[0] ?? null);
         $log = $current !== null ? $files->log($current['name']) : null;
 
         // Plain text, ignoring case, matched against each entry's full text.
-        $search = mb_substr(trim((string) $request->query('search', '')), 0, self::MAX_SEARCH_LENGTH);
+        $search = mb_substr(trim($query('search')), 0, self::MAX_SEARCH_LENGTH);
         $search = $search !== '' ? $search : null;
 
         $index = $log !== null ? array_reverse($log->index($search)) : [];
@@ -51,14 +53,14 @@ class ApplicationLogController extends Controller
             $levels[$entry['level']]++;
         }
 
-        $level = (string) $request->query('level', '');
+        $level = $query('level');
         $filtered = $level !== '' && isset($levels[$level])
             ? array_values(array_filter($matches, fn (array $entry): bool => $entry['level'] === $level))
             : $matches;
 
         $total = count($filtered);
         $lastPage = max(1, (int) ceil($total / self::PER_PAGE));
-        $page = min(max(1, (int) $request->query('page', '1')), $lastPage);
+        $page = min(max(1, (int) $query('page', '1')), $lastPage);
 
         return Inertia::render('Admin/ApplicationLog/Index', [
             'files' => $all,

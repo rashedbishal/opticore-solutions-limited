@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TermsVersion;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,7 +34,12 @@ class TermsController extends Controller
 
         $validated = $request->validate(['body' => ['required', 'string', 'max:20000']]);
 
-        TermsVersion::create(['version' => (int) TermsVersion::query()->max('version') + 1, 'body' => $validated['body'], 'published_by_name' => $admin->name]);
+        try {
+            TermsVersion::create(['version' => (int) TermsVersion::query()->max('version') + 1, 'body' => $validated['body'], 'published_by_name' => $admin->name]);
+        } catch (UniqueConstraintViolationException) {
+            // Two publishes at the same moment took the same number.
+            return back()->with('error', 'Another version was published just now. Check it, then publish again.');
+        }
 
         return back()->with('success', 'Published. Quotations sent from now on carry this version; sent ones keep theirs.');
     }

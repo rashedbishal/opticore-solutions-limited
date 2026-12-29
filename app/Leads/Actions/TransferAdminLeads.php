@@ -19,7 +19,7 @@ class TransferAdminLeads
 
     public function handle(Admin $from, ?Admin $to, Admin $actor): void
     {
-        Lead::query()->where('assigned_to', $from->id)->orderBy('id')->each(function (Lead $lead) use ($to, $actor): void {
+        Lead::query()->where('assigned_to', $from->id)->eachById(function (Lead $lead) use ($to, $actor): void {
             if ($to === null) {
                 return;
             }

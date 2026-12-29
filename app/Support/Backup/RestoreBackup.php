@@ -75,18 +75,28 @@ class RestoreBackup
             $wasDown = app()->isDownForMaintenance();
             $wasDown || Artisan::call('down', ['--retry' => 60]);
 
+            $done = [];
+
             try {
                 foreach ($parts as $label => $connection) {
                     DB::purge($connection);
-                    $this->load($connection, "{$work}/{$label}-database.sql");
+
+                    try {
+                        $this->load($connection, "{$work}/{$label}-database.sql");
+                    } catch (RuntimeException $e) {
+                        // Each database is all or nothing, but one before this may already be back.
+                        throw $done === [] ? $e : new RuntimeException($e->getMessage().' Already restored: '.implode(', ', $done).'. Restore the "before-restore" backup to put it back.', previous: $e);
+                    }
+
+                    $done[] = $label;
                 }
 
                 if ($legacyMeal) {
                     $this->loadLegacyMeal("{$work}/".self::LEGACY_MEAL);
                 }
-
-                Cache::flush();
             } finally {
+                // also after a half-done restore: nothing cached may describe the old data
+                rescue(fn () => Cache::flush());
                 $wasDown || Artisan::call('up');
             }
 

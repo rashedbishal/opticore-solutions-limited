@@ -96,8 +96,10 @@ class RecycleBinController extends Controller
         $record = $this->trashed(self::TYPES[$type][0])->findOrFail($id);
 
         try {
-            $record->writeAudit('force_deleted', $record->getAttributes(), [], $reason);
+            // Written down only once it really is gone.
+            $attributes = $record->getAttributes();
             $record->forceDelete();
+            $record->writeAudit('force_deleted', $attributes, [], $reason);
         } catch (QueryException) {
             return back()->with('error', 'Other records still depend on it, so it cannot be erased.');
         }

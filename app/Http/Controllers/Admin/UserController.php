@@ -30,14 +30,16 @@ class UserController extends Controller
 {
     public function index(Request $request): Response
     {
+        // (`?search[]=x` must not crash the page)
+        $search = is_string($request->input('search')) ? trim($request->input('search')) : '';
+
         $admins = Admin::query()
+            ->with(['roles.permissions', 'permissions'])
             ->when(! $this->actor()->isMotherAdmin(), fn ($query) => $query->where('is_super_admin', false))
-            ->when($request->filled('search'), function ($query) use ($request) {
-                $search = $request->input('search');
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
+            ->when($search !== '', function ($query) use ($search) {
+                // any letter case, and % or _ are looked for as typed
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $query->where(fn ($q) => $q->where('name', 'ilike', $like)->orWhere('email', 'ilike', $like));
             })
             ->latest()
             ->paginate(10)
@@ -65,7 +67,7 @@ class UserController extends Controller
                 'leadSourceOptions' => $this->leadSourceOptions(),
             ] : null,
             'users' => $admins,
-            'filters' => $request->only(['search']),
+            'filters' => ['search' => $search],
             // People who can receive a deleted admin's leads.
             'leadReceivers' => app(LeadPeople::class)->assignableOptions(),
         ]);
@@ -102,7 +104,7 @@ class UserController extends Controller
             'section_roles.*' => ['string', Rule::in(AdminSections::keys())],
             'lead_role' => ['nullable', Rule::enum(LeadRole::class)],
             'unassigned_lead_source_ids' => ['sometimes', 'array'],
-            'unassigned_lead_source_ids.*' => ['string', Rule::exists('lead_sources', 'id')],
+            'unassigned_lead_source_ids.*' => ['string', Rule::in($this->leadSourceIds($request))],
         ]);
 
         $fullAccess = (bool) ($validated['full_access'] ?? false);
@@ -189,7 +191,7 @@ class UserController extends Controller
             $rules['lead_role'] = ['nullable', Rule::enum(LeadRole::class)];
             $rules['reason'] = ['nullable', 'string', 'max:500'];
             $rules['unassigned_lead_source_ids'] = ['sometimes', 'array'];
-            $rules['unassigned_lead_source_ids.*'] = ['string', Rule::exists('lead_sources', 'id')];
+            $rules['unassigned_lead_source_ids.*'] = ['string', Rule::in($this->leadSourceIds($request))];
         }
 
         $validated = $request->validate($rules);
@@ -239,6 +241,12 @@ class UserController extends Controller
         }
 
         $actor = $this->actor();
+
+        // The yearly-style password expiry counts from this change, not from the old one (SEC-09).
+        if (isset($payload['password'])) {
+            $user->forceFill(['password_changed_at' => now()]);
+        }
+
         $user->update($payload);
 
         if ($canEditPermissions && ! $user->isMotherAdmin()) {
@@ -285,6 +293,10 @@ class UserController extends Controller
         }
 
         $transferLeads->handle($user, $receiver, $this->actor());
+
+        // Their sign-ins and app tokens go with the account.
+        DB::connection('admin')->table('admin_sessions')->where('admin_id', $user->id)->whereNull('ended_at')->update(['ended_at' => now()]);
+        $user->tokens()->delete();
 
         $user->delete();
 
@@ -368,6 +380,16 @@ class UserController extends Controller
     }
 
     /**
+     * The sources a form may name, read once however many it names.
+     *
+     * @return array<int, string>
+     */
+    private function leadSourceIds(Request $request): array
+    {
+        return $request->filled('unassigned_lead_source_ids') ? LeadSource::query()->pluck('id')->all() : [];
+    }
+
+    /**
      * Unowned-lead access only applies to agents; any other role clears it.
      *
      * @param  array<int, string>  $sourceIds
@@ -380,13 +402,11 @@ class UserController extends Controller
             return;
         }
 
-        foreach (array_unique($sourceIds) as $sourceId) {
-            DB::table('lead_source_unassigned_viewers')->insert([
-                'lead_source_id' => $sourceId,
-                'admin_id' => $admin->id,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        DB::table('lead_source_unassigned_viewers')->insert(array_map(fn (string $sourceId): array => [
+            'lead_source_id' => $sourceId,
+            'admin_id' => $admin->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], array_values(array_unique($sourceIds))));
     }
 }

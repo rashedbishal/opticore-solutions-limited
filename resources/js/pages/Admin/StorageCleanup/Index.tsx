@@ -44,6 +44,7 @@ interface Props {
     unusedTotal: { files: number; size: number };
     recycle: RecycledFile[];
     keepDays: number;
+    problem?: string | null;
 }
 
 const FOLDER_LABELS: Record<string, string> = {
@@ -102,6 +103,7 @@ export default function StorageCleanup({
     unusedTotal,
     recycle,
     keepDays,
+    problem,
 }: Props) {
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [folder, setFolder] = useState<string>('all');
@@ -192,6 +194,12 @@ export default function StorageCleanup({
                     for {keepDays} days so you can restore them.
                 </p>
             </div>
+
+            {problem && (
+                <p role="alert" className="text-sm text-red-400">
+                    {problem}
+                </p>
+            )}
 
             <section className={CARD}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

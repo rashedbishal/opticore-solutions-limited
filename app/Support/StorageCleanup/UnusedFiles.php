@@ -47,16 +47,22 @@ class UnusedFiles
     }
 
     /**
-     * Is this one file unused right now? (Checked again just before it's
-     * moved to the recycle bin.)
+     * Which of these files may be removed right now. The database is searched once for all of them, so pass the
+     * whole list rather than asking file by file.
+     *
+     * @param  array<int, array{disk: string, path: string}>  $files
+     * @return array<int, array{disk: string, path: string}>
      */
-    public function isUnused(string $disk, string $path): bool
+    public function stillUnused(array $files): array
     {
-        if (! $this->allowed($disk, $path) || ! Storage::disk($disk)->exists($path)) {
-            return false;
-        }
+        $files = array_values(array_filter(
+            $files,
+            fn (array $f): bool => $this->allowed($f['disk'], $f['path']) && Storage::disk($f['disk'])->exists($f['path']),
+        ));
 
-        return ! ReferenceIndex::build([explode('/', $path)[0]])->mentions($path);
+        $index = ReferenceIndex::build(array_values(array_unique(array_map(fn (array $f): string => explode('/', $f['path'])[0], $files))));
+
+        return array_values(array_filter($files, fn (array $f): bool => ! $index->mentions($f['path'])));
     }
 
     /**
@@ -91,7 +97,12 @@ class UnusedFiles
 
     public function allowed(string $disk, string $path): bool
     {
-        if (! in_array($disk, self::DISKS, true) || $path === '' || str_contains($path, '..') || str_starts_with($path, '/')) {
+        if (! in_array($disk, self::DISKS, true) || $path === '' || str_contains($path, '\\')) {
+            return false;
+        }
+
+        // Only a plain path: `./invoices/x` or `a//b` would slip past the protected folders below.
+        if (array_intersect(explode('/', $path), ['', '.', '..']) !== []) {
             return false;
         }
 
