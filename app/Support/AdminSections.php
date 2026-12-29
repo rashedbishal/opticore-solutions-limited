@@ -128,7 +128,7 @@ class AdminSections
                 'key' => self::WEBSITE,
                 'label' => 'Website',
                 'role' => 'Website role',
-                'description' => 'Everything visitors see on the public website: blog, services, portfolio, FAQs, brands, reviews and contact details.',
+                'description' => 'Everything visitors see on the public website: blog, services, FAQs, brands, reviews and contact details.',
                 'modules' => [
                     ['key' => 'blogs', 'label' => 'Blogs', 'href' => '/admin/blogs'],
                     ['key' => 'faqs', 'label' => 'FAQs', 'href' => '/admin/faqs'],
@@ -139,7 +139,6 @@ class AdminSections
                     ['key' => 'services', 'label' => 'Services', 'href' => '/admin/services'],
                     ['key' => 'categories', 'label' => 'Categories', 'href' => '/admin/categories'],
                     ['key' => 'sub-categories', 'label' => 'Sub Categories', 'href' => '/admin/sub-categories'],
-                    ['key' => 'portfolios', 'label' => 'Portfolios', 'href' => '/admin/portfolios'],
                     ['key' => 'website-settings', 'label' => 'Website settings', 'href' => '/admin/website-settings'],
                 ],
                 'planned' => [],

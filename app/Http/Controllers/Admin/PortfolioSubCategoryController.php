@@ -131,6 +131,7 @@ class PortfolioSubCategoryController extends Controller
                 'id' => $p->id,
                 'media_path' => $p->media_path ? asset('storage/'.$p->media_path) : null,
                 'media_type' => $p->media_type ?? 'image',
+                'youtube_video_id' => $p->youtube_video_id,
                 'alt' => $p->alt,
             ])
             ->values();
@@ -288,24 +289,37 @@ class PortfolioSubCategoryController extends Controller
     public function galleryStore(Request $request, PortfolioSubCategory $subCategory): RedirectResponse
     {
         $request->validate([
-            'media' => ['required', 'file', 'max:307200', 'mimes:jpg,jpeg,png,webp,gif,mp4,mov,avi,webm'],
+            // a picture or video file, or a YouTube link
+            'media' => ['nullable', 'required_without:youtube_url', 'file', 'max:307200', 'mimes:jpg,jpeg,png,webp,gif,mp4,mov,avi,webm'],
+            'youtube_url' => [
+                'nullable', 'required_without:media', 'string', 'max:255',
+                'regex:/^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/|shorts\/)|youtu\.be\/)[\w\-]{11}/',
+            ],
             'caption' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $file = $request->file('media');
-        $mediaType = $this->detectMediaType($file);
-        $path = $mediaType === 'image'
-            ? ImageUploadOptimizer::store($file, 'portfolios', 1600)
-            : $file->store('portfolios', 'public');
         $caption = $request->filled('caption') ? $request->input('caption') : $subCategory->name;
+        $file = $request->file('media');
+
+        if ($file === null) {
+            preg_match('/(?:v=|embed\/|shorts\/|youtu\.be\/)([\w\-]{11})/', (string) $request->input('youtube_url'), $match);
+
+            $media = ['media_path' => null, 'media_type' => 'youtube', 'youtube_video_id' => $match[1] ?? null];
+        } else {
+            $mediaType = $this->detectMediaType($file);
+            $path = $mediaType === 'image'
+                ? ImageUploadOptimizer::store($file, 'portfolios', 1600)
+                : $file->store('portfolios', 'public');
+
+            $media = ['media_path' => $path, 'media_type' => $mediaType, 'youtube_video_id' => null];
+        }
 
         Portfolio::create([
             'title' => $caption,
             'category' => $subCategory->category_slug,
             'sub_category_id' => $subCategory->id,
             'alt' => $caption,
-            'media_path' => $path,
-            'media_type' => $mediaType,
+            ...$media,
         ]);
 
         Cache::forget('portfolio.categories.index');
@@ -314,7 +328,7 @@ class PortfolioSubCategoryController extends Controller
         Cache::forget('hire-us.subcategories');
         Cache::forget("hire-us.siblings.{$subCategory->category_slug}");
 
-        return back()->with('success', 'Media added to gallery.');
+        return back()->with('success', 'Added to the gallery.');
     }
 
     public function galleryDestroy(PortfolioSubCategory $subCategory, Portfolio $portfolio): RedirectResponse

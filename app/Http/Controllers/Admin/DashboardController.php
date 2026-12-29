@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Blog;
 use App\Models\JobApplication;
-use App\Models\Portfolio;
 use App\Models\Task;
 use App\Models\Transaction;
 use Illuminate\Http\RedirectResponse;
@@ -32,10 +31,6 @@ class DashboardController extends Controller
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
-                'portfolios' => Cache::rememberForever(
-                    Portfolio::dashboardCountCacheKey(),
-                    fn () => Portfolio::count(),
-                ),
                 'blogs' => Cache::rememberForever(
                     Blog::dashboardCountCacheKey(),
                     fn () => Blog::count(),

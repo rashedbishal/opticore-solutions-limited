@@ -6,7 +6,6 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\ClientReview;
 use App\Models\Contact;
-use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Task;
 
@@ -64,18 +63,6 @@ it('blocks unauthenticated DELETE to admin blogs destroy', function () {
 
     $this->delete(route('admin.blogs.destroy', $blog))->assertRedirect(route('admin.login'));
     $this->assertDatabaseHas('blogs', ['id' => $blog->id]);
-});
-
-// --- Portfolios ---
-it('blocks unauthenticated GET to admin portfolios index', function () {
-    $this->get(route('admin.portfolios.index'))->assertRedirect(route('admin.login'));
-});
-
-it('blocks unauthenticated DELETE to admin portfolios destroy', function () {
-    $portfolio = Portfolio::factory()->create();
-
-    $this->delete(route('admin.portfolios.destroy', $portfolio))->assertRedirect(route('admin.login'));
-    $this->assertDatabaseHas('portfolios', ['id' => $portfolio->id]);
 });
 
 // --- Sub-Categories ---
@@ -202,7 +189,6 @@ it('rejects GET rather than crashing when an admin opens a direct link to a reso
         ->assertStatus(405);
 })->with([
     fn () => '/admin/blogs/'.Blog::factory()->create()->id,
-    fn () => '/admin/portfolios/'.Portfolio::factory()->create()->id,
     fn () => '/admin/categories/'.Category::factory()->create()->id,
     fn () => '/admin/sub-categories/'.PortfolioSubCategory::factory()->create()->id,
     fn () => '/admin/users/'.Admin::factory()->create()->id,

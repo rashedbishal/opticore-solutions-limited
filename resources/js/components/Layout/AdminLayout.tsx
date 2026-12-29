@@ -11,7 +11,6 @@ import {
     Clapperboard,
     LayoutDashboard,
     LayoutGrid,
-    Image,
     FileText,
     MessageSquare,
     ShieldCheck,
@@ -127,12 +126,6 @@ const NAV_ITEMS = [
         href: '/admin/lead',
         icon: MessageSquare,
         key: LEADS_GROUP_KEY,
-    },
-    {
-        name: 'Portfolios',
-        href: '/admin/portfolios',
-        icon: Image,
-        key: 'portfolios',
     },
     {
         name: 'Categories',

@@ -39,14 +39,12 @@ is the sub category's slug plus its name (`logo-basic`). Empty fields are left o
 
 The services page (`pages/StartServices.tsx`, code in `resources/js/start-services/`, client-rendered) has one tile per active category in CMS order
 (`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or automatically. Opening a category
-(`/services/{category}`, no `#`) shows its sub services; Back closes it. The old `/services/company...`, `/services/individual...` and `/start-services...` addresses redirect.
+(`/services/{category}`, no `#`) shows its sub categories; Back closes it. The old `/services/company...`, `/services/individual...` and `/start-services...` addresses redirect.
 
-A sub service leads to `/services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): search in the header, gallery,
-overview, included list, the category's Process ("How it works"), Basic / Advanced / Premium packages, and a footer (contact details from the website settings, policy
-links, the SSLCommerz payment channels). Its texts are stored inside `categories.sub_services` and edited under each Capability on the category's edit page; **each
-package has one price** (`packages.{tier}.price`; entries saved with the earlier `price_company` / `price_individual` still show the company price, else the
-individual one, see `Category::packagePrice()`). Custom is a quote with no price. Empty fields are left out. The gallery is a portfolio sub category's work: the one
-picked there ("Gallery from"), or the one with the same name; without one the category's animated graphic shows. The sub service's address comes from its title, so
-renaming it changes the address.
+A sub category's page is `/services/{category}/{sub-category}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): search in the header, a **gallery**, the
+description points as "what is included", the category's Process ("How it works"), the sub category's services as the packages, its FAQs, and a footer (contact
+details from the website settings, policy links, the SSLCommerz payment channels). The gallery is the pictures, uploaded videos and YouTube links added under **Sub Categories**
+in the CMS (the Gallery section of a sub category's edit page; they are stored as `portfolios` rows with `sub_category_id`, the table the older site also reads). There is no separate
+Portfolios section in the CMS any more (removed, with its Details and Credentials pages); without gallery items the category's animated graphic shows.
 
 A page listing every price at once (`Category::startPriceList()`) is stashed in the Design Lab (`/design-lab/all-services`); `/services/all` leads to `/services`.

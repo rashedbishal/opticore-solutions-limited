@@ -3,7 +3,6 @@
 use App\Models\Admin;
 use App\Models\Blog;
 use App\Models\JobApplication;
-use App\Models\Portfolio;
 use App\Models\Task;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Cache;
@@ -23,7 +22,6 @@ function createDashboardTransaction(array $attributes = []): Transaction
 it('renders the dashboard with stats and workflow data', function () {
     $admin = Admin::factory()->create();
 
-    Portfolio::factory()->count(2)->create();
     Blog::factory()->count(3)->create();
     JobApplication::factory()->create();
 
@@ -37,7 +35,6 @@ it('renders the dashboard with stats and workflow data', function () {
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Dashboard')
-            ->where('stats.portfolios', 2)
             ->where('stats.blogs', 3)
             ->where('stats.job_applications', 1)
             ->where('workflow.pending', 2)
@@ -107,34 +104,31 @@ it('caches the monthly payment total and busts it on transaction create, update,
         ->assertInertia(fn (Assert $page) => $page->where('stats.monthlyPaymentReceived', 0));
 });
 
-it('caches the portfolio, blog, and job application counts and busts them on create and delete', function () {
+it('caches the blog and job application counts and busts them on create and delete', function () {
     $admin = Admin::factory()->create();
 
     $this->actingAs($admin, 'admin')
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('stats.portfolios', 0)
             ->where('stats.blogs', 0)
             ->where('stats.job_applications', 0)
         );
 
-    $portfolio = Portfolio::factory()->create();
-    Blog::factory()->create();
+    $blog = Blog::factory()->create();
     JobApplication::factory()->create();
 
     $this->actingAs($admin, 'admin')
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('stats.portfolios', 1)
             ->where('stats.blogs', 1)
             ->where('stats.job_applications', 1)
         );
 
-    $portfolio->delete();
+    $blog->delete();
 
     $this->actingAs($admin, 'admin')
         ->get(route('admin.dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('stats.portfolios', 0));
+        ->assertInertia(fn (Assert $page) => $page->where('stats.blogs', 0));
 });
 
 it('caches the workflow stats and busts them on task create, update, and delete', function () {

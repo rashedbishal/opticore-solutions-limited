@@ -27,7 +27,7 @@ it('allows a regular admin to access only the sections they are granted', functi
         ->assertSuccessful();
 
     $this->actingAs($admin, 'admin')
-        ->get(route('admin.portfolios.index'))
+        ->get(route('admin.categories.index'))
         ->assertForbidden()
         ->assertInertia(fn (Assert $page) => $page
             ->component('CmsError')

@@ -9,7 +9,7 @@ namespace App\Support;
  *
  * Each `key` MUST match:
  *   - the segment immediately following `admin.` in that section's route
- *     names (e.g. route `admin.portfolios.index` -> key `portfolios`)
+ *     names (e.g. route `admin.blogs.index` -> key `blogs`)
  *   - the `key` on the matching NAV_ITEMS entry in AdminLayout.tsx
  *
  * This registry is the single source of truth for: store/update validation
@@ -25,7 +25,6 @@ class AdminPermissions
     {
         return [
             ['key' => 'customer-conversations', 'label' => 'Customer Support'],
-            ['key' => 'portfolios', 'label' => 'Portfolios'],
             ['key' => 'categories', 'label' => 'Categories'],
             ['key' => 'services', 'label' => 'Services'],
             ['key' => 'order-requests', 'label' => 'Order Requests'],

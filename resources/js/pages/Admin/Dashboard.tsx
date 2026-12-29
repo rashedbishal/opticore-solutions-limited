@@ -7,7 +7,6 @@ import {
     Clock,
     FileText,
     FileUser,
-    Image,
     Loader2,
     Radio,
     Wallet,
@@ -20,7 +19,6 @@ import useEchoReady from '@/hooks/useEchoReady';
 
 interface DashboardProps {
     stats: {
-        portfolios: number;
         blogs: number;
         job_applications: number;
         monthlyPaymentReceived: number;
@@ -53,15 +51,6 @@ export default function Dashboard({ stats, workflow }: DashboardProps) {
     const echoReady = useEchoReady();
 
     const cards: StatCard[] = [
-        {
-            name: 'Portfolios',
-            count: stats.portfolios,
-            icon: Image,
-            href: '/admin/portfolios',
-            color: 'text-cyan-400',
-            bg: 'bg-cyan-400/10',
-            glow: 'hover:shadow-[0_0_30px_rgba(34,211,238,0.15)]',
-        },
         {
             name: 'Blogs',
             count: stats.blogs,

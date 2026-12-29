@@ -58,7 +58,9 @@ class PortfolioSubCategory extends Model
     }
 
     /**
-     * Get all portfolios belonging to this sub-category.
+     * Get all portfolios belonging to this sub-category (its gallery items).
+     *
+     * @return HasMany<Portfolio, $this>
      */
     public function portfolios(): HasMany
     {

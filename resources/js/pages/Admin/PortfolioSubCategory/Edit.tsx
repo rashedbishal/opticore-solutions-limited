@@ -17,7 +17,8 @@ import adminRoutes from '@/routes/admin';
 interface GalleryItem {
     id: number;
     media_path: string | null;
-    media_type: 'image' | 'video';
+    media_type: 'image' | 'video' | 'youtube';
+    youtube_video_id: string | null;
     alt: string | null;
 }
 
@@ -126,6 +127,7 @@ export default function PortfolioSubCategoryEdit({
         reset: resetGallery,
     } = useForm({
         media: null as File | null,
+        youtube_url: '',
         caption: '',
     });
 
@@ -631,8 +633,11 @@ export default function PortfolioSubCategoryEdit({
                 </div>
             </div>
 
-            {/* Pricing Plans section */}
-            <div className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm">
+            {/* Pricing Plans section: hidden, the new pages take prices from the services; only /old-web reads these. Data is kept. */}
+            <div
+                hidden
+                className="relative overflow-hidden rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6 backdrop-blur-sm"
+            >
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
                 <div className="mb-5">
                     <h2 className="mb-5 text-base font-semibold tracking-wide text-white">
@@ -959,7 +964,16 @@ export default function PortfolioSubCategoryEdit({
                             >
                                 {/* Thumbnail */}
                                 <div className="aspect-video w-full overflow-hidden bg-zinc-900">
-                                    {item.media_path ? (
+                                    {item.media_type === 'youtube' &&
+                                    item.youtube_video_id ? (
+                                        <img
+                                            src={`https://i.ytimg.com/vi/${item.youtube_video_id}/hqdefault.jpg`}
+                                            alt={item.alt ?? ''}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : item.media_path ? (
                                         item.media_type === 'video' ? (
                                             <video
                                                 src={item.media_path}
@@ -985,7 +999,12 @@ export default function PortfolioSubCategoryEdit({
 
                                 {/* Type badge */}
                                 <div className="absolute top-2 left-2">
-                                    {item.media_type === 'video' ? (
+                                    {item.media_type === 'youtube' ? (
+                                        <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+                                            <Film className="h-3 w-3" />
+                                            YouTube
+                                        </span>
+                                    ) : item.media_type === 'video' ? (
                                         <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
                                             <Film className="h-3 w-3" />
                                             Video
@@ -1074,6 +1093,27 @@ export default function PortfolioSubCategoryEdit({
                                 </p>
                             )}
                         </div>
+                        <div className="sm:w-64">
+                            <label
+                                htmlFor="portfolio-sub-category-edit-youtube"
+                                className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"
+                            >
+                                or a YouTube link
+                            </label>
+                            <input
+                                id="portfolio-sub-category-edit-youtube"
+                                type="url"
+                                value={galleryData.youtube_url}
+                                onChange={(e) =>
+                                    setGalleryData(
+                                        'youtube_url',
+                                        e.target.value,
+                                    )
+                                }
+                                placeholder="https://www.youtube.com/watch?v=…"
+                                className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
+                            />
+                        </div>
                         <div className="sm:w-56">
                             <label
                                 htmlFor="portfolio-sub-category-edit-caption"
@@ -1099,7 +1139,8 @@ export default function PortfolioSubCategoryEdit({
                             type="submit"
                             disabled={
                                 galleryProcessing ||
-                                !galleryData.media ||
+                                (!galleryData.media &&
+                                    !galleryData.youtube_url.trim()) ||
                                 !!fileSizeError
                             }
                             className="relative flex shrink-0 items-center gap-2 overflow-hidden rounded-lg border border-violet-400/30 bg-gradient-to-br from-violet-600 via-violet-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_22px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full before:-skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent before:transition-transform before:duration-500 hover:border-violet-400/50 hover:from-violet-500 hover:via-violet-400 hover:to-cyan-400 hover:shadow-[0_0_38px_rgba(124,58,237,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] hover:before:translate-x-full disabled:opacity-50"
@@ -1111,7 +1152,7 @@ export default function PortfolioSubCategoryEdit({
                                 </>
                             ) : (
                                 <>
-                                    <Upload className="h-4 w-4" /> Upload
+                                    <Upload className="h-4 w-4" /> Add
                                 </>
                             )}
                         </button>

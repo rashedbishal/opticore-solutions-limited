@@ -71,7 +71,7 @@ Office lunch program under `/admin/meal-management`, `meal_*` tables in the main
 
 ### Admin permission system
 `app/Support/AdminPermissions.php` is the **single source of truth** for grantable CMS sections. Each `key` must simultaneously match:
-1. the route-name segment after `admin.` (e.g. `admin.portfolios.index` → `portfolios`),
+1. the route-name segment after `admin.` (e.g. `admin.blogs.index` → `blogs`),
 2. the `key` in `NAV_ITEMS` in `resources/js/components/Layout/AdminLayout.tsx`,
 3. the whitelist used by the `admin.permission` middleware (`EnsureAdminHasPermission`),
 4. a module `key` in `app/Support/AdminSections.php` (see below), so it shows up on a section page and in the grouped sidebar.
@@ -80,7 +80,7 @@ Office lunch program under `/admin/meal-management`, `meal_*` tables in the main
 
 Route-name keys that are **not** `AdminPermissions` entries are special-cased in `EnsureAdminHasPermission`: `leads` (any lead role, via `Admin::canUseLeads()`), and `lead-settings` / `storage-cleanup` / `application-log` / `emergency` / `roles` (mother admin only).
 
-**CMS sections.** `AdminSections` groups every module into eight sections (`overview`, `people-structure`, `production`, `governance`, `communication`, `website`, `operations-control`, `intelligence`; decision SA-21 set the first seven, and the `website` section was added afterwards on request so everything that edits the public website sits in one place: blogs, FAQs, brands, testimonials, review control, services, categories, sub categories, portfolios and the `website-settings` screen for contact details, addresses and social links). `overview` is added to anyone who holds any other section, since it carries the dashboard. It only *groups*: module access is still decided by permission keys, lead role and mother-admin gates (`AdminSections::canUseModule()`). Admins also get per-section roles (`admins.section_roles` JSON column); `rolesFor()` falls back to deriving roles from existing permissions so pre-sections accounts keep working. `/admin` renders the section cards (`Admin/Home.tsx`), `/admin/sections/{key}` a section page (`Admin/Section.tsx`, `SectionController`), and the dashboard now lives at `/admin/dashboard`. The list is shared to every admin page as the `adminSections` Inertia prop. `planned` entries are greyed-out placeholders for unbuilt plan modules (M1–M21) and grant nothing.
+**CMS sections.** `AdminSections` groups every module into eight sections (`overview`, `people-structure`, `production`, `governance`, `communication`, `website`, `operations-control`, `intelligence`; decision SA-21 set the first seven, and the `website` section was added afterwards on request so everything that edits the public website sits in one place: blogs, FAQs, brands, testimonials, review control, services, categories, sub categories and the `website-settings` screen for contact details, addresses and social links). `overview` is added to anyone who holds any other section, since it carries the dashboard. It only *groups*: module access is still decided by permission keys, lead role and mother-admin gates (`AdminSections::canUseModule()`). Admins also get per-section roles (`admins.section_roles` JSON column); `rolesFor()` falls back to deriving roles from existing permissions so pre-sections accounts keep working. `/admin` renders the section cards (`Admin/Home.tsx`), `/admin/sections/{key}` a section page (`Admin/Section.tsx`, `SectionController`), and the dashboard now lives at `/admin/dashboard`. The list is shared to every admin page as the `adminSections` Inertia prop. `planned` entries are greyed-out placeholders for unbuilt plan modules (M1–M21) and grant nothing.
 
 `Admin::canAccess($key)` returns true for the mother admin (`is_super_admin`) or `full_access` admins, otherwise checks the permissions the person holds through their roles and directly (see above). The mother admin (`Admin::motherAdmin()`) is the immutable master account used to gate destructive actions, and is exempt from session invalidation.
 
@@ -152,7 +152,7 @@ The Restore screen (`admin/configuration/restore`, mother admin only, `RestoreBa
 
 ### Other CMS-managed content models
 These simpler models are managed through the admin CMS and are largely independent of the core business logic:
-- `Portfolio` / `PortfolioSubCategory` — `Admin/PortfolioController` / `Admin/PortfolioSubCategoryController`. The update method auto-generates slug from `name` when the payload omits it.
+- `PortfolioSubCategory` (CMS: Sub Categories) — `Admin/PortfolioSubCategoryController`; the update method auto-generates slug from `name` when the payload omits it. Its Gallery section (pictures, uploaded videos, YouTube links) is stored as `Portfolio` rows (`sub_category_id`); there is no separate Portfolios section in the CMS.
 - `Brand` (logo marquee), `Testimonial`, `Faq`, `ClientReview` — each has a corresponding `Admin/*Controller`. `Brand` and `Testimonial` are Redis-cached by `HomeController` (`home.brands`, `home.testimonials`, 60 min) and their admin controllers bust those keys on every write; `Faq` and `ClientReview` are queried fresh (no cache layer).
 
 ### Frontend structure

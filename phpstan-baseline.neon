@@ -175,24 +175,6 @@ parameters:
 			path: app/Http/Controllers/Admin/PendingPaymentController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/PortfolioController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/PortfolioController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Pagination\\AbstractPaginator\<int,App\\Models\\Portfolio\>\:\:through\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Admin/PortfolioController.php
-
-		-
 			message: '#^Offset ''basic'' on array\{\} on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -207,18 +189,6 @@ parameters:
 		-
 			message: '#^Offset ''standard'' on array\{\} on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PortfolioSubCategoryController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\Portfolio\)\: void given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Admin/PortfolioSubCategoryController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int, media_path\: string\|null, media_type\: string, alt\: string\|null\}, Closure\(App\\Models\\Portfolio\)\: array\{id\: int, media_path\: string\|null, media_type\: string, alt\: string\|null\} given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Admin/PortfolioSubCategoryController.php
 

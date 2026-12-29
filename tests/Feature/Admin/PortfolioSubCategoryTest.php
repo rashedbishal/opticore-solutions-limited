@@ -4,6 +4,7 @@ use App\Models\Admin;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -73,12 +74,40 @@ it('detects video media type when adding gallery items', function () {
     expect($portfolio->title)->toBe($subCategory->name);
 });
 
-it('rejects gallery uploads without a media file', function () {
+it('rejects a gallery entry with neither a file nor a YouTube link', function () {
     $subCategory = PortfolioSubCategory::factory()->create();
 
     $this->actingAs($this->admin, 'admin')
         ->post(route('admin.sub-categories.gallery.store', $subCategory), [])
-        ->assertInvalid(['media']);
+        ->assertInvalid(['media', 'youtube_url']);
+});
+
+it('adds a YouTube link to a sub-category gallery', function () {
+    $subCategory = PortfolioSubCategory::factory()->create();
+
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.sub-categories.gallery.store', $subCategory), [
+            'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'caption' => 'A film',
+        ])
+        ->assertRedirect();
+
+    $portfolio = Portfolio::query()->where('sub_category_id', $subCategory->id)->firstOrFail();
+
+    expect($portfolio->media_type)->toBe('youtube')
+        ->and($portfolio->youtube_video_id)->toBe('dQw4w9WgXcQ')
+        ->and($portfolio->media_path)->toBeNull()
+        ->and($portfolio->title)->toBe('A film');
+
+    // a link that is not YouTube's is refused
+    $this->actingAs($this->admin, 'admin')
+        ->post(route('admin.sub-categories.gallery.store', $subCategory), ['youtube_url' => 'https://example.com/watch?v=dQw4w9WgXcQ'])
+        ->assertInvalid(['youtube_url']);
+});
+
+it('removes the standalone Portfolios section from the CMS', function () {
+    expect(Route::has('admin.portfolios.index'))->toBeFalse()
+        ->and(Route::has('admin.portfolios.credentials.index'))->toBeFalse();
 });
 
 it('removes media from a sub-category gallery and deletes the file', function () {

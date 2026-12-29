@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\AccountantReviewController as AdminAccountantReviewController;
 use App\Http\Controllers\Admin\AccountingController as AdminAccountingController;
-use App\Http\Controllers\Admin\AgencyCredentialController as AdminAgencyCredentialController;
 use App\Http\Controllers\Admin\AgencySettingsController as AdminAgencySettingsController;
 use App\Http\Controllers\Admin\AiAssistantController as AdminAiAssistantController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
@@ -76,8 +75,6 @@ use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\PayrollController as AdminPayrollController;
 use App\Http\Controllers\Admin\PendingPaymentController;
 use App\Http\Controllers\Admin\PettyCashController as AdminPettyCashController;
-use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
-use App\Http\Controllers\Admin\PortfolioDetailsController as AdminPortfolioDetailsController;
 use App\Http\Controllers\Admin\PortfolioSubCategoryController;
 use App\Http\Controllers\Admin\ProfitController as AdminProfitController;
 use App\Http\Controllers\Admin\ProjectClosureController as AdminProjectClosureController;
@@ -628,13 +625,6 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('/', [AdminSectionController::class, 'home'])->name('home');
     Route::get('sections/{section}', [AdminSectionController::class, 'show'])->name('sections.show');
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::get('portfolio-credentials', [AdminAgencyCredentialController::class, 'index'])->name('portfolios.credentials.index');
-    Route::post('portfolio-credentials', [AdminAgencyCredentialController::class, 'store'])->name('portfolios.credentials.store');
-    Route::put('portfolio-credentials/{credential}', [AdminAgencyCredentialController::class, 'update'])->name('portfolios.credentials.update');
-    Route::delete('portfolio-credentials/{credential}', [AdminAgencyCredentialController::class, 'destroy'])->name('portfolios.credentials.destroy');
-    Route::get('portfolio-details', [AdminPortfolioDetailsController::class, 'index'])->name('portfolios.details.index');
-    Route::put('portfolio-details/{portfolio}', [AdminPortfolioDetailsController::class, 'update'])->name('portfolios.details.update');
-    Route::resource('portfolios', AdminPortfolioController::class)->except(['show']);
     Route::resource('categories', AdminCategoryController::class)->except(['show']);
     Route::post('categories/{category}/gallery', [AdminCategoryController::class, 'galleryStore'])->name('categories.gallery.store');
     Route::delete('categories/{category}/gallery/{item}', [AdminCategoryController::class, 'galleryDestroy'])->name('categories.gallery.destroy');
