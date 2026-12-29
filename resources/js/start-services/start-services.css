@@ -468,7 +468,9 @@
     justify-content: flex-end;
     height: var(--h);
     overflow: hidden;
-    padding: min(var(--pad), calc(var(--h) / 8)) var(--pad);
+    --inset: var(--pad);
+    --inset-y: min(var(--pad), calc(var(--h) / 8));
+    padding: var(--inset-y) var(--inset);
     border-radius: min(2rem, calc(var(--pad) + 4px));
     background: #fff;
     animation: osl-tile 0.6s var(--ease) both;
@@ -506,6 +508,36 @@
 
 .osl-bento .osl-sheet li:hover p {
     color: #c4c9e6;
+}
+
+/* The thumbnail: over the words on a tall card, beside them on a low, wide one (StartServices.tsx decides). */
+.osl-sheet li img {
+    order: -1;
+    min-height: 0;
+    object-fit: cover;
+}
+
+.osl-sheet ul[data-thumb='top'] li img {
+    flex: 1 1 0;
+    width: calc(100% + 2 * var(--inset));
+    max-width: none;
+    margin: calc(-1 * var(--inset-y)) calc(-1 * var(--inset))
+        calc(var(--pad) / 2);
+}
+
+.osl-sheet ul[data-thumb='side'] li {
+    position: relative;
+}
+
+.osl-sheet ul[data-thumb='side'] li:has(img) {
+    padding-right: calc(var(--h) * 1.2 + var(--pad));
+}
+
+.osl-sheet ul[data-thumb='side'] li img {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: calc(var(--h) * 1.2);
+    height: 100%;
 }
 
 .osl-sheet h3 {

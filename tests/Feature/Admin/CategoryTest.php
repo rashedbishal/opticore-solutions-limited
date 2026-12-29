@@ -654,3 +654,13 @@ it('shows a sub category the works filed under it, and a search of every sub cat
     $this->get('/services/graphic-design/test-other')
         ->assertInertia(fn ($page) => $page->has('gallery', 1)->where('gallery.0.youtube', 'abc12345678'));
 });
+
+it('gives each sub category on the services page its own thumbnail', function () {
+    subCategoryWithServices()->update(['image' => 'sub-categories/logo.webp']);
+    PortfolioSubCategory::query()->create(['category_slug' => 'graphic-design', 'slug' => 'test-bare', 'name' => 'Bare', 'price' => '1', 'rating' => 5, 'reviews_count' => 0]);
+
+    $items = collect(collect(Category::startServices())->firstWhere('slug', 'graphic-design')['items'])->keyBy('slug');
+
+    expect($items['logo-design']['image'])->toBe(asset('storage/sub-categories/logo.webp'))
+        ->and($items['test-bare']['image'])->toBeNull();
+});

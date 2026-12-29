@@ -327,7 +327,7 @@ class Category extends Model
     /**
      * The tiles of the "Start now" services page: every active category in the CMS order.
      *
-     * @return list<array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string}>}>
+     * @return list<array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string, image: string|null}>}>
      */
     public static function startServices(): array
     {
@@ -512,11 +512,16 @@ class Category extends Model
             ->all();
     }
 
-    /** @return array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string}>} */
+    /** @return array{slug: string, name: string, line: string, scene: string|null, color: string|null, icon: string|null, items: list<array{slug: string, name: string, line: string, image: string|null}>} */
     private function startService(): array
     {
         $items = $this->startSubCategories()
-            ->map(fn (PortfolioSubCategory $sub) => ['slug' => $sub->slug, 'name' => $sub->name, 'line' => (string) $sub->description])
+            ->map(fn (PortfolioSubCategory $sub) => [
+                'slug' => $sub->slug,
+                'name' => $sub->name,
+                'line' => (string) $sub->description,
+                'image' => self::publicMediaUrl($sub->image), // its thumbnail (CMS: Sub Categories)
+            ])
             ->values()
             ->all();
 
