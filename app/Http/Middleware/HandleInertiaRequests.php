@@ -52,6 +52,8 @@ class HandleInertiaRequests extends Middleware
         // the client's project room: its chat panel reads the browser's address while rendering, which crashed server rendering
         'projects',
         'projects/*',
+        // sizes itself from the window, so there is nothing to render on the server
+        'start-services',
     ];
 
     /**

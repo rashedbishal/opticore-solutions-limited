@@ -18,6 +18,7 @@ import {
 import { flushSync } from 'react-dom';
 import { Art } from './art';
 import { themeOf } from './data';
+import { fit, useBox } from './fit';
 import './start-services.css';
 
 const slugFromHash = (services: Service[]) => {
@@ -40,18 +41,82 @@ function over(sheet: HTMLElement, tile: HTMLElement) {
 const FULL = 'inset(0px 0px 0px 0px round 20px)';
 const TIMING = { duration: 650, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' };
 
-/** Sub-services per row: never a gap, as the last row stretches. */
-const subColumns = (n: number) => (n === 5 || n > 8 ? 3 : n > 2 ? 2 : 1);
+/**
+ * How many drawings tell their story at once. The rest rest on their finished
+ * picture and only drift, which costs next to nothing, so 100 services run as
+ * lightly as eight. The turns move on every few seconds.
+ */
+const PLAYING = 8;
+const TURN = 11000;
 
-export default function StartServicesDemo() {
+const clamp = (low: number, value: number, high: number) =>
+    Math.min(Math.max(value, low), high);
+
+/**
+ * The sizes a tile of this many pixels uses. Text is never under 12px while
+ * the tile has room for it; only very crowded pages go smaller.
+ */
+function scale(width: number, height: number) {
+    const u = clamp(0, Math.min(width / 300, height / 230), 3);
+    const small = Math.min(12, width / 6.5, height / 6);
+
+    return {
+        name: clamp(small, 24 * u, 72),
+        line: clamp(12, 14.5 * u, 40),
+        pad: clamp(Math.min(4, width / 20), 20 * u, 56),
+        // The line under the name, and the arrow, need a roomy tile.
+        roomy: width >= 165 && height >= 150,
+        arrow: width >= 110 && height >= 80,
+        art: height >= 28 && width >= 28,
+    };
+}
+
+export default function StartServices() {
     const { services = [] } = usePage<{ services?: Service[] }>().props;
     const [slug, setSlug] = useState(() => slugFromHash(services));
     const activeIndex = services.findIndex((service) => service.slug === slug);
     const active = services[activeIndex];
-    const total = services.reduce((sum, s) => sum + s.items.length, 0);
-    // The contact tile counts too: two rows up to eight tiles, then three.
+    // The contact tile counts too.
     const count = services.length + 1;
-    const columns = count <= 3 ? count : Math.ceil(count / (count > 8 ? 3 : 2));
+    const grid = useRef<HTMLDivElement>(null);
+    const list = useRef<HTMLUListElement>(null);
+    const box = useBox(grid, count);
+    const room = useBox(list, slug);
+    const gap = Math.round(
+        clamp(2, Math.min(box.width, box.height) / 8 / count + 2, 16),
+    );
+    // Five services keep their hand-arranged bento.
+    const bento = services.length === 5;
+    const upright = box.height > box.width;
+    const tileFit = bento
+        ? {
+              width: (box.width - gap * (upright ? 1 : 3)) / (upright ? 2 : 4),
+              height:
+                  (box.height - gap * (upright ? 3 : 1)) / (upright ? 4 : 2),
+          }
+        : fit(count, box, gap, 1.25);
+    const size = scale(tileFit.width, tileFit.height);
+    const items = active?.items.length ?? 0;
+    const rowGap = Math.round(clamp(2, room.height / 6 / (items + 1), 16));
+    const rows = fit(items, room, rowGap, 1.9);
+    const su = clamp(0, Math.min(rows.width / 340, rows.height / 190), 3);
+
+    const [turn, setTurn] = useState(0);
+    const crowded = count > PLAYING;
+    useEffect(() => {
+        if (!crowded || slug) {
+            return;
+        }
+
+        const timer = window.setInterval(() => setTurn((t) => t + 1), TURN);
+
+        return () => window.clearInterval(timer);
+    }, [crowded, slug]);
+    const plays = (index: number) =>
+        !crowded ||
+        (index - turn * PLAYING + services.length * PLAYING * (turn + 1)) %
+            services.length <
+            PLAYING;
     const sheet = useRef<HTMLElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const tiles = useRef(new Map<string, HTMLButtonElement>());
@@ -153,12 +218,15 @@ export default function StartServicesDemo() {
     return (
         <div className="osl-bento">
             <header className="osl-head">
-                <img
-                    src="/images/logo/opticore-logo.webp"
-                    alt="Opticore Solutions Ltd."
-                    width={624}
-                    height={168}
-                />
+                {/* The home page is its own app, so a plain link. */}
+                <a href="/">
+                    <img
+                        src="/images/logo/opticore-logo.webp"
+                        alt="Opticore Solutions Ltd. home"
+                        width={624}
+                        height={168}
+                    />
+                </a>
             </header>
 
             <main className="osl-body">
@@ -166,12 +234,21 @@ export default function StartServicesDemo() {
                     <h1 className="osl-sr">Our services</h1>
 
                     <div
+                        ref={grid}
                         className="osl-grid"
                         data-services={services.length}
+                        data-roomy={size.roomy || undefined}
+                        data-arrow={size.arrow || undefined}
+                        data-art={size.art || undefined}
                         style={
                             {
-                                '--cols': columns,
-                                '--cols-up': count <= 3 ? 1 : 2,
+                                '--gap': `${gap}px`,
+                                '--w': `${Math.floor(tileFit.width) - 1}px`,
+                                '--h': `${Math.floor(tileFit.height) - 1}px`,
+                                '--name': `${size.name}px`,
+                                '--line': `${size.line}px`,
+                                '--pad': `${size.pad}px`,
+                                '--step': `${Math.min(90, 600 / count)}ms`,
                             } as CSSProperties
                         }
                     >
@@ -182,6 +259,7 @@ export default function StartServicesDemo() {
                                 className="osl-tile"
                                 data-theme={themeOf(service, index)}
                                 data-tile={service.slug}
+                                data-play={plays(index) || undefined}
                                 style={{ '--i': index } as CSSProperties}
                                 ref={(node) => {
                                     if (node) {
@@ -212,20 +290,15 @@ export default function StartServicesDemo() {
                             href="/old-web/contact"
                             style={{ '--i': services.length } as CSSProperties}
                         >
-                            <span
-                                className="osl-count"
-                                style={{ '--total': total } as CSSProperties}
-                                aria-hidden="true"
-                            />
-                            <span className="osl-sr">{total}</span>
-                            <span className="osl-tile-line">
-                                services across {services.length}{' '}
-                                {services.length === 1
-                                    ? 'discipline'
-                                    : 'disciplines'}
-                            </span>
                             <span className="osl-tile-name">
-                                Not sure? Ask us
+                                Not sure what you need?
+                            </span>
+                            <span className="osl-tile-line">
+                                Tell us about your project and we’ll help you
+                                choose the right service.
+                            </span>
+                            <span className="osl-tile-ask">
+                                Contact us <ArrowUpRight aria-hidden="true" />
                             </span>
                         </a>
                     </div>
@@ -256,15 +329,21 @@ export default function StartServicesDemo() {
                                     {active.name}
                                 </h2>
                                 <p>{active.line}</p>
-                                <Art service={active} />
+                                <Art service={active} labels />
                             </div>
                             <ul
+                                ref={list}
                                 data-count={active.items.length}
+                                data-lines={rows.height >= 58 || undefined}
                                 style={
                                     {
-                                        '--cols': subColumns(
-                                            active.items.length,
-                                        ),
+                                        '--gap': `${rowGap}px`,
+                                        '--w': `${Math.floor(rows.width) - 1}px`,
+                                        '--h': `${Math.floor(rows.height) - 1}px`,
+                                        '--name': `${clamp(Math.min(13, rows.height / 2.4), 26 * su, 60)}px`,
+                                        '--line': `${clamp(12, 15.5 * su, 36)}px`,
+                                        '--pad': `${clamp(2, 24 * su, 56)}px`,
+                                        '--step': `${Math.min(70, 500 / (items || 1))}ms`,
                                     } as CSSProperties
                                 }
                             >

@@ -30,10 +30,9 @@ to replace the storefront, components get promoted out of this folder into
 
 ## Demos
 
-| Slug             | Origin                                                                                                                                                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `start-services` | The page after "Start now" → Company / Individual: illustrated service tiles. Not wired to the live site.                                                                                       |
-| `start-lens`     | The page after "Start now" → Company / Individual: services around a lens. Paused; saved for later. Not wired to the live site.                                                                 |
-| `start-desk`     | The page after "Start now" → Company / Individual: services and sub-services on a hand-drawn studio desk. Kept for reference, not to be used. Not wired to the live site.                       |
-| `home`           | The new demo homepage in the jelly glass theme (logo of images, galaxy fly-through, Start flow, services story). Theme code in `glass-theme/`. See `docs/frontend-redesign/archive/DOSSIER.md`. |
-| `liquid-glass`   | Imported from the `video-animation-test` prototype (2026-12-02). That folder is frozen; continue work here. The spec and interaction map are in `docs/design-lab/liquid-glass/`.                |
+| Slug           | Origin                                                                                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start-lens`   | The page after "Start now" → Company / Individual: services around a lens. Paused; saved for later. Not wired to the live site.                                                                 |
+| `start-desk`   | The page after "Start now" → Company / Individual: services and sub-services on a hand-drawn studio desk. Kept for reference, not to be used. Not wired to the live site.                       |
+| `home`         | The new demo homepage in the jelly glass theme (logo of images, galaxy fly-through, Start flow, services story). Theme code in `glass-theme/`. See `docs/frontend-redesign/archive/DOSSIER.md`. |
+| `liquid-glass` | Imported from the `video-animation-test` prototype (2026-12-02). That folder is frozen; continue work here. The spec and interaction map are in `docs/design-lab/liquid-glass/`.                |

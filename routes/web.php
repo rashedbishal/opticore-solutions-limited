@@ -249,12 +249,11 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 // the sitemap, and sent with noindex. Kept outside RedirectAdminToPanel so
 // staff can open it while logged in to the CMS. Unknown slugs are handled by
 // the page itself (it falls back to the demo index).
+// The services page started life as a demo here.
+Route::redirect('/design-lab/start-services', '/start-services', 301);
+
 Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = null) {
-    $props = ['demo' => $demo];
-    if ($demo === 'start-services') {
-        $props['services'] = Category::startServices();
-    }
-    $response = Inertia::render('DesignLab/Index', $props)->toResponse($request);
+    $response = Inertia::render('DesignLab/Index', ['demo' => $demo])->toResponse($request);
     $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
     return $response;
@@ -266,6 +265,9 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
     Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome(), 'testimonials' => Testimonial::forNewHome()]))->name('home');
+
+    // Where Start Now leads, after Company or Individual (resources/js/start-services).
+    Route::get('/start-services', fn () => Inertia::render('StartServices', ['services' => Category::startServices()]))->name('startServices');
 
     // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
     // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.

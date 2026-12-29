@@ -302,40 +302,23 @@ test('4.3.2 Continue announces the selected service and keeps it selected', asyn
     ).toHaveAttribute('aria-selected', 'true');
 });
 
-test('4.3.3 Company, Individual and Other announce their selected choices', async ({
-    page,
-}) => {
-    test.fail(
-        true,
-        'The current modal does not expose its customer-type choices to the visitor.',
-    );
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, '/');
-    await page.evaluate(() => {
-        const choices: string[] = [];
-        document.addEventListener('opticore:choose', (event) => {
-            choices.push((event as CustomEvent).detail.choice);
-            document.body.dataset.choices = JSON.stringify(choices);
-        });
-    });
+for (const choice of ['company', 'individual']) {
+    test(`4.3.3 Choosing ${choice} opens the services page`, async ({
+        page,
+    }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await open(page, '/');
 
-    await page.getByRole('button', { name: 'START NOW' }).click();
-    await page.locator('.om-select').click();
-    await expect(page.locator('.om-pill[data-choice="company"]')).toBeVisible({
-        timeout: 2_000,
-    });
-
-    for (const choice of ['company', 'individual', 'others']) {
+        await page.getByRole('button', { name: 'START NOW' }).click();
+        await page.locator('.om-select').click();
         await page.locator(`.om-pill[data-choice="${choice}"]`).click();
-    }
 
-    expect(
-        JSON.parse(
-            (await page.locator('body').getAttribute('data-choices')) ?? '[]',
-        ),
-    ).toEqual(['company', 'individual', 'others']);
-    await expect(page.locator('.om-value')).toHaveText('Graphic Design');
-});
+        await expect(page).toHaveURL(/\/start-services$/);
+        await expect(
+            page.getByRole('heading', { name: 'Our services' }),
+        ).toBeAttached();
+    });
+}
 
 test('4.3.4 Skip and continue announces that no service was selected', async ({
     page,
