@@ -134,16 +134,23 @@ export default function StartServices() {
     const nameSize = clamp(Math.min(13, rows.height / 2.4), 26 * su, 60);
     const lineSize = clamp(12, 15.5 * su, 36);
     const pad = clamp(2, 24 * su, 56);
-    // Thumbnails go over the words where two lines of each leave room, beside
+    // Thumbnails go over the words where the longest of them leave room, beside
     // them on a low, wide card, and nowhere on a card with room for neither.
+    const inner = Math.max(1, rows.width - 2 * pad);
+    const linesOf = (text: string, size: number) =>
+        Math.min(3, Math.ceil((text.length * size * 0.49) / inner));
+    const words = Math.max(
+        0,
+        ...(active?.items ?? []).map(
+            (item) =>
+                linesOf(item.name, nameSize) * nameSize * 1.15 +
+                (linesOf(item.line, lineSize) * 1.35 + 0.25) * lineSize,
+        ),
+    );
     const spare =
-        rows.height -
-        (nameSize * 2.6 +
-            lineSize * 2.7 +
-            Math.min(pad, rows.height / 8) +
-            pad);
+        rows.height - words - Math.min(pad, rows.height / 8) - pad / 2 - 10;
     const thumb =
-        spare >= 44
+        spare >= 40
             ? 'top'
             : rows.height >= 58 && rows.width >= rows.height * 1.2 + 200
               ? 'side'
@@ -417,6 +424,10 @@ export default function StartServices() {
                                                 src={item.image}
                                                 alt=""
                                                 decoding="async"
+                                                // a picture that is gone leaves a card without one
+                                                onError={(event) => {
+                                                    event.currentTarget.hidden = true;
+                                                }}
                                             />
                                         )}
                                         <h3>

@@ -517,6 +517,10 @@
     object-fit: cover;
 }
 
+.osl-sheet li img[hidden] {
+    display: none;
+}
+
 .osl-sheet ul[data-thumb='top'] li img {
     flex: 1 1 0;
     width: calc(100% + 2 * var(--inset));
@@ -529,7 +533,7 @@
     position: relative;
 }
 
-.osl-sheet ul[data-thumb='side'] li:has(img) {
+.osl-sheet ul[data-thumb='side'] li:has(img:not([hidden])) {
     padding-right: calc(var(--h) * 1.2 + var(--pad));
 }
 
