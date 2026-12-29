@@ -1,0 +1,426 @@
+/* The checkout and the thank-you page (they sit inside .osd, which holds the colours and the font). */
+.osc-title {
+    margin: 0.4em 0 0.6em !important;
+    font-size: 2.2em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.osc-grid {
+    display: grid;
+    gap: 1.2em;
+    align-items: start;
+    padding-bottom: 2em;
+}
+
+@media (min-width: 60em) {
+    .osc-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    .osc-grid > .osc-card:first-child {
+        position: sticky;
+        top: 1em;
+    }
+}
+
+.osc-side {
+    display: grid;
+    gap: 1.2em;
+}
+
+.osc-card {
+    padding: 1.6em;
+    border: 2px solid var(--edge);
+    border-radius: 1.6em;
+    background: #fff;
+}
+
+.osc-card h2 {
+    margin: 0 0 0.6em;
+    font-size: 1.25em;
+    font-weight: 700;
+}
+
+.osc-price {
+    margin: 0.2em 0 0.8em !important;
+    font-size: 2.4em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.osc-currency {
+    display: inline-flex;
+    gap: 0.3em;
+    padding: 0.25em;
+    border-radius: 999px;
+    background: var(--cloud);
+}
+
+.osc-currency button {
+    padding: 0.35em 1.1em;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--slate);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.osc-currency button[aria-pressed='true'] {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osc-currency button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.osc-note {
+    margin: 0.7em 0 0 !important;
+    color: var(--slate);
+    font-size: 0.85em;
+}
+
+.osc-features {
+    display: grid;
+    gap: 0.5em;
+    margin-top: 1em !important;
+}
+
+.osc-features li {
+    display: flex;
+    gap: 0.5em;
+    align-items: flex-start;
+}
+
+.osc-features svg {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    margin-top: 0.2em;
+    color: var(--blue);
+}
+
+.osc-details {
+    display: grid;
+    gap: 0.6em;
+    margin: 0;
+}
+
+.osc-details > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    justify-content: space-between;
+}
+
+.osc-details dt {
+    color: var(--slate);
+}
+
+.osc-details dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.osc-details dd[data-empty] {
+    color: #b3261e;
+}
+
+.osc-link {
+    display: inline-block;
+    margin-top: 0.9em;
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.osc-label {
+    display: block;
+    margin-bottom: 0.4em;
+    color: var(--slate);
+    font-size: 0.9em;
+}
+
+.osc-card textarea {
+    width: 100%;
+    padding: 0.8em 1em;
+    border: 2px solid var(--edge);
+    border-radius: 1em;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+}
+
+.osc-card textarea:focus-visible {
+    border-color: var(--blue);
+    outline: none;
+}
+
+.osc-files {
+    display: grid;
+    gap: 0.7em;
+    margin-top: 1em;
+}
+
+.osc-files ul {
+    display: grid;
+    gap: 0.4em;
+}
+
+.osc-files li {
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45em 0.9em;
+    border-radius: 0.8em;
+    background: var(--cloud);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.osc-files li button,
+.osc-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.8em;
+    height: 1.8em;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--slate);
+    cursor: pointer;
+}
+
+.osc-files li button:hover,
+.osc-close:hover {
+    background: #fff;
+    color: var(--navy);
+}
+
+.osc-pick,
+.osc-secondary {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    justify-self: start;
+    padding: 0.6em 1.1em;
+    border: 2px solid var(--edge);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.osc-pick:hover,
+.osc-secondary:hover {
+    border-color: var(--blue);
+}
+
+.osc-pick svg {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.osc-ok,
+.osc-error {
+    display: flex;
+    gap: 0.4em;
+    align-items: center;
+    margin: 0 !important;
+    font-size: 0.9em;
+    font-weight: 600;
+}
+
+.osc-ok {
+    color: #1a7a43;
+}
+
+.osc-error {
+    color: #b3261e;
+}
+
+.osc-ok svg {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.osc-paynow {
+    display: inline-flex;
+    gap: 0.6em;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.95em 1.4em;
+    border: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font: inherit;
+    font-size: 1.05em;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        transform 0.2s var(--ease),
+        box-shadow 0.2s;
+}
+
+.osc-paynow:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 0.8em 1.4em -0.8em rgb(36 82 217 / 0.7);
+}
+
+.osc-paynow:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.osc-paynow svg {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+.osc-paynow:focus-visible,
+.osc-pick:focus-within,
+.osc-secondary:focus-visible,
+.osc-currency button:focus-visible,
+.osc-files li button:focus-visible,
+.osc-link:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.osc-pay > * + * {
+    margin-top: 0.9em;
+}
+
+.osc-gpay p {
+    margin: 0 0 0.6em !important;
+    color: var(--slate);
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.osc-gpay [data-busy] {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Hidden from view, still there for the payment script and for screen readers. */
+.osc-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.osc-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 1em;
+    background: rgb(8 11 58 / 0.55);
+}
+
+.osc-dialog {
+    position: relative;
+    display: grid;
+    gap: 0.8em;
+    width: min(100%, 26em);
+    padding: 1.8em;
+    border-radius: 1.6em;
+    background: #fff;
+}
+
+.osc-dialog > svg {
+    width: 2.2em;
+    height: 2.2em;
+    color: #b36b00;
+}
+
+.osc-dialog h2,
+.osc-dialog p {
+    margin: 0;
+}
+
+.osc-dialog ul {
+    display: grid;
+    gap: 0.4em;
+}
+
+.osc-dialog li {
+    padding: 0.45em 0.9em;
+    border-radius: 0.8em;
+    background: #fff4e0;
+    color: #8a5200;
+    font-weight: 600;
+}
+
+.osc-close {
+    position: absolute;
+    top: 0.8em;
+    right: 0.8em;
+}
+
+/* The thank-you page. */
+.osc-thanks {
+    display: grid;
+    justify-items: center;
+    gap: 1em;
+    padding-bottom: 3em;
+    text-align: center;
+}
+
+.osc-thanks .osc-title {
+    margin: 0 !important;
+}
+
+.osc-tick {
+    display: grid;
+    place-items: center;
+    width: 4em;
+    height: 4em;
+    margin-top: 1.5em;
+    border-radius: 50%;
+    background: #e6f6ec;
+    color: #1a7a43;
+}
+
+.osc-tick svg {
+    width: 2em;
+    height: 2em;
+}
+
+.osc-thanks .osc-card {
+    width: min(100%, 30em);
+    text-align: left;
+}
+
+.osc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8em;
+    justify-content: center;
+    width: min(100%, 30em);
+    margin: 0 !important;
+}
+
+.osc-actions .osc-paynow {
+    width: auto;
+}

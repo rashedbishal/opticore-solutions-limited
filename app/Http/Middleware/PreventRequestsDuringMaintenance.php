@@ -23,6 +23,8 @@ class PreventRequestsDuringMaintenance extends Middleware
      */
     protected $except = [
         '/pay-via-ajax',
+        '/services/pay-via-ajax',
+        '/services/gpay/charge',
         '/success',
         '/fail',
         '/cancel',

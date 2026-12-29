@@ -112,6 +112,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'ipn',
             'invoice-pay/*',
             'pay-via-ajax',
+            'services/pay-via-ajax',
             'csp-report',
         ]);
 

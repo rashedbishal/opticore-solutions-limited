@@ -35,6 +35,7 @@ interface Transaction {
     email: string | null;
     phone: string | null;
     invoice_number: string | null;
+    service_name: string | null;
     transaction_id: string;
     val_id: string | null;
     amount: string | null;
@@ -161,6 +162,7 @@ function StatusBadge({ status }: { status: string | null }) {
 const HEADERS = [
     'Transaction ID',
     'Customer',
+    'Service',
     'Invoice',
     'Amount',
     'Status',
@@ -989,6 +991,19 @@ export default function TransactionIndex({
                                         <p className="mt-0.5 text-xs text-zinc-500">
                                             {tx.email ?? ''}
                                         </p>
+                                    </td>
+
+                                    {/* Service bought (a sub category's service, e.g. "Logo — Advanced") */}
+                                    <td className="px-6 py-2.5 whitespace-nowrap">
+                                        {tx.service_name ? (
+                                            <span className="text-sm text-zinc-300">
+                                                {tx.service_name}
+                                            </span>
+                                        ) : (
+                                            <span className="text-zinc-600">
+                                                —
+                                            </span>
+                                        )}
                                     </td>
 
                                     {/* Invoice — download link */}

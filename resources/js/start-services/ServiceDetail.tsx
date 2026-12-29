@@ -15,6 +15,7 @@ import { leaves, reportPath } from './frame';
 import { Gallery } from './Gallery';
 import { PayFooter } from './PayFooter';
 import { Search } from './Search';
+import { ServicesUserMenu } from './ServicesUserMenu';
 import './start-services.css';
 import './detail.css';
 
@@ -73,7 +74,18 @@ export default function ServiceDetail({
 }: Props) {
     const base = '/services';
     useEffect(() => reportPath(), []);
-    const [chosen, setChosen] = useState<string | null>(null);
+    const [opening, setOpening] = useState<string | null>(null);
+    // Choose leads to the checkout of that service, in the whole window (from inside the services frame too): a visitor who
+    // is not signed in is sent to log in first and comes back to that checkout. A Custom service has no price: it leads to the
+    // contact page.
+    const choose = (pack: Package) => {
+        setOpening(pack.slug);
+        window.top?.location.assign(
+            pack.custom
+                ? '/old-web/contact'
+                : `${base}/${category.slug}/${service.slug}/${pack.slug}/checkout`,
+        );
+    };
     const others = category.items.filter((item) => item.slug !== service.slug);
 
     return (
@@ -97,6 +109,7 @@ export default function ServiceDetail({
                         <ArrowLeft aria-hidden="true" />
                         {category.name}
                     </Link>
+                    <ServicesUserMenu />
                 </div>
             </header>
 
@@ -162,7 +175,7 @@ export default function ServiceDetail({
 
                     <ul className="osd-packs">
                         {service.packages.map((pack) => {
-                            const on = chosen === pack.slug;
+                            const on = opening === pack.slug;
 
                             return (
                                 <li key={pack.slug} data-on={on || undefined}>
@@ -194,16 +207,19 @@ export default function ServiceDetail({
                                     </ul>
                                     <button
                                         type="button"
-                                        aria-pressed={on}
-                                        aria-label={`Choose ${pack.name}`}
-                                        onClick={() => setChosen(pack.slug)}
+                                        aria-label={
+                                            pack.custom
+                                                ? `Get a custom quote for ${service.name}`
+                                                : `Choose ${pack.name}`
+                                        }
+                                        disabled={opening !== null}
+                                        onClick={() => choose(pack)}
                                     >
                                         {on
-                                            ? 'Selected'
+                                            ? 'Opening…'
                                             : pack.custom
                                               ? 'Get a custom quote'
                                               : 'Choose'}
-                                        {on && <Check aria-hidden="true" />}
                                     </button>
                                 </li>
                             );

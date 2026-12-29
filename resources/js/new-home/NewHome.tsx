@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { UserMenu } from '../start-services/UserMenu';
 import { startNewHome } from './engine.js';
 import markup from './markup.html?raw';
 
@@ -45,11 +46,13 @@ export default function NewHome({
     services,
     brands,
     testimonials,
+    user = null,
 }: {
     videos: HomeVideos;
     services: ServiceButton[];
     brands: BrandLogo[];
     testimonials: ClientCase[];
+    user?: { name: string } | null;
 }) {
     useEffect(
         () => startNewHome(videos, services, brands, testimonials),
@@ -57,9 +60,16 @@ export default function NewHome({
     );
 
     return (
-        <div
-            style={{ display: 'contents' }}
-            dangerouslySetInnerHTML={{ __html: markup }}
-        />
+        <>
+            {user && (
+                <div className="oum-fixed">
+                    <UserMenu name={user.name} />
+                </div>
+            )}
+            <div
+                style={{ display: 'contents' }}
+                dangerouslySetInnerHTML={{ __html: markup }}
+            />
+        </>
     );
 }

@@ -46,12 +46,23 @@ if (root) {
         // (unreadable: the Clients Success section is then left out)
     }
 
+    // the signed-in customer, for the round account button at the corner (null for a visitor)
+    let user: { name: string } | null = null;
+
+    try {
+        const parsed = JSON.parse(root.dataset.user ?? 'null');
+        user = parsed && typeof parsed.name === 'string' ? parsed : null;
+    } catch {
+        // (unreadable: no account button)
+    }
+
     createRoot(root).render(
         <NewHome
             videos={videos}
             services={services}
             brands={brands}
             testimonials={testimonials}
+            user={user}
         />,
     );
 }

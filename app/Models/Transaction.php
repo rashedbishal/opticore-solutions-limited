@@ -24,6 +24,8 @@ class Transaction extends Model
         'address',
         'category',
         'subcategory_id',
+        'service_id',
+        'service_name',
         'checkout_url',
         'invoice_number',
         'order_number',

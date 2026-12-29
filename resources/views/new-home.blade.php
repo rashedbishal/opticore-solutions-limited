@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Opticore Solutions Ltd.</title>
   {{-- SEO: the same description and structured data the old home had (resources/js/pages/Home/Index.tsx and app.blade.php) --}}
   <meta name="description" content="From graphic design to web development, Opticore Solutions Limited creates premium digital experiences that help brands grow.">
@@ -103,6 +104,6 @@
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P6NS89RJ"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         {{-- End Google Tag Manager (noscript) --}}
-  <div id="new-home-root" data-videos="{{ json_encode($videos) }}" data-services="{{ json_encode($services) }}" data-brands="{{ json_encode($brands) }}" data-testimonials="{{ json_encode($testimonials) }}"></div>
+  <div id="new-home-root" data-user="{{ json_encode(auth()->check() ? ['name' => auth()->user()->name] : null) }}" data-videos="{{ json_encode($videos) }}" data-services="{{ json_encode($services) }}" data-brands="{{ json_encode($brands) }}" data-testimonials="{{ json_encode($testimonials) }}"></div>
 </body>
 </html>

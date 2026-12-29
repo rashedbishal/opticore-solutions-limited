@@ -20,6 +20,7 @@ import { Art } from './art';
 import { themeOf } from './data';
 import { fit, useBox } from './fit';
 import { leaves, reportPath } from './frame';
+import { ServicesUserMenu } from './ServicesUserMenu';
 import './start-services.css';
 
 /** The open category, from the address: /services/video-motion. */
@@ -292,6 +293,7 @@ export default function StartServices() {
                         height={168}
                     />
                 </a>
+                <ServicesUserMenu />
             </header>
 
             <main className="osl-body">

@@ -840,3 +840,8 @@ html.osl-instant
     animation-duration: 0.001s !important;
     animation-delay: 0s !important;
 }
+
+/* The account button at the right end of the services list header. */
+.osl-head .oum {
+    margin-left: auto;
+}

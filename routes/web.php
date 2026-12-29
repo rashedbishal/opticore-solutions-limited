@@ -138,6 +138,7 @@ use App\Http\Controllers\PortfolioSearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectRoomController;
 use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\ServiceCheckoutController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SslCommerzPaymentController;
@@ -163,6 +164,7 @@ use App\Http\Controllers\Staff\TaskController as StaffTaskController;
 use App\Http\Controllers\StaffAppDeviceController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\RedirectAdminToPanel;
+use App\Http\Middleware\RedirectPaymentSuccess;
 use App\Http\Middleware\TouchStaffPresence;
 use App\Http\Middleware\ViewAsEmployee;
 use App\Models\Brand;
@@ -270,6 +272,16 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // Where Start Now leads (resources/js/start-services): /services, then the open category, then one sub service.
     // (the page of every price is stashed in the Design Lab: /design-lab/all-services)
     Route::redirect('/services/all', '/services');
+    // Buying a service of a sub category: the thank-you page (before /services/{category}, which would take it for a category),
+    // the checkout page, and the payment buttons. A guest is sent to log in and brought back to the checkout.
+    Route::middleware('auth')->group(function () {
+        Route::get('/services/thank-you', [ServiceCheckoutController::class, 'thankYou'])->name('services.thank-you');
+        Route::get('/services/{category}/{subcategory}/{service}/checkout', [ServiceCheckoutController::class, 'show'])->name('services.checkout');
+    });
+    Route::middleware(['auth', 'throttle:payment-callback'])->group(function () {
+        Route::post('/services/pay-via-ajax', [ServiceCheckoutController::class, 'payViaAjax'])->name('services.pay');
+        Route::post('/services/gpay/charge', [ServiceCheckoutController::class, 'gpayCharge'])->name('services.gpay.charge');
+    });
     // (the earlier addresses, with Company or Individual in them, lead to the same pages without it)
     Route::get('/services/{audience}', fn () => redirect('/services', 301))->whereIn('audience', ['company', 'individual']);
     Route::get('/services/{audience}/{category}', fn (string $audience, string $category) => redirect("/services/{$category}", 301))->whereIn('audience', ['company', 'individual']);
@@ -374,7 +386,7 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
             Route::post('/dashboard/notices/{announcement}/dismiss', [DashboardController::class, 'dismissNotice'])->whereNumber('announcement')->name('dashboard.notices.dismiss');
 
             // Profile
-            Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+            Route::get('/profile', [ProfileController::class, 'index'])->middleware(RedirectPaymentSuccess::class)->name('profile');
             Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
             Route::post('/profile/company', [ProfileController::class, 'updateCompany'])->middleware('throttle:20,1')->name('profile.company');
             Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
