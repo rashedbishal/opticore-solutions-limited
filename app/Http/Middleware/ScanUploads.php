@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Process\Process;
@@ -30,7 +31,9 @@ class ScanUploads
                 continue;
             }
 
-            $process = new Process([$scanner, '--no-summary', '--fdpass', $file->getRealPath()]);
+            // --stream sends the file's bytes to the scanner. (--fdpass, which hands over an open file instead, fails with
+            // "Not a regular file" inside PHP-FPM's sandbox, and the scanner's own message arrives on stdout, not stderr.)
+            $process = new Process([$scanner, '--no-summary', '--stream', $file->getRealPath()]);
             $process->setTimeout(60);
             $process->run();
 
@@ -44,7 +47,7 @@ class ScanUploads
             }
 
             if ($process->getExitCode() !== 0) {
-                Log::error('The virus scanner failed.', ['error' => $process->getErrorOutput()]);
+                Log::error('The virus scanner failed.', ['exit' => $process->getExitCode(), 'output' => Str::limit(trim($process->getOutput().' '.$process->getErrorOutput()), 300)]);
 
                 throw ValidationException::withMessages(['file' => 'Files cannot be checked right now. Please try again shortly.']);
             }
