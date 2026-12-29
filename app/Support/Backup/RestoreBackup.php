@@ -123,10 +123,28 @@ class RestoreBackup
         $changed = false;
 
         try {
+            $wanted = [...array_map(fn (string $label): string => "{$label}-database.sql", array_keys($parts)), ...($legacyMeal ? [self::LEGACY_MEAL] : [])];
+
+            if ($zip->extractTo($work, $wanted) !== true) {
+                throw new RuntimeException('The backup could not be unpacked (is the disk full?). Nothing was changed.');
+            }
+
+            // What reached the disk is what was signed: a cut-off file (disk full) or a changed one is refused before anything is touched.
+            $signed = $this->seal->signedHashes($zip);
+
+            foreach ($wanted as $name) {
+                if (! is_file("{$work}/{$name}") || ! hash_equals((string) ($signed[$name] ?? ''), hash_file('sha256', "{$work}/{$name}") ?: '')) {
+                    throw new RuntimeException("The unpacked {$name} does not match the backup's signature (is the disk full?). Nothing was changed.");
+                }
+            }
+
+            // A dress rehearsal on temporary copies: if this backup cannot be brought up to date with the running code, find out now,
+            // while the site is open and nothing real has been touched.
+            $this->rehearse($work, $parts);
+
             // A way back, taken before anything is touched.
             $safety = $this->keepSafetyCopy();
 
-            $zip->extractTo($work, [...array_map(fn (string $label): string => "{$label}-database.sql", array_keys($parts)), ...($legacyMeal ? [self::LEGACY_MEAL] : [])]);
             // Left closed afterwards if someone had already closed it.
             $wasDown = app()->isDownForMaintenance();
             $wasDown || Artisan::call('down', ['--retry' => 60]);
@@ -192,6 +210,88 @@ class RestoreBackup
         }
 
         return $target;
+    }
+
+    /**
+     * Loads the backup into temporary databases and brings those up to date with the code that is running, touching nothing real.
+     * An old backup may not fit today's code; this finds that out while the site is still open and unchanged. (Only a backup that
+     * holds both databases can be tried this way: updating one alone would reach into the other one, which is the live one.)
+     *
+     * @param  array<string, string>  $parts  label => connection
+     */
+    private function rehearse(string $work, array $parts): void
+    {
+        if (array_keys($parts) !== array_keys(self::DATABASES)) {
+            return;
+        }
+
+        $tag = Str::lower(Str::random(6));
+        $scratch = [];
+        $original = [];
+
+        foreach ($parts as $label => $connection) {
+            $original[$connection] = config("database.connections.{$connection}.database");
+            $scratch[$connection] = "restore_check_{$label}_{$tag}";
+        }
+
+        try {
+            foreach ($parts as $label => $connection) {
+                $this->scratchDatabase('createdb', $connection, $scratch[$connection], true);
+            }
+
+            foreach ($parts as $label => $connection) {
+                // Loaded under a connection of its own, so the real ones stay as they are while the load runs.
+                $name = "rehearsal_{$connection}";
+                config(["database.connections.{$name}" => ['database' => $scratch[$connection]] + config("database.connections.{$connection}")]);
+
+                try {
+                    $this->load($name, "{$work}/{$label}-database.sql");
+                } finally {
+                    DB::purge($name);
+                }
+            }
+
+            // The code's own connections are aimed at the temporary copies for the length of the update, then aimed back.
+            foreach ($scratch as $connection => $database) {
+                config(["database.connections.{$connection}.database" => $database]);
+                DB::purge($connection);
+            }
+
+            try {
+                $code = Artisan::call('migrate', ['--force' => true]);
+                $failure = $code === 0 ? null : Str::limit(trim(Artisan::output()), 200);
+            } catch (Throwable $e) {
+                $failure = Str::limit($e->getMessage(), 200);
+            }
+        } catch (RuntimeException $e) {
+            $failure = $e->getMessage();
+        } finally {
+            foreach ($original as $connection => $database) {
+                config(["database.connections.{$connection}.database" => $database]);
+                DB::purge($connection);
+            }
+
+            foreach ($scratch as $connection => $database) {
+                $this->scratchDatabase('dropdb', $connection, $database, false);
+            }
+        }
+
+        if (($failure ?? null) !== null) {
+            throw new RuntimeException('This backup cannot be brought up to date with the current version of the site, so it was not restored. Nothing was changed. The reason: '.$failure);
+        }
+    }
+
+    private function scratchDatabase(string $binary, string $connection, string $name, bool $strict): void
+    {
+        $live = config("database.connections.{$connection}");
+        $process = new Process([$binary, '--host='.$live['host'], '--port='.$live['port'], '--username='.$live['username'], $name]);
+        $process->setEnv(['PGPASSWORD' => (string) $live['password']]);
+        $process->setTimeout(120);
+        $process->run();
+
+        if ($strict && ! $process->isSuccessful()) {
+            throw new RuntimeException("{$binary} failed while preparing a trial restore: ".Str::limit($process->getErrorOutput(), 200));
+        }
     }
 
     /**

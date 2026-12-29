@@ -29,9 +29,13 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 
 Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.ts`
 
-| Mark | Test  | Steps                    | Must be true            | Tool       |
-| :--: | ----- | ------------------------ | ----------------------- | ---------- |
-|  ◐   | 4.3.1 | Press GROW YOUR BUSINESS | The services page opens | Playwright |
+| Mark | Test  | Steps                                           | Must be true                                                                           | Tool       |
+| :--: | ----- | ----------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- |
+|  ◐   | 4.3.1 | Press GROW YOUR BUSINESS                        | The button grows over the whole screen, then the services page opens                   | Playwright |
+|  ◐   | 4.3.2 | On the services page, press a category          | Its sub services open; the address is /services/ and the category name; Back closes it | Playwright |
+|  ◐   | 4.3.3 | Open /services/company and /services/individual | Both lead to /services                                                                 | Playwright |
+|  ◐   | 4.3.4 | Press a service button on the film reel         | The services page opens with that service open                                         | Playwright |
+|  ◐   | 4.3.5 | Open a sub service                              | Basic, Advanced and Premium each show one price; Custom has none                       | Playwright |
 
 ## 4.5 Search engines and sharing
 

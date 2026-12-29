@@ -144,8 +144,13 @@ class RunBackupRestore implements ShouldQueue
 
     private function removeUpload(): void
     {
+        // Only inside the backups folder, whatever the queue handed over (a changed job payload must not delete other files).
         if ($this->temporary) {
-            File::delete($this->path);
+            try {
+                File::delete($this->safePath());
+            } catch (RuntimeException) {
+                // not a zip in the backups folder: leave it alone
+            }
         }
     }
 }

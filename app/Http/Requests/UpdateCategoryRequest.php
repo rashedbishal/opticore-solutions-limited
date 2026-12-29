@@ -87,7 +87,7 @@ class UpdateCategoryRequest extends FormRequest
             $key = "sub_services.*.packages.{$tier}";
             $rules[$key] = ['nullable', 'array'];
 
-            foreach (['summary' => 200, 'price_individual' => 40, 'price_company' => 40, 'delivery' => 40, 'revisions' => 40, 'features' => 1000] as $field => $max) {
+            foreach (['summary' => 200, 'price' => 40, 'delivery' => 40, 'revisions' => 40, 'features' => 1000] as $field => $max) {
                 $rules["{$key}.{$field}"] = ['nullable', 'string', "max:{$max}"];
             }
         }

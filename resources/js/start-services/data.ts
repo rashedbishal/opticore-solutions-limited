@@ -18,6 +18,3 @@ export const THEMES = ['lilac', 'sky', 'purple', 'cloud', 'navy', 'blue'];
 
 export const themeOf = (service: Service, index: number) =>
     service.color ?? THEMES[index % THEMES.length];
-
-/** Who is buying: each package has a price for both. */
-export type Customer = 'individual' | 'company';

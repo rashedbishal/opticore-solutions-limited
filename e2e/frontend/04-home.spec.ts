@@ -10,7 +10,7 @@ async function pressGrow(page: Page) {
         await expect(button).not.toHaveClass(/oc-start-off/, { timeout: 500 });
     }).toPass({ timeout: 60000 });
     await button.click();
-    await expect(page).toHaveURL(/\/start-services$/);
+    await expect(page).toHaveURL(/\/services$/);
 }
 
 test('4.1.6 reloading halfway down keeps the home page interactive', async ({
@@ -255,12 +255,79 @@ test.describe('4.2.6 disabling a testimonial removes it from the home page', () 
     });
 });
 
-test('4.3.1 Grow your business opens the services page', async ({ page }) => {
+test('4.3.1 Grow your business grows over the screen and opens the services page', async ({
+    page,
+}) => {
+    test.slow();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await open(page, '/');
+    await pressGrow(page);
+
+    // the page opens inside a frame that stays (no reload), with the address following it
+    await expect(
+        page
+            .frameLocator('iframe[src="/services"]')
+            .getByRole('heading', { name: 'Our services' }),
+    ).toBeAttached();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#startNow')).toBeVisible();
+});
+
+test('4.3.2 a category opens its sub services at its own address, and Back closes it', async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/services');
+
+    const tile = page.locator('.osl-grid button').first();
+    await tile.click();
+    await expect(page).toHaveURL(/\/services\/[a-z0-9-]+$/);
+    await expect(page.locator('a[href^="/services/"]').first()).toBeAttached();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/services$/);
+});
+
+test('4.3.3 the old Company and Individual addresses lead to the services page', async ({
+    page,
+}) => {
+    for (const old of ['/services/company', '/services/individual']) {
+        await page.goto(old);
+        await expect(page).toHaveURL(/\/services$/);
+    }
+});
+
+test('4.3.4 a service button on the film reel opens the services page with that service open', async ({
+    page,
+}) => {
     test.slow();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
-    await pressGrow(page);
-    await expect(
-        page.getByRole('heading', { name: 'Our services' }),
-    ).toBeAttached();
+    await page
+        .locator('.oc-svc-btn')
+        .first()
+        .evaluate((button: HTMLButtonElement) => button.click());
+
+    await expect(page).toHaveURL(/\/services\/[a-z0-9-]+$/);
+    await expect(page.locator('.osl-sheet')).toBeVisible();
+});
+
+test('4.3.5 a sub service shows Basic, Advanced and Premium with one price each, and a custom quote', async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/services');
+
+    await page.locator('.osl-grid button').first().click();
+    await page.locator('a[href^="/services/"][href*="/"]').first().click();
+    await expect(page).toHaveURL(/\/services\/[a-z0-9-]+\/[a-z0-9-]+$/);
+
+    for (const tier of ['Basic', 'Advanced', 'Premium']) {
+        await expect(
+            page.getByRole('heading', { name: tier, exact: true }),
+        ).toBeVisible();
+    }
+
+    await expect(page.getByText('Get a custom quote')).toBeVisible();
 });

@@ -42,8 +42,43 @@ class BackupSeal
             return false;
         }
 
+        // A zip may hold two entries of one name. The hashes below are keyed by name (the last one wins) while a restore reads the
+        // first, so a forged copy placed before the real one would pass. Such a zip is never one this site made.
+        if (! $this->namesAreSafe($zip)) {
+            return false;
+        }
+
         // The same entries, with the same contents: nothing added, changed or removed.
         return json_decode($manifest, true) === $this->hashes($zip);
+    }
+
+    /**
+     * What the signature vouches for: entry name => sha256 (only after intact() said yes).
+     *
+     * @return array<string, string>
+     */
+    public function signedHashes(ZipArchive $zip): array
+    {
+        $decoded = json_decode((string) $zip->getFromName(self::MANIFEST), true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function namesAreSafe(ZipArchive $zip): bool
+    {
+        $seen = [];
+
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = (string) $zip->getNameIndex($i);
+
+            if (isset($seen[$name]) || str_contains($name, '..') || str_starts_with($name, '/') || str_contains($name, '\\') || str_contains($name, "\0")) {
+                return false;
+            }
+
+            $seen[$name] = true;
+        }
+
+        return true;
     }
 
     /**

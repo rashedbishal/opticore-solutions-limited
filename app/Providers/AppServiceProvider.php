@@ -13,6 +13,7 @@ use App\Support\Ai\AiProvider;
 use App\Support\Ai\GeminiProvider;
 use App\Support\ApplicationLogFiles;
 use App\Support\Health\FailedJobsCheck;
+use App\Support\Health\OffsiteBackupCheck;
 use App\Support\Health\SslCertificateExpiryCheck;
 use App\Support\Health\VirusScannerCheck;
 use App\Support\Security\AccountLock;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -81,6 +83,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Links in emails (password reset, unlock) and generated URLs always use the site's own address, never one a request names itself.
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceRootUrl((string) config('app.url'));
+        }
+
         Event::listen(Login::class, [NewDeviceAlert::class, 'handle']);
         Event::listen(Login::class, [AccountLock::class, 'succeeded']);
         Event::listen(Failed::class, [AccountLock::class, 'failed']);
@@ -154,6 +161,8 @@ class AppServiceProvider extends ServiceProvider
             QueueCheck::new()->onQueue(['high', 'default']),
             FailedJobsCheck::new()->name('Failed background tasks'),
             SslCertificateExpiryCheck::new()->name('SSL certificate'),
+            // only once an off-site place is set up (OFFSITE_BACKUP_REMOTE)
+            ...(filled(config('security.offsite.remote')) ? [OffsiteBackupCheck::new()->name('Off-site backup')] : []),
         ]);
     }
 

@@ -1,8 +1,7 @@
 /**
  * Every service and sub service at once. Each service is a panel: scrolling
  * holds the one you are reading and brings the next up over it. Each sub
- * service is a row with its prices for a company, an individual and a custom
- * job, side by side. Display only.
+ * service is a row with the price of each package, and a custom quote. Display only.
  */
 import type { Service } from '@/start-services/data';
 import { usePage } from '@inertiajs/react';
@@ -19,8 +18,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface Pack {
     tier: 'basic' | 'advanced' | 'premium';
-    individual: string;
-    company: string;
+    price: string;
     delivery: string;
     revisions: string;
 }
@@ -31,11 +29,6 @@ interface Group extends Omit<Service, 'items'> {
 }
 
 const TIERS = { basic: 'Basic', advanced: 'Advanced', premium: 'Premium' };
-
-const CUSTOMERS = [
-    { id: 'company', label: 'Company' },
-    { id: 'individual', label: 'Individual' },
-] as const;
 
 /** A panel's own place in the page: while pinned, GSAP's spacer holds it. */
 const placeOf = (panel: HTMLElement) =>
@@ -206,50 +199,43 @@ export default function AllServices() {
                                         <h3>{item.name}</h3>
                                         <p>{item.line}</p>
                                         <div className="osd-offers">
-                                            {CUSTOMERS.map((who) => (
-                                                <div key={who.id}>
-                                                    <h4>{who.label}</h4>
-                                                    <dl>
-                                                        {item.packages.map(
-                                                            (pack) => (
-                                                                <div
-                                                                    key={
-                                                                        pack.tier
+                                            <div>
+                                                <h4>Packages</h4>
+                                                <dl>
+                                                    {item.packages.map(
+                                                        (pack) => (
+                                                            <div
+                                                                key={pack.tier}
+                                                            >
+                                                                <dt>
+                                                                    {
+                                                                        TIERS[
+                                                                            pack
+                                                                                .tier
+                                                                        ]
                                                                     }
-                                                                >
-                                                                    <dt>
-                                                                        {
-                                                                            TIERS[
-                                                                                pack
-                                                                                    .tier
-                                                                            ]
-                                                                        }
-                                                                        <small>
-                                                                            {[
-                                                                                pack.delivery,
-                                                                                pack.revisions,
-                                                                            ]
-                                                                                .filter(
-                                                                                    Boolean,
-                                                                                )
-                                                                                .join(
-                                                                                    ' · ',
-                                                                                )}
-                                                                        </small>
-                                                                    </dt>
-                                                                    <dd>
-                                                                        {pack[
-                                                                            who
-                                                                                .id
-                                                                        ] ||
-                                                                            'On request'}
-                                                                    </dd>
-                                                                </div>
-                                                            ),
-                                                        )}
-                                                    </dl>
-                                                </div>
-                                            ))}
+                                                                    <small>
+                                                                        {[
+                                                                            pack.delivery,
+                                                                            pack.revisions,
+                                                                        ]
+                                                                            .filter(
+                                                                                Boolean,
+                                                                            )
+                                                                            .join(
+                                                                                ' · ',
+                                                                            )}
+                                                                    </small>
+                                                                </dt>
+                                                                <dd>
+                                                                    {pack.price ||
+                                                                        'On request'}
+                                                                </dd>
+                                                            </div>
+                                                        ),
+                                                    )}
+                                                </dl>
+                                            </div>
                                             <div className="osd-quote">
                                                 <h4>Custom</h4>
                                                 <p>

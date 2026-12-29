@@ -5,9 +5,10 @@
  * opens the full list.
  */
 import type { SharedPageProps } from '@/types';
-import { Link, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { Mail, MapPin, Phone, X } from 'lucide-react';
 import { useRef } from 'react';
+import { leaves } from './frame';
 
 const ALT =
     'Pay with Visa, Mastercard, Amex, bKash, Nagad, Rocket and other payment methods. Verified by SSLCOMMERZ';
@@ -91,7 +92,9 @@ export function PayFooter() {
                             ['/old-web/privacy-policy', 'Privacy policy'],
                         ].map(([href, label]) => (
                             <li key={href}>
-                                <Link href={href}>{label}</Link>
+                                <a href={href} target={leaves()}>
+                                    {label}
+                                </a>
                             </li>
                         ))}
                     </ul>

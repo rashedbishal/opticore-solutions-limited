@@ -791,3 +791,16 @@
     outline: 3px solid #13a9e9;
     outline-offset: 2px;
 }
+
+/* Arriving from Start Now: the page is just there, with no arrival animation (the drawings keep moving). */
+html.osl-instant
+    :is(
+        .osl-head,
+        .osl-grid > *,
+        .osl-grid
+            :is(.osl-tile-name, .osl-tile-line, .osl-tile-go, .osl-tile-ask),
+        .osl-art :is(.pop, .grow)
+    ) {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+}

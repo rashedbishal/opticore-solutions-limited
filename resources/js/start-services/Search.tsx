@@ -35,7 +35,7 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
         }))
         .filter((group) => group.items.length > 0);
     const flat = found.flatMap((group) =>
-        group.items.map((item) => `/start-services/${group.slug}/${item.slug}`),
+        group.items.map((item) => `/services/${group.slug}/${item.slug}`),
     );
 
     const open = () => {
@@ -158,7 +158,7 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
                                 <h3>{group.name}</h3>
                                 <ul>
                                     {group.items.map((item) => {
-                                        const href = `/start-services/${group.slug}/${item.slug}`;
+                                        const href = `/services/${group.slug}/${item.slug}`;
 
                                         return (
                                             <li key={item.slug}>

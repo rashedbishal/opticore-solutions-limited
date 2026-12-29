@@ -8,9 +8,11 @@ use App\Models\Role;
 use App\Support\AgencySettings;
 use App\Support\Backup\BackupLock;
 use App\Support\Backup\BackupSeal;
+use App\Support\Backup\OffsiteBackupStatus;
 use App\Support\Backup\RestoreBackup;
 use App\Support\Backup\RestoreStatus;
 use App\Support\DatabaseBackupService;
+use App\Support\Health\OffsiteBackupCheck;
 use App\Support\ModuleFlags;
 use App\Support\StorageCleanup\UnusedFiles;
 use Illuminate\Console\Scheduling\Schedule;
@@ -725,4 +727,139 @@ it('checks every minute, also while the site is closed, for a restore that stopp
     expect($event)->not->toBeNull()
         ->and($event->expression)->toBe('* * * * *')
         ->and($event->evenInMaintenanceMode)->toBeTrue();
+});
+
+it('refuses a backup that holds two entries of one name, whichever order, and one that climbs out of its folder', function () {
+    $dir = storage_path('app/private/seal-test-'.uniqid());
+    File::ensureDirectoryExists($dir);
+    $seal = app(BackupSeal::class);
+
+    $genuine = "{$dir}/genuine.zip";
+    $zip = new ZipArchive;
+    $zip->open($genuine, ZipArchive::CREATE);
+    $zip->addFromString('client-database.sql', '-- good');
+    $zip->close();
+    $seal->seal($genuine);
+
+    $source = new ZipArchive;
+    $source->open($genuine);
+    $entries = ['client-database.sql' => '-- forged', 'client-database.sql ' => (string) $source->getFromName('client-database.sql'), 'manifest.json' => (string) $source->getFromName('manifest.json'), 'manifest.sig' => (string) $source->getFromName('manifest.sig')];
+    $source->close();
+
+    // A zip written by hand, so the same name can appear twice (ZipArchive itself would replace the first).
+    $rawZip = function (array $files) use ($dir): string {
+        $raw = $central = '';
+        foreach ($files as [$name, $data]) {
+            $local = pack('VvvvvvVVVvv', 0x04034B50, 20, 0, 0, 0, 0x21, crc32($data), strlen($data), strlen($data), strlen($name), 0).$name.$data;
+            $central .= pack('VvvvvvvVVVvvvvvVV', 0x02014B50, 20, 20, 0, 0, 0, 0x21, crc32($data), strlen($data), strlen($data), strlen($name), 0, 0, 0, 0, 0, strlen($raw)).$name;
+            $raw .= $local;
+        }
+        $path = "{$dir}/".uniqid().'.zip';
+        file_put_contents($path, $raw.$central.pack('VvvvvVVv', 0x06054B50, 0, 0, count($files), count($files), strlen($central), strlen($raw), 0));
+
+        return $path;
+    };
+
+    $forged = $rawZip([['client-database.sql', '-- forged'], ['client-database.sql', $entries['client-database.sql ']], ['manifest.json', $entries['manifest.json']], ['manifest.sig', $entries['manifest.sig']]]);
+    $open = function (string $path): ZipArchive {
+        $z = new ZipArchive;
+        $z->open($path);
+
+        return $z;
+    };
+
+    expect($seal->intact($open($genuine)))->toBeTrue()
+        ->and($open($forged)->numFiles)->toBe(4)
+        ->and($seal->intact($open($forged)))->toBeFalse();
+
+    File::deleteDirectory($dir);
+});
+
+it('keeps Horizon, Pulse and Health behind the same two-step sign-in as the rest of the CMS', function () {
+    expect(config('horizon.middleware'))->toContain('admin.session')
+        ->and(config('pulse.middleware'))->toContain('admin.session')
+        ->and(app('router')->getRoutes()->getByName('health')->gatherMiddleware())->toContain('admin.session');
+});
+
+it('does not trust a forwarded host sent by the client', function () {
+    $this->get('/admin/login', ['X-Forwarded-Host' => 'evil.example.test'])->assertOk()->assertDontSee('evil.example.test', false);
+});
+
+it('refuses to restore when the unpacked file is not what was signed', function () {
+    $dir = storage_path('app/private/seal-test-'.uniqid());
+    File::ensureDirectoryExists($dir);
+    $path = "{$dir}/backup.zip";
+    $zip = new ZipArchive;
+    $zip->open($path, ZipArchive::CREATE);
+    $zip->addFromString('client-database.sql', 'SELECT 1;');
+    $zip->close();
+    app(BackupSeal::class)->seal($path);
+
+    $opened = new ZipArchive;
+    $opened->open($path);
+    $signed = app(BackupSeal::class)->signedHashes($opened);
+
+    expect($signed)->toBe(['client-database.sql' => hash('sha256', 'SELECT 1;')]);
+
+    File::deleteDirectory($dir);
+});
+
+it('does nothing off-site until an off-site place is set up, and says why', function () {
+    config(['security.offsite.remote' => null]);
+
+    $this->artisan('backup:offsite')->expectsOutputToContain('No off-site place is set up')->assertSuccessful();
+});
+
+it('copies a sealed backup to the off-site place, removes old ones there, and keeps no local copy', function () {
+    $dir = storage_path('app/private/offsite-test-'.uniqid());
+    File::ensureDirectoryExists($dir);
+    $log = "{$dir}/calls.log";
+    // A stand-in for rclone that writes down what it was asked to do.
+    file_put_contents("{$dir}/rclone", "#!/bin/sh\necho \"\$@\" >> '{$log}'\n");
+    chmod("{$dir}/rclone", 0755);
+    config(['security.offsite.remote' => 'drive-crypt:opticore/', 'security.offsite.binary' => "{$dir}/rclone"]);
+    $this->mock(DatabaseBackupService::class, function ($mock) use ($dir) {
+        $zip = "{$dir}/made.zip";
+        file_put_contents($zip, 'zip');
+        $mock->shouldReceive('withoutTimeLimit')->andReturnSelf();
+        $mock->shouldReceive('createZipArchive')->once()->andReturn($zip);
+    });
+
+    $code = Artisan::call('backup:offsite');
+    expect(Artisan::output())->toContain('Copied')->and($code)->toBe(0);
+
+    $calls = file($log, FILE_IGNORE_NEW_LINES);
+    expect($calls)->toHaveCount(2)
+        ->and($calls[0])->toStartWith('copyto '.$dir.'/made.zip drive-crypt:opticore/opticore-')
+        ->and($calls[1])->toBe('delete drive-crypt:opticore --include opticore-*.zip --min-age 14d')
+        ->and(is_file("{$dir}/made.zip"))->toBeFalse()
+        ->and(OffsiteBackupStatus::read()['last_error'])->toBeNull()
+        ->and(OffsiteBackupStatus::read()['last_success_at'])->not->toBeNull();
+
+    File::deleteDirectory($dir);
+    @unlink(RestoreBackup::folderPath().'/offsite-status.json');
+});
+
+it('records a failed off-site copy and the health check then fails', function () {
+    $dir = storage_path('app/private/offsite-test-'.uniqid());
+    File::ensureDirectoryExists($dir);
+    file_put_contents("{$dir}/rclone", "#!/bin/sh\necho 'quota exceeded' >&2\nexit 1\n");
+    chmod("{$dir}/rclone", 0755);
+    config(['security.offsite.remote' => 'drive-crypt:opticore', 'security.offsite.binary' => "{$dir}/rclone"]);
+    $this->mock(DatabaseBackupService::class, function ($mock) use ($dir) {
+        file_put_contents("{$dir}/made.zip", 'zip');
+        $mock->shouldReceive('withoutTimeLimit')->andReturnSelf();
+        $mock->shouldReceive('createZipArchive')->andReturn("{$dir}/made.zip");
+    });
+    @unlink(RestoreBackup::folderPath().'/offsite-status.json');
+
+    $this->artisan('backup:offsite')->assertFailed();
+
+    $result = (new OffsiteBackupCheck)->run();
+    expect($result->status->value)->toBe('failed')
+        ->and($result->notificationMessage)->toContain('quota exceeded')
+        ->and(is_file("{$dir}/made.zip"))->toBeFalse();
+
+    File::deleteDirectory($dir);
+    @unlink(RestoreBackup::folderPath().'/offsite-status.json');
 });

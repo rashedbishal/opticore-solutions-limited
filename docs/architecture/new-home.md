@@ -12,16 +12,28 @@
 
 ## Where the buttons lead
 
-"Grow your business" (`#startNow`, `parts/startLink.js`) opens `/start-services`; a service button on the film reel opens
-`/start-services#{category}`, with that container open. There is no popup any more. `parts/scrollCue.js` shows the scroll
-indicator while the page is at its start.
+"Grow your business" (`#startNow`, `parts/startLink.js`) opens the services page in place; there is no popup any more. As soon as the button shows, the real
+`/services` page is loaded out of sight in an iframe (`preload()`); pressing the button uncovers that page through a window that starts as the button's own shape and
+grows to the whole screen (650 ms, clip-path). The frame then **stays as the page**: the address changes to `/services` with `pushState` and nothing is reloaded (a
+reload painted a blank page for a moment, a visible blink). The page inside reports where it goes (`start-services/frame.ts`, `postMessage`), so the address bar and
+the title follow it; its plain links that leave (logo, contact, the footer's links) open in the whole window (`target=_top`), so give any new one `target={leaves()}`.
+Back goes through the frame's own steps and then removes the frame, to the home page underneath (kept alive, inert meanwhile); Forward again reloads the page itself.
+The frame is drawn without the page's arrival animation (class `osl-instant`). With reduced motion there is no growing: the page opens by a normal load. The frame is
+same-origin, which the site's `X-Frame-Options: SAMEORIGIN` and CSP allow.
 
-`/start-services` (`pages/StartServices.tsx`) has one tile per active category. A sub service in an opened tile leads to
-`/start-services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): search,
-gallery, overview, included list, the category's Process, Basic / Advanced / Premium packages (company and individual
-prices side by side) and the SSLCommerz payment footer. Texts and prices are stored inside `categories.sub_services` and
-edited under each Capability on the category's edit page. The gallery is a portfolio sub category's work: the one picked
-there, or the one with the same name. Without a gallery the category's animated graphic shows. The sub service's address
-comes from its title, so renaming it changes the address. Choosing a package only marks it for now.
+A service button on the film reel opens `/services/{category}`, with that container open, by a normal load. `parts/scrollCue.js` shows the scroll indicator while the
+page is at its start.
 
-A page listing every price at once is stashed in the Design Lab (`/design-lab/all-services`).
+The services page (`pages/StartServices.tsx`, code in `resources/js/start-services/`, client-rendered) has one tile per active category in CMS order
+(`Category::startServices()`); each category's animated scene and tile colour are chosen on its edit page, or automatically. Opening a category
+(`/services/{category}`, no `#`) shows its sub services; Back closes it. The old `/services/company...`, `/services/individual...` and `/start-services...` addresses redirect.
+
+A sub service leads to `/services/{category}/{sub-service}` (`pages/StartServiceDetail.tsx`, `Category::startServiceDetail()`): search in the header, gallery,
+overview, included list, the category's Process ("How it works"), Basic / Advanced / Premium packages, and a footer (contact details from the website settings, policy
+links, the SSLCommerz payment channels). Its texts are stored inside `categories.sub_services` and edited under each Capability on the category's edit page; **each
+package has one price** (`packages.{tier}.price`; entries saved with the earlier `price_company` / `price_individual` still show the company price, else the
+individual one, see `Category::packagePrice()`). Custom is a quote with no price. Empty fields are left out. The gallery is a portfolio sub category's work: the one
+picked there ("Gallery from"), or the one with the same name; without one the category's animated graphic shows. The sub service's address comes from its title, so
+renaming it changes the address.
+
+A page listing every price at once (`Category::startPriceList()`) is stashed in the Design Lab (`/design-lab/all-services`); `/services/all` leads to `/services`.

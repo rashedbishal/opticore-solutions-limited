@@ -152,7 +152,16 @@ class CategoryController extends Controller
                     'process' => $category->headings['process'] ?? $emptyHeading,
                     'selectedWork' => $category->headings['selectedWork'] ?? $emptyHeading,
                 ],
-                'sub_services' => $category->sub_services ?? [],
+                // each package has one price: older entries (a price for companies, a price for individuals) show theirs here
+                'sub_services' => collect($category->sub_services ?? [])->map(function (array $item): array {
+                    foreach (Category::PACKAGE_TIERS as $tier) {
+                        if (isset($item['packages'][$tier]) && is_array($item['packages'][$tier])) {
+                            $item['packages'][$tier]['price'] = Category::packagePrice($item, $tier);
+                        }
+                    }
+
+                    return $item;
+                })->all(),
                 'reasons' => $category->reasons ?? [],
                 'process' => $category->process ?? [],
                 'floating_card_enabled' => $category->floating_card_enabled,

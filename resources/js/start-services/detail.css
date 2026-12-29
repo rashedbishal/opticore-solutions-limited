@@ -268,30 +268,6 @@
     font-size: 1.25em;
 }
 
-.osd-both {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6em;
-    margin: 0;
-}
-
-.osd-both dt {
-    color: var(--slate);
-    font-size: 0.85em;
-}
-
-.osd-both dd {
-    margin: 0;
-}
-
-.osd-both .osd-price {
-    font-size: 1.5em;
-}
-
-.osd-both .osd-price[data-none] {
-    font-size: 1.1em;
-}
-
 .osd-terms {
     display: flex;
     flex-wrap: wrap;
