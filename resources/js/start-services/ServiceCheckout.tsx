@@ -197,6 +197,39 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
     };
 
     // ---- SSLCommerz ----
+    // The widget script is added once the page has loaded (as in the invest-alliance-builders checkout), so it is ready at the
+    // click; handlePay loads it itself if the click comes first.
+    useEffect(() => {
+        const load = () => {
+            if (
+                sslScriptLoaded.current ||
+                document.querySelector('script[data-sslcz]')
+            ) {
+                return;
+            }
+
+            const script = document.createElement('script');
+
+            script.src = `${sslEmbedScriptUrl}?${Math.random().toString(36).substring(7)}`;
+            script.dataset.sslcz = '1';
+            script.onload = () => {
+                sslScriptLoaded.current = true;
+            };
+            script.onerror = () => script.remove();
+            document.body.appendChild(script);
+        };
+
+        if (document.readyState === 'complete') {
+            load();
+
+            return;
+        }
+
+        window.addEventListener('load', load);
+
+        return () => window.removeEventListener('load', load);
+    }, [sslEmbedScriptUrl]);
+
     const handlePay = () => {
         if (isProcessing) {
             return;
@@ -237,6 +270,7 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
         const script = document.createElement('script');
 
         script.src = `${sslEmbedScriptUrl}?${Math.random().toString(36).substring(7)}`;
+        script.dataset.sslcz = '1';
         script.onload = () => {
             sslScriptLoaded.current = true;
             setTimeout(clickAndRelease, 300);
@@ -667,17 +701,20 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
                                 </p>
                             )}
 
-                            {/* The hidden button SSLCommerz's script listens to. */}
+                            {/* The hidden button SSLCommerz's script listens to: the same attributes as the invest-alliance-builders checkout
+                                (token, postdata, order, and the endpoint as a full address); the postdata is set at the click. */}
                             <button
                                 ref={sslButton}
                                 id="sslczPayBtn"
                                 type="button"
-                                className="osc-sr"
+                                style={{ display: 'none' }}
                                 aria-hidden="true"
                                 tabIndex={-1}
                                 {...({
-                                    endpoint: '/services/pay-via-ajax',
-                                    order: 'init',
+                                    token: '',
+                                    postdata: '',
+                                    order: ' ',
+                                    endpoint: `${window.location.origin}/services/pay-via-ajax`,
                                 } as Record<string, string>)}
                             />
 

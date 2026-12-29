@@ -29,6 +29,14 @@ use Inertia\Response;
  */
 class ServiceCheckoutController extends Controller
 {
+    /**
+     * SSLCommerz's payment widget script. It is loaded from seamless-epay.sslcommerz.com in both test and live mode, as the
+     * invest-alliance-builders project does: the sandbox address (sandbox.sslcommerz.com/embed.min.js) no longer serves the
+     * file (404), and the widget only opens whatever gateway address our /services/pay-via-ajax answers with, which is the
+     * sandbox's while SSLCZ_TESTMODE is on.
+     */
+    private const EMBED_SCRIPT = 'https://seamless-epay.sslcommerz.com/embed.min.js';
+
     public function __construct(private readonly GooglePaySslCommerz $googlePay) {}
 
     /**
@@ -62,7 +70,7 @@ class ServiceCheckoutController extends Controller
                 'delivery' => (string) $found->delivery,
                 'features' => $found->features ?? [],
             ],
-            'sslEmbedScriptUrl' => config('sslcommerz.embedScriptUrl'),
+            'sslEmbedScriptUrl' => self::EMBED_SCRIPT,
         ]);
     }
 
@@ -115,7 +123,11 @@ class ServiceCheckoutController extends Controller
             'value_d' => '',
         ];
 
-        app(SslCommerzNotification::class)->makePayment($post, 'checkout', 'json');
+        // The library answers with the gateway's reply as a JSON string ({"status":"success","data":<payment page address>}): it
+        // is sent back as it is, which is what the embedded script reads to open the payment window (the older controller prints it).
+        $answer = app(SslCommerzNotification::class)->makePayment($post, 'checkout', 'json');
+
+        return is_array($answer) ? response()->json($answer) : response((string) $answer);
     }
 
     /** Google Pay: charge the service in BDT through SSLCommerz's merchant-hosted API, as GooglePayCheckoutController does. */

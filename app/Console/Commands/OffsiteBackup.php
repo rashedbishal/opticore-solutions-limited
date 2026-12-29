@@ -4,16 +4,15 @@ namespace App\Console\Commands;
 
 use App\Support\Backup\BackupLock;
 use App\Support\Backup\OffsiteBackupStatus;
+use App\Support\Backup\OffsiteStore;
 use App\Support\DatabaseBackupService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
-use Symfony\Component\Process\Process;
 use Throwable;
 
 /**
- * A signed backup of both databases, copied off this server every night (to Google Drive through rclone, whose
- * "crypt" remote scrambles the file before it leaves, so the storage provider only ever holds unreadable data).
+ * A signed backup of both databases, copied off this server every night (to Google Drive through rclone).
  */
 class OffsiteBackup extends Command
 {
@@ -23,9 +22,7 @@ class OffsiteBackup extends Command
 
     public function handle(DatabaseBackupService $databases): int
     {
-        $remote = rtrim((string) config('security.offsite.remote'), '/');
-
-        if ($remote === '') {
+        if (! OffsiteStore::configured()) {
             $this->components->info('No off-site place is set up (OFFSITE_BACKUP_REMOTE is empty), so nothing was done.');
 
             return self::SUCCESS;
@@ -45,11 +42,11 @@ class OffsiteBackup extends Command
             $zip = $databases->withoutTimeLimit()->createZipArchive();
             $name = 'opticore-'.now()->format('Y-m-d_His').'.zip';
 
-            $this->rclone(['copyto', $zip, "{$remote}/{$name}"]);
+            OffsiteStore::put($zip, $name);
             $size = (int) filesize($zip);
 
             // Only after the new copy is safely there: forget the ones older than the keep time.
-            $this->rclone(['delete', $remote, '--include', 'opticore-*.zip', '--min-age', max(2, (int) config('security.offsite.keep_days')).'d']);
+            OffsiteStore::prune();
 
             OffsiteBackupStatus::succeeded($name, $size);
             $this->components->info("Copied {$name} off the server.");
@@ -67,29 +64,6 @@ class OffsiteBackup extends Command
             }
 
             $lock?->release();
-        }
-    }
-
-    /**
-     * @param  array<int, string>  $arguments
-     */
-    private function rclone(array $arguments): void
-    {
-        $binary = (string) config('security.offsite.binary');
-
-        if (! is_executable($binary)) {
-            throw new RuntimeException("rclone is not installed at {$binary}.");
-        }
-
-        $process = new Process([$binary, ...$arguments]);
-        $process->setTimeout(3600);
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            // rclone's own words, without anything that looks like a key or token
-            $said = preg_replace('/(token|secret|password|key)\S*/i', '$1…', trim($process->getErrorOutput().' '.$process->getOutput()));
-
-            throw new RuntimeException('Copying to the off-site place failed: '.mb_substr((string) $said, -300));
         }
     }
 }

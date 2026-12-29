@@ -831,7 +831,7 @@ it('copies a sealed backup to the off-site place, removes old ones there, and ke
     $calls = file($log, FILE_IGNORE_NEW_LINES);
     expect($calls)->toHaveCount(2)
         ->and($calls[0])->toStartWith('copyto '.$dir.'/made.zip drive-crypt:opticore/opticore-')
-        ->and($calls[1])->toBe('delete drive-crypt:opticore --include opticore-*.zip --min-age 14d')
+        ->and($calls[1])->toBe('delete drive-crypt:opticore --include opticore-*.zip --include before-restore-*.zip --min-age 14d')
         ->and(is_file("{$dir}/made.zip"))->toBeFalse()
         ->and(OffsiteBackupStatus::read()['last_error'])->toBeNull()
         ->and(OffsiteBackupStatus::read()['last_success_at'])->not->toBeNull();
@@ -862,4 +862,34 @@ it('records a failed off-site copy and the health check then fails', function ()
 
     File::deleteDirectory($dir);
     @unlink(RestoreBackup::folderPath().'/offsite-status.json');
+});
+
+it('saves the safety copy straight to the off-site place and keeps none on the server, or stops before changing anything', function () {
+    $dir = storage_path('app/private/safety-test-'.uniqid());
+    File::ensureDirectoryExists($dir);
+    $log = "{$dir}/calls.log";
+    file_put_contents("{$dir}/rclone", "#!/bin/sh\necho \"\$@\" >> '{$log}'\n");
+    chmod("{$dir}/rclone", 0755);
+    config(['security.offsite.remote' => 'gdrive:opticore-backups', 'security.offsite.binary' => "{$dir}/rclone"]);
+    $made = "{$dir}/made.zip";
+    file_put_contents($made, 'zip');
+    $this->mock(DatabaseBackupService::class, fn ($mock) => $mock->shouldReceive('createZipArchive')->andReturn($made));
+
+    $keep = new ReflectionMethod(RestoreBackup::class, 'keepSafetyCopy');
+    $path = $keep->invoke(app(RestoreBackup::class));
+
+    $calls = file($log, FILE_IGNORE_NEW_LINES);
+    expect($path)->toBeNull()
+        ->and($calls)->toHaveCount(1)
+        ->and($calls[0])->toStartWith("copyto {$made} gdrive:opticore-backups/before-restore-")
+        ->and(is_file($made))->toBeFalse()
+        ->and(glob(RestoreBackup::folderPath().'/*before-restore*'))->toBe([]);
+
+    // a failing upload stops the restore before anything is touched, and leaves no local file either
+    file_put_contents("{$dir}/rclone", "#!/bin/sh\necho 'quota exceeded' >&2\nexit 1\n");
+    file_put_contents($made, 'zip');
+    expect(fn () => $keep->invoke(app(RestoreBackup::class)))->toThrow(RuntimeException::class, 'nothing was changed');
+    expect(is_file($made))->toBeFalse();
+
+    File::deleteDirectory($dir);
 });

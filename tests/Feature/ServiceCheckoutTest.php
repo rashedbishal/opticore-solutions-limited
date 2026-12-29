@@ -85,17 +85,20 @@ it('starts the SSLCommerz payment for the service price held in the CMS, never t
         $mock->shouldReceive('makePayment')->once()->andReturnUsing(function (array $post) use (&$sent) {
             $sent = $post;
 
-            return [];
+            return '{"status":"success","data":"https://gateway.test/pay"}';
         });
     });
 
     $customer = payingCustomer();
 
-    $this->actingAs($customer)
+    $response = $this->actingAs($customer)
         ->post(route('services.pay'), ['cart_json' => json_encode([
             'currency' => 'USD', 'service_id' => $services['basic']->id, 'price' => '1', 'amount' => 1, 'notes' => 'Make it blue',
         ])])
         ->assertSuccessful();
+
+    // the gateway's reply is passed on as it is: it is what the embedded script reads to open the payment window
+    expect($response->getContent())->toBe('{"status":"success","data":"https://gateway.test/pay"}');
 
     expect($sent['total_amount'])->toBe('500')
         ->and($sent['currency'])->toBe('USD')

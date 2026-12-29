@@ -193,8 +193,10 @@ export default function Restore({
             <p>
                 Backups come from two places: the zip you download under
                 Configuration (upload it below), and the safety copy this screen
-                saves on the server just before every restore, so a restore can
-                be undone. Those saved copies are listed here.
+                saves just before every restore, so a restore can be undone.
+                With the off-site backup set up, that copy goes to Google Drive
+                and is not kept on the server; download it from there and
+                upload it below to undo a restore.
             </p>
             <label className="block">
                 A backup saved on this server

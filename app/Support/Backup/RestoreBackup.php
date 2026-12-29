@@ -35,6 +35,9 @@ class RestoreBackup
     /** How long loading one database may take, in seconds (null: as long as it takes). */
     private ?int $loadSeconds = 900;
 
+    /** Where the data as it was before this restore was saved, for the messages. */
+    private string $safetyWhere = 'the backups saved with this site';
+
     public function __construct(private readonly BackupSeal $seal, private readonly DatabaseBackupService $databases) {}
 
     /**
@@ -159,7 +162,7 @@ class RestoreBackup
                         $this->load($connection, "{$work}/{$label}-database.sql");
                     } catch (RuntimeException $e) {
                         // Each database is all or nothing, but one before this may already be back.
-                        throw $done === [] ? $e : new RuntimeException($e->getMessage().' Already restored: '.implode(', ', $done).'. Restore the "before-restore" backup to put it back.', previous: $e);
+                        throw $done === [] ? $e : new RuntimeException($e->getMessage().' Already restored: '.implode(', ', $done).'. To put it back, restore the safety copy from '.$this->safetyWhere.'.', previous: $e);
                     }
 
                     $done[] = $label;
@@ -178,9 +181,9 @@ class RestoreBackup
                 $wasDown || Artisan::call('up');
             }
 
-            return 'The databases ('.implode(', ', array_keys($parts)).($legacyMeal ? ', meal management' : '').') were restored and brought up to date. The state from just before is saved with the backups.';
+            return 'The databases ('.implode(', ', array_keys($parts)).($legacyMeal ? ', meal management' : '').') were restored and brought up to date. The state from just before is saved in '.$this->safetyWhere.'.';
         } catch (Throwable $e) {
-            // Nothing was replaced yet: the safety copy (a full dump) must not be left lying around. Once something was, it is the way back.
+            // Nothing was replaced yet: a local safety copy (a full dump) must not be left lying around. Once something was, it is the way back.
             if (! $changed && $safety !== null) {
                 File::delete($safety);
             }
@@ -192,11 +195,29 @@ class RestoreBackup
     }
 
     /**
-     * @return string the path of the zip that holds the data as it is now
+     * @return string|null the path of the zip that holds the data as it is now (null: it was saved off the server, see $safetyWhere)
      */
-    private function keepSafetyCopy(): string
+    private function keepSafetyCopy(): ?string
     {
         $made = $this->databases->createZipArchive();
+
+        // With an off-site place set up, the copy goes straight there and nothing stays on this server.
+        if (OffsiteStore::configured()) {
+            $name = 'before-restore-'.now()->format('Y-m-d_His').'.zip';
+
+            try {
+                OffsiteStore::put($made, $name);
+            } catch (Throwable $e) {
+                throw new RuntimeException('The safety copy of the current data could not be saved off the server ('.$e->getMessage().'), so nothing was changed.', previous: $e);
+            } finally {
+                File::delete($made);
+            }
+
+            $this->safetyWhere = "Google Drive, as {$name}";
+
+            return null;
+        }
+
         $target = self::folderPath().'/'.now()->format('Y-m-d_His').'-before-restore-databases.zip';
 
         try {
@@ -310,7 +331,7 @@ class RestoreBackup
         }
 
         if ($failure !== null) {
-            throw new RuntimeException('The databases ('.implode(', ', $done).') were restored, but bringing them up to date failed: '.$failure.' Run "php artisan migrate --force" on the server. The "before-restore" backup is saved with the backups.');
+            throw new RuntimeException('The databases ('.implode(', ', $done).') were restored, but bringing them up to date failed: '.$failure.' Run "php artisan migrate --force" on the server. The state from just before is saved in '.$this->safetyWhere.'.');
         }
     }
 
