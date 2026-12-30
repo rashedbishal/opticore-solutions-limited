@@ -7,7 +7,6 @@ use App\Models\Faq;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use App\Models\SiteSetting;
-use App\Models\Testimonial;
 use App\Support\ConcurrentEdit;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -22,7 +21,6 @@ beforeEach(function () {
  */
 dataset('editable', [
     'FAQ' => [fn () => [Faq::factory()->create(['question' => 'Old?']), fn ($m) => route('admin.faqs.update', $m), ['question' => 'New?', 'answer' => 'A.'], fn ($m) => $m->fresh()->question]],
-    'testimonial' => [fn () => [Testimonial::create(['name' => 'Old', 'company' => 'C', 'role' => 'R', 'description' => 'd']), fn ($m) => route('admin.testimonials.update', $m), ['name' => 'New', 'company' => 'C', 'role' => 'R', 'description' => 'd'], fn ($m) => $m->fresh()->name]],
     'blog' => [fn () => [Blog::factory()->create(['title' => 'Old']), fn ($m) => route('admin.blogs.update', $m), ['title' => 'New', 'category' => 'Conc Cat', 'meta_description' => 'm', 'content' => '<p>x</p>', 'author' => 'A'], fn ($m) => $m->fresh()->title]],
     'category' => [fn () => [Category::factory()->create(['slug' => 'conc-two', 'label' => 'Old']), fn ($m) => route('admin.categories.update', $m), ['label' => 'New'], fn ($m) => $m->fresh()->label]],
     'sub category' => [fn () => [PortfolioSubCategory::factory()->create(['category_slug' => 'conc-cat', 'slug' => 'conc-sub', 'name' => 'Old']), fn ($m) => route('admin.sub-categories.update', $m), ['category_slug' => 'conc-cat', 'name' => 'New', 'slug' => 'conc-sub'], fn ($m) => $m->fresh()->name]],
@@ -74,13 +72,10 @@ it('sees a change made by someone else in between', function () {
 
 it('gives the rows of the list pages their version too, because their Edit pop-ups save with it', function () {
     $faq = Faq::factory()->create();
-    $testimonial = Testimonial::create(['name' => 'N', 'company' => 'C', 'role' => 'R', 'description' => 'd']);
     $blog = Blog::factory()->create();
 
     $this->get(route('admin.faqs.index'))
         ->assertInertia(fn (Assert $page) => $page->where('faqs.data.0.version', ConcurrentEdit::version($faq)));
-    $this->get(route('admin.testimonials.index'))
-        ->assertInertia(fn (Assert $page) => $page->where('testimonials.data.0.version', ConcurrentEdit::version($testimonial)));
     $this->get(route('admin.blogs.index'))
         ->assertInertia(fn (Assert $page) => $page->where('blogs.data.0.version', ConcurrentEdit::version($blog)));
 });

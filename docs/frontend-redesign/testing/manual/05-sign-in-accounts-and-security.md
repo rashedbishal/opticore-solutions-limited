@@ -48,7 +48,7 @@ Signed in as: mother admin, staff. Start at: /admin/login, /staff/login
 
 | Mark | Test | Do this | You should see | |
 | :-: | --- | --- | --- | --- |
-| ☐ | 5.3.1 | Sign in to the CMS | "Authentication Successful"; Proceed opens the sections |  |
+| ☐ | 5.3.1 | Sign in to the CMS | The sections open straight away (no static intro, no confirmation window) |  |
 | ☐ | 5.3.2 | Use a wrong password | The failure message; it can be closed; the email address stays |  |
 | ☐ | 5.3.3 | Fail until the account is locked | A clear message; the account is under Locked accounts in the CMS |  |
 | ☐ | 5.3.4 | Sign in to the staff portal | Staff home opens and your working day has started |  |

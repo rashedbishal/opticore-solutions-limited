@@ -54,10 +54,6 @@ export async function fillSignIn(page: Page, area: Area) {
     await form.locator('input[type=password]').fill(PASSWORD ?? '');
     await form.locator('button[type=submit]').click();
 
-    if (area === 'admin') {
-        await page.getByRole('button', { name: 'Proceed' }).click();
-    }
-
     await page.waitForURL((url) => !url.pathname.includes('login'));
 }
 

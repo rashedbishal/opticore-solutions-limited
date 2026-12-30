@@ -1208,7 +1208,6 @@ export function initLiquidButton(button, backdrop, opts = {}) {
                 g2d.restore();
             });
         if (window.ocDrawReveal) window.ocDrawReveal(g2d, sx0, sy0); // and the sprout view (initSproutReveal)
-        if (window.ocDrawClients) window.ocDrawClients(g2d, sx0, sy0); // and the Clients Success section over it
 
         gl.viewport(0, 0, pw, ph);
         const ox = r.left + r.width / 2,

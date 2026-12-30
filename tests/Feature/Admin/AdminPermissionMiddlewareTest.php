@@ -39,7 +39,6 @@ it('grants access to every section when full access is enabled', function () {
     $admin = Admin::factory()->fullAccess()->create();
 
     $this->actingAs($admin, 'admin')->get(route('admin.brands.index'))->assertSuccessful();
-    $this->actingAs($admin, 'admin')->get(route('admin.testimonials.index'))->assertSuccessful();
     $this->actingAs($admin, 'admin')->get(route('admin.faqs.index'))->assertSuccessful();
 });
 
@@ -47,7 +46,6 @@ it('grants the mother admin access to every section regardless of permissions', 
     $mother = Admin::factory()->create();
 
     $this->actingAs($mother, 'admin')->get(route('admin.brands.index'))->assertSuccessful();
-    $this->actingAs($mother, 'admin')->get(route('admin.testimonials.index'))->assertSuccessful();
     $this->actingAs($mother, 'admin')->get(route('admin.users.index'))->assertSuccessful();
 });
 

@@ -55,10 +55,6 @@ async function signIn(context, [url, email]) {
     await form.locator('input[type=password]').fill(PASSWORD);
     await form.locator('button[type=submit]').click();
 
-    if (url === '/admin/login') {
-        await page.getByRole('button', { name: 'Proceed' }).click();
-    }
-
     await page.waitForURL((u) => !u.pathname.includes('login'));
     await page.close();
 }

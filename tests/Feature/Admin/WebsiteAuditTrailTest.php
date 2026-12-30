@@ -11,7 +11,6 @@ use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use App\Models\SiteSetting;
-use App\Models\Testimonial;
 
 /**
  * Every create, change and removal in the Website section is written to the audit trail, with who did it.
@@ -47,11 +46,7 @@ it('logs who created, changed and removed an FAQ', function () {
         ->and($row->new_values['question'] ?? null)->toBe('Q2?');
 });
 
-it('logs a testimonial, a brand, a blog and a category', function () {
-    $this->post(route('admin.testimonials.store'), ['name' => 'N', 'company' => 'C', 'role' => 'R', 'description' => 'Great.'])->assertSessionHasNoErrors();
-    $testimonial = Testimonial::firstOrFail();
-    $this->delete(route('admin.testimonials.destroy', $testimonial));
-
+it('logs a brand, a blog and a category', function () {
     $this->post(route('admin.brands.store'), ['name' => 'Acme'])->assertSessionHasNoErrors();
     $brand = Brand::firstOrFail();
     $this->delete(route('admin.brands.destroy', $brand));
@@ -66,8 +61,7 @@ it('logs a testimonial, a brand, a blog and a category', function () {
     $fresh = Category::where('slug', 'fresh-one')->firstOrFail();
     $this->delete(route('admin.categories.destroy', $fresh));
 
-    expect(logged(Testimonial::class, 'created'))->toBe(1)->and(logged(Testimonial::class, 'deleted'))->toBe(1)
-        ->and(logged(Brand::class, 'created'))->toBe(1)->and(logged(Brand::class, 'deleted'))->toBe(1)
+    expect(logged(Brand::class, 'created'))->toBe(1)->and(logged(Brand::class, 'deleted'))->toBe(1)
         ->and(logged(Blog::class, 'updated'))->toBe(1)->and(logged(Blog::class, 'deleted'))->toBe(1)
         ->and(logged(Category::class, 'created', (string) $fresh->id))->toBe(1)
         ->and(logged(Category::class, 'deleted', (string) $fresh->id))->toBe(1);

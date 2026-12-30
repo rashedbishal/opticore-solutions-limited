@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, useForm, router } from '@inertiajs/react';
 import {
+    AlertTriangle,
     Trash2,
     Edit,
     X,
@@ -10,7 +11,7 @@ import {
     Image as ImageIcon,
     Loader2,
 } from 'lucide-react';
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import CmsModal from '@/components/Admin/CmsModal';
@@ -21,6 +22,8 @@ interface Brand {
     id: number;
     name: string;
     logo_path: string | null;
+    logo_status: 'processing' | 'failed' | null;
+    logo_error: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -48,6 +51,22 @@ export default function BrandIndex({ brands }: Props) {
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
+
+    // while a logo is being converted, look again every few seconds
+    const converting = brands.data.some((b) => b.logo_status === 'processing');
+
+    useEffect(() => {
+        if (!converting) {
+            return;
+        }
+
+        const timer = setInterval(
+            () => router.reload({ only: ['brands'] }),
+            3000,
+        );
+
+        return () => clearInterval(timer);
+    }, [converting]);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const [deleteName, setDeleteName] = useState('');
     const requestDelete = (action: () => void, name = '') => {
@@ -97,6 +116,15 @@ export default function BrandIndex({ brands }: Props) {
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+
+        if (file && file.size > 20 * 1024 * 1024) {
+            setErrorMessages([
+                `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
+            ]);
+            e.target.value = '';
+
+            return;
+        }
 
         if (file) {
             setData('logo', file);
@@ -201,21 +229,45 @@ export default function BrandIndex({ brands }: Props) {
                                     className="border-b border-white/4 transition-colors last:border-0 hover:bg-violet-500/5"
                                 >
                                     <td className="px-6 py-4 whitespace-nowrap">
-                                        {brand.logo_path ? (
-                                            <div className="h-8 w-8 overflow-hidden rounded-lg border border-white/10 bg-black/40 p-1">
-                                                <img
-                                                    src={brand.logo_path}
-                                                    alt={brand.name}
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    className="h-full w-full object-contain"
-                                                />
-                                            </div>
-                                        ) : (
-                                            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/5 bg-zinc-800/50 text-zinc-600">
-                                                <ImageIcon className="h-4 w-4" />
-                                            </div>
-                                        )}
+                                        <div className="flex items-center gap-3">
+                                            {brand.logo_path ? (
+                                                <div className="h-8 w-8 overflow-hidden rounded-lg border border-white/10 bg-black/40 p-1">
+                                                    <img
+                                                        src={brand.logo_path}
+                                                        alt={brand.name}
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                        className="h-full w-full object-contain"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/5 bg-zinc-800/50 text-zinc-600">
+                                                    <ImageIcon className="h-4 w-4" />
+                                                </div>
+                                            )}
+                                            {brand.logo_status ===
+                                                'processing' && (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-amber-400 uppercase">
+                                                    <Loader2 className="h-3 w-3 animate-spin" />{' '}
+                                                    Processing
+                                                </span>
+                                            )}
+                                            {brand.logo_status === 'failed' && (
+                                                <span
+                                                    title={
+                                                        brand.logo_error ??
+                                                        'The logo could not be converted.'
+                                                    }
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-red-400 uppercase"
+                                                >
+                                                    <AlertTriangle className="h-3 w-3" />{' '}
+                                                    Failed
+                                                    {brand.logo_error
+                                                        ? `: ${brand.logo_error}`
+                                                        : ''}
+                                                </span>
+                                            )}
+                                        </div>
                                     </td>
                                     <td className="px-6 py-4 text-sm font-medium whitespace-nowrap text-white">
                                         {brand.name}
@@ -380,7 +432,9 @@ export default function BrandIndex({ brands }: Props) {
                                             Click to upload logo
                                         </p>
                                         <p className="mt-1 text-xs text-zinc-500">
-                                            SVG, PNG, JPG (max. 2MB)
+                                            Any picture format, SVG too (max.
+                                            20MB). It is converted in the
+                                            background.
                                         </p>
                                     </div>
                                 )}

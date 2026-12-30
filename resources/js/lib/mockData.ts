@@ -1,4 +1,4 @@
-import type { PortfolioItem, Testimonial } from '@/types';
+import type { PortfolioItem } from '@/types';
 
 export const mockPortfolios: PortfolioItem[] = [
     {
@@ -88,36 +88,5 @@ export const mockPortfolios: PortfolioItem[] = [
         alt: 'App design on a smartphone',
         description:
             'Intuitive mobile application design for a fintech company.',
-    },
-];
-
-export const mockTestimonials: Testimonial[] = [
-    {
-        name: 'Sarah Johnson',
-        role: 'Marketing Director',
-        company: 'Vortex Tech',
-        quote: 'Opticore transformed our brand identity into something truly world-class. Their attention to detail is unmatched.',
-        icon: 'https://i.pravatar.cc/150?u=sarah',
-    },
-    {
-        name: 'Michael Chen',
-        role: 'CEO',
-        company: 'Lumina Labs',
-        quote: 'The 3D production work they did for our product launch was breathtaking. It really set us apart from the competition.',
-        icon: 'https://i.pravatar.cc/150?u=michael',
-    },
-    {
-        name: 'Elena Rodriguez',
-        role: 'Creative Lead',
-        company: 'Aura Design',
-        quote: 'Working with Opticore is a seamless experience. They understand the vision and deliver beyond expectations every time.',
-        icon: 'https://i.pravatar.cc/150?u=elena',
-    },
-    {
-        name: 'David Smith',
-        role: 'Founder',
-        company: 'Growth Engine',
-        quote: 'Our website conversion rate doubled after the redesign. The UX is incredibly polished and professional.',
-        icon: 'https://i.pravatar.cc/150?u=david',
     },
 ];

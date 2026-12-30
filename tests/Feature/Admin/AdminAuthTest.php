@@ -50,11 +50,7 @@ it('authenticates admin with correct credentials', function () {
         'email' => $admin->email,
         'password' => 'correct-pass',
     ])
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Auth/Login')
-            ->where('successName', $admin->name)
-        );
+        ->assertRedirect('/admin');
 
     $this->assertAuthenticatedAs($admin, 'admin');
 });

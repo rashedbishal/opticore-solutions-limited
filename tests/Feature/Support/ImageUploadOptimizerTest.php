@@ -10,7 +10,7 @@ it('resizes an oversized upload and converts it to webp', function () {
 
     $file = UploadedFile::fake()->image('big.jpg', 3000, 2000);
 
-    $path = ImageUploadOptimizer::store($file, 'testimonials', 300);
+    $path = ImageUploadOptimizer::store($file, 'brands', 300);
 
     expect($path)->toEndWith('.webp');
     Storage::disk('public')->assertExists($path);
@@ -25,7 +25,7 @@ it('never upscales an image smaller than the target dimension', function () {
 
     $file = UploadedFile::fake()->image('small.jpg', 100, 80);
 
-    $path = ImageUploadOptimizer::store($file, 'testimonials', 300);
+    $path = ImageUploadOptimizer::store($file, 'brands', 300);
 
     $image = ImageManager::gd()->read(Storage::disk('public')->path($path));
     expect($image->width())->toBe(100)->and($image->height())->toBe(80);
@@ -47,7 +47,7 @@ it('passes gif uploads through untouched to preserve animation', function () {
 
     $gif = UploadedFile::fake()->image('anim.gif', 500, 500);
 
-    $path = ImageUploadOptimizer::store($gif, 'testimonials', 300);
+    $path = ImageUploadOptimizer::store($gif, 'brands', 300);
 
     expect($path)->toEndWith('.gif');
 });

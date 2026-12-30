@@ -49,11 +49,7 @@ class LoginController extends Controller
             RateLimiter::clear(md5('admin-login'.$email.'|'.$request->ip()));
             RateLimiter::clear(md5('admin-login'.'account:'.$email));
 
-            $admin = Auth::guard('admin')->user();
-
-            return Inertia::render('Admin/Auth/Login', [
-                'successName' => $admin->name,
-            ]);
+            return redirect()->intended('/admin');
         }
 
         return back()->withErrors([

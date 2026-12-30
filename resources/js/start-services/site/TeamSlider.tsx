@@ -14,7 +14,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 export interface Member {
     name: string;
     role: string;
-    photo?: string;
+    photo?: string | null;
 }
 
 export function TeamSlider({ team }: { team: Member[] }) {
@@ -91,8 +91,8 @@ export function TeamSlider({ team }: { team: Member[] }) {
                 onReachEnd={read}
                 onBreakpoint={read}
             >
-                {team.map((member) => (
-                    <SwiperSlide tag="li" key={member.name}>
+                {team.map((member, index) => (
+                    <SwiperSlide tag="li" key={`${index}-${member.name}`}>
                         <div className="osp-face">
                             {member.photo ? (
                                 <img

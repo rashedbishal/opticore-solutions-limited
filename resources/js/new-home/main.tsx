@@ -1,9 +1,4 @@
-import type {
-    BrandLogo,
-    ClientCase,
-    HomeVideos,
-    ServiceButton,
-} from './NewHome';
+import type { BrandLogo, HomeVideos, ServiceButton } from './NewHome';
 import { createRoot } from 'react-dom/client';
 import './home.css';
 import NewHome from './NewHome';
@@ -37,15 +32,6 @@ if (root) {
         // (unreadable: the logo area then stays empty)
     }
 
-    let testimonials: ClientCase[] = [];
-
-    try {
-        const parsed = JSON.parse(root.dataset.testimonials ?? '[]');
-        testimonials = Array.isArray(parsed) ? parsed : [];
-    } catch {
-        // (unreadable: the Clients Success section is then left out)
-    }
-
     // the signed-in customer, for the round account button at the corner (null for a visitor)
     let user: { name: string } | null = null;
 
@@ -61,7 +47,6 @@ if (root) {
             videos={videos}
             services={services}
             brands={brands}
-            testimonials={testimonials}
             user={user}
         />,
     );

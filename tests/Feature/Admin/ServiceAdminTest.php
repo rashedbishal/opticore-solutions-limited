@@ -1,10 +1,17 @@
 <?php
 
+use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Admin;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
+use App\Models\ServiceField;
+use App\Models\ServicePreview;
+use App\Support\Media\PortfolioMediaConverter;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -215,4 +222,58 @@ it('lets the name of a deleted service be used again', function () {
         ->assertSessionHasNoErrors();
 
     expect(Service::where('slug', 'video-editing')->count())->toBe(1);
+});
+
+it('takes a service preview of any picture or video format and converts it in the background', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    Queue::fake();
+
+    $response = $this->actingAs($this->editor, 'admin')->postJson(route('admin.services.previews'), ['file' => UploadedFile::fake()->create('photo.heic', 100, 'image/heic')])->assertSuccessful();
+    $id = $response->json('id');
+
+    expect($response->json('status'))->toBe('processing')->and($response->json('url'))->toBeNull();
+    Queue::assertPushed(ConvertPortfolioMedia::class, fn ($job) => $job->target === 'preview' && $job->id === $id);
+
+    $this->actingAs($this->editor, 'admin')->postJson(route('admin.services.previews'), ['file' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')])->assertUnprocessable();
+    $this->actingAs($this->editor, 'admin')->getJson(route('admin.services.previews.status', $id))->assertSuccessful()->assertJson(['id' => $id, 'status' => 'processing']);
+});
+
+it('converts a service preview picture and gives its address when it is ready', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+    $source = UploadedFile::fake()->image('p.png', 1400, 900)->store('portfolio-media/uploads', 'local');
+    $preview = ServicePreview::create(['kind' => 'image', 'status' => 'processing', 'source_path' => $source]);
+
+    (new ConvertPortfolioMedia('preview', $preview->id, $source))->handle(app(PortfolioMediaConverter::class));
+
+    $preview->refresh();
+    expect($preview->status)->toBe('ready')->and($preview->path)->toStartWith('service-previews/')->and($preview->url())->not->toBeNull();
+    Storage::disk('public')->assertExists($preview->path);
+    Storage::disk('local')->assertMissing($source);
+})->skip(fn () => ! is_file((string) exec('command -v ffmpeg')), 'ffmpeg is not installed.');
+
+it('deletes service previews nothing uses any more, and keeps the ones a form still shows', function () {
+    Storage::fake('public');
+    $service = serviceFor($this->category);
+    $kept = UploadedFile::fake()->image('a.webp')->store('service-previews', 'public');
+    $gone = UploadedFile::fake()->image('b.webp')->store('service-previews', 'public');
+    $fresh = UploadedFile::fake()->image('c.webp')->store('service-previews', 'public');
+    $old = now()->subDay();
+    $keptRow = ServicePreview::create(['kind' => 'image', 'status' => 'ready', 'path' => $kept]);
+    $goneRow = ServicePreview::create(['kind' => 'image', 'status' => 'ready', 'path' => $gone]);
+    $freshRow = ServicePreview::create(['kind' => 'image', 'status' => 'ready', 'path' => $fresh]);
+    ServicePreview::query()->whereIn('id', [$keptRow->id, $goneRow->id])->update(['created_at' => $old]);
+
+    ServiceField::create([
+        'service_id' => $service->id, 'key' => 'style', 'label' => 'Style', 'type' => 'choice', 'position' => 0,
+        'options' => [['value' => 'a', 'label' => 'A', 'preview_url' => Storage::disk('public')->url($kept)]],
+    ]);
+
+    ServicePreview::prune();
+
+    Storage::disk('public')->assertExists($kept);
+    Storage::disk('public')->assertMissing($gone);
+    Storage::disk('public')->assertExists($fresh);
+    expect(ServicePreview::query()->whereKey($goneRow->id)->exists())->toBeFalse()->and(ServicePreview::query()->whereKey($freshRow->id)->exists())->toBeTrue();
 });

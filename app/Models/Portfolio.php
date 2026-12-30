@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +21,16 @@ class Portfolio extends Model
         'media_type',
         'youtube_video_id',
         'alt',
+        'status',
+        'error',
+        'source_path',
     ];
+
+    /** Only finished items: one still being converted, or that failed, is not shown to visitors. */
+    public function scopeReady(Builder $query): Builder
+    {
+        return $query->where('status', 'ready');
+    }
 
     protected static function booted(): void
     {

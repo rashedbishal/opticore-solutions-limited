@@ -29,8 +29,6 @@ Signed in as: visitor. Start at: /
 |  ☐   | 4.2.2 | Watch the swarm of tiles                                             | Tiles fly in, play and change without flicker                      | **Hand** |
 |  ☐   | 4.2.3 | Press each of the six service buttons                                | The matching services or videos are shown                          |          |
 |  ☐   | 4.2.4 | Compare the service names and icons with Categories in the CMS       | The same names, icons and order                                    |          |
-|  ☐   | 4.2.5 | Read the Clients Success cards                                       | They match Testimonials in the CMS; long quotes fit                |          |
-|  ☐   | 4.2.6 | Switch off a testimonial or a video in the CMS, reload the home page | It is gone from the home page                                      |          |
 |  ☐   | 4.2.7 | Leave the home page open for ten minutes                             | Still smooth; the computer does not get hot or loud                | **Hand** |
 
 ## 4.3 Home page: Grow with us

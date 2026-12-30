@@ -8,7 +8,6 @@ use App\Models\ClientReview;
 use App\Models\Faq;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
-use App\Models\Testimonial;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -40,7 +39,6 @@ $pages = [
     'blogs' => [fn (int $n) => Blog::factory()->count($n)->create(), 'admin.blogs.index'],
     'faqs' => [fn (int $n) => Faq::factory()->count($n)->create(), 'admin.faqs.index'],
     'brands' => [fn (int $n) => Brand::factory()->count($n)->create(), 'admin.brands.index'],
-    'testimonials' => [fn (int $n) => collect(range(1, $n))->each(fn ($i) => Testimonial::create(['name' => "N$i", 'company' => 'C', 'role' => 'R', 'description' => 'd'])), 'admin.testimonials.index'],
     'sub categories' => [fn (int $n) => PortfolioSubCategory::factory()->count($n)->create(['category_slug' => 'qc-cat']), 'admin.sub-categories.index'],
     'services' => [function (int $n) {
         $sub = PortfolioSubCategory::factory()->create(['category_slug' => 'qc-cat']);

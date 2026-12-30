@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
-import { termsSections } from '@/lib/site';
 import { LegalPage } from '@/start-services/site/LegalPage';
 
-export default function TermsConditions() {
+export default function TermsConditions({
+    sections,
+}: {
+    sections: { id: string; title: string; body: string[] }[];
+}) {
     return (
         <>
             <Head>
@@ -17,7 +20,7 @@ export default function TermsConditions() {
                     content="Terms & Conditions — Opticore Solutions Limited"
                 />
             </Head>
-            <LegalPage title="Terms & Conditions" sections={termsSections} />
+            <LegalPage title="Terms & Conditions" sections={sections} />
         </>
     );
 }

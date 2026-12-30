@@ -73,28 +73,8 @@ export const LOGO_FRAMES_PER_ROW = 18;
 /** The frames every part after the logos is moved on by, for this start's number of logos (0 for 20 or fewer). */
 export let LOGO_EXTRA_FRAMES = 0;
 
-// The Clients Success cards from the CMS (Admin > Testimonials, active ones in the CMS order): company, description, name and
-// role. Empty: the whole section is left out. With 3 or more cards the scroll moves them along, one after another
-// (CLIENT_CARD_FRAMES for them); with 1 or 2 they simply stand side by side.
-export let CLIENT_CASES = [];
-export const CLIENT_FRAMES_PER_CARD = 20;
-export let CLIENT_CARD_FRAMES = 0;
-
-// The Clients Success section is switched off (the project lead's order, 2026-12-29): after "Make your sales grow"
-// the page starts again from the top. Set this to true to bring the section back (the CMS cards are kept).
-export const SHOW_CLIENTS_SECTION = false;
-
-export function beginStart(videos, services, brands, testimonials) {
+export function beginStart(videos, services, brands) {
     cleanups = [];
-    CLIENT_CASES = SHOW_CLIENTS_SECTION
-        ? (Array.isArray(testimonials) ? testimonials : []).filter(
-              (t) => t && t.description,
-          )
-        : [];
-    CLIENT_CARD_FRAMES =
-        CLIENT_CASES.length >= 3
-            ? (CLIENT_CASES.length - 1) * CLIENT_FRAMES_PER_CARD
-            : 0;
     BRAND_LOGOS = (Array.isArray(brands) ? brands : []).filter(
         (b) => b && b.logo,
     );

@@ -5,14 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreBlogRequest;
 use App\Http\Requests\UpdateBlogRequest;
+use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Support\ConcurrentEdit;
-use App\Support\ImageUploadOptimizer;
+use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -57,16 +60,23 @@ class BlogController extends Controller
 
         $validated['slug'] = Str::slug($validated['title']).'-'.uniqid();
 
-        if ($request->hasFile('image')) {
-            $path = ImageUploadOptimizer::store($request->file('image'), 'blogs', 1600);
-            $validated['image'] = Storage::url($path);
-        }
+        unset($validated['image']);
+        $cover = $request->hasFile('image') ? $this->checkedCover($request->file('image')) : null;
 
         $blog = Blog::create($validated);
+
+        if ($cover) {
+            $this->convertCover($blog, $cover);
+        }
 
         Cache::forget('blog.index');
         Cache::forget("blog.show.{$blog->slug}");
         Cache::forget('sitemap.xml');
+
+        // (a cover image was uploaded: stay with the blog, where its status shows)
+        if ($cover) {
+            return redirect()->route('admin.blogs.edit', $blog)->with('success', 'Blog created. The cover image is being converted; it shows when it is Ready.');
+        }
 
         return redirect()->route('admin.blogs.index')->with('success', 'Blog created.');
     }
@@ -86,29 +96,40 @@ class BlogController extends Controller
         $validated = $request->validated();
 
         // No new file means keep the current picture, not clear it
-        unset($validated['image']);
+        unset($validated['image'], $validated['remove_image']);
 
-        if ($request->hasFile('image')) {
-            // Delete old image
-            $this->deleteImage($blog->image);
-
-            $path = ImageUploadOptimizer::store($request->file('image'), 'blogs', 1600);
-            $validated['image'] = Storage::url($path);
-        }
+        $cover = $request->hasFile('image') ? $this->checkedCover($request->file('image')) : null;
+        $removeCover = ! $cover && $request->boolean('remove_image');
 
         $blog->update($validated);
+
+        if ($cover) {
+            $this->convertCover($blog, $cover);
+        } elseif ($removeCover) {
+            $this->removeCover($blog);
+        }
 
         Cache::forget('blog.index');
         Cache::forget("blog.show.{$blog->slug}");
         Cache::forget('sitemap.xml');
+
+        // (a cover image uploaded or removed: stay here, where its status shows)
+        if ($cover || $removeCover) {
+            return redirect()->route('admin.blogs.edit', $blog)
+                ->with('success', $cover ? 'Blog updated. The cover image is being converted; it shows when it is Ready.' : 'Blog updated. The cover image was removed.');
+        }
 
         return redirect()->route('admin.blogs.index')->with('success', 'Blog updated.');
     }
 
     public function destroy(Blog $blog): RedirectResponse
     {
-        // Delete associated image
+        // Delete associated image (and an upload still waiting to be converted)
         $this->deleteImage($blog->image);
+
+        if ($blog->image_source) {
+            Storage::disk('local')->delete($blog->image_source);
+        }
 
         $blog->delete();
 
@@ -117,5 +138,44 @@ class BlogController extends Controller
         Cache::forget('sitemap.xml');
 
         return back()->with('success', 'Blog deleted.');
+    }
+
+    /** The cover must be a picture (of any format but SVG); anything else is refused. */
+    private function checkedCover(UploadedFile $file): UploadedFile
+    {
+        if (PortfolioMediaConverter::kindOf($file, 'image') !== PortfolioMediaConverter::IMAGE) {
+            throw ValidationException::withMessages(['image' => 'The cover image must be a picture, not a video.']);
+        }
+
+        return $file;
+    }
+
+    /** Keeps the upload and queues its conversion; the old cover stays until the new one is Ready. */
+    private function convertCover(Blog $blog, UploadedFile $file): void
+    {
+        // (a replaced upload that is still waiting is no longer needed)
+        if ($blog->image_source) {
+            Storage::disk('local')->delete($blog->image_source);
+        }
+
+        $source = PortfolioMediaConverter::keepUpload($file);
+        $blog->update(['image_status' => 'processing', 'image_error' => null, 'image_source' => $source]);
+
+        ConvertPortfolioMedia::dispatch(ConvertPortfolioMedia::BLOG, $blog->id, $source)->afterCommit();
+    }
+
+    /** Takes the cover away (and any conversion still waiting). */
+    private function removeCover(Blog $blog): void
+    {
+        $image = $blog->image;
+        $waiting = $blog->image_source;
+
+        $blog->update(['image' => null, 'image_status' => null, 'image_error' => null, 'image_source' => null]);
+
+        $this->deleteImage($image);
+
+        if ($waiting) {
+            Storage::disk('local')->delete($waiting);
+        }
     }
 }

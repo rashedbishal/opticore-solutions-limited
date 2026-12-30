@@ -228,7 +228,6 @@ foreach ($users as $i => $u) {
     $put('chat_messages', ['chat_session_id' => $cs, 'sender' => 'user', 'content' => 'How much does a wedding film cost?']);
     $put('chat_messages', ['chat_session_id' => $cs, 'sender' => 'bot', 'content' => $lorem]);
     $put('subscriptions', ['email' => "a.rather.long.subscriber.address.{$i}@example.test"]);
-    $put('testimonials', ['name' => $u->name, 'company' => 'Bengal International Trading & Logistics', 'role' => 'Head of Marketing', 'description' => Str::limit($lorem, 150, ''), 'is_active' => true]);
 }
 Contact::factory()->count(8)->create();
 Faq::factory()->count(8)->create();

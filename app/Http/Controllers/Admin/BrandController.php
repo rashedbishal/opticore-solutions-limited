@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Brand;
-use App\Support\ImageUploadOptimizer;
+use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class BrandController extends Controller
@@ -23,15 +26,17 @@ class BrandController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:brands,name',
-            'logo' => ['nullable', 'image:allow_svg', 'max:2048'],
+            'logo' => ['nullable', 'file'],
         ]);
 
-        if ($request->hasFile('logo')) {
-            $path = ImageUploadOptimizer::store($request->file('logo'), 'brands', 400, convertAll: true);
-            $validated['logo_path'] = '/storage/'.$path;
-        }
+        unset($validated['logo']);
+        $logo = $request->hasFile('logo') ? $this->checkedLogo($request->file('logo')) : null;
 
-        Brand::create($validated);
+        $brand = Brand::create($validated);
+
+        if ($logo) {
+            $this->convertLogo($brand, $logo);
+        }
 
         Cache::forget('home.brands');
         Cache::forget(Brand::NEW_HOME_CACHE_KEY);
@@ -44,21 +49,18 @@ class BrandController extends Controller
         // Inertia sends multipart/form-data as POST with _method=PUT
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:brands,name,'.$brand->id,
-            'logo' => ['nullable', 'image:allow_svg', 'max:2048'],
+            'logo' => ['nullable', 'file'],
         ]);
 
-        if ($request->hasFile('logo')) {
-            // Delete old logo
-            if ($brand->logo_path) {
-                $oldPath = str_replace('/storage/', '', $brand->logo_path);
-                Storage::disk('public')->delete($oldPath);
-            }
-
-            $path = ImageUploadOptimizer::store($request->file('logo'), 'brands', 400, convertAll: true);
-            $validated['logo_path'] = '/storage/'.$path;
-        }
+        unset($validated['logo']);
+        $logo = $request->hasFile('logo') ? $this->checkedLogo($request->file('logo')) : null;
 
         $brand->update($validated);
+
+        // (the old logo is deleted when the new one is Ready)
+        if ($logo) {
+            $this->convertLogo($brand, $logo);
+        }
 
         Cache::forget('home.brands');
         Cache::forget(Brand::NEW_HOME_CACHE_KEY);
@@ -73,11 +75,40 @@ class BrandController extends Controller
             Storage::disk('public')->delete($oldPath);
         }
 
+        // (an upload still waiting to be converted)
+        if ($brand->logo_source) {
+            Storage::disk('local')->delete($brand->logo_source);
+        }
+
         $brand->delete();
 
         Cache::forget('home.brands');
         Cache::forget(Brand::NEW_HOME_CACHE_KEY);
 
         return back()->with('success', 'Brand deleted successfully.');
+    }
+
+    /** The logo must be a picture (SVG too, as before); anything else is refused. */
+    private function checkedLogo(UploadedFile $file): UploadedFile
+    {
+        if (PortfolioMediaConverter::kindOf($file, 'logo', allowSvg: true) !== PortfolioMediaConverter::IMAGE) {
+            throw ValidationException::withMessages(['logo' => 'The logo must be a picture, not a video.']);
+        }
+
+        return $file;
+    }
+
+    /** Keeps the upload and queues its conversion; the old logo stays until the new one is Ready. */
+    private function convertLogo(Brand $brand, UploadedFile $file): void
+    {
+        // (a replaced upload that is still waiting is no longer needed)
+        if ($brand->logo_source) {
+            Storage::disk('local')->delete($brand->logo_source);
+        }
+
+        $source = PortfolioMediaConverter::keepUpload($file);
+        $brand->update(['logo_status' => 'processing', 'logo_error' => null, 'logo_source' => $source]);
+
+        ConvertPortfolioMedia::dispatch(ConvertPortfolioMedia::BRAND, $brand->id, $source)->afterCommit();
     }
 }

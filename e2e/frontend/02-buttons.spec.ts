@@ -102,7 +102,6 @@ const FORMS = [
     '/admin/services/create',
     '/admin/sub-categories/create',
     '/admin/tasks/create',
-    '/admin/testimonials/create',
     '/admin/users/create',
 ];
 

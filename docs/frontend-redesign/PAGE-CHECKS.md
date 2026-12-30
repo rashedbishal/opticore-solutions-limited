@@ -134,9 +134,6 @@ pressed by `e2e/audit/open.mjs`. How to take the pictures: `e2e/audit/README.md`
 - [x] `/admin/tasks/1`
 - [x] `/admin/tasks/1/edit`
 - [x] `/admin/tasks/create`
-- [x] `/admin/testimonials`
-- [x] `/admin/testimonials/1/edit`
-- [x] `/admin/testimonials/create`
 - [x] `/admin/transactions`
 - [x] `/admin/users`
 - [x] `/admin/users/33/edit`

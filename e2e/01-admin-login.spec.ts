@@ -16,9 +16,6 @@ test.describe('Admin login and logout', () => {
         await page.locator('#password').fill(ADMIN_PASSWORD!);
         await page.getByRole('button', { name: /initialize session/i }).click();
 
-        await expect(page.getByText('Authentication Successful')).toBeVisible();
-        await page.getByRole('button', { name: 'Proceed' }).click();
-
         await page.waitForURL((url) => url.pathname === '/admin');
         await expect(
             page.locator('header').getByText('Dashboard Overview'),

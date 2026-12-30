@@ -15,7 +15,6 @@ Signed in as: mother admin. Start at: /admin/blogs. Playwright file: `e2e/fronte
 | ◐ | 12.1.3 | Save a post with an empty title and a huge picture | Messages at the fields; the text is kept | Vitest |
 | ◐ | 12.1.4 | Delete a post | It asks first; the website no longer shows it | Playwright |
 | ☐ | 12.1.5 | Add, edit, switch off and delete an FAQ | The FAQ page follows, in the right order | Playwright |
-| ◐ | 12.1.6 | Add, edit, switch off and delete a testimonial | The home page follows | Playwright |
 | ☐ | 12.1.7 | Add a brand with a logo, replace it, delete it | The logo is sharp and not stretched | Playwright |
 | ☐ | 12.1.8 | Review control: change the order, delete one | The website follows | Playwright |
 

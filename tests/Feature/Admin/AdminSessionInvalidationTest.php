@@ -90,7 +90,7 @@ it('logs out an admin whose account is deleted mid-session', function () {
     $this->post(route('admin.login'), [
         'email' => $admin->email,
         'password' => 'OriginalSecure1!',
-    ])->assertSuccessful();
+    ])->assertRedirect('/admin');
 
     $admin->delete();
 

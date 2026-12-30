@@ -11,7 +11,7 @@ class Brand extends Model
 {
     use Auditable, HasFactory;
 
-    protected $fillable = ['name', 'logo_path'];
+    protected $fillable = ['name', 'logo_path', 'logo_status', 'logo_error', 'logo_source'];
 
     public const NEW_HOME_CACHE_KEY = 'new-home.brands';
 

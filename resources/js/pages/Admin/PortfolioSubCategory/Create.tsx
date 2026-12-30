@@ -178,11 +178,28 @@ export function PortfolioSubCategoryForm({
                             aria-label="Image"
                             type="file"
                             accept="image/*"
-                            onChange={(e) =>
-                                setData('image', e.target.files?.[0] ?? null)
-                            }
+                            onChange={(e) => {
+                                const file = e.target.files?.[0] ?? null;
+
+                                if (file && file.size > 20 * 1024 * 1024) {
+                                    setErrorMessages([
+                                        `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
+                                    ]);
+                                    e.target.value = '';
+                                    setData('image', null);
+
+                                    return;
+                                }
+
+                                setData('image', file);
+                            }}
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
                         />
+                        <p className="mt-1 text-xs text-zinc-500">
+                            Any picture format (JPG, PNG, WebP, GIF, HEIC, AVIF
+                            and more), up to 20 MB. It is converted to a small
+                            WebP after you save.
+                        </p>
                     </div>
 
                     {/* Sort Order */}

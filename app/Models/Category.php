@@ -277,6 +277,7 @@ class Category extends Model
     private static function gallery(PortfolioSubCategory $album): array
     {
         return Portfolio::query()
+            ->ready()
             ->where('sub_category_id', $album->id)
             ->latest()
             ->orderByDesc('id')

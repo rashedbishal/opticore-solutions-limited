@@ -18,7 +18,7 @@ $ids = [
     'lead' => $first('leads'), 'source' => $first('lead_sources'), 'order_request' => $own('order_requests'), 'orderRequest' => $own('order_requests'),
     'quotation' => $own('quotations'), 'run' => $first('payroll_runs', 'admin'), 'portfolio' => $first('portfolios'), 'project' => $own('projects'),
     'template' => $first('project_templates'), 'section' => 'operations-control', 'service' => $first('services'), 'sub_category' => $first('portfolio_sub_categories', 'pgsql', 'slug'),
-    'task' => $first('tasks'), 'testimonial' => $first('testimonials'), 'draft' => $own('order_drafts'), 'token' => 'audit-offer-token',
+    'task' => $first('tasks'), 'draft' => $own('order_drafts'), 'token' => 'audit-offer-token',
     'slug' => $cat, 'subcategory' => $sub, 'room' => '', 'member' => DB::connection('admin')->table('employees')->where('id', '!=', $employee)->where('department_id', DB::connection('admin')->table('employees')->where('id', $employee)->value('department_id'))->value('id'),
     'meeting' => $first('meetings'), 'type' => 'invoice', 'id' => $own('invoices'), 'conversation' => null, 'demo' => null,
 ];

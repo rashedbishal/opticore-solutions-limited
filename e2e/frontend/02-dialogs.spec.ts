@@ -349,7 +349,6 @@ test('2.5.7 deleting and answering Cancel deletes nothing', async ({
 const DELETE_PAGES = [
     '/admin/faqs',
     '/admin/brands',
-    '/admin/testimonials',
     '/admin/categories',
     '/admin/blogs',
     '/admin/job-listings',

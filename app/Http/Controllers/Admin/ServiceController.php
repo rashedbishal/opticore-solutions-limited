@@ -5,18 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\UpdateServiceRequest;
+use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Admin;
 use App\Models\Category;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use App\Models\ServiceField;
 use App\Models\ServiceFormVersion;
+use App\Models\ServicePreview;
 use App\Support\ConcurrentEdit;
+use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -73,11 +75,31 @@ class ServiceController extends Controller
      */
     public function preview(Request $request): JsonResponse
     {
-        $request->validate(['file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm', 'max:20480']]);
+        $request->validate(['file' => ['required', 'file']]);
 
-        $path = $request->file('file')->store('service-previews', 'public');
+        // any picture or video format: it is converted in the background (ConvertPortfolioMedia), and this answers at once
+        $kind = PortfolioMediaConverter::kindOf($request->file('file'), 'file');
+        $source = PortfolioMediaConverter::keepUpload($request->file('file'));
+        $preview = ServicePreview::create(['kind' => $kind, 'status' => 'processing', 'source_path' => $source]);
 
-        return response()->json(['url' => Storage::disk('public')->url($path)]);
+        ConvertPortfolioMedia::dispatch(ConvertPortfolioMedia::PREVIEW, $preview->id, $source);
+
+        // (files nobody uses any more go now and then)
+        ServicePreview::prune();
+
+        return response()->json($this->previewState($preview));
+    }
+
+    /** Where one upload stands (the screen asks every few seconds while it is Processing). */
+    public function previewStatus(ServicePreview $preview): JsonResponse
+    {
+        return response()->json($this->previewState($preview));
+    }
+
+    /** @return array{id: int, status: string, kind: string, url: string|null, error: string|null} */
+    private function previewState(ServicePreview $preview): array
+    {
+        return ['id' => $preview->id, 'status' => $preview->status, 'kind' => $preview->kind, 'url' => $preview->url(), 'error' => $preview->error];
     }
 
     public function estimates(Request $request, Service $service): RedirectResponse
@@ -167,6 +189,9 @@ class ServiceController extends Controller
                 ]);
             }
         });
+
+        // (a preview that was replaced or removed from the form goes off the disk)
+        ServicePreview::prune();
 
         return back()->with('success', 'Service saved. Publish the form for clients to see the changes.');
     }

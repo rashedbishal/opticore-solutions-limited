@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
-import { privacySections } from '@/lib/site';
 import { LegalPage } from '@/start-services/site/LegalPage';
+
+interface Section {
+    id: string;
+    title: string;
+    body: string[];
+}
 
 // Shown only while the assistant answers clients (AI-02).
 const AI_SECTION = {
@@ -14,13 +19,13 @@ const AI_SECTION = {
 };
 
 export default function PrivacyPolicy({
+    sections: written,
     aiChat = false,
 }: {
+    sections: Section[];
     aiChat?: boolean;
 }) {
-    const sections = aiChat
-        ? [...privacySections, AI_SECTION]
-        : privacySections;
+    const sections = aiChat ? [...written, AI_SECTION] : written;
 
     return (
         <>

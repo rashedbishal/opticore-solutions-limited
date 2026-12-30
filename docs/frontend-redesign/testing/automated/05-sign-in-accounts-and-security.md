@@ -42,7 +42,7 @@ Signed in as: mother admin, staff. Start at: /admin/login, /staff/login. Playwri
 
 | Mark | Test | Steps | Must be true | Tool |
 | :-: | --- | --- | --- | --- |
-| ◐ | 5.3.1 | Sign in to the CMS | "Authentication Successful"; Proceed opens the sections | Playwright |
+| ◐ | 5.3.1 | Sign in to the CMS | The sections open straight away (no static intro, no confirmation window) | Playwright |
 | ☐ | 5.3.2 | Use a wrong password | The failure message; it can be closed; the email address stays | Playwright |
 | ☐ | 5.3.3 | Fail until the account is locked | A clear message; the account is under Locked accounts in the CMS | Playwright |
 | ☐ | 5.3.4 | Sign in to the staff portal | Staff home opens and your working day has started | Playwright |

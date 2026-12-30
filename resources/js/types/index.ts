@@ -108,14 +108,6 @@ export interface StatItem {
     suffix: string;
 }
 
-export interface Testimonial {
-    name: string;
-    role: string;
-    company: string;
-    quote: string;
-    icon?: string;
-}
-
 export interface ProcessStep {
     title: string;
     description: string;

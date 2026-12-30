@@ -1,7 +1,7 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { useForm } from '@inertiajs/react';
-
-import { useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import { AlertTriangle, Check, ImageIcon, Loader2, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
@@ -19,6 +19,8 @@ export interface BlogData {
     author: string | null;
     read_time: string | null;
     image: string | null;
+    image_status?: 'processing' | 'failed' | null;
+    image_error?: string | null;
     image_alt: string | null;
 }
 
@@ -48,8 +50,26 @@ export function BlogForm({
         author: blog?.author || '',
         read_time: blog?.read_time || '',
         image: null as File | null,
+        remove_image: false,
         image_alt: blog?.image_alt || '',
     });
+    const [coverKey, setCoverKey] = useState(0);
+
+    // while the cover image is being converted, look again every few seconds
+    const converting = blog?.image_status === 'processing';
+
+    useEffect(() => {
+        if (!converting) {
+            return;
+        }
+
+        const timer = setInterval(
+            () => router.reload({ only: ['blog', 'blogs'] }),
+            3000,
+        );
+
+        return () => clearInterval(timer);
+    }, [converting]);
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -232,25 +252,124 @@ export function BlogForm({
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Cover Image (Leave empty to keep current)
                         </label>
-                        {blog?.image && (
-                            <div className="mb-2">
-                                <img
-                                    src={blog.image}
-                                    alt="Current"
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="h-auto w-48 rounded-lg border border-white/10 object-cover"
-                                />
+                        {isEditing && (
+                            <div className="mb-3 flex flex-wrap items-center gap-4">
+                                <div className="flex h-24 w-40 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-zinc-900">
+                                    {blog?.image && !data.remove_image ? (
+                                        <img
+                                            src={blog.image}
+                                            alt="Current cover"
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : (
+                                        <span className="flex flex-col items-center gap-1 text-xs text-zinc-500">
+                                            <ImageIcon className="h-6 w-6" />
+                                            No cover image
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="space-y-2">
+                                    {blog?.image_status === 'processing' ? (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-amber-400 uppercase">
+                                            <Loader2 className="h-3 w-3 animate-spin" />{' '}
+                                            Processing
+                                        </span>
+                                    ) : blog?.image_status === 'failed' ? (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-red-400 uppercase">
+                                            <AlertTriangle className="h-3 w-3" />{' '}
+                                            Failed
+                                        </span>
+                                    ) : blog?.image ? (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-emerald-400 uppercase">
+                                            <Check className="h-3 w-3" /> Ready
+                                        </span>
+                                    ) : null}
+                                    {blog?.image_status === 'processing' && (
+                                        <p className="max-w-sm text-xs text-amber-400">
+                                            The new cover image is being
+                                            converted
+                                            {blog.image
+                                                ? '; the old one stays until it is ready.'
+                                                : '.'}
+                                        </p>
+                                    )}
+                                    {blog?.image_status === 'failed' && (
+                                        <p className="max-w-sm text-xs text-red-400">
+                                            The new cover image could not be
+                                            converted:{' '}
+                                            {blog.image_error ??
+                                                'unknown reason'}
+                                            . Choose another picture.
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                         )}
                         <input
+                            key={`cover-${coverKey}`}
                             aria-label="Cover Image (Leave empty to keep current)"
                             type="file"
-                            onChange={(e) =>
-                                setData('image', e.target.files?.[0] || null)
-                            }
+                            accept="image/*"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0] || null;
+
+                                if (file && file.size > 20 * 1024 * 1024) {
+                                    setErrorMessages([
+                                        `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
+                                    ]);
+                                    e.target.value = '';
+                                    setData('image', null);
+
+                                    return;
+                                }
+
+                                setData('image', file);
+
+                                if (file) {
+                                    setData('remove_image', false);
+                                }
+                            }}
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
                         />
+                        <p className="mt-1 text-xs text-zinc-500">
+                            Any picture format (JPG, PNG, WebP, GIF, HEIC, AVIF
+                            and more), up to 20 MB. It is converted to a smaller
+                            WebP.
+                        </p>
+                        {isEditing && (blog?.image || blog?.image_status) && (
+                            <div className="mt-2">
+                                {data.remove_image ? (
+                                    <p className="text-xs text-amber-400">
+                                        The cover image will be removed when you
+                                        press Save.{' '}
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setData('remove_image', false)
+                                            }
+                                            className="underline"
+                                        >
+                                            Undo
+                                        </button>
+                                    </p>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setData('remove_image', true);
+                                            setData('image', null);
+                                            setCoverKey((k) => k + 1);
+                                        }}
+                                        className="inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />{' '}
+                                        Remove cover image
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     <div>

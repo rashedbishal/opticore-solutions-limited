@@ -2,13 +2,12 @@
 
 use App\Models\Admin;
 use App\Models\Conversation;
-use App\Models\Testimonial;
 use App\Models\User;
 
 /**
  * Closes authorization gaps not covered by AdminAuthorizationTest: it verifies
  * that both guests AND authenticated non-admin web users are rejected by the
- * Testimonial and Customer-Conversation admin routes (guard middleware: auth:admin).
+ * Customer-Conversation admin routes (guard middleware: auth:admin).
  */
 beforeEach(function () {
     $this->admin = Admin::factory()->create();
@@ -20,64 +19,6 @@ function assertAdminRouteBlockedForGuestsAndUsers(string $method, string $url, U
     test()->{$method}($url)->assertRedirect(route('admin.login'));
     test()->actingAs($user)->{$method}($url)->assertRedirect(route('admin.login'));
 }
-
-// --- Testimonials ---
-
-it('blocks guests and non-admin users from the testimonial index and form pages', function () {
-    $testimonial = Testimonial::create([
-        'name' => 'Guarded Client',
-        'company' => 'Acme Inc',
-        'role' => 'CEO',
-        'description' => 'A protected testimonial.',
-        'sort_order' => 0,
-        'is_active' => true,
-    ]);
-
-    assertAdminRouteBlockedForGuestsAndUsers('get', route('admin.testimonials.index'), $this->user);
-    assertAdminRouteBlockedForGuestsAndUsers('get', route('admin.testimonials.create'), $this->user);
-    assertAdminRouteBlockedForGuestsAndUsers('get', route('admin.testimonials.edit', $testimonial), $this->user);
-});
-
-it('blocks guests and non-admin users from creating testimonials', function () {
-    $payload = [
-        'name' => 'Injected Client',
-        'company' => 'Injected Co',
-        'role' => 'CTO',
-        'description' => 'This should never be created.',
-    ];
-
-    $this->post(route('admin.testimonials.store'), $payload)->assertRedirect(route('admin.login'));
-    $this->actingAs($this->user)->post(route('admin.testimonials.store'), $payload)->assertRedirect(route('admin.login'));
-
-    $this->assertDatabaseMissing('testimonials', ['name' => 'Injected Client']);
-});
-
-it('blocks guests and non-admin users from updating and deleting testimonials', function () {
-    $testimonial = Testimonial::create([
-        'name' => 'Untouchable Client',
-        'company' => 'Acme Inc',
-        'role' => 'CEO',
-        'description' => 'Should remain unchanged.',
-        'sort_order' => 0,
-        'is_active' => true,
-    ]);
-
-    $updatePayload = [
-        'name' => 'Hacked Name',
-        'company' => $testimonial->company,
-        'role' => $testimonial->role,
-        'description' => $testimonial->description,
-    ];
-
-    $this->put(route('admin.testimonials.update', $testimonial), $updatePayload)->assertRedirect(route('admin.login'));
-    $this->actingAs($this->user)->put(route('admin.testimonials.update', $testimonial), $updatePayload)->assertRedirect(route('admin.login'));
-
-    $this->delete(route('admin.testimonials.destroy', $testimonial))->assertRedirect(route('admin.login'));
-    $this->actingAs($this->user)->delete(route('admin.testimonials.destroy', $testimonial))->assertRedirect(route('admin.login'));
-
-    expect($testimonial->fresh()->name)->toBe('Untouchable Client');
-    $this->assertDatabaseHas('testimonials', ['id' => $testimonial->id]);
-});
 
 // --- Customer Conversations ---
 

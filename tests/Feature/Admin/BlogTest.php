@@ -1,9 +1,12 @@
 <?php
 
+use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Admin;
 use App\Models\Blog;
+use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -64,26 +67,28 @@ it('auto-generates a unique slug on store', function () {
     expect($blog->slug)->toStartWith('my-blog-post');
 });
 
-it('stores a blog post with an uploaded image', function () {
+it('stores a blog post with an uploaded cover image and converts it in the background', function () {
     Storage::fake('public');
+    Storage::fake('local');
+    Queue::fake();
 
     $this->actingAs($this->admin, 'admin')
         ->post(route('admin.blogs.store'), [
             'title' => 'Blog With Image',
             'category' => 'Web Development',
             'content' => 'Content here.',
-            'image' => UploadedFile::fake()->image('cover.webp', 800, 400),
+            'image' => UploadedFile::fake()->image('cover.heic', 800, 400),
             'author' => 'Test Author',
             'meta_description' => 'A short description for search results.',
         ]);
 
     $blog = Blog::where('title', 'Blog With Image')->first();
-    expect($blog)->not->toBeNull();
-    expect($blog->image)->not->toBeNull();
+    expect($blog)->not->toBeNull()
+        ->and($blog->image)->toBeNull()
+        ->and($blog->image_status)->toBe('processing');
 
-    // Strip /storage/ prefix to get the disk-relative path
-    $diskPath = ltrim(str_replace('/storage/', '', $blog->image), '/');
-    Storage::disk('public')->assertExists($diskPath);
+    Storage::disk('local')->assertExists($blog->image_source);
+    Queue::assertPushed(ConvertPortfolioMedia::class, fn ($job) => $job->target === 'blog' && $job->id === $blog->id);
 });
 
 it('clears the blog index cache when storing a new post', function () {
@@ -130,19 +135,14 @@ it('rejects a category that is not in the Categories CMS', function () {
         ->assertInvalid(['category']);
 });
 
-it('rejects a blog image exceeding 10 MB', function () {
+it('rejects a blog image exceeding 20 MB, and a file that is not a picture', function () {
     Storage::fake('public');
+    Storage::fake('local');
+    Queue::fake();
+    $post = ['title' => 'Huge Image Blog', 'category' => 'Graphic Design', 'content' => 'Content.', 'author' => 'Test Author', 'meta_description' => 'A short description for search results.'];
 
-    $this->actingAs($this->admin, 'admin')
-        ->post(route('admin.blogs.store'), [
-            'title' => 'Huge Image Blog',
-            'category' => 'Graphic Design',
-            'content' => 'Content.',
-            'image' => UploadedFile::fake()->create('huge.webp', 11_000, 'image/webp'),
-            'author' => 'Test Author',
-            'meta_description' => 'A short description for search results.',
-        ])
-        ->assertInvalid(['image']);
+    $this->actingAs($this->admin, 'admin')->post(route('admin.blogs.store'), $post + ['image' => UploadedFile::fake()->create('huge.png', 21_000, 'image/png')])->assertInvalid(['image']);
+    $this->actingAs($this->admin, 'admin')->post(route('admin.blogs.store'), $post + ['image' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])->assertInvalid(['image']);
 });
 
 // --- Edit ---
@@ -179,11 +179,12 @@ it('updates a blog post and redirects to index', function () {
     ]);
 });
 
-it('replaces the blog image when a new one is uploaded', function () {
+it('replaces the blog image when a new one is uploaded: the old file goes once the new one is ready', function () {
     Storage::fake('public');
+    Storage::fake('local');
+    Queue::fake();
 
-    $oldFile = UploadedFile::fake()->image('old.jpg');
-    $oldPath = $oldFile->store('blogs', 'public');
+    $oldPath = UploadedFile::fake()->image('old.jpg')->store('blogs', 'public');
     $blog = Blog::factory()->create(['image' => Storage::url($oldPath)]);
 
     $this->actingAs($this->admin, 'admin')
@@ -191,14 +192,39 @@ it('replaces the blog image when a new one is uploaded', function () {
             'title' => $blog->title,
             'category' => $blog->category,
             'content' => 'Updated content.',
-            'image' => UploadedFile::fake()->image('new.webp'),
+            'image' => UploadedFile::fake()->image('new.png', 900, 500),
             'author' => 'Test Author',
             'meta_description' => 'A short description for search results.',
-        ]);
+        ])->assertRedirect(route('admin.blogs.edit', $blog));
 
-    Storage::disk('public')->assertMissing($oldPath);
     $blog->refresh();
-    expect($blog->image)->not->toContain('old.jpg');
+    expect($blog->image_status)->toBe('processing');
+    Storage::disk('public')->assertExists($oldPath);
+
+    (new ConvertPortfolioMedia('blog', $blog->id, $blog->image_source))->handle(app(PortfolioMediaConverter::class));
+
+    $blog->refresh();
+    Storage::disk('public')->assertMissing($oldPath);
+    expect($blog->image)->toStartWith('/storage/blogs/')->and($blog->image)->toEndWith('.webp')->and($blog->image_status)->toBeNull();
+    Storage::disk('public')->assertExists(str_replace('/storage/', '', $blog->image));
+    expect(Storage::disk('local')->allFiles('portfolio-media'))->toBe([]);
+})->skip(fn () => ! is_file((string) exec('command -v ffmpeg')), 'ffmpeg is not installed.');
+
+it('removes the blog cover image from the disk when asked', function () {
+    Storage::fake('public');
+    Storage::fake('local');
+
+    $path = UploadedFile::fake()->image('cover.jpg')->store('blogs', 'public');
+    $blog = Blog::factory()->create(['image' => Storage::url($path)]);
+
+    $this->actingAs($this->admin, 'admin')
+        ->put(route('admin.blogs.update', $blog), [
+            'title' => $blog->title, 'category' => $blog->category, 'content' => 'x', 'author' => 'A',
+            'meta_description' => 'm', 'remove_image' => true,
+        ])->assertRedirect(route('admin.blogs.edit', $blog));
+
+    expect($blog->fresh()->image)->toBeNull();
+    Storage::disk('public')->assertMissing($path);
 });
 
 it('clears slug and post caches when updating a blog', function () {

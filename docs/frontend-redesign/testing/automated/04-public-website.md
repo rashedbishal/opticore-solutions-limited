@@ -22,8 +22,6 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 | :--: | ----- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 |  ◐   | 4.2.3 | Press each of the six service buttons                                | Each emits its service-selection event; matching videos still need checking                                                                             | Playwright |
 |  ✅  | 4.2.4 | Compare the service names and icons with Categories in the CMS       | The same names, SVG icons and order                                                                                                                     | Playwright |
-|  ◐   | 4.2.5 | Read the Clients Success cards                                       | Their accessible text matches active Testimonials; visual fit of long quotes still needs checking                                                       | Playwright |
-|  ◐   | 4.2.6 | Switch off a testimonial or a video in the CMS, reload the home page | The spec creates and disables a CMS testimonial, but the live home payload does not include it; visibility after reload cannot pass until that is fixed | Playwright |
 
 ## 4.3 Home page: Grow with us
 

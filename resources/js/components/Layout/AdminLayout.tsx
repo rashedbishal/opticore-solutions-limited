@@ -11,6 +11,7 @@ import {
     Clapperboard,
     LayoutDashboard,
     LayoutGrid,
+    BookText,
     FileText,
     MessageSquare,
     ShieldCheck,
@@ -278,12 +279,6 @@ const NAV_ITEMS = [
         key: 'client-reviews',
     },
     {
-        name: 'Testimonials',
-        href: '/admin/testimonials',
-        icon: Star,
-        key: 'testimonials',
-    },
-    {
         name: 'Website orders (older)',
         href: '/admin/orders',
         icon: ShoppingCart,
@@ -300,6 +295,12 @@ const NAV_ITEMS = [
         href: '/admin/configuration',
         icon: Settings,
         key: 'configuration',
+    },
+    {
+        name: 'About & legal pages',
+        href: '/admin/site-pages',
+        icon: BookText,
+        key: 'site-pages',
     },
     {
         name: 'Website settings',

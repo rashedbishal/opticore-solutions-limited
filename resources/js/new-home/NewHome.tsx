@@ -40,30 +40,20 @@ export interface BrandLogo {
     logo: string;
 }
 
-/** A Clients Success card (Admin > Testimonials): the company, the description, and the person's name and role. */
-export interface ClientCase {
-    company: string;
-    description: string;
-    name: string;
-    role: string;
-}
-
 export default function NewHome({
     videos,
     services,
     brands,
-    testimonials,
     user = null,
 }: {
     videos: HomeVideos;
     services: ServiceButton[];
     brands: BrandLogo[];
-    testimonials: ClientCase[];
     user?: { name: string; email?: string } | null;
 }) {
     useEffect(
-        () => startNewHome(videos, services, brands, testimonials),
-        [videos, services, brands, testimonials],
+        () => startNewHome(videos, services, brands),
+        [videos, services, brands],
     );
 
     return (

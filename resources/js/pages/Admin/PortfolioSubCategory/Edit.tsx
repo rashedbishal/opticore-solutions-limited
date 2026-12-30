@@ -1,7 +1,16 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { useForm } from '@inertiajs/react';
-import { Film, ImageIcon, Minus, Trash2, Upload, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    Check,
+    Film,
+    ImageIcon,
+    Minus,
+    Trash2,
+    Upload,
+    Loader2,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
@@ -20,6 +29,8 @@ interface GalleryItem {
     media_type: 'image' | 'video' | 'youtube';
     youtube_video_id: string | null;
     alt: string | null;
+    status: 'processing' | 'ready' | 'failed';
+    error: string | null;
 }
 
 interface SubCategory {
@@ -34,6 +45,8 @@ interface SubCategory {
     og_title: string | null;
     og_description: string | null;
     image_url: string | null;
+    image_status: 'processing' | 'failed' | null;
+    image_error: string | null;
     sort_order: number;
     faqs: Array<{ question: string; answer: string }>;
     gallery: GalleryItem[];
@@ -81,6 +94,7 @@ export default function PortfolioSubCategoryEdit({
         og_title: subCategory.og_title || '',
         og_description: subCategory.og_description || '',
         image: null as File | null,
+        remove_image: false,
         sort_order: subCategory.sort_order,
         faqs: subCategory.faqs as Array<{ question: string; answer: string }>,
     });
@@ -101,6 +115,24 @@ export default function PortfolioSubCategoryEdit({
     });
 
     const { delete: destroyMedia, processing: destroyProcessing } = useForm();
+
+    // while a thumbnail or a gallery file is being converted, look again every few seconds
+    const anyProcessing =
+        subCategory.image_status === 'processing' ||
+        subCategory.gallery.some((item) => item.status === 'processing');
+
+    useEffect(() => {
+        if (!anyProcessing) {
+            return;
+        }
+
+        const timer = setInterval(
+            () => router.reload({ only: ['subCategory'] }),
+            3000,
+        );
+
+        return () => clearInterval(timer);
+    }, [anyProcessing]);
 
     const addFaq = () => {
         setData('faqs', [...data.faqs, { question: '', answer: '' }]);
@@ -297,28 +329,124 @@ export default function PortfolioSubCategoryEdit({
                         >
                             Thumbnail Image
                         </label>
-                        {subCategory.image_url && (
-                            <img
-                                src={subCategory.image_url}
-                                alt="Current image"
-                                loading="lazy"
-                                decoding="async"
-                                className="mt-2 mb-3 h-24 w-auto rounded-md object-cover"
-                            />
-                        )}
+                        <div className="mt-2 mb-3 flex flex-wrap items-center gap-4">
+                            <div className="flex h-24 w-40 items-center justify-center overflow-hidden rounded-md border border-white/10 bg-zinc-900">
+                                {subCategory.image_url && !data.remove_image ? (
+                                    <img
+                                        src={subCategory.image_url}
+                                        alt="Current thumbnail"
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <span className="flex flex-col items-center gap-1 text-xs text-zinc-500">
+                                        <ImageIcon className="h-6 w-6" />
+                                        No thumbnail
+                                    </span>
+                                )}
+                            </div>
+                            <div className="space-y-2">
+                                {subCategory.image_status === 'processing' ? (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-amber-400 uppercase">
+                                        <Loader2 className="h-3 w-3 animate-spin" />{' '}
+                                        Processing
+                                    </span>
+                                ) : subCategory.image_status === 'failed' ? (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-red-400 uppercase">
+                                        <AlertTriangle className="h-3 w-3" />{' '}
+                                        Failed
+                                    </span>
+                                ) : subCategory.image_url ? (
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] tracking-wide text-emerald-400 uppercase">
+                                        <Check className="h-3 w-3" /> Ready
+                                    </span>
+                                ) : null}
+                                {subCategory.image_status === 'processing' && (
+                                    <p className="max-w-sm text-xs text-amber-400">
+                                        The new thumbnail is being converted. It
+                                        shows here when it is ready
+                                        {subCategory.image_url
+                                            ? '; the old one stays until then.'
+                                            : '.'}
+                                    </p>
+                                )}
+                                {subCategory.image_status === 'failed' && (
+                                    <p className="max-w-sm text-xs text-red-400">
+                                        The new thumbnail could not be
+                                        converted:{' '}
+                                        {subCategory.image_error ??
+                                            'unknown reason'}
+                                        . Choose another picture.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
                         <input
                             id="portfolio-sub-category-edit-thumbnail-image"
+                            key={`thumb-${fileInputKey}`}
                             type="file"
                             accept="image/*"
-                            onChange={(e) =>
-                                setData('image', e.target.files?.[0] ?? null)
-                            }
+                            onChange={(e) => {
+                                const file = e.target.files?.[0] ?? null;
+
+                                if (file && file.size > 20 * 1024 * 1024) {
+                                    setErrorMessages([
+                                        `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
+                                    ]);
+                                    e.target.value = '';
+                                    setData('image', null);
+
+                                    return;
+                                }
+
+                                setData('image', file);
+
+                                if (file) {
+                                    setData('remove_image', false);
+                                }
+                            }}
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
                         />
-                        {subCategory.image_url && (
-                            <p className="mt-1 text-xs text-zinc-500">
-                                Leave empty to keep the current image.
-                            </p>
+                        <p className="mt-1 text-xs text-zinc-500">
+                            Any picture format (JPG, PNG, WebP, GIF, HEIC, AVIF
+                            and more), up to 20 MB. It is converted to a small
+                            WebP.
+                            {subCategory.image_url &&
+                                ' Leave empty to keep the current image.'}
+                        </p>
+                        {(subCategory.image_url ||
+                            subCategory.image_status) && (
+                            <div className="mt-2">
+                                {data.remove_image ? (
+                                    <p className="text-xs text-amber-400">
+                                        The thumbnail will be removed when you
+                                        press Save.{' '}
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setData('remove_image', false)
+                                            }
+                                            className="underline"
+                                        >
+                                            Undo
+                                        </button>
+                                    </p>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setData('remove_image', true);
+                                            setData('image', null);
+                                            setFileInputKey((k) => k + 1);
+                                        }}
+                                        className="inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />{' '}
+                                        Remove thumbnail
+                                    </button>
+                                )}
+                            </div>
                         )}
                     </div>
 
@@ -601,6 +729,29 @@ export default function PortfolioSubCategoryEdit({
                                             decoding="async"
                                             className="h-full w-full object-cover"
                                         />
+                                    ) : item.status === 'processing' ? (
+                                        <div className="flex h-full flex-col items-center justify-center gap-1 text-amber-400">
+                                            <Loader2 className="h-6 w-6 animate-spin" />
+                                            <span className="font-mono text-[10px] tracking-wide uppercase">
+                                                Processing
+                                            </span>
+                                        </div>
+                                    ) : item.status === 'failed' ? (
+                                        <div
+                                            title={
+                                                item.error ??
+                                                'The file could not be converted.'
+                                            }
+                                            className="flex h-full flex-col items-center justify-center gap-1 px-2 text-center text-red-400"
+                                        >
+                                            <AlertTriangle className="h-6 w-6" />
+                                            <span className="font-mono text-[10px] tracking-wide uppercase">
+                                                Failed
+                                            </span>
+                                            <span className="line-clamp-2 text-[10px] text-red-300/80">
+                                                {item.error}
+                                            </span>
+                                        </div>
                                     ) : item.media_path ? (
                                         item.media_type === 'video' ? (
                                             <video
@@ -659,7 +810,7 @@ export default function PortfolioSubCategoryEdit({
                                     type="button"
                                     onClick={() => removeMedia(item.id)}
                                     disabled={destroyProcessing}
-                                    className="absolute top-2 right-2 rounded bg-red-600/80 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-500 disabled:opacity-50"
+                                    className="absolute top-2 right-2 rounded bg-red-600/80 p-1 text-white opacity-100 transition-opacity hover:bg-red-500 disabled:opacity-50 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                                     title="Remove from gallery"
                                 >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -692,20 +843,30 @@ export default function PortfolioSubCategoryEdit({
                             >
                                 File{' '}
                                 <span className="font-normal text-zinc-500 normal-case">
-                                    (JPG, PNG, WEBP, GIF, MP4, MOV — max 300MB)
+                                    (any picture, up to 20 MB, or any video, up
+                                    to 300 MB; it is converted)
                                 </span>
                             </label>
                             <input
                                 id="portfolio-sub-category-edit-file"
                                 key={fileInputKey}
                                 type="file"
-                                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-msvideo,video/webm"
+                                accept="image/*,video/*"
                                 onChange={(e) => {
                                     const file = e.target.files?.[0] ?? null;
 
-                                    if (file && file.size > 300 * 1024 * 1024) {
+                                    const limitMb = file?.type.startsWith(
+                                        'image/',
+                                    )
+                                        ? 20
+                                        : 300;
+
+                                    if (
+                                        file &&
+                                        file.size > limitMb * 1024 * 1024
+                                    ) {
                                         setFileSizeError(
-                                            `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed size is 300 MB.`,
+                                            `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed size is ${limitMb} MB.`,
                                         );
                                         setGalleryData('media', null);
                                     } else {

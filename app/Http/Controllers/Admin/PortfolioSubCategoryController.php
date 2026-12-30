@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Category;
 use App\Models\ClientReview;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use App\Support\ConcurrentEdit;
-use App\Support\ImageUploadOptimizer;
+use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -74,6 +76,7 @@ class PortfolioSubCategoryController extends Controller
                 'slug' => $s->slug,
                 'description' => $s->description,
                 'image' => $s->image,
+                'image_status' => $s->image_status,
                 'sort_order' => $s->sort_order,
                 'portfolios_count' => $s->portfolios_count,
             ]);
@@ -105,20 +108,22 @@ class PortfolioSubCategoryController extends Controller
             'meta_description' => ['nullable', 'string', 'max:320'],
             'og_title' => ['nullable', 'string', 'max:160'],
             'og_description' => ['nullable', 'string', 'max:320'],
-            'image' => ['nullable', 'image', 'mimes:webp', 'max:2048'],
+            'image' => ['nullable', 'file'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
-        ]);
+        ], [], ['image' => 'thumbnail']);
 
         $validated['slug'] = ($validated['slug'] ?? null)
             ? Str::slug($validated['slug'])
             : Str::slug($validated['name']);
 
         unset($validated['image']);
-        if ($request->hasFile('image')) {
-            $validated['image'] = ImageUploadOptimizer::store($request->file('image'), 'sub-categories', 1000);
-        }
+        $thumbnail = $request->hasFile('image') ? $this->checkedThumbnail($request->file('image')) : null;
 
         $subCategory = PortfolioSubCategory::create($validated);
+
+        if ($thumbnail) {
+            $this->convertThumbnail($subCategory, $thumbnail);
+        }
 
         Cache::forget('portfolio.categories.index');
         Cache::forget('home.featuredPortfolios');
@@ -130,7 +135,7 @@ class PortfolioSubCategoryController extends Controller
         Cache::forget('sitemap.xml');
 
         return redirect()->route('admin.sub-categories.edit', $subCategory)
-            ->with('success', 'Sub-category created. Now add its FAQs and gallery.');
+            ->with('success', 'Sub-category created. Now add its FAQs and gallery.'.($thumbnail ? ' The thumbnail is being converted; it shows when it is Ready.' : ''));
     }
 
     public function edit(PortfolioSubCategory $subCategory): Response
@@ -144,6 +149,8 @@ class PortfolioSubCategoryController extends Controller
                 'media_type' => $p->media_type ?? 'image',
                 'youtube_video_id' => $p->youtube_video_id,
                 'alt' => $p->alt,
+                'status' => $p->status,
+                'error' => $p->error,
             ])
             ->values();
 
@@ -160,6 +167,8 @@ class PortfolioSubCategoryController extends Controller
                 'og_title' => $subCategory->og_title,
                 'og_description' => $subCategory->og_description,
                 'image_url' => $subCategory->image ? asset('storage/'.$subCategory->image) : null,
+                'image_status' => $subCategory->image_status,
+                'image_error' => $subCategory->image_error,
                 'sort_order' => $subCategory->sort_order,
                 'plans' => (static function (array $stored): array {
                     $default = ['price' => '', 'delivery' => '', 'features' => []];
@@ -200,7 +209,8 @@ class PortfolioSubCategoryController extends Controller
             'meta_description' => ['nullable', 'string', 'max:320'],
             'og_title' => ['nullable', 'string', 'max:160'],
             'og_description' => ['nullable', 'string', 'max:320'],
-            'image' => ['nullable', 'image', 'mimes:webp', 'max:2048'],
+            'image' => ['nullable', 'file'],
+            'remove_image' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'plans' => ['nullable', 'array'],
             'plans.basic' => ['nullable', 'array'],
@@ -225,7 +235,7 @@ class PortfolioSubCategoryController extends Controller
             'description_points' => ['sometimes', 'array', 'size:6'],
             'description_points.*.label' => ['required', 'string', 'max:100'],
             'description_points.*.icon' => ['required', 'string', Rule::in(self::ALLOWED_ICONS)],
-        ]);
+        ], [], ['image' => 'thumbnail']);
 
         $validated['slug'] = ($validated['slug'] ?? null)
             ? Str::slug($validated['slug'])
@@ -234,18 +244,20 @@ class PortfolioSubCategoryController extends Controller
         // an upload form leaves an empty list out altogether: no questions sent means they were all removed
         $validated['faqs'] ??= [];
 
-        unset($validated['image']);
-        if ($request->hasFile('image')) {
-            if ($subCategory->image) {
-                Storage::disk('public')->delete($subCategory->image);
-            }
-            $validated['image'] = ImageUploadOptimizer::store($request->file('image'), 'sub-categories', 1000);
-        }
+        unset($validated['image'], $validated['remove_image']);
+        $thumbnail = $request->hasFile('image') ? $this->checkedThumbnail($request->file('image')) : null;
+        $removeThumbnail = ! $thumbnail && $request->boolean('remove_image');
 
         $oldCategorySlug = $subCategory->category_slug;
 
-        DB::transaction(function () use ($subCategory, $validated, $oldCategorySlug) {
+        DB::transaction(function () use ($subCategory, $validated, $oldCategorySlug, $thumbnail, $removeThumbnail) {
             $subCategory->update($validated);
+
+            if ($thumbnail) {
+                $this->convertThumbnail($subCategory, $thumbnail);
+            } elseif ($removeThumbnail) {
+                $this->removeThumbnail($subCategory);
+            }
 
             // its services belong to the same category (their public address is /services/{category}/{sub}/{service})
             if ($oldCategorySlug !== $subCategory->category_slug) {
@@ -269,6 +281,12 @@ class PortfolioSubCategoryController extends Controller
             Cache::forget("hire-us.siblings.{$oldCategorySlug}");
         }
 
+        // (a thumbnail that was uploaded or removed: stay here, where its status shows)
+        if ($thumbnail || $removeThumbnail) {
+            return redirect()->route('admin.sub-categories.edit', $subCategory->fresh())
+                ->with('success', $thumbnail ? 'Sub-category updated. The thumbnail is being converted; it shows when it is Ready.' : 'Sub-category updated. The thumbnail was removed.');
+        }
+
         return redirect()->route('admin.sub-categories.index')
             ->with('success', 'Sub-category updated.');
     }
@@ -289,6 +307,8 @@ class PortfolioSubCategoryController extends Controller
             ->filter()
             ->all();
 
+        $waiting = collect([$subCategory->image_source])->merge($subCategory->portfolios()->pluck('source_path'))->filter()->all();
+
         DB::transaction(function () use ($subCategory) {
             // one by one, so what is removed is written to the audit trail (the database would cascade the reviews silently)
             $subCategory->portfolios()->get()->each->delete();
@@ -297,6 +317,8 @@ class PortfolioSubCategoryController extends Controller
         });
 
         Storage::disk('public')->delete($files);
+        // (uploads still waiting to be converted)
+        Storage::disk('local')->delete($waiting);
 
         Cache::forget('portfolio.categories.index');
         Cache::forget('home.featuredPortfolios');
@@ -314,7 +336,7 @@ class PortfolioSubCategoryController extends Controller
     {
         $request->validate([
             // a picture or video file, or a YouTube link
-            'media' => ['nullable', 'required_without:youtube_url', 'file', 'max:307200', 'mimes:jpg,jpeg,png,webp,gif,mp4,mov,avi,webm'],
+            'media' => ['nullable', 'required_without:youtube_url', 'file'],
             'youtube_url' => [
                 'nullable', 'required_without:media', 'string', 'max:255',
                 'regex:/^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/|shorts\/)|youtu\.be\/)[\w\-]{11}/',
@@ -330,15 +352,15 @@ class PortfolioSubCategoryController extends Controller
 
             $media = ['media_path' => null, 'media_type' => 'youtube', 'youtube_video_id' => $match[1] ?? null];
         } else {
-            $mediaType = $this->detectMediaType($file);
-            $path = $mediaType === 'image'
-                ? ImageUploadOptimizer::store($file, 'portfolios', 1600)
-                : $file->store('portfolios', 'public');
-
-            $media = ['media_path' => $path, 'media_type' => $mediaType, 'youtube_video_id' => null];
+            // a picture or a video of any format: it is converted in the background and goes live when it is Ready
+            $mediaType = PortfolioMediaConverter::kindOf($file);
+            $media = [
+                'media_path' => null, 'media_type' => $mediaType, 'youtube_video_id' => null,
+                'status' => 'processing', 'source_path' => PortfolioMediaConverter::keepUpload($file),
+            ];
         }
 
-        Portfolio::create([
+        $work = Portfolio::create([
             'title' => $caption,
             'category' => $subCategory->category_slug,
             'sub_category_id' => $subCategory->id,
@@ -346,13 +368,17 @@ class PortfolioSubCategoryController extends Controller
             ...$media,
         ]);
 
+        if ($file !== null) {
+            ConvertPortfolioMedia::dispatch(ConvertPortfolioMedia::GALLERY, $work->id, $media['source_path'])->afterCommit();
+        }
+
         Cache::forget('portfolio.categories.index');
         Cache::forget('home.featuredPortfolios');
         Cache::forget("portfolio.subcategories.{$subCategory->category_slug}");
         Cache::forget('hire-us.subcategories');
         Cache::forget("hire-us.siblings.{$subCategory->category_slug}");
 
-        return back()->with('success', 'Added to the gallery.');
+        return back()->with('success', $file === null ? 'Added to the gallery.' : 'Uploaded. It is being converted; it goes live when it shows Ready.');
     }
 
     public function galleryDestroy(PortfolioSubCategory $subCategory, Portfolio $portfolio): RedirectResponse
@@ -361,6 +387,10 @@ class PortfolioSubCategoryController extends Controller
 
         if ($portfolio->media_path) {
             Storage::disk('public')->delete($portfolio->media_path);
+        }
+
+        if ($portfolio->source_path) {
+            Storage::disk('local')->delete($portfolio->source_path);
         }
 
         $portfolio->delete();
@@ -374,16 +404,46 @@ class PortfolioSubCategoryController extends Controller
         return back()->with('success', 'Media removed from gallery.');
     }
 
-    private function detectMediaType(UploadedFile $file): string
+    /** The thumbnail must be a picture (of any format but SVG); anything else is refused. */
+    private function checkedThumbnail(UploadedFile $file): UploadedFile
     {
-        $videoExtensions = ['mp4', 'mov', 'avi', 'webm'];
-        $mime = $file->getMimeType() ?? '';
-        $ext = strtolower($file->getClientOriginalExtension());
-
-        if (str_starts_with($mime, 'video/') || in_array($ext, $videoExtensions)) {
-            return 'video';
+        if (PortfolioMediaConverter::kindOf($file, 'image') !== PortfolioMediaConverter::IMAGE) {
+            throw ValidationException::withMessages(['image' => 'The thumbnail must be a picture, not a video.']);
         }
 
-        return 'image';
+        return $file;
+    }
+
+    /** Keeps the upload and queues its conversion; the old thumbnail stays until the new one is Ready. */
+    private function convertThumbnail(PortfolioSubCategory $subCategory, UploadedFile $file): void
+    {
+        // (a replaced upload that is still waiting is no longer needed)
+        if ($subCategory->image_source) {
+            Storage::disk('local')->delete($subCategory->image_source);
+        }
+
+        $source = PortfolioMediaConverter::keepUpload($file);
+        $subCategory->update(['image_status' => 'processing', 'image_error' => null, 'image_source' => $source]);
+
+        ConvertPortfolioMedia::dispatch(ConvertPortfolioMedia::THUMBNAIL, $subCategory->id, $source)->afterCommit();
+    }
+
+    /** Takes the thumbnail away (and any conversion still waiting), so the sub category has none. */
+    private function removeThumbnail(PortfolioSubCategory $subCategory): void
+    {
+        $image = $subCategory->image;
+        $waiting = $subCategory->image_source;
+
+        $subCategory->update(['image' => null, 'image_status' => null, 'image_error' => null, 'image_source' => null]);
+
+        DB::afterCommit(function () use ($image, $waiting) {
+            if ($image) {
+                Storage::disk('public')->delete($image);
+            }
+
+            if ($waiting) {
+                Storage::disk('local')->delete($waiting);
+            }
+        });
     }
 }

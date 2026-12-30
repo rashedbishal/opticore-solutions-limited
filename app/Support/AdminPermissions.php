@@ -53,12 +53,12 @@ class AdminPermissions
             ['key' => 'companies', 'label' => 'Client companies'],
             ['key' => 'tasks', 'label' => 'Client Workflow (older)'],
             ['key' => 'client-reviews', 'label' => 'Review Control'],
-            ['key' => 'testimonials', 'label' => 'Testimonials'],
             ['key' => 'orders', 'label' => 'Website orders (older)'],
             ['key' => 'transactions', 'label' => 'Website payments'],
             ['key' => 'invoices', 'label' => 'Invoices'],
             ['key' => 'configuration', 'label' => 'Configuration'],
             ['key' => 'website-settings', 'label' => 'Website settings'],
+            ['key' => 'site-pages', 'label' => 'About & legal pages'],
             ['key' => 'subscriptions', 'label' => 'Subscriptions'],
             ['key' => 'meal-management', 'label' => 'Meal Management'],
         ];

@@ -28,7 +28,7 @@
 | Portfolios | `portfolios` | M2 / M17 | 1 Client-facing |
 | Categories | `categories` | M4 / M17 | 1 Client-facing |
 | Sub Categories | `sub-categories` | M4 / M17 | 1 Client-facing |
-| Blogs, FAQs, Brands, Testimonials | `blogs`, `faqs`, `brands`, `testimonials` | M17 | 1 Client-facing |
+| Blogs, FAQs, Brands | `blogs`, `faqs`, `brands` | M17 | 1 Client-facing |
 | Review Control | `client-reviews` | M17 | 1 Client-facing |
 | Contacts, Subscriptions | `contacts`, `subscriptions` | M17 | 1 Client-facing |
 | Chat Archive | `chats` | M3 | 1 Client-facing |

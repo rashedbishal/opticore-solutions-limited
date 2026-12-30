@@ -54,7 +54,6 @@ const FOLDER_LABELS: Record<string, string> = {
     portfolios: 'Portfolio media',
     'sub-categories': 'Sub-category images',
     subcategories: 'Sub-category images (old)',
-    testimonials: 'Testimonial photos',
     reviews: 'Client review photos',
     services: 'Service images (old)',
     tasks: 'Task images',

@@ -43,10 +43,6 @@ async function signIn() {
         await page.fill('input[type=password]', password);
         await page.keyboard.press('Enter');
 
-        if (area === 'admin') {
-            await page.getByRole('button', { name: 'Proceed' }).click();
-        }
-
         await page.waitForTimeout(4000);
         console.log(area, new URL(page.url()).pathname);
         await context.storageState({ path: `${SESSIONS}/${area}.json` });

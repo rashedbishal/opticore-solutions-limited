@@ -27,6 +27,8 @@ const subCategory = {
     og_title: null,
     og_description: null,
     image_url: null,
+    image_status: null,
+    image_error: null,
     sort_order: 0,
     faqs,
     gallery: [],

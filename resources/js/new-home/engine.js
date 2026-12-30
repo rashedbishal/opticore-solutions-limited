@@ -23,14 +23,13 @@ import { initVideoSwarm } from './parts/videoSwarm.js';
 import { initLogoGlow } from './parts/logoGlow.js';
 import { initBrandStory } from './parts/brandStory.js';
 import { initSproutReveal } from './parts/sproutReveal.js';
-import { initClientsSection } from './parts/clientsSection.js';
 import { initStartLink } from './parts/startLink.js';
 import { initScrollCue } from './parts/scrollCue.js';
 
-export function startNewHome(videos, services, brands, testimonials) {
+export function startNewHome(videos, services, brands) {
     // the values the parts share (cleanups, PHONE, the CMS's videos, the clip pools) are made afresh for this start
     // (shared.js)
-    const cleanups = beginStart(videos, services, brands, testimonials);
+    const cleanups = beginStart(videos, services, brands);
 
     // ---- how each part is started ----
     // In the demo every script is its own <script>: one that fails does not stop the others. Here they share one
@@ -124,12 +123,6 @@ export function startNewHome(videos, services, brands, testimonials) {
                 document.querySelector('.oc-icon'),
                 '/new-home/sprout.mp4',
             ),
-        ),
-    );
-    // ------------------------------------------------------------ script block 12
-    cleanups.push(
-        run('clients', () =>
-            initClientsSection(document.querySelector('.oc-icon')),
         ),
     );
     // ------------------------------------------------------------ script block 13

@@ -93,12 +93,12 @@ use App\Http\Controllers\Admin\SectionController as AdminSectionController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\ServiceOrderController as AdminServiceOrderController;
 use App\Http\Controllers\Admin\SessionsController;
+use App\Http\Controllers\Admin\SitePagesController as AdminSitePagesController;
 use App\Http\Controllers\Admin\StaffChatArchiveController as AdminStaffChatController;
 use App\Http\Controllers\Admin\StorageCleanupController as AdminStorageCleanupController;
 use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Admin\TaskController;
 use App\Http\Controllers\Admin\TermsController as AdminTermsController;
-use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\UserController;
@@ -167,7 +167,6 @@ use App\Http\Middleware\ViewAsEmployee;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\HomeVideo;
-use App\Models\Testimonial;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
@@ -264,7 +263,7 @@ Route::get('/design-lab/{demo?}', function (Request $request, ?string $demo = nu
 // All website (non-admin) routes — admins are redirected to the panel.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
     // The new home page (the OSL demo, built as its own React page: resources/js/new-home).
-    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome(), 'testimonials' => Testimonial::forNewHome()]))->name('home');
+    Route::get('/', fn () => view('new-home', ['videos' => HomeVideo::forHomePage(), 'services' => Category::homeServiceButtons(), 'brands' => Brand::forNewHome()]))->name('home');
 
     // Where Start Now leads (resources/js/start-services): /services, then the open category, then one sub service.
     // (the page of every price is stashed in the Design Lab: /design-lab/all-services)
@@ -617,6 +616,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission', PlainAdmin
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::put('services/{service}/estimates', [AdminServiceController::class, 'estimates'])->name('services.estimates');
     Route::post('services/previews', [AdminServiceController::class, 'preview'])->name('services.previews');
+    Route::get('services/previews/{preview}', [AdminServiceController::class, 'previewStatus'])->name('services.previews.status');
     Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
     Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
         Route::get('/', [AdminAiAssistantController::class, 'index'])->name('index');
@@ -925,8 +925,6 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission', PlainAdmin
     Route::delete('/api/customer-conversations/{conversation}/pending-payments/{pendingPayment}', [PendingPaymentController::class, 'destroy'])->name('customer-conversations.pending-payments.destroy');
     Route::delete('/api/customer-conversations/{conversation}', [CustomerConversationController::class, 'destroy'])->name('customer-conversations.destroy');
 
-    Route::resource('testimonials', AdminTestimonialController::class)->except(['show']);
-
     Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::delete('orders/erase', [AdminOrderController::class, 'erase'])->name('orders.erase');
     Route::delete('orders/clear-all', [AdminOrderController::class, 'clearAll'])->name('orders.clear-all');
@@ -945,6 +943,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission', PlainAdmin
     Route::get('/website-settings', [AdminWebsiteSettingsController::class, 'index'])->name('website-settings.index');
     Route::put('/website-settings', [AdminWebsiteSettingsController::class, 'update'])->name('website-settings.update');
     Route::put('/website-settings/reviews', [AdminWebsiteSettingsController::class, 'reviews'])->name('website-settings.reviews');
+    Route::get('/site-pages', [AdminSitePagesController::class, 'index'])->name('site-pages.index');
+    Route::put('/site-pages/{page}', [AdminSitePagesController::class, 'update'])->where('page', 'about|privacy|terms')->name('site-pages.update');
     Route::get('/configuration/restore', [AdminRestoreBackupController::class, 'index'])->name('configuration.restore.index');
     Route::post('/configuration/restore', [AdminRestoreBackupController::class, 'store'])->name('configuration.restore.store');
     Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');

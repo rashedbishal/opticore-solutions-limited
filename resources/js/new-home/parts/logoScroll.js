@@ -4,11 +4,7 @@
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
 import Lenis from 'lenis-osl-demo';
-import {
-    LOGO_EXTRA_FRAMES,
-    CLIENT_CASES,
-    CLIENT_CARD_FRAMES,
-} from '../shared.js';
+import { LOGO_EXTRA_FRAMES } from '../shared.js';
 
 /**
  * Scroll-driven logo animation, following the reference video frame by frame (measured from it).
@@ -66,8 +62,7 @@ export function initLogoScroll(hero, modal) {
     const BALL_END = 245; // then the ball grows over the screen (frames 205-245)
     // (with more than 20 logos the logos' part is longer, and every frame after it moves on by this much; see shared.js)
     const EXTRA = LOGO_EXTRA_FRAMES;
-    const CARDS = CLIENT_CARD_FRAMES; // (the frames in which the scroll moves the Clients Success cards along: none with fewer than 3 cards)
-    const FRAMES = (CLIENT_CASES.length ? 785 - 60 + CARDS : 665) + EXTRA; // (with no testimonials the Clients Success section is left out)// (then the sprout view grows from a dot in the centre, 545-605, the Clients Success section rises, 605-665, its cards move along one after another with the scroll, 665 to 725 (more with more cards), and it leaves upwards, the 60 frames after that, after which everything restarts) then the brand story: the headline builds (245-265), shrinks into place (265-295), the curve (295-375), "friends" (375-425), the logos (425-525), the curve clears the screen (525-545)
+    const FRAMES = 665 + EXTRA; // (the sprout view grows from a dot in the centre, 545-605, then the page scrolls up and away, 605-665)
     // where the ring's centre and radius go, as fractions of the screen (width for x and size, height for y)
     const HOLD = { x: 0.891, y: 0.83, r: 0.349 },
         END = { x: 0.509, y: 0.96, r: 0.35 };
@@ -96,7 +91,7 @@ export function initLogoScroll(hero, modal) {
         [665, 1.38],
         [725, 1.38],
         [785, 1.38],
-    ]; // ([725, 1.38]: with the Clients Success section in place, about 6 notches move its cards along, one after another, the user's choice)   // (last: the sprout view, about 12 notches)
+    ]; // ([725, 1.38]: kept as timed: the pace of the wheel and touch is measured against this whole table)   // (last: the sprout view, about 12 notches)
     // The logos' part ([525, 2.3], frames 425-525) grows with the extra frames at the same pace per frame, and every part
     // after it ends EXTRA frames later; with no extra frames this is exactly the table above.
     const SHIFTED = BASE_PARTS.filter(([to]) => to <= 605).map(([to, secs]) =>
@@ -106,16 +101,8 @@ export function initLogoScroll(hero, modal) {
               ? [to + EXTRA, secs]
               : [to, secs],
     );
-    // the Clients Success section (from the CMS): it rises (605-665), its cards move along with the scroll (20 frames and
-    // about 2 notches for each card after the first), and it leaves upwards; without testimonials all of this is left out
-    const CLIENTS = CLIENT_CASES.length
-        ? [
-              [665 + EXTRA, 1.38],
-              ...(CARDS ? [[665 + EXTRA + CARDS, (CARDS * 1.38) / 60]] : []),
-              [725 + EXTRA + CARDS, 1.38],
-          ]
-        : [[665 + EXTRA, 1.38]]; // (no Clients Success section: "Make your sales grow" itself scrolls up and away, then the page starts again)
-    const PARTS = [...SHIFTED, ...CLIENTS];
+    // after "Make your sales grow" the page scrolls up and away, then starts again
+    const PARTS = [...SHIFTED, [665 + EXTRA, 1.38]];
     const BASE_PLAY_TIME = BASE_PARTS.reduce((t, p) => t + p[1], 0);
     const PLAY_TIME = PARTS.reduce((t, p) => t + p[1], 0); // (the parts' total, used to share the scroll out)
     const upTo = (n) =>
@@ -163,7 +150,7 @@ export function initLogoScroll(hero, modal) {
     const TOUCH_SCREENS = (7.24 * PLAY_TIME) / BASE_PLAY_TIME; // a finger travels this many screen heights for the whole way
     const LERP = 0.1; // share of the remaining way covered each 60 fps frame (as Lenis on otisbay.studio)
     const WHEEL_TOTAL = Math.round((10200 * PLAY_TIME) / BASE_PLAY_TIME); // (10200 for 20 logos or fewer; longer pages scale it, so a notch of the wheel moves the page as far as it always did)
-    // (for 20 logos or fewer: about 102 mouse-wheel notches: 25 for the video (12 of them the zoom), 3 at rest, 10 for the ball, 37 for the story, 12 for the sprout view, 6 + 3 at rest + 6 for the Clients Success section — notches counted for the whole page)
+    // (for 20 logos or fewer: about 102 mouse-wheel notches: 25 for the video (12 of them the zoom), 3 at rest, 10 for the ball, 37 for the story, 12 for the sprout view — notches counted for the whole page)
     let target = 0,
         progress = 0,
         ready = false,
@@ -612,7 +599,7 @@ export function initLogoScroll(hero, modal) {
         if (progress !== target || fling) frame = requestAnimationFrame(tick);
     }
 
-    // ---- the end: once the Clients Success section has gone (only the waves are left), everything starts over,
+    // ---- the end: once "Make your sales grow" has gone (only the waves are left), everything starts over,
     // exactly as when the page first loads: the scroll goes back to the top at once (the other parts snap to their
     // start on 'opticore:restart', with no leaving animations), and the opening plays again by itself (the logo
     // forming, settling and floating, the name appearing); Start Now is not touched. All the user's choices. ----

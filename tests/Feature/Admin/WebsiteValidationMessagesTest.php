@@ -18,7 +18,6 @@ beforeEach(function () {
 dataset('bad entries', [
     'blog' => ['post', fn () => route('admin.blogs.store'), [], ['title', 'category', 'meta_description', 'content', 'author']],
     'FAQ' => ['post', fn () => route('admin.faqs.store'), [], ['question', 'answer']],
-    'testimonial' => ['post', fn () => route('admin.testimonials.store'), [], ['name', 'company', 'role', 'description']],
     'brand' => ['post', fn () => route('admin.brands.store'), [], ['name']],
     'category' => ['post', fn () => route('admin.categories.store'), [], ['label']],
     'sub category' => ['post', fn () => route('admin.sub-categories.store'), [], ['category_slug', 'name']],

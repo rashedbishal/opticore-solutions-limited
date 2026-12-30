@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import { expect } from '@playwright/test';
 
 export async function loginAsAdmin(page: Page): Promise<void> {
     const email = process.env.ADMIN_EMAIL;
@@ -16,7 +15,5 @@ export async function loginAsAdmin(page: Page): Promise<void> {
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: /initialize session/i }).click();
 
-    await expect(page.getByText('Authentication Successful')).toBeVisible();
-    await page.getByRole('button', { name: 'Proceed' }).click();
     await page.waitForURL((url) => url.pathname === '/admin');
 }

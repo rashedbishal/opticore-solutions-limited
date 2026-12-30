@@ -34,7 +34,6 @@ failing doesn't stop the others.
 | 9   | `glow`         | `initLogoGlow`       | Once the logo is in its final place (frame 205): a still, soft glow about 12 px wide along the logo's outer edge and hole, in the colour at each spot. Fades in over 0.6 s.                                                                                                                                           |
 | 10  | `story`        | `initBrandStory`     | After the purple circle covers the screen: the headline "Writing the Best Chapter of your / Brand Story" rises word by word out of a blur; a large curve rises and opens onto the waves; "friends" rides up inside it; a grid of client logos; the curve clears.                                                      |
 | 11  | `sprout`       | `initSproutReveal`   | A circle grows from the centre; inside it the sprout video is scrubbed by the scroll (the plant grows as you scroll). "Make your" and "sales grow" slide in from the sides (dark blue on the background, white over the video).                                                                                       |
-| 12  | `clients`      | `initClientsSection` | "Clients Success": a white section rises with a row of looping cards, a counter and round arrows. Hovering a card fills it deep blue from the bottom. On phones: one card at a time, swiped.                                                                                                                          |
 | 13  | `modal`        | `initServiceModal`   | Start Now shrinks to a bead and blooms into a clear glass lens panel: a service dropdown that buds out as liquid (goo filter), three pills (Company, Individual, Other's) and Continue. The panel behaves like the button: hover ripples, press, drag, jelly release. Continue fires `opticore:continue`.             |
 
 ## The scroll timeline
@@ -57,7 +56,6 @@ reads the frame and plays its piece. It starts once the intro has finished and i
 | 425–525 | Client logos rise                                                                           |
 | 525–545 | The curve clears the screen                                                                 |
 | 545–605 | Sprout view grows from a dot; video scrubbed                                                |
-| 605–665 | Clients Success rises                                                                       |
 | 665     | Rest (about 3 notches)                                                                      |
 | 665–725 | It leaves upwards; then **everything restarts** (the intro replays)                         |
 
@@ -145,8 +143,10 @@ visitor drives it.
 | Service modal                                   | Opens and closes in place at full size (no bead, bloom or fall back into Start Now); contents still fade in; no sheet drag or jelly             |
 | Dropdown, pills, field                          | The drop takes its shape at once; the pills are out (or in) at once with no budding or wobble; the field and pills don't follow a drag          |
 | Clients cards                                   | The blue fill appears at once (no wipe)                                                                                                         |
-| Headline, curve, sprout, Clients Success        | Unchanged (driven by the scroll)                                                                                                                |
+| Headline, curve, sprout                         | Unchanged (driven by the scroll)                                                                                                                |
 
 Checked 2026-12-26: without the setting, the 15 timeline captures match the baselines (with Tag Manager blocked,
 whose script shifts the seeded randomness); with it, no errors, the logo is complete at 300 ms, and the modal and
 dropdown are fully open within 150 ms.
+
+> **Removed 2026-12-30 (the project lead's order):** the Clients Success section, its code and the CMS Testimonials module no longer exist; the page ends after "Make your sales grow" scrolls away.

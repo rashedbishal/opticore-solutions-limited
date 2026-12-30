@@ -304,7 +304,7 @@ export function initSproutReveal(icon, src) {
                     : 0;
             seek();
         }
-        // then it moves up together with the Clients Success section rising over it, as one page scrolling (frames
+        // then it moves up and away, as one page scrolling (frames
         // 605-665, the user's choice)
         const lift = clamp((f - REVEAL[1]) / 60) * H;
         root.style.translate = lift ? `0 ${(-lift).toFixed(1)}px` : '';

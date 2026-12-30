@@ -1,47 +1,58 @@
 <?php
 
+use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Admin;
 use App\Models\Brand;
+use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Storage::fake('public');
+    Storage::fake('local');
     $this->admin = Admin::factory()->create();
 });
 
-it('stores a brand logo when creating a brand', function () {
+it('takes a brand logo of any format when creating a brand and converts it in the background', function () {
+    Queue::fake();
+
     $this->actingAs($this->admin, 'admin')
         ->post(route('admin.brands.store'), [
             'name' => 'Logo Corp',
-            'logo' => UploadedFile::fake()->image('logo.png', 200, 200),
+            'logo' => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml'),
         ])
         ->assertRedirect();
 
     $brand = Brand::where('name', 'Logo Corp')->first();
-    expect($brand)->not->toBeNull();
-    expect($brand->logo_path)->toStartWith('/storage/brands/');
-
-    $diskPath = ltrim(str_replace('/storage/', '', $brand->logo_path), '/');
-    Storage::disk('public')->assertExists($diskPath);
+    expect($brand)->not->toBeNull()->and($brand->logo_path)->toBeNull()->and($brand->logo_status)->toBe('processing');
+    Storage::disk('local')->assertExists($brand->logo_source);
+    Queue::assertPushed(ConvertPortfolioMedia::class, fn ($job) => $job->target === 'brand' && $job->id === $brand->id);
 });
 
-it('replaces the old logo file when updating a brand with a new logo', function () {
-    $oldFile = UploadedFile::fake()->image('old-logo.png');
-    $oldPath = $oldFile->store('brands', 'public');
+it('replaces the old logo file once the new logo is ready', function () {
+    Queue::fake();
+    $oldPath = UploadedFile::fake()->image('old-logo.png')->store('brands', 'public');
     $brand = Brand::factory()->create(['logo_path' => '/storage/'.$oldPath]);
 
     $this->actingAs($this->admin, 'admin')
         ->put(route('admin.brands.update', $brand), [
             'name' => $brand->name,
-            'logo' => UploadedFile::fake()->image('new-logo.png'),
+            'logo' => UploadedFile::fake()->image('new-logo.png', 300, 300),
         ]);
 
-    Storage::disk('public')->assertMissing($oldPath);
     $brand->refresh();
-    expect($brand->logo_path)->not->toBe('/storage/'.$oldPath);
-});
+    Storage::disk('public')->assertExists($oldPath);
+    expect($brand->logo_status)->toBe('processing');
+
+    (new ConvertPortfolioMedia('brand', $brand->id, $brand->logo_source))->handle(app(PortfolioMediaConverter::class));
+
+    $brand->refresh();
+    Storage::disk('public')->assertMissing($oldPath);
+    expect($brand->logo_path)->toStartWith('/storage/brands/')->and($brand->logo_path)->toEndWith('.webp')->and($brand->logo_status)->toBeNull();
+    expect(Storage::disk('local')->allFiles('portfolio-media'))->toBe([]);
+})->skip(fn () => ! is_file((string) exec('command -v ffmpeg')), 'ffmpeg is not installed.');
 
 it('deletes the logo file when a brand is deleted', function () {
     $file = UploadedFile::fake()->image('brand.png');
@@ -64,11 +75,11 @@ it('clears the home brands cache when a brand is created, updated, or deleted', 
     expect(Cache::has('home.brands'))->toBeFalse();
 });
 
-it('rejects a logo file exceeding 2 MB', function () {
+it('rejects a logo file exceeding 20 MB', function () {
     $this->actingAs($this->admin, 'admin')
         ->post(route('admin.brands.store'), [
             'name' => 'Big Logo Brand',
-            'logo' => UploadedFile::fake()->create('huge.png', 3000, 'image/png'),
+            'logo' => UploadedFile::fake()->create('huge.png', 21_000, 'image/png'),
         ])
         ->assertInvalid(['logo']);
 });

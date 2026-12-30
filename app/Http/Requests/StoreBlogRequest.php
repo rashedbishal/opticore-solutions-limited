@@ -27,7 +27,7 @@ class StoreBlogRequest extends FormRequest
             'content' => ['required', 'string'],
             'author' => ['required', 'string', 'max:255'],
             'read_time' => ['nullable', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'mimes:webp', 'max:10240'],
+            'image' => ['nullable', 'file'],
             'image_alt' => ['nullable', 'string', 'max:255'],
         ];
     }
