@@ -10,7 +10,8 @@
 // waiting for a slot to come free; as the old tiles drift off the left, their slots are filled with more of the new
 // category's items, and with more items than slots the others roll in over time (the CMS order).
 
-import { SELECTED_CATEGORY, SERVICE_BUTTONS, VIDEOS } from './shared.js';
+import { holdStill } from './lite.js';
+import { LITE, SELECTED_CATEGORY, SERVICE_BUTTONS, VIDEOS } from './shared.js';
 
 const MAX_SLOTS = 8;
 const ROLL_AFTER = 8000; // ms an item stays in a free slot before the next one may take its place
@@ -50,6 +51,7 @@ export function createSwarmPool() {
         });
         video.setAttribute('muted', '');
         video.setAttribute('playsinline', '');
+        if (LITE) holdStill(video);
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.decoding = 'async';

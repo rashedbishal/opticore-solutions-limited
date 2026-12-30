@@ -33,13 +33,13 @@ Signed in as: visitor. Start at: /
 |  ☐   | 4.2.6 | Switch off a testimonial or a video in the CMS, reload the home page | It is gone from the home page                                      |          |
 |  ☐   | 4.2.7 | Leave the home page open for ten minutes                             | Still smooth; the computer does not get hot or loud                | **Hand** |
 
-## 4.3 Home page: Grow your business
+## 4.3 Home page: Grow with us
 
 Signed in as: visitor. Start at: /
 
 | Mark | Test  | Do this                                          | You should see                                                                         |          |
 | :--: | ----- | ------------------------------------------------ | -------------------------------------------------------------------------------------- | -------- |
-|  ☐   | 4.3.1 | Press GROW YOUR BUSINESS                         | The button grows over the whole screen, then the services page opens                   |          |
+|  ☐   | 4.3.1 | Press GROW WITH US                               | The button grows over the whole screen, then the services page opens                   |          |
 |  ☐   | 4.3.2 | On the services page, press a category           | Its sub services open; the address is /services/ and the category name; Back closes it |          |
 |  ☐   | 4.3.3 | Open /services/company and /services/individual  | Both lead to /services                                                                 |          |
 |  ☐   | 4.3.4 | Press a service button on the film reel          | The services page opens with that service open                                         |          |

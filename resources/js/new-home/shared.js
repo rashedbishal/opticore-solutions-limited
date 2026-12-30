@@ -4,6 +4,7 @@
 // the parts import them as live bindings, so they always see this start's values (as when everything shared one scope).
 
 import { resetClipPool } from './clipPool.js';
+import { isWeakPhone } from './lite.js';
 
 /** what to undo when the page goes away (each part's cleanup; the reels add one of their own) */
 export let cleanups = [];
@@ -14,6 +15,9 @@ export let PHONE = false;
 // everyone else every part runs exactly as before. The same rule as the CMS: nothing springs, grows or squashes,
 // light still answers, the waves drift slowly, things that open or arrive are simply there.
 export let REDUCE = false;
+
+/** A weak phone: the light version of the page (lite.js). */
+export let LITE = false;
 // The videos from the CMS (Website > Home videos): the reels' list and the swarm's list, each video with its address,
 // a title and a description (a plain address is accepted too). An empty list makes that part play the built-in clips.
 export let VIDEOS = { reels: [], swarm: [] };
@@ -108,6 +112,8 @@ export function beginStart(videos, services, brands, testimonials) {
     PHONE =
         matchMedia('(pointer: coarse)').matches &&
         Math.min(innerWidth, innerHeight) <= 820;
+    LITE = isWeakPhone();
+    document.documentElement.classList.toggle('oc-lite', LITE);
     resetClipPool();
     // At the start the first category (CMS order, sort order 0 first) is selected; if it has no swarm content, the next
     // one that has some, and so on. With none of them having any, the first.
@@ -119,3 +125,10 @@ export function beginStart(videos, services, brands, testimonials) {
 
     return cleanups;
 }
+
+/**
+ * Weak phones: true while the purple circle (frame 245 on) covers the whole screen, up to where it sweeps away again.
+ * Whatever is behind it is not seen, so it is not drawn.
+ */
+export const underCover = (f) =>
+    LITE && f >= 246 && f < 525 + LOGO_EXTRA_FRAMES;

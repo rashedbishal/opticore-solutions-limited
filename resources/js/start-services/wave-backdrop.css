@@ -4,12 +4,25 @@
  */
 .osw {
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto;
+    /* as tall as the screen gets once the phone's address bar has slid away: while the finger is still down the
+       browser does not resize fixed layers, and the strip it uncovers must already be painted */
+    height: 100vh;
+    height: 100lvh;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
     background: #e6e8ef url('/images/backgrounds/waves-landscape.webp') center /
         cover no-repeat;
+}
+
+/*
+ * And whatever the browser uncovers past that (overscroll, a moving toolbar) is the waves' own grey, not the site
+ * theme's background, which is black on a phone in dark mode: these pages are light in both.
+ */
+:root:has(.osw),
+:root:has(.osw) body {
+    background-color: #e6e8ef;
 }
 
 @media (orientation: portrait) {

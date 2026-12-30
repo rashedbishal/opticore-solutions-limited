@@ -222,10 +222,13 @@ export function initServiceIcons(icon, backdrop) {
                 Math.sqrt(Math.max(b * b - (mx * mx + my * my - rr * rr), 0))
             );
         };
+        // narrow phones set the names smaller, so that neighbours do not run into each other
+        const narrow = PHONE && page.clientWidth < 420;
         const d = Math.max(MIN_SIZE, st.r * SIZE),
-            fs =
+            full =
                 Math.max(MIN_FONT, st.r * FONT) *
-                Math.max(1, d / (st.r * SIZE));
+                Math.max(1, d / (st.r * SIZE)),
+            fs = narrow ? Math.max(10.5, full * 0.78) : full;
         items.forEach((it, i) => {
             const ang =
                     ((90 + ((items.length - 1) / 2 - i) * STEP) * Math.PI) /

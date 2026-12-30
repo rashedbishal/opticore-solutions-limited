@@ -14,6 +14,23 @@ export default defineConfig(({ command, mode }) => {
 
     return {
         plugins: [
+            // Dev only: Inertia's server rendering writes stylesheet links with the dev
+            // server's "local" address (localhost), which another device cannot reach, so
+            // pages opened on a phone over the LAN had no styles. Put APP_URL's host first.
+            {
+                name: 'lan-stylesheets',
+                configureServer(server) {
+                    const listen = server.listen.bind(server);
+                    server.listen = async (...args) => {
+                        const started = await listen(...args);
+                        server.resolvedUrls?.local.unshift(
+                            `http://${devHost}:5173/`,
+                        );
+
+                        return started;
+                    };
+                },
+            },
             laravel({
                 input: [
                     'resources/css/app.css',

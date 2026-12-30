@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { REDUCE } from '../shared.js';
+import { LITE, REDUCE, underCover } from '../shared.js';
 
 /**
  * Animated silk-wave background.
@@ -12,8 +12,22 @@ import { REDUCE } from '../shared.js';
  * @param {HTMLCanvasElement} canvas
  * @param {{ fps?: number, paused?: () => boolean }} [options]
  */
-export function initWaveBackground(canvas, { fps = 0, paused } = {}) {
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+export function initWaveBackground(
+    canvas,
+    {
+        fps = LITE ? 24 : 0,
+        // (weak phones: held still while the purple covers them; the curve then shows that one picture)
+        paused = () =>
+            underCover(document.querySelector('.oc-icon')?.logoState?.f ?? 0),
+    } = {},
+) {
+    // (weak phones draw every other frame or so, or hold the waves still, and the brand story copies them in
+    // between: the picture must be kept there, or those copies come out black and the screen flashes)
+    const gl = canvas.getContext('webgl', {
+        antialias: false,
+        alpha: false,
+        preserveDrawingBuffer: LITE,
+    });
     if (!gl) {
         canvas.style.display = 'none';
         return () => {};
@@ -378,7 +392,10 @@ export function initWaveBackground(canvas, { fps = 0, paused } = {}) {
         const dpr = Math.min(
             window.devicePixelRatio || 1,
             1.5,
-            Math.sqrt(700000 / (canvas.clientWidth * canvas.clientHeight || 1)),
+            Math.sqrt(
+                (LITE ? 200000 : 700000) /
+                    (canvas.clientWidth * canvas.clientHeight || 1),
+            ),
         );
         const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
         const h = Math.max(1, Math.round(canvas.clientHeight * dpr));

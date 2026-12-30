@@ -1,5 +1,7 @@
+import { LITE } from '../shared.js';
+
 /**
- * "Grow your business" becomes the services page. The page is loaded out of sight as soon as the button shows (an iframe,
+ * "Grow with us" becomes the services page. The page is loaded out of sight as soon as the button shows (an iframe,
  * same address), so pressing the button only uncovers it: the button's own shape grows to the whole screen and the page
  * is simply there. It then STAYS there: the address changes to /services without any reload (a reload would paint a blank
  * page for a moment: a blink), the page keeps telling us where it goes next so the address bar follows
@@ -8,6 +10,7 @@
  * click. Returns a cleanup function.
  */
 export function initStartLink(button) {
+    // (weak phones: no second app running out of sight; the button just opens the page)
     const undo = new AbortController();
     const on = (target, type, fn) =>
         target.addEventListener(type, fn, { signal: undo.signal });
@@ -34,7 +37,7 @@ export function initStartLink(button) {
     }
 
     function preload() {
-        if (preview || calm()) {
+        if (preview || calm() || LITE) {
             return;
         }
 
@@ -109,7 +112,7 @@ export function initStartLink(button) {
             window.location.assign('/services');
         };
 
-        if (calm()) {
+        if (calm() || LITE) {
             return go();
         }
 

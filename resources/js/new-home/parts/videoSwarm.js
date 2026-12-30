@@ -5,7 +5,8 @@
 
 import { ocClipPool } from '../clipPool.js';
 import { createSwarmPool } from '../swarmPool.js';
-import { REDUCE, VIDEOS, cleanups } from '../shared.js';
+import { initStillSwarm } from './stillSwarm.js';
+import { LITE, REDUCE, VIDEOS, cleanups } from '../shared.js';
 
 /**
  * The video swarm: a mosaic of rounded video tiles with even gaps, filling the screen behind the
@@ -21,6 +22,7 @@ export function initVideoSwarm(icon) {
     const hero = icon && icon.closest('.oc-hero'),
         page = hero && hero.parentElement;
     if (!page) return () => {};
+    if (LITE) return initStillSwarm(icon); // (weak phones: one looping picture instead)
     const SPEED = 40; // drift, px per second (right to left)
     const ARRIVE = 1.2; // seconds for the left-to-right fade-in sweep to finish
     const STABLE = 197.5; // same moment as the service buttons
