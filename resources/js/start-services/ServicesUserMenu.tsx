@@ -6,5 +6,7 @@ import { UserMenu } from './UserMenu';
 export function ServicesUserMenu() {
     const { auth } = usePage<SharedPageProps>().props;
 
-    return auth?.user ? <UserMenu name={auth.user.name} /> : null;
+    return auth?.user ? (
+        <UserMenu name={auth.user.name} email={auth.user.email} />
+    ) : null;
 }
