@@ -364,6 +364,8 @@
 }
 
 .osp-reach a svg {
+    /* the circle is the padding round the drawing; it must not clip the drawing to a circle too */
+    overflow: visible;
     box-sizing: content-box;
     padding: 0.6em;
     border-radius: 50%;
@@ -860,13 +862,16 @@
  * The Managing Director's message takes one screen, whatever the screen: type
  * and portrait are sized from the height that is left under the header.
  */
+/* the message follows close on who we are */
+.osp .osp-identity + .osp-md {
+    margin-top: -1.5em;
+}
+
 .osp-md {
     --room: calc(100svh - var(--header) - 1.5em);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
     gap: clamp(0.6em, 2svh, 1.5em);
-    min-height: min(var(--room), 46em);
     scroll-margin-top: var(--header);
     font-size: clamp(12px, 2.1svh, 1em);
 }
@@ -934,7 +939,7 @@
 @media (min-width: 800px), (orientation: landscape) and (min-width: 540px) {
     .osp-md {
         grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
+        align-items: start;
         gap: clamp(1.2em, 4vw, 3.5em);
     }
 
@@ -1130,4 +1135,11 @@
     color: var(--slate);
     font-size: max(0.85em, 12px);
     font-variant-numeric: tabular-nums;
+}
+
+/* with a mouse the arrows and dragging move the team, so the ruler is not needed */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .osp-ruler {
+        display: none;
+    }
 }
