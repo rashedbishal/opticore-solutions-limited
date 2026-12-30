@@ -779,17 +779,17 @@ export default function PortfolioSubCategoryEdit({
                                 {/* Type badge */}
                                 <div className="absolute top-2 left-2">
                                     {item.media_type === 'youtube' ? (
-                                        <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+                                        <span className="cms-on-picture flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                             <Film className="h-3 w-3" />
                                             YouTube
                                         </span>
                                     ) : item.media_type === 'video' ? (
-                                        <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+                                        <span className="cms-on-picture flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                             <Film className="h-3 w-3" />
                                             Video
                                         </span>
                                     ) : (
-                                        <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+                                        <span className="cms-on-picture flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                             <ImageIcon className="h-3 w-3" />
                                             Image
                                         </span>
@@ -798,8 +798,8 @@ export default function PortfolioSubCategoryEdit({
 
                                 {/* Caption overlay */}
                                 {item.alt && (
-                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pt-4 pb-1.5">
-                                        <p className="truncate text-xs text-white">
+                                    <div className="cms-on-picture absolute inset-x-0 bottom-0 px-2.5 py-1.5">
+                                        <p className="truncate text-xs">
                                             {item.alt}
                                         </p>
                                     </div>
@@ -810,10 +810,12 @@ export default function PortfolioSubCategoryEdit({
                                     type="button"
                                     onClick={() => removeMedia(item.id)}
                                     disabled={destroyProcessing}
-                                    className="absolute top-2 right-2 rounded bg-red-600/80 p-1 text-white opacity-100 transition-opacity hover:bg-red-500 disabled:opacity-50 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                                    data-plain
+                                    className="absolute top-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white shadow-md ring-1 ring-white/80 hover:bg-red-700 disabled:opacity-50"
                                     title="Remove from gallery"
+                                    aria-label="Remove from gallery"
                                 >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Trash2 className="h-4 w-4 text-white" />
                                 </button>
                             </div>
                         ))}

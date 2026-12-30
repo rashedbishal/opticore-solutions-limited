@@ -3,26 +3,18 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { LITE, REDUCE, underCover } from '../shared.js';
+import { LITE, REDUCE } from '../shared.js';
 
 /**
  * Animated silk-wave background.
  * Returns a cleanup function (ready for a React useEffect).
  *
  * @param {HTMLCanvasElement} canvas
- * @param {{ fps?: number, paused?: () => boolean }} [options]
+ * @param {{ fps?: number }} [options]
  */
-export function initWaveBackground(
-    canvas,
-    {
-        fps = LITE ? 24 : 0,
-        // (weak phones: held still while the purple covers them; the curve then shows that one picture)
-        paused = () =>
-            underCover(document.querySelector('.oc-icon')?.logoState?.f ?? 0),
-    } = {},
-) {
-    // (weak phones draw every other frame or so, or hold the waves still, and the brand story copies them in
-    // between: the picture must be kept there, or those copies come out black and the screen flashes)
+export function initWaveBackground(canvas, { fps = 0 } = {}) {
+    // (weak phones draw the waves once and the brand story copies them later: the picture must be kept there, or
+    // those copies come out black)
     const gl = canvas.getContext('webgl', {
         antialias: false,
         alpha: false,
@@ -411,13 +403,7 @@ export function initWaveBackground(
     }
 
     function loop(now) {
-        // A page that uses the waves as a backdrop can hold them still while it scrolls,
-        // and draw them less often; the home page asks for neither.
-        if (paused?.()) {
-            last = null;
-            frame = requestAnimationFrame(loop);
-            return;
-        }
+        // A page that uses the waves as a backdrop can draw them less often; the home page does not ask for it.
         if (fps && last !== null && now - last < 1000 / fps - 2) {
             frame = requestAnimationFrame(loop);
             return;
@@ -433,7 +419,8 @@ export function initWaveBackground(
         pointer.s += (target.s - pointer.s) * fade;
         last = now;
         draw();
-        frame = requestAnimationFrame(loop);
+        // weak phones: one still picture (drawn again only when the screen changes)
+        if (!LITE) frame = requestAnimationFrame(loop);
     }
 
     function start() {

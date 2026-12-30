@@ -9,6 +9,7 @@ import {
     SELECTED_CATEGORY,
     SERVICE_BUTTONS,
     cleanups,
+    LITE,
 } from '../shared.js';
 import { initLiquidButton } from './liquidButton.js';
 
@@ -108,7 +109,8 @@ export function initServiceIcons(icon, backdrop) {
     // they come one scroll notch before the stable state (a notch is ~6.9 frames of the final move
     // there), and follow the logo while it finishes settling; ms between buttons
     const STABLE = 197.5,
-        GAP = 150;
+        GAP = 150,
+        WARM = 120; // (weak phones: from here the buttons are prepared, see warmUp)
 
     const box = document.createElement('div');
     box.className = 'oc-services';
@@ -333,6 +335,17 @@ export function initServiceIcons(icon, backdrop) {
                 timers.push(setTimeout(() => leave(it), n * GAP)),
             );
     }
+    // weak phones: a little before they appear, the buttons are put in place and painted unseeably faintly (the
+    // .oc-warm class), so that laying out their names, decoding their icons and sending them to the graphics chip
+    // is not all left to the frame in which they appear
+    let warm = false;
+    function warmUp(st, f) {
+        const want = !!st && f >= WARM && f < STABLE;
+        if (want === warm) return;
+        warm = want;
+        if (warm) layout(st);
+        box.classList.toggle('oc-warm', warm);
+    }
     function tick() {
         frame = requestAnimationFrame(tick);
         const st = icon.logoState;
@@ -357,11 +370,23 @@ export function initServiceIcons(icon, backdrop) {
             shown = false;
             hideAll();
         }
+        if (LITE) warmUp(st, f);
         if (!shown) {
             // leaving: they stay on the logo (moving with it, trimmed to its circle) until they are gone,
             // and a fast scroll back (more than a notch further) sends the rest away at once
             const visible = items.filter((it) => it.wrap.style.opacity !== '0');
             if (!visible.length || !st) return;
+            // (weak phones: gone at once when scrolled back, with no mask to redraw on every step)
+            if (LITE) {
+                clearTimers();
+                items.forEach((it) => {
+                    it.wrap.classList.remove('on');
+                    it.wrap.style.opacity = '0';
+                    it.btn.style.opacity = '0';
+                    it.btn.tabIndex = -1;
+                });
+                return;
+            }
             if (f < STABLE - 7) {
                 clearTimers();
                 items.forEach(leave);
@@ -369,9 +394,14 @@ export function initServiceIcons(icon, backdrop) {
             layout(st);
             const pageBox = page.getBoundingClientRect(),
                 iconBox = icon.getBoundingClientRect();
-            const cx = iconBox.left + iconBox.width / 2 - pageBox.left,
-                cy = iconBox.top + iconBox.height / 2 - pageBox.top,
-                R = iconBox.width / 2;
+            // (weak phones: the SVG is not moved while the light logo stands in for it, see lightLogo.js)
+            const cx = LITE
+                    ? st.x
+                    : iconBox.left + iconBox.width / 2 - pageBox.left,
+                cy = LITE
+                    ? st.y
+                    : iconBox.top + iconBox.height / 2 - pageBox.top,
+                R = LITE ? st.r : iconBox.width / 2;
             visible.forEach((it) => {
                 const half = it.d * 3.1,
                     mx = cx - (it.x - half),
@@ -383,7 +413,9 @@ export function initServiceIcons(icon, backdrop) {
         }
         if (f < 205.01) layout(st); // (still settling: they move with it)
         // the growing centre circle covers them: hide whatever lies inside it
-        const ballEl = icon.querySelector('.oc-ball');
+        const ballEl =
+            icon.parentElement.querySelector('.oc-grow') || // (weak phones: see growBall.js)
+            icon.querySelector('.oc-ball');
         const b = ballEl && f > 205.01 ? ballEl.getBoundingClientRect() : null;
         const pageBox = page.getBoundingClientRect();
         items.forEach((it) => {
@@ -403,7 +435,8 @@ export function initServiceIcons(icon, backdrop) {
                 R = b.width / 2;
             const far = Math.hypot(it.x - cx, it.y - cy);
             const reach = it.d * 1.6; // the button with its label below it
-            if (far + reach < R) {
+            // (weak phones: each goes whole as the circle reaches it, with no mask to repaint every step)
+            if (LITE ? far < R + it.d / 2 : far + reach < R) {
                 // wholly covered: put it to sleep
                 if (!it.covered) {
                     it.covered = true;
@@ -417,7 +450,7 @@ export function initServiceIcons(icon, backdrop) {
                 it.wrap.style.visibility = '';
                 if (it.wrap.classList.contains('on')) it.btn.style.opacity = '';
             }
-            if (far - reach * 2 > R) {
+            if (LITE || far - reach * 2 > R) {
                 // well clear of it
                 if (it.wrap.style.maskImage)
                     it.wrap.style.webkitMaskImage = it.wrap.style.maskImage =

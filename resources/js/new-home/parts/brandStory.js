@@ -9,7 +9,6 @@ import {
     BRAND_LOGOS,
     LOGO_COLS,
     LOGO_EXTRA_FRAMES,
-    underCover,
 } from '../shared.js';
 
 /**
@@ -103,13 +102,19 @@ export function initBrandStory(icon, backdrop) {
     const logos = document.createElement('div');
     logos.className = 'oc-logos';
     logos.setAttribute('aria-hidden', 'true');
+    const rows = LITE ? document.createElement('div') : logos; // (weak phones: see below)
+    if (LITE) {
+        rows.style.cssText = 'position:absolute;inset:0;will-change:transform;';
+        logos.appendChild(rows);
+    }
+    let laid = '';
     const logoImgs = LOGOS.map((brand) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.alt = '';
         img.draggable = false;
         img.src = brand.logo;
-        logos.appendChild(img);
+        rows.appendChild(img);
         return img;
     });
     story.append(dots, head, logos, friends);
@@ -119,7 +124,8 @@ export function initBrandStory(icon, backdrop) {
     let shown = false,
         drawn = false,
         frame = 0,
-        painted = ''; // (weak phones: the moment last drawn)
+        painted = '', // (weak phones: the moment last drawn)
+        curveDrawn = ''; // (and the curve's shape last copied)
     // ---- the particle text effect (after the user's reference), driven by the scroll: each fine dot has a
     // starting point well outside the screen and a place in the headline, and travels between them as the
     // scroll moves through BUILD (about 4 notches), slowing as it arrives; the dots set off a little apart,
@@ -233,6 +239,7 @@ export function initBrandStory(icon, backdrop) {
         const was = lastBuilt;
         lastBuilt = b;
         const fade = 1 - Math.min(Math.max((b - 0.93) / 0.07, 0), 1); // the dots give way to the crisp text
+        dots.style.visibility = b <= 0 || fade <= 0 ? 'hidden' : '';
         if (b <= 0 || fade <= 0) return;
         const key = `${W}x${H}`;
         if (!parts || partsFor !== key) {
@@ -314,9 +321,9 @@ export function initBrandStory(icon, backdrop) {
             q = clamp((f - FRIENDS[0]) / (FRIENDS[1] - FRIENDS[0]));
         const W = page.clientWidth,
             H = page.clientHeight;
-        // weak phones: the waves hold still here, so without a scroll nothing on screen changes
+        // weak phones: the waves hold still, so without a scroll nothing on screen changes
         const moment = `${f} ${W} ${H}`;
-        if (underCover(f) && moment === painted) return;
+        if (LITE && moment === painted) return;
         painted = moment;
         // large and white at first; then it shrinks to the sample's size and colour and glides up from the
         // middle to its final place, before the curve comes
@@ -341,6 +348,9 @@ export function initBrandStory(icon, backdrop) {
         const rgb = FROM_RGB.map((v, i) => Math.round(v + (TO_RGB[i] - v) * k));
         head.style.color = COLOR = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
         drawDots(built, W / 2, headY);
+        // (kept once it has swept the screen, too: scrolling back, the big ball returns from another loop a frame
+        // before this one could put the curve back over it)
+        canvas.style.visibility = c <= 0 ? 'hidden' : '';
         if (c <= 0) {
             window.ocCurve = null;
             friends.style.visibility = 'hidden';
@@ -377,29 +387,36 @@ export function initBrandStory(icon, backdrop) {
             canvas.width = Math.round(W * dpr);
             canvas.height = Math.round(H * dpr);
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, W, H);
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.clip();
-        const b = backdrop.getBoundingClientRect(); // the live waves, inside the curve only
-        if (b.width && backdrop.width)
-            ctx.drawImage(
-                backdrop,
-                b.left - pageBox.left,
-                b.top - pageBox.top,
-                b.width,
-                b.height,
-            );
-        ctx.restore();
+        const curveKey = `${top.toFixed(1)} ${r.toFixed(0)} ${W} ${H}`;
+        const same = LITE && drawn && curveKey === curveDrawn;
+        curveDrawn = curveKey;
+        if (!same) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.clip();
+            const b = backdrop.getBoundingClientRect(); // the live waves, inside the curve only
+            if (b.width && backdrop.width)
+                ctx.drawImage(
+                    backdrop,
+                    b.left - pageBox.left,
+                    b.top - pageBox.top,
+                    b.width,
+                    b.height,
+                );
+            ctx.restore();
+        }
         drawn = true;
         // "friends" rides just inside the curve's top; then it moves up and slips behind the edge
         const fh = friends.offsetHeight;
         const y = top + H * 0.017 - q * (fh * 1.15 + H * 0.017);
-        friends.style.top = y.toFixed(1) + 'px';
+        if (LITE)
+            friends.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+        else friends.style.top = y.toFixed(1) + 'px';
         friends.style.visibility = 'visible';
-        const fr = friends.getBoundingClientRect();
+        const fr = friends.getBoundingClientRect(); // (where it has just been put)
         const lx = cx + pageBox.left - fr.left,
             ly = cy + pageBox.top - fr.top;
         friends.style.clipPath = `circle(${r.toFixed(1)}px at ${lx.toFixed(1)}px ${ly.toFixed(1)}px)`;
@@ -424,10 +441,16 @@ export function initBrandStory(icon, backdrop) {
                         ((GRID_X[1] - GRID_X[0]) *
                             (col + (COLS - inRow) / 2 + 0.5)) /
                             COLS);
-                const y = H * (ROW_1 + row * ROW_PITCH) + shift;
+                const y = H * (ROW_1 + row * ROW_PITCH) + (LITE ? 0 : shift);
+                if (LITE && laid === `${W}x${H}`) return;
                 img.style.left = x.toFixed(1) + 'px';
                 img.style.top = y.toFixed(1) + 'px';
             });
+            if (LITE) {
+                // weak phones: placed once, then the rows move together
+                laid = `${W}x${H}`;
+                rows.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+            }
             logos.style.clipPath = `circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`; // (behind the curve's edge)
         } else logos.style.visibility = 'hidden';
     }

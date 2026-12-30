@@ -1,7 +1,7 @@
 import type { SharedPageProps, SiteSettings } from '@/types';
 import type { ComponentType, SVGProps } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Mail, MapPin, Phone, Loader2 } from 'lucide-react';
+import { Mail, Phone, Loader2 } from 'lucide-react';
 import {
     Fragment,
     lazy,
@@ -16,6 +16,7 @@ import {
     subscribe,
     unsubscribe,
 } from '@/actions/App/Http/Controllers/SubscriptionController';
+import { FlagPin } from '@/components/UI/FlagPin';
 import MagneticButton from '@/components/UI/MagneticButton';
 import {
     FacebookIcon,
@@ -351,7 +352,10 @@ export default function Footer() {
 
                                 <div className="space-y-4 pt-2">
                                     <div className="flex items-start gap-3">
-                                        <MapPin className="mt-1 h-4 w-4 shrink-0 text-violet-500 dark:text-violet-300" />
+                                        <FlagPin
+                                            country="us"
+                                            className="mt-0.5 h-6 w-5 shrink-0"
+                                        />
                                         <div>
                                             <p className="font-bold text-theme">
                                                 USA
@@ -377,7 +381,10 @@ export default function Footer() {
                                     </div>
 
                                     <div className="flex items-start gap-3 pt-2">
-                                        <MapPin className="mt-1 h-4 w-4 shrink-0 text-violet-500 dark:text-violet-300" />
+                                        <FlagPin
+                                            country="bd"
+                                            className="mt-0.5 h-6 w-5 shrink-0"
+                                        />
                                         <div>
                                             <p className="font-bold text-theme">
                                                 Bangladesh

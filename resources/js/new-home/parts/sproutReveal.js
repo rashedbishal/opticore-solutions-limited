@@ -3,7 +3,8 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { LOGO_EXTRA_FRAMES } from '../shared.js';
+import { LITE, LOGO_EXTRA_FRAMES } from '../shared.js';
+import { initLightReveal } from './lightReveal.js';
 
 // ---- the sprout view, after the user's demo: once the curve has cleared the screen, scrolling on grows a
 // circle from a dot in the screen's centre until it covers the screen. Inside it the sprout video is scrubbed
@@ -13,6 +14,7 @@ import { LOGO_EXTRA_FRAMES } from '../shared.js';
 // The video is embedded above ('/new-home/sprout.mp4', re-encoded with frequent keyframes so that scrubbing is
 // smooth). Start Now's and the modal's glass draw this view too (window.ocDrawReveal).
 export function initSproutReveal(icon, src) {
+    if (LITE) return initLightReveal(icon); // (weak phones: stills instead of the video)
     const hero = icon && icon.closest('.oc-hero'),
         page = hero && hero.parentElement;
     const start = document.getElementById('startNow');

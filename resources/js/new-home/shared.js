@@ -107,8 +107,10 @@ export function beginStart(videos, services, brands) {
 }
 
 /**
- * Weak phones: true while the purple circle (frame 245 on) covers the whole screen, up to where it sweeps away again.
- * Whatever is behind it is not seen, so it is not drawn.
+ * Weak phones: true while the logo, the swarm and the ball cannot be seen, so that they are not drawn: under the
+ * purple circle (frame 245 on), and after the curve has swept the screen clear (frame 545 on). In between, while the
+ * curve rises over the purple, they are still behind it.
  */
 export const underCover = (f) =>
-    LITE && f >= 246 && f < 525 + LOGO_EXTRA_FRAMES;
+    LITE &&
+    ((f >= 246 && f < 525 + LOGO_EXTRA_FRAMES) || f >= 545 + LOGO_EXTRA_FRAMES);
