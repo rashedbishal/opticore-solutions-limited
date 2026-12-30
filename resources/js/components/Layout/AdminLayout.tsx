@@ -53,7 +53,6 @@ import {
     Waypoints,
     HardDrive,
     ScrollText,
-    ChevronRight,
 } from 'lucide-react';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import CmsBackground from '@/cms-glass/CmsBackground';
@@ -73,14 +72,15 @@ import { Notice, Notices } from '@/components/Admin/Notices';
 import NotificationListener from '@/components/Admin/NotificationListener';
 import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
+import CmsBreadcrumbs from '@/components/Layout/CmsBreadcrumbs';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
 import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
+import { cmsBreadcrumbs } from '@/lib/cmsBreadcrumbs';
 import {
     accountLinks,
     GOVERNANCE_SECTION_KEY,
     governanceExtras,
-    extraLinkName,
     isGovernanceExtraPath,
 } from '@/lib/cmsExtraLinks';
 import { canUseLeads } from '@/lib/leadAccess';
@@ -489,8 +489,6 @@ export default function AdminLayout({
     // the server from AdminSections), listing only the items they can use.
     // The Governance section also lists the security and oversight pages that are not server modules
     // (lib/cmsExtraLinks); on those pages its group is the one shown.
-    // the page indicator in the top bar: the page's title, or the name of the extra screen it is (Recycle bin, ...)
-    const crumb = title ?? extraLinkName(page.url.split('?')[0]);
     const activeSectionKey =
         page.props.activeSection ??
         (isGovernanceExtraPath(page.url.split('?')[0])
@@ -981,36 +979,14 @@ export default function AdminLayout({
                             </button>
                         )}
 
-                        {/* Breadcrumb / page indicator */}
-                        <div className="flex min-w-0 items-center gap-2">
-                            <Link
-                                href="/admin"
-                                className="hidden shrink-0 font-mono text-[10px] tracking-[0.2em] text-violet-400/60 uppercase transition-colors hover:text-violet-400 sm:block"
-                            >
-                                CMS
-                            </Link>
-                            {crumb && (
-                                <>
-                                    <ChevronRight
-                                        aria-hidden="true"
-                                        className="hidden h-3.5 w-3.5 shrink-0 text-violet-500/40 sm:block"
-                                        strokeWidth={2}
-                                    />
-                                    {activeSectionKey ? (
-                                        <Link
-                                            href={`/admin/sections/${activeSectionKey}`}
-                                            className="cms-crumb min-w-0 truncate font-mono text-[10px] tracking-[0.15em] text-violet-400/70 uppercase transition-colors hover:text-violet-400"
-                                        >
-                                            {crumb}
-                                        </Link>
-                                    ) : (
-                                        <span className="cms-crumb truncate font-mono text-[10px] tracking-[0.15em] text-violet-400/60 uppercase">
-                                            {crumb}
-                                        </span>
-                                    )}
-                                </>
-                            )}
-                        </div>
+                        <CmsBreadcrumbs
+                            trail={cmsBreadcrumbs({
+                                url: page.url,
+                                title,
+                                sections: page.props.adminSections,
+                                activeSection: page.props.activeSection,
+                            })}
+                        />
 
                         <div className="flex flex-1 items-center justify-end gap-2 sm:gap-4">
                             {canUseLeads(auth.user) && <CallAlertsButton />}
