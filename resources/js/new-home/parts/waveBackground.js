@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { LITE, REDUCE, underCover } from '../shared.js';
+import { LITE, REDUCE } from '../shared.js';
 
 /**
  * Animated silk-wave background.
@@ -12,20 +12,9 @@ import { LITE, REDUCE, underCover } from '../shared.js';
  * @param {HTMLCanvasElement} canvas
  * @param {{ fps?: number, paused?: () => boolean }} [options]
  */
-export function initWaveBackground(
-    canvas,
-    {
-        fps = LITE ? 24 : 0,
-        // (weak phones: held still while the ball grows and while the purple covers them; the curve then shows
-        // that one picture)
-        paused = () => {
-            const f = document.querySelector('.oc-icon')?.logoState?.f ?? 0;
-            return underCover(f) || (LITE && f > 206 && f < 246);
-        },
-    } = {},
-) {
-    // (weak phones draw every other frame or so, or hold the waves still, and the brand story copies them in
-    // between: the picture must be kept there, or those copies come out black and the screen flashes)
+export function initWaveBackground(canvas, { fps = 0, paused } = {}) {
+    // (weak phones draw the waves once and the brand story copies them later: the picture must be kept there, or
+    // those copies come out black)
     const gl = canvas.getContext('webgl', {
         antialias: false,
         alpha: false,
@@ -436,7 +425,8 @@ export function initWaveBackground(
         pointer.s += (target.s - pointer.s) * fade;
         last = now;
         draw();
-        frame = requestAnimationFrame(loop);
+        // weak phones: one still picture (drawn again only when the screen changes)
+        if (!LITE) frame = requestAnimationFrame(loop);
     }
 
     function start() {

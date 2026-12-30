@@ -11,6 +11,7 @@ import {
     LITE,
 } from '../shared.js';
 import { createGrowBall } from './growBall.js';
+import { createLightLogo } from './lightLogo.js';
 
 /**
  * Scroll-driven logo animation, following the reference video frame by frame (measured from it).
@@ -31,7 +32,9 @@ export function initLogoScroll(hero, modal) {
     const ball = mark.querySelector('.oc-ball'),
         follow = mark.querySelector('.oc-follow');
     const cone = mark.querySelector('.oc-cone');
-    const growBall = LITE ? createGrowBall(hero) : null; // (weak phones: see growBall.js)
+    // (weak phones: see lightLogo.js and growBall.js)
+    const light = LITE ? createLightLogo(icon, mark) : null;
+    const growBall = LITE ? createGrowBall(hero) : null;
 
     // ---- the video's tracks, sampled every 5 frames (frame 0 to 205, 30 fps) ----
     // zoom: 0 = the logo where it rests, 1 = large at the lower right (frames 0-50)
@@ -164,7 +167,7 @@ export function initLogoScroll(hero, modal) {
 
     // ---- input: progress moves towards a target, and eases there ----
     const TOUCH_SCREENS = (7.24 * PLAY_TIME) / BASE_PLAY_TIME; // a finger travels this many screen heights for the whole way
-    const LERP = 0.1; // share of the remaining way covered each 60 fps frame (as Lenis on otisbay.studio)
+    const LERP = LITE ? 0.22 : 0.1; // (weak phones follow sooner) share of the remaining way covered each 60 fps frame (as Lenis on otisbay.studio)
     const WHEEL_TOTAL = Math.round((10200 * PLAY_TIME) / BASE_PLAY_TIME); // (10200 for 20 logos or fewer; longer pages scale it, so a notch of the wheel moves the page as far as it always did)
     // (for 20 logos or fewer: about 102 mouse-wheel notches: 25 for the video (12 of them the zoom), 3 at rest, 10 for the ball, 37 for the story, 12 for the sprout view, 6 + 3 at rest + 6 for the Clients Success section — notches counted for the whole page)
     let target = 0,
@@ -289,7 +292,7 @@ export function initLogoScroll(hero, modal) {
     const DRAG = PHONE ? 0.85 : 1;
     const THROW_MS = 110; // the throw is where the finger's speed would take it in this long...
     const THROW_MAX = 0.25; // ...and never further than this share of the screen's height
-    const SETTLE = 0.09; // share of the remaining way covered each frame while a throw comes to rest
+    const SETTLE = LITE ? 0.16 : 0.09; // share of the remaining way covered each frame while a throw comes to rest
     const touchMul = () => (DRAG * WHEEL_TOTAL) / (TOUCH_SCREENS * innerHeight);
     if (typeof Lenis === 'function') {
         scroller = document.createElement('div');
@@ -505,12 +508,16 @@ export function initLogoScroll(hero, modal) {
         const x = at('x'),
             y = at('y'),
             r = at('r');
-        if (progress > 0.0005) {
+        // weak phones: once scrolling, the pictures of light stand in for the SVG
+        const stand = light?.ready && progress > 0.0005;
+        icon.style.visibility = stand ? 'hidden' : '';
+        if (!stand) light?.hide();
+        if (progress > 0.0005 && !stand) {
             icon.style.left = x - r - (box.left - pageBox.left) + 'px';
             icon.style.top = y - r - (box.top - pageBox.top) + 'px';
             icon.style.width = 2 * r + 'px';
             icon.style.zIndex = '1'; // in front of the name as it grows over it
-        } else {
+        } else if (!stand) {
             icon.style.left =
                 icon.style.top =
                 icon.style.width =
@@ -518,10 +525,12 @@ export function initLogoScroll(hero, modal) {
                     ''; // back to its own CSS
         }
         // the inner parts turn round the ring's centre (SVG angles turn clockwise, so they are negated)
+        // (the SVG's parts are left alone while it is hidden)
         const spinCss = spin ? `rotate(${-spin}deg)` : '';
-        spins.forEach((el) => {
-            el.style.transform = spinCss;
-        });
+        if (!stand)
+            spins.forEach((el) => {
+                el.style.transform = spinCss;
+            });
         const a = (spin * Math.PI) / 180,
             bx = 128,
             by = -16; // the ball's centre from the ring's
@@ -554,15 +563,18 @@ export function initLogoScroll(hero, modal) {
             else
                 grow = ` translate(128px, -16px) scale(${scale.toFixed(4)}) translate(-128px, 16px)`;
         } else growBall?.hide();
-        ball.style.transform =
-            (shift || grow ? shift || 'translate(0px, 0px)' : '') + grow; // it moves, its light stays put
-        follow.style.transform = ball.style.transform;
+        if (!stand) {
+            ball.style.transform =
+                (shift || grow ? shift || 'translate(0px, 0px)' : '') + grow; // it moves, its light stays put
+            follow.style.transform = ball.style.transform;
+        }
         // during the zoom the cone turns into clear glass (drawn by initConeGlass): the coloured cone
         // fades out as the glass fades in; both fade away while the ball grows
         const z0 = icon.coneGlassReady ? clamp(f / 48) : 0,
             glassy = z0 * z0 * (3 - 2 * z0);
         const coneLeft = (1 - glassy) * (growBall ? 1 : 1 - g); // (there the circle covers it instead)
-        cone.style.opacity = coneLeft < 0.999 ? coneLeft.toFixed(3) : '';
+        if (!stand)
+            cone.style.opacity = coneLeft < 0.999 ? coneLeft.toFixed(3) : '';
         icon.logoState = { f, x, y, r, spin }; // (read by the reels each frame)
         icon.coneGlass = {
             amount: glassy * (1 - g),
@@ -573,8 +585,24 @@ export function initLogoScroll(hero, modal) {
         };
         // the cone rides with the ball and turns round its centre
         const turn = coneAt - 180;
-        cone.style.transform =
-            spin || turn ? `${shift} rotate(${-turn}deg)` : '';
+        if (stand)
+            light.show(
+                x - (box.left - pageBox.left),
+                y - (box.top - pageBox.top),
+                r,
+                {
+                    f,
+                    spin,
+                    turn,
+                    dx,
+                    dy,
+                    // (it turns see-through over the zoom, standing in for the glass cone)
+                    cone: coneLeft * (1 - 0.72 * clamp(f / 48)),
+                },
+            );
+        else
+            cone.style.transform =
+                spin || turn ? `${shift} rotate(${-turn}deg)` : '';
         name.style.opacity = f > 0 ? clamp(1 - f / NAME_GONE).toFixed(3) : '';
         name.style.visibility = f >= NAME_GONE ? 'hidden' : '';
     }
@@ -703,6 +731,8 @@ export function initLogoScroll(hero, modal) {
         if (modalWatch) modalWatch.disconnect();
         if (lenis) lenis.destroy();
         growBall?.remove();
+        light?.remove();
+        icon.style.visibility = '';
         if (scroller) scroller.remove();
         progress = target = 0;
         draw();

@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { LITE, PHONE, REDUCE, cleanups, underCover } from '../shared.js';
+import { LITE, PHONE, REDUCE, cleanups } from '../shared.js';
 import { ocClipPool } from '../clipPool.js';
 import { createReelCaption } from './reelCaption.js';
 
@@ -19,6 +19,7 @@ import { createReelCaption } from './reelCaption.js';
  */
 
 export function initLogoReels(icon) {
+    if (LITE) return () => {}; // (weak phones: lightReels.js)
     const hero = icon && icon.closest('.oc-hero'),
         page = hero && hero.parentElement;
     if (!page) return () => {};
@@ -321,22 +322,13 @@ export function initLogoReels(icon) {
             else if (!play && !v.paused) v.pause();
         });
     };
-    let skip = false;
     function render(now) {
         frame = requestAnimationFrame(render);
-        if (LITE && (skip = !skip)) return; // (half the frames)
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         time += dt;
         const st = icon.logoState;
         const f = st ? st.f : 0;
-        canvas.style.visibility = underCover(f) ? 'hidden' : '';
-        if (underCover(f)) return;
-        // (weak phones: they fade away as the ball starts to grow, instead of being redrawn under it)
-        const giveWay = LITE && f > 206;
-        canvas.style.transition = LITE ? 'opacity .25s' : '';
-        canvas.style.opacity = giveWay ? '0' : '';
-        if (giveWay) return;
         const want = f >= ENTER_AT;
         const visible = canvas.dataset.on && geo && geo.alpha > 0.1;
         if (!visible) pinned = -1; // (scrolled away: a touched reel is let go)
@@ -410,7 +402,7 @@ export function initLogoReels(icon) {
 
         const vw = page.clientWidth,
             vh = page.clientHeight;
-        const dpr = LITE ? 1 : Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
+        const dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (
             canvas.width !== Math.round(vw * dpr) ||
             canvas.height !== Math.round(vh * dpr)

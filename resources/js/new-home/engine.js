@@ -26,6 +26,7 @@ import { initSproutReveal } from './parts/sproutReveal.js';
 import { initClientsSection } from './parts/clientsSection.js';
 import { initStartLink } from './parts/startLink.js';
 import { initScrollCue } from './parts/scrollCue.js';
+import { initFrameCounter } from './parts/frameCounter.js';
 
 export function startNewHome(videos, services, brands, testimonials) {
     // the values the parts share (cleanups, PHONE, the CMS's videos, the clip pools) are made afresh for this start
@@ -145,6 +146,8 @@ export function startNewHome(videos, services, brands, testimonials) {
             ),
         ),
     );
+
+    cleanups.push(run('fps', () => initFrameCounter()));
 
     return () => {
         for (const stop of cleanups.reverse()) {

@@ -370,9 +370,14 @@ export function initServiceIcons(icon, backdrop) {
             layout(st);
             const pageBox = page.getBoundingClientRect(),
                 iconBox = icon.getBoundingClientRect();
-            const cx = iconBox.left + iconBox.width / 2 - pageBox.left,
-                cy = iconBox.top + iconBox.height / 2 - pageBox.top,
-                R = iconBox.width / 2;
+            // (weak phones: the SVG is not moved while the light logo stands in for it, see lightLogo.js)
+            const cx = LITE
+                    ? st.x
+                    : iconBox.left + iconBox.width / 2 - pageBox.left,
+                cy = LITE
+                    ? st.y
+                    : iconBox.top + iconBox.height / 2 - pageBox.top,
+                R = LITE ? st.r : iconBox.width / 2;
             visible.forEach((it) => {
                 const half = it.d * 3.1,
                     mx = cx - (it.x - half),
