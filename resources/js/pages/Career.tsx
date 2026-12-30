@@ -202,6 +202,7 @@ export default function Career({ jobListings }: Props) {
 
                 {open && (
                     <dialog
+                        data-lenis-prevent
                         ref={dialog}
                         className="osp-apply"
                         aria-labelledby="career-apply-title"

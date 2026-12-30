@@ -1,12 +1,17 @@
 /**
  * The work shown for a sub service: one large frame with a strip of the rest
- * under it. Pictures, uploaded videos and YouTube videos; YouTube is only
+ * under it, both moved by finger or mouse (Swiper). Pictures, uploaded videos and YouTube videos; YouTube is only
  * loaded once its picture is pressed. Any of them opens over the whole window
  * (a dialog, since iPhones cannot put a page element into real full screen).
  */
-import type { KeyboardEvent, PointerEvent } from 'react';
+import 'swiper/css';
+import 'swiper/css/free-mode';
+import type { KeyboardEvent } from 'react';
+import type { Swiper as Slider } from 'swiper';
 import { ChevronLeft, ChevronRight, Maximize2, Play, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { A11y, FreeMode } from 'swiper/modules';
+import { Swiper, SwiperSlide } from 'swiper/react';
 
 export interface Work {
     id: number;
@@ -26,41 +31,25 @@ export function Gallery({ works }: { works: Work[] }) {
     const [playing, setPlaying] = useState(false);
     const [full, setFull] = useState(false);
     const viewer = useRef<HTMLDialogElement>(null);
-    const strip = useRef<HTMLUListElement>(null);
-    const from = useRef<number | null>(null);
-    const work = works[index];
+    const [slider, setSlider] = useState<Slider | null>(null);
+    const [strip, setStrip] = useState<Slider | null>(null);
+    const work = works[index] ?? works[0];
 
-    const show = (next: number) => {
-        const to = (next + works.length) % works.length;
-        setIndex(to);
-        setPlaying(false);
-        const thumb = strip.current?.children[to] as HTMLElement | undefined;
+    // past either end comes round to the other, as before
+    const show = (next: number) =>
+        slider?.slideTo((next + works.length) % works.length);
 
-        // only the strip moves, never the page
-        if (thumb && strip.current) {
-            strip.current.scrollTo({
-                left:
-                    thumb.offsetLeft -
-                    strip.current.clientWidth / 2 +
-                    thumb.clientWidth / 2,
-                behavior: 'smooth',
-            });
+    // the thumbnail of what is shown stays in view
+    useEffect(() => {
+        if (strip && !strip.destroyed) {
+            strip.slideTo(Math.max(0, index - 2));
         }
-    };
+    }, [strip, index]);
 
     const keys = (event: KeyboardEvent) => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
             show(index + (event.key === 'ArrowLeft' ? -1 : 1));
-        }
-    };
-
-    const swiped = (event: PointerEvent) => {
-        const moved = from.current === null ? 0 : event.clientX - from.current;
-        from.current = null;
-
-        if (Math.abs(moved) > 40) {
-            show(index + (moved < 0 ? 1 : -1));
         }
     };
 
@@ -70,50 +59,80 @@ export function Gallery({ works }: { works: Work[] }) {
         viewer.current?.showModal();
     };
 
+    const shot = (item: Work, shown: boolean) =>
+        item.type === 'video' ? (
+            <video
+                src={item.src ?? undefined}
+                aria-label={item.title}
+                controls
+                playsInline
+                preload={shown ? 'metadata' : 'none'}
+            />
+        ) : item.type === 'youtube' && playing && shown ? (
+            <iframe
+                src={`https://www.youtube-nocookie.com/embed/${item.youtube}?autoplay=1&rel=0`}
+                title={item.title}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+            />
+        ) : item.type === 'youtube' ? (
+            <button
+                type="button"
+                className="osd-play"
+                aria-label={`Play ${item.title}`}
+                onClick={() => setPlaying(true)}
+            >
+                <img src={still(item)} alt="" draggable={false} />
+                <span>
+                    <Play aria-hidden="true" />
+                </span>
+            </button>
+        ) : full ? (
+            <img src={item.src ?? ''} alt={item.title} draggable={false} />
+        ) : (
+            <button
+                type="button"
+                className="osd-enlarge"
+                aria-label={`View ${item.title} full screen`}
+                onClick={enlarge}
+            >
+                <img
+                    src={item.src ?? ''}
+                    alt=""
+                    loading={shown ? 'eager' : 'lazy'}
+                    draggable={false}
+                />
+            </button>
+        );
+
     // drawn in one place at a time, so a video never plays twice
     const frame = (
         <>
-            <div className="osd-shot" key={work.id}>
-                {work.type === 'video' ? (
-                    <video
-                        src={work.src ?? undefined}
-                        aria-label={work.title}
-                        controls
-                        playsInline
-                        preload="metadata"
-                    />
-                ) : work.type === 'youtube' && playing ? (
-                    <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${work.youtube}?autoplay=1&rel=0`}
-                        title={work.title}
-                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                        allowFullScreen
-                    />
-                ) : work.type === 'youtube' ? (
-                    <button
-                        type="button"
-                        className="osd-play"
-                        aria-label={`Play ${work.title}`}
-                        onClick={() => setPlaying(true)}
-                    >
-                        <img src={still(work)} alt="" />
-                        <span>
-                            <Play aria-hidden="true" />
-                        </span>
-                    </button>
-                ) : full ? (
-                    <img src={work.src ?? ''} alt={work.title} />
-                ) : (
-                    <button
-                        type="button"
-                        className="osd-enlarge"
-                        aria-label={`View ${work.title} full screen`}
-                        onClick={enlarge}
-                    >
-                        <img src={work.src ?? ''} alt="" />
-                    </button>
-                )}
-            </div>
+            <Swiper
+                className="osd-slides"
+                modules={[A11y]}
+                initialSlide={index}
+                speed={550}
+                grabCursor={works.length > 1}
+                onSwiper={setSlider}
+                onSlideChange={(swiper) => {
+                    swiper.el
+                        .querySelectorAll('video')
+                        .forEach((video) => video.pause());
+                    setIndex(swiper.activeIndex);
+                    setPlaying(false);
+                }}
+            >
+                {works.map((item, i) => (
+                    <SwiperSlide key={item.id}>
+                        <div className="osd-shot" inert={i !== index}>
+                            {/* only the neighbours are drawn ahead */}
+                            {Math.abs(i - index) <= 1 &&
+                                shot(item, i === index)}
+                        </div>
+                    </SwiperSlide>
+                ))}
+            </Swiper>
 
             {works.length > 1 && (
                 <>
@@ -142,12 +161,6 @@ export function Gallery({ works }: { works: Work[] }) {
             )}
         </>
     );
-    const swipe = {
-        onPointerDown: (event: PointerEvent) => {
-            from.current = event.pointerType === 'mouse' ? null : event.clientX;
-        },
-        onPointerUp: swiped,
-    };
 
     return (
         <div
@@ -156,7 +169,7 @@ export function Gallery({ works }: { works: Work[] }) {
             aria-label="Gallery"
             onKeyDown={keys}
         >
-            <div className="osd-stage" {...swipe}>
+            <div className="osd-stage">
                 {!full && frame}
                 <button
                     type="button"
@@ -169,9 +182,19 @@ export function Gallery({ works }: { works: Work[] }) {
             </div>
 
             {works.length > 1 && (
-                <ul className="osd-strip" ref={strip}>
+                <Swiper
+                    className="osd-strip"
+                    wrapperTag="ul"
+                    modules={[FreeMode, A11y]}
+                    slidesPerView="auto"
+                    spaceBetween={10}
+                    freeMode
+                    watchOverflow
+                    grabCursor
+                    onSwiper={setStrip}
+                >
                     {works.map((item, i) => (
-                        <li key={item.id}>
+                        <SwiperSlide tag="li" key={item.id}>
                             <button
                                 type="button"
                                 aria-label={`Show ${item.title}`}
@@ -191,18 +214,20 @@ export function Gallery({ works }: { works: Work[] }) {
                                         src={still(item)}
                                         alt=""
                                         loading="lazy"
+                                        draggable={false}
                                     />
                                 )}
                                 {item.type !== 'image' && (
                                     <Play aria-hidden="true" />
                                 )}
                             </button>
-                        </li>
+                        </SwiperSlide>
                     ))}
-                </ul>
+                </Swiper>
             )}
 
             <dialog
+                data-lenis-prevent
                 ref={viewer}
                 className="osd-full"
                 aria-label={`${work.title}, full screen`}
@@ -211,7 +236,7 @@ export function Gallery({ works }: { works: Work[] }) {
                     setFull(false);
                 }}
             >
-                <div className="osd-stage" {...swipe}>
+                <div className="osd-stage">
                     {full && frame}
                     <button
                         type="button"

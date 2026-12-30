@@ -1,7 +1,7 @@
 import type { ContactFormData, SharedPageProps } from '@/types';
 import type { ReactNode } from 'react';
 import { Head, useForm as useInertiaForm, usePage } from '@inertiajs/react';
-import { CheckCircle2, Mail, Phone, Send } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Mail, Phone, Send } from 'lucide-react';
 import React from 'react';
 import { Hero, SitePage } from '@/start-services/site/SitePage';
 
@@ -35,6 +35,9 @@ export default function Contact() {
         { label: 'Bangladesh', text: site?.addressBangladesh },
         { label: 'USA', text: site?.addressUsa },
     ].filter((address) => address.text);
+
+    const address =
+        office === 'USA' ? site?.addressUsa : site?.addressBangladesh;
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -309,6 +312,12 @@ export default function Contact() {
                                 </p>
                             ))}
                         </section>
+                    </div>
+                </div>
+
+                <section className="osp-visit" aria-labelledby="visit-title">
+                    <div className="osp-visit-head">
+                        <h2 id="visit-title">Visit us</h2>
                         {site?.addressUsa && (
                             <div
                                 className="osp-filter osp-offices"
@@ -329,6 +338,8 @@ export default function Contact() {
                                 )}
                             </div>
                         )}
+                    </div>
+                    <div className="osp-mapbox">
                         <iframe
                             key={office}
                             className="osp-map"
@@ -340,8 +351,23 @@ export default function Contact() {
                             }
                             loading="lazy"
                         />
+                        {address && (
+                            <div className="osp-place">
+                                <b>{office} office</b>
+                                <p>{address}</p>
+                                <a
+                                    className="osp-button"
+                                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(office === 'USA' ? streetOf(address) : address)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Get directions
+                                    <ArrowUpRight aria-hidden="true" />
+                                </a>
+                            </div>
+                        )}
                     </div>
-                </div>
+                </section>
             </SitePage>
         </>
     );

@@ -37,3 +37,9 @@
         scrollbar-color: rgb(104 113 138 / 0.45) transparent;
     }
 }
+
+/* smooth scrolling (Lenis) moves the page itself; the browser must not ease it a second time */
+html.lenis {
+    height: auto;
+    scroll-behavior: auto !important;
+}

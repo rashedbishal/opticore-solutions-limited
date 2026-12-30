@@ -22,6 +22,7 @@ import { fit, useBox } from './fit';
 import { leaves, reportPath } from './frame';
 import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
 import { WaveBackdrop } from './WaveBackdrop';
@@ -93,6 +94,7 @@ const arrivesAtOnce = () => {
 };
 
 export default function StartServices() {
+    useSmoothScroll();
     useEffect(() => reportPath(), []);
     useLayoutEffect(() => {
         if (arrivesAtOnce()) {

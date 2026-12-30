@@ -16,6 +16,7 @@ import { Gallery } from './Gallery';
 import { PayFooter } from './PayFooter';
 import { Search } from './Search';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
 import { WaveBackdrop } from './WaveBackdrop';
@@ -82,6 +83,7 @@ export default function ServiceDetail({
     search,
     reviews = [],
 }: Props) {
+    useSmoothScroll();
     const base = '/services';
     useEffect(() => reportPath(), []);
     const [opening, setOpening] = useState<string | null>(null);

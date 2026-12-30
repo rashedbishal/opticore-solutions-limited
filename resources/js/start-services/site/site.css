@@ -88,18 +88,7 @@
     margin-bottom: 1em !important;
 }
 
-/* the closing banner: a quiet note, underlined by hand */
-.osp-ask {
-    padding: clamp(2em, 5vw, 3.5em) clamp(1.4em, 5vw, 3.5em);
-    border-radius: var(--radius);
-    background: var(--cloud);
-}
-
-.osp .osp-ask h2 {
-    max-width: 18em;
-    font-size: clamp(1.6em, 3.5vw, 2.3em);
-}
-
+/* a pen stroke under a heading */
 .osp-stroke {
     display: block;
     width: min(100%, 13em);
@@ -108,34 +97,6 @@
     stroke: var(--blue);
     stroke-width: 3;
     stroke-linecap: round;
-}
-
-.osp-ask p {
-    max-width: 34em;
-    /* darker slate: the brand's is too faint on grey */
-    color: #5a627a;
-}
-
-.osp-ask > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.8em 1.4em;
-    margin-top: 1.8em;
-}
-
-.osp-ask span {
-    color: #5a627a;
-    overflow-wrap: anywhere;
-}
-
-.osp-ask span a {
-    display: inline-block;
-    min-height: 2.75em;
-    line-height: 2.75em;
-    color: var(--navy);
-    font-weight: 600;
-    text-underline-offset: 0.2em;
 }
 
 .osp .osp-button {
@@ -283,13 +244,70 @@
     margin: 0;
 }
 
+.osp-visit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8em;
+    margin-bottom: 1em;
+}
+
+/* the map in one frame, the address on a white card laid over it */
+.osp-mapbox {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: #fff;
+}
+
 .osp-map {
     display: block;
     width: 100%;
-    height: 20em;
+    height: clamp(18em, 60vh, 30em);
     border: 0;
-    border-radius: var(--radius);
     background: var(--cloud);
+    /* quieter than Google's own colours, so it sits with the page */
+    filter: grayscale(0.55) contrast(0.95);
+    transition: filter 0.4s;
+}
+
+.osp-mapbox:hover .osp-map,
+.osp-mapbox:focus-within .osp-map {
+    filter: none;
+}
+
+.osp-place {
+    display: grid;
+    justify-items: start;
+    gap: 0.5em;
+    padding: 1.4em;
+    background: #fff;
+}
+
+.osp-place b {
+    font-size: 1.15em;
+    font-weight: 600;
+}
+
+.osp-place p {
+    color: var(--slate);
+}
+
+.osp-place .osp-button {
+    margin-top: 0.6em;
+}
+
+@media (min-width: 900px) {
+    .osp-place {
+        position: absolute;
+        right: 1.4em;
+        bottom: 1.8em;
+        width: min(24em, 40%);
+        border-radius: calc(var(--radius) * 0.75);
+        box-shadow: 0 0.8em 2.4em rgb(8 11 58 / 0.16);
+    }
 }
 
 @media (min-width: 900px) {
@@ -475,15 +493,17 @@
     text-align: center;
 }
 
-/* the picture takes the page's width; the words keep a comfortable line length */
-.osp-article {
-    width: 100%;
-    overflow-wrap: anywhere;
+/* the post keeps a comfortable line length, picture included; related posts stand beside it */
+.osp-story {
+    display: grid;
+    align-items: start;
+    gap: 3em;
 }
 
-.osp-read {
+.osp-article {
     width: min(100%, 40em);
-    margin: 0 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .osp .osp-article h1 {
@@ -509,22 +529,58 @@
 .osp-cover {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    margin: 0 0 2em;
+    aspect-ratio: 16 / 9;
+    margin: 0 0 1.6em;
     border-radius: var(--radius);
     background: var(--cloud);
     object-fit: cover;
 }
 
-@media (min-width: 600px) {
-    .osp-cover {
-        aspect-ratio: 16 / 9;
-    }
+.osp .osp-related h2 {
+    margin-bottom: 0.8em;
+    font-size: 1.25em;
+}
+
+.osp-related li + li {
+    margin-top: 1.2em;
+}
+
+.osp .osp-related a {
+    display: grid;
+    grid-template-columns: 6.5em minmax(0, 1fr);
+    align-items: center;
+    gap: 1em;
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.osp-related img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.8em;
+    background: var(--cloud);
+    object-fit: cover;
+}
+
+.osp-related b {
+    display: block;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.osp .osp-related a:hover b {
+    color: var(--blue);
 }
 
 @media (min-width: 900px) {
-    .osp-cover {
-        aspect-ratio: 21 / 9;
+    .osp-story {
+        grid-template-columns: minmax(0, 40em) minmax(0, 1fr);
+    }
+
+    .osp-related {
+        position: sticky;
+        top: 6em;
     }
 }
 
@@ -613,11 +669,23 @@
 }
 
 .osp .osp-share button {
-    min-height: 2.75em;
-    padding: 0 1.2em;
-    border-radius: 3em;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    border-radius: 50%;
     background: var(--cloud);
     color: var(--navy);
+}
+
+.osp .osp-share button:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osp .osp-share svg {
+    width: 1.3em;
+    height: 1.3em;
 }
 
 /* ---------- terms and privacy ---------- */
@@ -807,7 +875,7 @@
     font-weight: 600;
 }
 
-.osp .osp-md h1 {
+.osp .osp-md h2 {
     font-size: clamp(2em, 4vw, 2.8em);
 }
 
@@ -859,79 +927,156 @@
 }
 
 /* who we are: one statement, then the facts under a single line */
-.osp .osp-identity h2 {
+.osp .osp-identity h1 {
     max-width: 22em;
-    margin: 0.4em 0 1.4em;
+    margin: 0.4em 0 0.4em;
     font-size: clamp(1.6em, 3.6vw, 2.5em);
     line-height: 1.3;
 }
 
-.osp-identity dl {
-    display: grid;
-    gap: 1.4em 3em;
-    margin: 0;
-    padding-top: 1.6em;
-    border-top: 1px solid var(--edge);
-}
-
-.osp-identity dt {
-    color: var(--slate);
-    font-size: max(0.85em, 12px);
-}
-
-.osp-identity dd {
-    max-width: 24em;
-    margin: 0.3em 0 0;
-    font-weight: 600;
-    line-height: 1.5;
-}
-
-@media (min-width: 700px) {
-    .osp-identity dl {
-        grid-template-columns: 1fr 1.6fr 2.4fr;
-    }
-}
-
+/* the team: a strip moved by hand, with a ruler underneath */
 .osp-team {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2em 1em;
+    min-width: 0;
 }
 
-.osp-team :is(img, span) {
+.osp-team-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    margin-bottom: 1em;
+}
+
+.osp-team-head > div {
+    display: flex;
+    gap: 0.5em;
+}
+
+.osp .osp-team-head button {
+    display: inline-grid;
+    place-items: center;
+    width: 3em;
+    height: 3em;
+    border-radius: 50%;
+    background: var(--cloud);
+    color: var(--navy);
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.osp .osp-team-head button:not(:disabled):hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osp .osp-team-head button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* Swiper moves the strip; one card and the edge of the next show there is more */
+.osp .osp-team .swiper {
+    border-radius: var(--radius);
+}
+
+.osp .osp-team ul {
+    padding: 0;
+}
+
+.osp-team li {
+    min-width: 0;
+}
+
+.osp-face {
     display: grid;
     place-items: center;
-    width: 100%;
-    aspect-ratio: 1;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
     margin-bottom: 0.8em;
     border-radius: var(--radius);
     background: var(--cloud);
     color: var(--slate);
-    object-fit: cover;
+    user-select: none;
 }
 
-.osp .osp-team span svg {
-    width: 2.5em;
-    height: 2.5em;
+.osp-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s;
+}
+
+.osp-team li:hover img {
+    scale: 1.04;
+}
+
+.osp .osp-face svg {
+    width: 3em;
+    height: 3em;
 }
 
 .osp .osp-team h3 {
     font-size: 1.1em;
 }
 
-.osp-team p {
+.osp-team li p {
     color: var(--slate);
 }
 
-/* 15 members: three rows of five on a wide screen */
-@media (min-width: 600px) {
-    .osp-team {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+/* a phone on its side: a card fits the short screen */
+@media (max-height: 500px) and (orientation: landscape) {
+    .osp-face {
+        aspect-ratio: 4 / 3;
     }
 }
 
-@media (min-width: 900px) {
-    .osp-team {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
+.osp-ruler {
+    position: relative;
+    margin-top: 1.4em;
+}
+
+.osp-ruler > div {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 2.75em;
+}
+
+.osp-ruler i {
+    width: 2px;
+    height: 0.8em;
+    border-radius: 2px;
+    background: #b9bfd3;
+    transition:
+        height 0.25s,
+        background-color 0.25s;
+}
+
+.osp-ruler i[data-on] {
+    height: 1.9em;
+    background: var(--blue);
+}
+
+/* the real control lies over the marks, unseen: drag, click or use the arrow keys */
+.osp .osp-ruler input {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 2.75em;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+}
+
+.osp-ruler:has(input:focus-visible) > div {
+    outline: 3px solid rgb(19 169 233 / 0.6);
+    outline-offset: 4px;
+}
+
+.osp-ruler p {
+    margin-top: 0.6em !important;
+    color: var(--slate);
+    font-size: max(0.85em, 12px);
+    font-variant-numeric: tabular-nums;
 }

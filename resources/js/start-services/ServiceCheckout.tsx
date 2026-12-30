@@ -17,6 +17,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
 import { WaveBackdrop } from './WaveBackdrop';
@@ -84,6 +85,7 @@ const csrf = () =>
         ?.content ?? '';
 
 export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
+    useSmoothScroll();
     const { auth } = usePage<SharedPageProps>().props;
     const [currency, setCurrency] = useState<Currency>('USD');
     const [bdtRate, setBdtRate] = useState<number | null>(null);

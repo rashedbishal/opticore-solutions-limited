@@ -8,8 +8,11 @@ import { REDUCE } from '../shared.js';
 /**
  * Animated silk-wave background.
  * Returns a cleanup function (ready for a React useEffect).
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {{ fps?: number, paused?: () => boolean }} [options]
  */
-export function initWaveBackground(canvas) {
+export function initWaveBackground(canvas, { fps = 0, paused } = {}) {
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
     if (!gl) {
         canvas.style.display = 'none';
@@ -391,8 +394,20 @@ export function initWaveBackground(canvas) {
     }
 
     function loop(now) {
+        // A page that uses the waves as a backdrop can hold them still while it scrolls,
+        // and draw them less often; the home page asks for neither.
+        if (paused?.()) {
+            last = null;
+            frame = requestAnimationFrame(loop);
+            return;
+        }
+        if (fps && last !== null && now - last < 1000 / fps - 2) {
+            frame = requestAnimationFrame(loop);
+            return;
+        }
         // Clamped delta: no jump after the tab has been hidden
-        const dt = last !== null ? Math.min((now - last) / 1000, 0.05) : 0;
+        const dt =
+            last !== null ? Math.min((now - last) / 1000, fps ? 0.1 : 0.05) : 0;
         elapsed += dt * (REDUCE ? 0.35 : SPEED); // Reduce Motion: as slow as the CMS's waves
         const follow = 1 - Math.exp(-dt * 3.5);
         const fade = 1 - Math.exp(-dt * 2);

@@ -2,18 +2,20 @@
  * The frame of the company pages (About, Contact, FAQ, Blog, Terms, Privacy):
  * the services pages' header and footer around one column of content.
  */
-import type { SharedPageProps } from '@/types';
 import type { ReactNode } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import { PayFooter } from '../PayFooter';
 import { ServicesUserMenu } from '../ServicesUserMenu';
+import { useSmoothScroll } from '../useSmoothScroll';
 import { WaveBackdrop } from '../WaveBackdrop';
 import '../start-services.css';
 import '../detail.css';
 import './site.css';
 
 export function SitePage({ children }: { children: ReactNode }) {
+    useSmoothScroll();
+
     return (
         <div className="osd osp">
             <WaveBackdrop />
@@ -69,29 +71,5 @@ export function Hero({
             {underline && <Stroke />}
             {children && <p className="osp-lead">{children}</p>}
         </div>
-    );
-}
-
-/** The closing banner that leads to the contact page. */
-export function Ask({ title, line }: { title: string; line: string }) {
-    const email = usePage<SharedPageProps>().props.siteSettings?.email;
-
-    return (
-        <section className="osp-ask">
-            <h2>{title}</h2>
-            <Stroke />
-            <p>{line}</p>
-            <div>
-                <Link href="/contact" className="osp-button">
-                    Contact us
-                    <ArrowUpRight aria-hidden="true" />
-                </Link>
-                {email && (
-                    <span>
-                        or write to <a href={`mailto:${email}`}>{email}</a>
-                    </span>
-                )}
-            </div>
-        </section>
     );
 }

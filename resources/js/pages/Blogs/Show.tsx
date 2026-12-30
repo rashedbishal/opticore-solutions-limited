@@ -3,7 +3,9 @@ import { Head, Link } from '@inertiajs/react';
 import DOMPurify from 'dompurify';
 import { ArrowLeft } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
-import { Ask, Hero, SitePage } from '@/start-services/site/SitePage';
+import { FacebookIcon, XIcon } from '@/components/UI/SocialIcons';
+import { RelatedPosts } from '@/start-services/site/RelatedPosts';
+import { Hero, SitePage } from '@/start-services/site/SitePage';
 
 interface BlogShowProps {
     dbBlog?: any;
@@ -80,61 +82,63 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
             </Head>
 
             <SitePage>
-                <article className="osp-article">
-                    <img
-                        className="osp-cover"
-                        src={post.image}
-                        alt={post.imageAlt || post.title}
-                        decoding="async"
-                    />
-                    <header className="osp-read">
-                        <Link href="/blogs" className="osp-backlink">
-                            <ArrowLeft aria-hidden="true" />
-                            Back to Blog
-                        </Link>
-                        <p className="osd-kicker">{post.category}</p>
-                        <h1>{post.title}</h1>
-                        <p className="osp-meta">
-                            {post.author} · {post.publishedAt}
-                            {post.updatedAt &&
-                                ` · Updated ${post.updatedAt}`} ·{' '}
-                            {post.readTime}
-                        </p>
-                    </header>
-                    <div className="osp-read">
-                        {post.excerpt && (
-                            <p className="osp-standfirst">{post.excerpt}</p>
-                        )}
-                        <div
-                            className="osp-body"
-                            dangerouslySetInnerHTML={{
-                                __html: sanitizedContent,
-                            }}
+                <div className="osp-story">
+                    <article className="osp-article">
+                        <img
+                            className="osp-cover"
+                            src={post.image}
+                            alt={post.imageAlt || post.title}
+                            decoding="async"
                         />
-                        <div className="osp-share">
-                            <b>Share</b>
-                            <button
-                                type="button"
-                                aria-label="Share on Facebook"
-                                onClick={() => handleShare('facebook')}
-                            >
-                                Facebook
-                            </button>
-                            <button
-                                type="button"
-                                aria-label="Share on X (Twitter)"
-                                onClick={() => handleShare('twitter')}
-                            >
-                                X
-                            </button>
+                        <header className="osp-read">
+                            <Link href="/blogs" className="osp-backlink">
+                                <ArrowLeft aria-hidden="true" />
+                                Back to Blog
+                            </Link>
+                            <p className="osd-kicker">{post.category}</p>
+                            <h1>{post.title}</h1>
+                            <p className="osp-meta">
+                                {post.author} · {post.publishedAt}
+                                {post.updatedAt &&
+                                    ` · Updated ${post.updatedAt}`}{' '}
+                                · {post.readTime}
+                            </p>
+                        </header>
+                        <div className="osp-read">
+                            {post.excerpt && (
+                                <p className="osp-standfirst">{post.excerpt}</p>
+                            )}
+                            <div
+                                className="osp-body"
+                                dangerouslySetInnerHTML={{
+                                    __html: sanitizedContent,
+                                }}
+                            />
+                            <div className="osp-share">
+                                <b>Share</b>
+                                <button
+                                    type="button"
+                                    aria-label="Share on Facebook"
+                                    onClick={() => handleShare('facebook')}
+                                >
+                                    <FacebookIcon aria-hidden="true" />
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-label="Share on X (Twitter)"
+                                    onClick={() => handleShare('twitter')}
+                                >
+                                    <XIcon aria-hidden="true" />
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                </article>
-
-                <Ask
-                    title="Start your journey with us"
-                    line="If you're ready to build a brand that balances technical precision with creative ambition, let's talk."
-                />
+                    </article>
+                    <RelatedPosts
+                        key={post.slug}
+                        current={post.slug}
+                        category={post.category}
+                    />
+                </div>
             </SitePage>
         </>
     );

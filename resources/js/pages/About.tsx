@@ -1,27 +1,16 @@
+import type { Member } from '@/start-services/site/TeamSlider';
 import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
-import { UserRound } from 'lucide-react';
 import mdImage from '@/images/md-portrait.webp';
-import { Ask, SitePage } from '@/start-services/site/SitePage';
-
-const facts = [
-    ['Founded', '2024'],
-    ['Offices', 'Dhaka, Bangladesh and Albuquerque, USA'],
-    [
-        'What we do',
-        'Graphic design, video production, 3D visualization, digital marketing and web development',
-    ],
-];
+import { SitePage } from '@/start-services/site/SitePage';
+import { TeamSlider } from '@/start-services/site/TeamSlider';
 
 // TO FILL BEFORE PUBLISHING: the 15 team members, with their real names,
 // roles and photos (`photo: '/images/team/….webp'`).
-const team: { name: string; role: string; photo?: string }[] = Array.from(
-    { length: 15 },
-    (_, index) => ({
-        name: `Team member ${index + 1}`,
-        role: 'Role to be added',
-    }),
-);
+const team: Member[] = Array.from({ length: 15 }, (_, index) => ({
+    name: `Team member ${index + 1}`,
+    role: 'Role to be added',
+}));
 
 export default function About() {
     return (
@@ -39,6 +28,17 @@ export default function About() {
             </Head>
 
             <SitePage>
+                <section
+                    className="osp-identity"
+                    aria-labelledby="identity-title"
+                >
+                    <p className="osd-kicker">Who we are</p>
+                    <h1 id="identity-title">
+                        A creative and digital studio that helps businesses look
+                        sharper, speak clearer and keep growing.
+                    </h1>
+                </section>
+
                 <section className="osp-md" aria-labelledby="md-title">
                     <figure>
                         <div>
@@ -58,9 +58,9 @@ export default function About() {
                         <p className="osd-kicker">
                             A message from our Managing Director
                         </p>
-                        <h1 id="md-title">
+                        <h2 id="md-title">
                             Vision for excellence, commitment to growth
-                        </h1>
+                        </h2>
                         <blockquote>
                             Success in today’s world is shaped not only by
                             products and services but by how effectively
@@ -94,52 +94,7 @@ export default function About() {
                     </div>
                 </section>
 
-                <section
-                    className="osp-identity"
-                    aria-labelledby="identity-title"
-                >
-                    <p className="osd-kicker">Who we are</p>
-                    <h2 id="identity-title">
-                        A creative and digital studio that helps businesses look
-                        sharper, speak clearer and keep growing.
-                    </h2>
-                    <dl>
-                        {facts.map(([term, detail]) => (
-                            <div key={term}>
-                                <dt>{term}</dt>
-                                <dd>{detail}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </section>
-
-                <section>
-                    <h2 className="osp-head">Our team</h2>
-                    <ul className="osp-team">
-                        {team.map((member) => (
-                            <li key={member.name}>
-                                {member.photo ? (
-                                    <img
-                                        src={member.photo}
-                                        alt=""
-                                        loading="lazy"
-                                    />
-                                ) : (
-                                    <span aria-hidden="true">
-                                        <UserRound />
-                                    </span>
-                                )}
-                                <h3>{member.name}</h3>
-                                <p>{member.role}</p>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-
-                <Ask
-                    title="Let’s shape the next version of your brand."
-                    line="If you need sharper creative, more refined digital delivery, or a partner that can connect strategy with execution, Opticore is ready."
-                />
+                <TeamSlider team={team} />
             </SitePage>
         </>
     );

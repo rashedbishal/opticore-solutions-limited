@@ -21,17 +21,27 @@ export function WaveBackdrop() {
 
         let stop = () => {};
         let gone = false;
+        let scrolled = 0;
+        const onScroll = () => {
+            scrolled = performance.now();
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
 
         void import('../new-home/parts/waveBackground.js').then(
             ({ initWaveBackground }) => {
                 if (!gone) {
-                    stop = initWaveBackground(element) as () => void;
+                    // half the frames, and none while scrolling: the page stays smooth
+                    stop = initWaveBackground(element, {
+                        fps: 30,
+                        paused: () => performance.now() - scrolled < 160,
+                    }) as () => void;
                 }
             },
         );
 
         return () => {
             gone = true;
+            window.removeEventListener('scroll', onScroll);
             stop();
         };
     }, []);

@@ -25,6 +25,7 @@
 
 .login-screen {
     --ls-navy: #080b3a;
+    --autofill-text: #080b3a;
     --ls-slate: #68718a;
     --ls-line: #d5d9ee;
     --ls-purple: #2452d9;
