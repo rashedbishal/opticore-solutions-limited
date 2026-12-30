@@ -1,8 +1,11 @@
-/* The wave layer sits behind the page; the page's own pieces (white cards) stay as they are. */
+/*
+ * The wave layer sits behind everything the page holds, the footer included: z-index -1 inside the page's own
+ * stacking context (see the end of this file).
+ */
 .osw {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: -1;
     overflow: hidden;
     pointer-events: none;
     background: #e6e8ef url('/images/backgrounds/waves-landscape.webp') center /
@@ -24,10 +27,6 @@
 /* the pages that carry the waves let them show through */
 .osd,
 .osl-bento {
+    isolation: isolate;
     background: transparent;
-}
-
-.osd {
-    position: relative;
-    z-index: 1;
 }
