@@ -5,6 +5,14 @@ import { CheckCircle2, Mail, Phone, Send } from 'lucide-react';
 import React from 'react';
 import { Hero, SitePage } from '@/start-services/site/SitePage';
 
+const BANGLADESH_MAP =
+    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3650.4890191049462!2d90.36899679999999!3d23.801203700000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c711e66e7703%3A0x6262d3b99b8ae3d4!2sOpticore%20solutions%20Ltd!5e0!3m2!1sen!2sbd!4v1776248482450!5m2!1sen!2sbd';
+
+// The map search takes the address from its first number on: with the company
+// name in front, Google pins a differently named business nearby.
+const streetOf = (address: string) =>
+    address.slice(Math.max(address.search(/\d/), 0));
+
 const initialValues: ContactFormData = {
     name: '',
     email: '',
@@ -17,6 +25,9 @@ export default function Contact() {
     const { siteSettings: site } = usePage<SharedPageProps>().props;
     const form = useInertiaForm<ContactFormData>(initialValues);
     const [submitted, setSubmitted] = React.useState(false);
+    const [office, setOffice] = React.useState<'Bangladesh' | 'USA'>(
+        'Bangladesh',
+    );
     const phones = [site?.phoneBangladesh, site?.phoneUsa].filter(
         (phone): phone is string => !!phone,
     );
@@ -92,13 +103,17 @@ export default function Contact() {
             </Head>
 
             <SitePage>
-                <Hero kicker="Get in touch" title="Always ready to help">
+                <Hero
+                    kicker="Get in touch"
+                    title="Always ready to help"
+                    underline
+                >
                     Tell us what you are working on. Our team typically responds
                     within 24 hours.
                 </Hero>
 
                 <div className="osp-contact">
-                    <section className="osp-tile">
+                    <section>
                         <h2>Send a Message</h2>
                         {submitted ? (
                             <div className="osp-sent" role="status">
@@ -265,10 +280,7 @@ export default function Contact() {
                     </section>
 
                     <div className="osp-side">
-                        <section
-                            className="osp-tile osp-reach"
-                            data-theme="navy"
-                        >
+                        <section className="osp-reach">
                             <h2>Contact details</h2>
                             <ul>
                                 {site?.email && (
@@ -297,10 +309,35 @@ export default function Contact() {
                                 </p>
                             ))}
                         </section>
+                        {site?.addressUsa && (
+                            <div
+                                className="osp-filter osp-offices"
+                                role="group"
+                                aria-label="Show on the map"
+                            >
+                                {(['Bangladesh', 'USA'] as const).map(
+                                    (name) => (
+                                        <button
+                                            key={name}
+                                            type="button"
+                                            aria-pressed={office === name}
+                                            onClick={() => setOffice(name)}
+                                        >
+                                            {name} office
+                                        </button>
+                                    ),
+                                )}
+                            </div>
+                        )}
                         <iframe
+                            key={office}
                             className="osp-map"
-                            title="Opticore Solutions Limited location"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3650.4890191049462!2d90.36899679999999!3d23.801203700000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c711e66e7703%3A0x6262d3b99b8ae3d4!2sOpticore%20solutions%20Ltd!5e0!3m2!1sen!2sbd!4v1776248482450!5m2!1sen!2sbd"
+                            title={`Opticore Solutions, ${office} office on the map`}
+                            src={
+                                office === 'USA' && site?.addressUsa
+                                    ? `https://www.google.com/maps?q=${encodeURIComponent(streetOf(site.addressUsa))}&output=embed`
+                                    : BANGLADESH_MAP
+                            }
                             loading="lazy"
                         />
                     </div>

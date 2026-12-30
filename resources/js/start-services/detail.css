@@ -3,7 +3,18 @@
  * on .osd, so it reads the same from a small phone to 4K. Classes are prefixed
  * osd; no html/body/@theme rules. Palettes and drawings: start-services.css.
  */
+/* the site's `overflow-x: hidden` on these wrappers would stop the header sticking */
+:root:has(.osd) :is(body, #app) {
+    overflow: clip visible;
+}
+
+/* room for the sticky header when jumping to a heading or a focused control */
+:root:has(.osd-top) {
+    scroll-padding-top: 5em;
+}
+
 .osd {
+    overflow-x: clip;
     --navy: #080b3a;
     --slate: #5a627a;
     --cloud: #f2f4f8;
@@ -64,12 +75,25 @@
 }
 
 .osd-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75em;
     padding: max(1em, env(safe-area-inset-top)) 0 0.5em;
+}
+
+/* the header's white ground and line, the whole width of the window */
+.osd-top::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw);
+    border-bottom: 1px solid var(--edge);
+    background: #fff;
 }
 
 .osd-logo {
@@ -105,10 +129,15 @@
     animation: osd-up 0.6s var(--ease) both;
 }
 
-.osd-hero {
-    display: grid;
-    align-items: center;
-    gap: 2em;
+.osd-intro {
+    max-width: 40em;
+}
+
+/* the work opens the page: the whole of it, with its thumbnails, in the first window */
+.osd-main > .osd-gallery .osd-stage {
+    aspect-ratio: 16 / 9;
+    max-height: max(11em, calc(100svh - 12em));
+    background: transparent;
 }
 
 .osd-kicker {
@@ -166,34 +195,53 @@
     color: var(--blue);
 }
 
+/* one line through the steps, a dot on each */
 .osd-steps {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
-    gap: 1.5em;
-    margin-top: 1.2em !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+    gap: 1.6em 0;
+    margin-top: 1.4em !important;
     counter-reset: step;
 }
 
 .osd-steps li {
-    border-top: 2px solid var(--edge);
-    padding-top: 0.9em;
+    position: relative;
+    padding: 1.3em 1.5em 0 0;
+    border-top: 1px solid var(--edge);
     counter-increment: step;
+}
+
+.osd-steps li::after {
+    content: '';
+    position: absolute;
+    top: -0.35em;
+    left: 0;
+    width: 0.65em;
+    height: 0.65em;
+    border-radius: 50%;
+    background: var(--blue);
 }
 
 .osd-steps li::before {
     content: counter(step, decimal-leading-zero);
+    display: block;
     color: var(--blue);
-    font-weight: 700;
+    font-size: max(0.85em, 12px);
+    font-weight: 600;
+}
+
+.osd-steps h3 {
+    font-size: 1.05em;
 }
 
 .osd-steps p {
     margin-top: 0.3em;
     color: var(--slate);
-    font-size: 0.93em;
+    font-size: max(0.85em, 12px);
 }
 
 #packages {
-    scroll-margin-top: 1em;
+    scroll-margin-top: 0.5em;
 }
 
 .osd-head {
@@ -349,12 +397,6 @@
     background: var(--cloud);
 }
 
-@media (min-width: 760px) {
-    .osd-hero {
-        grid-template-columns: 1.05fr 1fr;
-    }
-}
-
 @media (max-width: 759px) {
     .osd-custom button {
         width: 100%;
@@ -390,11 +432,14 @@
     min-width: 0;
 }
 
-/* ---------- search: a round button that stretches into a field, the list under it ---------- */
-.osd-top {
-    position: relative;
+/* phones: a taller frame for the work */
+@media (max-width: 599px) {
+    .osd-main > .osd-gallery .osd-stage {
+        aspect-ratio: 4 / 3;
+    }
 }
 
+/* ---------- search: a round button that stretches into a field, the list under it ---------- */
 .osd-actions {
     display: flex;
     align-items: center;
@@ -756,7 +801,6 @@
     gap: 0.6em;
     overflow-x: auto;
     padding: 4px !important;
-    scrollbar-width: thin;
 }
 
 .osd-strip li {

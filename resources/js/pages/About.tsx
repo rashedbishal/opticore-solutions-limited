@@ -1,63 +1,29 @@
 import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
-import { Handshake, Lightbulb, ShieldCheck, Trophy } from 'lucide-react';
-import { Ask, Hero, SitePage } from '@/start-services/site/SitePage';
+import { UserRound } from 'lucide-react';
+import mdImage from '@/images/md-portrait.webp';
+import { Ask, SitePage } from '@/start-services/site/SitePage';
 
-const values = [
-    {
-        title: 'Innovation',
-        description:
-            'We embrace creativity, technology, and forward-thinking ideas to help businesses stay ahead in a changing digital landscape.',
-        icon: Lightbulb,
-    },
-    {
-        title: 'Excellence',
-        description:
-            'We maintain high standards in every project, ensuring professional quality, attention to detail, and consistent results.',
-        icon: Trophy,
-    },
-    {
-        title: 'Integrity',
-        description:
-            'Transparency, accountability, and trust guide every relationship we build with clients and partners.',
-        icon: ShieldCheck,
-    },
-    {
-        title: 'Partnership',
-        description:
-            'We believe long-term success is achieved through collaboration, communication, and shared goals.',
-        icon: Handshake,
-    },
+const facts = [
+    ['Founded', '2024'],
+    ['Offices', 'Dhaka, Bangladesh and Albuquerque, USA'],
+    [
+        'What we do',
+        'Graphic design, video production, 3D visualization, digital marketing and web development',
+    ],
 ];
 
-const storySections = [
-    {
-        title: 'More Than a Service Provider',
-        body: 'We work as an extension of our clients’ teams. By combining creativity, strategic thinking, and technical expertise, we help businesses solve challenges, improve visibility, and create long-term value.',
-        perspective:
-            'A vendor delivers what is asked. A partner asks what the business actually needs.',
-    },
-    {
-        title: 'Creativity With Purpose',
-        body: 'We believe creative work should serve a business objective. Every design, animation, campaign, and website is developed with clear goals, measurable outcomes, and user-focused experiences.',
-        perspective:
-            'Great design is judged by the outcome it drives, not just the reaction it gets.',
-    },
-    {
-        title: 'Built for Growth',
-        body: 'As industries evolve, so do we. Our team continuously develops new skills, embraces emerging technologies, and refines processes to deliver future-ready solutions for our clients.',
-        perspective:
-            'Staying relevant is not a one-time achievement. It is a habit we practice on every project.',
-    },
-];
+// TO FILL BEFORE PUBLISHING: the 15 team members, with their real names,
+// roles and photos (`photo: '/images/team/….webp'`).
+const team: { name: string; role: string; photo?: string }[] = Array.from(
+    { length: 15 },
+    (_, index) => ({
+        name: `Team member ${index + 1}`,
+        role: 'Role to be added',
+    }),
+);
 
-const THEMES = ['lilac', 'sky', 'cloud'];
-
-export default function About({
-    credentials = [],
-}: {
-    credentials?: { title: string; body: string | null }[];
-}) {
+export default function About() {
     return (
         <>
             <Head>
@@ -73,63 +39,102 @@ export default function About({
             </Head>
 
             <SitePage>
-                <Hero
-                    kicker="About us"
-                    title="Empowering businesses through creative excellence"
-                >
-                    Opticore Solutions Ltd. is a multidisciplinary creative and
-                    digital solutions company helping businesses strengthen
-                    brand perception, improve communication, and achieve
-                    sustainable growth.
-                </Hero>
-
-                <section className="osp-tile" data-theme="blue">
-                    <h2>What we do</h2>
-                    <p>
-                        From strategic graphic design and engaging video content
-                        to immersive 3D visualization, digital marketing, and
-                        high-performance web development, we create solutions
-                        that combine creativity with measurable business impact.
-                    </p>
-                </section>
-
-                <div className="osp-tiles">
-                    {storySections.map((section, index) => (
-                        <section
-                            key={section.title}
-                            className="osp-tile"
-                            data-theme={THEMES[index % THEMES.length]}
-                        >
-                            <h2>{section.title}</h2>
-                            <p>{section.body}</p>
-                            <p className="osp-quote">{section.perspective}</p>
-                        </section>
-                    ))}
-                </div>
-
-                <section>
-                    <h2 className="osp-head">How we work</h2>
-                    <div className="osp-tiles" data-small>
-                        {values.map(({ title, description, icon: Icon }) => (
-                            <article key={title} className="osp-tile">
-                                <Icon aria-hidden="true" />
-                                <h3>{title}</h3>
-                                <p>{description}</p>
-                            </article>
-                        ))}
+                <section className="osp-md" aria-labelledby="md-title">
+                    <figure>
+                        <div>
+                            <img
+                                src={mdImage}
+                                alt="Md. Asaduzzaman"
+                                width={640}
+                                height={800}
+                            />
+                        </div>
+                        <figcaption>
+                            <b>Md. Asaduzzaman</b>
+                            Managing Director, Opticore Solutions Ltd.
+                        </figcaption>
+                    </figure>
+                    <div>
+                        <p className="osd-kicker">
+                            A message from our Managing Director
+                        </p>
+                        <h1 id="md-title">
+                            Vision for excellence, commitment to growth
+                        </h1>
+                        <blockquote>
+                            Success in today’s world is shaped not only by
+                            products and services but by how effectively
+                            businesses communicate, connect, and create
+                            meaningful experiences.
+                        </blockquote>
+                        <p>
+                            At Opticore Solutions Ltd., our vision is to bridge
+                            creativity, technology, and strategic thinking to
+                            help organizations grow with confidence in an
+                            increasingly competitive marketplace.
+                        </p>
+                        <p>
+                            Since our founding in 2024, we have partnered with
+                            businesses across multiple industries, delivering
+                            solutions in graphic design, video production, 3D
+                            visualization, digital marketing, and web
+                            development.
+                        </p>
+                        <p>
+                            We believe exceptional creative work should do more
+                            than look impressive. It should build trust,
+                            strengthen market positioning, and contribute
+                            directly to business objectives.
+                        </p>
+                        <p>
+                            Our commitment remains clear: deliver quality,
+                            embrace innovation, and create measurable value for
+                            every client we serve.
+                        </p>
                     </div>
                 </section>
 
-                {credentials.length > 0 && (
-                    <div className="osp-tiles">
-                        {credentials.map((c) => (
-                            <div key={c.title} className="osp-tile">
-                                <h3>{c.title}</h3>
-                                {c.body && <p>{c.body}</p>}
+                <section
+                    className="osp-identity"
+                    aria-labelledby="identity-title"
+                >
+                    <p className="osd-kicker">Who we are</p>
+                    <h2 id="identity-title">
+                        A creative and digital studio that helps businesses look
+                        sharper, speak clearer and keep growing.
+                    </h2>
+                    <dl>
+                        {facts.map(([term, detail]) => (
+                            <div key={term}>
+                                <dt>{term}</dt>
+                                <dd>{detail}</dd>
                             </div>
                         ))}
-                    </div>
-                )}
+                    </dl>
+                </section>
+
+                <section>
+                    <h2 className="osp-head">Our team</h2>
+                    <ul className="osp-team">
+                        {team.map((member) => (
+                            <li key={member.name}>
+                                {member.photo ? (
+                                    <img
+                                        src={member.photo}
+                                        alt=""
+                                        loading="lazy"
+                                    />
+                                ) : (
+                                    <span aria-hidden="true">
+                                        <UserRound />
+                                    </span>
+                                )}
+                                <h3>{member.name}</h3>
+                                <p>{member.role}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
 
                 <Ask
                     title="Let’s shape the next version of your brand."

@@ -1,0 +1,39 @@
+/*
+ * Slim, rounded scrollbars in the brand's colours, for the public pages built on
+ * .osd and .osl-bento (the page itself and every list that scrolls inside it).
+ * Chrome ignores ::-webkit-scrollbar once scrollbar-width or -color is set, so
+ * those two are only for browsers without it (Firefox).
+ */
+@supports selector(::-webkit-scrollbar) {
+    html:has(.osd, .osl-bento)::-webkit-scrollbar,
+    :is(.osd, .osl-bento) ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+        background: transparent;
+    }
+
+    html:has(.osd, .osl-bento)::-webkit-scrollbar-thumb,
+    :is(.osd, .osl-bento) ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: 999px;
+        background: rgb(104 113 138 / 0.45) padding-box;
+    }
+
+    html:has(.osd, .osl-bento)::-webkit-scrollbar-thumb:hover,
+    :is(.osd, .osl-bento) ::-webkit-scrollbar-thumb:hover {
+        background-color: #2452d9;
+    }
+
+    /* keeps the thumb clear of the search list's round corners */
+    .osd .osd-found::-webkit-scrollbar-track {
+        margin-block: 0.8em;
+    }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    html:has(.osd, .osl-bento),
+    :is(.osd, .osl-bento) * {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(104 113 138 / 0.45) transparent;
+    }
+}
