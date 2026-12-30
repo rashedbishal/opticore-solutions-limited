@@ -109,7 +109,8 @@ class ClientReviewController extends Controller
         // all or none: a failure half way must not leave the list half re-ordered
         DB::transaction(function () use ($validated) {
             foreach ($validated['order'] as $item) {
-                ClientReview::where('id', $item['id'])->update(['sort_order' => $item['sort_order']]);
+                // one model at a time, so each change is written to the audit trail
+                ClientReview::find($item['id'])?->update(['sort_order' => $item['sort_order']]);
             }
         });
 

@@ -1,5 +1,5 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { Mail, MapPin, MessageSquareQuote, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
@@ -45,6 +45,8 @@ interface Props {
     settings: SiteSettingData;
     canSwitchReviews?: boolean;
     showReviews?: boolean;
+    /** When the settings were last saved: a save is refused if someone else changed them since. */
+    version?: number;
 }
 
 const INPUT =
@@ -113,9 +115,10 @@ export default function WebsiteSettingsIndex({
     settings,
     canSwitchReviews = false,
     showReviews = false,
+    version,
 }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
-    const { data, setData, put, processing } = useForm({
+    const { data, setData, put, processing, transform } = useForm({
         contact_email: settings.contact_email ?? '',
         phone_usa: settings.phone_usa ?? '',
         phone_bangladesh: settings.phone_bangladesh ?? '',
@@ -139,6 +142,9 @@ export default function WebsiteSettingsIndex({
         responsible_designation: settings.responsible_designation ?? '',
     });
 
+    // the page stays open after a save, so always the latest version (a save by someone else is refused)
+    transform((formData) => ({ ...formData, _version: version ?? '' }));
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         put('/admin/website-settings', {
@@ -161,9 +167,6 @@ export default function WebsiteSettingsIndex({
                     <h1 className="text-2xl font-bold text-white">
                         Website settings
                     </h1>
-                    <Link href="/admin/portfolio-credentials" className={QUIET}>
-                        About page credentials →
-                    </Link>
                 </div>
 
                 {canSwitchReviews && (

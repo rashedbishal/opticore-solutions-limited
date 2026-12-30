@@ -47,9 +47,9 @@ it('lists services for staff with the permission', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Service/Index')
-            ->has('services', 1)
-            ->where('services.0.name', 'Video Editing')
-            ->where('services.0.published_version', null));
+            ->has('services.data', 1)
+            ->where('services.data.0.name', 'Video Editing')
+            ->where('services.data.0.published_version', null));
 });
 
 it('creates a service and makes the slug from the name', function () {
