@@ -23,6 +23,7 @@ interface GalleryItem {
 }
 
 interface SubCategory {
+    version?: number;
     id: number;
     category_slug: string;
     name: string;
@@ -70,6 +71,7 @@ export default function PortfolioSubCategoryEdit({
 
     const { data, setData, post, processing } = useForm({
         _method: 'PUT',
+        _version: subCategory.version ?? '',
         category_slug: subCategory.category_slug,
         name: subCategory.name,
         slug: subCategory.slug,

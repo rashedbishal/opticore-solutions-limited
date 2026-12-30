@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Support\ConcurrentEdit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,6 +20,7 @@ class WebsiteSettingsController extends Controller
     {
         return Inertia::render('Admin/WebsiteSettings/Index', [
             'settings' => SiteSetting::current(),
+            'version' => ConcurrentEdit::version(SiteSetting::current()),
             // the reviews switch is the mother admin's alone
             'canSwitchReviews' => (bool) auth('admin')->user()?->isMotherAdmin(),
             'showReviews' => SiteSetting::current()->show_reviews,
@@ -40,6 +42,8 @@ class WebsiteSettingsController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        ConcurrentEdit::guard($request, SiteSetting::current());
+
         $validated = $request->validate([
             'contact_email' => ['nullable', 'email', 'max:255'],
             'phone_usa' => ['nullable', 'string', 'max:50'],

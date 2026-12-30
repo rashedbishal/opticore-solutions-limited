@@ -7,6 +7,7 @@ use App\Http\Requests\StoreBlogRequest;
 use App\Http\Requests\UpdateBlogRequest;
 use App\Models\Blog;
 use App\Models\Category;
+use App\Support\ConcurrentEdit;
 use App\Support\ImageUploadOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
@@ -37,7 +38,8 @@ class BlogController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Blog/Index', [
-            'blogs' => Blog::latest()->paginate(10),
+            // (each row carries its version: the Edit pop-up on this list saves with it)
+            'blogs' => Blog::latest()->paginate(10)->through(fn (Blog $blog) => [...$blog->toArray(), 'version' => ConcurrentEdit::version($blog)]),
             'categories' => $this->categoryOptions(),
         ]);
     }
@@ -72,13 +74,15 @@ class BlogController extends Controller
     public function edit(Blog $blog): Response
     {
         return Inertia::render('Admin/Blog/Edit', [
-            'blog' => $blog,
+            'blog' => [...$blog->toArray(), 'version' => ConcurrentEdit::version($blog)],
             'categories' => $this->categoryOptions(),
         ]);
     }
 
     public function update(UpdateBlogRequest $request, Blog $blog): RedirectResponse
     {
+        ConcurrentEdit::guard($request, $blog);
+
         $validated = $request->validated();
 
         // No new file means keep the current picture, not clear it
