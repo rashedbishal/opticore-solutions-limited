@@ -20,9 +20,6 @@ class PortfolioSubCategory extends Model
         'meta_description',
         'og_title',
         'og_description',
-        'price',
-        'rating',
-        'reviews_count',
         'image',
         'sort_order',
         'plans',
@@ -48,8 +45,6 @@ class PortfolioSubCategory extends Model
     protected function casts(): array
     {
         return [
-            'rating' => 'decimal:1',
-            'reviews_count' => 'integer',
             'sort_order' => 'integer',
             'plans' => 'array',
             'faqs' => 'array',

@@ -47,26 +47,26 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-seo.spec.t
 |    ✅    | 4.5.3 | Open /sitemap.xml and /robots.txt           | Both open; the addresses in the sitemap work     | Playwright |
 | ❌ F-029 | 4.5.4 | Open the home page with JavaScript off      | A message or the basic content, not a white page | Playwright |
 
-## 4.6 Old public pages
+## 4.6 Company pages
 
-Signed in as: visitor. Start at: /old-web. Playwright file: `e2e/frontend/04-old-web.spec.ts`
+Signed in as: visitor. Start at: /about-us. Playwright file: `e2e/frontend/04-old-web.spec.ts`
 
 | Mark | Test   | Steps                                                          | Must be true                                                                                                                                               | Tool       |
 | :--: | ------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-|  ✅  | 4.6.1  | Open each page under /old-web                                  | All listed static pages and selected dynamic pages open without HTTP errors                                                                                | Playwright |
-|  ✅  | 4.6.2  | Open the old addresses (/contact, /faq, /portfolio and others) | Legacy redirects, typo corrections and query-string retention lead to the expected /old-web addresses                                                      | Playwright |
+|  ✅  | 4.6.1  | Open each company page                                  | All company pages open without HTTP errors                                                                                | Playwright |
+|  ✅  | 4.6.2  | Open the old addresses (/old-web/contact, /portfolio and others) | Each redirects to the page that replaced it, keeping any query string                                                      | Playwright |
 |  ✅  | 4.6.3  | Send the contact form with good values                         | The mocked submission shows a thank-you message without sending a real message                                                                             | Playwright |
 |  ✅  | 4.6.4  | Send it empty and with a wrong email address                   | Field errors appear, entered text remains, and no request is sent                                                                                          | Playwright |
-|  ✅  | 4.6.5  | Filter and search the portfolio, open an item                  | A category filter works, the item is searchable, and its preview opens                                                                                     | Playwright |
-|  ◐   | 4.6.6  | Open a service page and a Hire Us package                      | Both pages open, the displayed package price is present, and Hire Now sends a visitor to sign-in; matching every price to the CMS still needs verification | Playwright |
 |  ◐   | 4.6.7  | Apply for a job with a PDF file                                | The PDF is selected and the mocked submission shows a confirmation; the application record in the CMS still needs verification                             | Playwright |
 |  ✅  | 4.6.8  | Read a blog post, filter the list by category                  | The category filter narrows the posts and the selected post opens with its title and image                                                                 | Playwright |
-|  ◐   | 4.6.9  | Subscribe to the newsletter                                    | The mocked request shows "Check your inbox"; delivery and the email link need a real mailbox                                                               | Playwright |
-|  ◐   | 4.6.10 | Open the unsubscribe link                                      | A valid signed link currently redirects to the standalone home page without showing the unsubscribe confirmation                                           | Playwright |
+|  ◐   | 4.6.9  | Subscribe to the newsletter                                    | No public page has the newsletter form since the old website was removed: cannot be run for now | Playwright |
+|  ◐   | 4.6.10 | Open the unsubscribe link                                      | No public page has the newsletter form since the old website was removed: cannot be run for now | Playwright |
 
 ## 4.7 Assistant chat for visitors
 
-Signed in as: visitor. Start at: /old-web. Playwright file: `e2e/frontend/04-chat-widget.spec.ts`
+Signed in as: visitor. Start at: /about-us. Playwright file: `e2e/frontend/04-chat-widget.spec.ts`
+
+No page a visitor can open carries this chat since the old website was removed (2026-12-30): these tests wait for it to return.
 
 |   Mark   | Test  | Steps                                                         | Must be true                                                                                                     | Tool       |
 | :------: | ----- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------- |

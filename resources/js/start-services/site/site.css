@@ -527,3 +527,62 @@
 .osp .osd-main > .osp-legal {
     animation: none;
 }
+
+/* ---------- career ---------- */
+.osp-job {
+    display: flex;
+    flex-direction: column;
+}
+
+.osp .osp-job .osp-button {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.osp-job h3 + p {
+    margin-bottom: 1.4em !important;
+}
+
+.osp dialog.osp-apply {
+    width: min(40em, calc(100% - 1.5em));
+    max-height: calc(100dvh - 1.5em);
+    margin: auto;
+    padding: 1.4em;
+    overflow-y: auto;
+}
+
+.osp-apply > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1em;
+}
+
+.osp .osp-apply h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.osp .osp-apply :is(header button, .osp-file button) {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    border-radius: 50%;
+    background: var(--cloud);
+    color: var(--navy);
+}
+
+.osp .osp-field input[type='file'] {
+    padding: 0.55em 0.7em;
+}
+
+.osp-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    margin-top: 0.6em !important;
+    overflow-wrap: anywhere;
+}

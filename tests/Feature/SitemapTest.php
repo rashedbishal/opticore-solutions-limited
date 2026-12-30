@@ -3,11 +3,9 @@
 use App\Models\Admin;
 use App\Models\Blog;
 use App\Models\Category;
-use App\Models\PortfolioSubCategory;
 use Illuminate\Support\Facades\Cache;
 
 it('includes static pages, service/portfolio category pages, subcategory pages, and blog posts', function () {
-    $subCategory = PortfolioSubCategory::factory()->create(['category_slug' => 'graphic-design']);
     $blog = Blog::factory()->create();
 
     $xml = $this->get(route('sitemap'))
@@ -21,10 +19,10 @@ it('includes static pages, service/portfolio category pages, subcategory pages, 
 
     expect($body)
         ->toContain('<loc>'.config('app.url').'/</loc>')
-        ->toContain('<loc>'.config('app.url').'/graphic-design</loc>')
-        ->toContain('<loc>'.config('app.url').'/portfolio/graphic-design</loc>')
-        ->toContain("/portfolio/graphic-design/{$subCategory->slug}</loc>")
-        ->toContain("/hire-us/graphic-design/{$subCategory->slug}</loc>")
+        ->toContain('<loc>'.config('app.url').'/services/graphic-design</loc>')
+        ->toContain('<loc>'.config('app.url').'/about-us</loc>')
+        ->not->toContain('/portfolio')
+        ->not->toContain('/hire-us')
         ->toContain("/blog/{$blog->slug}</loc>");
 });
 

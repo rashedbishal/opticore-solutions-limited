@@ -11,7 +11,7 @@ Last updated: 2026-12-26 (CMS label, breadcrumb, favicon and ring-logo pass).
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Base         | Rashed's work (2026-12-10 to 2026-12-26): the new home at `/` and the glass CMS. Incomplete; we continue from it.                                                      |
 | Theme source | Ported from `OSL_demo/index.html`, now **outdated**. The ported code is the source of truth.                                                                           |
-| Public site  | `/` = new home (`resources/js/new-home/`). All other pages at `/old-web/*`, old look.                                                                                  |
+| Public site  | `/` = new home (`resources/js/new-home/`). `/services` and the company pages in the new look; `/old-web` removed 2026-12-30 (redirects only).                                                                                  |
 | CMS          | Glass theme on every admin, employee portal and client portal page (`resources/js/cms-glass/`). Many UI bugs, to be discussed.                                         |
 | Refactor     | Phases 0–2 done (new home and CMS split into modules, verified identical).                                                                                             |
 | Docs         | CMS and new home documented (this folder).                                                                                                                             |

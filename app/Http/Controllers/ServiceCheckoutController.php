@@ -51,7 +51,7 @@ class ServiceCheckoutController extends Controller
 
         // A Custom service has no price: it cannot be paid, it is quoted, so it leads to the contact page
         if ($found->is_custom) {
-            return redirect('/old-web/contact');
+            return redirect('/contact');
         }
 
         $usd = ServiceCheckout::usd($found);

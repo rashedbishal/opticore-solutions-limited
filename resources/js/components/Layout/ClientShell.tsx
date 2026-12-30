@@ -9,7 +9,6 @@ import {
     FolderKanban,
     Globe,
     Home,
-    Images,
     Inbox,
     LayoutDashboard,
     LogOut,
@@ -85,9 +84,8 @@ const GROUPS: { label: string; pages: Page[] }[] = [
 // the website, one click away (it is not part of the portal, so its pages are never marked as the current one)
 const WEBSITE: Page[] = [
     { label: 'Home', href: '/', icon: Home },
-    { label: 'Our portfolio', href: '/old-web/portfolio', icon: Images },
-    { label: 'Who we are', href: '/old-web/about-us', icon: Globe },
-    { label: 'Hire us', href: '/old-web/hire-us', icon: Sparkles },
+    { label: 'Who we are', href: '/about-us', icon: Globe },
+    { label: 'Our services', href: '/services', icon: Sparkles },
 ];
 
 const isCurrent = (path: string, href: string) =>
@@ -149,6 +147,20 @@ export default function ClientShell({ children }: { children: ReactNode }) {
                 >
                     {inner}
                 </button>
+            );
+        }
+
+        // the home page is a separate app, so a plain link
+        if (page.href === '/') {
+            return (
+                <a
+                    key={page.href}
+                    href={page.href}
+                    data-plain
+                    className="cms-nav-link"
+                >
+                    {inner}
+                </a>
             );
         }
 

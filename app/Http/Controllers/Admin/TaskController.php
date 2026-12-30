@@ -367,18 +367,11 @@ class TaskController extends Controller
 
         $conversation = $user->conversation()->firstOrCreate([]);
 
-        $serviceUrl = null;
-        if ($task->subCategory) {
-            $serviceUrl = route('hireUsSubCategory', [
-                'category' => $task->category,
-                'subcategory' => $task->subCategory->slug,
-            ]);
-        }
-
         $admin = Auth::guard('admin')->user();
         $senderId = $admin ? $admin->id : 0;
 
-        $reviewLink = $serviceUrl ? "[[here:{$serviceUrl}]]" : 'here';
+        // the client writes the review on their dashboard
+        $reviewLink = '[[here:'.route('dashboard').']]';
 
         $messageText = "🎉 Great news! Your task \"{$task->task_name}\" has been delivered!\n\nWe'd love to hear your feedback. You have 24 hours to leave a review for this service {$reviewLink}.\n\nThank you for choosing Opticore Solutions Limited!";
 

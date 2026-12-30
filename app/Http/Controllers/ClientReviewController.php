@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClientReview;
-use App\Models\PortfolioSubCategory;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,24 +59,9 @@ class ClientReviewController extends Controller
             'sort_order' => 0,
         ]);
 
-        // Recalculate and persist the subcategory's aggregate rating and review count.
-        $this->recalculateSubCategoryStats((int) $task->sub_category_id);
-
         Cache::forget("hire-us.reviews.{$task->sub_category_id}");
         Cache::forget('hire-us.recommended-pool');
 
         return back()->with('success', 'Your review has been submitted. Thank you!');
-    }
-
-    private function recalculateSubCategoryStats(int $subCategoryId): void
-    {
-        $reviews = ClientReview::where('sub_category_id', $subCategoryId);
-        $count = $reviews->count();
-        $avg = $count > 0 ? round($reviews->avg('rating'), 1) : 0.0;
-
-        PortfolioSubCategory::where('id', $subCategoryId)->update([
-            'reviews_count' => $count,
-            'rating' => $avg,
-        ]);
     }
 }

@@ -188,7 +188,7 @@ test.describe('client', () => {
 
     test('1.4.6 every footer link leads to a real page', async ({ page }) => {
         // the portal has no footer of its own: the website's, as a signed-in client sees it
-        await open(page, '/old-web');
+        await open(page, '/about-us');
         const links = await page.locator('footer a').evaluateAll((all) =>
             all.map((a) => ({
                 href: (a as HTMLAnchorElement).href,

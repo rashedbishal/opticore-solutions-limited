@@ -1,8 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, open, test } from './helpers';
 
+// No page a visitor can open carries the assistant chat since the old website was removed.
+test.skip(true, 'The visitor chat is on no public page');
+
 const openChat = async (page: Page): Promise<Locator> => {
-    await open(page, '/old-web/about-us');
+    await open(page, '/about-us');
     await page.mouse.move(10, 10);
 
     const trigger = page.locator('div.fixed.right-2.bottom-2 button').last();

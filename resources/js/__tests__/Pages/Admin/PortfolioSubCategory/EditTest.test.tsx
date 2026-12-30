@@ -14,27 +14,6 @@ vi.mock('@inertiajs/react', async () => {
 });
 
 const categories = { branding: 'Branding' };
-const allowedIcons = ['sparkles', 'rocket'];
-
-const plans = {
-    basic: { price: '$99', delivery: '3 Days', features: ['Logo design'] },
-    standard: {
-        price: '$199',
-        delivery: '5 Days',
-        features: ['Logo design', 'Brand guide'],
-    },
-    premium: {
-        price: '$399',
-        delivery: '7 Days',
-        features: ['Logo design', 'Brand guide', 'Social kit'],
-    },
-};
-
-const descriptionPoints = Array.from({ length: 6 }, (_, i) => ({
-    label: `Point ${i + 1}`,
-    icon: 'sparkles',
-}));
-
 const faqs = [{ question: 'How long does it take?', answer: 'About a week.' }];
 
 const subCategory = {
@@ -47,14 +26,9 @@ const subCategory = {
     meta_description: null,
     og_title: null,
     og_description: null,
-    price: '500 BDT',
-    rating: 4.8,
-    reviews_count: 12,
     image_url: null,
     sort_order: 0,
-    plans,
     faqs,
-    description_points: descriptionPoints,
     gallery: [],
 };
 
@@ -66,7 +40,6 @@ describe('Admin PortfolioSubCategory Edit', () => {
             <PortfolioSubCategoryEdit
                 subCategory={subCategory}
                 categories={categories}
-                allowed_icons={allowedIcons}
             />,
         );
 
@@ -85,7 +58,6 @@ describe('Admin PortfolioSubCategory Edit', () => {
             <PortfolioSubCategoryEdit
                 subCategory={subCategory}
                 categories={categories}
-                allowed_icons={allowedIcons}
             />,
         );
 
@@ -102,7 +74,6 @@ describe('Admin PortfolioSubCategory Edit', () => {
             <PortfolioSubCategoryEdit
                 subCategory={emptySubCategory}
                 categories={categories}
-                allowed_icons={allowedIcons}
             />,
         );
 
@@ -114,5 +85,18 @@ describe('Admin PortfolioSubCategory Edit', () => {
         expect(
             await screen.findByText(/Sub-category name is required\./),
         ).toBeInTheDocument();
+    });
+
+    it('saves without asking for the plan fields the form no longer has', () => {
+        const { container } = render(
+            <PortfolioSubCategoryEdit
+                subCategory={subCategory}
+                categories={categories}
+            />,
+        );
+
+        fireEvent.submit(container.querySelectorAll('form')[0]);
+
+        expect(screen.queryByText(/pricing plan/i)).not.toBeInTheDocument();
     });
 });

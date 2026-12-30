@@ -97,23 +97,6 @@ it('marks the reviewer as a repeat client when they have other delivered tasks',
     expect($review->client_type)->toBe('repeat');
 });
 
-it('recalculates the sub-category rating after a review is submitted', function () {
-    $subCategory = PortfolioSubCategory::factory()->create(['rating' => 0.0, 'reviews_count' => 0]);
-    $user = User::factory()->create();
-    $task = deliveredTask($user, $subCategory);
-
-    $this->actingAs($user)
-        ->post(route('reviews.store'), [
-            'task_id' => $task->id,
-            'rating' => 4,
-            'comment' => 'Good service.',
-        ]);
-
-    $subCategory->refresh();
-    expect($subCategory->reviews_count)->toBe(1)
-        ->and((float) $subCategory->rating)->toBe(4.0);
-});
-
 // --- IDOR protection ---
 it('returns 403 when a user attempts to review a task belonging to another user', function () {
     $owner = User::factory()->create();

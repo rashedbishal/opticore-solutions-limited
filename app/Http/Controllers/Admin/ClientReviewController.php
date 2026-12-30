@@ -87,8 +87,6 @@ class ClientReviewController extends Controller
 
         $clientReview->delete();
 
-        $this->recalculateSubCategoryStats($subCategoryId);
-
         Cache::forget("hire-us.reviews.{$subCategoryId}");
         Cache::forget('hire-us.recommended-pool');
 
@@ -114,17 +112,5 @@ class ClientReviewController extends Controller
         $affectedSubCategoryIds->each(fn (int $id) => Cache::forget("hire-us.reviews.{$id}"));
 
         return back()->with('success', 'Review order saved.');
-    }
-
-    private function recalculateSubCategoryStats(int $subCategoryId): void
-    {
-        $reviews = ClientReview::where('sub_category_id', $subCategoryId);
-        $count = $reviews->count();
-        $avg = $count > 0 ? round($reviews->avg('rating'), 1) : 0.0;
-
-        PortfolioSubCategory::where('id', $subCategoryId)->update([
-            'reviews_count' => $count,
-            'rating' => $avg,
-        ]);
     }
 }

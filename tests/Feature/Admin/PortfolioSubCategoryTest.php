@@ -236,3 +236,37 @@ it('persists plans and faqs when updating a sub-category', function () {
     expect($subCategory->faqs[0]['question'])->toBe('How long does it take?');
     expect($subCategory->description_points)->toHaveCount(6);
 });
+
+it('saves a sub-category without plans or description points and leaves the stored ones alone', function () {
+    $points = [['label' => 'A clear brief before work starts']];
+    $subCategory = PortfolioSubCategory::factory()->create(['description_points' => $points]);
+    $plans = $subCategory->plans;
+
+    $this->actingAs($this->admin, 'admin')
+        ->put(route('admin.sub-categories.update', $subCategory), [
+            'category_slug' => $subCategory->category_slug,
+            'name' => 'A new name',
+            'slug' => $subCategory->slug,
+        ])
+        ->assertSessionHasNoErrors();
+
+    $subCategory->refresh();
+
+    expect($subCategory->name)->toBe('A new name')
+        ->and($subCategory->description_points)->toBe($points)
+        ->and($subCategory->plans)->toBe($plans);
+});
+
+it('removes the last faq when the form sends none', function () {
+    $subCategory = PortfolioSubCategory::factory()->create(['faqs' => [['question' => 'Old?', 'answer' => 'Yes.']]]);
+
+    $this->actingAs($this->admin, 'admin')
+        ->put(route('admin.sub-categories.update', $subCategory), [
+            'category_slug' => $subCategory->category_slug,
+            'name' => $subCategory->name,
+            'slug' => $subCategory->slug,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($subCategory->refresh()->faqs)->toBe([]);
+});

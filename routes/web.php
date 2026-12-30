@@ -125,16 +125,12 @@ use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GooglePayCheckoutController;
-use App\Http\Controllers\HireUsController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoicePaymentController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderDraftController;
 use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\PortfolioController;
-use App\Http\Controllers\PortfolioSearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectRoomController;
 use App\Http\Controllers\QuotationController;
@@ -300,56 +296,35 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
     Route::get('/start-services/all', fn () => redirect('/services', 301));
     Route::get('/start-services/{category}/{service}', fn (string $category, string $service) => redirect("/services/{$category}/{$service}", 301));
 
-    // The current website's public pages live under /old-web (the home address "/" is reserved for the new page).
-    // Route names are unchanged, so every generated link (route(), Wayfinder) carries the prefix by itself.
-    Route::prefix('old-web')->group(function () {
-        Route::get('/', [HomeController::class, 'index'])->name('oldWeb.home');
-        Route::get('/blogs', [BlogController::class, 'index'])->name('blogs');
-        Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blogShow');
-        Route::get('/about-us', [PageController::class, 'aboutUs'])->name('aboutUs');
-        Route::get('/career', [PageController::class, 'career'])->name('career');
-        Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-        Route::get('/faq', [PageController::class, 'faq'])->name('faq');
-        Route::get('/message-from-md', [PageController::class, 'messageFromMd'])->name('messageFromMd');
-        Route::get('/privacy-policy', [PageController::class, 'privacyPolicy'])->name('privacyPolicy');
-        Route::get('/terms-conditions', [PageController::class, 'termsConditions'])->name('termsConditions');
+    // The company pages
+    Route::get('/blogs', [BlogController::class, 'index'])->name('blogs');
+    Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blogShow');
+    Route::get('/about-us', [PageController::class, 'aboutUs'])->name('aboutUs');
+    Route::get('/career', [PageController::class, 'career'])->name('career');
+    Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+    Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+    Route::get('/privacy-policy', [PageController::class, 'privacyPolicy'])->name('privacyPolicy');
+    Route::get('/terms-conditions', [PageController::class, 'termsConditions'])->name('termsConditions');
 
-        // Hire Us Page Routes
-        Route::get('/hire-us', [PageController::class, 'hireUs'])->name('hireUs');
-        // 301s for corrected slug typo — must be before the {subcategory} wildcard
-        Route::permanentRedirect('/hire-us/video-editing/weading-video-editing', '/old-web/hire-us/video-editing/wedding-video-editing');
-        Route::get('/hire-us/{category}/{subcategory}', [HireUsController::class, 'showSubCategory'])
-            ->where('category', '[a-z0-9-]+')
-            ->name('hireUsSubCategory');
-
-        // Portfolio public routes
-        Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio');
-        Route::get('/portfolio-search', PortfolioSearchController::class)->middleware('throttle:60,1')->name('portfolio.search');
-        Route::get('/portfolio/{category}', [PortfolioController::class, 'showCategory'])
-            ->where('category', '[a-z0-9-]+')
-            ->name('portfolioCategory');
-        // 301s for corrected slug typo — must be before the {subcategory} wildcard
-        Route::permanentRedirect('/portfolio/video-editing/weading-video-editing', '/old-web/portfolio/video-editing/wedding-video-editing');
-        Route::get('/portfolio/{category}/{subcategory}', [PortfolioController::class, 'showSubCategory'])
-            ->where('category', '[a-z0-9-]+')
-            ->name('portfolioSubCategory');
-        Route::get('/portfolio-item/{portfolio}', [PortfolioController::class, 'preview'])->name('portfolioPreview');
-    });
-
-    // The pages' old addresses (bookmarks, search results, emailed links) lead to their new place under /old-web,
-    // keeping whatever came after the address (for example ?q=logo).
-    $legacy = fn (Request $request) => redirect('/old-web'.$request->getRequestUri(), 301);
-
-    Route::permanentRedirect('/hire-us/video-editing/weading-video-editing', '/old-web/hire-us/video-editing/wedding-video-editing');
-    Route::permanentRedirect('/portfolio/video-editing/weading-video-editing', '/old-web/portfolio/video-editing/wedding-video-editing');
-
-    foreach ([
-        '/blogs', '/blog/{slug}', '/about-us', '/career', '/contact', '/faq', '/message-from-md', '/privacy-policy',
-        '/terms-conditions', '/hire-us', '/portfolio', '/portfolio-search', '/portfolio-item/{portfolio}',
-        '/portfolio/{category}', '/portfolio/{category}/{subcategory}', '/hire-us/{category}/{subcategory}',
-    ] as $path) {
-        Route::get($path, $legacy)->where('category', '[a-z0-9-]+');
+    // Pages that no longer exist, and the old website's /old-web addresses (bookmarks, search results, emailed links)
+    foreach (['', '/old-web'] as $prefix) {
+        Route::permanentRedirect("{$prefix}/message-from-md", '/about-us');
+        Route::permanentRedirect("{$prefix}/hire-us/{any?}", '/services')->where('any', '.*');
+        Route::permanentRedirect("{$prefix}/portfolio/{any?}", '/services')->where('any', '.*');
+        Route::permanentRedirect("{$prefix}/portfolio-search", '/services');
+        Route::permanentRedirect("{$prefix}/portfolio-item/{any}", '/services');
     }
+    Route::permanentRedirect('/old-web', '/');
+
+    // These addresses used to redirect the other way (/about-us to /old-web/about-us) and a browser may remember that,
+    // so "moved" is added: without it such a browser would go round in circles.
+    $moved = function (Request $request) {
+        $path = substr($request->getRequestUri(), strlen('/old-web'));
+
+        return redirect($path.(str_contains($path, '?') ? '&' : '?').'moved=1', 301);
+    };
+    Route::get('/old-web/blog/{slug}', $moved);
+    Route::get('/old-web/{page}', $moved)->where('page', 'about-us|blogs|career|contact|faq|privacy-policy|terms-conditions');
 
     Route::post('/api/contact', [ContactController::class, 'store'])->name('contactStore')->middleware('throttle:5,1');
     Route::post('/api/career/apply', [CareerController::class, 'apply'])->name('careerApply')->middleware('throttle:3,1');
@@ -638,10 +613,6 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('sections/{section}', [AdminSectionController::class, 'show'])->name('sections.show');
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::resource('categories', AdminCategoryController::class)->except(['show']);
-    Route::post('categories/{category}/gallery', [AdminCategoryController::class, 'galleryStore'])->name('categories.gallery.store');
-    Route::delete('categories/{category}/gallery/{item}', [AdminCategoryController::class, 'galleryDestroy'])->name('categories.gallery.destroy');
-    Route::post('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesStore'])->name('categories.floating-card-images.store');
-    Route::delete('categories/{category}/floating-card-images', [AdminCategoryController::class, 'floatingCardImagesDestroy'])->name('categories.floating-card-images.destroy');
     Route::resource('services', AdminServiceController::class)->except(['show']);
     Route::put('services/{service}/estimates', [AdminServiceController::class, 'estimates'])->name('services.estimates');
     Route::post('services/previews', [AdminServiceController::class, 'preview'])->name('services.previews');
@@ -1204,22 +1175,13 @@ Route::post('/csp-report', [CspReportController::class, 'store'])->name('csp.rep
 // (AppServiceProvider) — must stay above the /{slug} wildcard below.
 Route::get('/health', HealthCheckResultsController::class)->middleware(['admin.session', 'can:viewHealth'])->name('health');
 
-// CMS-managed service pages (e.g. /video-editing). Single-segment wildcard —
-// Laravel matches routes in registration order across the *entire* file, not
-// just within one group, so this MUST stay the very last route defined in
-// this file, after the admin route block too — otherwise it silently
-// shadows any literal route registered below it (this previously broke
-// plain `/admin` once, since "admin" satisfies the slug pattern just as
-// well as a real service slug). ServiceController::show() 404s any unknown
-// or inactive slug via an explicit is_active-scoped lookup.
+// The old service pages' addresses (/video-editing and /old-web/video-editing) lead to that service on /services.
+// Single-segment wildcard: Laravel matches routes in registration order across the *entire* file, so this MUST stay
+// the very last route defined, after the admin block too, or it silently shadows any literal route below it.
+// ServiceController::legacy() 404s any unknown or inactive slug.
 Route::middleware(RedirectAdminToPanel::class)->group(function () {
-    Route::get('/old-web/{slug}', [ServiceController::class, 'show'])
-        ->where('slug', '[a-z0-9-]+')
-        ->name('services.show');
-
-    // the service pages' old address (for example /video-editing) leads to /old-web/video-editing
-    Route::get('/{slug}', [ServiceController::class, 'legacy'])
-        ->where('slug', '[a-z0-9-]+');
+    Route::get('/old-web/{slug}', [ServiceController::class, 'legacy'])->where('slug', '[a-z0-9-]+');
+    Route::get('/{slug}', [ServiceController::class, 'legacy'])->where('slug', '[a-z0-9-]+');
 });
 
 // Android Digital Asset Links for the calling app (lets Chrome on a phone

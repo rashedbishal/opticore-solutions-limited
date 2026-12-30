@@ -2,22 +2,17 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, open, SITE, test } from './helpers';
 
-const OLD_PUBLIC_PAGES = [
-    '/old-web/',
-    '/old-web/about-us',
-    '/old-web/career',
-    '/old-web/contact',
-    '/old-web/faq',
-    '/old-web/message-from-md',
-    '/old-web/privacy-policy',
-    '/old-web/terms-conditions',
-    '/old-web/portfolio-search',
-    '/old-web/hire-us',
-    '/old-web/portfolio',
-    '/old-web/blogs',
+const COMPANY_PAGES = [
+    '/about-us',
+    '/career',
+    '/contact',
+    '/faq',
+    '/privacy-policy',
+    '/terms-conditions',
+    '/blogs',
 ] as const;
 
-for (const path of OLD_PUBLIC_PAGES) {
+for (const path of COMPANY_PAGES) {
     test(`4.6.1 ${path} opens without an HTTP error`, async ({ page }) => {
         const response = await page.goto(path);
 
@@ -26,52 +21,23 @@ for (const path of OLD_PUBLIC_PAGES) {
     });
 }
 
-for (const path of [
-    '/blogs',
-    '/about-us',
-    '/career',
-    '/contact',
-    '/faq',
-    '/message-from-md',
-    '/privacy-policy',
-    '/terms-conditions',
-    '/hire-us',
-    '/portfolio',
-    '/portfolio-search',
-    '/portfolio-item/1',
-    '/portfolio/video-editing/wedding-video-editing',
-    '/hire-us/video-editing/wedding-video-editing',
-    '/contact?source=chapter-four',
+for (const [path, destination] of [
+    ['/old-web', '/'],
+    ['/old-web/about-us', '/about-us?moved=1'],
+    ['/old-web/contact?source=chapter-four', '/contact?source=chapter-four&moved=1'],
+    ['/old-web/message-from-md', '/about-us'],
+    ['/old-web/hire-us', '/services'],
+    ['/portfolio/video-editing', '/services'],
+    ['/video-editing', '/services/video-editing'],
 ] as const) {
-    test(`4.6.2 legacy ${path} address leads to its /old-web page`, async ({
+    test(`4.6.2 the old address ${path} leads to ${destination}`, async ({
         request,
     }) => {
         const response = await request.get(path, { maxRedirects: 0 });
 
         expect(response.status()).toBe(301);
-        const destination = new URL(response.headers().location!);
-        expect(`${destination.pathname}${destination.search}`).toBe(
-            `/old-web${path}`,
-        );
-    });
-}
-
-for (const [path, destination] of [
-    [
-        '/portfolio/video-editing/weading-video-editing',
-        '/old-web/portfolio/video-editing/wedding-video-editing',
-    ],
-    [
-        '/hire-us/video-editing/weading-video-editing',
-        '/old-web/hire-us/video-editing/wedding-video-editing',
-    ],
-] as const) {
-    test(`4.6.2 legacy typo ${path} leads to its corrected /old-web page`, async ({
-        page,
-    }) => {
-        await page.goto(path);
-
-        await expect(page).toHaveURL(new RegExp(`${destination}$`));
+        const to = new URL(response.headers().location!, SITE);
+        expect(`${to.pathname}${to.search}`).toBe(destination);
     });
 }
 
@@ -84,10 +50,10 @@ test('4.6.3 the contact form accepts good values and shows its thank-you state',
 
         await route.fulfill({
             status: 303,
-            headers: { location: '/old-web/contact' },
+            headers: { location: '/contact' },
         });
     });
-    await open(page, '/old-web/contact');
+    await open(page, '/contact');
 
     const form = page.locator('form').filter({
         has: page.getByLabel('Full Name'),
@@ -98,10 +64,10 @@ test('4.6.3 the contact form accepts good values and shows its thank-you state',
     await form
         .getByLabel('Your Message')
         .fill('A test message; the network request is intercepted.');
-    await form.getByRole('button', { name: 'Submit contact form' }).click();
+    await form.getByRole('button', { name: 'Send Message' }).click();
 
     await expect(
-        page.getByRole('heading', { name: 'Message Received' }),
+        page.getByRole('heading', { name: 'Message received' }),
     ).toBeVisible();
     await expect(page.getByText('Thank you for reaching out.')).toBeVisible();
     expect(posted).toBe(true);
@@ -116,7 +82,7 @@ test('4.6.4 empty and invalid contact submissions show errors without losing ent
 
         return route.abort();
     });
-    await open(page, '/old-web/contact');
+    await open(page, '/contact');
 
     const form = page.locator('form').filter({
         has: page.getByLabel('Full Name'),
@@ -124,7 +90,7 @@ test('4.6.4 empty and invalid contact submissions show errors without losing ent
     await form.evaluate((element: HTMLFormElement) => {
         element.noValidate = true;
     });
-    await form.getByRole('button', { name: 'Submit contact form' }).click();
+    await form.getByRole('button', { name: 'Send Message' }).click();
     await expect(form.getByText('Name is required.')).toBeVisible();
     await expect(
         form.getByText('Please enter a valid email address with a domain.'),
@@ -136,7 +102,7 @@ test('4.6.4 empty and invalid contact submissions show errors without losing ent
     await form.getByLabel('Email Address').fill('not-an-email');
     await form.getByLabel('Subject').fill('Still typed');
     await form.getByLabel('Your Message').fill('This text must remain.');
-    await form.getByRole('button', { name: 'Submit contact form' }).click();
+    await form.getByRole('button', { name: 'Send Message' }).click();
 
     await expect(
         form.getByText('Please enter a valid email address with a domain.'),
@@ -152,78 +118,6 @@ test('4.6.4 empty and invalid contact submissions show errors without losing ent
     expect(posted).toBe(false);
 });
 
-test('4.6.5 portfolio filters a category, searches for an item and opens it', async ({
-    page,
-}) => {
-    await open(page, '/old-web/portfolio');
-    const category = page
-        .locator('section a[href^="/old-web/portfolio/"]')
-        .first();
-    await expect(category).toBeVisible();
-    const categoryUrl = await category.getAttribute('href');
-    expect(categoryUrl).toBeTruthy();
-    await open(page, categoryUrl!);
-
-    const subCategoryButtons = page.locator('section button');
-    await expect(subCategoryButtons.first()).toBeVisible();
-
-    if ((await subCategoryButtons.count()) > 1) {
-        await subCategoryButtons.nth(1).click();
-        await expect(subCategoryButtons.nth(1)).toHaveClass(/neo-btn-primary/);
-    }
-
-    const itemLink = page
-        .getByRole('link', {
-            name: /^View .+ full screen$/,
-        })
-        .first();
-    await expect(itemLink).toBeVisible();
-    const itemTitle = (await itemLink.getAttribute('aria-label'))!
-        .replace(/^View /, '')
-        .replace(/ full screen$/, '');
-    await open(
-        page,
-        `/old-web/portfolio-search?q=${encodeURIComponent(itemTitle)}`,
-    );
-    const result = page.getByRole('link', { name: itemTitle, exact: true });
-    await expect(result).toBeVisible();
-    await result.click();
-    await expect(page).toHaveURL(/\/old-web\/portfolio-item\/\d+$/);
-    await expect(page.locator('body')).toContainText(itemTitle);
-    await expect(page.getByRole('img', { name: 'Sample work' })).toBeVisible();
-});
-
-test('4.6.6 a Hire Us package shows its price and sends visitors to sign-in to order', async ({
-    page,
-}) => {
-    await open(page, '/old-web/hire-us');
-    const packageLink = page.locator('a[href^="/old-web/hire-us/"]').first();
-    await expect(packageLink).toBeVisible();
-    const packageName = (await packageLink.locator('h3').textContent())?.trim();
-    const startingPrice = (
-        await packageLink.getByText(/^Starts at /).textContent()
-    )?.trim();
-    const packageUrl = await packageLink.getAttribute('href');
-    expect(packageName).toBeTruthy();
-    expect(startingPrice).toMatch(/^Starts at \S/);
-    expect(packageUrl).toBeTruthy();
-
-    const categorySlug = packageUrl!.split('/')[3];
-    await open(page, `/old-web/${categorySlug}`);
-    await expect(page).toHaveURL(new RegExp(`/old-web/${categorySlug}$`));
-    await expect(page.locator('main h1').first()).toBeVisible();
-
-    await open(page, packageUrl!);
-    await expect(
-        page.getByRole('heading', { name: packageName! }),
-    ).toBeVisible();
-    await expect(
-        page.getByRole('button', { name: 'Hire Now' }).first(),
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Hire Now' }).first().click();
-    await expect(page).toHaveURL(/\/login$/);
-});
-
 test('4.6.7 a visitor can upload a PDF and receive an application confirmation', async ({
     page,
 }) => {
@@ -233,10 +127,10 @@ test('4.6.7 a visitor can upload a PDF and receive an application confirmation',
 
         await route.fulfill({
             status: 303,
-            headers: { location: '/old-web/career' },
+            headers: { location: '/career' },
         });
     });
-    await open(page, '/old-web/career');
+    await open(page, '/career');
     await page
         .getByRole('button', { name: /^Apply for / })
         .first()
@@ -264,30 +158,25 @@ test('4.6.7 a visitor can upload a PDF and receive an application confirmation',
 test('4.6.8 the blog category filter narrows the list and a post opens', async ({
     page,
 }) => {
-    await open(page, '/old-web/blogs');
-    const allPosts = page.locator('main article');
-    await expect(allPosts.first()).toBeVisible();
+    await open(page, '/blogs');
+    const posts = page.locator('.osp-posts > li');
+    test.skip((await posts.count()) === 0, 'No blog posts in this database');
+
     const category = (
-        await allPosts.first().locator('a span').first().textContent()
+        await posts.first().locator('.osd-kicker').textContent()
     )?.trim();
-    expect(category).toBeTruthy();
-    await page
-        .getByRole('button', { name: category!, exact: true })
-        .last()
-        .click();
-
-    const posts = page.locator('main article');
-    await expect(posts.first()).toBeVisible();
+    await page.getByRole('button', { name: category!, exact: true }).click();
     await expect(posts.first()).toContainText(category!);
-    const postTitle = (await posts.first().locator('h2').textContent())?.trim();
-    await posts.first().getByRole('link', { name: 'Read More' }).click();
 
-    await expect(page).toHaveURL(/\/old-web\/blog\/[^/]+$/);
+    const postTitle = (await posts.first().locator('h2').textContent())?.trim();
+    await posts.first().getByRole('link').click();
+
+    await expect(page).toHaveURL(/\/blog\/[^/]+$/);
     await expect(page.getByRole('heading', { name: postTitle! })).toBeVisible();
-    await expect(page.locator('article img').first()).toBeVisible();
 });
 
-test('4.6.9 subscribing shows the inbox confirmation without sending email', async ({
+// the company pages have no newsletter form since the old website was removed
+test.skip('4.6.9 subscribing shows the inbox confirmation without sending email', async ({
     page,
 }) => {
     await page.route('**/subscription/check**', (route) =>
@@ -304,7 +193,7 @@ test('4.6.9 subscribing shows the inbox confirmation without sending email', asy
             body: JSON.stringify({ status: 'pending' }),
         }),
     );
-    await open(page, '/old-web/about-us');
+    await open(page, '/about-us');
 
     await page
         .getByLabel('Email address for the newsletter')

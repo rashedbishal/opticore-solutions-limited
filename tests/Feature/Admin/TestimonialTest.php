@@ -164,18 +164,3 @@ it('deletes a testimonial and clears the homepage cache', function () {
     $this->assertDatabaseMissing('testimonials', ['id' => $testimonial->id]);
     expect(Cache::get('home.testimonials'))->toBeNull();
 });
-
-it('only shows active testimonials on the homepage in sort order', function () {
-    createTestimonial(['name' => 'Hidden One', 'is_active' => false, 'sort_order' => 0]);
-    createTestimonial(['name' => 'Second Shown', 'is_active' => true, 'sort_order' => 2]);
-    createTestimonial(['name' => 'First Shown', 'is_active' => true, 'sort_order' => 1]);
-
-    $this->get(route('oldWeb.home'))
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Home/Index')
-            ->where('testimonials.0.name', 'First Shown')
-            ->where('testimonials.1.name', 'Second Shown')
-            ->where('testimonials', fn ($testimonials) => collect($testimonials)->pluck('name')->doesntContain('Hidden One'))
-        );
-});

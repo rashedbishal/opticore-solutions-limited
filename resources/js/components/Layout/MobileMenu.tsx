@@ -229,8 +229,8 @@ export default function MobileMenu({ url, open, onClose }: MobileMenuProps) {
                             between the two states), so there's nothing to
                             render here besides the logo. */}
                         <div className="relative flex shrink-0 items-center pt-7 pr-5 pb-4 pl-7">
-                            <Link
-                                href="/old-web"
+                            <a
+                                href="/"
                                 onClick={onClose}
                                 className="inline-flex items-center"
                             >
@@ -246,7 +246,7 @@ export default function MobileMenu({ url, open, onClose }: MobileMenuProps) {
                                     decoding="async"
                                     className="hidden h-10 w-auto dark:block"
                                 />
-                            </Link>
+                            </a>
                         </div>
 
                         {/* Unified item list — no independent fade here; the

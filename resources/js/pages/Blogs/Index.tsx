@@ -64,7 +64,7 @@ export default function BlogIndex({
                             {posts.map((post) => (
                                 <li key={post.id}>
                                     <Link
-                                        href={`/old-web/blog/${post.slug}`}
+                                        href={`/blog/${post.slug}`}
                                         className="osp-post"
                                     >
                                         <img

@@ -93,14 +93,14 @@ export default function Register() {
                     <span>
                         I agree to the{' '}
                         <Link
-                            href="/old-web/terms-conditions"
+                            href="/terms-conditions"
                             className="login-screen__gradient-text font-medium hover:opacity-80"
                         >
                             Terms
                         </Link>{' '}
                         and{' '}
                         <Link
-                            href="/old-web/privacy-policy"
+                            href="/privacy-policy"
                             className="login-screen__gradient-text font-medium hover:opacity-80"
                         >
                             Privacy

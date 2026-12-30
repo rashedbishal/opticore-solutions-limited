@@ -3,21 +3,10 @@
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Blog;
 use App\Models\Category;
-use App\Models\CategoryPortfolioItem;
-use App\Models\Portfolio;
-use App\Models\PortfolioSubCategory;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
-
-it('renders the homepage', function () {
-    $this->get(route('oldWeb.home'))
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page->component('Home/Index'));
-});
 
 it('renders the blog index page', function () {
     Blog::factory()->create(['title' => 'A Published Post']);
@@ -46,50 +35,6 @@ it('returns 404 for an unknown blog slug', function () {
     $this->get(route('blogShow', 'does-not-exist'))->assertNotFound();
 });
 
-it('renders a cms-managed service page', function () {
-    // CategorySeeder (run automatically in TestCase::setUp) seeds
-    // 'video-editing' with real marketing content and is_active = true.
-    $category = Category::query()->where('slug', 'video-editing')->first();
-
-    $this->get('/old-web/'.$category->slug)
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Services/Show')
-            ->where('service.name', $category->label)
-        );
-});
-
-it('gives the service page its portfolio as a plain list and its current address, whoever filled the cache', function () {
-    $category = Category::query()->where('slug', 'video-editing')->first();
-    CategoryPortfolioItem::factory()->count(3)->create(['category_id' => $category->id]);
-    $items = $category->portfolioItems()->count();
-    $key = "categories.service-page.{$category->slug}";
-
-    $service = function () use ($category) {
-        return $this->get('/old-web/'.$category->slug)->assertSuccessful()->viewData('page')['props']['service'];
-    };
-
-    // The page itself fills the cache.
-    Cache::forget($key);
-    expect($service())->toMatchArray(['href' => '/old-web/video-editing'])
-        ->and(array_is_list($service()['portfolio']))->toBeTrue()
-        ->and($service()['portfolio'])->toHaveCount($items);
-
-    // The scheduled warm-up used to cache its own copy: a Collection, and the address from before /old-web.
-    Artisan::call('cache:warm');
-    expect($service())->toMatchArray(['href' => '/old-web/video-editing'])
-        ->and(array_is_list($service()['portfolio']))->toBeTrue()
-        ->and($service()['portfolio'])->toHaveCount($items);
-
-    // An entry some older code left behind: a Collection, or something that came back from the cache unreadable.
-    $payload = $category->load('portfolioItems')->servicePagePayload();
-    Cache::put($key, ['portfolio' => collect($payload['portfolio'])->keyBy('title')] + $payload, 60);
-    expect(array_is_list($service()['portfolio']))->toBeTrue()->and($service()['portfolio'])->toHaveCount($items);
-
-    Cache::put($key, ['portfolio' => (object) ['__PHP_Incomplete_Class_Name' => 'Illuminate\\Support\\Collection']] + $payload, 60);
-    expect($service()['portfolio'])->toBe([]);
-});
-
 it('keeps the client project room out of server rendering, where its chat panel needs the browser', function () {
     $withoutSsr = (fn () => $this->withoutSsr)->call(app(HandleInertiaRequests::class));
 
@@ -98,8 +43,8 @@ it('keeps the client project room out of server rendering, where its chat panel 
     }
 
     // the public marketing pages stay server-rendered
-    expect(Request::create('/old-web/video-editing')->is(...$withoutSsr))->toBeFalse()
-        ->and(Request::create('/old-web')->is(...$withoutSsr))->toBeFalse();
+    expect(Request::create('/about-us')->is(...$withoutSsr))->toBeFalse()
+        ->and(Request::create('/career')->is(...$withoutSsr))->toBeFalse();
 });
 
 it('returns 404 for an inactive or unknown service slug', function () {
@@ -114,70 +59,7 @@ it('does not let the service catch-all route shadow other top-level pages', func
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page->component('About'));
 
-    $this->get(route('hireUs'))->assertSuccessful();
     $this->get(route('contact'))->assertSuccessful();
-});
-
-it('renders the portfolio landing page with category cards', function () {
-    $this->get(route('portfolio'))
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Portfolio/Show')
-            ->has('categories')
-        );
-});
-
-it('renders a portfolio category page with its sub-categories', function () {
-    $subCategory = PortfolioSubCategory::factory()->create(['category_slug' => 'graphic-design']);
-
-    $this->get(route('portfolioCategory', 'graphic-design'))
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Portfolio/CategoryShow')
-            ->where('category.slug', 'graphic-design')
-            ->where('selectedSubCategory.slug', $subCategory->slug)
-        );
-});
-
-it('returns 404 for an unknown portfolio category', function () {
-    $this->get(route('portfolioCategory', 'not-a-real-category'))->assertNotFound();
-});
-
-it('renders a portfolio sub-category page with its portfolios', function () {
-    $subCategory = PortfolioSubCategory::factory()->create(['category_slug' => 'web-development']);
-    $portfolio = Portfolio::factory()->create([
-        'category' => 'web-development',
-        'sub_category_id' => $subCategory->id,
-    ]);
-
-    $this->get(route('portfolioSubCategory', ['web-development', $subCategory->slug]))
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Portfolio/CategoryShow')
-            ->where('selectedSubCategory.slug', $subCategory->slug)
-            ->where("portfoliosBySubCategory.{$subCategory->slug}.0.id", $portfolio->id)
-        );
-});
-
-it('returns 404 when the sub-category does not belong to the given category', function () {
-    $subCategory = PortfolioSubCategory::factory()->create(['category_slug' => 'graphic-design']);
-
-    $this->get(route('portfolioSubCategory', ['web-development', $subCategory->slug]))->assertNotFound();
-});
-
-it('renders a portfolio item preview page', function () {
-    $portfolio = Portfolio::factory()->create();
-
-    $this->get(route('portfolioPreview', $portfolio))
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Portfolio/Preview')
-            ->where('item.id', $portfolio->id)
-        );
-});
-
-it('returns 404 for an unknown portfolio item', function () {
-    $this->get(route('portfolioPreview', 999999))->assertNotFound();
 });
 
 it('renders each of the static informational pages', function (string $routeName, string $component) {
@@ -185,22 +67,13 @@ it('renders each of the static informational pages', function (string $routeName
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page->component($component));
 })->with([
-    ['hireUs', 'HireUs'],
     ['aboutUs', 'About'],
     ['career', 'Career'],
     ['contact', 'Contact'],
     ['faq', 'FAQ'],
-    ['messageFromMd', 'MessageFromMd'],
     ['privacyPolicy', 'PrivacyPolicy'],
     ['termsConditions', 'TermsConditions'],
 ]);
-
-it('renders a hire-us sub-category page', function () {
-    $subCategory = PortfolioSubCategory::factory()->create(['category_slug' => 'video-editing']);
-
-    $this->get(route('hireUsSubCategory', ['video-editing', $subCategory->slug]))
-        ->assertSuccessful();
-});
 
 it('renders the dashboard for an authenticated user with their tasks', function () {
     $user = User::factory()->create();
@@ -234,3 +107,23 @@ it('renders the profile page for an authenticated user', function () {
 it('redirects guests away from the profile page', function () {
     $this->get(route('profile'))->assertRedirect(route('login'));
 });
+
+it('leads the removed pages and the old /old-web addresses to where they went', function (string $from, string $to) {
+    $this->get($from)->assertStatus(301)->assertRedirect($to);
+})->with([
+    ['/old-web', '/'],
+    ['/old-web/about-us', '/about-us?moved=1'],
+    ['/old-web/contact?source=mail', '/contact?source=mail&moved=1'],
+    ['/old-web/blog/a-post', '/blog/a-post?moved=1'],
+    ['/old-web/career', '/career?moved=1'],
+    ['/old-web/message-from-md', '/about-us'],
+    ['/message-from-md', '/about-us'],
+    ['/old-web/hire-us', '/services'],
+    ['/hire-us/video-editing/wedding-video-editing', '/services'],
+    ['/old-web/portfolio', '/services'],
+    ['/portfolio/video-editing', '/services'],
+    ['/portfolio-search?q=logo', '/services'],
+    ['/old-web/portfolio-item/1', '/services'],
+    ['/old-web/video-editing', '/services/video-editing'],
+    ['/video-editing', '/services/video-editing'],
+]);

@@ -7,7 +7,6 @@ import { expect, test } from '@playwright/test';
 const PAGES_TO_CHECK = [
     '/',
     '/about-us',
-    '/message-from-md',
     '/career',
     '/faq',
     '/blogs',

@@ -31,9 +31,7 @@ export const clientNavigationItem: NavItem = {
 };
 
 export const navigationItems: NavItem[] = [
-    { label: 'Home', href: '/old-web', icon: 'Home' },
-    { label: 'Portfolio', href: '/old-web/portfolio', icon: 'Images' },
-    { label: 'Hire Us', href: '/old-web/hire-us', icon: 'Briefcase' },
+    { label: 'Services', href: '/services', icon: 'Briefcase' },
 ];
 
 export const homeStats: StatItem[] = [

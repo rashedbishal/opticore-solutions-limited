@@ -38,9 +38,9 @@ class DashboardController extends Controller
 
                     $serviceUrl = null;
                     if ($task->subCategory) {
-                        $serviceUrl = route('hireUsSubCategory', [
+                        $serviceUrl = route('startServiceDetail', [
                             'category' => $task->category,
-                            'subcategory' => $task->subCategory->slug,
+                            'service' => $task->subCategory->slug,
                         ]);
                     }
 

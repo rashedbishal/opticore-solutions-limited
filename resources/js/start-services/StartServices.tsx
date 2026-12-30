@@ -364,7 +364,7 @@ export default function StartServices() {
                                 className="osl-tile"
                                 data-theme="blue"
                                 data-tile="count"
-                                href="/old-web/contact"
+                                href="/contact"
                                 target={leaves()}
                                 style={
                                     { '--i': services.length } as CSSProperties

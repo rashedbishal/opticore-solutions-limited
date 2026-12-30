@@ -115,7 +115,7 @@ it('blocks guests from configuration routes', function () {
     $this->put(route('admin.website-settings.update'), [])->assertRedirect(route('admin.login'));
 });
 
-it('shares site settings with the homepage and contact page', function () {
+it('shares site settings with the about and contact pages', function () {
     SiteSetting::current()->update([
         'contact_email' => 'shared@example.com',
         'social_facebook' => 'https://www.facebook.com/shared-page',
@@ -123,7 +123,7 @@ it('shares site settings with the homepage and contact page', function () {
     ]);
     SiteSetting::forgetCache();
 
-    $this->get(route('oldWeb.home'))
+    $this->get(route('aboutUs'))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->where('siteSettings.email', 'shared@example.com')

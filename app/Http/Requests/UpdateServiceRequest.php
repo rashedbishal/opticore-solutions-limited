@@ -51,7 +51,7 @@ class UpdateServiceRequest extends FormRequest
         return [
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', Rule::unique('services', 'slug')->where('category_id', $this->input('category_id'))->ignore($service->id)],
+            'slug' => ['required', 'string', 'max:255', Rule::unique('services', 'slug')->where('category_id', $this->input('category_id'))->withoutTrashed()->ignore($service->id)],
             'description' => ['nullable', 'string', 'max:3000'],
             // a service belongs to a sub category of its category; asked for whenever the category has any
             'sub_category_id' => [

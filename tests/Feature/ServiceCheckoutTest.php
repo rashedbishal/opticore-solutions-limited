@@ -71,7 +71,7 @@ it('sends a Custom service to the contact page, and refuses one that is off, unk
     $free = Service::create(['category_id' => $services[0]->id, 'sub_category_id' => $services[1]->id, 'name' => 'Free', 'slug' => 'logo-free', 'price' => '0', 'is_active' => true]);
     $customer = payingCustomer();
 
-    $this->actingAs($customer)->get(checkoutAddress($services['custom']))->assertRedirect('/old-web/contact');
+    $this->actingAs($customer)->get(checkoutAddress($services['custom']))->assertRedirect('/contact');
     $this->actingAs($customer)->get(checkoutAddress($services['off']))->assertNotFound();
     $this->actingAs($customer)->get(checkoutAddress($free))->assertNotFound();
     $this->actingAs($customer)->get('/services/video-motion/logo/logo-nothing/checkout')->assertNotFound();

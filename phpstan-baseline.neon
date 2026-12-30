@@ -31,12 +31,6 @@ parameters:
 			path: app/Console/Commands/WarmCache.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between float and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Console/Commands/WarmCache.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -53,30 +47,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: app/Http/Controllers/Admin/BlogController.php
-
-		-
-			message: '#^Offset ''capabilities'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CategoryController.php
-
-		-
-			message: '#^Offset ''process'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CategoryController.php
-
-		-
-			message: '#^Offset ''selectedWork'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CategoryController.php
-
-		-
-			message: '#^Offset ''whyOpticore'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CategoryController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$conversations\.$#'
@@ -193,12 +163,6 @@ parameters:
 			path: app/Http/Controllers/Admin/PortfolioSubCategoryController.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between float and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 2
-			path: app/Http/Controllers/Admin/PortfolioSubCategoryController.php
-
-		-
 			message: '#^Right side of && is always false\.$#'
 			identifier: booleanAnd.rightAlwaysFalse
 			count: 1
@@ -250,12 +214,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$order_number\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Http/Controllers/Admin/TaskController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
-			identifier: property.notFound
-			count: 1
 			path: app/Http/Controllers/Admin/TaskController.php
 
 		-
@@ -485,54 +443,6 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Http/Controllers/OfferController.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between float and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/PageController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$category_slug\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/PortfolioController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/PortfolioController.php
-
-		-
-			message: '#^Offset ''meta_description'' on array\{id\: int, name\: string, slug\: string, description\: string\|null, portfolios_count\: int\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/PortfolioController.php
-
-		-
-			message: '#^Offset ''meta_title'' on array\{id\: int, name\: string, slug\: string, description\: string\|null, portfolios_count\: int\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/PortfolioController.php
-
-		-
-			message: '#^Offset ''og_description'' on array\{id\: int, name\: string, slug\: string, description\: string\|null, portfolios_count\: int\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/PortfolioController.php
-
-		-
-			message: '#^Offset ''og_title'' on array\{id\: int, name\: string, slug\: string, description\: string\|null, portfolios_count\: int\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/PortfolioController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>category_slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/PortfolioController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'

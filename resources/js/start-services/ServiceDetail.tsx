@@ -82,7 +82,7 @@ export default function ServiceDetail({
         setOpening(pack.slug);
         window.top?.location.assign(
             pack.custom
-                ? '/old-web/contact'
+                ? '/contact'
                 : `${base}/${category.slug}/${service.slug}/${pack.slug}/checkout`,
         );
     };

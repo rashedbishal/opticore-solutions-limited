@@ -113,3 +113,12 @@ it('only sends active faqs to the public faq page in sort order', function () {
             ->where('faqs', fn ($faqs) => collect($faqs)->pluck('question')->doesntContain('Hidden question'))
         );
 });
+
+it('keeps switched-off faqs out of the warmed cache', function () {
+    Faq::factory()->create(['question' => 'Shown?', 'is_active' => true]);
+    Faq::factory()->create(['question' => 'Hidden?', 'is_active' => false]);
+
+    $this->artisan('cache:warm')->assertSuccessful();
+
+    expect(array_column(Cache::get('faq.items'), 'question'))->toBe(['Shown?']);
+});

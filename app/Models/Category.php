@@ -6,13 +6,9 @@ use App\Models\Concerns\Auditable;
 use App\Support\IconCatalogue;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * @property array<int, array<string, mixed>>|null $sub_services
- */
 class Category extends Model
 {
     use Auditable, HasFactory;
@@ -27,21 +23,10 @@ class Category extends Model
         'og_description',
         'sort_order',
         'icon',
-        'color',
         'scene',
         'tile_color',
-        'long_description',
-        'headings',
-        'sub_services',
-        'reasons',
         'process',
         'is_active',
-        'floating_card_enabled',
-        'floating_card_title',
-        'floating_card_description',
-        'floating_card_image',
-        'floating_card_thumb',
-        'floating_card_sort_order',
     ];
 
     /**
@@ -53,66 +38,17 @@ class Category extends Model
     {
         return [
             'sort_order' => 'integer',
-            'headings' => 'array',
-            'sub_services' => 'array',
-            'reasons' => 'array',
             'process' => 'array',
             'is_active' => 'boolean',
-            'floating_card_enabled' => 'boolean',
-            'floating_card_sort_order' => 'integer',
-        ];
-    }
-
-    /**
-     * @return HasMany<CategoryPortfolioItem, $this>
-     */
-    public function portfolioItems(): HasMany
-    {
-        return $this->hasMany(CategoryPortfolioItem::class)->orderBy('sort_order')->orderBy('id');
-    }
-
-    /**
-     * What the public service page receives. The ONE place that builds it: the page's controller and the cache warm-up
-     * both store it under the same cache key, and when each had its own copy they drifted apart (the warm-up cached a
-     * Collection and an old address), and the server-rendered page crashed on `service.portfolio.map`.
-     *
-     * @return array<string, mixed>
-     */
-    public function servicePagePayload(): array
-    {
-        return [
-            'name' => $this->label,
-            'shortDescription' => $this->description,
-            'metaTitle' => $this->meta_title,
-            'metaDescription' => $this->meta_description,
-            'ogTitle' => $this->og_title,
-            'ogDescription' => $this->og_description,
-            'longDescription' => $this->long_description,
-            'href' => '/old-web/'.$this->slug,
-            'icon' => $this->icon,
-            'subServices' => $this->sub_services ?? [],
-            'headings' => $this->headings,
-            'reasons' => $this->reasons ?? [],
-            'process' => $this->process ?? [],
-            // a plain list (never a Collection, never keyed): the page calls .map() on it
-            'portfolio' => $this->portfolioItems->map(fn (CategoryPortfolioItem $item): array => [
-                'title' => $item->title,
-                'category' => $item->category,
-                'description' => $item->description,
-                'alt' => $item->alt,
-                'image' => str_starts_with($item->image, '/') || str_starts_with($item->image, 'http')
-                    ? $item->image
-                    : asset('storage/'.$item->image),
-            ])->values()->all(),
         ];
     }
 
     /**
      * Cached category list keyed by slug, in the same shape as the former
-     * config('portfolio.categories') array. `icon`/`color` are additive —
+     * config('portfolio.categories') array. `icon` is additive —
      * consumers that only destructure `label`/`description` are unaffected.
      *
-     * @return array<string, array{label: string, description: string|null, meta_title: string|null, meta_description: string|null, og_title: string|null, og_description: string|null, icon: string|null, color: string|null, is_active: bool}>
+     * @return array<string, array{label: string, description: string|null, meta_title: string|null, meta_description: string|null, og_title: string|null, og_description: string|null, icon: string|null, is_active: bool}>
      */
     public static function configShape(): array
     {
@@ -130,159 +66,11 @@ class Category extends Model
                         'og_title' => $category->og_title,
                         'og_description' => $category->og_description,
                         'icon' => $category->icon,
-                        'color' => $category->color,
                         'is_active' => $category->is_active,
                     ],
                 ])
                 ->toArray();
         });
-    }
-
-    /**
-     * Cached list of categories enabled as homepage floating cards, ordered
-     * by `floating_card_sort_order` then `id`. Returns only categories that
-     * have both the enabled flag set and an image uploaded.
-     *
-     * @return array<int, array{id: int, category: string, title: string, description: string, image: string, thumb: string, href: string}>
-     */
-    public static function floatingCards(): array
-    {
-        return Cache::remember('categories.floating-cards', now()->addMinutes(60), function () {
-            return self::query()
-                ->where('floating_card_enabled', true)
-                ->whereNotNull('floating_card_image')
-                ->orderBy('floating_card_sort_order')
-                ->orderBy('id')
-                ->get()
-                ->map(fn (Category $category) => [
-                    'id' => $category->id,
-                    'category' => $category->label,
-                    'title' => $category->floating_card_title ?? $category->label,
-                    'description' => $category->floating_card_description ?? $category->description ?? '',
-                    'image' => asset('storage/'.$category->floating_card_image),
-                    'thumb' => $category->floating_card_thumb
-                        ? asset('storage/'.$category->floating_card_thumb)
-                        : asset('storage/'.$category->floating_card_image),
-                    'href' => '/old-web/portfolio/'.$category->slug,
-                ])
-                ->values()
-                ->toArray();
-        });
-    }
-
-    /**
-     * Cached category cards for the public `/portfolio` landing page.
-     * Cover order: floating-card image, then Selected Work gallery, then
-     * latest exhibit stills — so the cards stay visual even when a
-     * dedicated cover hasn't been uploaded yet.
-     *
-     * @return array<int, array{slug: string, label: string, description: string|null, icon: string|null, color: string|null, cover: string|null, previews: list<string>, sub_categories_count: int, portfolios_count: int}>
-     */
-    public static function portfolioIndex(): array
-    {
-        return Cache::remember('portfolio.categories.index', now()->addMinutes(60), function () {
-            $configCategories = self::configShape();
-            $slugs = array_keys($configCategories);
-
-            $subCategoryCounts = PortfolioSubCategory::query()
-                ->selectRaw('category_slug, COUNT(*) as aggregate')
-                ->groupBy('category_slug')
-                ->pluck('aggregate', 'category_slug');
-
-            $portfolioCounts = Portfolio::query()
-                ->selectRaw('category, COUNT(*) as aggregate')
-                ->groupBy('category')
-                ->pluck('aggregate', 'category');
-
-            $models = self::query()
-                ->whereIn('slug', $slugs)
-                ->with('portfolioItems')
-                ->get()
-                ->keyBy('slug');
-
-            $exhibits = Portfolio::query()
-                ->whereIn('category', $slugs)
-                ->whereNotNull('media_path')
-                ->latest()
-                ->get(['category', 'media_path', 'media_type', 'alt', 'title'])
-                ->groupBy('category');
-
-            return collect($configCategories)
-                ->map(function (array $data, string $slug) use ($models, $subCategoryCounts, $portfolioCounts, $exhibits) {
-                    $visuals = self::cardVisuals(
-                        $models->get($slug),
-                        $exhibits->get($slug) ?? collect(),
-                    );
-
-                    return [
-                        'slug' => $slug,
-                        'label' => $data['label'],
-                        'description' => $data['description'],
-                        'icon' => $data['icon'] ?? null,
-                        'color' => $data['color'] ?? null,
-                        'cover' => $visuals['cover'],
-                        'previews' => $visuals['previews'],
-                        'sub_categories_count' => (int) ($subCategoryCounts[$slug] ?? 0),
-                        'portfolios_count' => (int) ($portfolioCounts[$slug] ?? 0),
-                    ];
-                })
-                ->values()
-                ->toArray();
-        });
-    }
-
-    /**
-     * @param  Collection<int, Portfolio>  $exhibits
-     * @return array{cover: string|null, previews: list<string>}
-     */
-    private static function cardVisuals(?self $category, Collection $exhibits): array
-    {
-        $images = [];
-
-        if ($category?->floating_card_image) {
-            $images[] = self::publicMediaUrl($category->floating_card_image);
-        } elseif ($category?->floating_card_thumb) {
-            $images[] = self::publicMediaUrl($category->floating_card_thumb);
-        }
-
-        if ($category !== null) {
-            foreach ($category->portfolioItems as $item) {
-                $url = self::publicMediaUrl($item->image);
-
-                if ($url !== null && ! in_array($url, $images, true)) {
-                    $images[] = $url;
-                }
-
-                if (count($images) >= 4) {
-                    break;
-                }
-            }
-        }
-
-        if (count($images) < 4) {
-            foreach ($exhibits as $exhibit) {
-                if (($exhibit->media_type ?? 'image') === 'video') {
-                    continue;
-                }
-
-                $url = self::publicMediaUrl($exhibit->media_path);
-
-                if ($url !== null && ! in_array($url, $images, true)) {
-                    $images[] = $url;
-                }
-
-                if (count($images) >= 4) {
-                    break;
-                }
-            }
-        }
-
-        $images = array_values(array_filter($images));
-
-        return [
-            'cover' => $images[0] ?? null,
-            'previews' => array_slice($images, 1, 3),
-        ];
     }
 
     private static function publicMediaUrl(?string $path): ?string
@@ -546,7 +334,7 @@ class Category extends Model
             ->map(fn (array $cat, string $slug) => [
                 'slug' => $slug,
                 'name' => $cat['label'],
-                'href' => '/old-web/'.$slug,
+                'href' => '/services/'.$slug,
             ])
             ->values()
             ->toArray();

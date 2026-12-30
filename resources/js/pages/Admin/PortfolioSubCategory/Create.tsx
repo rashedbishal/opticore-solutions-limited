@@ -33,9 +33,6 @@ export function PortfolioSubCategoryForm({
         name: '',
         slug: '',
         description: '',
-        price: '',
-        rating: '5.0',
-        reviews_count: 0,
         image: null as File | null,
         sort_order: 0,
         meta_title: '',
@@ -171,59 +168,6 @@ export function PortfolioSubCategoryForm({
                             rows={3}
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
                         />
-                    </div>
-
-                    <div>
-                        <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
-                            Starting Price
-                        </label>
-                        <input
-                            aria-label="Starting Price"
-                            type="text"
-                            value={data.price}
-                            onChange={(e) => setData('price', e.target.value)}
-                            placeholder="e.g. 500 BDT"
-                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                        />
-                    </div>
-
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
-                                Rating
-                            </label>
-                            <input
-                                aria-label="Rating"
-                                type="number"
-                                min="0"
-                                max="5"
-                                step="0.1"
-                                value={data.rating}
-                                onChange={(e) =>
-                                    setData('rating', e.target.value)
-                                }
-                                className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
-                                Reviews Count
-                            </label>
-                            <input
-                                aria-label="Reviews Count"
-                                type="number"
-                                min="0"
-                                value={data.reviews_count}
-                                onChange={(e) =>
-                                    setData(
-                                        'reviews_count',
-                                        Number.parseInt(e.target.value) || 0,
-                                    )
-                                }
-                                className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                            />
-                        </div>
                     </div>
 
                     <div>

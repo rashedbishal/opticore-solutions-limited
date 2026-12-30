@@ -986,7 +986,7 @@ export default function Profile() {
 
                                         {/* L2 — Order More: 3D pill button */}
                                         <Link
-                                            href="/old-web/hire-us"
+                                            href="/services"
                                             className="neo-btn-ghost flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-zinc-600 transition-all hover:scale-105 dark:text-zinc-300"
                                         >
                                             <ShoppingBag className="h-3.5 w-3.5" />

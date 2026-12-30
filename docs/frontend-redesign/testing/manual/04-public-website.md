@@ -71,26 +71,26 @@ Signed in as: visitor. Start at: /
 |  ☐   | 4.5.3 | Open /sitemap.xml and /robots.txt           | Both open; the addresses in the sitemap work     |          |
 |  ☐   | 4.5.4 | Open the home page with JavaScript off      | A message or the basic content, not a white page |          |
 
-## 4.6 Old public pages
+## 4.6 Company pages
 
-Signed in as: visitor. Start at: /old-web
+Signed in as: visitor. Start at: /about-us
 
 | Mark | Test   | Do this                                                        | You should see                                                                   |     |
 | :--: | ------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------- | --- |
-|  ☐   | 4.6.1  | Open each page under /old-web                                  | Each opens without an error (these pages get no design work)                     |     |
-|  ☐   | 4.6.2  | Open the old addresses (/contact, /faq, /portfolio and others) | Each leads to its page under /old-web                                            |     |
+|  ☐   | 4.6.1  | Open each company page                                  | Each opens without an error                     |     |
+|  ☐   | 4.6.2  | Open the old addresses (/old-web/contact, /portfolio and others) | Each leads to the page that replaced it                                            |     |
 |  ☐   | 4.6.3  | Send the contact form with good values                         | A thank-you message                                                              |     |
 |  ☐   | 4.6.4  | Send it empty and with a wrong email address                   | Messages at the fields; nothing typed is lost                                    |     |
-|  ☐   | 4.6.5  | Filter and search the portfolio, open an item                  | The right items; pictures and videos open                                        |     |
-|  ☐   | 4.6.6  | Open a service page and a Hire Us package                      | Prices and packages match the CMS; the order button leads to checkout or sign-in |     |
 |  ☐   | 4.6.7  | Apply for a job with a PDF file                                | A confirmation; the application is in the CMS                                    |     |
 |  ☐   | 4.6.8  | Read a blog post, filter the list by category                  | Text and pictures show; the filter works                                         |     |
-|  ☐   | 4.6.9  | Subscribe to the newsletter                                    | "Check your inbox"; the link in the email confirms                               |     |
-|  ☐   | 4.6.10 | Open the unsubscribe link                                      | A clear confirmation                                                             |     |
+|  ☐   | 4.6.9  | Subscribe to the newsletter                                    | No public page has the newsletter form since the old website was removed: cannot be run for now |     |
+|  ☐   | 4.6.10 | Open the unsubscribe link                                      | No public page has the newsletter form since the old website was removed: cannot be run for now |     |
 
 ## 4.7 Assistant chat for visitors
 
-Signed in as: visitor. Start at: /old-web
+Signed in as: visitor. Start at: /about-us
+
+No page a visitor can open carries this chat since the old website was removed (2026-12-30): these tests wait for it to return.
 
 | Mark | Test  | Do this                                                       | You should see                                             |          |
 | :--: | ----- | ------------------------------------------------------------- | ---------------------------------------------------------- | -------- |

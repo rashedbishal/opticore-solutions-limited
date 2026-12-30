@@ -31,9 +31,6 @@ class PortfolioSubCategoryFactory extends Factory
             'name' => Str::title($name),
             'slug' => Str::slug($name),
             'description' => fake()->sentence(),
-            'price' => fake()->randomElement(['500 BDT', '1500 BDT', 'Custom Quote']),
-            'rating' => fake()->randomFloat(1, 4.0, 5.0),
-            'reviews_count' => fake()->numberBetween(0, 500),
             'image' => fake()->imageUrl(800, 600),
             'sort_order' => fake()->numberBetween(0, 50),
         ];

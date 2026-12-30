@@ -1,5 +1,4 @@
 import type { PropsWithChildren } from 'react';
-import { Link } from '@inertiajs/react';
 import { domAnimation, LazyMotion, m as motion } from 'framer-motion';
 import GradientOrb from '@/components/UI/GradientOrb';
 import { cn } from '@/lib/utils';
@@ -54,7 +53,7 @@ export default function GuestLayout({
                         className="glass-panel relative w-full overflow-hidden rounded-[2rem] p-[min(5vh,1.5rem)] shadow-2xl backdrop-blur-3xl sm:rounded-[3rem] sm:p-[min(6vh,2.5rem)] [@media(max-height:400px)]:p-3"
                     >
                         <div className="mb-[min(3vh,0.75rem)] flex justify-center [@media(max-height:400px)]:mb-2">
-                            <Link href="/old-web">
+                            <a href="/">
                                 <img
                                     src="/images/logo/opticore-logo.webp"
                                     alt="Opticore Solutions"
@@ -67,7 +66,7 @@ export default function GuestLayout({
                                     decoding="async"
                                     className="hidden h-9 w-auto sm:h-11 dark:block [@media(max-height:400px)]:h-6 [@media(max-height:600px)]:h-8"
                                 />
-                            </Link>
+                            </a>
                         </div>
                         {children}
                     </motion.div>

@@ -81,6 +81,9 @@ class BlogController extends Controller
     {
         $validated = $request->validated();
 
+        // No new file means keep the current picture, not clear it
+        unset($validated['image']);
+
         if ($request->hasFile('image')) {
             // Delete old image
             $this->deleteImage($blog->image);

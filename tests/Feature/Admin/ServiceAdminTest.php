@@ -206,3 +206,13 @@ it('saves price, delivery time and features, and a Custom service has no price',
 
     expect($service->refresh()->is_custom)->toBeTrue()->and($service->price)->toBeNull();
 });
+
+it('lets the name of a deleted service be used again', function () {
+    serviceFor($this->category)->delete();
+
+    $this->actingAs($this->editor, 'admin')
+        ->post(route('admin.services.store'), ['category_id' => $this->category->id, 'name' => 'Video Editing'])
+        ->assertSessionHasNoErrors();
+
+    expect(Service::where('slug', 'video-editing')->count())->toBe(1);
+});

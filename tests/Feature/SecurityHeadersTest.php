@@ -3,14 +3,14 @@
 use App\Models\User;
 
 it('always sets the baseline security headers', function () {
-    $this->get('/old-web')
+    $this->get('/about-us')
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 });
 
 it('does not send a CSP or HSTS header outside production', function () {
-    $response = $this->get('/old-web');
+    $response = $this->get('/about-us');
 
     expect($response->headers->has('Content-Security-Policy'))->toBeFalse();
     expect($response->headers->has('Strict-Transport-Security'))->toBeFalse();
@@ -20,7 +20,7 @@ it('sends a CSP and HSTS header in production that allowlists every required int
     app()->instance('env', 'production');
 
     try {
-        $response = $this->get('/old-web');
+        $response = $this->get('/about-us');
     } finally {
         app()->instance('env', 'testing');
     }
@@ -52,7 +52,7 @@ it('allows the Cloudflare Web Analytics beacon to load and to report', function 
     app()->instance('env', 'production');
 
     try {
-        $response = $this->get('/old-web');
+        $response = $this->get('/about-us');
     } finally {
         app()->instance('env', 'testing');
     }
@@ -80,7 +80,7 @@ it('widens frame-src to any HTTPS origin on the checkout page only, not site-wid
     try {
         $checkoutCsp = $this->actingAs($user)->get(route('checkout'))
             ->headers->get('Content-Security-Policy');
-        $homeCsp = $this->get('/old-web')->headers->get('Content-Security-Policy');
+        $homeCsp = $this->get('/about-us')->headers->get('Content-Security-Policy');
     } finally {
         app()->instance('env', 'testing');
     }
@@ -97,7 +97,7 @@ it('allows the Inertia data-page script via a hash computed from the actual resp
     app()->instance('env', 'production');
 
     try {
-        $response = $this->get('/old-web');
+        $response = $this->get('/about-us');
     } finally {
         app()->instance('env', 'testing');
     }
@@ -116,7 +116,7 @@ it('allows every inline script in the response, not just the Inertia data-page p
     app()->instance('env', 'production');
 
     try {
-        $response = $this->get('/old-web');
+        $response = $this->get('/about-us');
     } finally {
         app()->instance('env', 'testing');
     }

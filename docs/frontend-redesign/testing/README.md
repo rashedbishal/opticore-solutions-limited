@@ -18,7 +18,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | A | [1. Shell, theme and navigation](manual/01-shell-theme-and-navigation.md) | 51 | 11 | 47 | 4 | 0 | 0 |
 | A | [2. Components and interactions](manual/02-components-and-interactions.md) | 58 | 8 | 58 | 0 | 0 | 0 |
 | A | [3. Screen sizes and accessibility](manual/03-screen-sizes-and-accessibility.md) | 46 | 21 | 46 | 0 | 0 | 0 |
-| B | [4. Public website](manual/04-public-website.md) | 47 | 18 | 47 | 0 | 0 | 0 |
+| B | [4. Public website](manual/04-public-website.md) | 45 | 18 | 45 | 0 | 0 | 0 |
 | B | [5. Sign-in, accounts and security](manual/05-sign-in-accounts-and-security.md) | 55 | 8 | 55 | 0 | 0 | 0 |
 | C | [6. Client portal](manual/06-client-portal.md) | 63 | 10 | 63 | 0 | 0 | 0 |
 | C | [7. Staff portal](manual/07-staff-portal.md) | 64 | 7 | 64 | 0 | 0 | 0 |
@@ -29,7 +29,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](manual/12-cms-website-and-money.md) | 52 | 4 | 52 | 0 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](manual/13-whole-journeys-and-live-updates-between-people.md) | 27 | 10 | 27 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](manual/14-browsers-speed-faults-and-paper.md) | 36 | 21 | 36 | 0 | 0 | 0 |
-| | **All** | **733** | **148** | **729** | **4** | **0** | **0** |
+| | **All** | **731** | **148** | **727** | **4** | **0** | **0** |
 
 <!-- /manual -->
 
@@ -42,7 +42,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | A | [1. Shell, theme and navigation](automated/01-shell-theme-and-navigation.md) | 40 | 0 | 0 | 39 | 1 |
 | A | [2. Components and interactions](automated/02-components-and-interactions.md) | 50 | 1 | 22 | 27 | 0 |
 | A | [3. Screen sizes and accessibility](automated/03-screen-sizes-and-accessibility.md) | 25 | 0 | 3 | 19 | 3 |
-| B | [4. Public website](automated/04-public-website.md) | 29 | 0 | 16 | 10 | 3 |
+| B | [4. Public website](automated/04-public-website.md) | 27 | 0 | 15 | 9 | 3 |
 | B | [5. Sign-in, accounts and security](automated/05-sign-in-accounts-and-security.md) | 47 | 39 | 6 | 2 | 0 |
 | C | [6. Client portal](automated/06-client-portal.md) | 53 | 39 | 14 | 0 | 0 |
 | C | [7. Staff portal](automated/07-staff-portal.md) | 57 | 48 | 7 | 2 | 0 |
@@ -53,7 +53,7 @@ The backend has its own test run in [docs/agencyos/testing](../../agencyos/testi
 | D | [12. CMS: website and money](automated/12-cms-website-and-money.md) | 48 | 38 | 10 | 0 | 0 |
 | E | [13. Whole journeys and live updates between people](automated/13-whole-journeys-and-live-updates-between-people.md) | 17 | 17 | 0 | 0 | 0 |
 | E | [14. Browsers, speed, faults and paper](automated/14-browsers-speed-faults-and-paper.md) | 15 | 13 | 0 | 2 | 0 |
-| | **All** | **585** | **387** | **87** | **104** | **7** |
+| | **All** | **583** | **387** | **86** | **103** | **7** |
 
 <!-- /automated -->
 

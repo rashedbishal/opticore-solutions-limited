@@ -49,7 +49,7 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
         return (
             <SitePage>
                 <Hero kicker="Blog" title="Post not found">
-                    <Link href="/old-web/blogs">Return to the blog</Link>
+                    <Link href="/blogs">Return to the blog</Link>
                 </Hero>
             </SitePage>
         );
@@ -82,7 +82,7 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
 
             <SitePage>
                 <article className="osp-article">
-                    <Link href="/old-web/blogs">
+                    <Link href="/blogs">
                         <ArrowLeft aria-hidden="true" />
                         Back to Blog
                     </Link>

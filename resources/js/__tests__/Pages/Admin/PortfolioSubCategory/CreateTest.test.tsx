@@ -34,7 +34,6 @@ describe('Admin PortfolioSubCategory Create', () => {
 
         const nameInput = screen.getByPlaceholderText('e.g. Logo & Identity');
         const slugInput = screen.getByPlaceholderText('e.g. logo-identity');
-        const priceInput = screen.getByPlaceholderText('e.g. 500 BDT');
 
         await user.type(nameInput, 'Logo & Identity');
 
@@ -43,11 +42,9 @@ describe('Admin PortfolioSubCategory Create', () => {
 
         await user.clear(slugInput);
         await user.type(slugInput, 'brand-marks');
-        await user.type(priceInput, '500 BDT');
 
         expect(nameInput).toHaveValue('Logo & Identity');
         expect(slugInput).toHaveValue('brand-marks');
-        expect(priceInput).toHaveValue('500 BDT');
     });
 
     it('shows validation error messages when submitting an empty form', async () => {

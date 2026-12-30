@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Category;
-use App\Models\PortfolioSubCategory;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -30,31 +29,14 @@ class SitemapController extends Controller
             $urls[] = $this->url($base.$path, $changefreq, $priority);
         }
 
-        // ── Service pages  /{slug} ────────────────────────────────────────
-        // (only categories whose page is published: a switched-off one answers 404)
+        // ── Service pages  /services/{slug} ───────────────────────────────
+        // (only categories that are switched on: the others answer 404)
         foreach ($categorySlugs as $slug) {
             if (! ($categories[$slug]['is_active'] ?? true)) {
                 continue;
             }
 
-            $urls[] = $this->url("{$base}/{$slug}", 'monthly', '0.9');
-        }
-
-        // ── Portfolio category pages ──────────────────────────────────────
-        foreach ($categorySlugs as $slug) {
-            $urls[] = $this->url("{$base}/portfolio/{$slug}", 'weekly', '0.7');
-        }
-
-        // ── Portfolio & Hire-Us subcategory pages ─────────────────────────
-        $subCategories = PortfolioSubCategory::query()
-            ->whereIn('category_slug', $categorySlugs)
-            ->orderBy('category_slug')
-            ->orderBy('sort_order')
-            ->get(['category_slug', 'slug']);
-
-        foreach ($subCategories as $sc) {
-            $urls[] = $this->url("{$base}/portfolio/{$sc->category_slug}/{$sc->slug}", 'weekly', '0.6');
-            $urls[] = $this->url("{$base}/hire-us/{$sc->category_slug}/{$sc->slug}", 'weekly', '0.7');
+            $urls[] = $this->url("{$base}/services/{$slug}", 'monthly', '0.9');
         }
 
         // ── Blog posts ────────────────────────────────────────────────────
@@ -74,15 +56,12 @@ class SitemapController extends Controller
     {
         return [
             ['/',                'weekly',  '1.0'],
-            ['/hire-us',         'weekly',  '0.9'],
             ['/services',  'weekly',  '0.8'],
-            ['/portfolio',       'weekly',  '0.8'],
             ['/blogs',           'daily',   '0.8'],
             ['/about-us',        'monthly', '0.7'],
             ['/career',          'monthly', '0.7'],
             ['/contact',         'monthly', '0.7'],
             ['/faq',             'monthly', '0.5'],
-            ['/message-from-md', 'monthly', '0.4'],
             ['/privacy-policy',  'monthly', '0.3'],
             ['/terms-conditions', 'monthly', '0.3'],
         ];

@@ -62,10 +62,10 @@ export function PayFooter() {
                     <nav aria-label="Company">
                         <ul>
                             {links([
-                                ['/old-web/about-us', 'About us'],
-                                ['/old-web/blogs', 'Blog'],
-                                ['/old-web/contact', 'Contact us'],
-                                ['/old-web/faq', 'FAQ'],
+                                ['/about-us', 'About us'],
+                                ['/blogs', 'Blog'],
+                                ['/contact', 'Contact us'],
+                                ['/faq', 'FAQ'],
                             ])}
                         </ul>
                     </nav>
@@ -110,8 +110,8 @@ export function PayFooter() {
                             © {new Date().getFullYear()} Opticore Solutions Ltd.
                         </li>
                         {links([
-                            ['/old-web/terms-conditions', 'Terms & conditions'],
-                            ['/old-web/privacy-policy', 'Privacy policy'],
+                            ['/terms-conditions', 'Terms & conditions'],
+                            ['/privacy-policy', 'Privacy policy'],
                         ])}
                     </ul>
                 </div>

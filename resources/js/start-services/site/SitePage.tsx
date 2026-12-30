@@ -65,7 +65,7 @@ export function Ask({ title, line }: { title: string; line: string }) {
                 <h2>{title}</h2>
                 <p>{line}</p>
             </div>
-            <Link href="/old-web/contact" className="osp-button">
+            <Link href="/contact" className="osp-button">
                 Contact us
                 <ArrowUpRight aria-hidden="true" />
             </Link>

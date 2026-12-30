@@ -600,7 +600,7 @@ export default function UserDashboard({ tasks, notices = [] }: Props) {
                                 )}
                             </button>
                             <Link
-                                href="/old-web/hire-us"
+                                href="/services"
                                 className="flex items-center gap-2 rounded-2xl bg-white px-6 py-3 font-bold text-black transition-colors hover:bg-cyan-400"
                             >
                                 <Zap className="h-4 w-4 fill-current" /> New

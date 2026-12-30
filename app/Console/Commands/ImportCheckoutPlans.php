@@ -36,7 +36,7 @@ class ImportCheckoutPlans extends Command
                 'sort_order' => (int) $old->sort_order, 'is_active' => (bool) $this->option('publish'),
             ]);
             $service->forceFill([
-                'price_from' => $prices->isNotEmpty() ? $prices->min() : (is_numeric($old->price) ? (int) $old->price : null),
+                'price_from' => $prices->min(),
                 'price_to' => $prices->isNotEmpty() ? $prices->max() : null,
                 'days_from' => $days->isNotEmpty() ? $days->min() : null,
                 'days_to' => $days->isNotEmpty() ? $days->max() : null,

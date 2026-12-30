@@ -60,14 +60,14 @@ export default function BrandIndex({ brands }: Props) {
     };
     const cancelDelete = () => setDeleteTarget(null);
 
-    const { data, setData, post, processing, reset, clearErrors } = useForm<{
-        name: string;
-        logo: File | null;
-        _method?: string;
-    }>({
-        name: '',
-        logo: null,
-    });
+    const { data, setData, post, processing, reset, clearErrors, transform } =
+        useForm<{
+            name: string;
+            logo: File | null;
+        }>({
+            name: '',
+            logo: null,
+        });
 
     const openCreateModal = () => {
         clearErrors();
@@ -111,8 +111,12 @@ export default function BrandIndex({ brands }: Props) {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
+        // added at send time: setData would only reach the request after this one
+        transform((form) =>
+            editingBrand ? { ...form, _method: 'PUT' } : form,
+        );
+
         if (editingBrand) {
-            setData('_method', 'PUT');
             post(`/admin/brands/${editingBrand.id}`, {
                 onSuccess: () => closeModal(),
                 onError: (errs) =>

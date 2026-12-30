@@ -5,18 +5,17 @@ use App\Models\Conversation;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-it('includes a newly added category in the shared categories prop and hire-us sub-categories', function () {
+it('includes a newly added category in the shared categories prop on the services page', function () {
     Category::factory()->create([
         'slug' => 'photography',
         'label' => 'Photography',
     ]);
 
-    $this->get(route('hireUs'))
+    $this->get(route('startServices'))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('HireUs')
+            ->component('StartServices')
             ->where('categories.photography.label', 'Photography')
-            ->has('subCategories.photography')
         );
 });
 

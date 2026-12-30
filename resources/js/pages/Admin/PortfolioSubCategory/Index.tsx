@@ -20,9 +20,6 @@ interface SubCategory {
     name: string;
     slug: string;
     description: string | null;
-    price: string | null;
-    rating: number | null;
-    reviews_count: number;
     image: string | null;
     sort_order: number;
     portfolios_count: number;

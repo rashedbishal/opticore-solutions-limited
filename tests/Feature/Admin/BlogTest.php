@@ -243,3 +243,25 @@ it('deletes the associated image file when a blog is deleted', function () {
     Storage::disk('public')->assertMissing($path);
     $this->assertDatabaseMissing('blogs', ['id' => $blog->id]);
 });
+
+it('keeps the cover picture when a post is edited without a new one', function () {
+    Storage::fake('public');
+
+    $path = UploadedFile::fake()->image('cover.webp')->store('blogs', 'public');
+    $blog = Blog::factory()->create(['image' => Storage::url($path)]);
+
+    // the screen sends the empty file field as a null value
+    $this->actingAs($this->admin, 'admin')
+        ->put(route('admin.blogs.update', $blog), [
+            'title' => 'A corrected title',
+            'category' => $blog->category,
+            'content' => 'Updated content.',
+            'image' => null,
+            'author' => 'Test Author',
+            'meta_description' => 'A short description for search results.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($blog->refresh()->image)->toBe(Storage::url($path));
+    Storage::disk('public')->assertExists($path);
+});

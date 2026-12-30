@@ -30,17 +30,17 @@ foreach (Route::getRoutes() as $route) {
     if (! in_array('GET', $route->methods(), true) || preg_match($skip, $uri) || str_contains($uri, 'weading') || in_array($uri, ['{slug}', 'verify-email', 'verify-email/{id}/{hash}', 'checkout', 'staff/password-expired', 'two-factor/challenge', 'screen/locked', 'screen/reason', 'screen/confirm-password', 'staff/profile/{kind}', 'admin/faqs/{faq}', 'admin/job-listings/{job_listing}', 'admin/leads/attachments/{attachment}', 'admin/leads/sent-files/{message}', 'admin/storage-cleanup/bin/{item}'], true)) {
         continue;
     }
-    // The old addresses only redirect to /old-web.
+    // Addresses of removed pages only redirect.
+    if (preg_match('#^(old-web|hire-us|portfolio)#', $uri)) {
+        continue;
+    }
     if (! str_contains($uri, '/') && $route->getName() === null) {
         continue;
     }
     $map = $ids;
     $map['user'] = str_starts_with($uri, 'admin/users') ? DB::connection('admin')->table('admins')->max('id') : DB::table('users')->where('email', 'audit-client@example.test')->value('id');
-    if (str_contains($uri, 'old-web/blog/')) {
+    if (str_starts_with($uri, 'blog/')) {
         $map['slug'] = $first('blogs', 'pgsql', 'slug');
-    }
-    if (str_starts_with($uri, 'old-web/')) {
-        $map['category'] = $cat;
     }
     if (str_contains($uri, 'imports/{import}')) {
         continue;
@@ -59,7 +59,7 @@ foreach (Route::getRoutes() as $route) {
 
         continue;
     }
-    $guest = in_array($uri, ['login', 'register', 'forgot-password', 'reset-password/{token}', 'admin/login', 'staff/login', 'staff/forgot-password', 'staff/reset-password/{token}', '/'], true) || str_starts_with($uri, 'old-web');
+    $guest = in_array($uri, ['login', 'register', 'forgot-password', 'reset-password/{token}', 'admin/login', 'staff/login', 'staff/forgot-password', 'staff/reset-password/{token}', '/'], true) || preg_match('#^(about-us|career|contact|faq|blogs|blog/|privacy-policy|terms-conditions)#', $uri);
     $area = match (true) {
         $guest => 'public',
         (bool) preg_match('#^(admin|screen|two-factor)(/|$)#', $uri) => 'admin',
@@ -75,5 +75,5 @@ foreach (Route::getRoutes() as $route) {
 foreach (['people-structure', 'production', 'governance', 'communication', 'website', 'intelligence', 'overview'] as $s) {
     $out['admin'][] = "/admin/sections/{$s}";
 }
-$out['public'][] = '/old-web/none/such/page/here';
+$out['public'][] = '/none/such/page/here';
 echo 'JSON'.json_encode(array_map(fn ($a) => array_values(array_unique($a)), $out));

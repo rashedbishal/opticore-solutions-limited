@@ -57,9 +57,6 @@ class PortfolioSubCategoryController extends Controller
                 'name' => $s->name,
                 'slug' => $s->slug,
                 'description' => $s->description,
-                'price' => $s->price,
-                'rating' => $s->rating !== null ? (float) $s->rating : null,
-                'reviews_count' => $s->reviews_count,
                 'image' => $s->image,
                 'sort_order' => $s->sort_order,
                 'portfolios_count' => $s->portfolios_count,
@@ -91,9 +88,6 @@ class PortfolioSubCategoryController extends Controller
             'meta_description' => ['nullable', 'string', 'max:320'],
             'og_title' => ['nullable', 'string', 'max:160'],
             'og_description' => ['nullable', 'string', 'max:320'],
-            'price' => ['nullable', 'string', 'max:50'],
-            'rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
-            'reviews_count' => ['nullable', 'integer', 'min:0', 'max:999999'],
             'image' => ['nullable', 'image', 'mimes:webp', 'max:2048'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);
@@ -119,7 +113,7 @@ class PortfolioSubCategoryController extends Controller
         Cache::forget('sitemap.xml');
 
         return redirect()->route('admin.sub-categories.edit', $subCategory)
-            ->with('success', 'Sub-category created. Now fill in the plans, description points, and FAQs.');
+            ->with('success', 'Sub-category created. Now add its FAQs and gallery.');
     }
 
     public function edit(PortfolioSubCategory $subCategory): Response
@@ -147,9 +141,6 @@ class PortfolioSubCategoryController extends Controller
                 'meta_description' => $subCategory->meta_description,
                 'og_title' => $subCategory->og_title,
                 'og_description' => $subCategory->og_description,
-                'price' => $subCategory->price,
-                'rating' => $subCategory->rating !== null ? (float) $subCategory->rating : null,
-                'reviews_count' => $subCategory->reviews_count,
                 'image_url' => $subCategory->image ? asset('storage/'.$subCategory->image) : null,
                 'sort_order' => $subCategory->sort_order,
                 'plans' => (static function (array $stored): array {
@@ -188,9 +179,6 @@ class PortfolioSubCategoryController extends Controller
             'meta_description' => ['nullable', 'string', 'max:320'],
             'og_title' => ['nullable', 'string', 'max:160'],
             'og_description' => ['nullable', 'string', 'max:320'],
-            'price' => ['nullable', 'string', 'max:50'],
-            'rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
-            'reviews_count' => ['nullable', 'integer', 'min:0', 'max:999999'],
             'image' => ['nullable', 'image', 'mimes:webp', 'max:2048'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'plans' => ['nullable', 'array'],
@@ -212,7 +200,8 @@ class PortfolioSubCategoryController extends Controller
             'faqs' => ['nullable', 'array'],
             'faqs.*.question' => ['required_with:faqs.*', 'string', 'max:500'],
             'faqs.*.answer' => ['required_with:faqs.*', 'string', 'max:2000'],
-            'description_points' => ['required', 'array', 'size:6'],
+            // the form no longer edits these two; what is stored stays unless they are sent
+            'description_points' => ['sometimes', 'array', 'size:6'],
             'description_points.*.label' => ['required', 'string', 'max:100'],
             'description_points.*.icon' => ['required', 'string', Rule::in(self::ALLOWED_ICONS)],
         ]);
@@ -220,6 +209,9 @@ class PortfolioSubCategoryController extends Controller
         $validated['slug'] = ($validated['slug'] ?? null)
             ? Str::slug($validated['slug'])
             : Str::slug($validated['name']);
+
+        // an upload form leaves an empty list out altogether: no questions sent means they were all removed
+        $validated['faqs'] ??= [];
 
         unset($validated['image']);
         if ($request->hasFile('image')) {

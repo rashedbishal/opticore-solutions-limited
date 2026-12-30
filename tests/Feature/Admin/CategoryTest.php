@@ -2,17 +2,12 @@
 
 use App\Models\Admin;
 use App\Models\Category;
-use App\Models\CategoryPortfolioItem;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 beforeEach(function () {
-    Storage::fake('public');
     $this->admin = Admin::factory()->create();
 });
 
@@ -232,246 +227,46 @@ it('rejects an icon outside the allowed list when updating a category', function
         ->assertInvalid(['icon']);
 });
 
-it('rejects a color outside the allowed palette when updating a category', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-
-    $this->actingAs($this->admin, 'admin')
-        ->put(route('admin.categories.update', $category), [
-            'label' => $category->label,
-            'color' => 'not-a-real-color',
-        ])
-        ->assertInvalid(['color']);
-});
-
-it('requires a long description when publishing a category', function () {
-    $category = Category::query()->create(['slug' => 'unpublished-category', 'label' => 'Unpublished Category']);
-
-    $this->actingAs($this->admin, 'admin')
-        ->put(route('admin.categories.update', $category), [
-            'label' => $category->label,
-            'is_active' => true,
-            'long_description' => '',
-        ])
-        ->assertInvalid(['long_description']);
-
-    expect($category->refresh()->is_active)->toBeFalse();
-});
-
-it('allows publishing a category once a long description is provided', function () {
+it('publishes a category with no marketing page text', function () {
     $category = Category::query()->create(['slug' => 'publishable-category', 'label' => 'Publishable Category']);
 
     $this->actingAs($this->admin, 'admin')
         ->put(route('admin.categories.update', $category), [
             'label' => $category->label,
             'is_active' => true,
-            'long_description' => 'A full hero paragraph for the marketing page.',
         ])
+        ->assertSessionHasNoErrors()
         ->assertRedirect(route('admin.categories.index'));
 
-    $category->refresh();
-    expect($category->is_active)->toBeTrue();
-    expect($category->long_description)->toBe('A full hero paragraph for the marketing page.');
+    expect($category->refresh()->is_active)->toBeTrue();
 });
 
-it('preserves the other headings sections when only one section is submitted', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-    $originalProcessHeading = $category->headings['process'];
-
-    $this->actingAs($this->admin, 'admin')
-        ->put(route('admin.categories.update', $category), [
-            'label' => $category->label,
-            'headings' => [
-                'capabilities' => ['eyebrow' => 'New Eyebrow', 'title' => 'New Title'],
-            ],
-        ])
-        ->assertRedirect(route('admin.categories.index'));
-
-    $category->refresh();
-    expect($category->headings['capabilities']['title'])->toBe('New Title');
-    expect($category->headings['process'])->toBe($originalProcessHeading);
-});
-
-it('persists headings, sub_services, reasons, process, color, and the active flag when updating a category', function () {
+it('saves the steps of "How it works" and the active flag', function () {
     $category = Category::query()->where('slug', 'graphic-design')->first();
 
     $this->actingAs($this->admin, 'admin')
         ->put(route('admin.categories.update', $category), [
             'label' => $category->label,
             'is_active' => false,
-            'color' => 'teal',
-            'headings' => [
-                'capabilities' => ['eyebrow' => 'Scope', 'title' => 'What We Do'],
-            ],
-            'sub_services' => [
-                ['title' => 'Sub One', 'description' => 'Sub one description'],
-            ],
-            'reasons' => [
-                ['title' => 'Reason One', 'description' => 'Reason one description'],
-            ],
-            'process' => [
-                ['title' => 'Step One', 'description' => 'Step one description'],
-            ],
+            'process' => [['title' => 'Step One', 'description' => 'Step one description']],
         ])
         ->assertRedirect(route('admin.categories.index'));
 
     $category->refresh();
 
-    expect($category->is_active)->toBeFalse();
-    expect($category->color)->toBe('teal');
-    expect($category->headings['capabilities']['title'])->toBe('What We Do');
-    expect($category->sub_services[0]['title'])->toBe('Sub One');
-    expect($category->reasons[0]['title'])->toBe('Reason One');
-    expect($category->process[0]['title'])->toBe('Step One');
+    expect($category->is_active)->toBeFalse()
+        ->and($category->process[0]['title'])->toBe('Step One');
 });
 
-it('requires a title and description for each provided sub_service when updating a category', function () {
+it('requires a title and description for each step of "How it works"', function () {
     $category = Category::query()->where('slug', 'graphic-design')->first();
 
     $this->actingAs($this->admin, 'admin')
         ->put(route('admin.categories.update', $category), [
             'label' => $category->label,
-            'sub_services' => [
-                ['title' => 'Only a title'],
-            ],
+            'process' => [['title' => 'Only a title']],
         ])
-        ->assertInvalid(['sub_services.0.description']);
-});
-
-it('clears the portfolio category cache when floating-card images are updated', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-    Cache::put('portfolio.categories.index', 'stale', now()->addHour());
-
-    $this->actingAs($this->admin, 'admin')
-        ->post(route('admin.categories.floating-card-images.store', $category), [
-            'image' => UploadedFile::fake()->image('card.webp'),
-        ])
-        ->assertRedirect();
-
-    expect(Cache::has('portfolio.categories.index'))->toBeFalse();
-});
-
-it('clears the portfolio category cache when floating-card images are removed', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-    $category->update([
-        'floating_card_image' => UploadedFile::fake()->image('card.webp')->store('categories/floating', 'public'),
-    ]);
-    Cache::put('portfolio.categories.index', 'stale', now()->addHour());
-
-    $this->actingAs($this->admin, 'admin')
-        ->delete(route('admin.categories.floating-card-images.destroy', $category))
-        ->assertRedirect();
-
-    expect(Cache::has('portfolio.categories.index'))->toBeFalse();
-});
-
-// --- Selected Work gallery (merged in from the former Service model) ---
-
-it('adds an item to a category selected-work gallery', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-
-    $this->actingAs($this->admin, 'admin')
-        ->post(route('admin.categories.gallery.store', $category), [
-            'image' => UploadedFile::fake()->image('work.webp'),
-            'title' => 'Launch Film',
-            'category' => 'Brand Video',
-            'description' => 'A cinematic launch film.',
-        ])
-        ->assertRedirect();
-
-    $item = CategoryPortfolioItem::where('category_id', $category->id)
-        ->where('title', 'Launch Film')
-        ->first();
-
-    expect($item)->not->toBeNull();
-    expect($item->alt)->toBe('Launch Film');
-
-    Storage::disk('public')->assertExists($item->image);
-});
-
-it('rejects gallery uploads without an image', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-
-    $this->actingAs($this->admin, 'admin')
-        ->post(route('admin.categories.gallery.store', $category), [
-            'title' => 'Launch Film',
-            'category' => 'Brand Video',
-        ])
-        ->assertInvalid(['image']);
-});
-
-it('removes a gallery item from a category and deletes the file', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-    $path = UploadedFile::fake()->image('to-delete.jpg')->store('categories', 'public');
-
-    $item = $category->portfolioItems()->create([
-        'title' => 'To Delete',
-        'category' => 'Test',
-        'alt' => 'To Delete',
-        'image' => $path,
-        'sort_order' => 0,
-    ]);
-
-    $this->actingAs($this->admin, 'admin')
-        ->delete(route('admin.categories.gallery.destroy', [$category, $item]))
-        ->assertRedirect();
-
-    $this->assertDatabaseMissing('category_portfolio_items', ['id' => $item->id]);
-    Storage::disk('public')->assertMissing($path);
-});
-
-it('returns 404 when deleting a gallery item that does not belong to the category', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-    $otherCategory = Category::query()->where('slug', 'web-development')->first();
-
-    $item = $otherCategory->portfolioItems()->create([
-        'title' => 'Belongs Elsewhere',
-        'category' => 'Test',
-        'alt' => 'Belongs Elsewhere',
-        'image' => 'categories/elsewhere.jpg',
-        'sort_order' => 0,
-    ]);
-
-    $this->actingAs($this->admin, 'admin')
-        ->delete(route('admin.categories.gallery.destroy', [$category, $item]))
-        ->assertNotFound();
-
-    $this->assertDatabaseHas('category_portfolio_items', ['id' => $item->id]);
-});
-
-it('deletes a category and its gallery image files', function () {
-    $category = Category::query()->create([
-        'slug' => 'unused-with-gallery',
-        'label' => 'Unused With Gallery',
-        'sort_order' => 99,
-    ]);
-    $path = UploadedFile::fake()->image('gone.jpg')->store('categories', 'public');
-
-    $category->portfolioItems()->create([
-        'title' => 'Gone',
-        'category' => 'Test',
-        'alt' => 'Gone',
-        'image' => $path,
-        'sort_order' => 0,
-    ]);
-
-    $this->actingAs($this->admin, 'admin')
-        ->delete(route('admin.categories.destroy', $category))
-        ->assertRedirect();
-
-    $this->assertDatabaseMissing('categories', ['id' => $category->id]);
-    Storage::disk('public')->assertMissing($path);
-});
-
-it('blocks unauthenticated POST to admin categories gallery store', function () {
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-
-    $this->post(route('admin.categories.gallery.store', $category), [
-        'title' => 'Injected',
-        'category' => 'Test',
-        'image' => UploadedFile::fake()->image('work.webp'),
-    ])->assertRedirect(route('admin.login'));
-
-    $this->assertDatabaseMissing('category_portfolio_items', ['title' => 'Injected']);
+        ->assertInvalid(['process.0.description']);
 });
 
 // --- Permission gating ---
@@ -490,33 +285,6 @@ it('allows a regular admin granted the categories permission', function () {
     $this->actingAs($admin, 'admin')
         ->get(route('admin.categories.index'))
         ->assertSuccessful();
-});
-
-it('blocks a regular admin without the categories permission from the gallery routes', function () {
-    $admin = Admin::factory()->regular()->create();
-    $category = Category::query()->where('slug', 'graphic-design')->first();
-    $item = $category->portfolioItems()->create([
-        'title' => 'Guarded Item',
-        'category' => 'Test',
-        'alt' => 'Guarded Item',
-        'image' => 'categories/guarded.jpg',
-        'sort_order' => 0,
-    ]);
-
-    $this->actingAs($admin, 'admin')
-        ->post(route('admin.categories.gallery.store', $category), [
-            'title' => 'Injected',
-            'category' => 'Test',
-            'image' => UploadedFile::fake()->image('work.webp'),
-        ])
-        ->assertForbidden();
-
-    $this->actingAs($admin, 'admin')
-        ->delete(route('admin.categories.gallery.destroy', [$category, $item]))
-        ->assertForbidden();
-
-    $this->assertDatabaseMissing('category_portfolio_items', ['title' => 'Injected']);
-    $this->assertDatabaseHas('category_portfolio_items', ['id' => $item->id]);
 });
 
 it('saves a service\'s tile scene and colour and sends them to the Start now page', function () {
@@ -561,7 +329,7 @@ function subCategoryWithServices(): PortfolioSubCategory
     $category = Category::query()->where('slug', 'graphic-design')->firstOrFail();
     $sub = PortfolioSubCategory::create([
         'category_slug' => 'graphic-design', 'name' => 'Logo Design', 'slug' => 'logo-design', 'description' => 'A mark of your own.',
-        'price' => '500', 'rating' => 5, 'reviews_count' => 0, 'sort_order' => 1,
+        'sort_order' => 1,
         'faqs' => [['question' => 'How long?', 'answer' => 'A few days.']],
         'description_points' => [['label' => 'Vector files', 'icon' => 'Palette'], ['label' => 'Colour guide', 'icon' => 'Palette']],
     ]);

@@ -22,18 +22,6 @@ interface GalleryItem {
     alt: string | null;
 }
 
-interface PlanData {
-    price: string;
-    delivery: string;
-    features: string[];
-}
-
-interface Plans {
-    basic: PlanData;
-    standard: PlanData;
-    premium: PlanData;
-}
-
 interface SubCategory {
     id: number;
     category_slug: string;
@@ -44,28 +32,16 @@ interface SubCategory {
     meta_description: string | null;
     og_title: string | null;
     og_description: string | null;
-    price: string | null;
-    rating: number | null;
-    reviews_count: number;
     image_url: string | null;
     sort_order: number;
-    plans: Plans;
     faqs: Array<{ question: string; answer: string }>;
-    description_points: Array<{ label: string; icon: string }>;
     gallery: GalleryItem[];
 }
 
 interface Props {
     subCategory: SubCategory;
     categories: Record<string, string>;
-    allowed_icons: string[];
 }
-
-const PLAN_TIERS: { id: keyof Plans; label: string; accent: string }[] = [
-    { id: 'basic', label: 'Basic', accent: 'text-zinc-400' },
-    { id: 'standard', label: 'Standard', accent: 'text-cyan-400' },
-    { id: 'premium', label: 'Premium', accent: 'text-violet-400' },
-];
 
 function slugify(value: string): string {
     return value
@@ -102,17 +78,9 @@ export default function PortfolioSubCategoryEdit({
         meta_description: subCategory.meta_description || '',
         og_title: subCategory.og_title || '',
         og_description: subCategory.og_description || '',
-        price: subCategory.price || '',
-        rating: subCategory.rating?.toFixed(1) || '5.0',
-        reviews_count: subCategory.reviews_count,
         image: null as File | null,
         sort_order: subCategory.sort_order,
-        plans: subCategory.plans,
         faqs: subCategory.faqs as Array<{ question: string; answer: string }>,
-        description_points: subCategory.description_points as Array<{
-            label: string;
-            icon: string;
-        }>,
     });
 
     const [fileInputKey, setFileInputKey] = useState(0);
@@ -160,27 +128,6 @@ export default function PortfolioSubCategoryEdit({
 
         if (!data.name.trim()) {
             v.push('Sub-category name is required.');
-        }
-
-        const incomplete = data.description_points.some(
-            (p) => p.label.trim() === '',
-        );
-
-        if (incomplete) {
-            v.push('All 6 service description points must have a label.');
-        }
-
-        const tiersWithNoFeatures = PLAN_TIERS.filter(
-            (tier) =>
-                data.plans[tier.id].features.filter((f) => f.trim() !== '')
-                    .length === 0,
-        );
-
-        if (tiersWithNoFeatures.length > 0) {
-            const names = tiersWithNoFeatures.map((t) => t.label).join(', ');
-            v.push(
-                `Each pricing plan must have at least one feature. Missing: ${names}.`,
-            );
         }
 
         if (v.length > 0) {
@@ -339,70 +286,6 @@ export default function PortfolioSubCategoryEdit({
                             rows={3}
                             className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
                         />
-                    </div>
-
-                    <div>
-                        <label
-                            htmlFor="portfolio-sub-category-edit-starting-price"
-                            className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
-                        >
-                            Starting Price
-                        </label>
-                        <input
-                            id="portfolio-sub-category-edit-starting-price"
-                            aria-label="Starting Price"
-                            type="text"
-                            value={data.price}
-                            onChange={(e) => setData('price', e.target.value)}
-                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                        />
-                    </div>
-
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <div>
-                            <label
-                                htmlFor="portfolio-sub-category-edit-rating"
-                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
-                            >
-                                Rating
-                            </label>
-                            <input
-                                id="portfolio-sub-category-edit-rating"
-                                aria-label="Rating"
-                                type="number"
-                                min="0"
-                                max="5"
-                                step="0.1"
-                                value={data.rating}
-                                onChange={(e) =>
-                                    setData('rating', e.target.value)
-                                }
-                                className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                            />
-                        </div>
-
-                        <div>
-                            <label
-                                htmlFor="portfolio-sub-category-edit-reviews-count"
-                                className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase"
-                            >
-                                Reviews Count
-                            </label>
-                            <input
-                                id="portfolio-sub-category-edit-reviews-count"
-                                aria-label="Reviews Count"
-                                type="number"
-                                min="0"
-                                value={data.reviews_count}
-                                onChange={(e) =>
-                                    setData(
-                                        'reviews_count',
-                                        Number.parseInt(e.target.value) || 0,
-                                    )
-                                }
-                                className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                            />
-                        </div>
                     </div>
 
                     <div>
@@ -799,8 +682,8 @@ export default function PortfolioSubCategoryEdit({
                     <p className="mb-3 text-sm font-medium text-zinc-300">
                         Add Media
                     </p>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                        <div className="flex-1">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                        <div className="flex-1 sm:min-w-[14rem]">
                             <label
                                 htmlFor="portfolio-sub-category-edit-file"
                                 className="mb-1.5 block font-mono text-[10px] tracking-[0.18em] text-violet-400/60 uppercase"

@@ -5,7 +5,6 @@ import { expect, test } from '@playwright/test';
 const STATIC_PAGES = [
     '/',
     '/about-us',
-    '/message-from-md',
     '/career',
     '/faq',
     '/blogs',
