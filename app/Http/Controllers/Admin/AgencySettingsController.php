@@ -45,10 +45,17 @@ class AgencySettingsController extends Controller
         $rules['values.support_hours_to'][] = 'gt:values.support_hours_from';
         $rules['values.projects_alerts_approval_escalate_days'][] = 'gt:values.projects_alerts_approval_reminder_days';
 
+        // Each setting is named by its label on the screen, not by its column ("values.orders multi service").
+        $names = ['values' => 'settings'];
+
+        foreach (AgencySettings::FIELDS as $key => $f) {
+            $names['values.'.str_replace('.', '_', $key)] = lcfirst($f[1]);
+        }
+
         $validated = $request->validate(['values' => ['required', 'array']] + $rules, [
             'values.support_hours_to.gt' => 'Support must end later in the day than it starts.',
             'values.projects_alerts_approval_escalate_days.gt' => 'Telling the Super Admins must wait longer than nudging the Team Leader: use more days than the nudge.',
-        ]);
+        ], $names);
 
         // Only what differs from the stored value is written: each write reads and writes the table again.
         $stored = AgencySettings::all();

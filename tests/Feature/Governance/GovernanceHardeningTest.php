@@ -893,3 +893,16 @@ it('saves the safety copy straight to the off-site place and keeps none on the s
 
     File::deleteDirectory($dir);
 });
+
+it('answers a bad entry in People & structure and Governance forms in plain words', function () {
+    $this->actingAs(Admin::factory()->create(['is_super_admin' => true]), 'admin');
+
+    $this->put(route('admin.attendance.settings'), ['office_start' => 'zzz', 'office_end' => '08:00'] + ['grace_minutes' => 5, 'break_minutes' => 30, 'lates_per_deducted_day' => 3])
+        ->assertInvalid(['office_start' => 'Enter the office start time as a time like 09:30.']);
+
+    $this->post(route('admin.evaluations.ranking.score'), ['period' => 'zzz', 'score' => 5, 'department_id' => 1])
+        ->assertInvalid(['period' => 'Use a month like 2026-11.']);
+
+    $this->post(route('admin.employees.suspend'), [])
+        ->assertInvalid(['ids' => 'The selection field is required.']);
+});

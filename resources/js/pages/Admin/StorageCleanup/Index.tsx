@@ -472,5 +472,7 @@ export default function StorageCleanup({
 }
 
 StorageCleanup.layout = (page: ReactNode) => (
-    <AdminLayout title="Storage clean-up">{page}</AdminLayout>
+    <AdminLayout title="Storage clean-up" showErrors>
+        {page}
+    </AdminLayout>
 );

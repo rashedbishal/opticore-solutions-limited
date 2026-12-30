@@ -197,5 +197,7 @@ export default function Emergency({ switches, employees }: Props) {
 }
 
 Emergency.layout = (page: ReactNode) => (
-    <AdminLayout title="Emergency controls">{page}</AdminLayout>
+    <AdminLayout title="Emergency controls" showErrors>
+        {page}
+    </AdminLayout>
 );
