@@ -255,7 +255,7 @@ test.describe('4.2.6 disabling a testimonial removes it from the home page', () 
     });
 });
 
-test('4.3.1 Grow your business grows over the screen and opens the services page', async ({
+test('4.3.1 Grow with us grows over the screen and opens the services page', async ({
     page,
 }) => {
     test.slow();

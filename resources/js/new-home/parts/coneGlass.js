@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { PHONE } from '../shared.js';
+import { LITE, PHONE } from '../shared.js';
 
 /**
  * The glass cone. As the logo zooms in on scroll, the coloured cone turns into clear, colourless
@@ -17,7 +17,7 @@ export function initConeGlass(icon, backdrop) {
     const hero = icon && icon.closest('.oc-hero'),
         page = hero && hero.parentElement;
     const mark = icon && icon.querySelector('.oc-mark');
-    if (!page || !mark || !backdrop) return () => {};
+    if (LITE || !page || !mark || !backdrop) return () => {}; // (the drawn cone stays)
     const canvas = document.createElement('canvas');
     canvas.className = 'oc-glass-cone';
     canvas.setAttribute('aria-hidden', 'true');

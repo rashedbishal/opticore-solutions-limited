@@ -3,7 +3,14 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { PHONE, BRAND_LOGOS, LOGO_COLS, LOGO_EXTRA_FRAMES } from '../shared.js';
+import {
+    LITE,
+    PHONE,
+    BRAND_LOGOS,
+    LOGO_COLS,
+    LOGO_EXTRA_FRAMES,
+    underCover,
+} from '../shared.js';
 
 /**
  * The brand story, after the purple circle has covered the screen (the user's sample):
@@ -43,8 +50,9 @@ export function initBrandStory(icon, backdrop) {
     // (it stays white: under Overlay the sample's pink #ff5cf7 looked the same as no blend once it had landed on the
     // light purple, so the user chose white, which visibly takes on the purple behind it all the way)
     const START_WIDTH = 0.85,
-        FROM_RGB = [255, 255, 255],
-        TO_RGB = [255, 255, 255];
+        // (weak phones: no Overlay blend, which is costly over a whole screen, so the pink it makes is used directly)
+        FROM_RGB = LITE ? [255, 112, 240] : [255, 255, 255],
+        TO_RGB = FROM_RGB;
     // the curve's shape and final place, from the sample (1563 x 880): its top ends 35.8% down the
     // screen and it drops 24.4% of the height to the side edges; the headline's centre ends at 23.3%
     const TOP_END = 0.358,
@@ -88,7 +96,8 @@ export function initBrandStory(icon, backdrop) {
     const dots = document.createElement('canvas'); // the particles that form and scatter the headline
     dots.className = 'oc-dots'; // (the glass copies draw it too)
     dots.style.cssText =
-        'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:overlay;'; // (Overlay, like the text)
+        'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;' +
+        (LITE ? '' : 'mix-blend-mode:overlay;'); // (Overlay, like the text)
     const dctx = dots.getContext('2d');
     // the brands' logos (WebP files made by the CMS); with none, the strip stays empty
     const logos = document.createElement('div');
@@ -109,14 +118,15 @@ export function initBrandStory(icon, backdrop) {
     const clamp = (v) => Math.min(Math.max(v, 0), 1);
     let shown = false,
         drawn = false,
-        frame = 0;
+        frame = 0,
+        painted = ''; // (weak phones: the moment last drawn)
     // ---- the particle text effect (after the user's reference), driven by the scroll: each fine dot has a
     // starting point well outside the screen and a place in the headline, and travels between them as the
     // scroll moves through BUILD (about 4 notches), slowing as it arrives; the dots set off a little apart,
     // so the text gathers organically. The crisp text fades in at the end as the dots fade. Scrolling back
     // plays it in reverse: the text breaks back into dots that fly away, notch by notch. ----
     const DOT = 2,
-        STEP = 3;
+        STEP = LITE ? 4 : 3;
     let COLOR = '#fff'; // (follows the headline's colour)
     let parts = null,
         partsFor = '';
@@ -173,7 +183,7 @@ export function initBrandStory(icon, backdrop) {
         lastBuilt = 0;
     function makeParts(W, H) {
         FOCAL = Math.max(W, H) * 0.9;
-        dust = Array.from({ length: 1500 }, () => {
+        dust = Array.from({ length: LITE ? 300 : 1500 }, () => {
             const a = Math.random() * Math.PI * 2,
                 m = (0.08 + Math.random()) * Math.max(W, H) * 0.9;
             return {
@@ -206,7 +216,7 @@ export function initBrandStory(icon, backdrop) {
     function drawDots(b, cx, cy) {
         const W = page.clientWidth,
             H = page.clientHeight,
-            dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
+            dpr = LITE ? 1 : Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (
             dots.width !== Math.round(W * dpr) ||
             dots.height !== Math.round(H * dpr)
@@ -304,6 +314,10 @@ export function initBrandStory(icon, backdrop) {
             q = clamp((f - FRIENDS[0]) / (FRIENDS[1] - FRIENDS[0]));
         const W = page.clientWidth,
             H = page.clientHeight;
+        // weak phones: the waves hold still here, so without a scroll nothing on screen changes
+        const moment = `${f} ${W} ${H}`;
+        if (underCover(f) && moment === painted) return;
+        painted = moment;
         // large and white at first; then it shrinks to the sample's size and colour and glides up from the
         // middle to its final place, before the curve comes
         const k = clamp((f - SHRINK[0]) / (SHRINK[1] - SHRINK[0]));
@@ -355,7 +369,7 @@ export function initBrandStory(icon, backdrop) {
             cy: cy + pageBox.top,
             r,
         };
-        const dpr = Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
+        const dpr = LITE ? 1 : Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
         if (
             canvas.width !== Math.round(W * dpr) ||
             canvas.height !== Math.round(H * dpr)

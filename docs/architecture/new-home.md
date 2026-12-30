@@ -12,7 +12,7 @@
 
 ## Where the buttons lead
 
-"Grow your business" (`#startNow`, `parts/startLink.js`) opens the services page in place; there is no popup any more. As soon as the button shows, the real
+"Grow with us" (`#startNow`, `parts/startLink.js`) opens the services page in place; there is no popup any more. As soon as the button shows, the real
 `/services` page is loaded out of sight in an iframe (`preload()`); pressing the button uncovers that page through a window that starts as the button's own shape and
 grows to the whole screen (650 ms, clip-path). The frame then **stays as the page**: the address changes to `/services` with `pushState` and nothing is reloaded (a
 reload painted a blank page for a moment, a visible blink). The page inside reports where it goes (`start-services/frame.ts`, `postMessage`), so the address bar and
@@ -47,3 +47,5 @@ in the CMS (the Gallery section of a sub category's edit page; they are stored a
 Portfolios section in the CMS any more (removed, with its Details and Credentials pages); without gallery items the category's animated graphic shows.
 
 A page listing every price at once (`Category::startPriceList()`) is stashed in the Design Lab (`/design-lab/all-services`); `/services/all` leads to `/services`.
+
+**Weak phones** (`new-home/lite.js`): a touch screen that asks to save data, has 4 GB of memory or less, or has a small graphics chip gets a light version: videos hold one picture, no glass shaders or edge glow (plain CSS glass), reels at half the frames and one pixel for one, the waves smaller at 24 frames, the mosaic drawn once into one picture that a CSS animation loops (`parts/stillSwarm.js`), fewer story particles, no Overlay blending, and the services page is not preloaded in a hidden frame. While the purple circle covers the screen (`underCover()`), the waves hold still and the reels and mosaic are not drawn. `?lite=1` / `?lite=0` forces it either way. A new home part that draws every frame should check `LITE` (`shared.js`). Whatever copies the wave canvas needs `preserveDrawingBuffer` while the waves skip frames, or the copy comes out black.

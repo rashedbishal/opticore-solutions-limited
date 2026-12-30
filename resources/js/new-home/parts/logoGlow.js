@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { PHONE } from '../shared.js';
+import { LITE, PHONE } from '../shared.js';
 
 // ---- a soft glow round the logo's borders once it has reached its final position (frame 205), after the user's
 // request: the outer edge of the U shape and the rim of its hole each glow in the colour right at that spot (sky
@@ -11,6 +11,7 @@ import { PHONE } from '../shared.js';
 // 12 px wide, fading in over 0.6 s at the position and out when scrolling back, all as the user chose. It is a
 // canvas just behind the logo (above the video swarm), so only the light spilling outwards and into the hole shows.
 export function initLogoGlow(icon) {
+    if (LITE) return () => {}; // (a blurred light redrawn every frame)
     const hero = icon && icon.closest('.oc-hero'),
         page = hero && hero.parentElement;
     const mark = icon && icon.querySelector('.oc-mark');

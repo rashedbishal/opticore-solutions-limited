@@ -458,17 +458,27 @@
     animation: none;
 }
 
+/* the way back: a round arrow on the same line as the service's name */
+.osl-title {
+    --title: clamp(1.375rem, min(4cqw, 9cqh), 9rem);
+    --round: max(2.75rem, 3.2vmin);
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.6rem, 1.4vmin, 1.25rem);
+}
+
 .osl-bento .osl-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.75rem;
-    padding: 0 1.1em;
-    border-radius: 99px;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--round);
+    aspect-ratio: 1;
+    /* level with the name's first line, however many it takes */
+    margin-top: max(0px, calc((var(--title) * 1.05 - var(--round)) / 2));
+    border-radius: 50%;
     background: #fff;
     color: var(--navy);
-    font-size: clamp(0.875rem, 1.4vmin, 2rem);
-    font-weight: 500;
+    font-size: clamp(1rem, 1.6vmin, 2.25rem);
 }
 
 .osl-back svg {
@@ -478,12 +488,18 @@
 }
 
 .osl-back:hover svg {
-    translate: -4px 0;
+    translate: -3px 0;
+}
+
+/* a name shorter than the arrow sits level with it (said this exactly to pass the page's reset) */
+.osl-bento .osl-title h2 {
+    padding-top: max(0px, calc((var(--round) - var(--title) * 1.05) / 2));
 }
 
 .osl-sheet h2 {
-    margin-top: clamp(0.5rem, 3cqh, 2rem);
-    font-size: clamp(1.375rem, min(4.6cqw, 9cqh), 9rem);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--title);
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.05;
@@ -638,8 +654,8 @@
         flex: 1;
     }
 
-    .osl-sheet h2 {
-        font-size: clamp(1.375rem, min(8cqw, 5cqh), 3.5rem);
+    .osl-title {
+        --title: clamp(1.375rem, min(8cqw, 5cqh), 3.5rem);
     }
 }
 
@@ -651,12 +667,6 @@
 
     .osl-sheet-head > .osl-art {
         display: none;
-    }
-}
-
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
-    .osl-sheet h2 {
-        margin-top: 0.5rem;
     }
 }
 

@@ -460,21 +460,24 @@ export default function StartServices() {
                         >
                             <div className="osl-sheet-in" key={active.slug}>
                                 <div className="osl-sheet-head">
-                                    <button
-                                        type="button"
-                                        className="osl-back"
-                                        onClick={() => open(null)}
-                                    >
-                                        <ArrowLeft aria-hidden="true" />
-                                        All services
-                                    </button>
-                                    <h2
-                                        id="osl-sheet-title"
-                                        ref={title}
-                                        tabIndex={-1}
-                                    >
-                                        {active.name}
-                                    </h2>
+                                    <div className="osl-title">
+                                        <button
+                                            type="button"
+                                            className="osl-back"
+                                            aria-label="All services"
+                                            title="All services"
+                                            onClick={() => open(null)}
+                                        >
+                                            <ArrowLeft aria-hidden="true" />
+                                        </button>
+                                        <h2
+                                            id="osl-sheet-title"
+                                            ref={title}
+                                            tabIndex={-1}
+                                        >
+                                            {active.name}
+                                        </h2>
+                                    </div>
                                     <p>{active.line}</p>
                                     <Art service={active} labels />
                                 </div>

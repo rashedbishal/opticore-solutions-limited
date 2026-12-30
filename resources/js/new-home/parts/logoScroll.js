@@ -277,7 +277,17 @@ export function initLogoScroll(hero, modal) {
         if (el && !el.hasAttribute('data-lenis-prevent-touch'))
             el.setAttribute('data-lenis-prevent-touch', '');
     };
-    const touchMul = () => WHEEL_TOTAL / (TOUCH_SCREENS * innerHeight);
+    // Phones: the page moves a little less than before for the same drag, and the throw after lifting is worked out
+    // here from the finger's own speed, with a ceiling. Lenis threw on 35 times its last frame's movement, which
+    // hung on when the finger happened to lift: the same flick could stop dead or run through several scenes.
+    const PHONE = matchMedia(
+        '(max-width: 639px), (max-height: 500px) and (pointer: coarse)',
+    ).matches;
+    const DRAG = PHONE ? 0.85 : 1;
+    const THROW_MS = 110; // the throw is where the finger's speed would take it in this long...
+    const THROW_MAX = 0.25; // ...and never further than this share of the screen's height
+    const SETTLE = 0.09; // share of the remaining way covered each frame while a throw comes to rest
+    const touchMul = () => (DRAG * WHEEL_TOTAL) / (TOUCH_SCREENS * innerHeight);
     if (typeof Lenis === 'function') {
         scroller = document.createElement('div');
         scroller.className = 'oc-scroller';
@@ -297,6 +307,7 @@ export function initLogoScroll(hero, modal) {
                 smoothWheel: true,
                 syncTouch: true,
                 touchMultiplier: touchMul(),
+                ...(PHONE ? { touchInertiaMultiplier: 0 } : {}),
                 wheelMultiplier: 1,
                 gestureOrientation: 'vertical',
             });
@@ -305,6 +316,43 @@ export function initLogoScroll(hero, modal) {
             scroller.remove();
             scroller = null;
         }
+    }
+    // (added after Lenis's own touch listeners, so that it runs after them)
+    let swipe = []; // where the finger was, over the last tenth of a second
+    const onSwipeStart = (e) => {
+        swipe =
+            e.touches.length === 1 &&
+            !e.target.closest(
+                'button, a, input, select, textarea, [role="dialog"]',
+            )
+                ? [[performance.now(), e.touches[0].clientY]]
+                : [];
+    };
+    const onSwipeMove = (e) => {
+        if (!swipe.length) return;
+        const now = performance.now();
+        swipe.push([now, e.touches[0].clientY]);
+        while (swipe.length > 2 && now - swipe[1][0] > 100) swipe.shift();
+    };
+    const onSwipeEnd = () => {
+        const [first, latest] = [swipe[0], swipe[swipe.length - 1]];
+        swipe = [];
+        if (!lenis || open() || !first || first === latest) return;
+        if (performance.now() - latest[0] > 80) return; // (held still before lifting: no throw)
+        const speed =
+            (first[1] - latest[1]) / Math.max(latest[0] - first[0], 16); // px a millisecond
+        const most = THROW_MAX * innerHeight;
+        const by = clamp(speed * THROW_MS, -most, most) * touchMul();
+        if (Math.abs(by) < 1) return;
+        lenis.scrollTo(lenis.targetScroll + by, {
+            programmatic: false,
+            lerp: SETTLE,
+        });
+    };
+    if (lenis && PHONE) {
+        addEventListener('touchstart', onSwipeStart, { passive: true });
+        addEventListener('touchmove', onSwipeMove, { passive: true });
+        addEventListener('touchend', onSwipeEnd, { passive: true });
     }
     if (lenis) {
         lenis.stop(); // (until the intro has finished)
@@ -636,6 +684,9 @@ export function initLogoScroll(hero, modal) {
         removeEventListener('touchmove', onTouchMove);
         removeEventListener('touchend', onTouchEnd);
         removeEventListener('touchcancel', onTouchEnd);
+        removeEventListener('touchstart', onSwipeStart);
+        removeEventListener('touchmove', onSwipeMove);
+        removeEventListener('touchend', onSwipeEnd);
         removeEventListener('keydown', onKey);
         removeEventListener('resize', onResize);
         removeEventListener('touchstart', shield, { capture: true });

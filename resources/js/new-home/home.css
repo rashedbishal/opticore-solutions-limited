@@ -336,6 +336,11 @@
               transition: opacity .3s ease; z-index: 0; }
     .oc-svc.on .oc-svc-icon, .oc-svc.on .oc-svc-label { opacity: 1; }
     .oc-svc.sel .oc-svc-label { font-weight: 700; }   /* the selected category's name */
+    /* weak phones (lite.js): solid glass, nothing blurred behind it */
+    .oc-lite .oc-headline { mix-blend-mode: normal; }
+    .oc-lite .lg-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.72); }
+    .oc-lite .oc-svc .lg-btn.oc-svc-btn { background-color: rgba(255,255,255,.1); }
+
     /* ---------- Brand story: headline, the rising curve and "friends" (initBrandStory) ---------- */
     .oc-story { position: absolute; inset: 0; pointer-events: none; }
     .oc-headline { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; text-align: center;

@@ -3,7 +3,8 @@
 // Shared by the reels and the video swarm (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { VIDEOS } from './shared.js';
+import { holdStill } from './lite.js';
+import { LITE, VIDEOS } from './shared.js';
 
 /**
  * The sample video clips, shared by the reels and the video swarm so each clip is decoded only once.
@@ -38,6 +39,7 @@ export function ocClipPool(list) {
         video.setAttribute('playsinline', '');
         video.preload = 'none'; // (the clips are fetched by load(), once the scroll is close to needing them)
         video.dataset.src = src;
+        if (LITE) holdStill(video);
         return video;
     });
     // A CMS video that cannot be loaded (its file missing on this server, a 403 or 404, a format the browser cannot

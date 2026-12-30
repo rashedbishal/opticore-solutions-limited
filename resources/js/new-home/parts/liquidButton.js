@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { PHONE, REDUCE } from '../shared.js';
+import { LITE, PHONE, REDUCE } from '../shared.js';
 
 /**
  * Water-droplet / jelly behaviour for a .lg-btn. The button stays anchored;
@@ -13,6 +13,7 @@ import { PHONE, REDUCE } from '../shared.js';
 // opts (all optional, Start Now uses none): round (a round button: a smaller margin around it for
 // its glass), icon (keep the button's own content, e.g. an icon, instead of splitting text into letters)
 export function initLiquidButton(button, backdrop, opts = {}) {
+    if (LITE) return () => {}; // (the page's plain CSS glass)
     const canvas = document.createElement('canvas');
     canvas.className = 'lg-glass';
     canvas.setAttribute('aria-hidden', 'true');

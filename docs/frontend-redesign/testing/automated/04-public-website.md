@@ -25,13 +25,13 @@ Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.
 |  ◐   | 4.2.5 | Read the Clients Success cards                                       | Their accessible text matches active Testimonials; visual fit of long quotes still needs checking                                                       | Playwright |
 |  ◐   | 4.2.6 | Switch off a testimonial or a video in the CMS, reload the home page | The spec creates and disables a CMS testimonial, but the live home payload does not include it; visibility after reload cannot pass until that is fixed | Playwright |
 
-## 4.3 Home page: Grow your business
+## 4.3 Home page: Grow with us
 
 Signed in as: visitor. Start at: /. Playwright file: `e2e/frontend/04-home.spec.ts`
 
 | Mark | Test  | Steps                                           | Must be true                                                                           | Tool       |
 | :--: | ----- | ----------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- |
-|  ◐   | 4.3.1 | Press GROW YOUR BUSINESS                        | The button grows over the whole screen, then the services page opens                   | Playwright |
+|  ◐   | 4.3.1 | Press GROW WITH US                              | The button grows over the whole screen, then the services page opens                   | Playwright |
 |  ◐   | 4.3.2 | On the services page, press a category          | Its sub services open; the address is /services/ and the category name; Back closes it | Playwright |
 |  ◐   | 4.3.3 | Open /services/company and /services/individual | Both lead to /services                                                                 | Playwright |
 |  ◐   | 4.3.4 | Press a service button on the film reel         | The services page opens with that service open                                         | Playwright |
