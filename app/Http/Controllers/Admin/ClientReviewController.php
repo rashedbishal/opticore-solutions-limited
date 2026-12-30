@@ -8,6 +8,7 @@ use App\Models\PortfolioSubCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -105,9 +106,12 @@ class ClientReviewController extends Controller
             ->distinct()
             ->pluck('sub_category_id');
 
-        foreach ($validated['order'] as $item) {
-            ClientReview::where('id', $item['id'])->update(['sort_order' => $item['sort_order']]);
-        }
+        // all or none: a failure half way must not leave the list half re-ordered
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['order'] as $item) {
+                ClientReview::where('id', $item['id'])->update(['sort_order' => $item['sort_order']]);
+            }
+        });
 
         $affectedSubCategoryIds->each(fn (int $id) => Cache::forget("hire-us.reviews.{$id}"));
 
