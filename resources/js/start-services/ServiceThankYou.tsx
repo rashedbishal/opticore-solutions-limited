@@ -5,6 +5,7 @@ import { Check } from 'lucide-react';
 import { ServicesUserMenu } from './ServicesUserMenu';
 import './start-services.css';
 import './detail.css';
+import { WaveBackdrop } from './WaveBackdrop';
 import './checkout.css';
 
 interface Props {
@@ -32,6 +33,7 @@ export default function ServiceThankYou({ payment }: Props) {
 
     return (
         <div className="osd osc">
+            <WaveBackdrop />
             <header className="osd-top">
                 <a href="/" className="osd-logo">
                     <img

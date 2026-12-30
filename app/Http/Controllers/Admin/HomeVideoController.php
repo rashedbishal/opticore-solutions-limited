@@ -158,6 +158,8 @@ class HomeVideoController extends Controller
      */
     private function checkKind(UploadedFile $file, string $list): string
     {
+        $this->mustBeVideoOrImage($file);
+
         if (! str_starts_with((string) $file->getMimeType(), 'image/')) {
             return HomeVideo::VIDEO;
         }
@@ -171,6 +173,21 @@ class HomeVideoController extends Controller
         }
 
         return HomeVideo::IMAGE;
+    }
+
+    /**
+     * What the file really is (read from its content, not its name) must be a video or a picture. Anything else, such
+     * as a text or playlist file, is refused before ffmpeg ever opens it.
+     */
+    private function mustBeVideoOrImage(UploadedFile $file): void
+    {
+        $mime = (string) $file->getMimeType();
+        $isMedia = (str_starts_with($mime, 'video/') || (str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml'))
+            || in_array($mime, ['application/mp4', 'application/x-matroska', 'application/ogg'], true);
+
+        if (! $isMedia) {
+            throw ValidationException::withMessages(['file' => 'Upload a video (MP4, MOV, WebM and similar) or, for the swarm, a picture (JPG, PNG, WebP, GIF). This file is neither.']);
+        }
     }
 
     private function keepUpload(UploadedFile $file): string

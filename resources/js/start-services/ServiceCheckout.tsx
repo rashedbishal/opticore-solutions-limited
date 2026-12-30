@@ -19,6 +19,7 @@ import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
 import './start-services.css';
 import './detail.css';
+import { WaveBackdrop } from './WaveBackdrop';
 import './checkout.css';
 
 interface Item {
@@ -470,6 +471,7 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
 
     return (
         <div className="osd osc">
+            <WaveBackdrop />
             <header className="osd-top">
                 <a href="/" className="osd-logo">
                     <img
