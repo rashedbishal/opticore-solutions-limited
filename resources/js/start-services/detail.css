@@ -680,7 +680,9 @@
     background: var(--cloud);
 }
 
-.osd-slides {
+/* said more exactly than Swiper's own `.swiper { position: relative }`: coming from another page, its stylesheet
+   loads after this one, and the large picture was left with no height */
+.osd-stage > .osd-slides {
     position: absolute;
     inset: 0;
 }

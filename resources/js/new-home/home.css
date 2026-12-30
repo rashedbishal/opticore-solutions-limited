@@ -338,6 +338,8 @@
     .oc-svc.sel .oc-svc-label { font-weight: 700; }   /* the selected category's name */
     /* weak phones (lite.js): solid glass, nothing blurred behind it */
     .oc-lite .oc-headline { mix-blend-mode: normal; }
+    .oc-lite .oc-cue-off * { animation-play-state: paused; }
+    .oc-lite .oc-glow { animation: none; }   /* (an endless change inside the logo's SVG repaints all of it, every frame) */
     .oc-lite .lg-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.72); }
     .oc-lite .oc-svc .lg-btn.oc-svc-btn { background-color: rgba(255,255,255,.1); }
 

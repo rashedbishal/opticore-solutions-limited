@@ -332,6 +332,11 @@ export function initLogoReels(icon) {
         const f = st ? st.f : 0;
         canvas.style.visibility = underCover(f) ? 'hidden' : '';
         if (underCover(f)) return;
+        // (weak phones: they fade away as the ball starts to grow, instead of being redrawn under it)
+        const giveWay = LITE && f > 206;
+        canvas.style.transition = LITE ? 'opacity .25s' : '';
+        canvas.style.opacity = giveWay ? '0' : '';
+        if (giveWay) return;
         const want = f >= ENTER_AT;
         const visible = canvas.dataset.on && geo && geo.alpha > 0.1;
         if (!visible) pinned = -1; // (scrolled away: a touched reel is let go)

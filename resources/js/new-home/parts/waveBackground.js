@@ -16,9 +16,12 @@ export function initWaveBackground(
     canvas,
     {
         fps = LITE ? 24 : 0,
-        // (weak phones: held still while the purple covers them; the curve then shows that one picture)
-        paused = () =>
-            underCover(document.querySelector('.oc-icon')?.logoState?.f ?? 0),
+        // (weak phones: held still while the ball grows and while the purple covers them; the curve then shows
+        // that one picture)
+        paused = () => {
+            const f = document.querySelector('.oc-icon')?.logoState?.f ?? 0;
+            return underCover(f) || (LITE && f > 206 && f < 246);
+        },
     } = {},
 ) {
     // (weak phones draw every other frame or so, or hold the waves still, and the brand story copies them in

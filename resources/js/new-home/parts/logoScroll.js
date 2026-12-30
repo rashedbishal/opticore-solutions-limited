@@ -8,7 +8,9 @@ import {
     LOGO_EXTRA_FRAMES,
     CLIENT_CASES,
     CLIENT_CARD_FRAMES,
+    LITE,
 } from '../shared.js';
+import { createGrowBall } from './growBall.js';
 
 /**
  * Scroll-driven logo animation, following the reference video frame by frame (measured from it).
@@ -29,6 +31,7 @@ export function initLogoScroll(hero, modal) {
     const ball = mark.querySelector('.oc-ball'),
         follow = mark.querySelector('.oc-follow');
     const cone = mark.querySelector('.oc-cone');
+    const growBall = LITE ? createGrowBall(hero) : null; // (weak phones: see growBall.js)
 
     // ---- the video's tracks, sampled every 5 frames (frame 0 to 205, 30 fps) ----
     // zoom: 0 = the logo where it rests, 1 = large at the lower right (frames 0-50)
@@ -542,16 +545,23 @@ export function initLogoScroll(hero, modal) {
                 Math.hypot(vw - cxs, vh - cys),
             );
             const scale = Math.pow((far * 1.03) / (146 * k), g); // 146: the ball's radius
-            grow = ` translate(128px, -16px) scale(${scale.toFixed(4)}) translate(-128px, 16px)`;
-        }
+            if (growBall)
+                growBall.show(
+                    cxs - (box.left - pageBox.left),
+                    cys - (box.top - pageBox.top),
+                    146 * k * scale,
+                );
+            else
+                grow = ` translate(128px, -16px) scale(${scale.toFixed(4)}) translate(-128px, 16px)`;
+        } else growBall?.hide();
         ball.style.transform =
-            (shift || g > 0 ? shift || 'translate(0px, 0px)' : '') + grow; // it moves, its light stays put
+            (shift || grow ? shift || 'translate(0px, 0px)' : '') + grow; // it moves, its light stays put
         follow.style.transform = ball.style.transform;
         // during the zoom the cone turns into clear glass (drawn by initConeGlass): the coloured cone
         // fades out as the glass fades in; both fade away while the ball grows
         const z0 = icon.coneGlassReady ? clamp(f / 48) : 0,
             glassy = z0 * z0 * (3 - 2 * z0);
-        const coneLeft = (1 - glassy) * (1 - g);
+        const coneLeft = (1 - glassy) * (growBall ? 1 : 1 - g); // (there the circle covers it instead)
         cone.style.opacity = coneLeft < 0.999 ? coneLeft.toFixed(3) : '';
         icon.logoState = { f, x, y, r, spin }; // (read by the reels each frame)
         icon.coneGlass = {
@@ -692,6 +702,7 @@ export function initLogoScroll(hero, modal) {
         removeEventListener('touchstart', shield, { capture: true });
         if (modalWatch) modalWatch.disconnect();
         if (lenis) lenis.destroy();
+        growBall?.remove();
         if (scroller) scroller.remove();
         progress = target = 0;
         draw();

@@ -9,6 +9,7 @@ import {
     SELECTED_CATEGORY,
     SERVICE_BUTTONS,
     cleanups,
+    LITE,
 } from '../shared.js';
 import { initLiquidButton } from './liquidButton.js';
 
@@ -383,7 +384,9 @@ export function initServiceIcons(icon, backdrop) {
         }
         if (f < 205.01) layout(st); // (still settling: they move with it)
         // the growing centre circle covers them: hide whatever lies inside it
-        const ballEl = icon.querySelector('.oc-ball');
+        const ballEl =
+            icon.parentElement.querySelector('.oc-grow') || // (weak phones: see growBall.js)
+            icon.querySelector('.oc-ball');
         const b = ballEl && f > 205.01 ? ballEl.getBoundingClientRect() : null;
         const pageBox = page.getBoundingClientRect();
         items.forEach((it) => {
@@ -403,7 +406,8 @@ export function initServiceIcons(icon, backdrop) {
                 R = b.width / 2;
             const far = Math.hypot(it.x - cx, it.y - cy);
             const reach = it.d * 1.6; // the button with its label below it
-            if (far + reach < R) {
+            // (weak phones: each goes whole as the circle reaches it, with no mask to repaint every step)
+            if (LITE ? far < R + it.d / 2 : far + reach < R) {
                 // wholly covered: put it to sleep
                 if (!it.covered) {
                     it.covered = true;
@@ -417,7 +421,7 @@ export function initServiceIcons(icon, backdrop) {
                 it.wrap.style.visibility = '';
                 if (it.wrap.classList.contains('on')) it.btn.style.opacity = '';
             }
-            if (far - reach * 2 > R) {
+            if (LITE || far - reach * 2 > R) {
                 // well clear of it
                 if (it.wrap.style.maskImage)
                     it.wrap.style.webkitMaskImage = it.wrap.style.maskImage =
