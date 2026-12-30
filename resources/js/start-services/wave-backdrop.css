@@ -30,3 +30,12 @@
     isolation: isolate;
     background: transparent;
 }
+
+/*
+ * Said again more exactly: the page styles can load after this file and would
+ * paint their white back, around the footer on /services too.
+ */
+.osd:has(> .osw),
+.osl-bento .osd.osl-foot {
+    background: transparent;
+}

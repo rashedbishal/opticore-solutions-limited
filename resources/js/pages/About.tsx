@@ -74,19 +74,6 @@ export default function About() {
                             increasingly competitive marketplace.
                         </p>
                         <p>
-                            Since our founding in 2024, we have partnered with
-                            businesses across multiple industries, delivering
-                            solutions in graphic design, video production, 3D
-                            visualization, digital marketing, and web
-                            development.
-                        </p>
-                        <p>
-                            We believe exceptional creative work should do more
-                            than look impressive. It should build trust,
-                            strengthen market positioning, and contribute
-                            directly to business objectives.
-                        </p>
-                        <p>
                             Our commitment remains clear: deliver quality,
                             embrace innovation, and create measurable value for
                             every client we serve.

@@ -482,6 +482,51 @@
     }
     @keyframes oc-cue-breathe { 50% { opacity: .5; } }
 
+    /* touch screens: the same invitation as a finger that presses and swipes up */
+    .oc-cue-gesture, .oc-cue-by-touch { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      .oc-cue-glass, .oc-cue-by-wheel { display: none; }
+      .oc-cue-by-touch { display: block; }
+      .oc-cue-gesture { display: flex; flex-direction: column; align-items: center; height: 68px; }
+    }
+    .oc-cue-gesture svg { display: block; overflow: visible; fill: none; stroke: currentColor;
+                          stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .oc-cue-arrow { width: 22px; height: 11px; color: #7c28ea; animation: oc-cue-arrow 2s ease-in-out infinite; }
+    .oc-cue-hand { position: relative; width: 38px; height: 38px; margin: 19px 0 0 4px;
+                   animation: oc-cue-swipe 2s cubic-bezier(.55, 0, .25, 1) infinite; }
+    .oc-cue-hand svg { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 4px 6px rgba(60, 30, 140, .3)); }
+    .oc-cue-gesture .oc-cue-skin { fill: #fff; }
+    .oc-cue-touch {                       /* the press, around the fingertip */
+      position: absolute; left: 43.3%; top: 18%; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+      border-radius: 50%; background: rgba(124, 40, 234, .28); box-shadow: 0 0 10px 2px rgba(150, 60, 255, .35);
+      animation: oc-cue-touch 2s ease-out infinite;
+    }
+    @keyframes oc-cue-swipe {
+      0%       { transform: translateY(4px)   scale(1.06); opacity: 0; }
+      15%      { transform: translateY(0)     scale(1);    opacity: 1; }
+      30%      { transform: translateY(0)     scale(.96); }
+      68%      { transform: translateY(-17px) scale(.96);  opacity: 1; }
+      90%,100% { transform: translateY(-19px) scale(1.04); opacity: 0; }
+    }
+    @keyframes oc-cue-touch {
+      0%, 10%  { transform: scale(1.7); opacity: 0; }
+      28%      { transform: scale(1);   opacity: 1; }
+      68%      { transform: scale(.8);  opacity: .8; }
+      85%,100% { transform: scale(1.3); opacity: 0; }
+    }
+    @keyframes oc-cue-arrow {
+      0%, 25%  { transform: translateY(5px); opacity: .25; }
+      70%      { transform: translateY(0);   opacity: 1; }
+      100%     { transform: translateY(-3px); opacity: .25; }
+    }
+    /* reduced motion: the hand rests, rising only a little */
+    @media (prefers-reduced-motion: reduce) {
+      .oc-cue-hand { animation: oc-cue-lift 3s ease-in-out infinite; }
+      .oc-cue-touch { animation: none; }
+      .oc-cue-arrow { animation: oc-cue-breathe 3s ease-in-out infinite; }
+    }
+    @keyframes oc-cue-lift { 50% { transform: translateY(-5px); } }
+
   
 
     /* ---------- the hovered reel's title and description (top left) ---------- */

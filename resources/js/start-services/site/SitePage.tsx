@@ -3,10 +3,9 @@
  * the services pages' header and footer around one column of content.
  */
 import type { ReactNode } from 'react';
-import { Link } from '@inertiajs/react';
-import { ArrowUpRight } from 'lucide-react';
 import { PayFooter } from '../PayFooter';
 import { ServicesUserMenu } from '../ServicesUserMenu';
+import { useContentFade } from '../useContentFade';
 import { useSmoothScroll } from '../useSmoothScroll';
 import { WaveBackdrop } from '../WaveBackdrop';
 import '../start-services.css';
@@ -15,6 +14,7 @@ import './site.css';
 
 export function SitePage({ children }: { children: ReactNode }) {
     useSmoothScroll();
+    useContentFade();
 
     return (
         <div className="osd osp">
@@ -30,10 +30,6 @@ export function SitePage({ children }: { children: ReactNode }) {
                     />
                 </a>
                 <div className="osd-actions">
-                    <Link href="/services" className="osd-back">
-                        Our services
-                        <ArrowUpRight aria-hidden="true" />
-                    </Link>
                     <ServicesUserMenu />
                 </div>
             </header>

@@ -10,10 +10,15 @@
 
 /* room for the sticky header when jumping to a heading or a focused control */
 :root:has(.osd-top) {
-    scroll-padding-top: 5em;
+    scroll-padding-top: calc(clamp(2.75rem, 8dvh, 11rem) + 2em);
 }
 
 .osd {
+    /* the header's height, the space above it included */
+    --header: calc(
+        clamp(2.75rem, 8dvh, 11rem) +
+            max(clamp(0.4rem, 1vmin, 0.875rem), env(safe-area-inset-top))
+    );
     overflow-x: clip;
     --navy: #080b3a;
     --autofill-text: #080b3a;
@@ -69,13 +74,18 @@
     height: 1.1em;
 }
 
-.osd-top,
 .osd-main {
     width: min(100%, 68em);
     margin: 0 auto;
 }
 
+/*
+ * The header is the same as on /services (.osl-head in start-services.css): the
+ * window's whole width, so the logo is out at the edge, at the same size.
+ */
 .osd-top {
+    --gap: clamp(0.4rem, 1vmin, 0.875rem);
+    --side: clamp(0.25rem, 1vw, 1rem);
     position: sticky;
     top: 0;
     z-index: 20;
@@ -84,22 +94,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75em;
-    padding: max(1em, env(safe-area-inset-top)) 0 0.5em;
-}
-
-/* the header's white ground and line, the whole width of the window */
-.osd-top::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0 calc(50% - 50vw);
-    border-bottom: 1px solid var(--edge);
-    background: #fff;
+    box-sizing: border-box;
+    min-height: var(--header);
+    /* out past the page's own side padding, to the edges of the window */
+    margin: 0 calc(-1 * max(1.25em, env(safe-area-inset-right))) 0
+        calc(-1 * max(1.25em, env(safe-area-inset-left)));
+    padding: max(var(--gap), env(safe-area-inset-top))
+        calc(max(var(--gap), env(safe-area-inset-right)) + var(--side)) 0
+        calc(max(var(--gap), env(safe-area-inset-left)) + var(--side));
 }
 
 .osd-logo {
     display: flex;
-    height: 2.5em;
+    height: calc(clamp(2.75rem, 8dvh, 11rem) * 0.66);
 }
 
 .osd-logo img {
@@ -958,13 +965,33 @@
     border-top: 1px solid #cdd2e0;
 }
 
-.osd-year {
+/* the small print ends the footer */
+.osd .osd-year {
+    margin-top: 1.8em;
+    padding-top: 1.2em;
+    border-top: 1px solid #cdd2e0;
     color: var(--slate);
+    font-size: max(0.85em, 12px);
+    text-align: center;
 }
 
 .osd .osd-where {
     color: var(--slate);
     font-size: max(0.85em, 12px);
+}
+
+.osd .osd-where {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5em;
+}
+
+.osd .osd-where svg {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    margin-top: 0.15em;
+    color: var(--blue);
 }
 
 .osd .osd-where:first-of-type {
@@ -1113,6 +1140,10 @@
     display: none;
 }
 
+.osd .osd-row nav svg {
+    display: none;
+}
+
 /*
  * Phones: one centred column in reading order (logo, social logos, pages, ways to
  * reach us, payment) with the small print last. The two rows are dissolved so
@@ -1150,21 +1181,42 @@
         font-size: max(0.9em, 12px);
     }
 
+    /* the pages: one white bar of four, an icon over each name */
     .osd .osd-row nav ul {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5em;
-    }
-
-    .osd .osd-row nav li a {
-        width: 100%;
-        min-height: 3.2em;
-        border-radius: 1em;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        padding: 0.35em;
+        border-radius: 1.2em;
         background: #fff;
     }
 
     .osd .osd-row nav li {
         display: block;
+    }
+
+    .osd .osd-row nav li a {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.35em;
+        width: 100%;
+        min-width: 0;
+        min-height: 3.9em;
+        border-radius: 0.9em;
+        font-size: max(0.9em, 12px);
+        white-space: nowrap;
+    }
+
+    .osd .osd-row nav li a:is(:active, :hover) {
+        background: var(--cloud);
+    }
+
+    .osd .osd-row nav svg {
+        display: block;
+        width: 1.4em;
+        height: 1.4em;
+        color: var(--blue);
     }
 
     .osd .osd-row ul.osd-reach {
@@ -1174,6 +1226,7 @@
     }
 
     .osd .osd-where {
+        justify-content: center;
         max-width: 24em;
         margin-top: 0.8em;
     }
@@ -1185,6 +1238,7 @@
 
     .osd .osd-pay {
         width: 100%;
+        margin: 0 auto;
     }
 
     .osd-pay > span {
@@ -1204,9 +1258,11 @@
         font-size: max(0.85em, 12px);
     }
 
-    .osd-legal .osd-year {
-        order: 1;
-        justify-content: center;
+    .osd .osd-year {
+        order: 2;
         width: 100%;
+        margin-top: 0.6em;
+        padding-top: 0;
+        border-top: 0;
     }
 }
