@@ -185,9 +185,6 @@ class ServiceController extends Controller
     }
 
     /**
-     * @return array<int, array{id: int, label: string}>
-     */
-    /**
      * Every sub category with the id of its category, for the pickers.
      *
      * @return list<array{id: int, name: string, category_id: int}>
@@ -215,6 +212,9 @@ class ServiceController extends Controller
         return $validated;
     }
 
+    /**
+     * @return array<int, array{id: int, label: string}>
+     */
     private function categories(): array
     {
         return Category::query()->orderBy('sort_order')->orderBy('label')->get(['id', 'label'])

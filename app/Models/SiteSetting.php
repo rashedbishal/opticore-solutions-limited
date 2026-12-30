@@ -15,6 +15,9 @@ class SiteSetting extends Model
      */
     public const CACHE_KEY = 'site-settings.current';
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['show_reviews' => false];
+
     protected $fillable = [
         'contact_email',
         'phone_usa',
@@ -125,5 +128,15 @@ class SiteSetting extends Model
             'socialPinterest' => $this->social_pinterest,
             'socialTiktok' => $this->social_tiktok,
         ];
+    }
+
+    /**
+     * `show_reviews` is deliberately not fillable: only Admin\WebsiteSettingsController::reviews() (mother admin) sets it.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['show_reviews' => 'boolean'];
     }
 }

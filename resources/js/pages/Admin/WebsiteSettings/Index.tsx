@@ -1,6 +1,6 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
-import { Mail, MapPin, Share2 } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { Mail, MapPin, MessageSquareQuote, Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
@@ -43,6 +43,8 @@ interface SiteSettingData {
 
 interface Props {
     settings: SiteSettingData;
+    canSwitchReviews?: boolean;
+    showReviews?: boolean;
 }
 
 const INPUT =
@@ -107,7 +109,11 @@ const SOCIAL_FIELDS = [
     },
 ];
 
-export default function WebsiteSettingsIndex({ settings }: Props) {
+export default function WebsiteSettingsIndex({
+    settings,
+    canSwitchReviews = false,
+    showReviews = false,
+}: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, put, processing } = useForm({
         contact_email: settings.contact_email ?? '',
@@ -159,6 +165,40 @@ export default function WebsiteSettingsIndex({ settings }: Props) {
                         About page credentials →
                     </Link>
                 </div>
+
+                {canSwitchReviews && (
+                    <div className={CARD}>
+                        <div className={CARD_ACCENT} />
+                        <h2 className={SECTION_TITLE}>
+                            <MessageSquareQuote className="h-4 w-4 text-violet-400" />{' '}
+                            Client reviews on the website
+                        </h2>
+                        <p className="mb-4 text-sm text-white/60">
+                            Shows a &ldquo;What clients say&rdquo; section below
+                            Questions on every sub category page, with the
+                            reviews of that sub category (set in Review
+                            Control). A page with no reviews shows nothing. Only
+                            the mother admin can change this.
+                        </p>
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={showReviews}
+                            onClick={() =>
+                                router.put(
+                                    '/admin/website-settings/reviews',
+                                    { show_reviews: !showReviews },
+                                    { preserveScroll: true },
+                                )
+                            }
+                            className={QUIET}
+                        >
+                            {showReviews
+                                ? 'Shown: click to hide the reviews'
+                                : 'Hidden: click to show the reviews'}
+                        </button>
+                    </div>
+                )}
 
                 <div className={CARD}>
                     <div className={CARD_ACCENT} />

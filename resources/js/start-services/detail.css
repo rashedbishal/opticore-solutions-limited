@@ -1007,3 +1007,70 @@
 .osd-faq p {
     margin: 0.7em 0 0;
 }
+
+/* What clients say (CMS: Website settings > show client reviews): white cards like the rest of the page */
+.osd-reviews {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19em), 1fr));
+    gap: 1em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.osd-reviews li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    min-width: 0;
+    padding: 1.3em;
+    border: 2px solid var(--edge);
+    border-radius: 1.2em;
+    background: #fff;
+}
+
+.osd-stars {
+    display: flex;
+    gap: 0.15em;
+    margin: 0;
+}
+
+.osd-stars svg.lucide {
+    width: 1.1em;
+    height: 1.1em;
+    color: #c7ccdc;
+}
+
+.osd-stars svg.lucide[data-on] {
+    color: #f5a623;
+    fill: #f5a623;
+}
+
+.osd-reviews blockquote {
+    flex: 1;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.osd-reviews footer {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+}
+
+.osd-reviews footer img {
+    width: 2.7em;
+    height: 2.7em;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.osd-reviews footer span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.osd-reviews footer small {
+    color: var(--slate);
+}

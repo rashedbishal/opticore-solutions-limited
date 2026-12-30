@@ -19,7 +19,23 @@ class WebsiteSettingsController extends Controller
     {
         return Inertia::render('Admin/WebsiteSettings/Index', [
             'settings' => SiteSetting::current(),
+            // the reviews switch is the mother admin's alone
+            'canSwitchReviews' => (bool) auth('admin')->user()?->isMotherAdmin(),
+            'showReviews' => SiteSetting::current()->show_reviews,
         ]);
+    }
+
+    /** Shows or hides the "What clients say" section on every sub category page. Mother admin only. */
+    public function reviews(Request $request): RedirectResponse
+    {
+        abort_unless(auth('admin')->user()?->isMotherAdmin(), 403);
+
+        $validated = $request->validate(['show_reviews' => ['required', 'boolean']]);
+
+        SiteSetting::current()->forceFill(['show_reviews' => $validated['show_reviews']])->save();
+        SiteSetting::forgetCache();
+
+        return back()->with('success', $validated['show_reviews'] ? 'Client reviews are now shown on the sub category pages.' : 'Client reviews are now hidden.');
     }
 
     public function update(Request $request): RedirectResponse
@@ -30,17 +46,17 @@ class WebsiteSettingsController extends Controller
             'phone_bangladesh' => ['nullable', 'string', 'max:50'],
             'whatsapp_number' => ['nullable', 'string', 'max:32', 'regex:/^[+0-9\s\-()]*$/'],
             'address_usa' => ['nullable', 'string', 'max:1000'],
-            'address_usa_map_url' => ['nullable', 'url', 'max:500'],
+            'address_usa_map_url' => ['nullable', 'url:http,https', 'max:500'],
             'address_bangladesh' => ['nullable', 'string', 'max:1000'],
-            'address_bangladesh_map_url' => ['nullable', 'url', 'max:500'],
-            'social_facebook' => ['nullable', 'url', 'max:500'],
-            'social_x' => ['nullable', 'url', 'max:500'],
-            'social_instagram' => ['nullable', 'url', 'max:500'],
-            'social_linkedin' => ['nullable', 'url', 'max:500'],
-            'social_youtube' => ['nullable', 'url', 'max:500'],
-            'social_behance' => ['nullable', 'url', 'max:500'],
-            'social_pinterest' => ['nullable', 'url', 'max:500'],
-            'social_tiktok' => ['nullable', 'url', 'max:500'],
+            'address_bangladesh_map_url' => ['nullable', 'url:http,https', 'max:500'],
+            'social_facebook' => ['nullable', 'url:http,https', 'max:500'],
+            'social_x' => ['nullable', 'url:http,https', 'max:500'],
+            'social_instagram' => ['nullable', 'url:http,https', 'max:500'],
+            'social_linkedin' => ['nullable', 'url:http,https', 'max:500'],
+            'social_youtube' => ['nullable', 'url:http,https', 'max:500'],
+            'social_behance' => ['nullable', 'url:http,https', 'max:500'],
+            'social_pinterest' => ['nullable', 'url:http,https', 'max:500'],
+            'social_tiktok' => ['nullable', 'url:http,https', 'max:500'],
             // the Mushak-6.3 tax invoice: the company's BIN is 13 digits (9 or more are accepted)
             'bin' => ['nullable', 'string', 'regex:/^[0-9]{9,13}$/'],
             'legal_name' => ['nullable', 'string', 'max:255'],

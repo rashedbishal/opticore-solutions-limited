@@ -7,7 +7,7 @@ import type { Service } from './data';
 import type { Work } from './Gallery';
 import type { SearchGroup } from './Search';
 import { Link } from '@inertiajs/react';
-import { Check, Clock } from 'lucide-react';
+import { Check, Clock, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Art } from './art';
 import { themeOf } from './data';
@@ -45,6 +45,14 @@ interface Props {
         faqs: { question: string; answer: string }[];
     };
     steps: { name: string; line: string }[];
+    /** What clients say: empty while the CMS switch (Website settings) is off, or when there are none. */
+    reviews?: {
+        name: string;
+        type: string;
+        rating: number;
+        comment: string;
+        image: string | null;
+    }[];
     gallery: Work[];
     search: SearchGroup[];
 }
@@ -72,6 +80,7 @@ export default function ServiceDetail({
     steps,
     gallery,
     search,
+    reviews = [],
 }: Props) {
     const base = '/services';
     useEffect(() => reportPath(), []);
@@ -232,6 +241,58 @@ export default function ServiceDetail({
                                 </details>
                             ))}
                         </div>
+                    </section>
+                )}
+
+                {reviews.length > 0 && (
+                    <section id="reviews" aria-labelledby="osd-reviews-title">
+                        <div className="osd-head">
+                            <h2 id="osd-reviews-title">What clients say</h2>
+                        </div>
+                        <ul className="osd-reviews">
+                            {reviews.map((review, index) => (
+                                <li key={`${review.name}-${index}`}>
+                                    <p
+                                        className="osd-stars"
+                                        role="img"
+                                        aria-label={`${review.rating} out of 5 stars`}
+                                    >
+                                        {[1, 2, 3, 4, 5].map((star) => (
+                                            <Star
+                                                key={star}
+                                                aria-hidden="true"
+                                                data-on={
+                                                    star <= review.rating ||
+                                                    undefined
+                                                }
+                                            />
+                                        ))}
+                                    </p>
+                                    <blockquote>{review.comment}</blockquote>
+                                    <footer>
+                                        {review.image && (
+                                            <img
+                                                src={review.image}
+                                                alt=""
+                                                width={44}
+                                                height={44}
+                                                loading="lazy"
+                                                decoding="async"
+                                                onError={(event) => {
+                                                    event.currentTarget.hidden = true;
+                                                }}
+                                            />
+                                        )}
+                                        <span>
+                                            <strong>{review.name}</strong>
+                                            {review.type && (
+                                                <small>{review.type}</small>
+                                            )}
+                                        </span>
+                                    </footer>
+                                </li>
+                            ))}
+                        </ul>
                     </section>
                 )}
 
