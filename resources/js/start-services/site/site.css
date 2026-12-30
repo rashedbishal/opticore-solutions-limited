@@ -3,6 +3,9 @@
  * type, tiles and colours. Classes are prefixed osp; no html/body/@theme rules.
  */
 .osp {
+    /* brand: Optic Blue, Core Purple and the gradient, for accents only */
+    --optic: #13a9e9;
+    --purple: #7925e8;
     --tile-gap: clamp(0.5rem, 1.2vmin, 1rem);
     --radius: clamp(0.9rem, 2vmin, 1.5rem);
 }
@@ -13,6 +16,10 @@
 
 .osp-hero {
     padding-top: 1em;
+}
+
+.osp-hero .osp-stroke {
+    margin: -0.6em 0 1.4em;
 }
 
 .osp .osp-hero h1 {
@@ -26,9 +33,9 @@
     font-size: 1.2em;
 }
 
-/* the site's `overflow-x: hidden` on these wrappers would stop the contents list sticking */
-:root:has(.osp) :is(body, #app) {
-    overflow: clip visible;
+/* brand Slate Grey for text on white (the footer keeps its own, darker on grey) */
+.osp .osd-main {
+    --slate: #68718a;
 }
 
 /* ---------- tiles ---------- */
@@ -81,17 +88,15 @@
     margin-bottom: 1em !important;
 }
 
-.osp-ask {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5em;
-    padding: 2.2em;
-}
-
-.osp .osp-ask h2 {
-    font-size: 1.9em;
+/* a pen stroke under a heading */
+.osp-stroke {
+    display: block;
+    width: min(100%, 13em);
+    margin: 0.3em 0 1em;
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 3;
+    stroke-linecap: round;
 }
 
 .osp .osp-button {
@@ -207,7 +212,12 @@
     text-decoration: none;
 }
 
+.osp-reach a svg {
+    color: var(--blue);
+}
+
 .osp-reach a:hover {
+    color: var(--blue);
     text-decoration: underline;
 }
 
@@ -217,17 +227,109 @@
 
 .osp-reach b {
     display: block;
-    color: #fff;
+    color: var(--navy);
     font-weight: 600;
+}
+
+.osp .osp-reach h2 {
+    margin-bottom: 0.6em;
+    font-size: 1.35em;
+}
+
+.osp .osp-contact h2 {
+    font-size: 1.35em;
+}
+
+.osp .osp-offices {
+    margin: 0;
+}
+
+.osp-visit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8em;
+    margin-bottom: 1em;
+}
+
+/* the map in one frame, the address on a white card laid over it */
+.osp-mapbox {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: #fff;
 }
 
 .osp-map {
     display: block;
     width: 100%;
-    height: 20em;
+    height: clamp(18em, 60vh, 30em);
     border: 0;
-    border-radius: var(--radius);
     background: var(--cloud);
+    /* quieter than Google's own colours, so it sits with the page */
+    filter: grayscale(0.55) contrast(0.95);
+    transition: filter 0.4s;
+}
+
+.osp-mapbox:hover .osp-map,
+.osp-mapbox:focus-within .osp-map {
+    filter: none;
+}
+
+.osp-place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em 1em;
+    padding: 1em 1.2em;
+    background: #fff;
+    font-size: max(0.85em, 12px);
+}
+
+.osp-place > div {
+    flex: 1 1 12em;
+}
+
+.osp-place b {
+    display: block;
+    font-weight: 600;
+}
+
+.osp-place p {
+    color: var(--slate);
+    line-height: 1.45;
+}
+
+.osp .osp-place .osp-button {
+    min-height: 2.75rem;
+    padding: 0 1.1em;
+}
+
+/* on wider screens a small card in the corner, gone while the map is being used */
+@media (min-width: 900px) {
+    .osp-place {
+        position: absolute;
+        top: 0.8em;
+        left: 0.8em;
+        display: grid;
+        justify-items: start;
+        width: min(17em, 40%);
+        border-radius: 1em;
+        box-shadow: 0 0.6em 1.8em rgb(8 11 58 / 0.14);
+        transition:
+            opacity 0.25s,
+            translate 0.25s,
+            visibility 0.25s;
+    }
+
+    .osp-mapbox[data-exploring] .osp-place {
+        visibility: hidden;
+        opacity: 0;
+        translate: 0 -0.6em;
+    }
 }
 
 @media (min-width: 900px) {
@@ -236,19 +338,80 @@
     }
 }
 
+/* the form on Cloud Grey, the ways to reach us on Midnight Navy */
+.osp-contact > section,
+.osp-reach {
+    padding: clamp(1.4em, 3.5vw, 2.4em);
+    border-radius: var(--radius);
+}
+
+.osp-contact > section {
+    background: var(--cloud);
+}
+
+/* darker slate on grey */
+.osp .osp-contact > section :is(.osp-count, .osp-sent p) {
+    color: #5a627a;
+}
+
+.osp-side .osp-reach {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osp .osp-reach :is(b, h2) {
+    color: #fff;
+}
+
+.osp-reach p {
+    color: #c4c9e6;
+}
+
+.osp-reach a svg {
+    box-sizing: content-box;
+    padding: 0.6em;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+    color: #35d0f5;
+}
+
+.osp .osp-reach a:hover {
+    color: #35d0f5;
+}
+
+.osp-reach a:hover svg {
+    color: #35d0f5;
+}
+
+/* the blog's category tabs, smaller; the press area stays comfortable */
+.osp .osp-filter:not(.osp-offices) button {
+    position: relative;
+    min-height: 2.25em;
+    padding: 0 0.95em;
+    font-size: max(0.85em, 12px);
+}
+
+.osp .osp-filter:not(.osp-offices) button::after {
+    content: '';
+    position: absolute;
+    inset: -0.2em;
+}
+
 /* ---------- FAQ ---------- */
 .osp-narrow {
     width: min(100%, 48em);
 }
 
 .osp-faq details {
-    padding: 0 1.4em;
-    border-radius: var(--radius);
-    background: var(--cloud);
+    border-top: 1px solid var(--edge);
 }
 
-.osp-faq details + details {
-    margin-top: var(--tile-gap);
+.osp-faq details:last-child {
+    border-bottom: 1px solid var(--edge);
+}
+
+.osp-faq summary:hover {
+    color: var(--blue);
 }
 
 .osp-faq summary {
@@ -268,6 +431,7 @@
 }
 
 .osp-faq summary svg {
+    color: var(--blue);
     transition: rotate 0.25s;
 }
 
@@ -312,9 +476,6 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--cloud);
     color: inherit;
     text-decoration: none;
 }
@@ -323,6 +484,8 @@
     display: block;
     width: 100%;
     aspect-ratio: 16 / 10;
+    border-radius: var(--radius);
+    background: var(--cloud);
     object-fit: cover;
 }
 
@@ -331,7 +494,7 @@
     flex: 1;
     flex-direction: column;
     gap: 0.5em;
-    padding: 1.3em;
+    padding: 1em 0 1.4em;
 }
 
 .osp .osp-post h2 {
@@ -352,40 +515,140 @@
     text-align: center;
 }
 
+/* the post keeps a comfortable line length, picture included; related posts stand beside it */
+.osp-story {
+    display: grid;
+    align-items: start;
+    gap: 3em;
+}
+
 .osp-article {
-    width: min(100%, 46em);
-    margin: 0 auto;
+    width: min(100%, 40em);
+    min-width: 0;
     overflow-wrap: anywhere;
 }
 
 .osp .osp-article h1 {
+    margin: 0.25em 0 0.45em;
     font-size: clamp(2em, 5vw, 3.2em);
 }
 
-.osp .osp-article > a {
-    display: inline-flex;
+.osp .osp-backlink {
+    display: flex;
+    width: fit-content;
     align-items: center;
     gap: 0.4em;
     min-height: 2.75em;
+    margin-bottom: 1em;
     color: var(--slate);
     text-decoration: none;
+}
+
+.osp .osp-backlink:hover {
+    color: var(--blue);
 }
 
 .osp-cover {
     display: block;
     width: 100%;
-    margin: 1.6em 0;
+    aspect-ratio: 16 / 9;
+    margin: 0 0 1.6em;
     border-radius: var(--radius);
+    background: var(--cloud);
     object-fit: cover;
+}
+
+.osp .osp-related h2 {
+    margin-bottom: 0.8em;
+    font-size: 1.25em;
+}
+
+.osp-related li + li {
+    margin-top: 1.2em;
+}
+
+.osp .osp-related a {
+    display: grid;
+    grid-template-columns: 6.5em minmax(0, 1fr);
+    align-items: center;
+    gap: 1em;
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.osp-related img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.8em;
+    background: var(--cloud);
+    object-fit: cover;
+}
+
+.osp-related b {
+    display: block;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.osp .osp-related a:hover b {
+    color: var(--blue);
+}
+
+@media (min-width: 900px) {
+    .osp-story {
+        grid-template-columns: minmax(0, 40em) minmax(0, 1fr);
+    }
+
+    .osp-related {
+        position: sticky;
+        top: 6em;
+    }
+}
+
+.osp .osp-article header + div {
+    margin-top: 2em;
+    padding-top: 2em;
+    border-top: 1px solid var(--edge);
+}
+
+.osp .osp-standfirst {
+    margin-bottom: 1.6em;
+    font-size: 1.3em;
+    line-height: 1.6;
 }
 
 .osp-body {
     white-space: pre-wrap;
-    line-height: 1.75;
+    font-size: 1.125em;
+    line-height: 1.85;
 }
 
-.osp-body :is(h2, h3, h4) {
-    margin: 1.2em 0 0.4em !important;
+.osp-body p + p {
+    margin-top: 1.2em !important;
+}
+
+.osp .osp-body :is(h2, h3, h4) {
+    margin: 1.8em 0 0.6em;
+}
+
+.osp .osp-body h2 {
+    font-size: 1.5em;
+}
+
+.osp .osp-body h3 {
+    font-size: 1.25em;
+}
+
+.osp-body blockquote {
+    margin: 1.6em 0;
+    padding-left: 1.2em;
+    border-left: 3px solid var(--purple);
+    font-size: 1.15em;
+}
+
+.osp-body li + li {
+    margin-top: 0.4em;
 }
 
 .osp-body :is(ul, ol) {
@@ -422,17 +685,29 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5em;
-    margin-top: 2em;
+    margin-top: 3em;
     padding-top: 1.4em;
     border-top: 1px solid var(--edge);
 }
 
 .osp .osp-share button {
-    min-height: 2.75em;
-    padding: 0 1.2em;
-    border-radius: 3em;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75em;
+    height: 2.75em;
+    border-radius: 50%;
     background: var(--cloud);
     color: var(--navy);
+}
+
+.osp .osp-share button:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osp .osp-share svg {
+    width: 1.3em;
+    height: 1.3em;
 }
 
 /* ---------- terms and privacy ---------- */
@@ -447,9 +722,7 @@
 }
 
 .osp-contents-fold {
-    padding: 0.4em 1.2em;
-    border-radius: var(--radius);
-    background: var(--cloud);
+    border-block: 1px solid var(--edge);
 }
 
 .osp-contents-fold summary {
@@ -476,7 +749,7 @@
 }
 
 .osp-text section {
-    scroll-margin-top: 1.5em;
+    scroll-margin-top: 0.5em;
 }
 
 .osp-text section + section {
@@ -504,13 +777,12 @@
 
     .osp-contents {
         position: sticky;
-        top: 1em;
+        top: 5.5em;
         display: block;
-        max-height: calc(100dvh - 2em);
+        max-height: calc(100dvh - 6.5em);
         overflow-y: auto;
-        padding: 1.4em;
-        border-radius: var(--radius);
-        background: var(--cloud);
+        padding-right: 1.4em;
+        border-right: 1px solid var(--edge);
     }
 
     .osp .osp-contents h2 {
@@ -585,4 +857,248 @@
     gap: 1em;
     margin-top: 0.6em !important;
     overflow-wrap: anywhere;
+}
+
+/* ---------- about ---------- */
+.osp-md {
+    display: grid;
+    align-items: start;
+    gap: 2em;
+}
+
+.osp-md figure {
+    width: min(100%, 26em);
+    margin: 0;
+}
+
+/* the portrait's white studio ground takes the panel's Cloud Grey */
+.osp-md figure > div {
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--cloud);
+}
+
+.osp-md img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+}
+
+.osp-md figcaption {
+    margin-top: 1em;
+    color: var(--slate);
+}
+
+.osp-md figcaption b {
+    display: block;
+    color: var(--navy);
+    font-size: 1.25em;
+    font-weight: 600;
+}
+
+.osp .osp-md h2 {
+    font-size: clamp(2em, 4vw, 2.8em);
+}
+
+.osp-md blockquote {
+    position: relative;
+    margin: 1em 0 1.4em;
+    padding-top: 1.6em;
+    color: var(--navy);
+    font-size: 1.4em;
+    line-height: 1.5;
+}
+
+.osp-md blockquote::before {
+    content: '“';
+    position: absolute;
+    top: -0.1em;
+    left: -0.04em;
+    color: var(--blue);
+    font-size: 3em;
+    line-height: 1;
+}
+
+.osp-md > div > p:not(.osd-kicker) {
+    max-width: 36em;
+    margin-top: 1em !important;
+    color: var(--slate);
+    line-height: 1.75;
+}
+
+/* side by side: the portrait stays in view while the message is read */
+@media (min-width: 800px) {
+    .osp-md {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 3.5em;
+    }
+
+    .osp-md figure {
+        position: sticky;
+        top: 5.5em;
+        width: 100%;
+    }
+}
+
+/* a phone on its side: the whole portrait cannot stay in view, so it scrolls */
+@media (min-width: 800px) and (max-height: 640px) {
+    .osp-md figure {
+        position: static;
+    }
+}
+
+/* who we are: one statement, then the facts under a single line */
+.osp .osp-identity h1 {
+    max-width: 22em;
+    margin: 0.4em 0 0.4em;
+    font-size: clamp(1.6em, 3.6vw, 2.5em);
+    line-height: 1.3;
+}
+
+/* the team: a strip moved by hand, with a ruler underneath */
+.osp-team {
+    min-width: 0;
+}
+
+.osp-team-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    margin-bottom: 1em;
+}
+
+.osp-team-head > div {
+    display: flex;
+    gap: 0.5em;
+}
+
+.osp .osp-team-head button {
+    display: inline-grid;
+    place-items: center;
+    width: 3em;
+    height: 3em;
+    border-radius: 50%;
+    background: var(--cloud);
+    color: var(--navy);
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.osp .osp-team-head button:not(:disabled):hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osp .osp-team-head button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* Swiper moves the strip; one card and the edge of the next show there is more */
+.osp .osp-team .swiper {
+    border-radius: var(--radius);
+}
+
+.osp .osp-team ul {
+    padding: 0;
+}
+
+.osp-team li {
+    min-width: 0;
+}
+
+.osp-face {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 0.8em;
+    border-radius: var(--radius);
+    background: var(--cloud);
+    color: var(--slate);
+    user-select: none;
+}
+
+.osp-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s;
+}
+
+.osp-team li:hover img {
+    scale: 1.04;
+}
+
+.osp .osp-face svg {
+    width: 3em;
+    height: 3em;
+}
+
+.osp .osp-team h3 {
+    font-size: 1.1em;
+}
+
+.osp-team li p {
+    color: var(--slate);
+}
+
+/* a phone on its side: a card fits the short screen */
+@media (max-height: 500px) and (orientation: landscape) {
+    .osp-face {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+.osp-ruler {
+    position: relative;
+    margin-top: 1.4em;
+}
+
+.osp-ruler > div {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 2.75em;
+}
+
+.osp-ruler i {
+    width: 2px;
+    height: 0.8em;
+    border-radius: 2px;
+    background: #b9bfd3;
+    transition:
+        height 0.25s,
+        background-color 0.25s;
+}
+
+.osp-ruler i[data-on] {
+    height: 1.9em;
+    background: var(--blue);
+}
+
+/* the real control lies over the marks, unseen: drag, click or use the arrow keys */
+.osp .osp-ruler input {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 2.75em;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+}
+
+.osp-ruler:has(input:focus-visible) > div {
+    outline: 3px solid rgb(19 169 233 / 0.6);
+    outline-offset: 4px;
+}
+
+.osp-ruler p {
+    margin-top: 0.6em !important;
+    color: var(--slate);
+    font-size: max(0.85em, 12px);
+    font-variant-numeric: tabular-nums;
 }

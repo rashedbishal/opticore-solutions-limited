@@ -3,8 +3,20 @@
  * on .osd, so it reads the same from a small phone to 4K. Classes are prefixed
  * osd; no html/body/@theme rules. Palettes and drawings: start-services.css.
  */
+/* the site's `overflow-x: hidden` on these wrappers would stop the header sticking */
+:root:has(.osd) :is(body, #app) {
+    overflow: clip visible;
+}
+
+/* room for the sticky header when jumping to a heading or a focused control */
+:root:has(.osd-top) {
+    scroll-padding-top: 5em;
+}
+
 .osd {
+    overflow-x: clip;
     --navy: #080b3a;
+    --autofill-text: #080b3a;
     --slate: #5a627a;
     --cloud: #f2f4f8;
     --blue: #2452d9;
@@ -64,12 +76,25 @@
 }
 
 .osd-top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75em;
     padding: max(1em, env(safe-area-inset-top)) 0 0.5em;
+}
+
+/* the header's white ground and line, the whole width of the window */
+.osd-top::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw);
+    border-bottom: 1px solid var(--edge);
+    background: #fff;
 }
 
 .osd-logo {
@@ -105,10 +130,15 @@
     animation: osd-up 0.6s var(--ease) both;
 }
 
-.osd-hero {
-    display: grid;
-    align-items: center;
-    gap: 2em;
+.osd-intro {
+    max-width: 40em;
+}
+
+/* the work opens the page: the whole of it, with its thumbnails, in the first window */
+.osd-main > .osd-gallery > .osd-stage {
+    aspect-ratio: 16 / 9;
+    max-height: max(11em, calc(100svh - 12em));
+    background: transparent;
 }
 
 .osd-kicker {
@@ -166,34 +196,53 @@
     color: var(--blue);
 }
 
+/* one line through the steps, a dot on each */
 .osd-steps {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
-    gap: 1.5em;
-    margin-top: 1.2em !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+    gap: 1.6em 0;
+    margin-top: 1.4em !important;
     counter-reset: step;
 }
 
 .osd-steps li {
-    border-top: 2px solid var(--edge);
-    padding-top: 0.9em;
+    position: relative;
+    padding: 1.3em 1.5em 0 0;
+    border-top: 1px solid var(--edge);
     counter-increment: step;
+}
+
+.osd-steps li::after {
+    content: '';
+    position: absolute;
+    top: -0.35em;
+    left: 0;
+    width: 0.65em;
+    height: 0.65em;
+    border-radius: 50%;
+    background: var(--blue);
 }
 
 .osd-steps li::before {
     content: counter(step, decimal-leading-zero);
+    display: block;
     color: var(--blue);
-    font-weight: 700;
+    font-size: max(0.85em, 12px);
+    font-weight: 600;
+}
+
+.osd-steps h3 {
+    font-size: 1.05em;
 }
 
 .osd-steps p {
     margin-top: 0.3em;
     color: var(--slate);
-    font-size: 0.93em;
+    font-size: max(0.85em, 12px);
 }
 
 #packages {
-    scroll-margin-top: 1em;
+    scroll-margin-top: 0.5em;
 }
 
 .osd-head {
@@ -209,6 +258,12 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
     gap: 1em;
     margin-top: 1.4em !important;
+}
+
+.osd-packs > li,
+.osd-custom {
+    /* solid, so the waves do not show through the words */
+    background: #fff;
 }
 
 .osd-packs > li {
@@ -349,12 +404,6 @@
     background: var(--cloud);
 }
 
-@media (min-width: 760px) {
-    .osd-hero {
-        grid-template-columns: 1.05fr 1fr;
-    }
-}
-
 @media (max-width: 759px) {
     .osd-custom button {
         width: 100%;
@@ -390,11 +439,14 @@
     min-width: 0;
 }
 
-/* ---------- search: a round button that stretches into a field, the list under it ---------- */
-.osd-top {
-    position: relative;
+/* phones: a taller frame for the work */
+@media (max-width: 599px) {
+    .osd-main > .osd-gallery > .osd-stage {
+        aspect-ratio: 4 / 3;
+    }
 }
 
+/* ---------- search: a round button that stretches into a field, the list under it ---------- */
 .osd-actions {
     display: flex;
     align-items: center;
@@ -619,13 +671,20 @@
     overflow: hidden;
     border-radius: 2em;
     background: var(--cloud);
-    touch-action: pan-y;
+}
+
+.osd-slides {
+    position: absolute;
+    inset: 0;
+}
+
+.osd-slides .swiper-slide {
+    position: relative;
 }
 
 .osd-shot {
     position: absolute;
     inset: 0;
-    animation: osd-fade 0.35s ease;
 }
 
 .osd-shot :is(img, video, iframe) {
@@ -658,6 +717,7 @@
 }
 
 .osd .osd-turn {
+    z-index: 1;
     position: absolute;
     top: 50%;
     display: grid;
@@ -740,6 +800,7 @@
 }
 
 .osd-count {
+    z-index: 1;
     position: absolute;
     top: 0.8em;
     right: 0.8em;
@@ -750,17 +811,17 @@
     font-size: max(0.8em, 12px);
 }
 
-.osd-strip {
-    position: relative;
-    display: flex;
-    gap: 0.6em;
-    overflow-x: auto;
+.osd .osd-strip {
+    width: 100%;
     padding: 4px !important;
-    scrollbar-width: thin;
+}
+
+.osd .osd-strip ul {
+    padding: 0;
 }
 
 .osd-strip li {
-    flex: none;
+    width: auto;
 }
 
 .osd .osd-strip button {
@@ -799,32 +860,16 @@
     filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
 }
 
-@keyframes osd-fade {
-    from {
-        opacity: 0;
-    }
-}
-
-/* ---------- footer: a light ground, the white page ending over it ---------- */
+/* ---------- footer: a light ground ---------- */
 .osd-foot {
     display: flex;
     flex-direction: column;
     margin: 4em calc(-1 * max(1.25em, env(safe-area-inset-right))) 0
         calc(-1 * max(1.25em, env(safe-area-inset-left)));
-    padding: 0 max(1.25em, env(safe-area-inset-right))
+    padding: 3em max(1.25em, env(safe-area-inset-right))
         max(2em, env(safe-area-inset-bottom))
         max(1.25em, env(safe-area-inset-left));
     background: var(--cloud);
-}
-
-/* the page's round lower edge */
-.osd-foot::before {
-    content: '';
-    height: 2.5em;
-    margin: 0 calc(-1 * max(1.25em, env(safe-area-inset-right))) 2.5em
-        calc(-1 * max(1.25em, env(safe-area-inset-left)));
-    border-radius: 0 0 2em 2em;
-    background: #fff;
 }
 
 .osd-in {
@@ -871,6 +916,39 @@
 }
 
 .osd .osd-row a:hover {
+    color: var(--blue);
+}
+
+/* the social links, as their logos in round buttons */
+.osd .osd-row ul.osd-social {
+    column-gap: 0.4em;
+}
+
+.osd .osd-row .osd-social a {
+    width: 2.75em;
+    border-radius: 50%;
+    background: #fff;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.osd .osd-row .osd-social a:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+.osd .osd-social svg {
+    width: 1.35em;
+    height: 1.35em;
+}
+
+/* mail and phone: the logo beside the address or number */
+.osd .osd-second a > svg {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    margin-right: 0.45em;
     color: var(--blue);
 }
 
@@ -1029,4 +1107,106 @@
 
 .osd-reviews footer small {
     color: var(--slate);
+}
+
+.osd-pay > span {
+    display: none;
+}
+
+/*
+ * Phones: one centred column in reading order (logo, social logos, pages, ways to
+ * reach us, payment) with the small print last. The two rows are dissolved so
+ * their lists can be ordered on their own.
+ */
+@media (max-width: 639px) {
+    .osd-foot .osd-in {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .osd-foot .osd-row {
+        display: contents;
+        font-size: max(0.9em, 12px);
+    }
+
+    .osd-foot .osd-mark {
+        order: -2;
+    }
+
+    .osd .osd-row ul.osd-social {
+        order: -1;
+        justify-content: center;
+        max-width: 17em;
+        margin-top: 1.4em;
+        font-size: max(0.9em, 12px);
+        gap: 0.5em;
+    }
+
+    .osd-foot nav {
+        width: 100%;
+        margin-top: 1.6em;
+        font-size: max(0.9em, 12px);
+    }
+
+    .osd .osd-row nav ul {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5em;
+    }
+
+    .osd .osd-row nav li a {
+        width: 100%;
+        min-height: 3.2em;
+        border-radius: 1em;
+        background: #fff;
+    }
+
+    .osd .osd-row nav li {
+        display: block;
+    }
+
+    .osd .osd-row ul.osd-reach {
+        flex-direction: column;
+        margin-top: 1.6em;
+        font-size: max(0.95em, 12px);
+    }
+
+    .osd .osd-where {
+        max-width: 24em;
+        margin-top: 0.8em;
+    }
+
+    .osd-foot .osd-paybox {
+        width: 100%;
+        margin-top: 2em;
+    }
+
+    .osd .osd-pay {
+        width: 100%;
+    }
+
+    .osd-pay > span {
+        display: block;
+        padding: 0.4em 0 0.2em;
+        color: var(--slate);
+        font-size: max(0.8em, 12px);
+    }
+
+    .osd .osd-row ul.osd-legal {
+        order: 1;
+        justify-content: center;
+        width: 100%;
+        margin-top: 1.8em;
+        padding-top: 0.8em;
+        border-top: 1px solid #cdd2e0;
+        font-size: max(0.85em, 12px);
+    }
+
+    .osd-legal .osd-year {
+        order: 1;
+        justify-content: center;
+        width: 100%;
+    }
 }

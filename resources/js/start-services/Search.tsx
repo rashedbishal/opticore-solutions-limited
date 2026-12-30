@@ -151,7 +151,7 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
             </div>
 
             {shown && (
-                <div className="osd-found" id="osd-found">
+                <div className="osd-found" id="osd-found" data-lenis-prevent>
                     {found.map((group) => (
                         <section key={group.slug}>
                             <h3>{group.name}</h3>

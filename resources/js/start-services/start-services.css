@@ -3,6 +3,8 @@
  * colours and SF Pro. The tiles take one window, the footer is below; CSS and SVG only. Classes are
  * prefixed osl; no html/body/@theme rules.
  */
+@import './scrollbar.css';
+
 @font-face {
     font-family: 'OSL Bento SF';
     font-weight: 300 400;
@@ -46,6 +48,46 @@
         max(var(--gap), env(safe-area-inset-right))
         max(var(--gap), env(safe-area-inset-bottom))
         max(var(--gap), env(safe-area-inset-left));
+}
+
+/*
+ * The header stays at the top while the page scrolls. It sits outside the one
+ * window screen (a sticky element cannot leave its parent), so the screen gives
+ * up the header's height.
+ */
+.osl-bento > .osl-head {
+    --head: clamp(2.75rem, 8dvh, 11rem);
+    --top: max(var(--gap), env(safe-area-inset-top));
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    height: calc(var(--head) + var(--top));
+    padding: var(--top)
+        calc(
+            max(var(--gap), env(safe-area-inset-right)) +
+                clamp(0.25rem, 1vw, 1rem)
+        )
+        0
+        calc(
+            max(var(--gap), env(safe-area-inset-left)) +
+                clamp(0.25rem, 1vw, 1rem)
+        );
+    border-bottom: 1px solid #e4e7f0;
+    background: #fff;
+}
+
+.osl-bento > .osl-head + .osl-screen {
+    height: calc(
+        100svh - clamp(2.75rem, 8dvh, 11rem) -
+            max(var(--gap), env(safe-area-inset-top))
+    );
+    padding-top: var(--gap);
+}
+
+/* the site's `overflow-x: hidden` on these wrappers would stop it sticking */
+:root:has(.osl-bento) :is(body, #app) {
+    overflow: clip visible;
 }
 
 /* the footer, without the rest of the sub category page's frame */
@@ -502,6 +544,10 @@
 .osl-bento .osl-sheet li p {
     display: none;
     flex: none;
+    min-height: var(--line-h, 0);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
     margin-top: 0.25em;
     color: var(--slate);
     font-size: var(--line);
@@ -511,6 +557,10 @@
 
 .osl-bento .osl-sheet ul[data-lines] li p {
     display: -webkit-box;
+}
+
+.osl-bento .osl-sheet ul[data-tight] li p {
+    display: none;
 }
 
 .osl-bento .osl-sheet li:hover p {
@@ -553,6 +603,11 @@
 
 .osl-sheet h3 {
     flex: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-height: var(--name-h, 0);
+    overflow: hidden;
     font-size: var(--name);
     font-weight: 600;
     letter-spacing: -0.02em;

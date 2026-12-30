@@ -22,6 +22,7 @@ import { fit, useBox } from './fit';
 import { leaves, reportPath } from './frame';
 import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
 import { WaveBackdrop } from './WaveBackdrop';
@@ -93,6 +94,7 @@ const arrivesAtOnce = () => {
 };
 
 export default function StartServices() {
+    useSmoothScroll();
     useEffect(() => reportPath(), []);
     useLayoutEffect(() => {
         if (arrivesAtOnce()) {
@@ -159,6 +161,56 @@ export default function StartServices() {
             : rows.height >= 58 && rows.width >= rows.height * 1.2 + 200
               ? 'side'
               : undefined;
+
+    // Every card stacks its words from the bottom, so they line up only if each
+    // name, and each line under it, takes the same height as the tallest one.
+    // Measured from the real text, so any length or text size stays aligned.
+    useLayoutEffect(() => {
+        const node = list.current;
+
+        if (!node) {
+            return;
+        }
+
+        const level = () => {
+            node.removeAttribute('data-tight');
+            let need = 0;
+
+            for (const [name, tag] of [
+                ['--name-h', 'h3'],
+                ['--line-h', 'p'],
+            ]) {
+                node.style.removeProperty(name);
+                const tallest = Math.max(
+                    0,
+                    ...Array.from(
+                        node.querySelectorAll<HTMLElement>(`li ${tag}`),
+                        (text) => text.offsetHeight,
+                    ),
+                );
+                node.style.setProperty(name, `${tallest}px`);
+                need += tallest;
+            }
+
+            // no room for both: every card drops its line, so none is cut
+            const card = node.querySelector('li');
+
+            if (card) {
+                const { paddingTop, paddingBottom } = getComputedStyle(card);
+                node.toggleAttribute(
+                    'data-tight',
+                    need >
+                        card.clientHeight -
+                            parseFloat(paddingTop) -
+                            parseFloat(paddingBottom),
+                );
+            }
+        };
+
+        level();
+        // again once the brand font has replaced the fallback
+        void document.fonts?.ready.then(level);
+    }, [slug, rows.width, rows.height, nameSize, lineSize, thumb]);
 
     const [turn, setTurn] = useState(0);
     const crowded = count > PLAYING;
@@ -291,20 +343,20 @@ export default function StartServices() {
     return (
         <div className="osl-bento">
             <WaveBackdrop />
-            <div className="osl-screen">
-                <header className="osl-head">
-                    {/* The home page is its own app, so a plain link. */}
-                    <a href="/" target={leaves()}>
-                        <img
-                            src="/images/logo/opticore-logo.webp"
-                            alt="Opticore Solutions Ltd. home"
-                            width={624}
-                            height={168}
-                        />
-                    </a>
-                    <ServicesUserMenu />
-                </header>
+            <header className="osl-head">
+                {/* The home page is its own app, so a plain link. */}
+                <a href="/" target={leaves()}>
+                    <img
+                        src="/images/logo/opticore-logo.webp"
+                        alt="Opticore Solutions Ltd. home"
+                        width={624}
+                        height={168}
+                    />
+                </a>
+                <ServicesUserMenu />
+            </header>
 
+            <div className="osl-screen">
                 <main className="osl-body">
                     <div className="osl-home" inert={Boolean(active)}>
                         <h1 className="osl-sr">Our services</h1>

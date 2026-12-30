@@ -29,7 +29,11 @@ export function LegalPage({
             <Hero kicker="Legal" title={title} />
             <div className="osp-legal">
                 {/* a fixed list beside the text on a wide screen, a folding one above it otherwise */}
-                <nav className="osp-contents" aria-label="Contents">
+                <nav
+                    className="osp-contents"
+                    aria-label="Contents"
+                    data-lenis-prevent
+                >
                     <h2>Contents</h2>
                     {contents}
                 </nav>

@@ -6,6 +6,7 @@ import { QUIET } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import RoomPanel from '@/components/Projects/RoomPanel';
+import { WhatsAppIcon } from '@/components/UI/SocialIcons';
 import clientProjects from '@/routes/projects';
 
 interface Version {
@@ -267,8 +268,12 @@ export default function ProjectShow({
                             href={whatsappLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`${QUIET} mb-2`}
+                            className={`${QUIET} mb-2 inline-flex items-center gap-2`}
                         >
+                            <WhatsAppIcon
+                                aria-hidden="true"
+                                className="h-4 w-4 shrink-0"
+                            />
                             Prefer a call? Talk to us on WhatsApp →
                         </a>
                     )}

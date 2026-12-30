@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { faqItems } from '@/lib/site';
-import { Ask, Hero, SitePage } from '@/start-services/site/SitePage';
+import { Hero, SitePage } from '@/start-services/site/SitePage';
 
 interface FaqItem {
     question: string;
@@ -47,11 +47,6 @@ export default function FAQ({ faqs = [] }: { faqs?: FaqItem[] }) {
                         </details>
                     ))}
                 </div>
-
-                <Ask
-                    title="Still have a question?"
-                    line="Tell us about your project and we’ll help you choose the right service."
-                />
             </SitePage>
         </>
     );

@@ -1,9 +1,27 @@
 import type { ContactFormData, SharedPageProps } from '@/types';
 import type { ReactNode } from 'react';
 import { Head, useForm as useInertiaForm, usePage } from '@inertiajs/react';
-import { CheckCircle2, Mail, Phone, Send } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Mail, Phone, Send } from 'lucide-react';
 import React from 'react';
 import { Hero, SitePage } from '@/start-services/site/SitePage';
+
+// the office as a point on the map: a place name would bring Google's large info card with it
+const BANGLADESH_MAP =
+    'https://www.google.com/maps?q=23.8012037,90.3689968&z=16&output=embed';
+
+// The map search takes the address from its first number on: with the company
+// name in front, Google pins a differently named business nearby.
+const streetOf = (address: string) =>
+    address.slice(Math.max(address.search(/\d/), 0));
+
+// The US office as a point too. It holds only while the CMS address is still
+// this street; a new address is searched for as written.
+const usaMap = (address: string) =>
+    `https://www.google.com/maps?q=${
+        address.includes('1209 Mountain')
+            ? '35.0916495,-106.557989&z=16'
+            : encodeURIComponent(streetOf(address))
+    }&output=embed`;
 
 const initialValues: ContactFormData = {
     name: '',
@@ -17,6 +35,9 @@ export default function Contact() {
     const { siteSettings: site } = usePage<SharedPageProps>().props;
     const form = useInertiaForm<ContactFormData>(initialValues);
     const [submitted, setSubmitted] = React.useState(false);
+    const [office, setOffice] = React.useState<'Bangladesh' | 'USA'>(
+        'Bangladesh',
+    );
     const phones = [site?.phoneBangladesh, site?.phoneUsa].filter(
         (phone): phone is string => !!phone,
     );
@@ -24,6 +45,52 @@ export default function Contact() {
         { label: 'Bangladesh', text: site?.addressBangladesh },
         { label: 'USA', text: site?.addressUsa },
     ].filter((address) => address.text);
+
+    // Using the map puts the address card away until the pointer leaves the map.
+    // The map is another site's frame: the only sign of a press on it is that
+    // this window loses focus to the frame.
+    const map = React.useRef<HTMLIFrameElement>(null);
+    const [exploring, setExploring] = React.useState(false);
+
+    const leaveMap = () => {
+        // give the focus back, so the next press on the map is noticed again
+        map.current?.blur();
+        setExploring(false);
+    };
+
+    React.useEffect(() => {
+        const pressed = () => {
+            if (document.activeElement === map.current) {
+                setExploring(true);
+            }
+        };
+        const elsewhere = () => leaveMap();
+        // the page only hears the pointer when it is off the map, so this means it has left
+        const away = (event: PointerEvent) => {
+            const box = map.current?.parentElement;
+
+            if (
+                event.pointerType === 'mouse' &&
+                document.activeElement === map.current &&
+                !box?.contains(event.target as Node)
+            ) {
+                leaveMap();
+            }
+        };
+        document.addEventListener('pointermove', away, { passive: true });
+        window.addEventListener('blur', pressed);
+        // a tap anywhere else brings the card back (touch screens have no pointer to leave)
+        document.addEventListener('pointerdown', elsewhere);
+
+        return () => {
+            window.removeEventListener('blur', pressed);
+            document.removeEventListener('pointerdown', elsewhere);
+            document.removeEventListener('pointermove', away);
+        };
+    }, []);
+
+    const address =
+        office === 'USA' ? site?.addressUsa : site?.addressBangladesh;
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -92,13 +159,17 @@ export default function Contact() {
             </Head>
 
             <SitePage>
-                <Hero kicker="Get in touch" title="Always ready to help">
+                <Hero
+                    kicker="Get in touch"
+                    title="Always ready to help"
+                    underline
+                >
                     Tell us what you are working on. Our team typically responds
                     within 24 hours.
                 </Hero>
 
                 <div className="osp-contact">
-                    <section className="osp-tile">
+                    <section>
                         <h2>Send a Message</h2>
                         {submitted ? (
                             <div className="osp-sent" role="status">
@@ -265,10 +336,7 @@ export default function Contact() {
                     </section>
 
                     <div className="osp-side">
-                        <section
-                            className="osp-tile osp-reach"
-                            data-theme="navy"
-                        >
+                        <section className="osp-reach">
                             <h2>Contact details</h2>
                             <ul>
                                 {site?.email && (
@@ -297,14 +365,69 @@ export default function Contact() {
                                 </p>
                             ))}
                         </section>
-                        <iframe
-                            className="osp-map"
-                            title="Opticore Solutions Limited location"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3650.4890191049462!2d90.36899679999999!3d23.801203700000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c711e66e7703%3A0x6262d3b99b8ae3d4!2sOpticore%20solutions%20Ltd!5e0!3m2!1sen!2sbd!4v1776248482450!5m2!1sen!2sbd"
-                            loading="lazy"
-                        />
                     </div>
                 </div>
+
+                <section className="osp-visit" aria-labelledby="visit-title">
+                    <div className="osp-visit-head">
+                        <h2 id="visit-title">Visit us</h2>
+                        {site?.addressUsa && (
+                            <div
+                                className="osp-filter osp-offices"
+                                role="group"
+                                aria-label="Show on the map"
+                            >
+                                {(['Bangladesh', 'USA'] as const).map(
+                                    (name) => (
+                                        <button
+                                            key={name}
+                                            type="button"
+                                            aria-pressed={office === name}
+                                            onClick={() => setOffice(name)}
+                                        >
+                                            {name} office
+                                        </button>
+                                    ),
+                                )}
+                            </div>
+                        )}
+                    </div>
+                    <div
+                        className="osp-mapbox"
+                        data-exploring={exploring || undefined}
+                        onMouseLeave={leaveMap}
+                    >
+                        <iframe
+                            key={office}
+                            ref={map}
+                            className="osp-map"
+                            title={`Opticore Solutions, ${office} office on the map`}
+                            src={
+                                office === 'USA' && site?.addressUsa
+                                    ? usaMap(site.addressUsa)
+                                    : BANGLADESH_MAP
+                            }
+                            loading="lazy"
+                        />
+                        {address && (
+                            <div className="osp-place">
+                                <div>
+                                    <b>{office} office</b>
+                                    <p>{address}</p>
+                                </div>
+                                <a
+                                    className="osp-button"
+                                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(office === 'USA' ? streetOf(address) : address)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Get directions
+                                    <ArrowUpRight aria-hidden="true" />
+                                </a>
+                            </div>
+                        )}
+                    </div>
+                </section>
             </SitePage>
         </>
     );

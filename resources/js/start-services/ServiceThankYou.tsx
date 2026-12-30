@@ -3,6 +3,7 @@
  */
 import { Check } from 'lucide-react';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
 import { WaveBackdrop } from './WaveBackdrop';
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export default function ServiceThankYou({ payment }: Props) {
+    useSmoothScroll();
     const rows: [string, string | null][] = [
         ['Service', payment.service],
         ['Invoice', payment.invoice_number],

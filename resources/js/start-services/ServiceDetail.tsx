@@ -16,6 +16,7 @@ import { Gallery } from './Gallery';
 import { PayFooter } from './PayFooter';
 import { Search } from './Search';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
 import { WaveBackdrop } from './WaveBackdrop';
@@ -82,6 +83,7 @@ export default function ServiceDetail({
     search,
     reviews = [],
 }: Props) {
+    useSmoothScroll();
     const base = '/services';
     useEffect(() => reportPath(), []);
     const [opening, setOpening] = useState<string | null>(null);
@@ -118,6 +120,18 @@ export default function ServiceDetail({
             </header>
 
             <main className="osd-main">
+                {gallery.length > 0 ? (
+                    <Gallery works={gallery} />
+                ) : (
+                    <div
+                        className="osd-art"
+                        data-theme={themeOf(category, position)}
+                        aria-hidden="true"
+                    >
+                        <Art service={category} />
+                    </div>
+                )}
+
                 <section className="osd-hero">
                     <div className="osd-intro">
                         <p className="osd-kicker">{category.name}</p>
@@ -127,46 +141,7 @@ export default function ServiceDetail({
                             <p className="osd-overview">{service.overview}</p>
                         )}
                     </div>
-                    {gallery.length > 0 ? (
-                        <Gallery works={gallery} />
-                    ) : (
-                        <div
-                            className="osd-art"
-                            data-theme={themeOf(category, position)}
-                            aria-hidden="true"
-                        >
-                            <Art service={category} />
-                        </div>
-                    )}
                 </section>
-
-                {service.includes.length > 0 && (
-                    <section>
-                        <h2>What you get</h2>
-                        <ul className="osd-includes">
-                            {service.includes.map((line) => (
-                                <li key={line}>
-                                    <Check aria-hidden="true" />
-                                    {line}
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                )}
-
-                {steps.length > 0 && (
-                    <section>
-                        <h2>How it works</h2>
-                        <ol className="osd-steps">
-                            {steps.map((step) => (
-                                <li key={step.name}>
-                                    <h3>{step.name}</h3>
-                                    <p>{step.line}</p>
-                                </li>
-                            ))}
-                        </ol>
-                    </section>
-                )}
 
                 <section id="packages">
                     <div className="osd-head">
@@ -226,6 +201,34 @@ export default function ServiceDetail({
                         })}
                     </ul>
                 </section>
+
+                {service.includes.length > 0 && (
+                    <section>
+                        <h2>What you get</h2>
+                        <ul className="osd-includes">
+                            {service.includes.map((line) => (
+                                <li key={line}>
+                                    <Check aria-hidden="true" />
+                                    {line}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+
+                {steps.length > 0 && (
+                    <section>
+                        <h2>How it works</h2>
+                        <ol className="osd-steps">
+                            {steps.map((step) => (
+                                <li key={step.name}>
+                                    <h3>{step.name}</h3>
+                                    <p>{step.line}</p>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                )}
 
                 {service.faqs.length > 0 && (
                     <section id="questions">

@@ -357,15 +357,23 @@ label {
         touch-action: manipulation;
     }
 
-    /* Autofill styles */
+    /*
+     * Browser autofill must not repaint our fields. The browser forces its own
+     * background and text colour: the background change is put off for ever, so
+     * the field's own stays, and the text is painted in the colour of the screen
+     * it is on (--autofill-text, set by screens that are light in either theme).
+     */
     input:-webkit-autofill,
-    input:-webkit-autofill:hover,
-    input:-webkit-autofill:focus,
-    input:-webkit-autofill:active {
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: var(--foreground) !important;
-        transition: background-color 5000s ease-in-out 0s;
-        box-shadow: inset 0 0 20px 20px #23232329 !important;
+    select:-webkit-autofill,
+    textarea:-webkit-autofill {
+        -webkit-text-fill-color: var(
+            --autofill-text,
+            var(--foreground)
+        ) !important;
+        caret-color: var(--autofill-text, var(--foreground));
+        transition:
+            background-color 0s 600000s,
+            color 0s 600000s !important;
     }
 }
 
