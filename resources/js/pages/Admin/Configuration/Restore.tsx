@@ -195,8 +195,8 @@ export default function Restore({
                 Configuration (upload it below), and the safety copy this screen
                 saves just before every restore, so a restore can be undone.
                 With the off-site backup set up, that copy goes to Google Drive
-                and is not kept on the server; download it from there and
-                upload it below to undo a restore.
+                and is not kept on the server; download it from there and upload
+                it below to undo a restore.
             </p>
             <label className="block">
                 A backup saved on this server
