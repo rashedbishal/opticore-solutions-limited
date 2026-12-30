@@ -943,6 +943,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('
     Route::get('/configuration', [AdminConfigurationController::class, 'index'])->name('configuration.index');
     Route::get('/website-settings', [AdminWebsiteSettingsController::class, 'index'])->name('website-settings.index');
     Route::put('/website-settings', [AdminWebsiteSettingsController::class, 'update'])->name('website-settings.update');
+    Route::put('/website-settings/reviews', [AdminWebsiteSettingsController::class, 'reviews'])->name('website-settings.reviews');
     Route::get('/configuration/restore', [AdminRestoreBackupController::class, 'index'])->name('configuration.restore.index');
     Route::post('/configuration/restore', [AdminRestoreBackupController::class, 'store'])->name('configuration.restore.store');
     Route::get('/configuration/agency', [AdminAgencySettingsController::class, 'edit'])->name('configuration.agency.edit');

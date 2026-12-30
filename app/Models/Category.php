@@ -130,6 +130,35 @@ class Category extends Model
     }
 
     /**
+     * The "What clients say" section of a sub category page: its client reviews in the Review Control order, or none
+     * while the switch (CMS: Website settings) is off. Only what is shown on the page leaves here, never the client's account.
+     *
+     * @return list<array{name: string, type: string, rating: int, comment: string, image: string|null}>
+     */
+    private static function reviewsFor(PortfolioSubCategory $sub): array
+    {
+        if (! SiteSetting::current()->show_reviews) {
+            return [];
+        }
+
+        return ClientReview::query()
+            ->where('sub_category_id', $sub->id)
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
+            ->limit(12)
+            ->get()
+            ->map(fn (ClientReview $review): array => [
+                'name' => (string) $review->username,
+                'type' => (string) $review->client_type,
+                'rating' => max(1, min(5, (int) $review->rating)),
+                'comment' => (string) $review->comment,
+                'image' => $review->image_path ? asset('storage/'.$review->image_path) : null,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * The sub categories of this service (CMS: Sub Categories), in their order.
      *
      * @return Collection<int, PortfolioSubCategory>
@@ -229,6 +258,7 @@ class Category extends Model
                     ->values()
                     ->all(),
             ],
+            'reviews' => self::reviewsFor($sub),
             'steps' => collect($category->process ?? [])
                 ->map(fn ($step) => [
                     'name' => (string) data_get($step, 'title'),
