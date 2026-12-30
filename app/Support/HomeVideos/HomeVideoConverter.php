@@ -14,6 +14,12 @@ use RuntimeException;
  */
 class HomeVideoConverter
 {
+    /**
+     * Every ffmpeg and ffprobe call may open plain local files only. Without this, a "video" that is really a playlist
+     * (HLS, concat) could make the server read another file or call a web address.
+     */
+    private const LOCAL_ONLY = ['-protocol_whitelist', 'file'];
+
     public function convert(HomeVideo $video): void
     {
         $source = Storage::disk('local')->path((string) $video->source_path);
@@ -84,7 +90,7 @@ class HomeVideoConverter
 
         $result = Process::timeout((int) config('home-videos.process_timeout'))->run([
             config('home-videos.ffmpeg'), '-hide_banner', '-loglevel', 'error', '-y',
-            '-i', $source, '-frames:v', '1',
+            ...self::LOCAL_ONLY, '-i', $source, '-frames:v', '1',
             '-vf', "scale=w='if(gt(iw,ih),min({$edge},iw),-2)':h='if(gt(iw,ih),-2,min({$edge},ih))'",
             '-c:v', 'libwebp', '-quality', (string) config('home-videos.image_quality'), '-compression_level', '6',
             '-f', 'webp', $target,
@@ -148,7 +154,7 @@ class HomeVideoConverter
     private function probe(string $file): array
     {
         $result = Process::timeout(15)->run([
-            config('home-videos.ffprobe'), '-v', 'error', '-select_streams', 'v:0',
+            config('home-videos.ffprobe'), '-v', 'error', ...self::LOCAL_ONLY, '-select_streams', 'v:0',
             '-show_entries', 'stream=width,height,duration:format=duration', '-of', 'json', $file,
         ]);
 
@@ -175,7 +181,7 @@ class HomeVideoConverter
 
         $result = Process::timeout((int) config('home-videos.process_timeout'))->run([
             config('home-videos.ffmpeg'), '-hide_banner', '-loglevel', 'error', '-y',
-            '-i', $source,
+            ...self::LOCAL_ONLY, '-i', $source,
             '-t', (string) config('home-videos.max_seconds'),
             '-an', '-sn', '-dn',
             '-vf', $scale,
@@ -194,7 +200,7 @@ class HomeVideoConverter
         // (a failed still is not an error: the CMS then shows no thumbnail)
         Process::timeout(15)->run([
             config('home-videos.ffmpeg'), '-hide_banner', '-loglevel', 'error', '-y',
-            '-ss', '0.5', '-i', $video, '-frames:v', '1', '-q:v', '4', $poster,
+            ...self::LOCAL_ONLY, '-ss', '0.5', '-i', $video, '-frames:v', '1', '-q:v', '4', $poster,
         ]);
     }
 
