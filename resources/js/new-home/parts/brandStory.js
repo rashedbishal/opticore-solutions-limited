@@ -348,8 +348,9 @@ export function initBrandStory(icon, backdrop) {
         const rgb = FROM_RGB.map((v, i) => Math.round(v + (TO_RGB[i] - v) * k));
         head.style.color = COLOR = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
         drawDots(built, W / 2, headY);
-        // (weak phones: once clear, the copy of the waves would only lie over the waves themselves)
-        canvas.style.visibility = c <= 0 || (LITE && z >= 1) ? 'hidden' : '';
+        // (kept once it has swept the screen, too: scrolling back, the big ball returns from another loop a frame
+        // before this one could put the curve back over it)
+        canvas.style.visibility = c <= 0 ? 'hidden' : '';
         if (c <= 0) {
             window.ocCurve = null;
             friends.style.visibility = 'hidden';
