@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
+use App\Support\ConcurrentEdit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -25,6 +26,7 @@ class TestimonialController extends Controller
                     'description' => $t->description,
                     'sort_order' => $t->sort_order,
                     'is_active' => $t->is_active,
+                    'version' => ConcurrentEdit::version($t),
                 ]),
         ]);
     }
@@ -63,12 +65,15 @@ class TestimonialController extends Controller
                 'description' => $testimonial->description,
                 'sort_order' => $testimonial->sort_order,
                 'is_active' => $testimonial->is_active,
+                'version' => ConcurrentEdit::version($testimonial),
             ],
         ]);
     }
 
     public function update(Request $request, Testimonial $testimonial): RedirectResponse
     {
+        ConcurrentEdit::guard($request, $testimonial);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'company' => ['required', 'string', 'max:100'],

@@ -9,6 +9,7 @@ import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
 export interface BlogData {
+    version?: number;
     id: number;
     title: string;
     category: string;
@@ -38,7 +39,7 @@ export function BlogForm({
             ? [blog.category, ...categories]
             : categories;
     const { data, setData, post, processing } = useForm({
-        ...(isEditing ? { _method: 'PUT' } : {}),
+        ...(isEditing ? { _method: 'PUT', _version: blog?.version ?? '' } : {}),
         title: blog?.title ?? '',
         category: blog?.category ?? categories[0] ?? '',
         excerpt: blog?.excerpt || '',

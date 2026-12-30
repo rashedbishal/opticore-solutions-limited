@@ -24,6 +24,7 @@ interface TitledItem {
 }
 
 interface CategoryData {
+    version?: number;
     id: number;
     slug: string;
     label: string;
@@ -50,6 +51,7 @@ export default function CategoryEdit({ category, scenes, tile_colors }: Props) {
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, post, processing } = useForm({
         _method: 'PUT',
+        _version: category.version ?? '',
         label: category.label,
         description: category.description ?? '',
         sort_order: category.sort_order,

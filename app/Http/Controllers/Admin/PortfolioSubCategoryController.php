@@ -8,6 +8,7 @@ use App\Models\ClientReview;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
+use App\Support\ConcurrentEdit;
 use App\Support\ImageUploadOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -148,6 +149,7 @@ class PortfolioSubCategoryController extends Controller
 
         return Inertia::render('Admin/PortfolioSubCategory/Edit', [
             'subCategory' => [
+                'version' => ConcurrentEdit::version($subCategory),
                 'id' => $subCategory->id,
                 'category_slug' => $subCategory->category_slug,
                 'name' => $subCategory->name,
@@ -179,6 +181,8 @@ class PortfolioSubCategoryController extends Controller
 
     public function update(Request $request, PortfolioSubCategory $subCategory): RedirectResponse
     {
+        ConcurrentEdit::guard($request, $subCategory);
+
         $categoryKeys = array_keys(Category::configShape());
         $this->useFinalSlug($request);
 
@@ -246,7 +250,9 @@ class PortfolioSubCategoryController extends Controller
             // its services belong to the same category (their public address is /services/{category}/{sub}/{service})
             if ($oldCategorySlug !== $subCategory->category_slug) {
                 $categoryId = Category::query()->where('slug', $subCategory->category_slug)->value('id');
-                Service::withTrashed()->where('sub_category_id', $subCategory->id)->update(['category_id' => $categoryId]);
+                // (one by one: each move is written to the audit trail)
+                Service::withTrashed()->where('sub_category_id', $subCategory->id)->get()
+                    ->each(fn (Service $service) => $service->update(['category_id' => $categoryId]));
             }
         });
 
@@ -284,8 +290,10 @@ class PortfolioSubCategoryController extends Controller
             ->all();
 
         DB::transaction(function () use ($subCategory) {
-            $subCategory->portfolios()->delete();
-            $subCategory->delete(); // its client reviews go with it (cascade)
+            // one by one, so what is removed is written to the audit trail (the database would cascade the reviews silently)
+            $subCategory->portfolios()->get()->each->delete();
+            ClientReview::where('sub_category_id', $subCategory->id)->get()->each->delete();
+            $subCategory->delete();
         });
 
         Storage::disk('public')->delete($files);

@@ -10,6 +10,7 @@ use App\Models\HomeVideo;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
+use App\Support\ConcurrentEdit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -129,6 +130,7 @@ class CategoryController extends Controller
                 'og_description' => $category->og_description,
                 'is_active' => $category->is_active,
                 'process' => $category->process ?? [],
+                'version' => ConcurrentEdit::version($category),
             ],
             'scenes' => self::SCENES,
             'tile_colors' => self::TILE_COLORS,
@@ -137,6 +139,8 @@ class CategoryController extends Controller
 
     public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
+        ConcurrentEdit::guard($request, $category);
+
         $validated = $request->validated();
 
         $category->update($validated);

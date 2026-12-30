@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreFaqRequest;
 use App\Http\Requests\UpdateFaqRequest;
 use App\Models\Faq;
+use App\Support\ConcurrentEdit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -26,6 +27,7 @@ class FaqController extends Controller
                     'answer' => $faq->answer,
                     'sort_order' => $faq->sort_order,
                     'is_active' => $faq->is_active,
+                    'version' => ConcurrentEdit::version($faq),
                 ]),
         ]);
     }
@@ -57,12 +59,14 @@ class FaqController extends Controller
                 'answer' => $faq->answer,
                 'sort_order' => $faq->sort_order,
                 'is_active' => $faq->is_active,
+                'version' => ConcurrentEdit::version($faq),
             ],
         ]);
     }
 
     public function update(UpdateFaqRequest $request, Faq $faq): RedirectResponse
     {
+        ConcurrentEdit::guard($request, $faq);
         $faq->update($request->validated());
         Cache::forget('faq.items');
 

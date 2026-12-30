@@ -11,6 +11,7 @@ use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use App\Models\ServiceField;
 use App\Models\ServiceFormVersion;
+use App\Support\ConcurrentEdit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,8 +40,9 @@ class ServiceController extends Controller
                 ->orderBy('category_id')
                 ->orderBy('sort_order')
                 ->orderBy('name')
-                ->get()
-                ->map(fn (Service $service): array => [
+                // a page at a time: the catalogue only ever grows
+                ->paginate(25)
+                ->through(fn (Service $service): array => [
                     'id' => $service->id,
                     'name' => $service->name,
                     'category' => $service->category?->label,
@@ -96,6 +98,7 @@ class ServiceController extends Controller
             'categories' => $this->categories(),
             'subCategories' => $this->subCategories(),
             'service' => [
+                'version' => ConcurrentEdit::version($service),
                 'id' => $service->id,
                 'category_id' => $service->category_id,
                 'sub_category_id' => $service->sub_category_id,
@@ -136,6 +139,8 @@ class ServiceController extends Controller
 
     public function update(UpdateServiceRequest $request, Service $service): RedirectResponse
     {
+        ConcurrentEdit::guard($request, $service);
+
         $validated = $request->validated();
         $fields = $validated['fields'];
         unset($validated['fields']);
@@ -143,7 +148,8 @@ class ServiceController extends Controller
         DB::transaction(function () use ($service, $validated, $fields) {
             $service->update($this->tidy($validated));
 
-            $service->fields()->whereNotIn('key', array_column($fields, 'key'))->delete();
+            // (one by one: each removed question is written to the audit trail)
+            $service->fields()->whereNotIn('key', array_column($fields, 'key'))->get()->each->delete();
 
             foreach (array_values($fields) as $position => $field) {
                 $service->fields()->updateOrCreate(['key' => $field['key']], [

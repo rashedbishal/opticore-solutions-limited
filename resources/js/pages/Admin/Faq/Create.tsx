@@ -13,6 +13,8 @@ const LABEL =
     'mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase';
 
 interface FaqData {
+    /** When the record was last saved: the save is refused if someone else changed it since. */
+    version?: number;
     id: number;
     question: string;
     answer: string;
@@ -31,7 +33,7 @@ export function FaqForm({
     const isEditing = Boolean(faq);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, post, processing } = useForm({
-        ...(isEditing ? { _method: 'PUT' } : {}),
+        ...(isEditing ? { _method: 'PUT', _version: faq?.version ?? '' } : {}),
         question: faq?.question ?? '',
         answer: faq?.answer ?? '',
         sort_order: faq?.sort_order ?? 0,

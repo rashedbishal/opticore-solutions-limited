@@ -61,6 +61,7 @@ interface Props {
     categories: { id: number; label: string }[];
     subCategories: SubCategoryOption[];
     service: {
+        version?: number;
         id: string;
         category_id: number;
         sub_category_id: number | null;
@@ -217,6 +218,8 @@ export default function ServiceEdit({
     transform(({ features_text, ...rest }) => ({
         ...rest,
         features: featuresFrom(features_text),
+        // the page stays open after a save, so always the latest version (a save by someone else is refused)
+        _version: service.version ?? '',
     }));
 
     const errorMap = errors as Record<string, string | undefined>;

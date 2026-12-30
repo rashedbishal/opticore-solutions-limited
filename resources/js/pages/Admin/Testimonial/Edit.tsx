@@ -8,6 +8,7 @@ import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
 interface TestimonialData {
+    version?: number;
     id: number;
     name: string;
     company: string;
@@ -35,7 +36,9 @@ export function TestimonialForm({
     const isEditing = Boolean(testimonial);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const { data, setData, post, processing } = useForm({
-        ...(isEditing ? { _method: 'PUT' } : {}),
+        ...(isEditing
+            ? { _method: 'PUT', _version: testimonial?.version ?? '' }
+            : {}),
         name: testimonial?.name ?? '',
         company: testimonial?.company ?? '',
         role: testimonial?.role ?? '',
