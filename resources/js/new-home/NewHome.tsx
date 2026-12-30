@@ -52,7 +52,7 @@ export default function NewHome({
     services: ServiceButton[];
     brands: BrandLogo[];
     testimonials: ClientCase[];
-    user?: { name: string } | null;
+    user?: { name: string; email?: string } | null;
 }) {
     useEffect(
         () => startNewHome(videos, services, brands, testimonials),
@@ -63,7 +63,7 @@ export default function NewHome({
         <>
             {user && (
                 <div className="oum-fixed">
-                    <UserMenu name={user.name} />
+                    <UserMenu name={user.name} email={user.email} />
                 </div>
             )}
             <div
