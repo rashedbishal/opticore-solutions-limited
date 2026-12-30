@@ -89,6 +89,10 @@ export default defineConfig(({ command, mode }) => {
                             },
                             {
                                 priority: 1,
+                                // Off: by default a group also takes in what its modules import, so framer-motion pulled React's own
+                                // core into the vendor-framer chunk, and every page (the home page too) then downloaded all of
+                                // framer-motion just to get React.
+                                includeDependenciesRecursively: false,
                                 name(id: string) {
                                     if (
                                         id.includes('node_modules/react/') ||

@@ -1,6 +1,6 @@
 import type { SubCategoryOption } from '@/components/Admin/ServiceOfferFields';
 import type { FormEventHandler, ReactNode } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowDown,
     ArrowUp,
@@ -130,6 +130,33 @@ type Estimates = Record<
     number | null
 >;
 
+/**
+ * Errors of an action that is not part of the main form (Save estimates, Publish form). They come back with the page,
+ * not with the form, so they are shown here, next to the button that was pressed.
+ */
+function PageErrors({ keys }: { keys: string[] }) {
+    const errors = (usePage().props.errors ?? {}) as Record<
+        string,
+        string | undefined
+    >;
+    const shown = keys.map((key) => errors[key]).filter(Boolean) as string[];
+
+    if (shown.length === 0) {
+        return null;
+    }
+
+    return (
+        <div
+            role="alert"
+            className="w-full rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300"
+        >
+            {shown.map((message) => (
+                <p key={message}>{message}</p>
+            ))}
+        </div>
+    );
+}
+
 function EstimateCard({
     serviceId,
     values,
@@ -187,6 +214,9 @@ function EstimateCard({
             >
                 Save estimates
             </button>
+            <PageErrors
+                keys={['price_from', 'price_to', 'days_from', 'days_to']}
+            />
         </div>
     );
 }
@@ -895,6 +925,7 @@ export default function ServiceEdit({
                         <X className="h-4 w-4" /> Back
                     </Link>
                 </div>
+                <PageErrors keys={['publish']} />
 
                 <div className={CARD}>
                     <h2 className="mb-3 text-lg font-bold text-white">

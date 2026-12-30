@@ -1,7 +1,14 @@
-import { useEffect } from 'react';
-import { UserMenu } from '../start-services/UserMenu';
+import { lazy, Suspense, useEffect } from 'react';
 import { startNewHome } from './engine.js';
 import markup from './markup.html?raw';
+
+// Only a signed-in customer has the round account button, so its code (menu, icons, styles) is fetched only for them:
+// a visitor's first load carries none of it.
+const UserMenu = lazy(() =>
+    import('../start-services/UserMenu').then((m) => ({
+        default: m.UserMenu,
+    })),
+);
 
 /**
  * The new home page (the OSL demo, carried over unchanged). The page's markup is put in once and React never
@@ -63,7 +70,9 @@ export default function NewHome({
         <>
             {user && (
                 <div className="oum-fixed">
-                    <UserMenu name={user.name} email={user.email} />
+                    <Suspense fallback={null}>
+                        <UserMenu name={user.name} email={user.email} />
+                    </Suspense>
                 </div>
             )}
             <div

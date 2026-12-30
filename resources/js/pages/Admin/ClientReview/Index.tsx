@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import useDialogKeys from '@/hooks/useDialogKeys';
@@ -219,6 +220,7 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
     const [grouped, setGrouped] = useState(serverGrouped);
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const [deleteName, setDeleteName] = useState('');
+    const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const requestDeleteReview = (action: () => void, name = '') => {
         setDeleteName(name);
         setDeleteTarget(() => action);
@@ -279,6 +281,14 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
             {
                 preserveScroll: true,
                 only: ['flash'],
+                // the order on screen was changed at once; if the server refuses it (a review was removed by someone
+                // else meanwhile) say so and show what is really saved
+                onError: (errs) => {
+                    setErrorMessages(
+                        Object.values(errs).filter(Boolean) as string[],
+                    );
+                    router.reload();
+                },
             },
         );
     };
@@ -319,6 +329,10 @@ function ClientReviewIndex({ grouped: serverGrouped, paginationLinks }: Props) {
 
     return (
         <>
+            <CmsErrorDialog
+                messages={errorMessages}
+                onClose={() => setErrorMessages([])}
+            />
             <CmsDeleteDialog
                 open={deleteTarget !== null}
                 name={deleteName}
