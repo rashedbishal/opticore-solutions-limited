@@ -1,7 +1,7 @@
 /**
  * The page a visitor reaches after "Start now" → Company / Individual: a
- * grid of tiles, one per service, filling the window. A tile grows into its
- * sub-services and shrinks back into its place. Same page for both kinds of
+ * grid of tiles, one per service, filling the window, with the footer below. A
+ * tile grows into its sub-services and shrinks back into its place. Same page for both kinds of
  * visitor; display only, nothing is sent anywhere.
  */
 import type { Service } from './data';
@@ -20,8 +20,10 @@ import { Art } from './art';
 import { themeOf } from './data';
 import { fit, useBox } from './fit';
 import { leaves, reportPath } from './frame';
+import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
 import './start-services.css';
+import './detail.css';
 
 /** The open category, from the address: /services/video-motion. */
 const slugFromPath = (services: Service[]) => {
@@ -261,6 +263,10 @@ export default function StartServices() {
         const from = previous.current;
         previous.current = slug;
 
+        if (from !== slug) {
+            document.documentElement.scrollTop = 0;
+        }
+
         if (!slug) {
             if (from) {
                 tiles.current.get(from)?.focus({ preventScroll: true });
@@ -283,170 +289,183 @@ export default function StartServices() {
 
     return (
         <div className="osl-bento">
-            <header className="osl-head">
-                {/* The home page is its own app, so a plain link. */}
-                <a href="/" target={leaves()}>
-                    <img
-                        src="/images/logo/opticore-logo.webp"
-                        alt="Opticore Solutions Ltd. home"
-                        width={624}
-                        height={168}
-                    />
-                </a>
-                <ServicesUserMenu />
-            </header>
+            <div className="osl-screen">
+                <header className="osl-head">
+                    {/* The home page is its own app, so a plain link. */}
+                    <a href="/" target={leaves()}>
+                        <img
+                            src="/images/logo/opticore-logo.webp"
+                            alt="Opticore Solutions Ltd. home"
+                            width={624}
+                            height={168}
+                        />
+                    </a>
+                    <ServicesUserMenu />
+                </header>
 
-            <main className="osl-body">
-                <div className="osl-home" inert={Boolean(active)}>
-                    <h1 className="osl-sr">Our services</h1>
+                <main className="osl-body">
+                    <div className="osl-home" inert={Boolean(active)}>
+                        <h1 className="osl-sr">Our services</h1>
 
-                    <div
-                        ref={grid}
-                        className="osl-grid"
-                        data-services={services.length}
-                        data-roomy={size.roomy || undefined}
-                        data-arrow={size.arrow || undefined}
-                        data-art={size.art || undefined}
-                        style={
-                            {
-                                '--gap': `${gap}px`,
-                                '--w': `${Math.floor(tileFit.width) - 1}px`,
-                                '--h': `${Math.floor(tileFit.height) - 1}px`,
-                                '--name': `${size.name}px`,
-                                '--line': `${size.line}px`,
-                                '--pad': `${size.pad}px`,
-                                '--step': `${Math.min(90, 600 / count)}ms`,
-                            } as CSSProperties
-                        }
-                    >
-                        {services.map((service, index) => (
-                            <button
-                                key={service.slug}
-                                type="button"
-                                className="osl-tile"
-                                data-theme={themeOf(service, index)}
-                                data-tile={service.slug}
-                                data-play={plays(index) || undefined}
-                                style={{ '--i': index } as CSSProperties}
-                                ref={(node) => {
-                                    if (node) {
-                                        tiles.current.set(service.slug, node);
-                                    }
-                                }}
-                                onClick={() => open(service.slug)}
-                            >
-                                <span className="osl-tile-name">
-                                    {service.name}
-                                </span>
-                                <span className="osl-tile-line">
-                                    {service.line}
-                                </span>
-                                <span
-                                    className="osl-tile-go"
-                                    aria-hidden="true"
-                                >
-                                    <ArrowUpRight />
-                                </span>
-                                <Art service={service} />
-                            </button>
-                        ))}
-                        <a
-                            className="osl-tile"
-                            data-theme="blue"
-                            data-tile="count"
-                            href="/old-web/contact"
-                            target={leaves()}
-                            style={{ '--i': services.length } as CSSProperties}
+                        <div
+                            ref={grid}
+                            className="osl-grid"
+                            data-services={services.length}
+                            data-roomy={size.roomy || undefined}
+                            data-arrow={size.arrow || undefined}
+                            data-art={size.art || undefined}
+                            style={
+                                {
+                                    '--gap': `${gap}px`,
+                                    '--w': `${Math.floor(tileFit.width) - 1}px`,
+                                    '--h': `${Math.floor(tileFit.height) - 1}px`,
+                                    '--name': `${size.name}px`,
+                                    '--line': `${size.line}px`,
+                                    '--pad': `${size.pad}px`,
+                                    '--step': `${Math.min(90, 600 / count)}ms`,
+                                } as CSSProperties
+                            }
                         >
-                            <span className="osl-tile-name">
-                                Not sure what you need?
-                            </span>
-                            <span className="osl-tile-line">
-                                Tell us about your project and we’ll help you
-                                choose the right service.
-                            </span>
-                            <span className="osl-tile-ask">
-                                Contact us <ArrowUpRight aria-hidden="true" />
-                            </span>
-                        </a>
-                    </div>
-                </div>
-
-                {active && (
-                    <section
-                        ref={sheet}
-                        className="osl-sheet"
-                        data-theme={themeOf(active, activeIndex)}
-                        aria-labelledby="osl-sheet-title"
-                    >
-                        <div className="osl-sheet-in" key={active.slug}>
-                            <div className="osl-sheet-head">
+                            {services.map((service, index) => (
                                 <button
+                                    key={service.slug}
                                     type="button"
-                                    className="osl-back"
-                                    onClick={() => open(null)}
+                                    className="osl-tile"
+                                    data-theme={themeOf(service, index)}
+                                    data-tile={service.slug}
+                                    data-play={plays(index) || undefined}
+                                    style={{ '--i': index } as CSSProperties}
+                                    ref={(node) => {
+                                        if (node) {
+                                            tiles.current.set(
+                                                service.slug,
+                                                node,
+                                            );
+                                        }
+                                    }}
+                                    onClick={() => open(service.slug)}
                                 >
-                                    <ArrowLeft aria-hidden="true" />
-                                    All services
+                                    <span className="osl-tile-name">
+                                        {service.name}
+                                    </span>
+                                    <span className="osl-tile-line">
+                                        {service.line}
+                                    </span>
+                                    <span
+                                        className="osl-tile-go"
+                                        aria-hidden="true"
+                                    >
+                                        <ArrowUpRight />
+                                    </span>
+                                    <Art service={service} />
                                 </button>
-                                <h2
-                                    id="osl-sheet-title"
-                                    ref={title}
-                                    tabIndex={-1}
-                                >
-                                    {active.name}
-                                </h2>
-                                <p>{active.line}</p>
-                                <Art service={active} labels />
-                            </div>
-                            <ul
-                                ref={list}
-                                data-count={active.items.length}
-                                data-lines={rows.height >= 58 || undefined}
-                                data-thumb={thumb}
+                            ))}
+                            <a
+                                className="osl-tile"
+                                data-theme="blue"
+                                data-tile="count"
+                                href="/old-web/contact"
+                                target={leaves()}
                                 style={
-                                    {
-                                        '--gap': `${rowGap}px`,
-                                        '--w': `${Math.floor(rows.width) - 1}px`,
-                                        '--h': `${Math.floor(rows.height) - 1}px`,
-                                        '--name': `${nameSize}px`,
-                                        '--line': `${lineSize}px`,
-                                        '--pad': `${pad}px`,
-                                        '--step': `${Math.min(70, 500 / (items || 1))}ms`,
-                                    } as CSSProperties
+                                    { '--i': services.length } as CSSProperties
                                 }
                             >
-                                {active.items.map((item, i) => (
-                                    <li
-                                        key={item.slug}
-                                        style={{ '--i': i } as CSSProperties}
-                                    >
-                                        {thumb && item.image && (
-                                            <img
-                                                src={item.image}
-                                                alt=""
-                                                decoding="async"
-                                                // a picture that is gone leaves a card without one
-                                                onError={(event) => {
-                                                    event.currentTarget.hidden = true;
-                                                }}
-                                            />
-                                        )}
-                                        <h3>
-                                            <Link
-                                                href={`${base}/${active.slug}/${item.slug}`}
-                                            >
-                                                {item.name}
-                                            </Link>
-                                        </h3>
-                                        <p>{item.line}</p>
-                                    </li>
-                                ))}
-                            </ul>
+                                <span className="osl-tile-name">
+                                    Not sure what you need?
+                                </span>
+                                <span className="osl-tile-line">
+                                    Tell us about your project and we’ll help
+                                    you choose the right service.
+                                </span>
+                                <span className="osl-tile-ask">
+                                    Contact us{' '}
+                                    <ArrowUpRight aria-hidden="true" />
+                                </span>
+                            </a>
                         </div>
-                    </section>
-                )}
-            </main>
+                    </div>
+
+                    {active && (
+                        <section
+                            ref={sheet}
+                            className="osl-sheet"
+                            data-theme={themeOf(active, activeIndex)}
+                            aria-labelledby="osl-sheet-title"
+                        >
+                            <div className="osl-sheet-in" key={active.slug}>
+                                <div className="osl-sheet-head">
+                                    <button
+                                        type="button"
+                                        className="osl-back"
+                                        onClick={() => open(null)}
+                                    >
+                                        <ArrowLeft aria-hidden="true" />
+                                        All services
+                                    </button>
+                                    <h2
+                                        id="osl-sheet-title"
+                                        ref={title}
+                                        tabIndex={-1}
+                                    >
+                                        {active.name}
+                                    </h2>
+                                    <p>{active.line}</p>
+                                    <Art service={active} labels />
+                                </div>
+                                <ul
+                                    ref={list}
+                                    data-count={active.items.length}
+                                    data-lines={rows.height >= 58 || undefined}
+                                    data-thumb={thumb}
+                                    style={
+                                        {
+                                            '--gap': `${rowGap}px`,
+                                            '--w': `${Math.floor(rows.width) - 1}px`,
+                                            '--h': `${Math.floor(rows.height) - 1}px`,
+                                            '--name': `${nameSize}px`,
+                                            '--line': `${lineSize}px`,
+                                            '--pad': `${pad}px`,
+                                            '--step': `${Math.min(70, 500 / (items || 1))}ms`,
+                                        } as CSSProperties
+                                    }
+                                >
+                                    {active.items.map((item, i) => (
+                                        <li
+                                            key={item.slug}
+                                            style={
+                                                { '--i': i } as CSSProperties
+                                            }
+                                        >
+                                            {thumb && item.image && (
+                                                <img
+                                                    src={item.image}
+                                                    alt=""
+                                                    decoding="async"
+                                                    // a picture that is gone leaves a card without one
+                                                    onError={(event) => {
+                                                        event.currentTarget.hidden = true;
+                                                    }}
+                                                />
+                                            )}
+                                            <h3>
+                                                <Link
+                                                    href={`${base}/${active.slug}/${item.slug}`}
+                                                >
+                                                    {item.name}
+                                                </Link>
+                                            </h3>
+                                            <p>{item.line}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </section>
+                    )}
+                </main>
+            </div>
+            <div className="osd osl-foot">
+                <PayFooter />
+            </div>
         </div>
     );
 }

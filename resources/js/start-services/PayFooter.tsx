@@ -1,12 +1,13 @@
 /**
- * The sub service page's footer: how to reach us and the policy pages (from the
- * CMS website settings), then the payment channels SSLCommerz asks merchants to
- * show, one picture each for phones, tablets and wider screens. Pressing it
- * opens the full list.
+ * The services pages' footer, on a light ground that the white page ends over
+ * with round corners: the logo, a row of links and the social links, a line,
+ * then how to reach us and the policy pages (from the CMS website settings),
+ * and the payment channels SSLCommerz asks merchants to show, one picture each
+ * for phones, tablets and wider screens (pressing it opens the full list).
  */
 import type { SharedPageProps } from '@/types';
 import { usePage } from '@inertiajs/react';
-import { Mail, MapPin, Phone, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useRef } from 'react';
 import { leaves } from './frame';
 
@@ -36,118 +37,124 @@ export function PayFooter() {
         ['WhatsApp', site?.whatsappLink],
     ].filter((entry): entry is [string, string] => !!entry[1]);
 
+    const links = (pages: [string, string][]) =>
+        pages.map(([href, label]) => (
+            <li key={href}>
+                <a href={href} target={leaves()}>
+                    {label}
+                </a>
+            </li>
+        ));
+
     return (
         <footer className="osd-foot">
-            <div className="osd-info">
-                <section>
-                    <h2>Opticore Solutions Ltd.</h2>
-                    <p>
-                        Design, marketing, video, 3D and web work for companies
-                        and individuals.
-                    </p>
-                </section>
+            <div className="osd-in">
+                <img
+                    className="osd-mark"
+                    src="/images/logo/opticore-logo.webp"
+                    alt="Opticore Solutions Ltd."
+                    width={624}
+                    height={168}
+                    loading="lazy"
+                />
 
-                {(site?.email || phones.length > 0 || addresses.length > 0) && (
-                    <section>
-                        <h2>Contact</h2>
+                <div className="osd-row">
+                    <nav aria-label="Company">
                         <ul>
-                            {site?.email && (
-                                <li>
-                                    <a href={`mailto:${site.email}`}>
-                                        <Mail aria-hidden="true" />
-                                        {site.email}
-                                    </a>
-                                </li>
-                            )}
-                            {phones.map((phone) => (
-                                <li key={phone}>
+                            {links([
+                                ['/old-web/about-us', 'About us'],
+                                ['/old-web/blogs', 'Blog'],
+                                ['/old-web/contact', 'Contact us'],
+                                ['/old-web/faq', 'FAQ'],
+                            ])}
+                        </ul>
+                    </nav>
+                    {social.length > 0 && (
+                        <ul aria-label="Follow us">
+                            {social.map(([label, href]) => (
+                                <li key={label}>
                                     <a
-                                        href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
+                                        href={href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
                                     >
-                                        <Phone aria-hidden="true" />
-                                        {phone}
+                                        {label}
                                     </a>
-                                </li>
-                            ))}
-                            {addresses.map((address) => (
-                                <li key={address.label} className="osd-where">
-                                    <MapPin aria-hidden="true" />
-                                    <span>
-                                        <b>{address.label}</b> {address.text}
-                                    </span>
                                 </li>
                             ))}
                         </ul>
-                    </section>
-                )}
+                    )}
+                </div>
 
-                <nav aria-label="Company">
-                    <h2>Company</h2>
-                    <ul>
-                        {[
-                            ['/old-web/about-us', 'About us'],
-                            ['/old-web/contact', 'Contact us'],
-                            ['/old-web/faq', 'FAQ'],
-                            ['/old-web/terms-conditions', 'Terms & conditions'],
-                            ['/old-web/privacy-policy', 'Privacy policy'],
-                        ].map(([href, label]) => (
-                            <li key={href}>
-                                <a href={href} target={leaves()}>
-                                    {label}
+                <div className="osd-row osd-second">
+                    <ul aria-label="Contact">
+                        {site?.email && (
+                            <li>
+                                <a href={`mailto:${site.email}`}>
+                                    {site.email}
+                                </a>
+                            </li>
+                        )}
+                        {phones.map((phone) => (
+                            <li key={phone}>
+                                <a
+                                    href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
+                                >
+                                    {phone}
                                 </a>
                             </li>
                         ))}
                     </ul>
-                </nav>
-            </div>
-
-            {social.length > 0 && (
-                <ul className="osd-social" aria-label="Follow us">
-                    {social.map(([label, href]) => (
-                        <li key={label}>
-                            <a
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                {label}
-                            </a>
+                    <ul>
+                        <li className="osd-year">
+                            © {new Date().getFullYear()} Opticore Solutions Ltd.
                         </li>
-                    ))}
-                </ul>
-            )}
+                        {links([
+                            ['/old-web/terms-conditions', 'Terms & conditions'],
+                            ['/old-web/privacy-policy', 'Privacy policy'],
+                        ])}
+                    </ul>
+                </div>
 
-            <h2>Secure payment by SSLCommerz</h2>
-            <button
-                type="button"
-                className="osd-pay"
-                aria-label="See all payment channels"
-                onClick={() => dialog.current?.showModal()}
-            >
-                <picture>
-                    <source
-                        media="(min-width: 1024px)"
-                        srcSet="/images/payment/pay-with-desktop.webp"
-                        width={1600}
-                        height={179}
-                    />
-                    <source
-                        media="(min-width: 640px)"
-                        srcSet="/images/payment/pay-with-tablet.webp"
-                        width={1600}
-                        height={339}
-                    />
-                    <img
-                        src="/images/payment/pay-with-mobile.webp"
-                        alt={ALT}
-                        width={626}
-                        height={1600}
-                        loading="lazy"
-                        decoding="async"
-                    />
-                </picture>
-            </button>
-            <p>© {new Date().getFullYear()} Opticore Solutions Ltd.</p>
+                {addresses.map((address) => (
+                    <p key={address.label} className="osd-where">
+                        {address.label} office: {address.text}
+                    </p>
+                ))}
+
+                <div className="osd-paybox">
+                    <h2>Secure payment by SSLCommerz</h2>
+                    <button
+                        type="button"
+                        className="osd-pay"
+                        aria-label="See all payment channels"
+                        onClick={() => dialog.current?.showModal()}
+                    >
+                        <picture>
+                            <source
+                                media="(min-width: 1024px)"
+                                srcSet="/images/payment/pay-with-desktop.webp"
+                                width={1600}
+                                height={179}
+                            />
+                            <source
+                                media="(min-width: 640px)"
+                                srcSet="/images/payment/pay-with-tablet.webp"
+                                width={1600}
+                                height={339}
+                            />
+                            <img
+                                src="/images/payment/pay-with-mobile.webp"
+                                alt={ALT}
+                                width={626}
+                                height={1600}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </picture>
+                    </button>
+                </div>
+            </div>
 
             <dialog
                 ref={dialog}

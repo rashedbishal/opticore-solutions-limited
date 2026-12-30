@@ -7,7 +7,7 @@ import type { Service } from './data';
 import type { Work } from './Gallery';
 import type { SearchGroup } from './Search';
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react';
+import { Check, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Art } from './art';
 import { themeOf } from './data';
@@ -102,13 +102,6 @@ export default function ServiceDetail({
                 </a>
                 <div className="osd-actions">
                     <Search groups={search} />
-                    <Link
-                        href={`${base}/${category.slug}`}
-                        className="osd-back"
-                    >
-                        <ArrowLeft aria-hidden="true" />
-                        {category.name}
-                    </Link>
                     <ServicesUserMenu />
                 </div>
             </header>
@@ -122,10 +115,6 @@ export default function ServiceDetail({
                         {service.overview && (
                             <p className="osd-overview">{service.overview}</p>
                         )}
-                        <a href="#packages" className="osd-jump">
-                            See packages
-                            <ArrowRight aria-hidden="true" />
-                        </a>
                     </div>
                     {gallery.length > 0 ? (
                         <Gallery works={gallery} />

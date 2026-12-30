@@ -1,21 +1,16 @@
+import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
-import { AnimatePresence, m as motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { faqItems } from '@/lib/site';
+import { Ask, Hero, SitePage } from '@/start-services/site/SitePage';
 
 interface FaqItem {
     question: string;
     answer: string;
 }
 
-interface Props {
-    faqs?: FaqItem[];
-}
-
-export default function FAQ({ faqs = [] }: Props) {
+export default function FAQ({ faqs = [] }: { faqs?: FaqItem[] }) {
     const visibleFaqs = faqs.length > 0 ? faqs : faqItems;
-    const [openIndex, setOpenIndex] = useState<number | null>(0);
 
     return (
         <>
@@ -29,83 +24,37 @@ export default function FAQ({ faqs = [] }: Props) {
                     property="og:title"
                     content="FAQ — Opticore Solutions Limited"
                 />
-                <meta
-                    name="viewport"
-                    content="width=device-width, initial-scale=1"
-                />
             </Head>
 
-            <section className="section-shell pt-32 md:pt-36 lg:pt-40">
-                <div className="mx-auto w-full max-w-3xl px-4">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mx-auto max-w-4xl text-center"
-                    >
-                        <span className="section-kicker mx-auto mb-6">FAQ</span>
-                        <h1 className="mb-6 text-4xl leading-tight font-extrabold tracking-tight text-zinc-900 sm:text-5xl md:text-6xl dark:text-white">
-                            Frequently Asked Questions
-                        </h1>
-                        <p className="mx-auto max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-                            Everything clients usually want to know before the
-                            first brief, call, or kickoff.
-                        </p>
-                    </motion.div>
+            <SitePage>
+                <Hero kicker="FAQ" title="Frequently asked questions">
+                    Everything clients usually want to know before the first
+                    brief, call, or kickoff.
+                </Hero>
 
-                    <div className="mt-10 space-y-4">
-                        {visibleFaqs.map((item, index) => {
-                            const open = openIndex === index;
-
-                            return (
-                                <div
-                                    key={item.question}
-                                    className="glass-panel overflow-hidden rounded-[1.75rem] bg-white shadow-xl shadow-zinc-200/50 dark:bg-white/5 dark:shadow-xl dark:shadow-black/20"
-                                >
-                                    <button
-                                        type="button"
-                                        aria-label={`Toggle answer for ${item.question}`}
-                                        className="touch-target flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
-                                        onClick={() =>
-                                            setOpenIndex(open ? null : index)
-                                        }
-                                    >
-                                        <span className="text-base font-semibold text-zinc-900 sm:text-lg dark:text-white">
-                                            {item.question}
-                                        </span>
-                                        <motion.span
-                                            animate={{ rotate: open ? 180 : 0 }}
-                                            transition={{ duration: 0.25 }}
-                                        >
-                                            <ChevronDown className="h-5 w-5 text-cyan-300" />
-                                        </motion.span>
-                                    </button>
-                                    <AnimatePresence initial={false}>
-                                        {open ? (
-                                            <motion.div
-                                                initial={{
-                                                    height: 0,
-                                                    opacity: 0,
-                                                }}
-                                                animate={{
-                                                    height: 'auto',
-                                                    opacity: 1,
-                                                }}
-                                                exit={{ height: 0, opacity: 0 }}
-                                                transition={{ duration: 0.25 }}
-                                                className="overflow-hidden"
-                                            >
-                                                <div className="border-t border-zinc-200 px-5 py-5 text-sm leading-7 text-zinc-600 sm:px-6 dark:border-white/10 dark:text-zinc-400">
-                                                    {item.answer}
-                                                </div>
-                                            </motion.div>
-                                        ) : null}
-                                    </AnimatePresence>
-                                </div>
-                            );
-                        })}
-                    </div>
+                <div className="osp-faq osp-narrow">
+                    {visibleFaqs.map((item, index) => (
+                        <details
+                            key={item.question}
+                            name="faq"
+                            open={index === 0}
+                        >
+                            <summary>
+                                {item.question}
+                                <Plus aria-hidden="true" />
+                            </summary>
+                            <p>{item.answer}</p>
+                        </details>
+                    ))}
                 </div>
-            </section>
+
+                <Ask
+                    title="Still have a question?"
+                    line="Tell us about your project and we’ll help you choose the right service."
+                />
+            </SitePage>
         </>
     );
 }
+
+FAQ.layout = (page: ReactNode) => page;

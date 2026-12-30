@@ -1,6 +1,6 @@
 /*
  * "Start now → services" page: illustrated tiles, in the brand's
- * colours and SF Pro. One window, no scrolling; CSS and SVG only. Classes are
+ * colours and SF Pro. The tiles take one window, the footer is below; CSS and SVG only. Classes are
  * prefixed osl; no html/body/@theme rules.
  */
 @font-face {
@@ -30,20 +30,27 @@
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
     --gap: clamp(0.4rem, 1vmin, 0.875rem);
-    position: fixed;
-    inset: 0;
+    position: relative;
     z-index: 1;
+    background: #fff;
+    color: var(--navy);
+    font-family: 'OSL Bento SF', system-ui, sans-serif;
+}
+
+/* one window: the header and the tiles (svh, so a phone's address bar does not resize them) */
+.osl-screen {
     display: flex;
     flex-direction: column;
-    height: 100dvh;
-    overflow: hidden;
+    height: 100svh;
     padding: max(var(--gap), env(safe-area-inset-top))
         max(var(--gap), env(safe-area-inset-right))
         max(var(--gap), env(safe-area-inset-bottom))
         max(var(--gap), env(safe-area-inset-left));
-    background: #fff;
-    color: var(--navy);
-    font-family: 'OSL Bento SF', system-ui, sans-serif;
+}
+
+/* the footer, without the rest of the sub category page's frame */
+.osl-bento .osl-foot {
+    min-height: 0;
 }
 
 .osl-bento :is(h1:not(.osl-sr), h2, h3, p, ul) {

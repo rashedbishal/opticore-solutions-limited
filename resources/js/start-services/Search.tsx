@@ -1,8 +1,8 @@
 /**
- * Find any service or sub service from a sub service's page. The header button
- * (or "/") turns into a field where it stands, with the list under it; typing
+ * Find any service or sub service from a sub service's page. The round search
+ * button (or "/") stretches into a field, with the list under it; typing
  * narrows the list, the arrows move through it and Enter opens. Escape or a
- * press anywhere else puts the button back.
+ * press anywhere else shrinks it back to the button.
  */
 import type { KeyboardEvent } from 'react';
 import { Link, router } from '@inertiajs/react';
@@ -112,80 +112,76 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
                 }
             }}
         >
-            {!shown ? (
+            <div className="osd-find-bar">
                 <button
                     ref={button}
                     type="button"
                     className="osd-seek"
-                    onClick={open}
+                    onClick={() => (shown ? input.current?.focus() : open())}
                     aria-label="Search services"
+                    aria-expanded={shown}
                     aria-keyshortcuts="/"
                 >
                     <Glass aria-hidden="true" />
-                    <b>Search services</b>
-                    <kbd aria-hidden="true">/</kbd>
                 </button>
-            ) : (
-                <>
-                    <div className="osd-find-bar">
-                        <Glass aria-hidden="true" />
-                        <input
-                            ref={input}
-                            type="search"
-                            value={query}
-                            placeholder="What do you need?"
-                            aria-label="Search services"
-                            aria-controls="osd-found"
-                            autoComplete="off"
-                            onKeyDown={steer}
-                            onChange={(event) => {
-                                setQuery(event.target.value);
-                                setAt(0);
-                            }}
-                        />
-                        <button
-                            type="button"
-                            aria-label="Close search"
-                            onClick={() => close()}
-                        >
-                            <X aria-hidden="true" />
-                        </button>
-                    </div>
+                {/* inert while shrunk: not reachable by Tab or a screen reader */}
+                <div className="osd-find-field" inert={!shown}>
+                    <input
+                        ref={input}
+                        type="search"
+                        value={query}
+                        placeholder="What do you need?"
+                        aria-label="Search services"
+                        aria-controls="osd-found"
+                        autoComplete="off"
+                        onKeyDown={steer}
+                        onChange={(event) => {
+                            setQuery(event.target.value);
+                            setAt(0);
+                        }}
+                    />
+                    <button
+                        type="button"
+                        aria-label="Close search"
+                        onClick={() => close()}
+                    >
+                        <X aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
 
-                    <div className="osd-found" id="osd-found">
-                        {found.map((group) => (
-                            <section key={group.slug}>
-                                <h3>{group.name}</h3>
-                                <ul>
-                                    {group.items.map((item) => {
-                                        const href = `/services/${group.slug}/${item.slug}`;
+            {shown && (
+                <div className="osd-found" id="osd-found">
+                    {found.map((group) => (
+                        <section key={group.slug}>
+                            <h3>{group.name}</h3>
+                            <ul>
+                                {group.items.map((item) => {
+                                    const href = `/services/${group.slug}/${item.slug}`;
 
-                                        return (
-                                            <li key={item.slug}>
-                                                <Link
-                                                    href={href}
-                                                    data-on={
-                                                        flat[at] === href ||
-                                                        undefined
-                                                    }
-                                                    onClick={() => close(false)}
-                                                >
-                                                    {item.name}
-                                                    <ArrowUpRight aria-hidden="true" />
-                                                </Link>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            </section>
-                        ))}
-                        {found.length === 0 && (
-                            <p role="status">
-                                Nothing matches “{query.trim()}”.
-                            </p>
-                        )}
-                    </div>
-                </>
+                                    return (
+                                        <li key={item.slug}>
+                                            <Link
+                                                href={href}
+                                                data-on={
+                                                    flat[at] === href ||
+                                                    undefined
+                                                }
+                                                onClick={() => close(false)}
+                                            >
+                                                {item.name}
+                                                <ArrowUpRight aria-hidden="true" />
+                                            </Link>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
+                    ))}
+                    {found.length === 0 && (
+                        <p role="status">Nothing matches “{query.trim()}”.</p>
+                    )}
+                </div>
             )}
         </div>
     );

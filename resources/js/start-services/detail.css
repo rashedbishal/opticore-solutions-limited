@@ -132,20 +132,6 @@
     white-space: pre-line;
 }
 
-.osd-jump {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    min-height: 3em;
-    margin-top: 1.4em;
-    padding: 0 1.5em;
-    border-radius: 3em;
-    background: var(--navy);
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-}
-
 .osd-art {
     display: flex;
     flex-direction: column;
@@ -404,7 +390,7 @@
     min-width: 0;
 }
 
-/* ---------- search: a button that turns into a field, the list under it ---------- */
+/* ---------- search: a round button that stretches into a field, the list under it ---------- */
 .osd-top {
     position: relative;
 }
@@ -416,47 +402,87 @@
     margin-left: auto;
 }
 
-.osd .osd-seek,
+/* the header is what the open field and list are measured against, and sits over the page */
+.osd-top:has(.osd-search) {
+    z-index: 20;
+    container-type: inline-size;
+}
+
+/* a slot the size of the button: the field stretches out of it without moving anything */
+.osd-search {
+    --after: 0em;
+    position: relative;
+    flex: none;
+    width: 2.75em;
+    height: 2.75em;
+}
+
+/* room taken by what follows it (the account button) */
+.osd-search:not(:last-child) {
+    --after: calc(2.5rem + 0.6em);
+}
+
 .osd-find-bar {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 0;
     display: flex;
     align-items: center;
-    gap: 0.6em;
-    min-height: 2.75em;
+    width: 2.75em;
+    height: 2.75em;
+    overflow: hidden;
     border: 1px solid var(--edge);
     border-radius: 3em;
     background: #fff;
     color: var(--navy);
+    transition:
+        width 0.45s var(--ease),
+        border-color 0.25s;
 }
 
-.osd .osd-seek {
-    padding: 0 1em;
-    transition: border-color 0.25s;
-}
-
-.osd .osd-seek:hover {
+.osd-search:not([data-open]) .osd-find-bar:hover {
     border-color: var(--slate);
 }
 
-.osd-seek b {
-    color: var(--slate);
-    font-weight: 500;
-}
-
-.osd-seek kbd {
-    padding: 0 0.55em;
-    border: 1px solid var(--edge);
-    border-radius: 0.4em;
-    color: var(--slate);
-    font: inherit;
-    font-size: max(0.8em, 12px);
-}
-
-.osd-find-bar {
-    padding-left: 1em;
+.osd-search[data-open] .osd-find-bar {
+    width: min(22em, calc(100cqw - var(--after)));
 }
 
 .osd-find-bar:focus-within {
     border-color: var(--blue);
+}
+
+.osd .osd-seek {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(2.75em - 2px);
+    height: 100%;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--navy);
+}
+
+/* inside the clipped field, so the focus ring is drawn inwards */
+.osd .osd-find-bar button:focus-visible {
+    outline-offset: -3px;
+}
+
+.osd-find-field {
+    display: flex;
+    flex: 1;
+    align-self: stretch;
+    align-items: center;
+    min-width: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.osd-search[data-open] .osd-find-field {
+    opacity: 1;
+    transition-delay: 0.12s;
 }
 
 .osd-find-bar svg {
@@ -480,7 +506,7 @@
     display: none;
 }
 
-.osd .osd-find-bar button,
+.osd .osd-find-field button,
 .osd-channels > button {
     display: grid;
     flex: none;
@@ -498,9 +524,9 @@
 .osd-found {
     position: absolute;
     z-index: 20;
-    top: calc(100% - 0.4em);
+    top: calc(100% + 0.5em);
     right: 0;
-    left: 0;
+    width: 24em;
     max-height: max(11em, min(26em, calc(100dvh - 9em)));
     overflow-y: auto;
     padding: 0.5em 0.7em 1em;
@@ -511,45 +537,15 @@
     animation: osd-up 0.25s var(--ease);
 }
 
-@media (min-width: 700px) {
-    .osd-search {
-        position: relative;
-    }
-
+/* on a phone the field and its list take the whole row */
+@media (max-width: 699px) {
     .osd-search[data-open] .osd-find-bar {
-        width: min(22em, 40vw);
+        width: calc(100cqw - var(--after));
     }
 
     .osd-found {
-        top: calc(100% + 0.5em);
-        left: auto;
-        width: 24em;
-    }
-}
-
-@media (max-width: 699px) {
-    .osd-seek b,
-    .osd-seek kbd {
-        display: none;
-    }
-
-    .osd .osd-seek {
-        justify-content: center;
-        width: 2.75em;
-        padding: 0;
-    }
-
-    /* the field takes the row; the way back returns when it closes */
-    .osd-actions:has(.osd-search[data-open]) {
-        width: 100%;
-    }
-
-    .osd-actions:has(.osd-search[data-open]) .osd-back {
-        display: none;
-    }
-
-    .osd-search[data-open] {
-        flex: 1;
+        right: calc(-1 * var(--after));
+        width: 100cqw;
     }
 }
 
@@ -809,24 +805,108 @@
     }
 }
 
-/* ---------- payment footer ---------- */
+/* ---------- footer: a light ground, the white page ending over it ---------- */
 .osd-foot {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 1.2em;
-    margin: 0 calc(-1 * max(1.25em, env(safe-area-inset-right))) 0
+    margin: 4em calc(-1 * max(1.25em, env(safe-area-inset-right))) 0
         calc(-1 * max(1.25em, env(safe-area-inset-left)));
-    padding: 2.5em 1.25em max(1.5em, env(safe-area-inset-bottom));
+    padding: 0 max(1.25em, env(safe-area-inset-right))
+        max(2em, env(safe-area-inset-bottom))
+        max(1.25em, env(safe-area-inset-left));
     background: var(--cloud);
-    text-align: center;
 }
 
-.osd .osd-foot h2 {
-    font-size: 1.15em;
+/* the page's round lower edge */
+.osd-foot::before {
+    content: '';
+    height: 2.5em;
+    margin: 0 calc(-1 * max(1.25em, env(safe-area-inset-right))) 2.5em
+        calc(-1 * max(1.25em, env(safe-area-inset-left)));
+    border-radius: 0 0 2em 2em;
+    background: #fff;
+}
+
+.osd-in {
+    width: min(100%, 68em);
+    margin: 0 auto;
+}
+
+.osd-mark {
+    display: block;
+    width: auto;
+    height: 2.8em;
+    margin-bottom: 1.4em;
+}
+
+.osd-row,
+.osd-row ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.6em;
+}
+
+.osd-row {
+    justify-content: space-between;
+    font-size: max(0.9em, 12px);
+}
+
+.osd-row li {
+    display: flex;
+    align-items: center;
+    min-height: 2.75em;
+}
+
+.osd .osd-row a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75em;
+    min-height: 2.75em;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.osd .osd-row a:hover {
+    color: var(--blue);
+}
+
+.osd-second {
+    margin-top: 0.6em;
+    padding-top: 0.6em;
+    border-top: 1px solid #cdd2e0;
+}
+
+.osd-year {
+    color: var(--slate);
+}
+
+.osd .osd-where {
+    color: var(--slate);
+    font-size: max(0.85em, 12px);
+}
+
+.osd .osd-where:first-of-type {
+    margin-top: 0.8em;
+}
+
+.osd-paybox {
+    margin-top: 2.5em;
+}
+
+.osd .osd-paybox h2 {
+    margin-bottom: 0.8em;
+    color: var(--slate);
+    font-size: max(0.85em, 12px);
+    font-weight: 500;
+    letter-spacing: 0;
 }
 
 .osd .osd-pay {
+    display: block;
     width: 100%;
     max-width: 20em;
     padding: 0.6em;
@@ -842,87 +922,8 @@
 
 @media (min-width: 640px) {
     .osd .osd-pay {
-        max-width: min(100%, 68em);
+        max-width: 100%;
     }
-}
-
-.osd-info {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
-    gap: 1.8em;
-    width: 100%;
-    max-width: 68em;
-    padding-bottom: 2em;
-    border-bottom: 1px solid var(--edge);
-    text-align: left;
-}
-
-.osd .osd-info h2 {
-    margin-bottom: 0.4em;
-    font-size: 1em;
-}
-
-.osd-info p,
-.osd-info li {
-    color: var(--slate);
-    font-size: max(0.95em, 12px);
-}
-
-.osd .osd-info a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6em;
-    min-width: 2.75em;
-    min-height: 2.75em;
-    color: inherit;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-}
-
-.osd .osd-info a:hover,
-.osd .osd-social a:hover {
-    color: var(--blue);
-}
-
-.osd-info svg {
-    flex: none;
-    width: 1.1em;
-    height: 1.1em;
-}
-
-.osd-where {
-    display: flex;
-    gap: 0.6em;
-    padding: 0.4em 0;
-}
-
-.osd-where svg {
-    margin-top: 0.2em;
-}
-
-.osd-social {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4em;
-}
-
-.osd .osd-social a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75em;
-    min-height: 2.75em;
-    padding: 0 0.9em;
-    border-radius: 3em;
-    background: #fff;
-    color: var(--navy);
-    text-decoration: none;
-}
-
-.osd-foot > p {
-    color: var(--slate);
-    font-size: max(0.85em, 12px);
 }
 
 .osd dialog.osd-channels {
