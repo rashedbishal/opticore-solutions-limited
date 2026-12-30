@@ -344,6 +344,10 @@
     .oc-lite .oc-glow { animation: none; }   /* (an endless change inside the logo's SVG repaints all of it, every frame) */
     .oc-lite .lg-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.72); }
     .oc-lite .oc-svc .lg-btn.oc-svc-btn { background-color: rgba(255,255,255,.1); }
+    /* just before they appear: painted, but not to be seen or pressed (initServiceIcons, warmUp) */
+    .oc-lite .oc-warm .oc-svc, .oc-lite .oc-warm .oc-svc-btn, .oc-lite .oc-warm .oc-svc-icon,
+    .oc-lite .oc-warm .oc-svc-label { opacity: .001 !important; pointer-events: none; }
+    .oc-lite .oc-warm .oc-svc:not(.on) * { transition: none; }
 
     /* ---------- Brand story: headline, the rising curve and "friends" (initBrandStory) ---------- */
     .oc-story { position: absolute; inset: 0; pointer-events: none; }

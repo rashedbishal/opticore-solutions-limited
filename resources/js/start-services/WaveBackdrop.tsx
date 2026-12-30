@@ -21,19 +21,12 @@ export function WaveBackdrop() {
 
         let stop = () => {};
         let gone = false;
-        let scrolled = 0;
-        const onScroll = () => {
-            scrolled = performance.now();
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-
         void import('../new-home/parts/waveBackground.js').then(
             ({ initWaveBackground }) => {
                 if (!gone) {
-                    // half the frames, and none while scrolling: the page stays smooth
+                    // half the frames: they drift slowly, and keep drifting while the page scrolls
                     stop = initWaveBackground(element, {
                         fps: 30,
-                        paused: () => performance.now() - scrolled < 160,
                     }) as () => void;
                 }
             },
@@ -41,7 +34,6 @@ export function WaveBackdrop() {
 
         return () => {
             gone = true;
-            window.removeEventListener('scroll', onScroll);
             stop();
         };
     }, []);

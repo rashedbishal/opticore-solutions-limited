@@ -48,13 +48,17 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
         setShown(false);
 
         if (back) {
-            requestAnimationFrame(() => button.current?.focus());
+            requestAnimationFrame(() =>
+                button.current?.focus({ preventScroll: true }),
+            );
         }
     };
 
     useEffect(() => {
         if (shown) {
-            input.current?.focus();
+            // (the field is in the sticky header, inside the room the page keeps clear for jumps: a plain focus
+            // would scroll the page to bring it out of there)
+            input.current?.focus({ preventScroll: true });
         }
     }, [shown]);
 
@@ -88,9 +92,17 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
             const step = event.key === 'ArrowDown' ? 1 : -1;
             const next = (at + step + flat.length) % (flat.length || 1);
             setAt(next);
-            box.current
-                ?.querySelectorAll('.osd-found a')
-                [next]?.scrollIntoView({ block: 'nearest' });
+            // only the list scrolls to the result, never the page
+            const list = box.current?.querySelector('.osd-found');
+            const found = list?.querySelectorAll('a')[next];
+
+            if (list && found) {
+                const view = list.getBoundingClientRect(),
+                    item = found.getBoundingClientRect();
+                list.scrollTop +=
+                    Math.min(item.top - view.top, 0) +
+                    Math.max(item.bottom - view.bottom, 0);
+            }
         } else if (event.key === 'Enter' && flat[at]) {
             event.preventDefault();
             close(false);
@@ -117,7 +129,11 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
                     ref={button}
                     type="button"
                     className="osd-seek"
-                    onClick={() => (shown ? input.current?.focus() : open())}
+                    onClick={() =>
+                        shown
+                            ? input.current?.focus({ preventScroll: true })
+                            : open()
+                    }
                     aria-label="Search services"
                     aria-expanded={shown}
                     aria-keyshortcuts="/"

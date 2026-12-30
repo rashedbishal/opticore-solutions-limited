@@ -10,9 +10,9 @@ import { LITE, REDUCE } from '../shared.js';
  * Returns a cleanup function (ready for a React useEffect).
  *
  * @param {HTMLCanvasElement} canvas
- * @param {{ fps?: number, paused?: () => boolean }} [options]
+ * @param {{ fps?: number }} [options]
  */
-export function initWaveBackground(canvas, { fps = 0, paused } = {}) {
+export function initWaveBackground(canvas, { fps = 0 } = {}) {
     // (weak phones draw the waves once and the brand story copies them later: the picture must be kept there, or
     // those copies come out black)
     const gl = canvas.getContext('webgl', {
@@ -403,13 +403,7 @@ export function initWaveBackground(canvas, { fps = 0, paused } = {}) {
     }
 
     function loop(now) {
-        // A page that uses the waves as a backdrop can hold them still while it scrolls,
-        // and draw them less often; the home page asks for neither.
-        if (paused?.()) {
-            last = null;
-            frame = requestAnimationFrame(loop);
-            return;
-        }
+        // A page that uses the waves as a backdrop can draw them less often; the home page does not ask for it.
         if (fps && last !== null && now - last < 1000 / fps - 2) {
             frame = requestAnimationFrame(loop);
             return;

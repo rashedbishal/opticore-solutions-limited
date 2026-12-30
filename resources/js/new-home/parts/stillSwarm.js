@@ -10,6 +10,7 @@ import { REDUCE, VIDEOS, underCover } from '../shared.js';
 
 const SPEED = 40; // drift, px per second (right to left), as the full swarm
 const STABLE = 197.5; // same moment as the service buttons
+const WARM = 120; // from here it is painted unseeably faintly, so the graphics chip has it before it is wanted
 // card shapes measured from the user's sample (width x height, in a 1600 x 897 image), as in videoSwarm.js
 const CARDS = [
     [358, 356],
@@ -143,11 +144,11 @@ export function initStillSwarm(icon) {
     }
 
     let shown = false;
-    function show(want, covered) {
-        // (kept drawn and only faded, so that its picture is ready on the graphics chip before it is wanted)
+    function show(want, covered, near) {
+        // (a fully transparent layer is not painted at all: just short of that, it is ready before it is wanted)
         canvas.style.visibility = covered ? 'hidden' : '';
         const next = want && !covered;
-        canvas.style.opacity = next ? '1' : '0';
+        canvas.style.opacity = next ? '1' : near ? '0.001' : '0';
 
         if (next === shown) return;
         shown = next;
@@ -162,7 +163,7 @@ export function initStillSwarm(icon) {
 
     function follow() {
         const f = icon.logoState ? icon.logoState.f : 0;
-        show(f >= STABLE, underCover(f));
+        show(f >= STABLE, underCover(f), f >= WARM);
     }
 
     on(document, 'opticore:logomove', follow);

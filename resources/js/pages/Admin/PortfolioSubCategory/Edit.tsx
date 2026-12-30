@@ -659,10 +659,12 @@ export default function PortfolioSubCategoryEdit({
                                     type="button"
                                     onClick={() => removeMedia(item.id)}
                                     disabled={destroyProcessing}
-                                    className="absolute top-2 right-2 rounded bg-red-600/80 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-500 disabled:opacity-50"
+                                    data-plain
+                                    className="absolute top-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white shadow-md ring-1 ring-white/80 hover:bg-red-700 disabled:opacity-50"
                                     title="Remove from gallery"
+                                    aria-label="Remove from gallery"
                                 >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Trash2 className="h-4 w-4 text-white" />
                                 </button>
                             </div>
                         ))}

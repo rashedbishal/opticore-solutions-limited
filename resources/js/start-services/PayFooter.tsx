@@ -11,7 +11,6 @@ import { usePage } from '@inertiajs/react';
 import {
     CircleHelp,
     Mail,
-    MapPin,
     MessageCircle,
     Newspaper,
     Phone,
@@ -19,6 +18,7 @@ import {
     X,
 } from 'lucide-react';
 import { useRef } from 'react';
+import { FlagPin } from '@/components/UI/FlagPin';
 import {
     BehanceIcon,
     FacebookIcon,
@@ -144,7 +144,9 @@ export function PayFooter() {
 
                 {addresses.map((address) => (
                     <p key={address.label} className="osd-where">
-                        <MapPin aria-hidden="true" />
+                        <FlagPin
+                            country={address.label === 'USA' ? 'us' : 'bd'}
+                        />
                         <span>
                             {address.label} office: {address.text}
                         </span>

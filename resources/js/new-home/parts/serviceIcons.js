@@ -109,7 +109,8 @@ export function initServiceIcons(icon, backdrop) {
     // they come one scroll notch before the stable state (a notch is ~6.9 frames of the final move
     // there), and follow the logo while it finishes settling; ms between buttons
     const STABLE = 197.5,
-        GAP = 150;
+        GAP = 150,
+        WARM = 120; // (weak phones: from here the buttons are prepared, see warmUp)
 
     const box = document.createElement('div');
     box.className = 'oc-services';
@@ -334,6 +335,17 @@ export function initServiceIcons(icon, backdrop) {
                 timers.push(setTimeout(() => leave(it), n * GAP)),
             );
     }
+    // weak phones: a little before they appear, the buttons are put in place and painted unseeably faintly (the
+    // .oc-warm class), so that laying out their names, decoding their icons and sending them to the graphics chip
+    // is not all left to the frame in which they appear
+    let warm = false;
+    function warmUp(st, f) {
+        const want = !!st && f >= WARM && f < STABLE;
+        if (want === warm) return;
+        warm = want;
+        if (warm) layout(st);
+        box.classList.toggle('oc-warm', warm);
+    }
     function tick() {
         frame = requestAnimationFrame(tick);
         const st = icon.logoState;
@@ -358,6 +370,7 @@ export function initServiceIcons(icon, backdrop) {
             shown = false;
             hideAll();
         }
+        if (LITE) warmUp(st, f);
         if (!shown) {
             // leaving: they stay on the logo (moving with it, trimmed to its circle) until they are gone,
             // and a fast scroll back (more than a notch further) sends the rest away at once

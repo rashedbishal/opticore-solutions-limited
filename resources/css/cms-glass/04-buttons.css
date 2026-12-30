@@ -38,6 +38,17 @@
         box-shadow 0.3s ease;
     -webkit-tap-highlight-color: transparent;
 }
+/* a button that is placed by its own classes (a close or remove button in a corner) stays where it was put:
+   the `position: relative` above is only for the rim and the light inside an ordinary button */
+.cms-glass :is(button, a, [role='button']).absolute {
+    position: absolute !important;
+}
+.cms-glass :is(button, a, [role='button']).fixed {
+    position: fixed !important;
+}
+.cms-glass :is(button, a, [role='button']).sticky {
+    position: sticky !important;
+}
 /* the hairline rim */
 .cms-glass
     :is(

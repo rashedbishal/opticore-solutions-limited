@@ -34,6 +34,9 @@ interface Package {
     custom: boolean;
 }
 
+// the package we recommend, in every service (by name, for now; the CMS has no setting for it yet)
+const RECOMMENDED = /^advanced\b/i;
+
 interface Props {
     category: Service;
     position: number;
@@ -153,10 +156,18 @@ export default function ServiceDetail({
                     <ul className="osd-packs">
                         {service.packages.map((pack) => {
                             const on = opening === pack.slug;
+                            const best = RECOMMENDED.test(pack.name.trim());
 
                             return (
-                                <li key={pack.slug} data-on={on || undefined}>
+                                <li
+                                    key={pack.slug}
+                                    data-on={on || undefined}
+                                    data-best={best || undefined}
+                                >
                                     <h3>{pack.name}</h3>
+                                    {best && (
+                                        <p className="osd-best">Recommended</p>
+                                    )}
                                     {pack.summary && (
                                         <p className="osd-summary">
                                             {pack.summary}

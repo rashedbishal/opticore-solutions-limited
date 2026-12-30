@@ -359,6 +359,66 @@
     color: #fff;
 }
 
+/*
+ * Side by side, the two cards are one height: the form is set tighter to come down to the details card, and its
+ * message box takes up whatever is left over, so that both end on the same line.
+ */
+@media (min-width: 900px) {
+    .osp-contact {
+        align-items: stretch;
+    }
+
+    .osp .osp-contact > section,
+    .osp-side .osp-reach {
+        padding: clamp(1.2em, 2vw, 1.8em);
+    }
+
+    .osp-contact > section,
+    .osp-side {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .osp-side .osp-reach {
+        flex: 1;
+    }
+
+    .osp-contact .osp-form {
+        flex: 1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        /* four rows: two of fields, the message (which stretches), the count with the button */
+        grid-template-rows: auto auto 1fr auto;
+        gap: 0.6em 0.8em;
+        margin-top: 0.7em;
+    }
+
+    .osp-contact .osp-field {
+        gap: 0.2em;
+    }
+
+    .osp .osp-contact .osp-field :is(input, textarea) {
+        min-height: 2.4em;
+        padding: 0.35em 0.8em;
+        border-radius: 0.7em;
+    }
+
+    .osp .osp-contact .osp-field textarea {
+        flex: 1 1 3.6em;
+        height: 3.6em;
+        min-height: 3.6em;
+    }
+
+    .osp-contact .osp-form > .osp-count {
+        grid-column: 1;
+        align-self: center;
+    }
+
+    .osp .osp-contact .osp-form > .osp-button {
+        grid-column: 2;
+        min-height: 2.75rem;
+    }
+}
+
 .osp-reach p {
     color: #c4c9e6;
 }
