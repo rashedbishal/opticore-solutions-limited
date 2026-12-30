@@ -87,6 +87,8 @@ class ServiceController extends Controller
             'price_to' => ['nullable', 'integer', 'gte:price_from', 'max:100000000'],
             'days_from' => ['nullable', 'integer', 'min:0', 'max:3650'],
             'days_to' => ['nullable', 'integer', 'gte:days_from', 'max:3650'],
+        ], [], [
+            'price_from' => 'price from', 'price_to' => 'price to', 'days_from' => 'days from', 'days_to' => 'days to',
         ]))->save();
 
         return back()->with('success', 'Estimates saved.');

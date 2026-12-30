@@ -67,6 +67,19 @@ class WebsiteSettingsController extends Controller
             'challan_address' => ['nullable', 'string', 'max:1000'],
             'responsible_name' => ['nullable', 'string', 'max:255'],
             'responsible_designation' => ['nullable', 'string', 'max:255'],
+        ], [
+            'url' => 'The :attribute must be a web address starting with http:// or https://.',
+            'bin.regex' => 'The BIN must be 9 to 13 digits.',
+            'whatsapp_number.regex' => 'The WhatsApp number may only contain digits, spaces, + - and brackets.',
+        ], [
+            'contact_email' => 'contact email', 'phone_usa' => 'USA phone', 'phone_bangladesh' => 'Bangladesh phone',
+            'whatsapp_number' => 'WhatsApp number', 'address_usa' => 'USA address', 'address_bangladesh' => 'Bangladesh address',
+            'address_usa_map_url' => 'USA map link', 'address_bangladesh_map_url' => 'Bangladesh map link',
+            'social_facebook' => 'Facebook link', 'social_x' => 'X (Twitter) link', 'social_instagram' => 'Instagram link',
+            'social_linkedin' => 'LinkedIn link', 'social_youtube' => 'YouTube link', 'social_behance' => 'Behance link',
+            'social_pinterest' => 'Pinterest link', 'social_tiktok' => 'TikTok link', 'bin' => 'BIN',
+            'legal_name' => 'legal name', 'challan_address' => 'challan address',
+            'responsible_name' => 'responsible person', 'responsible_designation' => 'designation',
         ]);
 
         SiteSetting::current()->update($validated);
