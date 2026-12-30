@@ -4,12 +4,7 @@
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
 import Lenis from 'lenis-osl-demo';
-import {
-    LOGO_EXTRA_FRAMES,
-    CLIENT_CASES,
-    CLIENT_CARD_FRAMES,
-    LITE,
-} from '../shared.js';
+import { LOGO_EXTRA_FRAMES, LITE } from '../shared.js';
 import { createGrowBall } from './growBall.js';
 import { createLightLogo } from './lightLogo.js';
 
