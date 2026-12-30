@@ -1,0 +1,33 @@
+/* The wave layer sits behind the page; the page's own pieces (white cards) stay as they are. */
+.osw {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #e6e8ef url('/images/backgrounds/waves-landscape.webp') center /
+        cover no-repeat;
+}
+
+@media (orientation: portrait) {
+    .osw {
+        background-image: url('/images/backgrounds/waves-portrait.webp');
+    }
+}
+
+.osw canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* the pages that carry the waves let them show through */
+.osd,
+.osl-bento {
+    background: transparent;
+}
+
+.osd {
+    position: relative;
+    z-index: 1;
+}

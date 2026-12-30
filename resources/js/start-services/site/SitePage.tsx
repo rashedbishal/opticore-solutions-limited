@@ -7,6 +7,7 @@ import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import { PayFooter } from '../PayFooter';
 import { ServicesUserMenu } from '../ServicesUserMenu';
+import { WaveBackdrop } from '../WaveBackdrop';
 import '../start-services.css';
 import '../detail.css';
 import './site.css';
@@ -14,6 +15,7 @@ import './site.css';
 export function SitePage({ children }: { children: ReactNode }) {
     return (
         <div className="osd osp">
+            <WaveBackdrop />
             <header className="osd-top">
                 {/* The home page is its own app, so a plain link. */}
                 <a href="/" className="osd-logo">

@@ -24,6 +24,7 @@ import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
 import './start-services.css';
 import './detail.css';
+import { WaveBackdrop } from './WaveBackdrop';
 
 /** The open category, from the address: /services/video-motion. */
 const slugFromPath = (services: Service[]) => {
@@ -289,6 +290,7 @@ export default function StartServices() {
 
     return (
         <div className="osl-bento">
+            <WaveBackdrop />
             <div className="osl-screen">
                 <header className="osl-head">
                     {/* The home page is its own app, so a plain link. */}

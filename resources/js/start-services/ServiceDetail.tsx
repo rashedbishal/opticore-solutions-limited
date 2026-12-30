@@ -18,6 +18,7 @@ import { Search } from './Search';
 import { ServicesUserMenu } from './ServicesUserMenu';
 import './start-services.css';
 import './detail.css';
+import { WaveBackdrop } from './WaveBackdrop';
 
 /** One of the sub category's services (CMS: Services): Basic, Advanced, Premium, Custom, or any others. */
 interface Package {
@@ -90,6 +91,7 @@ export default function ServiceDetail({
 
     return (
         <div className="osd">
+            <WaveBackdrop />
             <header className="osd-top">
                 {/* The home page is its own app, so a plain link. */}
                 <a href="/" target={leaves()} className="osd-logo">
