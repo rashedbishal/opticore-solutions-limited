@@ -219,6 +219,14 @@ function OverrideModal({
                             key={option}
                             type="button"
                             onClick={() => setStatus(option)}
+                            aria-pressed={status === option}
+                            data-chosen={
+                                status === option
+                                    ? option === 'accepted'
+                                        ? 'good'
+                                        : 'bad'
+                                    : undefined
+                            }
                             className={`flex-1 rounded-lg border px-3 py-2 text-xs font-semibold uppercase transition-all ${
                                 status === option
                                     ? option === 'accepted'

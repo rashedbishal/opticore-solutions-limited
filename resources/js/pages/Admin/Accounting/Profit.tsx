@@ -179,6 +179,7 @@ export default function Profit({
                         key={key}
                         type="button"
                         aria-pressed={view === key}
+                        data-chosen={view === key || undefined}
                         onClick={() => setView(key)}
                         className={`rounded-full px-4 py-1 text-xs font-bold ${view === key ? 'bg-violet-500 text-white' : 'border border-white/10'}`}
                     >

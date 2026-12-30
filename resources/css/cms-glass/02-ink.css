@@ -444,3 +444,13 @@
 .cms-glass [class*='text-pink-500'] {
     color: var(--color-pink-700);
 }
+
+/* words lying on a photograph or a video (a type label, a caption): the picture is not the light page, so they
+   keep a dark backing and white text */
+.cms-glass .cms-on-picture {
+    background: rgba(13, 16, 36, 0.78);
+}
+.cms-glass .cms-on-picture,
+.cms-glass .cms-on-picture * {
+    color: #fff;
+}

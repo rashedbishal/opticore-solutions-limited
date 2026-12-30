@@ -382,3 +382,29 @@ html:not(.cms-gl)
 .client-glass-dark > .cms-spinner-page[data-shown='true'] ~ * {
     filter: blur(10px);
 }
+
+/* the chosen one of a row of choices (tabs, filters, views): filled blue like a chosen tab, so it is told apart
+   at a glance; green or red where the choice itself means yes or no */
+.cms-glass.cms-glass :is(button, a)[data-chosen][data-chosen][data-chosen] {
+    background: linear-gradient(
+        180deg,
+        rgba(92, 128, 232, 0.97),
+        rgba(36, 82, 217, 0.94)
+    ) !important;
+    color: #fff !important;
+    --gl-tint: 0 50 198;
+    font-weight: 700;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        0 8px 18px -8px rgba(0, 90, 200, 0.6) !important;
+}
+.cms-glass.cms-glass
+    :is(button, a)[data-chosen='good'][data-chosen][data-chosen] {
+    --gl-tint: 4 120 87;
+    background: #047857 !important;
+}
+.cms-glass.cms-glass
+    :is(button, a)[data-chosen='bad'][data-chosen][data-chosen] {
+    --gl-tint: 185 28 28;
+    background: #b91c1c !important;
+}

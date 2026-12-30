@@ -104,6 +104,8 @@ export default function ImportReport({ import: imp, filter, rows }: Props) {
                             query: { show: f.value },
                         })}
                         preserveScroll
+                        aria-current={filter === f.value ? 'true' : undefined}
+                        data-chosen={filter === f.value || undefined}
                         className={`rounded-lg border px-3 py-1.5 text-sm ${
                             filter === f.value
                                 ? 'border-violet-500/40 bg-violet-500/10 text-violet-200'

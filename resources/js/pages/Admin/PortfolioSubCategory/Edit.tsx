@@ -628,17 +628,17 @@ export default function PortfolioSubCategoryEdit({
                                 {/* Type badge */}
                                 <div className="absolute top-2 left-2">
                                     {item.media_type === 'youtube' ? (
-                                        <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+                                        <span className="cms-on-picture flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                             <Film className="h-3 w-3" />
                                             YouTube
                                         </span>
                                     ) : item.media_type === 'video' ? (
-                                        <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+                                        <span className="cms-on-picture flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                             <Film className="h-3 w-3" />
                                             Video
                                         </span>
                                     ) : (
-                                        <span className="flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
+                                        <span className="cms-on-picture flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
                                             <ImageIcon className="h-3 w-3" />
                                             Image
                                         </span>
@@ -647,8 +647,8 @@ export default function PortfolioSubCategoryEdit({
 
                                 {/* Caption overlay */}
                                 {item.alt && (
-                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pt-4 pb-1.5">
-                                        <p className="truncate text-xs text-white">
+                                    <div className="cms-on-picture absolute inset-x-0 bottom-0 px-2.5 py-1.5">
+                                        <p className="truncate text-xs">
                                             {item.alt}
                                         </p>
                                     </div>
