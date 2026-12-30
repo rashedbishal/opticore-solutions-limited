@@ -7,11 +7,13 @@ use App\Models\Category;
 use App\Models\ClientReview;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
+use App\Models\Service;
 use App\Support\ImageUploadOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -34,6 +36,19 @@ class PortfolioSubCategoryController extends Controller
         ['label' => 'Commercial License', 'icon' => 'Shield'],
         ['label' => 'Revisions Guaranteed', 'icon' => 'CheckCircle'],
     ];
+
+    /**
+     * The address is what gets saved ("Video Editing" becomes video-editing, or comes from the name when none is typed),
+     * so that is what must be unique; checking what was typed let a clash through to the database as a 500.
+     */
+    private function useFinalSlug(Request $request): void
+    {
+        $typed = $request->input('slug');
+        $name = $request->input('name');
+        $source = is_string($typed) && trim($typed) !== '' ? $typed : (is_string($name) ? $name : '');
+
+        $request->merge(['slug' => Str::slug($source)]);
+    }
 
     /** @return array<string, string> */
     private function categoryOptions(): array
@@ -78,11 +93,12 @@ class PortfolioSubCategoryController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $categoryKeys = array_keys(Category::configShape());
+        $this->useFinalSlug($request);
 
         $validated = $request->validate([
             'category_slug' => ['required', 'string', 'in:'.implode(',', $categoryKeys)],
             'name' => ['required', 'string', 'max:100'],
-            'slug' => ['nullable', 'string', 'max:120', 'unique:portfolio_sub_categories,slug'],
+            'slug' => ['required', 'string', 'max:120', 'unique:portfolio_sub_categories,slug'],
             'description' => ['nullable', 'string', 'max:255'],
             'meta_title' => ['nullable', 'string', 'max:160'],
             'meta_description' => ['nullable', 'string', 'max:320'],
@@ -164,12 +180,13 @@ class PortfolioSubCategoryController extends Controller
     public function update(Request $request, PortfolioSubCategory $subCategory): RedirectResponse
     {
         $categoryKeys = array_keys(Category::configShape());
+        $this->useFinalSlug($request);
 
         $validated = $request->validate([
             'category_slug' => ['required', 'string', 'in:'.implode(',', $categoryKeys)],
             'name' => ['required', 'string', 'max:100'],
             'slug' => [
-                'nullable',
+                'required',
                 'string',
                 'max:120',
                 Rule::unique('portfolio_sub_categories', 'slug')->ignore($subCategory->id),
@@ -222,7 +239,16 @@ class PortfolioSubCategoryController extends Controller
         }
 
         $oldCategorySlug = $subCategory->category_slug;
-        $subCategory->update($validated);
+
+        DB::transaction(function () use ($subCategory, $validated, $oldCategorySlug) {
+            $subCategory->update($validated);
+
+            // its services belong to the same category (their public address is /services/{category}/{sub}/{service})
+            if ($oldCategorySlug !== $subCategory->category_slug) {
+                $categoryId = Category::query()->where('slug', $subCategory->category_slug)->value('id');
+                Service::withTrashed()->where('sub_category_id', $subCategory->id)->update(['category_id' => $categoryId]);
+            }
+        });
 
         Cache::forget('portfolio.categories.index');
         Cache::forget('home.featuredPortfolios');
@@ -245,26 +271,24 @@ class PortfolioSubCategoryController extends Controller
     {
         $categorySlug = $subCategory->category_slug;
 
-        // Delete all gallery media files before removing Portfolio records.
-        $subCategory->portfolios()->each(function (Portfolio $portfolio) {
-            if ($portfolio->media_path) {
-                Storage::disk('public')->delete($portfolio->media_path);
-            }
-            $portfolio->delete();
-        });
-
-        // Delete client review images (records cascade-delete with the subcategory).
-        ClientReview::where('sub_category_id', $subCategory->id)
-            ->whereNotNull('image_path')
-            ->pluck('image_path')
-            ->each(fn (string $path) => Storage::disk('public')->delete($path));
-
-        // Delete the subcategory thumbnail.
-        if ($subCategory->image) {
-            Storage::disk('public')->delete($subCategory->image);
+        // A service of this sub category would be left without one and its page and checkout address would break.
+        if (Service::where('sub_category_id', $subCategory->id)->exists()) {
+            return back()->with('error', 'Cannot delete a sub-category that still has services. Delete or move its services first.');
         }
 
-        $subCategory->delete();
+        // The records first, in one go; the files only once they are really gone.
+        $files = collect([$subCategory->image])
+            ->merge($subCategory->portfolios()->pluck('media_path'))
+            ->merge(ClientReview::where('sub_category_id', $subCategory->id)->pluck('image_path'))
+            ->filter()
+            ->all();
+
+        DB::transaction(function () use ($subCategory) {
+            $subCategory->portfolios()->delete();
+            $subCategory->delete(); // its client reviews go with it (cascade)
+        });
+
+        Storage::disk('public')->delete($files);
 
         Cache::forget('portfolio.categories.index');
         Cache::forget('home.featuredPortfolios');

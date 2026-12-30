@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Models\HomeVideo;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
+use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -150,6 +152,20 @@ class CategoryController extends Controller
 
         if ($inUse) {
             return back()->with('error', 'Cannot delete a category that still has sub-categories or portfolio items.');
+        }
+
+        // Deleting a category also deletes its services (and, through them, their order requests), so one that still has
+        // services, or a removed service that orders still point at, stays.
+        $hasServices = Service::withTrashed()->where('category_id', $category->id)
+            ->where(fn ($query) => $query->whereNull('deleted_at')->orWhereHas('orderRequests'))
+            ->exists();
+
+        if ($hasServices) {
+            return back()->with('error', 'Cannot delete a category that still has services. Delete or move its services first.');
+        }
+
+        if (HomeVideo::where('category_id', $category->id)->exists()) {
+            return back()->with('error', 'Cannot delete a category that a home page video is attached to.');
         }
 
         $slug = $category->slug;

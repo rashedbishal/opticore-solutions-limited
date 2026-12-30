@@ -62,7 +62,8 @@ class UpdateServiceRequest extends FormRequest
             ],
             'is_custom' => ['boolean'],
             // a Custom service has the same details but no price
-            'price' => ['nullable', 'string', 'max:50'],
+            // a plain amount in US dollars ("120" or "120.50"): the checkout charges exactly this, so no ranges or text
+            'price' => ['nullable', 'string', 'max:50', 'regex:/^\d{1,7}(\.\d{1,2})?$/'],
             'delivery' => ['nullable', 'string', 'max:50'],
             'features' => ['nullable', 'array', 'max:30'],
             'features.*' => ['nullable', 'string', 'max:200'],
@@ -89,5 +90,13 @@ class UpdateServiceRequest extends FormRequest
             'fields.*.show_if_field' => ['nullable', 'string', 'max:64'],
             'fields.*.show_if_equals' => ['nullable', 'string', 'max:255'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['price.regex' => 'Enter the price as a plain number in US dollars, like 120 or 120.50 (no ranges, symbols or text).'];
     }
 }

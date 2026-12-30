@@ -40,7 +40,10 @@ class ServiceCheckout
     /** The price in USD, from the CMS (the digits of the price field: "500" and "$500" are both 500). */
     public static function usd(Service $service): float
     {
-        return (float) preg_replace('/[^0-9.]/', '', (string) $service->price);
+        // only a plain amount is charged ("120", "$1,200.50"): "50-80" or text must never turn into some other sum
+        $amount = str_replace([',', '$', ' '], '', (string) $service->price);
+
+        return preg_match('/^\d+(\.\d+)?$/', $amount) === 1 ? (float) $amount : 0.0;
     }
 
     /** The checkout page of a service: /services/{category}/{sub category}/{service}/checkout. */

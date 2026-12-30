@@ -61,6 +61,12 @@ class Service extends Model
         return $this->hasMany(ServiceField::class)->orderBy('position');
     }
 
+    /** @return HasMany<OrderRequest, $this> */
+    public function orderRequests(): HasMany
+    {
+        return $this->hasMany(OrderRequest::class);
+    }
+
     /**
      * @return HasMany<ServiceFormVersion, $this>
      */
