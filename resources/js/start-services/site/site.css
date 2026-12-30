@@ -279,34 +279,56 @@
 }
 
 .osp-place {
-    display: grid;
-    justify-items: start;
-    gap: 0.5em;
-    padding: 1.4em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em 1em;
+    padding: 1em 1.2em;
     background: #fff;
+    font-size: max(0.85em, 12px);
+}
+
+.osp-place > div {
+    flex: 1 1 12em;
 }
 
 .osp-place b {
-    font-size: 1.15em;
+    display: block;
     font-weight: 600;
 }
 
 .osp-place p {
     color: var(--slate);
+    line-height: 1.45;
 }
 
-.osp-place .osp-button {
-    margin-top: 0.6em;
+.osp .osp-place .osp-button {
+    min-height: 2.75rem;
+    padding: 0 1.1em;
 }
 
+/* on wider screens a small card in the corner, gone while the map is being used */
 @media (min-width: 900px) {
     .osp-place {
         position: absolute;
-        right: 1.4em;
-        bottom: 1.8em;
-        width: min(24em, 40%);
-        border-radius: calc(var(--radius) * 0.75);
-        box-shadow: 0 0.8em 2.4em rgb(8 11 58 / 0.16);
+        top: 0.8em;
+        left: 0.8em;
+        display: grid;
+        justify-items: start;
+        width: min(17em, 40%);
+        border-radius: 1em;
+        box-shadow: 0 0.6em 1.8em rgb(8 11 58 / 0.14);
+        transition:
+            opacity 0.25s,
+            translate 0.25s,
+            visibility 0.25s;
+    }
+
+    .osp-mapbox[data-exploring] .osp-place {
+        visibility: hidden;
+        opacity: 0;
+        translate: 0 -0.6em;
     }
 }
 

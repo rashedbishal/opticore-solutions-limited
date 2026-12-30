@@ -135,7 +135,7 @@
 }
 
 /* the work opens the page: the whole of it, with its thumbnails, in the first window */
-.osd-main > .osd-gallery .osd-stage {
+.osd-main > .osd-gallery > .osd-stage {
     aspect-ratio: 16 / 9;
     max-height: max(11em, calc(100svh - 12em));
     background: transparent;
@@ -441,7 +441,7 @@
 
 /* phones: a taller frame for the work */
 @media (max-width: 599px) {
-    .osd-main > .osd-gallery .osd-stage {
+    .osd-main > .osd-gallery > .osd-stage {
         aspect-ratio: 4 / 3;
     }
 }

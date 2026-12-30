@@ -32,6 +32,14 @@ export function TeamSlider({ team }: { team: Member[] }) {
         setView({ first, count });
     };
 
+    // the arrows go round: past the last comes the first, and before the first the last
+    const turn = (way: 1 | -1) => {
+        const end = way === 1 ? view.first >= last : view.first <= 0;
+        const next = way === 1 ? 0 : last;
+
+        slider?.slideTo(end ? next : view.first + way * view.count);
+    };
+
     const inView = (index: number) =>
         index >= view.first && index < view.first + view.count;
 
@@ -43,16 +51,16 @@ export function TeamSlider({ team }: { team: Member[] }) {
                     <button
                         type="button"
                         aria-label="Previous team members"
-                        disabled={view.first <= 0}
-                        onClick={() => slider?.slideTo(view.first - view.count)}
+                        disabled={last <= 0}
+                        onClick={() => turn(-1)}
                     >
                         <ArrowLeft aria-hidden="true" />
                     </button>
                     <button
                         type="button"
                         aria-label="Next team members"
-                        disabled={view.first >= last}
-                        onClick={() => slider?.slideTo(view.first + view.count)}
+                        disabled={last <= 0}
+                        onClick={() => turn(1)}
                     >
                         <ArrowRight aria-hidden="true" />
                     </button>
@@ -64,6 +72,7 @@ export function TeamSlider({ team }: { team: Member[] }) {
                 keyboard={{ enabled: true, onlyInViewport: true }}
                 speed={650}
                 grabCursor
+                rewind
                 spaceBetween={16}
                 slidesPerView={1.3}
                 breakpoints={{
