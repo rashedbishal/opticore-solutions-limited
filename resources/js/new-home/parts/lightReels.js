@@ -4,16 +4,16 @@
 
 import { ocClipPool } from '../clipPool.js';
 import { REDUCE } from '../shared.js';
+import { clipItems, takeStills } from './stills.js';
 
-const SIZE = 1024;
+const SIZE = 768;
 const CX = 702,
     CY = 703,
     R = 679,
     INNER = 356.5; // the drawing's units, as in lightLogo.js
 const ARC = Math.PI / 4;
 const TURN = 60; // seconds per full turn
-const LOAD_AT = 6,
-    ENTER_AT = 48,
+const ENTER_AT = 48,
     FADE_FROM = 145,
     FADE_TO = 205,
     LEAVE_BY = 24; // video frames, as in logoReels.js
@@ -25,8 +25,9 @@ const smooth = (t) => {
 };
 
 export function createLightReels(icon) {
-    const pool = ocClipPool('reels');
-    const count = pool.videos.length;
+    const items = clipItems(ocClipPool('reels'));
+    const count = items.length;
+    let pictures = [];
     const band = document.createElement('canvas');
     band.width = band.height = SIZE;
     const ctx = band.getContext('2d');
@@ -50,7 +51,7 @@ export function createLightReels(icon) {
     };
 
     const stroke = (width, colour, draw) => {
-        ctx.lineWidth = width;
+        ctx.lineWidth = (width * SIZE) / 1024;
         ctx.strokeStyle = colour;
         ctx.beginPath();
         draw();
@@ -68,31 +69,28 @@ export function createLightReels(icon) {
         ctx.clearRect(0, 0, SIZE, SIZE);
 
         for (let i = 0; i < 8; i++) {
-            const video = pool.videos[i % count];
+            const picture = pictures[i % count];
             ctx.save();
             wedge(i);
             ctx.clip();
             ctx.fillStyle = '#14285a';
             ctx.fillRect(0, 0, SIZE, SIZE);
 
-            if (video && video.readyState >= 2) {
+            if (picture) {
                 // upright with its top facing outwards, covering the panel
                 const w = 2 * outer * Math.sin(ARC / 2),
                     top = outer,
                     bottom = inner * Math.cos(ARC / 2),
                     h = top - bottom,
-                    scale = Math.max(
-                        w / video.videoWidth,
-                        h / video.videoHeight,
-                    );
+                    scale = Math.max(w / picture.width, h / picture.height);
                 ctx.translate(mid, mid);
                 ctx.rotate((i + 0.5) * ARC + Math.PI / 2);
                 ctx.drawImage(
-                    video,
-                    (-video.videoWidth * scale) / 2,
-                    -(top + bottom) / 2 - (video.videoHeight * scale) / 2,
-                    video.videoWidth * scale,
-                    video.videoHeight * scale,
+                    picture,
+                    (-picture.width * scale) / 2,
+                    -(top + bottom) / 2 - (picture.height * scale) / 2,
+                    picture.width * scale,
+                    picture.height * scale,
                 );
             }
 
@@ -131,20 +129,16 @@ export function createLightReels(icon) {
         ctx.restore();
     }
 
-    const events = ['loadeddata', 'playing'];
-    pool.videos.forEach((video) =>
-        events.forEach((name) => video.addEventListener(name, paint)),
-    );
     paint();
+    const stopStills = takeStills(items, (taken) => {
+        pictures = taken;
+        paint();
+    });
 
     return {
         /** Moves the band on for this moment of the scroll. */
         step(state, dt) {
             const f = state.f;
-
-            if (f >= LOAD_AT) {
-                pool.load();
-            }
 
             if (f >= ENTER_AT) {
                 if (s === 0) {
@@ -181,7 +175,6 @@ export function createLightReels(icon) {
                     ? smooth(1 - (f - FADE_FROM) / (FADE_TO - FADE_FROM)) *
                       smooth((f - LEAVE_BY) / (ENTER_AT - LEAVE_BY))
                     : 0;
-            pool.use('reels', alpha > 0.002);
         },
         /** Changes whenever the band would look different (in steps of 0.2 degrees). */
         key() {
@@ -212,12 +205,7 @@ export function createLightReels(icon) {
             target.restore();
         },
         destroy() {
-            pool.videos.forEach((video) =>
-                events.forEach((name) =>
-                    video.removeEventListener(name, paint),
-                ),
-            );
-            pool.use('reels', false);
+            stopStills();
         },
     };
 }

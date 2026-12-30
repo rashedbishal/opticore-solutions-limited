@@ -348,7 +348,8 @@ export function initBrandStory(icon, backdrop) {
         const rgb = FROM_RGB.map((v, i) => Math.round(v + (TO_RGB[i] - v) * k));
         head.style.color = COLOR = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
         drawDots(built, W / 2, headY);
-        canvas.style.visibility = c <= 0 ? 'hidden' : '';
+        // (weak phones: once clear, the copy of the waves would only lie over the waves themselves)
+        canvas.style.visibility = c <= 0 || (LITE && z >= 1) ? 'hidden' : '';
         if (c <= 0) {
             window.ocCurve = null;
             friends.style.visibility = 'hidden';

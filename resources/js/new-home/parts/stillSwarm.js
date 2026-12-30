@@ -5,7 +5,7 @@
 // compositor loops it by itself, with no WebGL layer and no drawing while it moves.
 
 import { ocClipPool } from '../clipPool.js';
-import { createSwarmPool } from '../swarmPool.js';
+import { clipItems, takeStills } from './stills.js';
 import { REDUCE, VIDEOS, underCover } from '../shared.js';
 
 const SPEED = 40; // drift, px per second (right to left), as the full swarm
@@ -38,19 +38,16 @@ export function initStillSwarm(icon) {
     canvas.className = 'oc-swarm oc-swarm-still';
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText =
-        'position:absolute;left:0;top:0;height:100%;pointer-events:none;visibility:hidden;';
+        'position:absolute;left:0;top:0;height:100%;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform,opacity;';
     page.prepend(canvas); // behind the logo, above the background
     const ctx = canvas.getContext('2d');
 
-    // the same players as the full swarm: each stops on its first picture (see holdStill)
-    const spool = VIDEOS.swarm.length > 0 ? createSwarmPool() : null;
-    const pool = spool || ocClipPool('swarm');
-    const sources = spool
-        ? () => spool.slots.map((slot) => (slot.ready ? slot.el : null))
-        : () => pool.videos.map((v) => (v.readyState >= 2 ? v : null));
-    const players = spool
-        ? spool.slots.flatMap((slot) => [slot.video, slot.img])
-        : pool.videos;
+    // the CMS's swarm items (or the built-in clips), each as one still
+    const items =
+        VIDEOS.swarm.length > 0
+            ? VIDEOS.swarm.slice(0, 12)
+            : clipItems(ocClipPool('swarm'));
+    let pictures = items.map(() => null);
 
     let tiles = [],
         period = 0,
@@ -58,8 +55,8 @@ export function initStillSwarm(icon) {
         drift = null;
 
     // one tile, drawn in both copies of the mosaic
-    function paintTile(tile, list) {
-        const el = list[tile.clip];
+    function paintTile(tile) {
+        const el = pictures[tile.clip];
         for (const x of [tile.x, tile.x + period]) {
             ctx.save();
             ctx.beginPath();
@@ -67,9 +64,9 @@ export function initStillSwarm(icon) {
             ctx.clip();
             ctx.fillStyle = '#281e5a';
             ctx.fillRect(x, tile.y, tile.w, tile.h);
-            const w = el && (el.videoWidth || el.naturalWidth),
-                h = el && (el.videoHeight || el.naturalHeight);
-            if (w && h) {
+            if (el) {
+                const w = el.width,
+                    h = el.height;
                 // cropped to fit, never stretched
                 const scale = Math.max(tile.w / w, tile.h / h),
                     sw = tile.w / scale,
@@ -90,10 +87,7 @@ export function initStillSwarm(icon) {
         }
     }
 
-    function paint() {
-        const list = sources();
-        tiles.forEach((tile) => paintTile(tile, list));
-    }
+    const paint = () => tiles.forEach(paintTile);
 
     function build() {
         const vw = page.clientWidth,
@@ -101,7 +95,7 @@ export function initStillSwarm(icon) {
             unit = Math.sqrt(vw * vh),
             gap = Math.max(5, unit * 0.011),
             radius = Math.max(10, unit * 0.025),
-            count = sources().length;
+            count = items.length;
         builtFor = [vw, vh];
         tiles = [];
         period = 0;
@@ -149,12 +143,15 @@ export function initStillSwarm(icon) {
     }
 
     let shown = false;
-    function show(want, hidden) {
-        canvas.style.visibility = hidden || !want ? 'hidden' : '';
-        if (want === shown && !hidden) return;
-        shown = want && !hidden;
+    function show(want, covered) {
+        // (kept drawn and only faded, so that its picture is ready on the graphics chip before it is wanted)
+        canvas.style.visibility = covered ? 'hidden' : '';
+        const next = want && !covered;
+        canvas.style.opacity = next ? '1' : '0';
+
+        if (next === shown) return;
+        shown = next;
         canvas.dataset.on = shown ? '1' : '';
-        pool.use('swarm', shown);
         if (shown) {
             if (!tiles.length) build();
             drift?.play();
@@ -165,17 +162,17 @@ export function initStillSwarm(icon) {
 
     function follow() {
         const f = icon.logoState ? icon.logoState.f : 0;
-        if (f >= 6) pool.load(); // (they start downloading with the first notches of scroll, as the reels' do)
         show(f >= STABLE, underCover(f));
     }
 
     on(document, 'opticore:logomove', follow);
     on(document, 'opticore:restart', () => show(false, false));
-    // a picture has arrived: put it in its tiles
-    players.forEach((el) => {
-        on(el, el.tagName === 'VIDEO' ? 'playing' : 'load', () => {
-            if (tiles.length) paint();
-        });
+    // put together ahead of the scroll, once the pictures are there
+    const stopStills = takeStills(items, (taken) => {
+        pictures = taken;
+        if (tiles.length) paint();
+        else build();
+        if (shown) drift?.play();
     });
     on(window, 'resize', () => {
         // (the address bar coming and going is not a new screen)
@@ -193,7 +190,7 @@ export function initStillSwarm(icon) {
     return function destroy() {
         undo.abort();
         drift?.cancel();
-        pool.use('swarm', false);
+        stopStills();
         canvas.remove();
     };
 }

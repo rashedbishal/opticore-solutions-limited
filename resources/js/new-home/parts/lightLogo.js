@@ -6,7 +6,7 @@
 import { underCover } from '../shared.js';
 import { createLightReels } from './lightReels.js';
 
-const SIZE = 1024; // the canvas and each picture: the logo's circle, edge to edge
+const SIZE = 768; // the canvas and each picture: the logo's circle, edge to edge
 // the drawing's own units (the SVG's viewBox is "23 24 1358 1358")
 const BOX = [23, 24, 1358, 1358];
 const RING = [702, 703, 679];

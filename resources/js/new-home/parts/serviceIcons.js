@@ -363,6 +363,17 @@ export function initServiceIcons(icon, backdrop) {
             // and a fast scroll back (more than a notch further) sends the rest away at once
             const visible = items.filter((it) => it.wrap.style.opacity !== '0');
             if (!visible.length || !st) return;
+            // (weak phones: gone at once when scrolled back, with no mask to redraw on every step)
+            if (LITE) {
+                clearTimers();
+                items.forEach((it) => {
+                    it.wrap.classList.remove('on');
+                    it.wrap.style.opacity = '0';
+                    it.btn.style.opacity = '0';
+                    it.btn.tabIndex = -1;
+                });
+                return;
+            }
             if (f < STABLE - 7) {
                 clearTimers();
                 items.forEach(leave);

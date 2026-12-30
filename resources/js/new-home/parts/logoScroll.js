@@ -554,7 +554,9 @@ export function initLogoScroll(hero, modal) {
                 Math.hypot(vw - cxs, vh - cys),
             );
             const scale = Math.pow((far * 1.03) / (146 * k), g); // 146: the ball's radius
-            if (growBall)
+            if (growBall && f >= 545 + EXTRA)
+                growBall.hide(); // (the curve has swept it away)
+            else if (growBall)
                 growBall.show(
                     cxs - (box.left - pageBox.left),
                     cys - (box.top - pageBox.top),

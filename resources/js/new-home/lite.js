@@ -45,8 +45,3 @@ export function isWeakPhone() {
 
     return SMALL_CHIPS.test(graphicsChip());
 }
-
-/** Keeps a video on one picture: whatever asks it to play, it stops as soon as it has one. */
-export function holdStill(video) {
-    video.addEventListener('playing', () => video.pause());
-}

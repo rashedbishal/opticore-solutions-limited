@@ -5,7 +5,9 @@
 import { LOGO_EXTRA_FRAMES } from '../shared.js';
 
 const COUNT = 40; // 00 is the bare ground at the start; 01-39 run from SEED_AT to the end of the clip
-const LOAD_AT = 200; // (the frame of the scroll at which they are fetched, as the video was)
+const LOAD_AT = 200;
+// (one pixel for one: it is redrawn on every step, and the pictures are soft)
+const DPR = 1; // (the frame of the scroll at which they are fetched, as the video was)
 const WIDTH = 640,
     HEIGHT = 360,
     VIDEO_H = 0.7; // the picture's height as a share of the screen's on wide screens
@@ -122,6 +124,7 @@ export function initLightReveal(icon) {
                 update();
             };
             image.src = `/new-home/sprout-frames/${String(i).padStart(2, '0')}.webp`;
+            image.decode?.().catch(() => {}); // (unpacked ahead, not on the step that first shows it)
 
             return image;
         });
@@ -160,6 +163,23 @@ export function initLightReveal(icon) {
         });
     }
 
+    /** Where the picture sits on this screen. */
+    function place(W, H) {
+        const scale = W < H ? W / WIDTH : (H * VIDEO_H) / HEIGHT;
+
+        return {
+            w: WIDTH * scale,
+            h: HEIGHT * scale,
+            x: (W - WIDTH * scale) / 2,
+            y: (H - HEIGHT * scale) / 2,
+        };
+    }
+
+    function prepare(W, H) {
+        soft = surround(frames[0], W, H, place(W, H));
+        softFor = `${W}x${H}`;
+    }
+
     function update() {
         const f = icon.logoState?.f ?? 0;
 
@@ -170,6 +190,13 @@ export function initLightReveal(icon) {
         const t = clamp((f - from) / (to - from));
 
         if (t <= 0) {
+            const W = page.clientWidth,
+                H = page.clientHeight;
+
+            if (ready(0) && softFor !== `${W}x${H}`) {
+                prepare(W, H);
+            }
+
             root.style.visibility = 'hidden';
 
             return;
@@ -193,7 +220,7 @@ export function initLightReveal(icon) {
         }
 
         drawn = key;
-        const dpr = Math.min(devicePixelRatio || 1, 1.5);
+        const dpr = DPR;
 
         if (
             canvas.width !== Math.round(W * dpr) ||
@@ -203,13 +230,7 @@ export function initLightReveal(icon) {
             canvas.height = Math.round(H * dpr);
         }
 
-        const scale = W < H ? W / WIDTH : (H * VIDEO_H) / HEIGHT,
-            box = {
-                w: WIDTH * scale,
-                h: HEIGHT * scale,
-                x: (W - WIDTH * scale) / 2,
-                y: (H - HEIGHT * scale) / 2,
-            };
+        const box = place(W, H);
         const R = Math.hypot(W, H) / 2 + 2,
             r = R * t * t;
         // the plant comes up once the circle is large enough, then grows with the scroll
@@ -218,8 +239,7 @@ export function initLightReveal(icon) {
         grow(g > 0 ? 1 + g * (COUNT - 2) : 0);
 
         if (ready(0) && softFor !== `${W}x${H}`) {
-            soft = surround(frames[0], W, H, box);
-            softFor = `${W}x${H}`;
+            prepare(W, H);
         }
 
         const font = getComputedStyle(probe);
