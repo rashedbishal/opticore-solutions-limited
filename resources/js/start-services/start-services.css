@@ -73,8 +73,6 @@
             max(var(--gap), env(safe-area-inset-left)) +
                 clamp(0.25rem, 1vw, 1rem)
         );
-    border-bottom: 1px solid #e4e7f0;
-    background: #fff;
 }
 
 .osl-bento > .osl-head + .osl-screen {
@@ -384,21 +382,17 @@
 }
 
 /*
- * Whose turn it is not: the finished picture, drifting. Only the drawing as a
- * whole moves, which the graphics card does on its own.
+ * One drawing tells its story at a time (and the one under the mouse); the rest
+ * hold their finished picture. Moving shapes inside a drawing are repainted on
+ * every frame, so all of them at once made the page stutter.
  */
 .osl-grid > :not([data-play], :hover, :focus-visible) .osl-art * {
     animation: none !important;
 }
 
-.osl-grid > :not([data-play]) .osl-art {
-    animation: osl-idle 5s calc(var(--i) * -370ms) ease-in-out infinite;
-}
-
-@keyframes osl-idle {
-    50% {
-        transform: translateY(-3%);
-    }
+/* and everything holds still while the page is scrolled */
+.osl-grid[data-scrolling] .osl-art * {
+    animation-play-state: paused !important;
 }
 
 /* nothing moves behind an open service */
@@ -724,11 +718,6 @@
         animation-delay: -3.4s !important;
     }
 
-    /* the tiles waiting their turn: the drawing drifts as a whole */
-    .osl-bento .osl-grid > :not([data-play]) .osl-art {
-        animation: osl-float 7s calc(var(--i) * -370ms) ease-in-out infinite !important;
-    }
-
     .osl-bento .osl-home[inert] * {
         animation-play-state: paused !important;
     }
@@ -803,14 +792,6 @@
 .osl-tile:is(:hover, :focus-visible) .osl-tile-go {
     rotate: 45deg;
     scale: 1.15;
-}
-
-.osl-tile-name {
-    transition: translate 0.45s var(--spring);
-}
-
-.osl-tile:is(:hover, :focus-visible) .osl-tile-name {
-    translate: 3px 0;
 }
 
 .osl-bento .osl-back {

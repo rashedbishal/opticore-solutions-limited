@@ -16,6 +16,7 @@ import { Gallery } from './Gallery';
 import { PayFooter } from './PayFooter';
 import { Search } from './Search';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useContentFade } from './useContentFade';
 import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
@@ -84,6 +85,7 @@ export default function ServiceDetail({
     reviews = [],
 }: Props) {
     useSmoothScroll();
+    useContentFade();
     const base = '/services';
     useEffect(() => reportPath(), []);
     const [opening, setOpening] = useState<string | null>(null);

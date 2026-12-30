@@ -73,11 +73,14 @@ export function TeamSlider({ team }: { team: Member[] }) {
                 speed={650}
                 grabCursor
                 rewind
-                spaceBetween={16}
-                slidesPerView={1.3}
+                spaceBetween={10}
+                slidesPerView={3.2}
                 breakpoints={{
-                    560: { slidesPerView: 2.4 },
-                    900: { slidesPerView: 4.25 },
+                    360: { slidesPerView: 3.4 },
+                    480: { slidesPerView: 4.3 },
+                    640: { slidesPerView: 5.3, spaceBetween: 14 },
+                    900: { slidesPerView: 6, spaceBetween: 16 },
+                    1200: { slidesPerView: 7, spaceBetween: 16 },
                 }}
                 wrapperTag="ul"
                 onSwiper={(swiper) => {

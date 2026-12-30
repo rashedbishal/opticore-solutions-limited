@@ -6,8 +6,18 @@
  * than for phones and tablets (pressing it opens the full list).
  */
 import type { SharedPageProps } from '@/types';
+import type { LucideIcon } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
-import { Mail, Phone, X } from 'lucide-react';
+import {
+    CircleHelp,
+    Mail,
+    MapPin,
+    MessageCircle,
+    Newspaper,
+    Phone,
+    Users,
+    X,
+} from 'lucide-react';
 import { useRef } from 'react';
 import {
     BehanceIcon,
@@ -50,10 +60,12 @@ export function PayFooter() {
         ] as const
     ).flatMap(([label, href, Icon]) => (href ? [{ label, href, Icon }] : []));
 
-    const links = (pages: [string, string][]) =>
-        pages.map(([href, label]) => (
+    // the icons show on phones only, where the pages are a bar of four
+    const links = (pages: [string, string, LucideIcon?][]) =>
+        pages.map(([href, label, Icon]) => (
             <li key={href}>
                 <a href={href} target={leaves()}>
+                    {Icon && <Icon aria-hidden="true" />}
                     {label}
                 </a>
             </li>
@@ -75,10 +87,10 @@ export function PayFooter() {
                     <nav aria-label="Company">
                         <ul>
                             {links([
-                                ['/about-us', 'About us'],
-                                ['/blogs', 'Blog'],
-                                ['/contact', 'Contact us'],
-                                ['/faq', 'FAQ'],
+                                ['/about-us', 'About us', Users],
+                                ['/blogs', 'Blog', Newspaper],
+                                ['/contact', 'Contact us', MessageCircle],
+                                ['/faq', 'FAQ', CircleHelp],
                             ])}
                         </ul>
                     </nav>
@@ -123,9 +135,6 @@ export function PayFooter() {
                         ))}
                     </ul>
                     <ul className="osd-legal">
-                        <li className="osd-year">
-                            © {new Date().getFullYear()} Opticore Solutions Ltd.
-                        </li>
                         {links([
                             ['/terms-conditions', 'Terms & conditions'],
                             ['/privacy-policy', 'Privacy policy'],
@@ -135,7 +144,10 @@ export function PayFooter() {
 
                 {addresses.map((address) => (
                     <p key={address.label} className="osd-where">
-                        {address.label} office: {address.text}
+                        <MapPin aria-hidden="true" />
+                        <span>
+                            {address.label} office: {address.text}
+                        </span>
                     </p>
                 ))}
 
@@ -166,6 +178,10 @@ export function PayFooter() {
                         <span>Tap to see all payment channels</span>
                     </button>
                 </div>
+
+                <p className="osd-year">
+                    © {new Date().getFullYear()} Opticore Solutions Ltd.
+                </p>
             </div>
 
             <dialog

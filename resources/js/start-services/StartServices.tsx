@@ -22,6 +22,7 @@ import { fit, useBox } from './fit';
 import { leaves, reportPath } from './frame';
 import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
+import { useContentFade } from './useContentFade';
 import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
@@ -48,12 +49,7 @@ function over(sheet: HTMLElement, tile: HTMLElement) {
 const FULL = 'inset(0px 0px 0px 0px round 20px)';
 const TIMING = { duration: 650, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' };
 
-/**
- * How many drawings tell their story at once. The rest rest on their finished
- * picture and only drift, which costs next to nothing, so 100 services run as
- * lightly as eight. The turns move on every few seconds.
- */
-const PLAYING = 8;
+/** How long one drawing has the turn to tell its story; then the next one. */
 const TURN = 11000;
 
 const clamp = (low: number, value: number, high: number) =>
@@ -95,6 +91,7 @@ const arrivesAtOnce = () => {
 
 export default function StartServices() {
     useSmoothScroll();
+    useContentFade();
     useEffect(() => reportPath(), []);
     useLayoutEffect(() => {
         if (arrivesAtOnce()) {
@@ -213,21 +210,36 @@ export default function StartServices() {
     }, [slug, rows.width, rows.height, nameSize, lineSize, thumb]);
 
     const [turn, setTurn] = useState(0);
-    const crowded = count > PLAYING;
     useEffect(() => {
-        if (!crowded || slug) {
+        if (slug) {
             return;
         }
 
         const timer = window.setInterval(() => setTurn((t) => t + 1), TURN);
 
         return () => window.clearInterval(timer);
-    }, [crowded, slug]);
-    const plays = (index: number) =>
-        !crowded ||
-        (index - turn * PLAYING + services.length * PLAYING * (turn + 1)) %
-            services.length <
-            PLAYING;
+    }, [slug]);
+    const plays = (index: number) => index === turn % services.length;
+
+    // the drawings stop for as long as the page is moving
+    useEffect(() => {
+        let rest = 0;
+        const onScroll = () => {
+            grid.current?.setAttribute('data-scrolling', '');
+            window.clearTimeout(rest);
+            rest = window.setTimeout(
+                () => grid.current?.removeAttribute('data-scrolling'),
+                200,
+            );
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.clearTimeout(rest);
+        };
+    }, []);
     const sheet = useRef<HTMLElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const tiles = useRef(new Map<string, HTMLButtonElement>());
