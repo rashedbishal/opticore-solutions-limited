@@ -50,5 +50,7 @@ export default function Modules({ modules }: { modules: Module[] }) {
 }
 
 Modules.layout = (page: ReactNode) => (
-    <AdminLayout title="Module switches">{page}</AdminLayout>
+    <AdminLayout title="Module switches" showErrors>
+        {page}
+    </AdminLayout>
 );

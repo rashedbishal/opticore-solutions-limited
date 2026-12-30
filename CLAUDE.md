@@ -174,6 +174,9 @@ Use the `text-theme*`, `bg-theme-surface`, `border-theme` and `neo-panel*` token
 ### Vite bundle chunking
 `vite.config.ts` defines chunk groups (`codeSplitting.groups`): `wayfinder` and `admin-routes` (so public pages never load the admin route list), `vendor-react`, `vendor-framer`, `vendor-three`, `vendor-gsap`, `vendor-lenis`, `vendor-animejs`, `vendor-radix`. When adding a heavy library, add it there and run `npm run perf:bundle-check`. The vendor group sets `includeDependenciesRecursively: false` on purpose: by default framer-motion pulled React's own core into the `vendor-framer` chunk, so every page (the home page too) downloaded all of framer-motion; check `manifest.json` after changing the groups that the home entry (`new-home/main.tsx`) does not import `vendor-framer`. The home page's account menu (`UserMenu`) is lazy-loaded, only for a signed-in customer.
 
+### Validation messages in the CMS
+Every CMS form must show its errors: field errors next to the field, or `showErrors` on the page's `AdminLayout` (a banner for the validation errors of buttons that have no field). The admin route group runs `PlainAdminMessages`, which gives Laravel's technical texts plain wording (times, dates, "whole number", field names such as "employment type" instead of `employment_type_id`); add a field's plain name or a rule's message in `PlainAdminMessages::ATTRIBUTES` / `MESSAGES` instead of repeating it per form (a form's own message still wins). It does not run on the public website or the staff portal.
+
 ### Mother admin recovery
 `php artisan admin:reset-mother-admin-credentials` — interactive "break glass" command that creates or resets the mother admin account and enforces the one-mother-admin invariant. Use it when the mother admin is locked out. Only one `is_super_admin` account is expected to exist; the command offers to demote any others.
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
 import GlassDate from '@/cms-glass/GlassDate';
@@ -126,8 +126,6 @@ export default function Ranking({
     rows: Row[];
     can_settle: boolean;
 }) {
-    const errors = usePage().props.errors as Record<string, string | undefined>;
-
     return (
         <div className="mx-auto max-w-4xl space-y-4 text-sm text-zinc-300">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -153,7 +151,6 @@ export default function Ranking({
                 HR gives each department a mark out of 10. Employees do not see
                 this page.
             </p>
-            {errors.tie && <p className="text-red-400">{errors.tie}</p>}
             <ul className="space-y-2">
                 {rows.map((row) => (
                     <DepartmentRow
@@ -172,5 +169,7 @@ export default function Ranking({
 }
 
 Ranking.layout = (page: ReactNode) => (
-    <AdminLayout title="Department ranking">{page}</AdminLayout>
+    <AdminLayout title="Department ranking" showErrors>
+        {page}
+    </AdminLayout>
 );

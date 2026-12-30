@@ -159,6 +159,7 @@ use App\Http\Controllers\Staff\ScreenController;
 use App\Http\Controllers\Staff\TaskController as StaffTaskController;
 use App\Http\Controllers\StaffAppDeviceController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Middleware\PlainAdminMessages;
 use App\Http\Middleware\RedirectAdminToPanel;
 use App\Http\Middleware\RedirectPaymentSuccess;
 use App\Http\Middleware\TouchStaffPresence;
@@ -605,7 +606,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
 });
 
 // CMS Admin Routes
-Route::middleware(['auth:admin', 'admin.session', 'admin.permission'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:admin', 'admin.session', 'admin.permission', PlainAdminMessages::class])->prefix('admin')->name('admin.')->group(function () {
 
     // `/admin` is the section cards (home); the dashboard now lives under
     // Management & Administration at /admin/dashboard.
