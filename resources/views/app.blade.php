@@ -12,9 +12,9 @@
 
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <link rel="canonical" href="{{ url()->current() }}">
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+        <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
         @if (request()->is('admin', 'admin/*'))
             {{-- Admin only: lets admins "Add to Home Screen" for call alerts. --}}
             <link rel="manifest" href="/admin.webmanifest">
