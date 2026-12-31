@@ -38,7 +38,7 @@ class ReportController extends Controller
             'report' => $reports->all($from, $to),
             'spend' => LeadSourceCost::query()->with(['source', 'currency'])->orderByDesc('month')->limit(24)->get()->toBase()->map(fn (LeadSourceCost $c): array => [
                 'id' => $c->id,
-                'source' => $c->source->name,
+                'source' => data_get($c, 'source.name') ?? '—',
                 'month' => $c->month->format('F Y'),
                 'amount' => $c->amount,
                 'currency' => $c->currency->code,

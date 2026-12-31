@@ -240,7 +240,7 @@ class LeadController extends Controller
         $validated = $request->validate(LeadRules::deal(), LeadRules::messages());
 
         // The free-text "lead source" is only editable on leads added by hand.
-        $isManual = $lead->source->type === LeadSourceType::Manual;
+        $isManual = data_get($lead, 'source.type') === LeadSourceType::Manual;
 
         return $this->saveDetails($update, $lead, LeadRules::dealColumns($validated, includeLeadSourceText: $isManual), $admin);
     }
@@ -331,7 +331,7 @@ class LeadController extends Controller
                         self::csvSafe($lead->name),
                         self::csvSafe($lead->email),
                         self::csvSafe($lead->phone),
-                        $lead->source->type->label(),
+                        data_get($lead, 'source.type')?->label(),
                         $lead->status->name,
                         $lead->priority->value,
                         $lead->assigned_to !== null ? ($names[$lead->assigned_to] ?? 'Deleted admin') : 'Unassigned',

@@ -41,7 +41,7 @@ class EvaluationController extends Controller
             'rows' => Employee::query()->where('status', 'active')->with('department')->orderBy('full_name')->get()->map(fn (Employee $e): array => [
                 'employee_id' => $e->id,
                 'name' => $e->full_name,
-                'department' => $e->department->name,
+                'department' => data_get($e, 'department.name') ?? '—',
                 'evaluation_id' => $done->get($e->id)?->id,
                 'status' => $done->get($e->id)?->status,
                 'score' => $done->get($e->id)?->total_score,

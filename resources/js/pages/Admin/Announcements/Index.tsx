@@ -41,6 +41,12 @@ export default function AnnouncementsIndex({
         track_reads: true,
     });
     const errors = usePage().props.errors as Record<string, string | undefined>;
+    const problem = (key: string) =>
+        errors[key] && (
+            <p role="alert" className="mt-1 text-sm text-red-400">
+                {errors[key]}
+            </p>
+        );
 
     return (
         <div className="mx-auto max-w-3xl space-y-6">
@@ -70,6 +76,7 @@ export default function AnnouncementsIndex({
                         onChange={(e) => form.setData('title', e.target.value)}
                         className={INPUT}
                     />
+                    {problem('title')}
                 </div>
                 <div>
                     <label
@@ -85,6 +92,7 @@ export default function AnnouncementsIndex({
                         onChange={(e) => form.setData('body', e.target.value)}
                         className={INPUT}
                     />
+                    {problem('body')}
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-zinc-300">
                     <label>
@@ -134,6 +142,8 @@ export default function AnnouncementsIndex({
                             ))}
                         </GlassSelect>
                     )}
+                    {form.data.audience === 'department' &&
+                        problem('department_id')}
                     {(form.data.audience === 'departments' ||
                         form.data.audience === 'people' ||
                         form.data.audience === 'client_list') && (
@@ -180,6 +190,7 @@ export default function AnnouncementsIndex({
                             ))}
                         </fieldset>
                     )}
+                    {problem('target_ids')}
                     <label className="flex items-center gap-2">
                         <input
                             type="checkbox"
@@ -191,13 +202,13 @@ export default function AnnouncementsIndex({
                         Track who read it
                     </label>
                 </div>
-                {errors.audience && (
-                    <p className="text-sm text-red-400">{errors.audience}</p>
-                )}
+                {problem('audience')}
                 <button
                     type="submit"
                     disabled={
-                        form.processing || !form.data.title || !form.data.body
+                        form.processing ||
+                        !form.data.title.trim() ||
+                        !form.data.body.trim()
                     }
                     className="rounded-lg border border-violet-400/30 bg-violet-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
                 >

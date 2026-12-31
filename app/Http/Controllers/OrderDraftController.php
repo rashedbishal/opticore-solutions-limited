@@ -31,7 +31,7 @@ class OrderDraftController extends Controller
             'drafts' => OrderDraft::query()->with('service:id,name')->whereNull('parent_draft_id')->latest('last_saved_at')->get()
                 ->map(fn (OrderDraft $draft): array => [
                     'id' => $draft->id,
-                    'service' => $draft->service->name,
+                    'service' => data_get($draft, 'service.name') ?? '—',
                     'last_saved_at' => $draft->last_saved_at->toIso8601String(),
                     'expires_at' => $draft->expires_at->toIso8601String(),
                 ]),
@@ -84,6 +84,9 @@ class OrderDraftController extends Controller
 
     public function show(OrderDraft $draft): Response
     {
+        // a draft of a service that is gone, or whose form is gone, cannot be filled in: a plain "not found" instead of an error
+        abort_if($draft->service === null || $draft->formVersion === null, 404);
+
         $dropped = $this->drafts->syncToLatestForm($draft);
 
         return Inertia::render('OrderDrafts/Show', [
@@ -105,7 +108,7 @@ class OrderDraftController extends Controller
             'parentId' => $draft->parent_draft_id,
             'multi' => OrderDrafts::multiServiceOn() && $draft->parent_draft_id === null,
             'companions' => OrderDraft::query()->with('service:id,name')->where('parent_draft_id', $draft->id)->orderBy('created_at')->get()
-                ->map(fn (OrderDraft $c): array => ['id' => $c->id, 'service' => $c->service->name])->all(),
+                ->map(fn (OrderDraft $c): array => ['id' => $c->id, 'service' => data_get($c, 'service.name') ?? '—'])->all(),
             'otherServices' => OrderDrafts::multiServiceOn() && $draft->parent_draft_id === null
                 ? Service::query()->where('is_active', true)->whereHas('formVersions')->orderBy('name')->get(['id', 'name'])->map(fn (Service $s): array => ['id' => $s->id, 'name' => $s->name])->all()
                 : [],

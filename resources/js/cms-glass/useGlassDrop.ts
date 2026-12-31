@@ -2,10 +2,12 @@ import type { RefObject } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
- * How a panel of glass comes out of a field and goes back into it; the dropdown and the date picker share it. Opening:
- * the field melts into a small bright drop, the drop swells into the frosted panel, and the contents slide in out of a
- * blur. Closing: the contents fade, then the glass draws in, straight back to the field's own shape, and becomes the
- * field again. One spring drives it (0 the field, 1 open), so a click midway simply turns it round.
+ * How a panel of glass comes out of a field and goes back into it; the dropdown and the date picker share it. Opening
+ * (measured frame by frame from the project lead's reference video, 2026-12-31): the panel, already the size it will be,
+ * grows out of the middle of the field from about a quarter of its size, fading in and coming out of a blur, in about a
+ * quarter of a second, with the smallest settle at the end. Closing is the same the other way and much quicker, about a
+ * tenth of a second: it shrinks straight back into the field while it fades. One spring drives it (0 the field, 1 open),
+ * so a click midway simply turns it round. Only the motion lives here: the panel's own glass is in 03-select.css.
  */
 const clamp = (v: number, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 export const smoothstep = (a: number, b: number, v: number) => {
@@ -15,8 +17,9 @@ export const smoothstep = (a: number, b: number, v: number) => {
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const OPEN = { k: 44, c: 9.2 }; // a little overshoot, then it settles
-const CLOSE = { k: 74, c: 17.2 }; // no overshoot: glass coming to rest
+const OPEN = { k: 190, c: 21 }; // about 0.25 s, a hair of overshoot, then it settles
+const CLOSE = { k: 2600, c: 102 }; // about 0.11 s, no overshoot: straight back
+const FROM = 0.25; // the size the panel starts from and shrinks to, as a share of its own
 
 type Options = {
     field: RefObject<HTMLElement | null>;
@@ -59,11 +62,8 @@ function pourDrop({
     ).matches;
     const E = { x: 0, v: 0 };
     let wanted = true;
-    // how much of the movement is the way home (eased, so turning round midway never jumps)
-    let home = 0;
     let raf = 0;
     let last: number | null = null;
-
     // how tall the panel wants to be, and whether it opens upwards. It takes the field's place: it grows down
     // from the field's top edge, or up from its bottom edge when there is more room above.
     const r0 = btn.getBoundingClientRect();
@@ -91,65 +91,30 @@ function pourDrop({
             : wishTop;
         const e = E.x;
 
-        // the way out: through a small drop in the middle of the field
-        const dW = Math.min(46, r.width);
-        const dH = Math.min(46, r.height);
-        const dx = r.left + r.width / 2 - dW / 2;
-        const dy = r.top + r.height / 2 - dH / 2;
-        const t = smoothstep(0, 0.22, e);
-        const u = (e - 0.22) / 0.78; // may pass 1: the overshoot
-        const out =
-            e < 0.22
-                ? [
-                      mix(r.left, dx, t),
-                      mix(r.top, dy, t),
-                      mix(r.width, dW, t),
-                      mix(r.height, dH, t),
-                  ]
-                : [
-                      mix(dx, left, u),
-                      mix(dy, top, u),
-                      mix(dW, W, u),
-                      mix(dH, H, u),
-                  ];
-        // the way home: the glass draws in to the field's own shape, the width a little behind the height
-        const lag = Math.pow(Math.max(e, 0), 0.75);
-        const back = [
-            mix(r.left, left, lag),
-            mix(r.top, top, e),
-            mix(r.width, W, lag),
-            mix(r.height, H, e),
-        ];
-        const [x, y, w0, h0] = out.map((v, i) => mix(v, back[i], home));
-        const w = Math.max(w0, 1);
-        const h = Math.max(h0, 1);
-        host.style.left = `${x.toFixed(2)}px`;
-        host.style.top = `${y.toFixed(2)}px`;
-        host.style.width = `${w.toFixed(2)}px`;
-        host.style.height = `${h.toFixed(2)}px`;
-        host.style.borderRadius = `${Math.min(w / 2, h / 2, 28).toFixed(2)}px`;
-        // home again, the panel's glass gives way to the field's own while the two are the same shape
-        host.style.opacity = smoothstep(0, mix(0.05, 0.16, home), e).toFixed(3);
+        // the panel sits where it will end up the whole time; it only grows out of the middle of the field
+        host.style.left = `${left.toFixed(2)}px`;
+        host.style.top = `${top.toFixed(2)}px`;
+        host.style.width = `${W}px`;
+        host.style.height = `${H}px`;
+        host.style.borderRadius = `${Math.min(W / 2, H / 2, 28).toFixed(2)}px`;
+        const ox = r.left + r.width / 2 - left;
+        const oy = r.top + r.height / 2 - top;
+        const grow = mix(FROM, 1, e);
+        // (the last hundredth of a percent of the settle cannot be seen, and the list should scroll as soon as it is still)
+        const settled = Math.abs(e - 1) < 0.004 && Math.abs(E.v) < 0.06;
+        host.style.transformOrigin = `${ox.toFixed(2)}px ${oy.toFixed(2)}px`;
+        host.style.transform = settled ? '' : `scale(${grow.toFixed(4)})`;
+        host.style.opacity = smoothstep(0, 0.4, e).toFixed(3);
+        const sharp = smoothstep(0.1, 0.85, e);
+        host.style.filter =
+            sharp < 0.999 ? `blur(${((1 - sharp) * 5).toFixed(2)}px)` : '';
         host.style.visibility = e > 0.002 || wanted ? 'visible' : 'hidden';
 
-        // on the way out the drop is bright while it grows, then clears to frosted glass; never on the way home
-        const white =
-            smoothstep(0.03, 0.2, e) *
-            (1 - smoothstep(0.6, 0.97, e)) *
-            (1 - home);
-        glow.style.opacity = (white * 0.94).toFixed(3);
-
-        const seen = smoothstep(mix(0.5, 0.62, home), mix(0.88, 0.98, home), e);
-        const sharp = smoothstep(0.55, 0.98, e);
-        const slide =
-            (1 - smoothstep(0.45, 1, e)) * Math.min(H * 0.55, 120) * (1 - home);
-        const settled = e > 0.999 && Math.abs(E.v) < 0.01;
-        inner.style.transform = settled
-            ? ''
-            : `translate(${((w - W) / 2).toFixed(2)}px, ${(((h - H) / 2) * (1 - home) - slide).toFixed(2)}px)`;
-        inner.style.opacity = seen < 0.999 ? seen.toFixed(3) : '';
-        inner.style.filter =
-            sharp < 0.999 ? `blur(${((1 - sharp) * 6).toFixed(2)}px)` : '';
+        // no white drop any more: the glass is the panel's own from the first frame
+        glow.style.opacity = '0';
+        inner.style.transform = '';
+        inner.style.opacity = '';
+        inner.style.filter = '';
         inner.style.overflowY = settled ? 'auto' : 'hidden';
         inner.classList.toggle(
             'gs-scrollable',
@@ -157,13 +122,9 @@ function pourDrop({
         );
         host.style.pointerEvents = e > 0.85 && wanted ? 'auto' : 'none';
 
-        // the field: its own glass and text step aside while the panel is out, and come back as it lands
+        // the field: its own text steps aside while the panel is over it, and comes back as the panel goes
         btn.classList.toggle('gs-goo-on', wanted || e > 0.16);
-        const shown = mix(
-            1 - smoothstep(0, 0.14, e),
-            1 - smoothstep(0.06, 0.4, e),
-            home,
-        );
+        const shown = 1 - smoothstep(0, 0.3, e);
 
         for (const el of parts) {
             el.style.opacity = shown < 0.999 ? shown.toFixed(3) : '';
@@ -176,7 +137,6 @@ function pourDrop({
         const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05);
         last = now;
         const p = wanted ? OPEN : CLOSE;
-        home = clamp(home + (wanted ? -dt : dt) / 0.16);
 
         for (let left = dt; left > 0; left -= 1 / 240) {
             const s = Math.min(left, 1 / 240);

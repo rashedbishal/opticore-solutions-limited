@@ -81,7 +81,7 @@ class AccountingController extends Controller
                 'date' => $e->entry_on->toDateString(),
                 'description' => $e->description,
                 'can_reverse' => $e->reverses_id === null && ! in_array($e->id, $reversed, true) && $e->source_key === null,
-                'lines' => $e->lines->map(fn (JournalLine $l): array => ['id' => $l->id, 'account' => "{$l->account->code} {$l->account->name}", 'memo' => $l->memo, 'debit' => $l->debit, 'credit' => $l->credit])->all(),
+                'lines' => $e->lines->map(fn (JournalLine $l): array => ['id' => $l->id, 'account' => trim(data_get($l, 'account.code').' '.data_get($l, 'account.name')) ?: '—', 'memo' => $l->memo, 'debit' => $l->debit, 'credit' => $l->credit])->all(),
             ])->all(),
         ]);
     }
@@ -104,7 +104,7 @@ class AccountingController extends Controller
             JournalEntry::query()->with('lines.account')->whereBetween('entry_on', [$from, $to])->chunkById(200, function ($entries) use ($out, $safe): void {
                 foreach ($entries as $entry) {
                     foreach ($entry->lines as $line) {
-                        fputcsv($out, [$entry->reference, $entry->entry_on->toDateString(), $safe($entry->description), $line->account->code, $safe($line->account->name), $line->debit, $line->credit], escape: '');
+                        fputcsv($out, [$entry->reference, $entry->entry_on->toDateString(), $safe($entry->description), data_get($line, 'account.code'), $safe(data_get($line, 'account.name')), $line->debit, $line->credit], escape: '');
                     }
                 }
             });

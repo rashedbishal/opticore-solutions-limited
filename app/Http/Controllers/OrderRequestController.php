@@ -22,7 +22,7 @@ class OrderRequestController extends Controller
                 ->map(fn (OrderRequest $request): array => [
                     'id' => $request->id,
                     'reference' => $request->reference,
-                    'service' => $request->service->name,
+                    'service' => data_get($request, 'service.name') ?? '—',
                     'status' => $request->status,
                     'submitted_at' => $request->submitted_at->toIso8601String(),
                 ]),
@@ -35,14 +35,14 @@ class OrderRequestController extends Controller
             'request' => [
                 'id' => $orderRequest->id,
                 'reference' => $orderRequest->reference,
-                'service' => $orderRequest->service->name,
+                'service' => data_get($orderRequest, 'service.name') ?? '—',
                 'status' => $orderRequest->status,
                 'is_quick_response' => $orderRequest->is_quick_response,
                 'submitted_at' => $orderRequest->submitted_at->toIso8601String(),
                 'counselor' => $orderRequest->counselor_name,
             ],
             'summary' => $orderRequest->answerSummary(),
-            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['id' => $item->id, 'service' => $item->service->name, 'summary' => $item->answerSummary()])->all(),
+            'extras' => $orderRequest->items()->with(['service', 'formVersion'])->get()->map(fn ($item): array => ['id' => $item->id, 'service' => data_get($item, 'service.name') ?? '—', 'summary' => $item->answerSummary()])->all(),
         ]);
     }
 

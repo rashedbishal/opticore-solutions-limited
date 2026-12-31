@@ -70,6 +70,11 @@ class AnnouncementController extends Controller
             'target_ids' => ['nullable', 'array', 'max:500'],
             'target_ids.*' => ['integer'],
             'track_reads' => ['boolean'],
+        ], [
+            // (a title or message of only spaces counts as empty)
+            'title.required' => 'Write a title.',
+            'body.required' => 'Write a message.',
+            'audience.required' => 'Choose who gets it.',
         ]);
 
         $sent = $this->announcements->post($request->user('admin'), $validated['title'], $validated['body'], $validated['audience'], $validated['department_id'] ?? null, (bool) ($validated['track_reads'] ?? false), $validated['target_ids'] ?? []);

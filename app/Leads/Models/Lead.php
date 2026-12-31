@@ -293,7 +293,9 @@ class Lead extends Model
     /** The chat channel this lead can be replied on, if any. */
     public function messagingChannel(): ?MessageChannel
     {
-        return MessageChannel::fromSourceType($this->source->type);
+        $type = data_get($this, 'source.type');
+
+        return $type === null ? null : MessageChannel::fromSourceType($type);
     }
 
     /** The lead's conversation on its channel (latest the person wrote in). */

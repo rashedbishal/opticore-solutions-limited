@@ -35,7 +35,7 @@ class QuotationController extends Controller
     {
         // One line for each service in the request, named after it; the counselor types the prices.
         $orderRequest->loadMissing('service:id,name');
-        $names = collect([$orderRequest->service->name])->concat($orderRequest->items()->with('service:id,name')->get()->map(fn ($item): string => $item->service->name));
+        $names = collect([data_get($orderRequest, 'service.name') ?? 'Service'])->concat($orderRequest->items()->with('service:id,name')->get()->map(fn ($item): string => data_get($item, 'service.name') ?? 'Service'));
         $lines = $names->map(fn (string $name): array => ['description' => $name, 'quantity' => 1, 'unit_price' => 0])->values()->all();
 
         return Inertia::render('Admin/Quotation/Edit', [
@@ -234,8 +234,8 @@ class QuotationController extends Controller
         return [
             'id' => $orderRequest->id,
             'reference' => $orderRequest->reference,
-            'service' => $orderRequest->service->name,
-            'company' => $orderRequest->company->name,
+            'service' => data_get($orderRequest, 'service.name') ?? '—',
+            'company' => data_get($orderRequest, 'company.name') ?? '—',
             'summary' => $orderRequest->answerSummary(),
             'quick_response' => (bool) $orderRequest->is_quick_response,
         ];

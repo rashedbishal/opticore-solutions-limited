@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Orders\OrderFiles;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * One more service in an order request that holds several.
@@ -47,6 +48,15 @@ class OrderRequestItem extends Model
     {
         $rows = [];
 
+        // (the form this was answered on is gone: the answers are still shown, under their own keys)
+        if ($this->formVersion === null) {
+            foreach ($this->answers ?? [] as $key => $value) {
+                $rows[] = ['label' => Str::headline((string) $key), 'answer' => is_array($value) ? implode(', ', array_map('strval', $value)) : (string) $value, 'file' => null];
+            }
+
+            return $rows;
+        }
+
         foreach ($this->formVersion->form()->fields() as $field) {
             if (! array_key_exists($field['key'], $this->answers)) {
                 continue;
@@ -71,7 +81,7 @@ class OrderRequestItem extends Model
     /** The stored path of a file answer, or null when the question is not a file question or has no file. */
     public function filePath(string $key, string $companyId): ?string
     {
-        $field = collect($this->formVersion->form()->fields())->first(fn (array $f): bool => $f['key'] === $key && $f['type'] === 'file');
+        $field = collect($this->formVersion?->form()->fields() ?? [])->first(fn (array $f): bool => $f['key'] === $key && $f['type'] === 'file');
         $path = $field === null ? null : ($this->answers[$key] ?? null);
 
         return is_string($path) && $path !== '' && OrderFiles::belongsTo($path, $companyId) ? $path : null;

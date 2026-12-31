@@ -78,9 +78,9 @@ class HrPaperworkController extends Controller
         $values = [
             'name' => $employee->full_name,
             'employee_id' => $employee->employee_code,
-            'designation' => $employee->designation->name,
-            'department' => $employee->department->name,
-            'employment_type' => $employee->employmentType->name,
+            'designation' => data_get($employee, 'designation.name') ?? '—',
+            'department' => data_get($employee, 'department.name') ?? '—',
+            'employment_type' => data_get($employee, 'employmentType.name') ?? '—',
             'joined_on' => $employee->joined_on->format('d F Y'),
             'today' => now('Asia/Dhaka')->format('d F Y'),
         ];

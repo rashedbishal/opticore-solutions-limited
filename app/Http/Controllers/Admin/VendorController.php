@@ -30,7 +30,7 @@ class VendorController extends Controller
             'vendors' => Vendor::query()->orderBy('name')->get(['id', 'name', 'contact', 'is_active']),
             'bills' => VendorBill::query()->with('vendor')->where('status', '!=', 'void')->orderByRaw("case status when 'paid' then 1 else 0 end")->orderBy('due_on')->limit(100)->get()->map(fn (VendorBill $b): array => [
                 'id' => $b->id,
-                'vendor' => $b->vendor->name,
+                'vendor' => data_get($b, 'vendor.name') ?? '—',
                 'bill_number' => $b->bill_number,
                 'description' => $b->description,
                 'amount' => $b->amount,

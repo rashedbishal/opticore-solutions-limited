@@ -44,7 +44,7 @@ class DeleteLeadConversation
                 'lead_id' => $locked->id,
                 'lead_identifier' => $locked->identifier,
                 'lead_name' => $locked->name,
-                'channel' => $locked->source->type->value,
+                'channel' => data_get($locked, 'source.type.value'),
                 'deleted_by' => $actor->id,
                 'deleted_by_name' => $actor->name,
                 'summary' => $this->summarize($locked),
