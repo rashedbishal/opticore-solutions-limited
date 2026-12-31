@@ -17,7 +17,7 @@ interface InertiaPageModule {
 createServer((page) =>
     createInertiaApp({
         page,
-        title: (title) => (title ? `${title} — ${appName}` : appName),
+        title: (title) => (title ? `${title} - ${appName}` : appName),
         render: ReactDOMServer.renderToString,
         resolve: async (name) => {
             const pages = import.meta.glob<InertiaPageModule>(

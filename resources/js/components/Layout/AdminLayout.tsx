@@ -614,7 +614,7 @@ export default function AdminLayout({
         <LazyMotion features={domMax}>
             <div className="cms-glass relative min-h-screen overflow-x-clip font-sans selection:bg-violet-500/30">
                 <CmsBackground />
-                {title && <Head title={`${title} — CMS`} />}
+                {title && <Head title={`${title} - CMS`} />}
 
                 <PasswordConfirmModal />
                 {/* the lock sits directly in the CMS area so it covers the sidebar and top bar too */}

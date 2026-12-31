@@ -271,7 +271,7 @@ export default function CategoryEdit({ category, scenes, tile_colors }: Props) {
                                     onChange={(e) =>
                                         setData('og_title', e.target.value)
                                     }
-                                    placeholder={`${category.label} — Opticore Solutions Limited`}
+                                    placeholder={`${category.label} - Opticore Solutions Limited`}
                                     className={INPUT}
                                 />
                             </div>

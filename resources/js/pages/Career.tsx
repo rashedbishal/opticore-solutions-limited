@@ -138,7 +138,7 @@ export default function Career({ jobListings }: Props) {
                 />
                 <meta
                     property="og:title"
-                    content="Career — Opticore Solutions Limited"
+                    content="Career - Opticore Solutions Limited"
                 />
             </Head>
 

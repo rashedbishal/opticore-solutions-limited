@@ -29,7 +29,7 @@ export default function GlassErrorPage({
     return (
         <div className="cms-glass flex min-h-dvh items-center justify-center px-4 py-6">
             <Head>
-                <title>{`${status} — ${title}`}</title>
+                <title>{`${status} - ${title}`}</title>
                 <meta name="robots" content="noindex, nofollow" />
             </Head>
             <CmsBackground />

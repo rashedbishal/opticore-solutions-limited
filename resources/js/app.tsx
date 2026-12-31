@@ -125,7 +125,7 @@ createInertiaApp({
     // doesn't end up appended twice.
     title: (title) =>
         title && !title.includes(appName)
-            ? `${title} — ${appName}`
+            ? `${title} - ${appName}`
             : title || appName,
     progress: {
         color: '#7C3AED',

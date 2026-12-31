@@ -37,7 +37,7 @@ export default function PrivacyPolicy({
                 />
                 <meta
                     property="og:title"
-                    content="Privacy Policy — Opticore Solutions Limited"
+                    content="Privacy Policy - Opticore Solutions Limited"
                 />
             </Head>
             <LegalPage title="Privacy Policy" sections={sections} />

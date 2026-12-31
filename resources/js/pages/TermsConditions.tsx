@@ -17,7 +17,7 @@ export default function TermsConditions({
                 />
                 <meta
                     property="og:title"
-                    content="Terms & Conditions — Opticore Solutions Limited"
+                    content="Terms & Conditions - Opticore Solutions Limited"
                 />
             </Head>
             <LegalPage title="Terms & Conditions" sections={sections} />

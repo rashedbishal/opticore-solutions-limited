@@ -1,12 +1,27 @@
 import type { ReactNode } from 'react';
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import CharacterCount from '@/components/UI/CharacterCount';
+import {
+    BODY_MAX,
+    TARGETS_MAX,
+    TITLE_MAX,
+    countCharacters,
+    textProblem,
+} from '@/lib/announcement';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
     'w-full rounded-lg border border-white/8 bg-white/4 px-3 py-2 text-sm text-white outline-none focus:border-violet-500/50';
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
+
+/** The audiences that need names ticked, and what they are called. */
+const PICKS: Record<string, { one: string; many: string } | undefined> = {
+    departments: { one: 'department', many: 'departments' },
+    people: { one: 'person', many: 'people' },
+    client_list: { one: 'client', many: 'clients' },
+};
 
 interface Props {
     departments: { id: number; name: string }[];
@@ -40,13 +55,26 @@ export default function AnnouncementsIndex({
         target_ids: [] as number[],
         track_reads: true,
     });
-    const errors = usePage().props.errors as Record<string, string | undefined>;
-    const problem = (key: string) =>
-        errors[key] && (
-            <p role="alert" className="mt-1 text-sm text-red-400">
-                {errors[key]}
+    const errors = form.errors as Record<string, string | undefined>;
+    const problem = (key: string, text = errors[key]) =>
+        text && (
+            <p role="alert" className="mt-1 w-full text-sm text-red-400">
+                {text}
             </p>
         );
+
+    const { title, body, audience, target_ids: picked } = form.data;
+    const picks = PICKS[audience];
+    // everything the server would refuse, said before it is sent
+    const missing =
+        textProblem(title, body) ??
+        (audience === 'department' && !form.data.department_id
+            ? 'Choose a department.'
+            : picks && picked.length === 0
+              ? `Pick at least one ${picks.one}.`
+              : picks && picked.length > TARGETS_MAX
+                ? `Pick at most ${TARGETS_MAX} ${picks.many}.`
+                : null);
 
     return (
         <div className="mx-auto max-w-3xl space-y-6">
@@ -73,8 +101,21 @@ export default function AnnouncementsIndex({
                     <input
                         id="title"
                         value={form.data.title}
-                        onChange={(e) => form.setData('title', e.target.value)}
+                        onChange={(e) => {
+                            form.setData('title', e.target.value);
+                            form.clearErrors('title');
+                        }}
+                        aria-invalid={
+                            !!errors.title || countCharacters(title) > TITLE_MAX
+                        }
+                        aria-describedby="title-count"
                         className={INPUT}
+                    />
+                    <CharacterCount
+                        id="title-count"
+                        text={title}
+                        max={TITLE_MAX}
+                        className="text-zinc-400"
                     />
                     {problem('title')}
                 </div>
@@ -89,8 +130,21 @@ export default function AnnouncementsIndex({
                         id="body"
                         rows={4}
                         value={form.data.body}
-                        onChange={(e) => form.setData('body', e.target.value)}
+                        onChange={(e) => {
+                            form.setData('body', e.target.value);
+                            form.clearErrors('body');
+                        }}
+                        aria-invalid={
+                            !!errors.body || countCharacters(body) > BODY_MAX
+                        }
+                        aria-describedby="body-count"
                         className={INPUT}
+                    />
+                    <CharacterCount
+                        id="body-count"
+                        text={body}
+                        max={BODY_MAX}
+                        className="text-zinc-400"
                     />
                     {problem('body')}
                 </div>
@@ -99,9 +153,15 @@ export default function AnnouncementsIndex({
                         To{' '}
                         <GlassSelect
                             value={form.data.audience}
-                            onChange={(e) =>
-                                form.setData('audience', e.target.value)
-                            }
+                            onChange={(e) => {
+                                // the ticks belong to one list: a department's number is somebody else's in another
+                                form.setData({
+                                    ...form.data,
+                                    audience: e.target.value,
+                                    target_ids: [],
+                                });
+                                form.clearErrors();
+                            }}
                             className="rounded-lg border border-white/8 bg-white/4 px-2 py-1.5"
                         >
                             <option value="all">Everyone</option>
@@ -144,16 +204,10 @@ export default function AnnouncementsIndex({
                     )}
                     {form.data.audience === 'department' &&
                         problem('department_id')}
-                    {(form.data.audience === 'departments' ||
-                        form.data.audience === 'people' ||
-                        form.data.audience === 'client_list') && (
+                    {picks && (
                         <fieldset className="max-h-48 w-full overflow-y-auto rounded-lg border border-white/8 p-2">
                             <legend className="px-1 text-xs text-zinc-400">
-                                {form.data.audience === 'departments'
-                                    ? 'Pick departments'
-                                    : form.data.audience === 'client_list'
-                                      ? 'Pick clients'
-                                      : 'Pick people'}
+                                Pick {picks.many} · {picked.length} chosen
                             </legend>
                             {(form.data.audience === 'departments'
                                 ? departments
@@ -190,7 +244,13 @@ export default function AnnouncementsIndex({
                             ))}
                         </fieldset>
                     )}
-                    {problem('target_ids')}
+                    {problem(
+                        'target_ids',
+                        errors.target_ids ??
+                            Object.entries(errors).find(([key]) =>
+                                key.startsWith('target_ids.'),
+                            )?.[1],
+                    )}
                     <label className="flex items-center gap-2">
                         <input
                             type="checkbox"
@@ -203,17 +263,23 @@ export default function AnnouncementsIndex({
                     </label>
                 </div>
                 {problem('audience')}
-                <button
-                    type="submit"
-                    disabled={
-                        form.processing ||
-                        !form.data.title.trim() ||
-                        !form.data.body.trim()
-                    }
-                    className="rounded-lg border border-violet-400/30 bg-violet-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                >
-                    Send
-                </button>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <button
+                        type="submit"
+                        disabled={form.processing || missing !== null}
+                        aria-describedby="send-hint"
+                        className="rounded-lg border border-violet-400/30 bg-violet-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    >
+                        {form.processing ? 'Sending…' : 'Send'}
+                    </button>
+                    <p
+                        id="send-hint"
+                        role="status"
+                        className="text-sm text-zinc-400"
+                    >
+                        {missing}
+                    </p>
+                </div>
             </form>
 
             <ul className="space-y-3">

@@ -33,7 +33,7 @@ export default function About({ page }: { page: AboutPage }) {
                 />
                 <meta
                     property="og:title"
-                    content="About Us — Opticore Solutions Limited"
+                    content="About Us - Opticore Solutions Limited"
                 />
             </Head>
 

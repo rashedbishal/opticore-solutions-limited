@@ -23,7 +23,7 @@ export default function FAQ({ faqs = [] }: { faqs?: FaqItem[] }) {
                 />
                 <meta
                     property="og:title"
-                    content="FAQ — Opticore Solutions Limited"
+                    content="FAQ - Opticore Solutions Limited"
                 />
             </Head>
 
