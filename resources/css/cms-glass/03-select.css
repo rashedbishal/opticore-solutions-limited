@@ -76,9 +76,7 @@
     );
     transition: opacity 0.35s ease;
 }
-.gs-glossy:hover:not(:disabled) {
-    transform: scale(1.022);
-}
+/* (no zoom on hover: the project lead's order, 2026-12-31) */
 .gs-glossy:hover:not(:disabled)::after {
     opacity: 0.85;
 }
@@ -188,9 +186,7 @@
     transform-origin: left center;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.gs-option.gs-active {
-    transform: scale(1.04);
-}
+/* (the highlighted option does not zoom either) */
 .gs-option.gs-chosen {
     font-weight: 600;
 }

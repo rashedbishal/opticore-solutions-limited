@@ -40,7 +40,7 @@ uniform sampler2D uW, uS;
 uniform vec2 uSpan;
 uniform vec4 uSMap;
 uniform vec2 uView, uCenter, uHalf, uMouse, uPull, uGrab, uBody, uScale;
-uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform, uFade, uFrost, uHiCon;
+uniform float uSceneOn, uRad, uDpr, uHover, uPress, uNest, uKind, uOverlay, uSlosh, uDeform, uFade, uFrost, uHiCon, uMilk, uHaze, uOutline;
 uniform vec3 uSrc;   // the touch that lights its neighbours: where (screen) and how strongly
 uniform vec4 uTint;  // tinted glass: colour and strength (0 = clear glass)
 uniform float uShadowK; // the shadow's strength: lighter over plain ground, darker over text
@@ -99,8 +99,11 @@ void main() {
   float sd = max(sdf(p - vec2(0.0, h * (0.30 + 0.16 * lift))), 0.0);
   float spread = h * (0.62 + 0.22 * lift);
   float cd = max(sdf(p - vec2(0.0, h * 0.08)), 0.0);
-  float below = smoothstep(-h * 0.5, h * 1.0, p.y - uBody.y);
-  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45 * uShadowK * (1.0 + 0.8 * uTint.a);   // panels cast a gentler shadow; all are light at rest
+  // (the shadow falls below the BOTTOM of the piece: measured from the middle, a tall piece such as a resized text area
+  // would get grey bands down both of its sides; for a piece as short as a field this is exactly as before)
+  float tall = max(uHalf.y - h, 0.0);
+  float below = smoothstep(-h * 0.5 + tall, h * 1.0 + tall, p.y - uBody.y);
+  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45 * uShadowK * (1.0 + 0.8 * uTint.a) * (1.0 + 1.1 * uOutline);   // (a field on a card lifts off it)   // panels cast a gentler shadow; all are light at rest
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale;
 
@@ -152,7 +155,7 @@ void main() {
   vec3 behind = waves(view);
   if (uKind < 0.5 && uOverlay < 0.5) {
     // a light frosted blur, a little stronger toward the rim (the demo's 'frosted' view, fewer taps)
-    float fr = h * (0.09 + 0.10 * bend) * (1.0 + 2.4 * uFrost);
+    float fr = h * (0.09 + 0.10 * bend) * (1.0 + 2.4 * uFrost + 3.0 * uHaze);
     vec3 sum = behind * 2.0;
     for (int i = 0; i < 10; i++) {
       float fi = float(i);
@@ -162,6 +165,8 @@ void main() {
     }
     behind = sum / 12.0;
   }
+  // a hazy card: the waves behind it are not seen at all, only an even soft light (a panel is not blurred above)
+  if (uOverlay < 0.5) behind = mix(behind, vec3(0.93, 0.94, 0.97), clamp(uHaze * 0.5, 0.0, 1.0));
   if (uSceneOn > 0.5 && uOverlay < 0.5 && uFrost < 0.5) {
     // the lens bends what lies under it (text, icons, colours), sharp, at the same bent coordinates as the waves
     // what lies under glass is soft, as in Apple's clip: the text beneath is seen blurred, never sharp
@@ -177,6 +182,10 @@ void main() {
 
   if (uOverlay < 0.5) over(vec3(1.0), (0.06 + 0.05 * clamp(0.5 - c0.y / (h * 2.0), 0.0, 1.0) + 0.5 * uFrost + 0.5 * uHiCon) * (1.0 - uFlip));
   if (uOverlay < 0.5) over(vec3(0.04, 0.045, 0.06), 0.34 * uFlip);
+  // a table card is milky: a white fill over the blurred ground, so the page behind it hardly shows
+  if (uOverlay < 0.5) over(vec3(1.0), min(max(uMilk, 0.0) * 0.74, 0.96) * (1.0 - uFlip));
+  // (a negative milk is a cool grey instead: a field or button on a milky card, to be seen on it)
+  if (uOverlay < 0.5) over(vec3(0.56, 0.61, 0.78), clamp(-uMilk, 0.0, 1.0) * 0.32 * (1.0 - uFlip));
 
   // Tint: coloured glass. Over a bright ground the tone is bright and vivid, over a dark ground deeper, and the
   // ground still shows through, so the control keeps the character of glass instead of a flat fill.
@@ -187,7 +196,7 @@ void main() {
   }
 
   // the border lit by the waves nearby: a bright line with a soft glow inside it
-  over(vec3(1.0), lit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / (h * 0.25))));
+  over(vec3(1.0), lit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / (h * 0.25)) * (1.0 - clamp(uHaze * 0.5, 0.0, 1.0))));
 
   // thickness: the glass gathers a faint neutral shade just inside the rim, mostly below
   over(vec3(0.55, 0.56, 0.60), bend * 0.10 * smoothstep(-0.3, 1.0, n.y));
@@ -224,7 +233,7 @@ uniform sampler2D uW, uSoft, uS;
 uniform vec2 uSpan;
 uniform vec4 uSMap;
 uniform vec2 uView, uC, uHalf, uPull, uGrab, uScale, uMouse;
-uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay, uFade, uFrost, uHiCon;
+uniform float uSceneOn, uDpr, uRad, uSlosh, uHover, uPress, uSolid, uOverlay, uFade, uFrost, uHiCon, uMilk, uHaze;
 uniform vec3 uSrc;
 
 float shape(vec2 p) {
@@ -334,15 +343,18 @@ void main() {
   vec2 mid = clamp(uC, vec2(0.0), uView);
   vec2 s = mid + (p - mid) * zoom + n * curve * band * 0.9;
   // the background is seen through the glass as sharply as everything else on the page (a modal keeps its soft copy)
-  vec3 col = uOverlay > 0.5 ? texture2D(uSoft, uvp(s)).rgb : texture2D(uW, uvp(s)).rgb;
+  // (a hazy card sees the well blurred copy too, as a modal does, and then only an even soft tone: no wave shows)
+  vec3 col = (uOverlay > 0.5 || uHaze > 0.0) ? texture2D(uSoft, uvp(s)).rgb : texture2D(uW, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
+  col = mix(col, vec3(0.93, 0.94, 0.97), clamp(uHaze * 0.45, 0.0, 0.92));
+  col = mix(col, vec3(1.0), min(uMilk * 0.74, 0.96));
   if (uSceneOn > 0.5 && uOverlay < 0.5 && uFrost < 0.5) {
     // the lens magnifies the middle and bends the rim: what lies under the piece is seen through it, sharp
     vec4 sc = texture2D(uS, underAt(s)) * beneath(shape(s));
     col = col * (1.0 - sc.a) + sc.rgb;
   }
   col = mix(col, vec3(1.0), 0.03 + 0.02 * uSolid + 0.55 * uFrost + 0.5 * uHiCon);
-  col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 13.0)));
+  col = mix(col, vec3(1.0), waveLit * (0.9 * exp(-depth / 1.6) + 0.35 * exp(-depth / 13.0) * (1.0 - clamp(uHaze * 0.5, 0.0, 1.0))));
 
   // thickness: a faint neutral shade just inside the rim, mostly below
   col = mix(col, vec3(0.55, 0.56, 0.60), curve * 0.10 * smoothstep(-0.3, 1.0, n.y));

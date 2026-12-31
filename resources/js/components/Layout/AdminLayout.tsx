@@ -71,6 +71,7 @@ import LeadNavGroup, {
 } from '@/components/Admin/LeadNavGroup';
 import { Notice, Notices } from '@/components/Admin/Notices';
 import NotificationListener from '@/components/Admin/NotificationListener';
+import usePaginationSkeleton from '@/components/Admin/PaginationSkeleton';
 import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
 import CmsBreadcrumbs from '@/components/Layout/CmsBreadcrumbs';
@@ -469,6 +470,7 @@ export default function AdminLayout({
     showErrors = false,
 }: AdminLayoutProps) {
     useCmsLight();
+    usePaginationSkeleton();
     const page = usePage<SharedPageProps>();
     const { auth, flash } = page.props;
     const refused = (page.props as { errors?: Record<string, string> }).errors;
@@ -1026,7 +1028,7 @@ export default function AdminLayout({
                     {/* Page content */}
                     <ResponsiveTables />
                     <main className="relative flex-1 py-6 md:py-8">
-                        <CmsLoadingOverlay page />
+                        <CmsLoadingOverlay page quietForPagination />
                         <div
                             className={`mx-auto px-4 sm:px-6 lg:px-8 ${fullWidth ? 'max-w-full' : 'max-w-7xl'}`}
                         >

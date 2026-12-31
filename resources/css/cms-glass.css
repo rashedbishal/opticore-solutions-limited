@@ -22,3 +22,4 @@
 @import './cms-glass/17-shapes.css'; /* field shapes, icon-only buttons, modal scrollbars */
 @import './cms-glass/18-fixes.css'; /* fixes to the theme's own rules: consistent table rows, ... */
 @import './cms-glass/19-date.css'; /* date, month and time fields with the theme's picker */
+@import './cms-glass/20-skeleton.css'; /* the skeleton over a table while its next page loads */

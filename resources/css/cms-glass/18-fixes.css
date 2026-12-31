@@ -408,3 +408,16 @@ html:not(.cms-gl)
     --gl-tint: 185 28 28;
     background: #b91c1c !important;
 }
+
+/* A text toggle on a card (such as "Hidden: click to show the reviews"): the card is milky, and its pale pill vanished on
+   it. The engine leaves a switch alone, so it is given what a field on a card has: white and a lift. */
+html.cms-gl
+    .cms-glass
+    main
+    [data-gl='panel']
+    button[role='switch'][aria-checked='false'][class*='px-4']:not(table *) {
+    background-color: #fff !important;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9),
+        0 5px 12px -4px rgba(30, 40, 90, 0.26) !important;
+}

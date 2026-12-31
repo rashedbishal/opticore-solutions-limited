@@ -20,7 +20,7 @@ import {
     Z_REACTING,
 } from './engine/config';
 import { program } from './engine/gl';
-import { band, bodyOf } from './engine/physics';
+import { bodyOf } from './engine/physics';
 import {
     BLIT,
     GLASS_FRAG,
@@ -281,6 +281,9 @@ export default class GlassEngine {
             'uFade',
             'uFrost',
             'uHiCon',
+            'uMilk',
+            'uHaze',
+            'uOutline',
             'uSrc',
             'uTint',
             'uShadowK',
@@ -318,6 +321,8 @@ export default class GlassEngine {
             'uFade',
             'uFrost',
             'uHiCon',
+            'uMilk',
+            'uHaze',
             'uSrc',
         ]) {
             su[n] = gl.getUniformLocation(sheetProg, n);
@@ -597,18 +602,6 @@ export default class GlassEngine {
             }) as never,
             { capture: true },
         );
-        // dragging a card must not also select its text (a plain press and double-click still can)
-        on(document, 'selectstart', ((e: Event) => {
-            const a = this.active;
-
-            if (
-                a?.st.down &&
-                a.sheet &&
-                Math.hypot(a.st.mx - a.st.sx, a.st.my - a.st.sy) > 2
-            ) {
-                e.preventDefault();
-            }
-        }) as never);
         // a drag that ended well outside the control cancels its click, as on iOS
         on(
             window,
@@ -878,34 +871,20 @@ export default class GlassEngine {
         st.sy = st.my;
         st.tapUntil = performance.now() + 260; // even a quick tap shows the full response
         st.cancelled = false;
-        S.squash.v += 0.5;
-        S.slosh.v += (st.sx / Math.max(base.w, 1)) * 1.4;
+
+        // (a card, and a modal, does not squash or swell when it is pressed: the project lead's order, 2026-12-31;
+        // a button keeps its small press)
+        if (!item.sheet) {
+            S.squash.v += 0.5;
+            S.slosh.v += (st.sx / Math.max(base.w, 1)) * 1.4;
+        }
+
         this.active = item;
-
-        if (item.draggable && e.pointerType !== 'touch') {
-            // a card takes the pointer only once it is really dragged: taken at the press, a plain click on a row or
-            // a cell inside the card would land on the card instead and never reach the row's own click
-            if (item.sheet) {
-                this.pendingCapture = { el: item.el, id: e.pointerId };
-            } else {
-                this.capture(item.el, e.pointerId);
-            }
-        }
-    }
-
-    private pendingCapture: { el: HTMLElement; id: number } | null = null;
-
-    private capture(el: HTMLElement, id: number) {
-        try {
-            el.setPointerCapture(id);
-        } catch {
-            // the pointer may already be gone
-        }
+        // (nothing in the CMS can be dragged any more: the project lead's order, 2026-12-31; the press still answers)
     }
 
     private release(e: PointerEvent) {
         const item = this.active;
-        this.pendingCapture = null;
 
         if (!item || !item.st.down) {
             return;
@@ -952,16 +931,6 @@ export default class GlassEngine {
             const { st } = this.active;
             st.mx = e.clientX - this.active.base.cx;
             st.my = e.clientY - this.active.base.cy;
-            const wait = this.pendingCapture;
-
-            if (
-                wait &&
-                wait.el === this.active.el &&
-                Math.hypot(st.mx - st.sx, st.my - st.sy) > 4
-            ) {
-                this.pendingCapture = null;
-                this.capture(wait.el, wait.id);
-            }
         }
 
         const sc = Math.max(this.view.w / 1600, this.view.h / 900);
@@ -2393,9 +2362,60 @@ export default class GlassEngine {
                     (this.overlay
                         ? modalPane
                         : bigEnough && !wholePage && !pinned));
+            // A table card (the card whose own content is a table) is not a sheet and cannot be dragged: the project
+            // lead's order, 2026-12-31.
+            const tableCard =
+                kind === 'panel' &&
+                !!el.querySelector('table') &&
+                el.querySelector('table')?.closest(`${PANELS}, ${GENERIC}`) ===
+                    el;
+            // Every card (a panel big enough to be one, not a bar that stays in place and not the whole page) is drawn
+            // milky too, not only the table cards: the project lead's order, 2026-12-31.
+            item.solid =
+                tableCard ||
+                (kind === 'panel' &&
+                    !this.overlay &&
+                    bigEnough &&
+                    !wholePage &&
+                    !pinned);
+
+            // a table card keeps its milky fill as it was (1); any other card is hazier and lighter (0.6): frosted and
+            // cloudy but still seen through (the project lead, 2026-12-31)
+            item.milk = tableCard ? 1 : 0.6;
+            item.haze = tableCard ? 0 : 2.2;
+            item.tableCard = tableCard;
+
+            // A field or button inside a hazy card is glass over the card, so it must see the card's tone: left alone
+            // it looked through the card at the dark page behind and came out as a grey pill.
+            item.inCard = false;
+
+            if (kind === 'ctl' && !this.overlay) {
+                for (
+                    let a = el.parentElement;
+                    a && a !== this.root;
+                    a = a.parentElement
+                ) {
+                    const up = this.lookup.get(a);
+
+                    if (up?.solid && !up.tableCard) {
+                        item.inCard = true;
+                        // white like paper, with a fine edge line and a lift (uOutline): seen on the card without a
+                        // grey fill that would look like the waves
+                        item.milk = 1;
+                        break;
+                    }
+                }
+            }
+
+            if (tableCard) {
+                item.sheet = false;
+            }
+
             item.draggable =
-                item.sheet ||
-                (kind === 'ctl' && el.matches("button, a, [role='button']"));
+                !tableCard &&
+                (item.sheet ||
+                    (kind === 'ctl' &&
+                        el.matches("button, a, [role='button']")));
             list.push(item);
             found.add(el);
 
@@ -2808,21 +2828,8 @@ export default class GlassEngine {
                 // a card does not lean toward the pointer while the page scrolls under it: its text would swim
                 (item.sheet && !!rawEl && el.contains(rawEl) && !scrolling);
 
-            if (over && !st.over && !item.st.down) {
-                // the pointer arrives: a little squash and slosh
-                S.squash.v += item.draggable && !item.sheet ? 1.25 : 0;
-                S.slosh.v +=
-                    item.draggable && !item.sheet
-                        ? Math.sign(this.cursor.x - cx) * 0.8
-                        : 0;
-            } else if (
-                !over &&
-                st.over &&
-                !st.down &&
-                now - st.wobbleFrom > 1200
-            ) {
-                S.squash.v -= item.draggable && !item.sheet ? 0.5 : 0;
-            }
+            // (no squash or slosh when the pointer arrives or leaves: nothing moves or zooms on hover, the project
+            // lead's order, 2026-12-31; the light still follows the pointer)
 
             st.over = over;
 
@@ -2851,34 +2858,17 @@ export default class GlassEngine {
 
             // how this piece moves: its weight, its reach and how far it can stretch (engine/physics.ts)
             const body = bodyOf(w, h, item.sheet);
-            let tx = 0;
-            let ty = 0;
-            let bx = 0;
-            let by = 0;
-            let stretchX = 0;
-            let stretchY = 0;
+            const tx = 0;
+            const ty = 0;
+            const bx = 0;
+            const by = 0;
+            const stretchX = 0;
+            const stretchY = 0;
 
             const sheet = item.sheet;
 
-            if (drag && st.down) {
-                const dx = st.mx - st.sx;
-                const dy = st.my - st.sy;
-                const dist = Math.hypot(dx, dy) || 1;
-                const give = dist / (dist + body.half);
-                bx = band(dx, body.reachX);
-                by = band(dy, body.reachY);
-                tx = (dx / dist) * give * body.drawX;
-                ty = (dy / dist) * give * body.drawY;
-                stretchX = (Math.abs(dx) / dist) * give;
-                stretchY = (Math.abs(dy) / dist) * give;
-            } else if (sheet && st.over) {
-                // a card only just leans toward the pointer: its text is being read
-                tx = (st.mx / Math.max(w, 1)) * 6;
-                ty = (st.my / Math.max(h, 1)) * 6;
-            } else if (drag && st.over) {
-                tx = Math.max(-3, Math.min(3, st.mx * 0.03));
-                ty = st.my * 0.1;
-            }
+            // (no branch for a held and moved piece: nothing is dragged any more)
+            // (no lean toward the pointer on hover, for a card or a control)
 
             const since = (now - st.wobbleFrom) / 1000;
             const free = !st.down && since < (sheet ? 1.6 : 1.9);
@@ -3008,13 +2998,7 @@ export default class GlassEngine {
                         );
                         stepSpring(S.squash, 0, 190, 12, t);
                         stepSpring(S.slosh, 0, 105, 8.5, t);
-                        stepSpring(
-                            S.swell,
-                            pressed || st.over ? 1 : 0,
-                            320,
-                            17,
-                            t,
-                        );
+                        stepSpring(S.swell, pressed ? 1 : 0, 320, 17, t);
                         stepSpring(
                             S.grow,
                             pressed ? 1 : 0,
@@ -3087,7 +3071,7 @@ export default class GlassEngine {
                 S.squash.x * (sheet ? 0 : 0.35) +
                 S.wob.x;
             const size = sheet
-                ? 1 + S.swell.x * body.press
+                ? 1
                 : 1 + S.swell.x * body.hover + S.grow.x * body.press;
             const scaleX = size * Math.exp(long * body.supple);
             const scaleY = size * Math.exp(-long * (sheet ? 0.8 : 0.75));
@@ -3098,20 +3082,9 @@ export default class GlassEngine {
             // the control's own contents float inside the glass, a little behind its surface
             if (drag) {
                 const en = item.enter;
-                const nx =
-                    S.pullX.x * 0.3 +
-                    S.bodyX.x +
-                    (sheet
-                        ? S.mouseX.x * 0.006 * S.hover.x
-                        : S.mouseX.x * 0.012 * S.hover.x) +
-                    (en ? en.x.x : 0);
-                const ny =
-                    S.pullY.x * 0.3 +
-                    S.bodyY.x +
-                    (sheet
-                        ? S.mouseY.x * 0.008 * S.hover.x
-                        : S.mouseY.x * 0.04 * S.hover.x) +
-                    (en ? en.y.x : 0);
+                // (the pointer's position does not push the contents about any more: nothing moves on hover)
+                const nx = S.pullX.x * 0.3 + S.bodyX.x + (en ? en.x.x : 0);
+                const ny = S.pullY.x * 0.3 + S.bodyY.x + (en ? en.y.x : 0);
                 // a sheet's contents are not scaled, only moved with it (except while it blooms)
                 // In the demo's modal the contents grow and stretch together with the sheet (the field is wider while the
                 // sheet is held), so a sheet's contents take its whole scale; a button's label takes 70% of it.
@@ -3481,6 +3454,8 @@ export default class GlassEngine {
                 gl.uniform1f(sg.u.uHover, Math.min(Math.max(S.hover.x, 0), 1));
                 gl.uniform1f(sg.u.uPress, Math.min(Math.max(S.blur.x, 0), 1));
                 gl.uniform1f(sg.u.uSolid, 1);
+                gl.uniform1f(sg.u.uMilk, item.solid ? (item.milk ?? 1) : 0);
+                gl.uniform1f(sg.u.uHaze, item.solid ? (item.haze ?? 0) : 0);
                 gl.uniform1f(sg.u.uFrost, this.a11y.frost ? 1 : 0);
                 gl.uniform1f(sg.u.uHiCon, this.a11y.contrast ? 1 : 0);
                 const ls = this.lightSrc;
@@ -3544,7 +3519,16 @@ export default class GlassEngine {
             // at rest the plain rounded box is enough, and much cheaper
             gl.uniform1f(g.u.uDeform, droplet && (awake || dom.on) ? 1 : 0);
             gl.uniform1f(g.u.uFade, this.leaveFade);
-            gl.uniform1f(g.u.uFrost, this.a11y.frost ? 1 : 0);
+            gl.uniform1f(g.u.uFrost, this.a11y.frost || item.solid ? 1 : 0);
+            gl.uniform1f(
+                g.u.uMilk,
+                item.solid || item.inCard ? (item.milk ?? 1) : 0,
+            );
+            gl.uniform1f(
+                g.u.uHaze,
+                item.solid || item.inCard ? (item.haze ?? 0) : 0,
+            );
+            gl.uniform1f(g.u.uOutline, item.inCard ? 1 : 0);
 
             // the shadow answers what is under it: stronger over text and icons, lighter over plain ground
             if (

@@ -48,18 +48,7 @@
     )::placeholder {
     color: #565773;
 }
-.cms-glass
-    :is(
-        input:not(
-            [type='checkbox'],
-            [type='radio'],
-            [type='range'],
-            [type='file']
-        ),
-        textarea
-    ):hover:not(:disabled) {
-    transform: scale(1.012);
-}
+/* (no zoom on hover: the project lead's order, 2026-12-31) */
 .cms-glass
     :is(
         input:not(

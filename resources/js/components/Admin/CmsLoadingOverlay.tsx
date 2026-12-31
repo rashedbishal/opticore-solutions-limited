@@ -1,6 +1,7 @@
 import type { GlobalEvent } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { isPaginationVisit } from '@/lib/paginationVisit';
 
 /** A visit shorter than this never shows the spinner (no flash on quick page changes). */
 const SHOW_DELAY_MS = 150;
@@ -11,6 +12,8 @@ interface CmsLoadingOverlayProps {
     forceVisible?: boolean;
     /** Cover only the page part it is placed in (which has to be `relative`): menus and headers stay clear and usable. */
     page?: boolean;
+    /** The CMS shows a skeleton over its tables when only the page of a list changes: no spinner then. */
+    quietForPagination?: boolean;
 }
 
 /**
@@ -22,6 +25,7 @@ interface CmsLoadingOverlayProps {
 export default function CmsLoadingOverlay({
     forceVisible,
     page = false,
+    quietForPagination = false,
 }: CmsLoadingOverlayProps) {
     const [wanted, setWanted] = useState(false);
 
@@ -30,6 +34,10 @@ export default function CmsLoadingOverlay({
 
         const start = (event: GlobalEvent<'start'>) => {
             if (!event.detail.visit.showProgress) {
+                return;
+            }
+
+            if (quietForPagination && isPaginationVisit(event.detail.visit)) {
                 return;
             }
 
@@ -52,7 +60,7 @@ export default function CmsLoadingOverlay({
             offFinish();
             offNavigate();
         };
-    }, []);
+    }, [quietForPagination]);
 
     const visible = forceVisible ?? wanted;
 

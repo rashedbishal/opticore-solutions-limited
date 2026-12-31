@@ -41,6 +41,16 @@ export type Item = {
     draggable: boolean;
     /** a whole card that behaves like the demo's modal sheet: press anywhere, drag, jelly release */
     sheet: boolean;
+    /** a table card: not draggable, drawn frosted and milky so the page behind hardly shows through it */
+    solid?: boolean;
+    /** how milky it is drawn: a table card 1, any other card 0.6 (hazy, still see-through) */
+    milk?: number;
+    /** extra blur of what is behind it: a card 1 (hazy, cloudy), a table card 0 */
+    haze?: number;
+    /** a table card (kept as it was) */
+    tableCard?: boolean;
+    /** a field or button inside a hazy card: it sees the card's own tone, not the waves behind the card */
+    inCard?: boolean;
     fading?: boolean;
     /** a modal whose own animation is fading it out */
     leaving?: boolean;

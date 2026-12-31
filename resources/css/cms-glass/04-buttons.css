@@ -114,23 +114,7 @@
     );
     transition: opacity 0.35s ease;
 }
-.cms-glass
-    :is(
-        button,
-        a[class*='rounded'][class*='px-'][class*='py-'],
-        [role='button']
-    ):not(
-        [role='switch'],
-        [role='checkbox'],
-        [role='option'],
-        [data-plain],
-        .gs-glossy,
-        .gs-option,
-        :disabled,
-        [aria-disabled='true']
-    ):hover {
-    transform: scale(1.022);
-}
+/* (no zoom on hover: the project lead's order, 2026-12-31) */
 .cms-glass
     :is(
         button,
