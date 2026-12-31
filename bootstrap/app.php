@@ -158,6 +158,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
+            // A missing picture, script, font or video gets the plain error, not a whole rendered page: the browser only
+            // wants the file, and rendering the error page (with its server-side render) for each one is wasted work.
+            if ($request->is('storage/*') || in_array($request->header('Sec-Fetch-Dest'), ['image', 'script', 'style', 'font', 'video', 'audio', 'track', 'object', 'embed', 'manifest', 'worker', 'serviceworker', 'sharedworker'], true)) {
+                return $response;
+            }
+
             if ($exception instanceof HttpExceptionInterface && in_array($exception->getStatusCode(), [403, 404, 429, 500, 503])) {
                 $cms = $request->is('admin', 'admin/*', 'staff', 'staff/*');
 
