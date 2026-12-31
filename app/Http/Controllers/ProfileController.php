@@ -43,7 +43,7 @@ class ProfileController extends Controller
                     'sub_category' => $task->subCategory?->name,
                     'order_number' => $task->transaction?->order_number,
                     // an exact moment, so the browser shows the client's own local date (a bare date reads a day early west of UTC)
-                    'date' => ($task->created_at ?? $task->date)?->toIso8601String(),
+                    'date' => $task->created_at?->toIso8601String(),
                     'state' => $task->state,
                     'image_url' => $task->image_path ? asset('storage/'.$task->image_path) : null,
                 ]),
