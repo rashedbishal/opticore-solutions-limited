@@ -15,10 +15,19 @@ use Inertia\Inertia;
 
 class BrandController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = trim((string) $request->query('search', ''));
+        $like = '%'.addcslashes($search, '\\%_').'%';
+
         return Inertia::render('Admin/Brand/Index', [
-            'brands' => Brand::orderBy('created_at', 'desc')->paginate(10),
+            'search' => $search,
+            // the search box: brand name
+            'brands' => Brand::query()
+                ->when($search !== '', fn ($query) => $query->where('name', 'ilike', $like))
+                ->orderBy('created_at', 'desc')
+                ->paginate(10)
+                ->withQueryString(),
         ]);
     }
 

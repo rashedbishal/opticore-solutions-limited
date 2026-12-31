@@ -1,10 +1,12 @@
 import type { SubCategoryOption } from '@/components/Admin/ServiceOfferFields';
 import type { ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, router } from '@inertiajs/react';
 import { ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import ExpandingSearch from '@/components/Admin/ExpandingSearch';
 import FormModal from '@/components/Admin/FormModal';
+import NoMatch from '@/components/Admin/NoMatch';
 import {
     AddAction,
     DeleteAction,
@@ -43,11 +45,23 @@ export default function ServiceIndex({
     services: page,
     categories,
     subCategories,
+    search = '',
 }: {
+    search?: string;
     services: { data: ServiceRow[]; links: PaginationLink[] };
     categories: { id: number; label: string }[];
     subCategories: SubCategoryOption[];
 }) {
+    // (changes when the empty result's "Clear search" is used, so the search box starts again empty)
+    const [searchBox, setSearchBox] = useState(0);
+    const clearSearch = () => {
+        setSearchBox((n) => n + 1);
+        router.get(
+            adminRoutes.services.index.url(),
+            {},
+            { preserveScroll: true, replace: true },
+        );
+    };
     const services = page.data;
     const hasPagination = page.links.filter((l) => l.url !== null).length > 2;
     const [formOpen, setFormOpen] = useState(false);
@@ -81,10 +95,19 @@ export default function ServiceIndex({
             </FormModal>
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-white">Services</h1>
-                <AddAction
-                    onClick={() => setFormOpen(true)}
-                    label="Add Service"
-                />
+                <div className="flex items-center gap-2">
+                    <ExpandingSearch
+                        key={searchBox}
+                        url={adminRoutes.services.index.url()}
+                        value={search}
+                        label="Search services"
+                        placeholder="Search by service, category or price"
+                    />
+                    <AddAction
+                        onClick={() => setFormOpen(true)}
+                        label="Add Service"
+                    />
+                </div>
             </div>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
@@ -108,7 +131,15 @@ export default function ServiceIndex({
                                     colSpan={8}
                                     className="px-6 py-8 text-center text-sm text-zinc-500"
                                 >
-                                    No services yet. Add the first one.
+                                    {search !== '' ? (
+                                        <NoMatch
+                                            search={search}
+                                            what="services"
+                                            onClear={clearSearch}
+                                        />
+                                    ) : (
+                                        'No services yet. Add the first one.'
+                                    )}
                                 </td>
                             </tr>
                         )}

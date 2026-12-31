@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { FolderTree } from 'lucide-react';
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import ExpandingSearch from '@/components/Admin/ExpandingSearch';
 import FormModal from '@/components/Admin/FormModal';
+import NoMatch from '@/components/Admin/NoMatch';
 import {
     AddAction,
     DeleteAction,
@@ -30,6 +32,7 @@ interface PaginationLink {
 
 interface Props {
     homeButtons?: number;
+    search?: string;
     categories: {
         data: Category[];
         links: PaginationLink[];
@@ -40,14 +43,28 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function CategoryIndex({ categories, homeButtons = 0 }: Props) {
+export default function CategoryIndex({
+    categories,
+    homeButtons = 0,
+    search = '',
+}: Props) {
     const [formOpen, setFormOpen] = useState(false);
+    // (changes when the empty result's "Clear search" is used, so the search box starts again empty)
+    const [searchBox, setSearchBox] = useState(0);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
     const [deleteName, setDeleteName] = useState('');
     const requestDelete = (action: () => void, name = '') => {
         setDeleteName(name);
         setDeleteTarget(() => action);
+    };
+    const clearSearch = () => {
+        setSearchBox((n) => n + 1);
+        router.get(
+            adminRoutes.categories.index.url(),
+            {},
+            { preserveScroll: true, replace: true },
+        );
     };
     const confirmDelete = () => {
         deleteTarget?.();
@@ -85,10 +102,19 @@ export default function CategoryIndex({ categories, homeButtons = 0 }: Props) {
             </FormModal>
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold text-white">Categories</h1>
-                <AddAction
-                    onClick={() => setFormOpen(true)}
-                    label="Add Category"
-                />
+                <div className="flex items-center gap-2">
+                    <ExpandingSearch
+                        key={searchBox}
+                        url={adminRoutes.categories.index.url()}
+                        value={search}
+                        label="Search categories"
+                        placeholder="Search by name or slug"
+                    />
+                    <AddAction
+                        onClick={() => setFormOpen(true)}
+                        label="Add Category"
+                    />
+                </div>
             </div>
 
             {homeButtons > 9 && (
@@ -186,9 +212,17 @@ export default function CategoryIndex({ categories, homeButtons = 0 }: Props) {
                                     colSpan={5}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="text-sm text-zinc-500">
-                                        No categories found
-                                    </p>
+                                    {search !== '' ? (
+                                        <NoMatch
+                                            search={search}
+                                            what="categories"
+                                            onClear={clearSearch}
+                                        />
+                                    ) : (
+                                        <p className="text-sm text-zinc-500">
+                                            No categories found
+                                        </p>
+                                    )}
                                 </td>
                             </tr>
                         )}

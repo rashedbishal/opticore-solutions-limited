@@ -1,10 +1,12 @@
 import type { BlogData } from './Edit';
 import type { ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, router } from '@inertiajs/react';
 
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import ExpandingSearch from '@/components/Admin/ExpandingSearch';
 import FormModal from '@/components/Admin/FormModal';
+import NoMatch from '@/components/Admin/NoMatch';
 import {
     AddAction,
     DeleteAction,
@@ -21,6 +23,7 @@ interface PaginationLink {
 }
 
 interface Props {
+    search?: string;
     categories: string[];
     blogs: {
         data: BlogData[];
@@ -32,7 +35,17 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function BlogIndex({ blogs, categories }: Props) {
+export default function BlogIndex({ blogs, categories, search = '' }: Props) {
+    // (changes when the empty result's "Clear search" is used, so the search box starts again empty)
+    const [searchBox, setSearchBox] = useState(0);
+    const clearSearch = () => {
+        setSearchBox((n) => n + 1);
+        router.get(
+            adminRoutes.blogs.index.url(),
+            {},
+            { preserveScroll: true, replace: true },
+        );
+    };
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState<BlogData | null>(null);
     const { delete: destroy } = useForm();
@@ -82,13 +95,22 @@ export default function BlogIndex({ blogs, categories }: Props) {
             </FormModal>
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Blogs</h1>
-                <AddAction
-                    onClick={() => {
-                        setEditing(null);
-                        setFormOpen(true);
-                    }}
-                    label="Add Blog Post"
-                />
+                <div className="flex items-center gap-2">
+                    <ExpandingSearch
+                        key={searchBox}
+                        url={adminRoutes.blogs.index.url()}
+                        value={search}
+                        label="Search blogs"
+                        placeholder="Search by title, category or author"
+                    />
+                    <AddAction
+                        onClick={() => {
+                            setEditing(null);
+                            setFormOpen(true);
+                        }}
+                        label="Add Blog Post"
+                    />
+                </div>
             </div>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
@@ -150,9 +172,17 @@ export default function BlogIndex({ blogs, categories }: Props) {
                                     colSpan={4}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="text-sm text-zinc-500">
-                                        No records found
-                                    </p>
+                                    {search !== '' ? (
+                                        <NoMatch
+                                            search={search}
+                                            what="blogs"
+                                            onClear={clearSearch}
+                                        />
+                                    ) : (
+                                        <p className="text-sm text-zinc-500">
+                                            No records found
+                                        </p>
+                                    )}
                                 </td>
                             </tr>
                         )}

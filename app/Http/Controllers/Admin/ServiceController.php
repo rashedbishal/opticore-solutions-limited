@@ -30,20 +30,31 @@ use InvalidArgumentException;
  */
 class ServiceController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $search = trim((string) $request->query('search', ''));
+        $like = '%'.addcslashes($search, '\\%_').'%';
+
         return Inertia::render('Admin/Service/Index', [
+            'search' => $search,
             'categories' => $this->categories(),
             'subCategories' => $this->subCategories(),
             'services' => Service::query()
                 ->with('category:id,label', 'subCategory:id,name')
                 ->withCount('fields')
                 ->withMax('formVersions as published_version', 'version')
+                // the search box: service name, category, sub category or price
+                ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                    ->where('name', 'ilike', $like)
+                    ->orWhereRaw('CAST(price AS TEXT) ilike ?', [$like])
+                    ->orWhereHas('category', fn ($c) => $c->where('label', 'ilike', $like))
+                    ->orWhereHas('subCategory', fn ($c) => $c->where('name', 'ilike', $like))))
                 ->orderBy('category_id')
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 // a page at a time: the catalogue only ever grows
                 ->paginate(25)
+                ->withQueryString()
                 ->through(fn (Service $service): array => [
                     'id' => $service->id,
                     'name' => $service->name,

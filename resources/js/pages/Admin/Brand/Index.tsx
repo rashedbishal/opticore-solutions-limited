@@ -15,8 +15,11 @@ import React, { useEffect, useState, useRef } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import CmsModal from '@/components/Admin/CmsModal';
+import ExpandingSearch from '@/components/Admin/ExpandingSearch';
+import NoMatch from '@/components/Admin/NoMatch';
 import { AddAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import adminRoutes from '@/routes/admin';
 
 interface Brand {
     id: number;
@@ -35,6 +38,7 @@ interface PaginationLink {
 }
 
 interface Props {
+    search?: string;
     brands: {
         data: Brand[];
         links: PaginationLink[];
@@ -45,7 +49,17 @@ function decodePaginationLabel(label: string): string {
     return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
-export default function BrandIndex({ brands }: Props) {
+export default function BrandIndex({ brands, search = '' }: Props) {
+    // (changes when the empty result's "Clear search" is used, so the search box starts again empty)
+    const [searchBox, setSearchBox] = useState(0);
+    const clearSearch = () => {
+        setSearchBox((n) => n + 1);
+        router.get(
+            adminRoutes.brands.index.url(),
+            {},
+            { preserveScroll: true, replace: true },
+        );
+    };
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -188,7 +202,16 @@ export default function BrandIndex({ brands }: Props) {
             />
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-bold text-white">Brands</h1>
-                <AddAction label="Add Brand" onClick={openCreateModal} />
+                <div className="flex items-center gap-2">
+                    <ExpandingSearch
+                        key={searchBox}
+                        url={adminRoutes.brands.index.url()}
+                        value={search}
+                        label="Search brands"
+                        placeholder="Search by brand name"
+                    />
+                    <AddAction label="Add Brand" onClick={openCreateModal} />
+                </div>
             </div>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
@@ -217,9 +240,17 @@ export default function BrandIndex({ brands }: Props) {
                                     colSpan={4}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="text-sm text-zinc-500">
-                                        No records found
-                                    </p>
+                                    {search !== '' ? (
+                                        <NoMatch
+                                            search={search}
+                                            what="brands"
+                                            onClear={clearSearch}
+                                        />
+                                    ) : (
+                                        <p className="text-sm text-zinc-500">
+                                            No records found
+                                        </p>
+                                    )}
                                 </td>
                             </tr>
                         ) : (

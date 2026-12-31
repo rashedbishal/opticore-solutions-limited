@@ -12,6 +12,7 @@ use App\Models\PortfolioSubCategory;
 use App\Models\Service;
 use App\Support\ConcurrentEdit;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -57,15 +58,25 @@ class CategoryController extends Controller
 
     public const TILE_COLORS = ['lilac', 'sky', 'purple', 'cloud', 'navy', 'blue'];
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        // the search box finds a category by its name or its slug, among all of them (not only the page on screen)
+        $search = trim((string) $request->query('search', ''));
+
         return Inertia::render('Admin/Category/Index', [
+            'search' => $search,
             // how many buttons the new home page's arc shows (active categories that have an icon)
             'homeButtons' => count(Category::homeServiceButtons()),
             'categories' => Category::query()
+                ->when($search !== '', function ($query) use ($search) {
+                    $like = '%'.addcslashes($search, '\\%_').'%';
+
+                    $query->where(fn ($q) => $q->where('label', 'ilike', $like)->orWhere('slug', 'ilike', $like));
+                })
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->paginate(10)
+                ->withQueryString()
                 ->through(fn (Category $category) => [
                     'id' => $category->id,
                     'slug' => $category->slug,

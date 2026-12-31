@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, router } from '@inertiajs/react';
 
 import { useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import ExpandingSearch from '@/components/Admin/ExpandingSearch';
 import FormModal from '@/components/Admin/FormModal';
+import NoMatch from '@/components/Admin/NoMatch';
 import {
     AddAction,
     DeleteAction,
@@ -32,6 +34,7 @@ interface PaginationLink {
 }
 
 interface Props {
+    search?: string;
     categories: Record<string, string>;
     subCategories: {
         data: SubCategory[];
@@ -46,7 +49,18 @@ function decodePaginationLabel(label: string): string {
 export default function PortfolioSubCategoryIndex({
     subCategories,
     categories,
+    search = '',
 }: Props) {
+    // (changes when the empty result's "Clear search" is used, so the search box starts again empty)
+    const [searchBox, setSearchBox] = useState(0);
+    const clearSearch = () => {
+        setSearchBox((n) => n + 1);
+        router.get(
+            adminRoutes.subCategories.index.url(),
+            {},
+            { preserveScroll: true, replace: true },
+        );
+    };
     const [formOpen, setFormOpen] = useState(false);
     const { delete: destroy } = useForm();
     const [deleteTarget, setDeleteTarget] = useState<(() => void) | null>(null);
@@ -96,10 +110,19 @@ export default function PortfolioSubCategoryIndex({
                 <h1 className="text-2xl font-bold text-white">
                     Sub Categories
                 </h1>
-                <AddAction
-                    onClick={() => setFormOpen(true)}
-                    label="Add Sub-Category"
-                />
+                <div className="flex items-center gap-2">
+                    <ExpandingSearch
+                        key={searchBox}
+                        url={adminRoutes.subCategories.index.url()}
+                        value={search}
+                        label="Search sub categories"
+                        placeholder="Search by name, category or slug"
+                    />
+                    <AddAction
+                        onClick={() => setFormOpen(true)}
+                        label="Add Sub-Category"
+                    />
+                </div>
             </div>
 
             <div className="relative overflow-x-auto rounded-xl border border-violet-500/15 bg-[#060c1a]/80 backdrop-blur-sm">
@@ -176,9 +199,17 @@ export default function PortfolioSubCategoryIndex({
                                     colSpan={6}
                                     className="px-6 py-16 text-center"
                                 >
-                                    <p className="text-sm text-zinc-500">
-                                        No records found
-                                    </p>
+                                    {search !== '' ? (
+                                        <NoMatch
+                                            search={search}
+                                            what="sub categories"
+                                            onClear={clearSearch}
+                                        />
+                                    ) : (
+                                        <p className="text-sm text-zinc-500">
+                                            No records found
+                                        </p>
+                                    )}
                                 </td>
                             </tr>
                         )}

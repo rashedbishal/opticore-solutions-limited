@@ -59,15 +59,31 @@ class PortfolioSubCategoryController extends Controller
         return array_map(fn (array $cat) => $cat['label'], Category::configShape());
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $categories = Category::configShape();
+        $search = trim((string) $request->query('search', ''));
+        $like = '%'.addcslashes($search, '\\%_').'%';
 
-        $subCategories = PortfolioSubCategory::orderBy('category_slug')
+        // (a sub category stores its category's slug: find the categories whose name matches the search too)
+        $matchingSlugs = $search === '' ? [] : array_keys(array_filter(
+            $categories,
+            fn (array $category) => mb_stripos($category['label'], $search) !== false,
+        ));
+
+        $subCategories = PortfolioSubCategory::query()
+            // the search box: sub category name, category or slug
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->where('name', 'ilike', $like)
+                ->orWhere('slug', 'ilike', $like)
+                ->orWhere('category_slug', 'ilike', $like)
+                ->orWhereIn('category_slug', $matchingSlugs)))
+            ->orderBy('category_slug')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->withCount('portfolios')
             ->paginate(10)
+            ->withQueryString()
             ->through(fn (PortfolioSubCategory $s) => [
                 'id' => $s->id,
                 'category_slug' => $s->category_slug,
@@ -82,6 +98,7 @@ class PortfolioSubCategoryController extends Controller
             ]);
 
         return Inertia::render('Admin/PortfolioSubCategory/Index', [
+            'search' => $search,
             'categories' => $this->categoryOptions(),
             'subCategories' => $subCategories,
         ]);

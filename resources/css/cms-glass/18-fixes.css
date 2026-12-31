@@ -422,3 +422,11 @@ html.cms-gl
     transition-duration: 0.3s !important;
     transition-timing-function: ease !important;
 }
+
+/* The glass engine fixes a piece's transitions to colours only (so its springs are not fought by CSS). A search button that
+   widens into a field needs its width and its inner space to ease, over the same short time as the engine follows it. */
+html.cms-gl .cms-glass input[data-expanding] {
+    transition-property: width, padding, color !important;
+    transition-duration: 0.38s !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
