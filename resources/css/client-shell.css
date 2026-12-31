@@ -15,6 +15,15 @@
     --client-accent-edge: rgba(84, 70, 226, 0.32);
 }
 
+/* The site puts "overflow-x: hidden" on these, which makes each a scroll container, and then the sticky header never
+   sticks. "clip" hides the same overflow without becoming one. Only while the portal is on the page. */
+html:has(.client-shell),
+html:has(.client-shell) body,
+html:has(.client-shell) #app {
+    overflow-x: clip;
+    overflow-y: visible;
+}
+
 /* ---------- light theme ---------- */
 html:not(.dark) .client-side.cms-sidebar {
     color: #1b1d2a;
@@ -55,9 +64,6 @@ html:not(.dark) .client-side .cms-side-close:hover {
     color: #1b1d2a;
     background: rgba(27, 29, 42, 0.06);
 }
-html:not(.dark) .client-side .cms-side-scroll {
-    scrollbar-color: rgba(27, 29, 42, 0.2) transparent;
-}
 html:not(.dark) .client-side .cms-nav-link {
     color: #3c4054;
 }
@@ -93,6 +99,23 @@ html:not(.dark) .client-side .cms-side-signout {
 html:not(.dark) .client-side .cms-side-signout:hover {
     color: #fff;
     background: #d92d34;
+}
+
+html:not(.dark)
+    .client-side
+    .cms-account-trigger:is(:hover, [aria-expanded='true']) {
+    background: #fff;
+}
+html:not(.dark) .client-side .cms-account-trigger:focus-visible {
+    outline-color: rgba(84, 70, 226, 0.75);
+}
+html:not(.dark) .client-side .cms-account-chevron {
+    color: #4a52d6;
+}
+html:not(.dark) .client-side .cms-account-menu {
+    background: #fff;
+    border-color: rgba(27, 29, 42, 0.1);
+    box-shadow: 0 18px 40px -14px rgba(40, 30, 112, 0.35);
 }
 
 /* ---------- both themes ---------- */

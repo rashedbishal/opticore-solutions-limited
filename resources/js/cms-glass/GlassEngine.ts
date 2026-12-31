@@ -2621,7 +2621,8 @@ export default class GlassEngine {
         // so the website's own header and footer are left exactly as they were
         if (this.root !== document.body) {
             const rr = this.root.getBoundingClientRect();
-            const clip = `inset(${Math.max(rr.top, 0)}px ${Math.max(view.w - rr.right, 0)}px ${Math.max(view.h - rr.bottom, 0)}px ${Math.max(rr.left, 0)}px)`;
+            const box = this.waveCanvas?.parentElement;
+            const clip = `inset(${Math.max(rr.top, 0)}px ${Math.max((box?.offsetWidth ?? view.w) - rr.right, 0)}px ${Math.max(view.h - rr.bottom, 0)}px ${Math.max(rr.left, 0)}px)`;
 
             if (clip !== this.lastClip) {
                 if (this.waveCanvas?.parentElement) {

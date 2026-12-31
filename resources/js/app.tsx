@@ -6,6 +6,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import AppLayout from '@/components/Layout/AppLayout';
 import LogoutOverlay from '@/components/UI/LogoutOverlay';
+import floatingScrollbar from '@/lib/floatingScrollbar';
 
 const appName = 'Opticore Solutions Limited';
 
@@ -114,6 +115,8 @@ if (typeof window !== 'undefined') {
         }
     });
 }
+
+floatingScrollbar();
 
 createInertiaApp({
     // Most pages set a short <title> (e.g. "About Us") and rely on this to

@@ -53,9 +53,6 @@
     color: #1b1d2a;
     background: rgba(27, 29, 42, 0.06);
 }
-.staff-side .cms-side-scroll {
-    scrollbar-color: rgba(27, 29, 42, 0.2) transparent;
-}
 
 /* the pages: dark ink, a blue icon, a faint blue wash on hover */
 .staff-side .cms-nav-link {
@@ -185,4 +182,20 @@ a.staff-crumb:hover {
     background: rgba(18, 26, 60, 0.28);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
+}
+
+/* the account drop-up on the light panel */
+.staff-side .cms-account-trigger:is(:hover, [aria-expanded='true']) {
+    background: #fff;
+}
+.staff-side .cms-account-trigger:focus-visible {
+    outline-color: rgba(36, 82, 217, 0.7);
+}
+.staff-side .cms-account-chevron {
+    color: #2452d9;
+}
+.staff-side .cms-account-menu {
+    background: #fff;
+    border-color: rgba(27, 29, 42, 0.1);
+    box-shadow: 0 18px 40px -14px rgba(18, 42, 112, 0.35);
 }

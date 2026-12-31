@@ -11,7 +11,6 @@ import {
     Home,
     Inbox,
     LayoutDashboard,
-    LogOut,
     Menu,
     MessageSquare,
     PlusCircle,
@@ -25,6 +24,7 @@ import '../../../css/portal-layout.css';
 import '../../../css/client-shell.css';
 import useGlassSidebar from '@/cms-glass/useGlassSidebar';
 import useSelectionPill from '@/cms-glass/useSelectionPill';
+import SidebarAccountMenu from '@/components/Layout/SidebarAccountMenu';
 import ThemeSwitcher from '@/components/UI/ThemeSwitcher';
 
 type Page = {
@@ -292,41 +292,31 @@ export default function ClientShell({ children }: { children: ReactNode }) {
                         </nav>
                     </div>
 
-                    <div className="cms-side-foot relative shrink-0 p-4">
-                        <div className="cms-side-user mb-3 flex items-center gap-3">
-                            <span
-                                aria-hidden="true"
-                                className="client-initial flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                            >
-                                {name.charAt(0).toUpperCase() || 'C'}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                                <span className="cms-side-user-name block truncate">
-                                    {name}
-                                </span>
-                                <span className="cms-side-user-role block">
-                                    Client
-                                </span>
-                            </span>
-                        </div>
-                        <Link
-                            href="/logout"
-                            method="post"
-                            as="button"
-                            data-plain
-                            disabled={leaving}
-                            onStart={() => setLeaving(true)}
-                            onFinish={() => setLeaving(false)}
-                            onClick={() =>
-                                window.dispatchEvent(
-                                    new CustomEvent('logout:start'),
-                                )
-                            }
-                            className="cms-side-signout flex w-full items-center justify-center gap-2 disabled:opacity-50"
-                        >
-                            <LogOut className="h-3.5 w-3.5" />
-                            Sign out
-                        </Link>
+                    <div className="cms-side-foot relative shrink-0 p-2">
+                        <SidebarAccountMenu
+                            name={name}
+                            role="Client"
+                            avatarClass="client-initial"
+                            items={[
+                                {
+                                    name: 'Account settings',
+                                    href: '/profile',
+                                    icon: Settings,
+                                },
+                            ]}
+                            path={url.split('?')[0]}
+                            signOut={{
+                                href: '/logout',
+                                label: 'Sign out',
+                                disabled: leaving,
+                                onStart: () => setLeaving(true),
+                                onFinish: () => setLeaving(false),
+                                onClick: () =>
+                                    window.dispatchEvent(
+                                        new CustomEvent('logout:start'),
+                                    ),
+                            }}
+                        />
                     </div>
                 </div>
 

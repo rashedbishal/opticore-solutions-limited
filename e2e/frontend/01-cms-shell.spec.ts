@@ -324,6 +324,7 @@ test.describe('signing out', () => {
     }) => {
         await signIn(page, 'admin');
         await open(page, '/admin/invoices');
+        await page.locator('.cms-account-trigger').click();
         await page.getByRole('button', { name: 'Sign Out' }).click();
         await expect(page).toHaveURL(/login/);
         await page.goBack();

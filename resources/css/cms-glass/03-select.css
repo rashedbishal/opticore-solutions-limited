@@ -136,8 +136,6 @@
 }
 /* the options: full size inside the (growing) panel; the panel clips them */
 .gs-sheet-list {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(70, 74, 100, 0.35) transparent;
     position: absolute;
     left: 0;
     top: 0;

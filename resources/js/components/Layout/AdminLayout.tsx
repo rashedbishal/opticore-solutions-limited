@@ -76,6 +76,7 @@ import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
 import PaymentNotificationListener from '@/components/Admin/PaymentNotificationListener';
 import CmsBreadcrumbs from '@/components/Layout/CmsBreadcrumbs';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
+import SidebarAccountMenu from '@/components/Layout/SidebarAccountMenu';
 import IdleLock from '@/components/Security/IdleLock';
 import useEchoReady from '@/hooks/useEchoReady';
 import { cmsBreadcrumbs } from '@/lib/cmsBreadcrumbs';
@@ -902,62 +903,19 @@ export default function AdminLayout({
                     </div>
 
                     {/* Sidebar footer */}
-                    <div className="cms-side-foot relative shrink-0 p-4">
-                        {/* System status */}
-                        <div className="mb-3 flex items-center gap-2 px-1">
-                            <motion.div
-                                animate={{ opacity: [1, 0.3, 1] }}
-                                transition={{ duration: 1.8, repeat: Infinity }}
-                                className="h-1.5 w-1.5 rounded-full bg-green-400"
-                            />
-                            <span className="cms-side-online">
-                                System Online
-                            </span>
-                        </div>
-
-                        {/* User info */}
-                        <div className="cms-side-user mb-2 flex items-center gap-3">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-600 text-xs font-bold text-white">
-                                {auth.user?.name?.charAt(0)?.toUpperCase() ||
-                                    'A'}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <p className="cms-side-user-name truncate">
-                                    {auth.user?.name || 'Admin User'}
-                                </p>
-                                <p className="cms-side-user-role">
-                                    Administrator
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* the admin's own account security (lib/cmsExtraLinks) */}
-                        <div className="mb-2 space-y-0.5">
-                            {ownAccountLinks.map((link) => (
-                                <Link
-                                    key={link.href}
-                                    data-plain
-                                    href={link.href}
-                                    className={`cms-nav-link ${page.url.split('?')[0].startsWith(link.href) ? 'is-active' : ''}`}
-                                >
-                                    <link.icon className="cms-nav-icon" />
-                                    <span className="cms-nav-text">
-                                        {link.name}
-                                    </span>
-                                </Link>
-                            ))}
-                        </div>
-
-                        <Link
-                            href={adminRoutes.logout.url()}
-                            method="post"
-                            as="button"
-                            data-plain
-                            className="cms-side-signout flex w-full items-center justify-center gap-2"
-                        >
-                            <LogOut className="h-3.5 w-3.5" />
-                            Sign Out
-                        </Link>
+                    <div className="cms-side-foot relative shrink-0 p-2">
+                        {/* the admin's own pages and signing out, in a drop-up (lib/cmsExtraLinks) */}
+                        <SidebarAccountMenu
+                            name={auth.user?.name || 'Admin User'}
+                            role="Administrator"
+                            avatarClass="bg-gradient-to-br from-violet-600 to-cyan-600 text-white"
+                            items={ownAccountLinks}
+                            path={page.url.split('?')[0]}
+                            signOut={{
+                                href: adminRoutes.logout.url(),
+                                label: 'Sign Out',
+                            }}
+                        />
                     </div>
                 </div>
 

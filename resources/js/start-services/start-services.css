@@ -3,7 +3,6 @@
  * colours and SF Pro. The tiles take one window, the footer is below; CSS and SVG only. Classes are
  * prefixed osl; no html/body/@theme rules.
  */
-@import './scrollbar.css';
 
 @font-face {
     font-family: 'OSL Bento SF';
@@ -902,4 +901,15 @@ html.osl-instant
 /* The account button at the right end of the services list header. */
 .osl-head .oum {
     margin-left: auto;
+}
+
+/* keeps the thumb clear of the search list's round corners */
+.osd .osd-found::-webkit-scrollbar-track {
+    margin-block: 0.8em;
+}
+
+/* smooth scrolling (Lenis) moves the page itself; the browser must not ease it a second time */
+html.lenis {
+    height: auto;
+    scroll-behavior: auto !important;
 }

@@ -136,13 +136,3 @@ html.cms-gl [data-gl='ctl'][data-gl-dark] {
         transparent 100%
     );
 }
-.gs-sheet-list::-webkit-scrollbar {
-    width: 6px;
-}
-.gs-sheet-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-.gs-sheet-list::-webkit-scrollbar-thumb {
-    border-radius: 6px;
-    background: rgba(70, 74, 100, 0.35);
-}
