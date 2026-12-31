@@ -54,6 +54,23 @@ export function FaqForm({
                     setErrorMessages(
                         Object.values(errs).filter(Boolean) as string[],
                     ),
+                // a save that fails for another reason must not pass unseen: say so, and stay in the form
+                onHttpException: (response) => {
+                    setErrorMessages([
+                        response.status === 419
+                            ? 'Your session has expired. Reload the page and sign in again.'
+                            : `The server could not save this (error ${response.status}). Try again.`,
+                    ]);
+
+                    return false;
+                },
+                onNetworkError: () => {
+                    setErrorMessages([
+                        'Could not reach the server. Check your connection and try again.',
+                    ]);
+
+                    return false;
+                },
             },
         );
     };
