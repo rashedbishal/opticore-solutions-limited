@@ -58,7 +58,7 @@ const SHELLS: [Area, string, string][] = [
     [
         'staff',
         '/staff',
-        'portal header: "Hide menu" and the "Alerts" bell have no title',
+        'portal header: "Hide menu" has no title',
     ],
     [
         'client',

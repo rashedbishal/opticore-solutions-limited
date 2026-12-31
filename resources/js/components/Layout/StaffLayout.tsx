@@ -60,6 +60,7 @@ const GROUPS: { label: string; pages: Page[] }[] = [
             { label: 'Rooms', href: '/staff/rooms', icon: DoorOpen },
             { label: 'Meetings', href: '/staff/meetings', icon: Video },
             { label: 'News', href: '/staff/announcements', icon: Megaphone },
+            { label: 'Alerts', href: '/staff/alerts', icon: Bell },
         ],
     },
     {
@@ -81,8 +82,6 @@ const ALERTS = '/staff/alerts';
 const PAGES = [...GROUPS.flatMap((g) => g.pages), PROFILE];
 // pages reached from other pages, not from the panel: the header still names them
 const ELSEWHERE = [
-    // (the bell in the header opens it)
-    { label: 'Alerts', href: '/staff/alerts' },
     { label: 'My activity', href: '/staff/activity' },
     { label: 'Org chart', href: '/staff/org-chart' },
     { label: 'Call check', href: '/staff/call-check' },
@@ -118,7 +117,7 @@ function FlashNotice({
 
 /**
  * The employee portal's shell: a side panel of light frosted glass (the CMS's is navy) with the pages in three groups,
- * and a header with the menu button, where you are and the alerts. The panel moves exactly like the CMS one
+ * and a header with the menu button and where you are. The panel moves exactly like the CMS one
  * (`useGlassSidebar`). Pages sit in a column of about 1100 px.
  */
 export default function StaffLayout({ children }: { children: ReactNode }) {
@@ -176,7 +175,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
             : []),
     ];
 
-    const link = (page: Page) => {
+    const link = (page: Page, badge = 0) => {
         const here = page === current;
 
         return (
@@ -189,6 +188,12 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
             >
                 <page.icon className="cms-nav-icon" aria-hidden="true" />
                 <span className="cms-nav-text">{page.label}</span>
+                {badge > 0 && (
+                    <span className="staff-count ml-auto">
+                        {badge}
+                        <span className="sr-only"> new</span>
+                    </span>
+                )}
             </Link>
         );
     };
@@ -291,7 +296,14 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                         {group.label}
                                     </p>
                                     <div className="space-y-0.5">
-                                        {group.pages.map((page) => link(page))}
+                                        {group.pages.map((page) =>
+                                            link(
+                                                page,
+                                                page.href === ALERTS
+                                                    ? unread
+                                                    : 0,
+                                            ),
+                                        )}
                                     </div>
                                 </div>
                             ))}
@@ -364,27 +376,6 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                     </span>
                                 </>
                             )}
-                        </div>
-                        <div className="flex flex-1 items-center justify-end">
-                            <Link
-                                href={ALERTS}
-                                className="relative rounded-full p-2"
-                                aria-label={
-                                    unread > 0
-                                        ? `Alerts, ${unread} new`
-                                        : 'Alerts'
-                                }
-                            >
-                                <Bell className="h-5 w-5" aria-hidden="true" />
-                                {unread > 0 && (
-                                    <span
-                                        aria-hidden="true"
-                                        className="staff-count absolute -top-0.5 -right-0.5"
-                                    >
-                                        {unread}
-                                    </span>
-                                )}
-                            </Link>
                         </div>
                     </header>
                     <div className="pointer-events-none sticky top-14 z-20 h-0">
