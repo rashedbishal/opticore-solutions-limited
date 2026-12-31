@@ -3,7 +3,7 @@
  */
 import { Check } from 'lucide-react';
 import { ServicesUserMenu } from './ServicesUserMenu';
-import { useContentFade } from './useContentFade';
+import { useHeaderGlass } from './useHeaderGlass';
 import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
@@ -22,7 +22,7 @@ interface Props {
 
 export default function ServiceThankYou({ payment }: Props) {
     useSmoothScroll();
-    useContentFade();
+    useHeaderGlass();
     const rows: [string, string | null][] = [
         ['Service', payment.service],
         ['Invoice', payment.invoice_number],

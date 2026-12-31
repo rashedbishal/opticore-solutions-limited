@@ -13,6 +13,13 @@ in portrait and in landscape**, then laptops, desktops, ultra-wide and 4K. The f
 (37 sizes); never skip or remove one. A page is done only when it was measured at all of them (`e2e/audit/crawl.mjs`)
 and looked at, with the glass on, at a phone, a phone on its side, a tablet, a laptop and an ultra-wide or 4K size.
 
+## Header blur on the website pages (2026-12-31)
+
+Plan approved by the project lead. Every website page except Home: no header bar; content blurs more the higher it is
+(no tint of its own, the lead's correction), and the logo, back, search and account controls turn white over dark
+content (`start-services/useHeaderGlass.ts`, `header-glass.css`; replaces the phone-only fade). Weak phones keep the
+fade and no switching. Measured at the 37 sizes: 0 layout faults. Not yet seen on a real phone or in Safari.
+
 ## Where we stopped (2026-12-28, midday): start here
 
 **Pushed:** round ten, the side panel retune and Rashed's `fd9612db` and `19183143` are on both remotes at `091e630c`

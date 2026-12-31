@@ -135,19 +135,6 @@
     isolation: isolate;
 }
 
-/* the header has nothing behind it: a frosted patch keeps the logo readable over whatever scrolls under it */
-.osl-head a::before {
-    content: '';
-    position: absolute;
-    inset: -14% -0.6em;
-    z-index: -1;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.66);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
-    pointer-events: none;
-}
-
 .osl-head img {
     width: auto;
     height: 100%;
