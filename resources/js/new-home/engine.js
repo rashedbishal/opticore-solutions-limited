@@ -11,7 +11,7 @@
  *   - Lenis comes from the npm package (same version, 1.0.32) instead of the unpkg <script>;
  *   - the sprout clip is the file /new-home/sprout.mp4 instead of an embedded base64 string.
  */
-import { beginStart, LITE } from './shared.js';
+import { beginStart, LITE, PHONE } from './shared.js';
 import { watchFrameRate } from './lite.js';
 import { initLogoIntro } from './parts/logoIntro.js';
 import { initLogoScroll } from './parts/logoScroll.js';
@@ -123,7 +123,8 @@ export function startNewHome(videos, services, brands) {
         run('sprout', () =>
             initSproutReveal(
                 document.querySelector('.oc-icon'),
-                '/new-home/sprout.mp4',
+                // (a phone gets a smaller copy of the same clip: 0.7 MB instead of 2.9 MB, 960 px wide)
+                PHONE ? '/new-home/sprout-m.mp4' : '/new-home/sprout.mp4',
             ),
         ),
     );

@@ -36,8 +36,25 @@ export function initStartLink(button) {
         };
     }
 
-    function preload() {
-        if (preview || calm() || LITE) {
+    // (a visitor on data saver or a slow network does not have the page loaded behind the scenes: it loads when the
+    // button is pressed)
+    function slowLink() {
+        const c = navigator.connection;
+
+        return !!c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType));
+    }
+
+    // (in a quiet moment, not while the page is drawing its opening)
+    function later() {
+        if (window.requestIdleCallback) {
+            window.requestIdleCallback(() => preload(), { timeout: 4000 });
+        } else {
+            preload();
+        }
+    }
+
+    function preload(now = false) {
+        if (preview || calm() || LITE || (!now && slowLink())) {
             return;
         }
 
@@ -94,7 +111,7 @@ export function initStartLink(button) {
 
         document.documentElement.style.overflow = '';
         document.title = homeTitle;
-        timer = setTimeout(preload, 400);
+        timer = setTimeout(later, 400);
     }
 
     function expand() {
@@ -116,7 +133,7 @@ export function initStartLink(button) {
             return go();
         }
 
-        preload();
+        preload(true);
         const from = shape();
         const left = Math.max(from.x - from.w / 2, 0),
             top = Math.max(from.y - from.h / 2, 0),
@@ -145,7 +162,7 @@ export function initStartLink(button) {
     }
 
     on(document, 'opticore:start-ready', () => {
-        timer = setTimeout(preload, 400);
+        timer = setTimeout(later, 400);
     });
     on(button, 'pointerdown', (e) => {
         downAt = [e.clientX, e.clientY];

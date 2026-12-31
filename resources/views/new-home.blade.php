@@ -80,16 +80,39 @@
                 }
 
                 var events = ['mousemove', 'touchstart', 'keydown', 'scroll'];
-                events.forEach(function (event) {
-                    window.addEventListener(event, loadGTM, {
-                        once: true,
-                        passive: true,
-                    });
-                });
+                var phone = window.matchMedia('(pointer: coarse)').matches;
+                var fallbackTimer;
 
-                // Fallback so visitors who never interact (or bots) still get
-                // tracked eventually, instead of never loading GTM at all.
-                var fallbackTimer = setTimeout(loadGTM, 8000);
+                if (phone) {
+                    // A phone: not at the first touch (that is the first swipe, and the tag's scripts would land in the
+                    // middle of the scroll's animation), but about 4 s after the page loads, in a quiet moment.
+                    events = [];
+                    var arm = function () {
+                        setTimeout(function () {
+                            if (window.requestIdleCallback) {
+                                window.requestIdleCallback(loadGTM, { timeout: 6000 });
+                            } else {
+                                loadGTM();
+                            }
+                        }, 4000);
+                    };
+                    if (document.readyState === 'complete') {
+                        arm();
+                    } else {
+                        window.addEventListener('load', arm, { once: true });
+                    }
+                } else {
+                    events.forEach(function (event) {
+                        window.addEventListener(event, loadGTM, {
+                            once: true,
+                            passive: true,
+                        });
+                    });
+
+                    // Fallback so visitors who never interact (or bots) still get
+                    // tracked eventually, instead of never loading GTM at all.
+                    fallbackTimer = setTimeout(loadGTM, 8000);
+                }
             })();
         </script>
         {{-- End Google Tag Manager --}}
