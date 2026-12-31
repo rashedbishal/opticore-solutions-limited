@@ -33,10 +33,9 @@ class PageDefaults
             'md' => [
                 'kicker' => 'A message from our Managing Director',
                 'heading' => 'Vision for excellence, commitment to growth',
-                'quote' => 'Success in today’s world is shaped not only by products and services but by how effectively businesses communicate, connect, and create meaningful experiences.',
+                'quote' => 'Success today depends not only on what a business offers, but on how well it communicates and connects.',
                 'paragraphs' => [
-                    'At Opticore Solutions Ltd., our vision is to bridge creativity, technology, and strategic thinking to help organizations grow with confidence in an increasingly competitive marketplace.',
-                    'Our commitment remains clear: deliver quality, embrace innovation, and create measurable value for every client we serve.',
+                    'We bring creativity, technology and strategy together to help organizations grow with confidence, and to create measurable value for every client we serve.',
                 ],
                 'name' => 'Md. Asaduzzaman',
                 'title' => 'Managing Director, Opticore Solutions Ltd.',

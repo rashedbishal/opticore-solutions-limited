@@ -1,14 +1,13 @@
 /**
- * The team as a slider the visitor moves themselves (it never moves on its own):
- * swipe it with a finger or drag it with the mouse (Swiper), press the arrows, or
- * drag along the ruler underneath, which has one mark for each person and lights
- * up the ones in view.
+ * The team as a row of capsules: a round picture at one end, name and role at the other. Under the pointer, on
+ * keyboard focus or at a tap the two change places. The row moves on one step every few seconds; it waits while a
+ * capsule is pointed at, focused or turned over by a tap. It can also be swiped, dragged or turned with the arrows.
  */
 import 'swiper/css';
 import type { Swiper as Slider } from 'swiper';
-import { ArrowLeft, ArrowRight, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { A11y, Keyboard } from 'swiper/modules';
+import { A11y, Autoplay, Keyboard } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
 export interface Member {
@@ -17,31 +16,34 @@ export interface Member {
     photo?: string | null;
 }
 
+/** The letters shown for someone without a picture: of the first and the last word of the name. */
+const initials = (name: string) => {
+    const words = name.trim().split(/\s+/);
+
+    return [words[0], words.length > 1 ? words[words.length - 1] : '']
+        .map((word) => (/^\d+$/.test(word) ? word : word.charAt(0)))
+        .join('')
+        .toUpperCase();
+};
+
 export function TeamSlider({ team }: { team: Member[] }) {
     const [slider, setSlider] = useState<Slider | null>(null);
-    const [view, setView] = useState({ first: 0, count: 1 });
-    const last = team.length - view.count;
+    // the capsule turned by a tap (a finger cannot hover)
+    const [open, setOpen] = useState<number | null>(null);
 
-    const read = (swiper: Slider) => {
-        const perView = Number(swiper.params.slidesPerView) || 1;
-        const count = Math.max(1, Math.floor(perView));
-        const first = swiper.isEnd
-            ? team.length - count
-            : Math.min(team.length - count, swiper.activeIndex);
+    const hold = () => slider?.autoplay.pause();
+    const carryOn = () => slider?.autoplay.resume();
 
-        setView({ first, count });
+    // a tap turns a capsule over, and the row waits while it is read
+    const turnOver = (index: number) => {
+        if (open === index) {
+            setOpen(null);
+            carryOn();
+        } else {
+            setOpen(index);
+            hold();
+        }
     };
-
-    // the arrows go round: past the last comes the first, and before the first the last
-    const turn = (way: 1 | -1) => {
-        const end = way === 1 ? view.first >= last : view.first <= 0;
-        const next = way === 1 ? 0 : last;
-
-        slider?.slideTo(end ? next : view.first + way * view.count);
-    };
-
-    const inView = (index: number) =>
-        index >= view.first && index < view.first + view.count;
 
     return (
         <section className="osp-team" aria-labelledby="team-title">
@@ -51,92 +53,84 @@ export function TeamSlider({ team }: { team: Member[] }) {
                     <button
                         type="button"
                         aria-label="Previous team members"
-                        disabled={last <= 0}
-                        onClick={() => turn(-1)}
+                        onClick={() => slider?.slidePrev()}
                     >
                         <ArrowLeft aria-hidden="true" />
                     </button>
                     <button
                         type="button"
                         aria-label="Next team members"
-                        disabled={last <= 0}
-                        onClick={() => turn(1)}
+                        onClick={() => slider?.slideNext()}
                     >
                         <ArrowRight aria-hidden="true" />
                     </button>
                 </div>
             </div>
 
-            <Swiper
-                modules={[A11y, Keyboard]}
-                keyboard={{ enabled: true, onlyInViewport: true }}
-                speed={650}
-                grabCursor
-                rewind
-                spaceBetween={10}
-                slidesPerView={3.2}
-                breakpoints={{
-                    360: { slidesPerView: 3.4 },
-                    480: { slidesPerView: 4.3 },
-                    640: { slidesPerView: 5.3, spaceBetween: 14 },
-                    900: { slidesPerView: 6, spaceBetween: 16 },
-                    1200: { slidesPerView: 7, spaceBetween: 16 },
-                }}
-                wrapperTag="ul"
-                onSwiper={(swiper) => {
-                    setSlider(swiper);
-                    read(swiper);
-                }}
-                onSlideChange={read}
-                onReachEnd={read}
-                onBreakpoint={read}
-            >
-                {team.map((member, index) => (
-                    <SwiperSlide tag="li" key={`${index}-${member.name}`}>
-                        <div className="osp-face">
-                            {member.photo ? (
-                                <img
-                                    src={member.photo}
-                                    alt=""
-                                    loading="lazy"
-                                    draggable={false}
-                                />
-                            ) : (
-                                <UserRound aria-hidden="true" />
-                            )}
-                        </div>
-                        <h3>{member.name}</h3>
-                        <p>{member.role}</p>
-                    </SwiperSlide>
-                ))}
-            </Swiper>
-
-            <div className="osp-ruler">
-                <div aria-hidden="true">
+            <div onFocus={hold} onBlur={carryOn}>
+                <Swiper
+                    modules={[A11y, Autoplay, Keyboard]}
+                    keyboard={{ enabled: true, onlyInViewport: true }}
+                    autoplay={{
+                        delay: 3200,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true,
+                    }}
+                    loop
+                    speed={750}
+                    grabCursor
+                    spaceBetween={10}
+                    slidesPerView={2.4}
+                    breakpoints={{
+                        360: { slidesPerView: 2.7 },
+                        480: { slidesPerView: 3.4 },
+                        640: { slidesPerView: 4.4, spaceBetween: 14 },
+                        900: { slidesPerView: 5.4, spaceBetween: 16 },
+                        1200: { slidesPerView: 6.4, spaceBetween: 16 },
+                    }}
+                    onSwiper={setSlider}
+                    onSlideChange={() => setOpen(null)}
+                >
                     {team.map((member, index) => (
-                        <i
-                            key={member.name}
-                            data-on={inView(index) || undefined}
-                        />
+                        <SwiperSlide key={`${index}-${member.name}`}>
+                            <button
+                                type="button"
+                                className="osp-card"
+                                data-open={open === index || undefined}
+                                aria-pressed={open === index}
+                                onClick={() => turnOver(index)}
+                            >
+                                <span className="osp-face">
+                                    {member.photo ? (
+                                        <img
+                                            src={member.photo}
+                                            alt=""
+                                            loading="lazy"
+                                            draggable={false}
+                                        />
+                                    ) : (
+                                        <span aria-hidden="true">
+                                            {initials(member.name)}
+                                        </span>
+                                    )}
+                                </span>
+                                <span className="osp-who">
+                                    <b>{member.name}</b>
+                                    <span>{member.role}</span>
+                                </span>
+                                {/* the same words for the turned capsule: they fade in at the top */}
+                                <span
+                                    className="osp-who"
+                                    data-turned
+                                    aria-hidden="true"
+                                >
+                                    <b>{member.name}</b>
+                                    <span>{member.role}</span>
+                                </span>
+                            </button>
+                        </SwiperSlide>
                     ))}
-                </div>
-                <input
-                    type="range"
-                    aria-label="Move through the team"
-                    aria-valuetext={`${view.first + 1} to ${view.first + view.count} of ${team.length}`}
-                    min={0}
-                    max={last}
-                    value={view.first}
-                    onChange={(event) =>
-                        slider?.slideTo(Number(event.target.value), 300)
-                    }
-                />
-                <p aria-hidden="true">
-                    {view.count > 1
-                        ? `${view.first + 1}–${view.first + view.count}`
-                        : view.first + 1}{' '}
-                    of {team.length}
-                </p>
+                </Swiper>
             </div>
         </section>
     );

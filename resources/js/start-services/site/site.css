@@ -1012,8 +1012,9 @@
 
 /* ---------- about ---------- */
 /*
- * The Managing Director's message takes one screen, whatever the screen: type
- * and portrait are sized from the height that is left under the header.
+ * The Managing Director's message is one deep navy stage that takes one screen, whatever the screen: the words and
+ * one large quotation on the left, the person standing on its lower edge on the right, soft columns of blue light
+ * behind them. Type and portrait are sized from the height that is left under the header.
  */
 /* the message follows close on who we are */
 .osp .osp-identity + .osp-md {
@@ -1022,100 +1023,183 @@
 
 .osp-md {
     --room: calc(100svh - var(--header) - 1.5em);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(0.6em, 2svh, 1.5em);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        'words words'
+        'sign photo';
+    column-gap: 0.8em;
     scroll-margin-top: var(--header);
+    border-radius: var(--radius);
+    background:
+        radial-gradient(
+            60% 55% at 82% 62%,
+            rgb(33 82 216 / 0.42),
+            transparent 70%
+        ),
+        linear-gradient(160deg, #0a0c3f, #04051a 75%);
+    /* (the solid colour too: the header reads it, to turn its controls white over the stage) */
+    background-color: #0a0c3f;
+    color: #fff;
     font-size: clamp(12px, 2.1svh, 1em);
 }
 
-/* phones: a small round portrait beside the name, the words below */
-.osp-md figure {
-    display: flex;
-    align-items: center;
-    gap: 1em;
-    margin: 0;
+/* the columns of light, drifting very slowly */
+.osp-md::before {
+    content: '';
+    position: absolute;
+    inset: 0 -12%;
+    z-index: -1;
+    background: linear-gradient(
+        96deg,
+        transparent 22%,
+        rgb(60 90 220 / 0.12) 30%,
+        transparent 39%,
+        transparent 58%,
+        rgb(19 169 233 / 0.16) 66%,
+        transparent 72%,
+        transparent 84%,
+        rgb(70 110 235 / 0.22) 92%,
+        transparent 100%
+    );
+    animation: osp-md-light 16s ease-in-out infinite alternate;
 }
 
-/* the portrait's white studio ground takes the panel's Cloud Grey */
-.osp-md figure > div {
-    flex: none;
-    width: clamp(4.5em, 13svh, 7em);
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 50%;
-    background: var(--cloud);
+@keyframes osp-md-light {
+    from {
+        translate: -5% 0;
+    }
+
+    to {
+        translate: 5% 0;
+    }
 }
 
-.osp-md img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-    mix-blend-mode: multiply;
+.osp-md-words {
+    grid-area: words;
+    min-width: 0;
+    padding: 1.4em 1.4em 0;
 }
 
-.osp-md figcaption {
-    color: var(--slate);
-}
-
-.osp-md figcaption b {
-    display: block;
-    color: var(--navy);
-    font-size: 1.2em;
-    font-weight: 600;
-}
-
-.osp .osp-md h2 {
-    font-size: clamp(1.45em, 4.6svh, 2.6em);
-    line-height: 1.2;
-}
-
+/* the whole message is one quotation, all of it large; its opening mark hangs outside the lines */
 .osp-md blockquote {
-    margin: 0.6em 0;
-    padding-left: 0.9em;
-    border-left: 3px solid var(--blue);
-    color: var(--navy);
-    font-size: 1.15em;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.25em, 2.8svh, 1.7em);
+    font-weight: 300;
+    line-height: 1.42;
+    text-wrap: pretty;
+}
+
+.osp-md blockquote p + p {
+    margin-top: 0.7em !important;
+}
+
+.osp-md blockquote p:first-child::before {
+    content: '“';
+    margin-left: -0.42em;
+}
+
+.osp-md blockquote p:last-child::after {
+    content: '”';
+}
+
+.osp .osp-md .osp-md-sign {
+    grid-area: sign;
+    align-self: end;
+    padding: 0 0 1.2em 1.4em;
+    color: #9da2c4;
+    font-size: 0.95em;
     line-height: 1.45;
 }
 
-.osp-md > div > p:not(.osd-kicker) {
-    max-width: 36em;
-    margin-top: 0.6em !important;
-    color: var(--slate);
-    line-height: 1.55;
+.osp-md-sign b {
+    display: block;
+    margin-bottom: 0.2em;
+    color: #fff;
+    font-size: 1.15em;
+    font-weight: 600;
 }
 
-/* side by side: a portrait as tall as the screen allows */
+.osp-md img {
+    grid-area: photo;
+    align-self: end;
+    display: block;
+    width: clamp(6em, 42vw, 13em);
+    height: auto;
+}
+
+.osp-md img[data-photo] {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top;
+    mask-image:
+        linear-gradient(to right, transparent, #000 22%),
+        linear-gradient(to bottom, transparent, #000 14%);
+    mask-composite: intersect;
+}
+
+/* side by side: the person as tall as the stage */
+@media (min-width: 600px), (orientation: landscape) and (min-width: 540px) {
+    .osp-md blockquote {
+        font-size: clamp(1.2em, min(4.2svh, 3.2vw), 2.2em);
+    }
+
+    .osp-md {
+        /* (an upright tablet; wider screens set their own below) */
+        min-height: 29em;
+        grid-template-columns: minmax(0, 1fr) 36%;
+        grid-template-rows: 1fr auto;
+        grid-template-areas:
+            'words photo'
+            'sign photo';
+    }
+
+    .osp-md-words {
+        align-self: center;
+        padding: 1.6em 0 0.8em clamp(1.6em, 4vw, 3.6em);
+    }
+
+    .osp .osp-md .osp-md-sign {
+        padding-left: clamp(1.6em, 4vw, 3.6em);
+    }
+
+    /* (laid over its column, so the picture's own size never makes the stage taller) */
+    .osp-md img {
+        position: relative;
+        align-self: stretch;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        margin: 0;
+        contain: size;
+        object-fit: contain;
+        object-position: bottom right;
+    }
+
+    .osp-md img[data-photo] {
+        aspect-ratio: auto;
+        object-fit: cover;
+        object-position: top;
+    }
+}
+
+/* wider than an upright tablet, or on its side: the stage takes the screen's height */
 @media (min-width: 800px), (orientation: landscape) and (min-width: 540px) {
     .osp-md {
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: start;
-        gap: clamp(1.2em, 4vw, 3.5em);
-    }
-
-    .osp-md figure {
-        display: block;
-    }
-
-    .osp-md figure > div {
-        width: auto;
-        height: min(calc(var(--room) - 4em), 34em);
-        max-width: 38vw;
-        aspect-ratio: 4 / 5;
-        border-radius: var(--radius);
-    }
-
-    .osp-md figcaption {
-        margin-top: 0.6em;
+        --stage: calc(min(var(--room) - 4em, 34em) + 3.6em);
+        min-height: var(--stage);
+        grid-template-columns: minmax(0, 1fr) min(41%, var(--stage) * 0.78);
     }
 }
 
-/* very short screens: the quote says it */
+/* very short screens: the first sentence says it */
 @media (max-height: 420px) {
-    .osp-md > div > p:not(.osd-kicker) {
+    .osp-md blockquote p + p {
         display: none;
     }
 }
@@ -1128,16 +1212,17 @@
     line-height: 1.3;
 }
 
-/* the team: a strip moved by hand, with a ruler underneath */
+/* the team: capsules in a row */
 .osp-team {
     min-width: 0;
 }
 
 .osp-team-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1em;
+    gap: 0.6em 1em;
     margin-bottom: 1em;
 }
 
@@ -1156,143 +1241,171 @@
     color: var(--navy);
     transition:
         background-color 0.2s,
-        color 0.2s;
+        color 0s 0.08s;
 }
 
-.osp .osp-team-head button:not(:disabled):hover {
-    background: var(--navy);
-    color: #fff;
+/* (the icon changes colour at once, half way through the ground's fade, so it is never grey on grey) */
+@media (hover: hover) {
+    .osp .osp-team-head button:hover {
+        background: var(--navy);
+        color: #fff;
+    }
 }
 
-.osp .osp-team-head button:disabled {
-    opacity: 0.35;
-    cursor: default;
-}
-
-/* Swiper moves the strip; one card and the edge of the next show there is more */
+/* room for the shadow and the focus ring, taken back outside so nothing moves */
 .osp .osp-team .swiper {
-    border-radius: var(--radius);
+    margin: -6px -4px -14px;
+    padding: 6px 4px 14px;
 }
 
-.osp .osp-team ul {
-    padding: 0;
+.osp-team .swiper-slide {
+    container-type: inline-size;
 }
 
-.osp-team li {
-    min-width: 0;
-}
-
-.osp-team li {
+/*
+ * A capsule: the picture's circle at the top and the words under it; turned, the circle goes down and the words
+ * show above it. --d is the circle, --words the room of the name and role. The words never travel: they fade out
+ * where they are and fade in at the other end, so they are never white on white or dark on navy.
+ */
+.osp .osp-card {
+    --d: calc(min(100cqw, 10.5em) - 12px);
+    --words: 4.8em;
+    position: relative;
+    isolation: isolate;
+    display: block;
+    overflow: hidden;
+    width: calc(var(--d) + 12px);
+    height: calc(var(--d) + var(--words) + 12px);
+    margin: 0 auto;
+    border: 1px solid rgb(255 255 255 / 0.9);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.55);
+    color: var(--navy);
     text-align: center;
+    box-shadow: 0 0.6em 1.4em -0.7em rgb(8 9 58 / 0.22);
+    user-select: none;
+    transition: box-shadow 0.45s;
 }
 
-.osp-face {
+/* the navy-to-blue of the turned capsule fades in over the white */
+.osp-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(175deg, var(--navy) 30%, var(--blue));
+    opacity: 0;
+    transition: opacity 0.3s 0.1s;
+}
+
+.osp-card .osp-face,
+.osp-who {
+    position: absolute;
+    left: 5px;
+}
+
+.osp-card .osp-face {
+    top: 5px;
+    z-index: 1;
     display: grid;
     place-items: center;
     overflow: hidden;
-    width: min(100%, 9.5em);
-    aspect-ratio: 1;
-    margin: 0 auto 0.7em;
+    width: var(--d);
+    height: var(--d);
     border-radius: 50%;
-    background: var(--cloud);
-    color: var(--slate);
-    user-select: none;
+    background: linear-gradient(160deg, #f4f6fb, #dde1ee);
+    color: var(--navy);
+    transition: translate 0.55s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .osp-face img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale 0.6s;
 }
 
-.osp-team li:hover img {
-    scale: 1.06;
+.osp-face span {
+    font-size: 1.7em;
+    font-weight: 600;
+    opacity: 0.75;
 }
 
-.osp .osp-face svg {
-    width: 34%;
-    height: 34%;
-}
-
-.osp .osp-team h3 {
-    font-size: 1em;
-}
-
-.osp-team li p {
-    color: var(--slate);
-    font-size: max(0.85em, 12px);
-}
-
-/* phones show three and more at a time, so the names are set smaller */
-@media (max-width: 639px) {
-    .osp .osp-team h3 {
-        font-size: max(0.8em, 12px);
-        line-height: 1.25;
-        text-wrap: balance;
-    }
-
-    .osp .osp-team li p {
-        margin-top: 0.2em;
-        font-size: 12px;
-        line-height: 1.3;
-        text-wrap: balance;
-    }
-}
-
-.osp-ruler {
-    position: relative;
-    margin-top: 1.4em;
-}
-
-.osp-ruler > div {
+.osp-who {
+    bottom: 5px;
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    height: 2.75em;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--d);
+    height: var(--words);
+    padding-inline: 0.3em;
+    line-height: 1.25;
+    text-wrap: balance;
+    /* leaving a turned capsule: back once the circle has gone up again */
+    transition: opacity 0.2s 0.3s;
 }
 
-.osp-ruler i {
-    width: 2px;
-    height: 0.8em;
-    border-radius: 2px;
-    background: #b9bfd3;
-    transition:
-        height 0.25s,
-        background-color 0.25s;
-}
-
-.osp-ruler i[data-on] {
-    height: 1.9em;
-    background: var(--blue);
-}
-
-/* the real control lies over the marks, unseen: drag, click or use the arrow keys */
-.osp .osp-ruler input {
-    position: absolute;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 2.75em;
-    margin: 0;
+.osp-who[data-turned] {
+    top: 5px;
+    bottom: auto;
+    color: #fff;
     opacity: 0;
-    cursor: ew-resize;
+    transition: opacity 0.12s;
 }
 
-.osp-ruler:has(input:focus-visible) > div {
-    outline: 3px solid rgb(19 169 233 / 0.6);
-    outline-offset: 4px;
+.osp-who b {
+    font-size: max(0.9em, 12px);
+    font-weight: 600;
 }
 
-.osp-ruler p {
-    margin-top: 0.6em !important;
-    color: var(--slate);
-    font-size: max(0.85em, 12px);
-    font-variant-numeric: tabular-nums;
+.osp-who span {
+    margin-top: 0.2em;
+    font-size: max(0.78em, 11px);
+    opacity: 0.7;
 }
 
-/* with a mouse the arrows and dragging move the team, so the ruler is not needed */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    .osp-ruler {
-        display: none;
+.osp .osp-card:is(:focus-visible, [data-open]) {
+    box-shadow: 0 1em 2em -0.7em rgb(33 82 216 / 0.6);
+}
+
+.osp-card:is(:focus-visible, [data-open])::before {
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+.osp-card:is(:focus-visible, [data-open]) .osp-face {
+    translate: 0 var(--words);
+}
+
+.osp-card:is(:focus-visible, [data-open]) .osp-who {
+    opacity: 0;
+    transition: opacity 0.12s;
+}
+
+.osp-card:is(:focus-visible, [data-open]) .osp-who[data-turned] {
+    opacity: 1;
+    transition: opacity 0.25s 0.3s;
+}
+
+@media (hover: hover) {
+    .osp .osp-card:hover {
+        box-shadow: 0 1em 2em -0.7em rgb(33 82 216 / 0.6);
+    }
+
+    .osp-card:hover::before {
+        opacity: 1;
+        transition: opacity 0.3s;
+    }
+
+    .osp-card:hover .osp-face {
+        translate: 0 var(--words);
+    }
+
+    .osp-card:hover .osp-who {
+        opacity: 0;
+        transition: opacity 0.12s;
+    }
+
+    .osp-card:hover .osp-who[data-turned] {
+        opacity: 1;
+        transition: opacity 0.25s 0.3s;
     }
 }
