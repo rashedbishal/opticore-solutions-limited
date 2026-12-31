@@ -92,11 +92,26 @@ export default function ServiceDetail({
     const base = '/services';
     useEffect(() => reportPath(), []);
     const [opening, setOpening] = useState<string | null>(null);
+    // Pressing Back from the login (or checkout) page brings this page back exactly as it was left, "Opening…" and the
+    // disabled buttons included, because the browser keeps the page frozen. Starting afresh on every return fixes that.
+    useEffect(() => {
+        const back = (e: PageTransitionEvent) => {
+            if (e.persisted) {
+                setOpening(null);
+            }
+        };
+
+        window.addEventListener('pageshow', back);
+
+        return () => window.removeEventListener('pageshow', back);
+    }, []);
     // Choose leads to the checkout of that service, in the whole window (from inside the services frame too): a visitor who
     // is not signed in is sent to log in first and comes back to that checkout. A Custom service has no price: it leads to the
     // contact page.
     const choose = (pack: Package) => {
         setOpening(pack.slug);
+        // (if the next page never comes, for example the connection drops, the buttons must not stay stuck)
+        window.setTimeout(() => setOpening(null), 10000);
         window.top?.location.assign(
             pack.custom
                 ? '/contact'

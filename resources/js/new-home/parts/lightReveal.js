@@ -5,9 +5,8 @@
 import { LOGO_EXTRA_FRAMES } from '../shared.js';
 
 const COUNT = 40; // 00 is the bare ground at the start; 01-39 run from SEED_AT to the end of the clip
-const LOAD_AT = 200;
 // (one pixel for one: it is redrawn on every step, and the pictures are soft)
-const DPR = 1; // (the frame of the scroll at which they are fetched, as the video was)
+const DPR = 1;
 const WIDTH = 640,
     HEIGHT = 360,
     VIDEO_H = 0.7; // the picture's height as a share of the screen's on wide screens
@@ -103,6 +102,8 @@ export function initLightReveal(icon) {
         return fade;
     });
 
+    // (a still counts only when it is fully fetched AND unpacked: drawing one that is not yet is how a half picture shows)
+    const decoded = new Set();
     let frames = [],
         planted = -1,
         soft = null,
@@ -110,7 +111,10 @@ export function initLightReveal(icon) {
         drawn = '';
 
     const ready = (i) =>
-        frames[i] && frames[i].complete && frames[i].naturalWidth > 0;
+        decoded.has(i) &&
+        frames[i] &&
+        frames[i].complete &&
+        frames[i].naturalWidth > 0;
 
     function load() {
         if (frames.length) {
@@ -119,12 +123,18 @@ export function initLightReveal(icon) {
 
         frames = Array.from({ length: COUNT }, (_, i) => {
             const image = new Image();
-            image.onload = () => {
+            const done = () => {
+                decoded.add(i);
                 drawn = planted = '';
                 update();
             };
             image.src = `/new-home/sprout-frames/${String(i).padStart(2, '0')}.webp`;
-            image.decode?.().catch(() => {}); // (unpacked ahead, not on the step that first shows it)
+
+            if (image.decode) {
+                image.decode().then(done, () => {}); // (unpacked ahead, not on the step that first shows it)
+            } else {
+                image.onload = done;
+            }
 
             return image;
         });
@@ -146,21 +156,32 @@ export function initLightReveal(icon) {
         }
 
         planted = key;
-        pg.globalCompositeOperation = 'source-over';
-        pg.globalAlpha = 1;
-        pg.drawImage(frames[i], 0, 0, WIDTH, HEIGHT);
 
-        if (part > 0 && ready(i + 1)) {
-            pg.globalAlpha = part;
-            pg.drawImage(frames[i + 1], 0, 0, WIDTH, HEIGHT);
+        try {
+            pg.globalCompositeOperation = 'source-over';
+            pg.globalAlpha = 1;
+            pg.clearRect(0, 0, WIDTH, HEIGHT);
+            pg.drawImage(frames[i], 0, 0, WIDTH, HEIGHT);
+
+            if (part > 0 && ready(i + 1)) {
+                pg.globalAlpha = part;
+                pg.drawImage(frames[i + 1], 0, 0, WIDTH, HEIGHT);
+                pg.globalAlpha = 1;
+            }
+
+            pg.globalCompositeOperation = 'destination-in';
+            fades.forEach((fade) => {
+                pg.fillStyle = fade;
+                pg.fillRect(0, 0, WIDTH, HEIGHT);
+            });
+        } catch {
+            // (nothing half drawn is ever shown: start this one again on the next step)
+            pg.clearRect(0, 0, WIDTH, HEIGHT);
+            planted = -1;
+        } finally {
+            pg.globalCompositeOperation = 'source-over';
             pg.globalAlpha = 1;
         }
-
-        pg.globalCompositeOperation = 'destination-in';
-        fades.forEach((fade) => {
-            pg.fillStyle = fade;
-            pg.fillRect(0, 0, WIDTH, HEIGHT);
-        });
     }
 
     /** Where the picture sits on this screen. */
@@ -180,12 +201,8 @@ export function initLightReveal(icon) {
         softFor = `${W}x${H}`;
     }
 
-    function update() {
+    function paint() {
         const f = icon.logoState?.f ?? 0;
-
-        if (f >= LOAD_AT) {
-            load();
-        }
 
         const t = clamp((f - from) / (to - from));
 
@@ -275,8 +292,22 @@ export function initLightReveal(icon) {
         ctx.restore();
     }
 
+    /** One step. If drawing fails half-way, nothing half drawn is kept: the canvas starts clean and the step is repeated. */
+    function update() {
+        try {
+            paint();
+        } catch {
+            const w = canvas.width;
+            canvas.width = 0; // (this, and back, also drops any clip or saved state the failed step left behind)
+            canvas.width = w;
+            drawn = '';
+        }
+    }
+
     document.addEventListener('opticore:logomove', update);
     window.addEventListener('resize', update);
+    // the stills are tiny (about 170 KB for all 40): fetched as soon as the page starts, so the circle is never empty
+    load();
     update();
 
     return function destroy() {

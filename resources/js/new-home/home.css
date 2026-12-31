@@ -343,6 +343,9 @@
     .oc-lite .oc-mark, .oc-lite .oc-icon::before, .oc-lite .oc-icon::after { animation: none; }
     .oc-lite .oc-glow { animation: none; }   /* (an endless change inside the logo's SVG repaints all of it, every frame) */
     .oc-lite .lg-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.72); }
+    /* Start Now is the one glass the story's words slide behind ("friends"): nearly solid, so they pass behind it cleanly and
+       are not seen smeared through it */
+    .oc-lite #startNow.lg-btn { background-color: rgba(255,255,255,.96); }
     .oc-lite .oc-svc .lg-btn.oc-svc-btn { background-color: rgba(255,255,255,.1); }
     /* just before they appear: painted, but not to be seen or pressed (initServiceIcons, warmUp) */
     .oc-lite .oc-warm .oc-svc, .oc-lite .oc-warm .oc-svc-btn, .oc-lite .oc-warm .oc-svc-icon,
@@ -366,7 +369,7 @@
     .oc-logos { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
     .oc-logos img { position: absolute; left: 0; top: 0; translate: -50% -50%; height: clamp(32px, 8.75vh, 7.5vw); width: auto;   /* 25% bigger than before (was 7vh, 6vw) */
                     max-width: 17.5vw; -webkit-user-drag: none; }
-    @media (pointer: coarse) and (max-width: 820px), (pointer: coarse) and (max-height: 820px) { .oc-logos img { height: clamp(26px, 7vh, 6vw); max-width: 14vw; } }   /* phones keep the earlier size */
+    @media (pointer: coarse) and (max-width: 820px), (pointer: coarse) and (max-height: 820px) { .oc-logos img { height: clamp(34px, 11vw, 52px); max-width: 21vw; } }   /* phones: about 40% bigger than before (26 px), so the logos can be recognised */
     .oc-friends { position: absolute; left: 50%; top: 0; translate: -50% 0; margin: 0; color: #000; font-weight: 900;
                   font-size: clamp(40px, 7.6vw, 15vh); line-height: 1; letter-spacing: -.02em; white-space: nowrap; visibility: hidden;
                   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif; }
