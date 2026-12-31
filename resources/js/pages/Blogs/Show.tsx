@@ -7,6 +7,34 @@ import { FacebookIcon, XIcon } from '@/components/UI/SocialIcons';
 import { RelatedPosts } from '@/start-services/site/RelatedPosts';
 import { Hero, SitePage } from '@/start-services/site/SitePage';
 
+// A video the CMS editor put in a post is a YouTube frame: those are kept, every other frame is removed.
+const YOUTUBE_EMBED =
+    /^https:\/\/(www\.)?youtube(-nocookie)?\.com\/embed\/[A-Za-z0-9_-]{6,20}(\?[A-Za-z0-9_=&%.-]*)?$/;
+
+function cleanPostHtml(html: string): string {
+    DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+        if (
+            node.nodeName === 'IFRAME' &&
+            !YOUTUBE_EMBED.test(node.getAttribute('src') ?? '')
+        ) {
+            node.remove();
+        }
+
+        if (node.nodeName === 'A' && node.getAttribute('target')) {
+            node.setAttribute('rel', 'noopener noreferrer');
+        }
+    });
+
+    try {
+        return DOMPurify.sanitize(html, {
+            ADD_TAGS: ['iframe'],
+            ADD_ATTR: ['allowfullscreen', 'target'],
+        });
+    } finally {
+        DOMPurify.removeAllHooks();
+    }
+}
+
 interface BlogShowProps {
     dbBlog?: any;
 }
@@ -24,7 +52,7 @@ export default function BlogShow({ dbBlog }: BlogShowProps) {
         () => false,
     );
     const sanitizedContent = inBrowser
-        ? DOMPurify.sanitize(post?.content ?? '')
+        ? cleanPostHtml(post?.content ?? '')
         : '';
 
     const handleShare = (platform: 'facebook' | 'twitter') => {

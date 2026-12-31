@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\AutomationController as AdminAutomationController;
 use App\Http\Controllers\Admin\BankReconciliationController as AdminBankController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
+use App\Http\Controllers\Admin\BlogImageController as AdminBlogImageController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ChatSessionController;
@@ -890,6 +891,7 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission', PlainAdmin
     Route::resource('sub-categories', PortfolioSubCategoryController::class)->except(['show']);
     Route::post('sub-categories/{sub_category}/gallery', [PortfolioSubCategoryController::class, 'galleryStore'])->name('sub-categories.gallery.store');
     Route::delete('sub-categories/{sub_category}/gallery/{portfolio}', [PortfolioSubCategoryController::class, 'galleryDestroy'])->name('sub-categories.gallery.destroy');
+    Route::post('blogs/images', [AdminBlogImageController::class, 'store'])->name('blogs.images.store');
     Route::resource('blogs', AdminBlogController::class)->except(['show']);
     Route::resource('faqs', AdminFaqController::class);
     Route::resource('job-listings', AdminJobListingController::class);

@@ -8,9 +8,11 @@ use App\Http\Requests\UpdateBlogRequest;
 use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Blog;
 use App\Models\Category;
+use App\Support\Blog\BlogContent;
 use App\Support\ConcurrentEdit;
 use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -38,11 +40,21 @@ class BlogController extends Controller
         return array_values(array_column(Category::configShape(), 'label'));
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $search = trim((string) $request->query('search', ''));
+        $like = '%'.addcslashes($search, '\\%_').'%';
+
         return Inertia::render('Admin/Blog/Index', [
+            'search' => $search,
             // (each row carries its version: the Edit pop-up on this list saves with it)
-            'blogs' => Blog::latest()->paginate(10)->through(fn (Blog $blog) => [...$blog->toArray(), 'version' => ConcurrentEdit::version($blog)]),
+            // the search box: title, category or author
+            'blogs' => Blog::query()
+                ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                    ->where('title', 'ilike', $like)
+                    ->orWhere('category', 'ilike', $like)
+                    ->orWhere('author', 'ilike', $like)))
+                ->latest()->paginate(10)->withQueryString()->through(fn (Blog $blog) => [...$blog->toArray(), 'version' => ConcurrentEdit::version($blog)]),
             'categories' => $this->categoryOptions(),
         ]);
     }
@@ -57,6 +69,7 @@ class BlogController extends Controller
     public function store(StoreBlogRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $validated['content'] = BlogContent::sanitize($validated['content']);
 
         $validated['slug'] = Str::slug($validated['title']).'-'.uniqid();
 
@@ -64,6 +77,7 @@ class BlogController extends Controller
         $cover = $request->hasFile('image') ? $this->checkedCover($request->file('image')) : null;
 
         $blog = Blog::create($validated);
+        app(BlogContent::class)->sync($blog);
 
         if ($cover) {
             $this->convertCover($blog, $cover);
@@ -94,6 +108,7 @@ class BlogController extends Controller
         ConcurrentEdit::guard($request, $blog);
 
         $validated = $request->validated();
+        $validated['content'] = BlogContent::sanitize($validated['content']);
 
         // No new file means keep the current picture, not clear it
         unset($validated['image'], $validated['remove_image']);
@@ -102,6 +117,7 @@ class BlogController extends Controller
         $removeCover = ! $cover && $request->boolean('remove_image');
 
         $blog->update($validated);
+        app(BlogContent::class)->sync($blog);
 
         if ($cover) {
             $this->convertCover($blog, $cover);
@@ -130,6 +146,9 @@ class BlogController extends Controller
         if ($blog->image_source) {
             Storage::disk('local')->delete($blog->image_source);
         }
+
+        // (the pictures inside its content go too)
+        app(BlogContent::class)->removeAll($blog);
 
         $blog->delete();
 

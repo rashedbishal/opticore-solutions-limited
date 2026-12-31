@@ -738,6 +738,99 @@
     overflow-x: auto;
 }
 
+/* What the CMS blog editor can make: tables, pictures with a caption and a side, video, highlights, code */
+.osp-body table {
+    border-collapse: collapse;
+}
+
+.osp-body :is(th, td) {
+    padding: 0.4em 0.7em;
+    border: 1px solid rgb(127 127 127 / 0.45);
+    text-align: left;
+    vertical-align: top;
+}
+
+.osp-body th {
+    font-weight: 700;
+    background: rgb(127 127 127 / 0.12);
+}
+
+.osp-body figure {
+    margin: 1.4em auto;
+    max-width: 100%;
+    text-align: center;
+}
+
+.osp-body figure.img-left {
+    float: left;
+    margin: 0.3em 1.4em 1em 0;
+}
+
+.osp-body figure.img-right {
+    float: right;
+    margin: 0.3em 0 1em 1.4em;
+}
+
+.osp-body figure img {
+    width: 100%;
+}
+
+.osp-body figcaption {
+    margin-top: 0.5em;
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+.osp-body iframe {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    margin: 1.4em auto;
+    border: 0;
+    border-radius: 1em;
+}
+
+.osp-body mark {
+    padding: 0 0.15em;
+    border-radius: 0.2em;
+}
+
+.osp-body hr {
+    margin: 1.8em 0;
+    border: 0;
+    border-top: 2px solid rgb(127 127 127 / 0.3);
+}
+
+.osp-body pre {
+    padding: 0.9em 1.1em;
+    border-radius: 0.8em;
+    background: rgb(127 127 127 / 0.15);
+    white-space: pre;
+}
+
+.osp-body :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 0.3em;
+    background: rgb(127 127 127 / 0.15);
+}
+
+.osp-body::after {
+    content: '';
+    display: block;
+    clear: both;
+}
+
+@media (max-width: 640px) {
+    .osp-body figure.img-left,
+    .osp-body figure.img-right {
+        float: none;
+        margin: 1.4em auto;
+        width: 100% !important;
+    }
+}
+
 .osp-share {
     display: flex;
     flex-wrap: wrap;

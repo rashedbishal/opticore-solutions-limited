@@ -4,6 +4,9 @@ import { AlertTriangle, Check, ImageIcon, Loader2, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
+import RichTextEditor, {
+    isEmptyContent,
+} from '@/components/Admin/RichTextEditor';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -54,6 +57,8 @@ export function BlogForm({
         image_alt: blog?.image_alt || '',
     });
     const [coverKey, setCoverKey] = useState(0);
+    // a picture is still being uploaded into the content
+    const [uploading, setUploading] = useState(false);
 
     // while the cover image is being converted, look again every few seconds
     const converting = blog?.image_status === 'processing';
@@ -79,7 +84,7 @@ export function BlogForm({
             v.push('Post title is required.');
         }
 
-        if (!data.content.trim()) {
+        if (isEmptyContent(data.content)) {
             v.push('Post content is required.');
         }
 
@@ -237,15 +242,13 @@ export function BlogForm({
 
                     <div>
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
-                            Content (HTML allowed)
+                            Content
                         </label>
-                        <textarea
-                            aria-label="Content (HTML allowed)"
+                        <RichTextEditor
                             value={data.content}
-                            onChange={(e) => setData('content', e.target.value)}
-                            rows={15}
-                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 font-mono text-sm text-white placeholder-white/20 transition-all outline-none focus:border-violet-500/50 focus:bg-violet-500/5"
-                        ></textarea>
+                            onChange={(html) => setData('content', html)}
+                            onBusyChange={setUploading}
+                        />
                     </div>
 
                     <div>
@@ -400,7 +403,7 @@ export function BlogForm({
                         )}
                         <SaveAction
                             label={isEditing ? 'Update Blog' : 'Save Post'}
-                            disabled={processing}
+                            disabled={processing || uploading}
                             processing={processing}
                         />
                     </div>

@@ -49,6 +49,7 @@ use App\Leads\Console\Commands\SendLeadAlertNotifications;
 use App\Leads\Console\Commands\SendTaskAlertNotifications;
 use App\Leads\Console\Commands\SubscribeLeadgenWebhook;
 use App\Leads\Support\LeadClock;
+use App\Support\Blog\BlogContent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -271,6 +272,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command(RecalculateLeadScores::class)->dailyAt('03:00')->timezone(LeadClock::TIMEZONE)->withoutOverlapping();
         $schedule->command(ReconcileStaleLeadCalls::class)->everyMinute()->withoutOverlapping(10);
         // Storage clean-up: certain leftovers + recycle-bin items over 7 days.
+        // Pictures put into a blog post while writing it that no post ever kept are removed after a day.
+        $schedule->call(fn () => app(BlogContent::class)->pruneUnsaved())->name('blog-images:prune')->dailyAt('04:10')->timezone(LeadClock::TIMEZONE)->withoutOverlapping();
         $schedule->command(CleanStorage::class)->dailyAt('04:00')->timezone(LeadClock::TIMEZONE)->withoutOverlapping();
         $schedule->command(NurtureInactiveLeads::class)->dailyAt('08:00')->timezone(LeadClock::TIMEZONE)->withoutOverlapping();
 

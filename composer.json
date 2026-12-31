@@ -33,7 +33,8 @@
         "spatie/browsershot": "^5.4",
         "spatie/laravel-health": "^1.40",
         "spatie/laravel-pdf": "^2.11",
-        "spatie/laravel-permission": "^8.6"
+        "spatie/laravel-permission": "^8.6",
+        "symfony/html-sanitizer": "^7.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

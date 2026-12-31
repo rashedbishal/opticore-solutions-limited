@@ -1,0 +1,396 @@
+/* The blog content editor (RichTextEditor): a toolbar of plain buttons over a writing area that looks like the public
+   blog post. Plain on purpose (data-plain): about forty glass pieces in one toolbar would only slow the glass layer. */
+.cms-glass .rte {
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.7);
+    border: 1px solid rgb(21 26 40 / 0.1);
+    color: #151a28;
+    overflow: hidden;
+}
+
+.cms-glass .rte-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 8px;
+    border-bottom: 1px solid rgb(21 26 40 / 0.08);
+    background: rgb(255 255 255 / 0.55);
+}
+
+.cms-glass .rte-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #151a28;
+    cursor: pointer;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
+}
+
+.cms-glass .rte-btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.cms-glass .rte-btn:hover:not(:disabled) {
+    background: rgb(21 26 40 / 0.07);
+}
+
+.cms-glass .rte-btn[aria-pressed='true'] {
+    background: rgb(36 82 217 / 0.14);
+    color: #2452d9;
+}
+
+.cms-glass .rte-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.cms-glass .rte-btn:focus-visible,
+.cms-glass .rte-select:focus-visible,
+.cms-glass .rte-go:focus-visible,
+.cms-glass .rte-cancel:focus-visible {
+    outline: 2px solid #2452d9;
+    outline-offset: 1px;
+}
+
+.cms-glass .rte-text {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.cms-glass .rte-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    background: rgb(21 26 40 / 0.14);
+}
+
+.cms-glass .rte-select {
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid rgb(21 26 40 / 0.12);
+    border-radius: 8px;
+    background: #fff;
+    color: #151a28;
+    font-size: 13px;
+}
+
+.cms-glass .rte-color {
+    position: relative;
+    cursor: pointer;
+}
+
+.cms-glass .rte-color span {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1;
+    border-bottom: 3px solid;
+    padding-bottom: 1px;
+}
+
+.cms-glass .rte-color input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.cms-glass .rte-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgb(21 26 40 / 0.08);
+    background: rgb(36 82 217 / 0.05);
+}
+
+.cms-glass .rte-panel input[type='text'] {
+    flex: 1 1 220px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgb(21 26 40 / 0.14);
+    border-radius: 8px;
+    background: #fff;
+    color: #151a28;
+    font-size: 13px;
+}
+
+.cms-glass .rte-go,
+.cms-glass .rte-cancel {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid rgb(21 26 40 / 0.12);
+    border-radius: 999px;
+    background: #fff;
+    color: #151a28;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.cms-glass .rte-go[aria-pressed='true'] {
+    background: #2452d9;
+    border-color: #2452d9;
+    color: #fff;
+}
+
+.cms-glass .rte-cancel {
+    color: #b42318;
+}
+
+.cms-glass .rte-image-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.cms-glass .rte-image-tools label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11.5px;
+    color: rgb(21 26 40 / 0.65);
+}
+
+.cms-glass .rte-image-row {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.cms-glass .rte-image-row > span {
+    width: 64px;
+    font-size: 11.5px;
+    color: rgb(21 26 40 / 0.65);
+}
+
+@media (max-width: 640px) {
+    .cms-glass .rte-image-tools {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cms-glass .rte-note {
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    color: #2452d9;
+}
+
+.cms-glass .rte-error {
+    color: #b42318;
+}
+
+.cms-glass .rte-source {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    background: #fff;
+    color: #151a28;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    outline: none;
+    resize: vertical;
+}
+
+/* the writing area: like the public post (the same headings, lists, quotes, pictures) */
+.cms-glass .rte-content {
+    min-height: 320px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 16px 18px;
+    background: #fff;
+    color: #151a28;
+    font-size: 16px;
+    line-height: 1.7;
+    outline: none;
+}
+
+.cms-glass .rte-content > * + * {
+    margin-top: 0.9em;
+}
+
+.cms-glass .rte-content :is(h1, h2, h3, h4) {
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 1.4em;
+}
+
+.cms-glass .rte-content h1 {
+    font-size: 1.9em;
+}
+
+.cms-glass .rte-content h2 {
+    font-size: 1.5em;
+}
+
+.cms-glass .rte-content h3 {
+    font-size: 1.25em;
+}
+
+.cms-glass .rte-content h4 {
+    font-size: 1.05em;
+}
+
+.cms-glass .rte-content :is(ul, ol) {
+    padding-left: 1.5em;
+}
+
+.cms-glass .rte-content ul {
+    list-style: disc;
+}
+
+.cms-glass .rte-content ol {
+    list-style: decimal;
+}
+
+.cms-glass .rte-content blockquote {
+    margin-left: 0;
+    padding-left: 1em;
+    border-left: 3px solid #2452d9;
+    color: rgb(21 26 40 / 0.8);
+}
+
+.cms-glass .rte-content a {
+    color: #2452d9;
+    text-decoration: underline;
+}
+
+.cms-glass .rte-content code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgb(21 26 40 / 0.07);
+    font-size: 0.9em;
+}
+
+.cms-glass .rte-content pre {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #151a28;
+    color: #f4f6ff;
+    overflow-x: auto;
+}
+
+.cms-glass .rte-content pre code {
+    padding: 0;
+    background: none;
+    color: inherit;
+}
+
+.cms-glass .rte-content hr {
+    border: 0;
+    border-top: 2px solid rgb(21 26 40 / 0.12);
+    margin: 1.4em 0;
+}
+
+.cms-glass .rte-content mark {
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+.cms-glass .rte-content table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.cms-glass .rte-content :is(th, td) {
+    position: relative;
+    padding: 6px 10px;
+    border: 1px solid rgb(21 26 40 / 0.25);
+    vertical-align: top;
+    text-align: left;
+}
+
+.cms-glass .rte-content th {
+    background: rgb(21 26 40 / 0.06);
+    font-weight: 700;
+}
+
+.cms-glass .rte-content .selectedCell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(36 82 217 / 0.18);
+    pointer-events: none;
+}
+
+.cms-glass .rte-content figure {
+    display: block;
+    max-width: 100%;
+    margin: 1em auto;
+    text-align: center;
+}
+
+.cms-glass .rte-content figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.cms-glass .rte-content figure.img-left {
+    float: left;
+    margin: 0.3em 1.2em 0.8em 0;
+}
+
+.cms-glass .rte-content figure.img-right {
+    float: right;
+    margin: 0.3em 0 0.8em 1.2em;
+}
+
+.cms-glass .rte-content figure.img-center {
+    clear: both;
+}
+
+.cms-glass .rte-content figure:not([style]) {
+    width: 100%;
+}
+
+.cms-glass .rte-content figcaption {
+    margin-top: 6px;
+    font-size: 0.85em;
+    color: rgb(21 26 40 / 0.6);
+}
+
+.cms-glass .rte-content .ProseMirror-selectednode,
+.cms-glass .rte-content figure.ProseMirror-selectednode img {
+    outline: 3px solid #2452d9;
+    outline-offset: 2px;
+}
+
+.cms-glass .rte-content div[data-youtube-video] {
+    max-width: 640px;
+    margin-inline: auto;
+}
+
+.cms-glass .rte-content iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border: 0;
+    border-radius: 10px;
+}
+
+.cms-glass .rte-content p.is-editor-empty:first-child::before {
+    content: 'Write the post here…';
+    float: left;
+    height: 0;
+    color: rgb(21 26 40 / 0.4);
+    pointer-events: none;
+}
