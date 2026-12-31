@@ -21,10 +21,10 @@ class TaskStatusMail extends Mailable
     public function envelope(): Envelope
     {
         $subject = match ($this->task->state) {
-            'pending' => 'Your Order Has Been Received — '.$this->task->task_name,
-            'in progress' => 'Work Has Started on Your Order — '.$this->task->task_name,
-            'delivered' => 'Your Order Has Been Delivered — '.$this->task->task_name,
-            default => 'Order Update — '.$this->task->task_name,
+            'pending' => 'Your Order Has Been Received - '.$this->task->task_name,
+            'in progress' => 'Work Has Started on Your Order - '.$this->task->task_name,
+            'delivered' => 'Your Order Has Been Delivered - '.$this->task->task_name,
+            default => 'Order Update - '.$this->task->task_name,
         };
 
         return new Envelope(subject: $subject);

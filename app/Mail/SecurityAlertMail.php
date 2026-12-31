@@ -25,7 +25,7 @@ class SecurityAlertMail extends Mailable
         $subject = match ($this->type) {
             'login' => 'New Login to Your Opticore Account',
             'password_change' => 'Your Opticore Account Password Was Changed',
-            default => 'Security Alert — Opticore Account',
+            default => 'Security Alert - Opticore Account',
         };
 
         return new Envelope(subject: $subject);

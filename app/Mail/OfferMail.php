@@ -19,7 +19,7 @@ class OfferMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Special Offer — Opticore Solutions');
+        return new Envelope(subject: 'Special Offer - Opticore Solutions');
     }
 
     public function content(): Content

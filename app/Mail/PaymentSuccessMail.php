@@ -24,7 +24,7 @@ class PaymentSuccessMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Payment Confirmed — Invoice #'.$this->transaction->invoice_number,
+            subject: 'Payment Confirmed - Invoice #'.$this->transaction->invoice_number,
         );
     }
 
