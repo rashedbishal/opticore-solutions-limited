@@ -26,6 +26,7 @@ export function initVideoSwarm(icon) {
     const SPEED = 40; // drift, px per second (right to left)
     const ARRIVE = 1.2; // seconds for the left-to-right fade-in sweep to finish
     const STABLE = 197.5; // same moment as the service buttons
+    const COVERED = 252; // the purple circle has covered the screen (the ball is full size at 245)
     const LEAVE = 0.9,
         FADE = 0.3; // seconds: the right-to-left sweep, each tile's fade
 
@@ -365,9 +366,14 @@ export function initVideoSwarm(icon) {
                     if (t.fadeAt > now / 1000) t.fadeAt = now / 1000;
                 }),
             );
-        pool.use('swarm', phase !== 'off');
-        canvas.dataset.on = phase !== 'off' ? '1' : '';
-        if (phase === 'off') return;
+        // From frame 252 the purple circle covers the whole screen, and it stays over the mosaic until the page starts
+        // over (checked pixel by pixel: hiding the mosaic changes nothing on screen from there on). So the mosaic is not
+        // drawn, its clips are paused and the glass button does not copy it; scrolling back above 252 brings it straight
+        // back, where it was.
+        const shown = phase !== 'off' && f < COVERED;
+        pool.use('swarm', shown);
+        canvas.dataset.on = shown ? '1' : '';
+        if (!shown) return;
 
         since += dt;
         if (phase === 'in' && since >= ARRIVE) phase = 'on';

@@ -135,6 +135,7 @@ export function initBrandStory(icon, backdrop) {
         STEP = LITE ? 4 : 3;
     let COLOR = '#fff'; // (follows the headline's colour)
     let parts = null,
+        sampled = null, // (the headline's points, read ahead of the first dot)
         partsFor = '';
     // the headline's shape as points, relative to its centre (drawn off-screen exactly as laid out)
     function samplePoints() {
@@ -187,7 +188,7 @@ export function initBrandStory(icon, backdrop) {
     let FOCAL = 1000,
         dust = [],
         lastBuilt = 0;
-    function makeParts(W, H) {
+    function makeParts(W, H, points = samplePoints()) {
         FOCAL = Math.max(W, H) * 0.9;
         dust = Array.from({ length: LITE ? 300 : 1500 }, () => {
             const a = Math.random() * Math.PI * 2,
@@ -203,7 +204,7 @@ export function initBrandStory(icon, backdrop) {
         // the direction of its place in the text (with some spread), so they sweep in from all sides and nothing
         // pops up on screen (the user's choice)
         const out = Math.hypot(W, H) / 2; // (half the diagonal: just off screen in any direction)
-        return samplePoints().map(([tx, ty]) => {
+        return points.map(([tx, ty]) => {
             const k0 = 1.6 + Math.random() * 3.4;
             const a = Math.atan2(ty, tx || 1e-3) + (Math.random() - 0.5) * 1.2,
                 R = (out * (1.05 + Math.random() * 0.5)) / k0;
@@ -347,6 +348,20 @@ export function initBrandStory(icon, backdrop) {
         head.style.scale = (big + (1 - big) * k).toFixed(4);
         const rgb = FROM_RGB.map((v, i) => Math.round(v + (TO_RGB[i] - v) * k));
         head.style.color = COLOR = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        // The dots' starting points take about 30 ms to work out (the headline is drawn and read back). They are made a
+        // little before the first dot is wanted, in the frames just ahead of it, with the headline in the very state it
+        // has when the dots begin (it does not change before frame 265), so they are the same dots, only not made in the
+        // middle of the frame in which the purple arrives.
+        // (in two frames: first the headline is read, then the dots are worked out from it)
+        if (!parts && f >= BUILD[0] - 24 && f < BUILD[0]) {
+            if (!sampled) {
+                sampled = samplePoints();
+            } else if (f >= BUILD[0] - 16) {
+                parts = makeParts(W, H, sampled);
+                partsFor = `${W}x${H}`;
+                sampled = null;
+            }
+        }
         drawDots(built, W / 2, headY);
         // (kept once it has swept the screen, too: scrolling back, the big ball returns from another loop a frame
         // before this one could put the curve back over it)

@@ -34,7 +34,8 @@ export function UserMenu({ name, email }: { name: string; email?: string }) {
     const button = useRef<HTMLButtonElement>(null);
     const menu = useRef<HTMLDivElement>(null);
     const initial = (name.trim()[0] ?? '?').toUpperCase();
-    const csrf =
+    // (read when the menu is open, in the browser: this component is also rendered on the server, which has no document)
+    const csrfToken = () =>
         document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
             ?.content ?? '';
 
@@ -136,7 +137,11 @@ export function UserMenu({ name, email }: { name: string; email?: string }) {
                     ))}
                     {/* A plain form: it signs out in the whole window, also from inside the services frame. */}
                     <form method="post" action="/logout" target={target}>
-                        <input type="hidden" name="_token" value={csrf} />
+                        <input
+                            type="hidden"
+                            name="_token"
+                            value={csrfToken()}
+                        />
                         <button type="submit" role="menuitem">
                             <LogOut aria-hidden="true" />
                             Log out
