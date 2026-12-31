@@ -21,7 +21,9 @@ export function initStartLink(button) {
         leaving = false,
         preview = null,
         attached = false,
-        timer = 0;
+        frozen = false,
+        timer = 0,
+        freezeTimer = 0;
 
     // the button's glass exactly as it is on screen (it grows when pressed)
     function shape() {
@@ -68,6 +70,66 @@ export function initStartLink(button) {
         preview.style.cssText =
             'position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:2147483000;visibility:hidden;pointer-events:none';
         document.body.appendChild(preview);
+        // Once the page behind has loaded it only waits: a page that is out of sight still runs its animation frames and
+        // scroll effects, every frame, on the same thread as this one. So it is put to sleep (see freeze) and woken when
+        // the button is pressed.
+        preview.addEventListener('load', () => {
+            clearTimeout(freezeTimer);
+            freezeTimer = setTimeout(freeze, 1500);
+        });
+    }
+
+    // (the sleeping page's own animation frames: held back until it is woken)
+    let sleeping = null;
+
+    function freeze() {
+        if (!preview || attached || leaving || frozen) {
+            return;
+        }
+
+        try {
+            const w = preview.contentWindow;
+            const orig = w.requestAnimationFrame.bind(w);
+            const cancelOrig = w.cancelAnimationFrame.bind(w);
+            const held = new Map();
+            let n = 0;
+
+            // a page out of sight still runs its animation frames, so they are held back: the loops of the page (its
+            // waves, its header glass, its scroll bar) stop after their next frame, and go on when it is woken
+            w.requestAnimationFrame = (cb) => {
+                const id = 1e9 + ++n;
+                held.set(id, cb);
+
+                return id;
+            };
+            w.cancelAnimationFrame = (id) => {
+                if (!held.delete(id)) {
+                    cancelOrig(id);
+                }
+            };
+            sleeping = { w, orig, cancelOrig, held };
+        } catch {
+            // (it could not be reached: it then simply runs on, as before)
+        }
+
+        frozen = true;
+    }
+
+    function thaw() {
+        if (!preview || !frozen) {
+            return;
+        }
+
+        frozen = false;
+
+        if (sleeping) {
+            const { w, orig, cancelOrig, held } = sleeping;
+
+            sleeping = null;
+            w.requestAnimationFrame = orig;
+            w.cancelAnimationFrame = cancelOrig;
+            held.forEach((cb) => orig(cb));
+        }
     }
 
     function attach() {
@@ -98,6 +160,7 @@ export function initStartLink(button) {
     function detach() {
         attached = false;
         leaving = false;
+        frozen = false;
 
         if (preview) {
             preview.remove();
@@ -134,6 +197,7 @@ export function initStartLink(button) {
         }
 
         preload(true);
+        thaw();
         const from = shape();
         const left = Math.max(from.x - from.w / 2, 0),
             top = Math.max(from.y - from.h / 2, 0),
@@ -164,6 +228,17 @@ export function initStartLink(button) {
     on(document, 'opticore:start-ready', () => {
         timer = setTimeout(later, 400);
     });
+    // The page behind is started early, while the home page still stands at its opening (nothing else is going on
+    // then), not at the moment the mosaic and the buttons arrive, when starting a whole second app made the phone
+    // stutter. It is put to sleep as soon as it has loaded (see preload).
+    const early = setTimeout(() => {
+        const f = document.querySelector('.oc-icon')?.logoState?.f ?? 0;
+
+        if (f < 60) {
+            later();
+        }
+    }, 3500);
+    undo.signal.addEventListener('abort', () => clearTimeout(early));
     on(button, 'pointerdown', (e) => {
         downAt = [e.clientX, e.clientY];
     });
@@ -222,6 +297,7 @@ export function initStartLink(button) {
     return () => {
         undo.abort();
         clearTimeout(timer);
+        clearTimeout(freezeTimer);
 
         if (preview) {
             preview.remove();

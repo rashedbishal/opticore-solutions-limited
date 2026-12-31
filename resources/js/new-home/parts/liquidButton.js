@@ -1245,6 +1245,44 @@ export function initLiquidButton(button, backdrop, opts = {}) {
         gl.uniform1f(u.uPress, Math.min(b, 1));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    // The first time the glass is drawn its picture buffers are made at their full size (a few megabytes for each button),
+    // which took 10-30 ms inside the very frame in which the buttons form, as the mosaic arrives. Start Now's are made now
+    // instead, while the page stands still at its opening: the same sizes that render() would ask for.
+    const sizeAhead = () => {
+        const w = button.offsetWidth,
+            h = button.offsetHeight;
+
+        // (the round service buttons are not the size at rest that they have when they form: only Start Now is done)
+        if (!w || !h || opts.round) {
+            return;
+        }
+
+        const pad = Math.round(h * (opts.round ? 2.6 : 3.2)),
+            padX = Math.round(h * (opts.round ? 2.6 : 5));
+        const cw = w + padX * 2,
+            ch = h + pad * 2;
+        const dpr = Math.min(
+            window.devicePixelRatio || 1,
+            opts.round || PHONE ? 1.5 : 2,
+        );
+        const pw = Math.round(cw * dpr),
+            ph = Math.round(ch * dpr);
+
+        if (canvas.width !== pw || canvas.height !== ph) {
+            canvas.width = pw;
+            canvas.height = ph;
+            canvas.style.cssText = `left:${-padX}px;top:${-pad}px;width:${cw}px;height:${ch}px`;
+            grab.width = cw;
+            grab.height = ch;
+        }
+    };
+    const aheadTimer = setTimeout(() => {
+        if (window.requestIdleCallback) {
+            window.requestIdleCallback(sizeAhead, { timeout: 3000 });
+        } else {
+            sizeAhead();
+        }
+    }, 1500);
     frame = requestAnimationFrame(render);
     // the logo moves on scroll: retake the still of it, so the glass shows it without a hover first
     // (only while the logo is behind the button: each still costs the graphics chip a full redraw of it)
@@ -1270,6 +1308,7 @@ export function initLiquidButton(button, backdrop, opts = {}) {
     document.addEventListener('opticore:logomove', onLogoMove);
 
     return function destroy() {
+        clearTimeout(aheadTimer);
         cancelAnimationFrame(frame);
         document.removeEventListener('opticore:logomove', onLogoMove);
         for (const type in handlers)
