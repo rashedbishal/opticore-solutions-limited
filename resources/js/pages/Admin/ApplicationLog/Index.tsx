@@ -19,6 +19,7 @@ import {
     PRIMARY_BUTTON,
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
+import Reveal from '@/components/Admin/Reveal';
 import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import applicationLog from '@/routes/admin/application-log';
@@ -599,7 +600,7 @@ export default function ApplicationLog({
                                                 />
                                             </div>
 
-                                            {isOpen && (
+                                            <Reveal open={isOpen}>
                                                 <div className="mt-2 ml-7">
                                                     <pre className="max-h-[32rem] overflow-auto rounded-lg border border-white/8 bg-black/40 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-zinc-300">
                                                         {highlight(
@@ -613,7 +614,7 @@ export default function ApplicationLog({
                                                             ' · very long entry, only the beginning is shown'}
                                                     </p>
                                                 </div>
-                                            )}
+                                            </Reveal>
                                         </li>
                                     );
                                 })}

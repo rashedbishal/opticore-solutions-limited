@@ -138,7 +138,13 @@ export default function CmsBackground({
                 }
             });
 
+            // A section folding open or shut (components/UI/Fold): what follows slides over its fields meanwhile, and
+            // would show their words through its glass.
+            const onFold = () => engine.holdScene(700);
+            window.addEventListener('ui:fold', onFold);
+
             return () => {
+                window.removeEventListener('ui:fold', onFold);
                 offStart();
                 offNavigate();
                 engine.destroy();

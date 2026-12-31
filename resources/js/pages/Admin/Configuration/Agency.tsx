@@ -3,6 +3,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { QUIET } from '@/cms-glass/buttons';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { Fold } from '@/components/UI/Fold';
 import adminRoutes from '@/routes/admin';
 
 const CARD = 'rounded-xl border border-violet-500/15 bg-[#060c1a]/80 p-6';
@@ -128,10 +129,11 @@ export default function Agency({
                 </div>
             </form>
             {changes.length > 0 && (
-                <details className="mx-auto mt-6 max-w-4xl text-sm text-zinc-400">
-                    <summary className="cursor-pointer font-bold text-white">
-                        Recent changes
-                    </summary>
+                <Fold
+                    className="mx-auto mt-6 max-w-4xl text-sm text-zinc-400"
+                    summary="Recent changes"
+                    summaryClassName="cursor-pointer font-bold text-white"
+                >
                     <ul className="mt-2 space-y-1">
                         {changes.map((c, i) => (
                             <li key={`${c.key}-${c.at}-${i}`}>
@@ -141,7 +143,7 @@ export default function Agency({
                             </li>
                         ))}
                     </ul>
-                </details>
+                </Fold>
             )}
         </>
     );

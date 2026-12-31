@@ -150,6 +150,8 @@ a.cms-side-label:hover {
     height: 18px;
     flex: none;
     color: rgba(150, 195, 255, 0.85);
+    /* in step with its row, which fades: it used to jump to white first */
+    transition: color 0.2s ease;
 }
 .cms-nav-link:hover .cms-nav-icon,
 .cms-nav-link.is-active .cms-nav-icon {

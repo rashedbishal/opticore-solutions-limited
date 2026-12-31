@@ -1,4 +1,5 @@
 /** Terms and Privacy: the sections as written, with a list of contents. */
+import { Fold } from '@/components/UI/Fold';
 import { Hero, SitePage } from './SitePage';
 
 interface Section {
@@ -37,10 +38,9 @@ export function LegalPage({
                     <h2>Contents</h2>
                     {contents}
                 </nav>
-                <details className="osp-contents-fold">
-                    <summary>Contents</summary>
+                <Fold className="osp-contents-fold" summary="Contents">
                     {contents}
-                </details>
+                </Fold>
                 <div className="osp-text">
                     {sections.map((section) => (
                         <section key={section.id} id={section.id}>

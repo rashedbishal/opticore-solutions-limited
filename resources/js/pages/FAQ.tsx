@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
+import { Fold } from '@/components/UI/Fold';
 import { faqItems } from '@/lib/site';
 import { Hero, SitePage } from '@/start-services/site/SitePage';
 
@@ -34,17 +35,19 @@ export default function FAQ({ faqs = [] }: { faqs?: FaqItem[] }) {
 
                 <div className="osp-faq osp-narrow">
                     {visibleFaqs.map((item, index) => (
-                        <details
+                        <Fold
                             key={item.question}
-                            name="faq"
-                            open={index === 0}
+                            group="faq"
+                            defaultOpen={index === 0}
+                            summary={
+                                <>
+                                    {item.question}
+                                    <Plus aria-hidden="true" />
+                                </>
+                            }
                         >
-                            <summary>
-                                {item.question}
-                                <Plus aria-hidden="true" />
-                            </summary>
                             <p>{item.answer}</p>
-                        </details>
+                        </Fold>
                     ))}
                 </div>
             </SitePage>

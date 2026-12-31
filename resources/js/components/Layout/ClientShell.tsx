@@ -331,6 +331,7 @@ export default function ClientShell({ children }: { children: ReactNode }) {
                             aria-controls="client-menu"
                             aria-expanded={sidebarVisible}
                             onClick={toggleSidebar}
+                            data-plain
                             className="-m-2 rounded-lg p-2"
                         >
                             <span className="sr-only">
@@ -339,7 +340,9 @@ export default function ClientShell({ children }: { children: ReactNode }) {
                             <Menu className="h-5 w-5" />
                         </button>
                         <div className="flex min-w-0 items-center gap-2">
+                            {/* data-plain: as a glass piece, a card scrolled under the header cut its shape out of the word */}
                             <Link
+                                data-plain
                                 href="/dashboard"
                                 className="client-crumb hidden shrink-0 sm:block"
                             >

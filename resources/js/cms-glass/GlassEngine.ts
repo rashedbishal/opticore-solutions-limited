@@ -1048,6 +1048,9 @@ export default class GlassEngine {
         }
     }
 
+    /** the canvas was given a new size, which empties it: it is drawn again in the very next frame */
+    private wiped = false;
+
     private resize() {
         const { gl } = this;
         const w = window.innerWidth;
@@ -1067,6 +1070,7 @@ export default class GlassEngine {
         const ph = Math.max(1, Math.round(full * dpr));
         this.canvas.width = pw;
         this.canvas.height = ph;
+        this.wiped = true;
         this.canvas.style.width = `${w}px`;
         this.canvas.style.height = `${full}px`;
         // the waves are soft, so they are drawn at a smaller size and stretched: much cheaper per frame
@@ -2591,11 +2595,14 @@ export default class GlassEngine {
         this.frame++;
         const busy = this.anyAwake || now - this.lastActivity < 800;
 
-        if (!document.hidden && (busy || this.frame % 2 === 0)) {
+        // (before the drawing: a change of size wipes the canvas, and wiped after it the page stood without its glass
+        // and waves for a frame, a flicker while the pointer moved on a slower computer)
+        this.keepPace(dt, busy);
+
+        if (!document.hidden && (busy || this.wiped || this.frame % 2 === 0)) {
+            this.wiped = false;
             this.draw(dt);
         }
-
-        this.keepPace(dt, busy);
 
         this.raf = requestAnimationFrame((t) => this.loop(t));
     }

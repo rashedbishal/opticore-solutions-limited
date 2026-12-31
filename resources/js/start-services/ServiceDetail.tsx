@@ -9,6 +9,7 @@ import type { SearchGroup } from './Search';
 import { Link } from '@inertiajs/react';
 import { Check, Clock, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Fold } from '@/components/UI/Fold';
 import { Art } from './art';
 import { themeOf } from './data';
 import { leaves, reportPath } from './frame';
@@ -265,10 +266,9 @@ export default function ServiceDetail({
                         </div>
                         <div className="osd-faq">
                             {service.faqs.map((faq) => (
-                                <details key={faq.question}>
-                                    <summary>{faq.question}</summary>
+                                <Fold key={faq.question} summary={faq.question}>
                                     <p>{faq.answer}</p>
-                                </details>
+                                </Fold>
                             ))}
                         </div>
                     </section>

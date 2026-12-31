@@ -4,6 +4,7 @@ import { useState } from 'react';
 import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import StaffLayout from '@/components/Layout/StaffLayout';
+import { Fold } from '@/components/UI/Fold';
 import { askWhy } from '@/lib/ask';
 
 interface Task {
@@ -162,10 +163,10 @@ function TaskCard({
             )}
 
             {leader && departments.length > 0 && (
-                <details>
-                    <summary className="cursor-pointer text-xs">
-                        Offer to another department
-                    </summary>
+                <Fold
+                    summary="Offer to another department"
+                    summaryClassName="cursor-pointer text-xs"
+                >
                     <div className="mt-1 flex flex-wrap gap-2">
                         <GlassSelect
                             aria-label="Department to offer to"
@@ -201,7 +202,7 @@ function TaskCard({
                             Offer
                         </button>
                     </div>
-                </details>
+                </Fold>
             )}
 
             {task.extension ? (
@@ -255,10 +256,10 @@ function TaskCard({
                 </p>
             ) : (
                 !leader && (
-                    <details>
-                        <summary className="cursor-pointer text-xs">
-                            Need more time?
-                        </summary>
+                    <Fold
+                        summary="Need more time?"
+                        summaryClassName="cursor-pointer text-xs"
+                    >
                         <div className="mt-1 flex flex-wrap gap-2">
                             <GlassDate
                                 type="date"
@@ -288,7 +289,7 @@ function TaskCard({
                                 Ask
                             </button>
                         </div>
-                    </details>
+                    </Fold>
                 )
             )}
 

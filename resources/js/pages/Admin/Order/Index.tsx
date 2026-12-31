@@ -20,6 +20,7 @@ import {
 } from '@/components/Admin/CmsDialog';
 import CmsModal from '@/components/Admin/CmsModal';
 import RealtimeTableListener from '@/components/Admin/RealtimeTableListener';
+import Reveal from '@/components/Admin/Reveal';
 import { CancelAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import StatusChip from '@/components/UI/StatusChip';
@@ -497,7 +498,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                         </div>
                     </div>
 
-                    {showAdvanced && (
+                    <Reveal open={showAdvanced} gap={12}>
                         <div className="grid grid-cols-2 gap-2 border-t border-white/5 pt-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                             <div>
                                 <label
@@ -690,7 +691,7 @@ export default function OrderIndex({ orders, filters, filterOptions }: Props) {
                                 />
                             </div>
                         </div>
-                    )}
+                    </Reveal>
                 </form>
             </div>
 

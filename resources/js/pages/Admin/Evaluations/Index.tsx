@@ -7,6 +7,7 @@ import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import WinnersCard from '@/components/Evaluations/WinnersCard';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { Fold } from '@/components/UI/Fold';
 import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
@@ -128,10 +129,11 @@ function Markers({
     }
 
     return (
-        <details className="text-xs text-zinc-400">
-            <summary className="cursor-pointer">
-                Other markers ({markers.length})
-            </summary>
+        <Fold
+            className="text-xs text-zinc-400"
+            summary={<>Other markers ({markers.length})</>}
+            summaryClassName="cursor-pointer"
+        >
             {markers.map((m) => (
                 <p key={m.id}>
                     {m.name}: {m.weight}% ·{' '}
@@ -206,7 +208,7 @@ function Markers({
                     </button>
                 </div>
             )}
-        </details>
+        </Fold>
     );
 }
 

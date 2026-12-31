@@ -7,6 +7,7 @@ import GlassSelect from '@/cms-glass/GlassSelect';
 import { startCall } from '@/components/Calls/CallCenter';
 import StaffLayout from '@/components/Layout/StaffLayout';
 import MessageSearch from '@/components/MessageSearch';
+import { Fold } from '@/components/UI/Fold';
 import useEchoReady from '@/hooks/useEchoReady';
 import { ask } from '@/lib/ask';
 
@@ -61,10 +62,10 @@ function CallButtons({ people }: { people: { id: number; name: string }[] }) {
     return (
         <div className="my-3 space-y-3 text-xs">
             {choosing && (
-                <details>
-                    <summary className="cursor-pointer">
-                        Choose up to three to call ({chosen.length})
-                    </summary>
+                <Fold
+                    summary={<>Choose up to three to call ({chosen.length})</>}
+                    summaryClassName="cursor-pointer"
+                >
                     {people.map((p) => (
                         <label key={p.id} className="mr-3 inline-flex gap-1">
                             <input
@@ -86,7 +87,7 @@ function CallButtons({ people }: { people: { id: number; name: string }[] }) {
                             {p.name}
                         </label>
                     ))}
-                </details>
+                </Fold>
             )}
             <div className="flex gap-3 font-bold text-cyan-700 dark:text-cyan-400">
                 {[false, true].map((video) => (
@@ -216,10 +217,10 @@ export default function StaffChat({
                         ))}
                     </ul>
                     {is_team_leader && (
-                        <details>
-                            <summary className="cursor-pointer font-bold">
-                                New group
-                            </summary>
+                        <Fold
+                            summary="New group"
+                            summaryClassName="cursor-pointer font-bold"
+                        >
                             <div className="mt-2 space-y-2">
                                 <input
                                     aria-label="Group name"
@@ -267,16 +268,16 @@ export default function StaffChat({
                                     Create
                                 </button>
                             </div>
-                        </details>
+                        </Fold>
                     )}
                     <Link href="/staff/call-check" className={QUIET_SMALL}>
                         Check my computer for calls
                     </Link>
                     {calls.length > 0 && (
-                        <details>
-                            <summary className="cursor-pointer font-bold">
-                                Recent calls
-                            </summary>
+                        <Fold
+                            summary="Recent calls"
+                            summaryClassName="cursor-pointer font-bold"
+                        >
                             <ul className="mt-1 space-y-1 text-xs">
                                 {calls.map((c) => (
                                     <li key={c.id}>
@@ -287,7 +288,7 @@ export default function StaffChat({
                                     </li>
                                 ))}
                             </ul>
-                        </details>
+                        </Fold>
                     )}
                 </aside>
 

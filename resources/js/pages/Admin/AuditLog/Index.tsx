@@ -5,6 +5,7 @@ import { QUIET } from '@/cms-glass/buttons';
 import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { Fold } from '@/components/UI/Fold';
 import adminRoutes from '@/routes/admin';
 
 const INPUT =
@@ -90,12 +91,20 @@ export default function AuditLogIndex({
                 )}
                 {entries.map((e) => (
                     <li key={e.id} className="py-2">
-                        <details>
-                            <summary className="cursor-pointer">
-                                <span className="text-zinc-500">{e.at}</span>{' '}
-                                <strong className="text-white">{e.who}</strong>{' '}
-                                {e.action} {e.record}
-                            </summary>
+                        <Fold
+                            summary={
+                                <>
+                                    <span className="text-zinc-500">
+                                        {e.at}
+                                    </span>{' '}
+                                    <strong className="text-white">
+                                        {e.who}
+                                    </strong>{' '}
+                                    {e.action} {e.record}
+                                </>
+                            }
+                            summaryClassName="cursor-pointer"
+                        >
                             <ul className="mt-1 pl-4 text-xs text-zinc-400">
                                 {e.reason && (
                                     <li className="break-words">
@@ -108,7 +117,7 @@ export default function AuditLogIndex({
                                     </li>
                                 ))}
                             </ul>
-                        </details>
+                        </Fold>
                     </li>
                 ))}
             </ul>

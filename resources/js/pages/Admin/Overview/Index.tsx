@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { QUIET_SMALL } from '@/cms-glass/buttons';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { Fold } from '@/components/UI/Fold';
 import adminRoutes from '@/routes/admin';
 
 interface Props {
@@ -42,10 +43,11 @@ export default function Overview({ figures, waiting, hidden = [] }: Props) {
                     ))}
             </ul>
 
-            <details className="text-xs">
-                <summary className="cursor-pointer text-zinc-500">
-                    Choose what to show
-                </summary>
+            <Fold
+                className="text-xs"
+                summary="Choose what to show"
+                summaryClassName="cursor-pointer text-zinc-500"
+            >
                 <div className="mt-2 flex flex-wrap gap-3">
                     {figures.map((f) => (
                         <label
@@ -73,7 +75,7 @@ export default function Overview({ figures, waiting, hidden = [] }: Props) {
                         </label>
                     ))}
                 </div>
-            </details>
+            </Fold>
 
             <div className={CARD}>
                 <h2 className="mb-2 text-lg font-bold text-white">

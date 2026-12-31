@@ -6,6 +6,7 @@ import {
     CARD_TITLE,
     SECONDARY_BUTTON,
 } from '@/components/Admin/Leads/ui';
+import { Fold } from '@/components/UI/Fold';
 import { formatDateTime } from '@/lib/leadColors';
 import consentRoutes from '@/routes/admin/leads/consents';
 
@@ -89,10 +90,11 @@ export default function ConsentCard({ lead }: { lead: LeadDetail }) {
                 })}
             </div>
             {lead.consents.history.length > 0 && (
-                <details className="mt-3">
-                    <summary className="cursor-pointer text-xs text-zinc-400 hover:text-white">
-                        History ({lead.consents.history.length})
-                    </summary>
+                <Fold
+                    className="mt-3"
+                    summary={<>History ({lead.consents.history.length})</>}
+                    summaryClassName="cursor-pointer text-xs text-zinc-400 hover:text-white"
+                >
                     <ul className="mt-2 space-y-1.5">
                         {lead.consents.history.map((event, i) => (
                             <li key={i} className="text-xs text-zinc-400">
@@ -116,7 +118,7 @@ export default function ConsentCard({ lead }: { lead: LeadDetail }) {
                             </li>
                         ))}
                     </ul>
-                </details>
+                </Fold>
             )}
         </div>
     );

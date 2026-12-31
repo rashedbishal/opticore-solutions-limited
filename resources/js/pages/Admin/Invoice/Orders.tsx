@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { Fold } from '@/components/UI/Fold';
 import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
 
@@ -64,10 +65,10 @@ function OrderCard({ order }: { order: Order }) {
                     Refund {r.text}
                 </p>
             ))}
-            <details>
-                <summary className="cursor-pointer text-cyan-300">
-                    Cancel, refund or pause
-                </summary>
+            <Fold
+                summary="Cancel, refund or pause"
+                summaryClassName="cursor-pointer text-cyan-300"
+            >
                 <div className="mt-2 space-y-2">
                     <input
                         aria-label="Reason"
@@ -150,7 +151,7 @@ function OrderCard({ order }: { order: Order }) {
                         )}
                     </div>
                 </div>
-            </details>
+            </Fold>
         </li>
     );
 }

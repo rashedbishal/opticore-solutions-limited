@@ -5,6 +5,7 @@ import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { Fold } from '@/components/UI/Fold';
 import { askDelete } from '@/lib/ask';
 import { ask } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -145,10 +146,11 @@ function CompanyRow({
                     </label>
                 ))}
             </span>
-            <details className="w-full text-xs">
-                <summary className="cursor-pointer text-zinc-500">
-                    Duplicate? Merge into another company
-                </summary>
+            <Fold
+                className="w-full text-xs"
+                summary="Duplicate? Merge into another company"
+                summaryClassName="cursor-pointer text-zinc-500"
+            >
                 <div className="mt-2 flex flex-wrap gap-2">
                     <GlassSelect
                         aria-label={`Keep which company instead of ${company.name}`}
@@ -193,7 +195,7 @@ function CompanyRow({
                         Merge
                     </button>
                 </div>
-            </details>
+            </Fold>
             <GlassSelect
                 aria-label={`Who looks after ${company.name}`}
                 value={company.counselor_id ?? ''}
@@ -304,8 +306,11 @@ export default function Companies({
                 </button>
             </form>
 
-            <details className={CARD}>
-                <summary className="cursor-pointer">Industry list</summary>
+            <Fold
+                className={CARD}
+                summary="Industry list"
+                summaryClassName="cursor-pointer"
+            >
                 <div className="mt-2 flex flex-wrap gap-2">
                     {industries.map((i) => (
                         <button
@@ -348,7 +353,7 @@ export default function Companies({
                         Add
                     </button>
                 </div>
-            </details>
+            </Fold>
 
             <ul className="space-y-2">
                 {companies.map((c) => (

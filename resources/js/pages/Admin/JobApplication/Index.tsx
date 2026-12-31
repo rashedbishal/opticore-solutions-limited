@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { QUIET_SMALL } from '@/cms-glass/buttons';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
+import Reveal from '@/components/Admin/Reveal';
 import { DeleteAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
@@ -64,7 +65,7 @@ function ApplicationNotes({ application }: { application: JobApplication }) {
             >
                 {open ? 'Hide notes' : application.notes ? 'Notes ●' : 'Notes'}
             </button>
-            {open && (
+            <Reveal open={open}>
                 <div className="mt-2 flex flex-col gap-2">
                     <textarea
                         aria-label={`Private notes about ${application.name}`}
@@ -90,7 +91,7 @@ function ApplicationNotes({ application }: { application: JobApplication }) {
                         Save notes
                     </button>
                 </div>
-            )}
+            </Reveal>
         </div>
     );
 }

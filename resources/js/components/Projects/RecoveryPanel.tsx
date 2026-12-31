@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
+import Reveal from '@/components/Admin/Reveal';
 import adminRoutes from '@/routes/admin';
 
 const routes = adminRoutes.projects.recovery;
@@ -167,157 +168,160 @@ export default function RecoveryPanel({
 
     return (
         <div className={`${CARD} space-y-3`}>
-            <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-bold text-white">Recovery plan</h2>
-                {canWrite && !waiting && (
-                    <button
-                        type="button"
-                        className={`${BUTTON} ml-auto`}
-                        onClick={() => setOpen(!open)}
-                    >
-                        {open ? 'Close' : 'Write a recovery plan'}
-                    </button>
-                )}
-            </div>
-            {open && !waiting && (
-                <div className="space-y-2">
-                    <textarea
-                        aria-label="What went wrong, and what is the plan?"
-                        className={`${INPUT} w-full`}
-                        rows={3}
-                        placeholder="What went wrong, and what is the plan?"
-                        value={cause}
-                        onChange={(e) => setCause(e.target.value)}
-                    />
-                    <div className="flex flex-wrap gap-2">
-                        <label className="flex items-center gap-2 text-sm text-zinc-300">
-                            New target date
-                            <GlassDate
-                                type="date"
-                                className={INPUT}
-                                value={target}
-                                onChange={(e) => setTarget(e.target.value)}
-                            />
-                        </label>
-                        <input
-                            aria-label="Extra cost"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            className={`${INPUT} w-36`}
-                            placeholder="Extra cost"
-                            value={cost}
-                            onChange={(e) => setCost(e.target.value)}
+            <div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-bold text-white">Recovery plan</h2>
+                    {canWrite && !waiting && (
+                        <button
+                            type="button"
+                            className={`${BUTTON} ml-auto`}
+                            onClick={() => setOpen(!open)}
+                        >
+                            {open ? 'Close' : 'Write a recovery plan'}
+                        </button>
+                    )}
+                </div>
+                <Reveal open={open && !waiting}>
+                    <div className="space-y-2 pt-3">
+                        <textarea
+                            aria-label="What went wrong, and what is the plan?"
+                            className={`${INPUT} w-full`}
+                            rows={3}
+                            placeholder="What went wrong, and what is the plan?"
+                            value={cause}
+                            onChange={(e) => setCause(e.target.value)}
                         />
-                        <input
-                            aria-label="Extra hours"
-                            type="number"
-                            min="0"
-                            step="0.25"
-                            className={`${INPUT} w-36`}
-                            placeholder="Extra hours"
-                            value={hours}
-                            onChange={(e) => setHours(e.target.value)}
-                        />
-                    </div>
-                    {rows.map((r, i) => (
-                        <div key={i} className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2">
+                            <label className="flex items-center gap-2 text-sm text-zinc-300">
+                                New target date
+                                <GlassDate
+                                    type="date"
+                                    className={INPUT}
+                                    value={target}
+                                    onChange={(e) => setTarget(e.target.value)}
+                                />
+                            </label>
                             <input
-                                aria-label="Action"
-                                className={`${INPUT} min-w-56 flex-1`}
-                                placeholder="Action"
-                                value={r.title}
-                                onChange={(e) =>
-                                    patch(i, { title: e.target.value })
-                                }
+                                aria-label="Extra cost"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                className={`${INPUT} w-36`}
+                                placeholder="Extra cost"
+                                value={cost}
+                                onChange={(e) => setCost(e.target.value)}
                             />
-                            <GlassSelect
-                                value={r.owner}
-                                aria-label="Owner"
-                                onChange={(e) =>
-                                    patch(i, { owner: e.target.value })
-                                }
-                            >
-                                <option value="">No owner</option>
-                                {employees.map((p) => (
-                                    <option key={p.id} value={p.id}>
-                                        {p.name}
-                                    </option>
-                                ))}
-                            </GlassSelect>
-                            <GlassDate
-                                type="date"
-                                className={INPUT}
-                                aria-label="Action due date"
-                                value={r.due}
-                                onChange={(e) =>
-                                    patch(i, { due: e.target.value })
-                                }
+                            <input
+                                aria-label="Extra hours"
+                                type="number"
+                                min="0"
+                                step="0.25"
+                                className={`${INPUT} w-36`}
+                                placeholder="Extra hours"
+                                value={hours}
+                                onChange={(e) => setHours(e.target.value)}
                             />
                         </div>
-                    ))}
-                    <div className="flex gap-2">
-                        <button
-                            type="button"
-                            className={BUTTON}
-                            onClick={() =>
-                                setRows([
-                                    ...rows,
-                                    { title: '', owner: '', due: '' },
-                                ])
-                            }
-                        >
-                            Add action
-                        </button>
-                        <button
-                            type="button"
-                            className={BUTTON}
-                            disabled={!ready}
-                            onClick={() =>
-                                router.post(
-                                    routes.store.url(projectId),
-                                    {
-                                        cause,
-                                        new_target_on: target || null,
-                                        extra_cost: cost || null,
-                                        extra_hours: hours || null,
-                                        actions: rows
-                                            .filter(
-                                                (r) => r.title.trim() !== '',
-                                            )
-                                            .map((r) => ({
-                                                title: r.title,
-                                                owner_employee_id: r.owner
-                                                    ? Number(r.owner)
-                                                    : null,
-                                                due_on: r.due || null,
-                                            })),
-                                    },
-                                    {
-                                        preserveScroll: true,
-                                        onSuccess: () => {
-                                            setOpen(false);
-                                            setCause('');
-                                            setTarget('');
-                                            setCost('');
-                                            setHours('');
-                                            setRows([
-                                                {
-                                                    title: '',
-                                                    owner: '',
-                                                    due: '',
-                                                },
-                                            ]);
+                        {rows.map((r, i) => (
+                            <div key={i} className="flex flex-wrap gap-2">
+                                <input
+                                    aria-label="Action"
+                                    className={`${INPUT} min-w-56 flex-1`}
+                                    placeholder="Action"
+                                    value={r.title}
+                                    onChange={(e) =>
+                                        patch(i, { title: e.target.value })
+                                    }
+                                />
+                                <GlassSelect
+                                    value={r.owner}
+                                    aria-label="Owner"
+                                    onChange={(e) =>
+                                        patch(i, { owner: e.target.value })
+                                    }
+                                >
+                                    <option value="">No owner</option>
+                                    {employees.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name}
+                                        </option>
+                                    ))}
+                                </GlassSelect>
+                                <GlassDate
+                                    type="date"
+                                    className={INPUT}
+                                    aria-label="Action due date"
+                                    value={r.due}
+                                    onChange={(e) =>
+                                        patch(i, { due: e.target.value })
+                                    }
+                                />
+                            </div>
+                        ))}
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                className={BUTTON}
+                                onClick={() =>
+                                    setRows([
+                                        ...rows,
+                                        { title: '', owner: '', due: '' },
+                                    ])
+                                }
+                            >
+                                Add action
+                            </button>
+                            <button
+                                type="button"
+                                className={BUTTON}
+                                disabled={!ready}
+                                onClick={() =>
+                                    router.post(
+                                        routes.store.url(projectId),
+                                        {
+                                            cause,
+                                            new_target_on: target || null,
+                                            extra_cost: cost || null,
+                                            extra_hours: hours || null,
+                                            actions: rows
+                                                .filter(
+                                                    (r) =>
+                                                        r.title.trim() !== '',
+                                                )
+                                                .map((r) => ({
+                                                    title: r.title,
+                                                    owner_employee_id: r.owner
+                                                        ? Number(r.owner)
+                                                        : null,
+                                                    due_on: r.due || null,
+                                                })),
                                         },
-                                    },
-                                )
-                            }
-                        >
-                            Send for approval
-                        </button>
+                                        {
+                                            preserveScroll: true,
+                                            onSuccess: () => {
+                                                setOpen(false);
+                                                setCause('');
+                                                setTarget('');
+                                                setCost('');
+                                                setHours('');
+                                                setRows([
+                                                    {
+                                                        title: '',
+                                                        owner: '',
+                                                        due: '',
+                                                    },
+                                                ]);
+                                            },
+                                        },
+                                    )
+                                }
+                            >
+                                Send for approval
+                            </button>
+                        </div>
                     </div>
-                </div>
-            )}
+                </Reveal>
+            </div>
             {plans.length === 0 ? (
                 <p className="text-sm text-zinc-400">No recovery plans yet.</p>
             ) : (
