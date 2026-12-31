@@ -148,7 +148,9 @@
     .gd-sheet
         :is(.gd-cell, .gd-tool, .gd-title, .gd-action):hover:not(
             :disabled,
-            [aria-disabled='true']
+            [aria-disabled='true'],
+            [aria-pressed='true'],
+            [aria-selected='true']
         ) {
         background: rgba(255, 255, 255, 0.6);
         box-shadow:
