@@ -192,57 +192,6 @@ export default defineConfig(({ command, mode }) => {
                                         return 'vendor-three';
                                     }
 
-                                    // The blog's rich text editor (only the blog pages use it), in layers so that no
-                                    // one file is large. A layer may import only the ones above it here: a circle
-                                    // between two of these files breaks the editor in the built site only.
-                                    if (
-                                        /node_modules\/(prosemirror-(model|transform|state)|orderedmap)\//.test(
-                                            id,
-                                        )
-                                    ) {
-                                        return 'vendor-editor-base';
-                                    }
-
-                                    if (
-                                        /node_modules\/(prosemirror-view|rope-sequence|w3c-keyname)\//.test(
-                                            id,
-                                        )
-                                    ) {
-                                        return 'vendor-editor-view';
-                                    }
-
-                                    if (
-                                        id.includes('node_modules/prosemirror-')
-                                    ) {
-                                        return 'vendor-editor-plugins';
-                                    }
-
-                                    if (
-                                        /node_modules\/@tiptap\/(core|pm)\//.test(
-                                            id,
-                                        )
-                                    ) {
-                                        return 'vendor-editor-core';
-                                    }
-
-                                    if (
-                                        /node_modules\/(@tiptap|linkifyjs)\//.test(
-                                            id,
-                                        )
-                                    ) {
-                                        return 'vendor-editor';
-                                    }
-
-                                    // Small libraries the editor shares with others, in a file of their own: left
-                                    // in a page's file, the editor's file would import that page back (a circle).
-                                    if (
-                                        /node_modules\/(@floating-ui|use-sync-external-store|fast-equals)\//.test(
-                                            id,
-                                        )
-                                    ) {
-                                        return 'vendor-shared-ui';
-                                    }
-
                                     // Only the pages that scroll-pin need it, so it stays out of the shared chunk.
                                     if (
                                         id.includes(
