@@ -49,6 +49,17 @@ class HandleInertiaRequests extends Middleware
         'gpay/*',
         'offer/*',
         'orders/*',
+        // the client portal's other pages (signed-in only, nothing for a search engine): they use the portal's glass
+        // layout, which reads the window while rendering, so rendering them on the server only ever failed
+        'invoices',
+        'invoices/*',
+        'meetings',
+        'quotations',
+        'quotations/*',
+        'order-drafts',
+        'order-drafts/*',
+        'order-requests',
+        'order-requests/*',
         // the client's project room: its chat panel reads the browser's address while rendering, which crashed server rendering
         'projects',
         'projects/*',
