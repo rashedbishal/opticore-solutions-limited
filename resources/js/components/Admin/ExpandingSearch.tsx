@@ -55,7 +55,11 @@ export default function ExpandingSearch({
     };
 
     return (
-        <div className="relative inline-flex h-10 shrink-0 items-center">
+        <div
+            data-expanding-search
+            data-open={open}
+            className="relative inline-flex h-10 shrink-0 items-center"
+        >
             <input
                 ref={input}
                 type="search"
@@ -85,7 +89,7 @@ export default function ExpandingSearch({
                 }}
                 className={`h-10 [appearance:textfield] rounded-full border-0 py-0 text-sm text-[#151a28] outline-none [&::-webkit-search-cancel-button]:hidden ${
                     open
-                        ? 'w-[min(280px,calc(100vw-11rem))] cursor-text'
+                        ? 'w-[min(280px,calc(100vw-7rem))] cursor-text'
                         : 'w-10 cursor-pointer text-transparent caret-transparent'
                 }`}
             />

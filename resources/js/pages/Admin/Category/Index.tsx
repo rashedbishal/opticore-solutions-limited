@@ -166,7 +166,10 @@ export default function CategoryIndex({
                                                 {category.label}
                                             </p>
                                             {category.description && (
-                                                <p className="line-clamp-1 text-sm leading-5 text-zinc-500">
+                                                <p
+                                                    data-card-hide
+                                                    className="line-clamp-1 text-sm leading-5 text-zinc-500"
+                                                >
                                                     {category.description}
                                                 </p>
                                             )}
