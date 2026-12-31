@@ -103,7 +103,7 @@ void main() {
   // would get grey bands down both of its sides; for a piece as short as a field this is exactly as before)
   float tall = max(uHalf.y - h, 0.0);
   float below = smoothstep(-h * 0.5 + tall, h * 1.0 + tall, p.y - uBody.y);
-  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45 * uShadowK * (1.0 + 0.8 * uTint.a) * (1.0 + 1.1 * uOutline);   // (a field on a card lifts off it)   // panels cast a gentler shadow; all are light at rest
+  float kindScale = (uKind > 0.5 ? 0.55 : 1.0) * 0.45 * uShadowK * (1.0 + 0.8 * uTint.a) * (1.0 + 1.1 * uOutline) * (uKind > 0.5 ? 1.0 + 0.9 * clamp(uHaze, 0.0, 1.0) : 1.0);   // (a field on a card lifts off it)   // panels cast a gentler shadow; all are light at rest
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (h * h * 0.02))) * below * (1.0 - inside) * kindScale;
 
@@ -166,7 +166,7 @@ void main() {
     behind = sum / 12.0;
   }
   // a hazy card: the waves behind it are not seen at all, only an even soft light (a panel is not blurred above)
-  if (uOverlay < 0.5) behind = mix(behind, vec3(0.93, 0.94, 0.97), clamp(uHaze * 0.5, 0.0, 1.0));
+  if (uOverlay < 0.5) behind = mix(behind, vec3(0.78, 0.795, 0.865), clamp(uHaze * 0.5, 0.0, 1.0));
   if (uSceneOn > 0.5 && uOverlay < 0.5 && uFrost < 0.5) {
     // the lens bends what lies under it (text, icons, colours), sharp, at the same bent coordinates as the waves
     // what lies under glass is soft, as in Apple's clip: the text beneath is seen blurred, never sharp
@@ -272,7 +272,7 @@ void main() {
   float shadow = ((0.11 + 0.04 * lift) * exp(-sd * sd / (spread * spread))
                 + 0.05 * exp(-cd * cd / (hs * hs * 0.02))) * below * (1.0 - inside)
                * mix(1.0, 0.72, smoothstep(30.0, 60.0, hs))
-               * mix(0.45, 1.0, uOverlay);
+               * mix(0.45, 1.0, uOverlay) * (1.0 + 0.9 * clamp(uHaze, 0.0, 1.0));
 
   float waveLit = 0.0;
   if (abs(d) < 40.0 && uOverlay < 0.5) {
@@ -346,7 +346,8 @@ void main() {
   // (a hazy card sees the well blurred copy too, as a modal does, and then only an even soft tone: no wave shows)
   vec3 col = (uOverlay > 0.5 || uHaze > 0.0) ? texture2D(uSoft, uvp(s)).rgb : texture2D(uW, uvp(s)).rgb;
   col = clamp(mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.15), 0.0, 1.0);
-  col = mix(col, vec3(0.93, 0.94, 0.97), clamp(uHaze * 0.45, 0.0, 0.92));
+  // the tone of a modal's pane: frosted grey-lavender glass (the white fill below lightens it)
+  col = mix(col, vec3(0.78, 0.795, 0.865), clamp(uHaze * 0.45, 0.0, 0.92));
   col = mix(col, vec3(1.0), min(uMilk * 0.74, 0.96));
   if (uSceneOn > 0.5 && uOverlay < 0.5 && uFrost < 0.5) {
     // the lens magnifies the middle and bends the rim: what lies under the piece is seen through it, sharp

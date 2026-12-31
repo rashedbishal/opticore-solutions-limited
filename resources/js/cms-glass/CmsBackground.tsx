@@ -1,4 +1,5 @@
 import '../../css/cms-glass.css';
+import { router } from '@inertiajs/react';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import GlassEngine from './GlassEngine';
@@ -116,7 +117,32 @@ export default function CmsBackground({
         if (engine) {
             engine.start();
 
-            return () => engine.destroy();
+            // A page switch: the lenses must not show the old page's text (or the new cards' own) while the new
+            // page is being read (see GlassEngine.holdScene / pageSwitched).
+            // (the whole address, query included: turning the page of a table or changing a filter replaces the rows too;
+            // a refresh of the same address, such as a poll, does not hold anything)
+            let address = window.location.pathname + window.location.search;
+            const offStart = router.on('start', (event) => {
+                const { pathname, search } = event.detail.visit.url;
+
+                if (pathname + search !== address) {
+                    engine.holdScene();
+                }
+            });
+            const offNavigate = router.on('navigate', (event) => {
+                const next = event.detail.page.url;
+
+                if (next !== address) {
+                    address = next;
+                    engine.pageSwitched();
+                }
+            });
+
+            return () => {
+                offStart();
+                offNavigate();
+                engine.destroy();
+            };
         }
 
         // WebGL could not start the shared layer: a fresh canvas for the plain waves

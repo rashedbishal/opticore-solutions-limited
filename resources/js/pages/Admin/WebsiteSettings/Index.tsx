@@ -186,6 +186,7 @@ export default function WebsiteSettingsIndex({
                         <button
                             type="button"
                             role="switch"
+                            data-glass
                             aria-checked={showReviews}
                             onClick={() =>
                                 router.put(

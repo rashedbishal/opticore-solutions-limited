@@ -69,11 +69,13 @@ export default function InvoiceIndex({
                                 ? { query: { status: filter.value } }
                                 : {},
                         )}
-                        className={`rounded-full border px-3 py-1 text-xs ${
-                            (status ?? '') === filter.value
-                                ? 'border-violet-400/60 bg-violet-500/20 text-white'
-                                : 'border-white/10 text-zinc-400 hover:text-white'
-                        }`}
+                        aria-current={
+                            (status ?? '') === filter.value ? 'true' : undefined
+                        }
+                        data-chosen={
+                            (status ?? '') === filter.value || undefined
+                        }
+                        className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400 hover:text-white"
                     >
                         {filter.label}
                     </Link>

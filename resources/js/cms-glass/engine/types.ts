@@ -61,6 +61,9 @@ export type Item = {
     leaveK?: number;
     /** the colour (0..1 rgb and strength) a primary or destructive control is tinted with, from --gl-tint */
     tint?: [number, number, number, number];
+    /** where the tint is heading (1 on, 0 off) and how far it has got: the colour fades in and out */
+    tintGoal?: number;
+    tintK?: number;
     /** Light/dark: 1 when the ground under a small control is dark (the glass and its text turn dark), eased */
     flip?: number;
     flipTarget?: number;

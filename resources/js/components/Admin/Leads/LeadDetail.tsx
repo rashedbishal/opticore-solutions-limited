@@ -1098,11 +1098,9 @@ function MessageCard({ lead }: { lead: LeadDetailData }) {
                                     onClick={() =>
                                         setFormatted(label === 'Formatted')
                                     }
-                                    className={`rounded-md px-2.5 py-1 transition-colors ${
-                                        active
-                                            ? 'bg-violet-500/20 text-violet-100'
-                                            : 'text-zinc-500 hover:text-zinc-200'
-                                    }`}
+                                    aria-pressed={active}
+                                    data-chosen={active || undefined}
+                                    className="rounded-md px-2.5 py-1 text-zinc-500 transition-colors hover:text-zinc-200"
                                 >
                                     {label}
                                 </button>

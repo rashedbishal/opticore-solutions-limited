@@ -452,11 +452,9 @@ export default function ApplicationLog({
                             <button
                                 type="button"
                                 onClick={() => visit({ level: null })}
-                                className={`rounded-full border px-3 py-1 font-mono text-xs ${
-                                    level === null
-                                        ? 'border-violet-400/50 bg-violet-500/15 text-white'
-                                        : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
-                                }`}
+                                aria-pressed={level === null}
+                                data-chosen={level === null || undefined}
+                                className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-xs text-zinc-400 hover:text-white"
                             >
                                 All · {matches}
                             </button>
@@ -465,11 +463,9 @@ export default function ApplicationLog({
                                     key={name}
                                     type="button"
                                     onClick={() => visit({ level: name })}
-                                    className={`rounded-full border px-3 py-1 font-mono text-xs uppercase ${levelStyle(name)} ${
-                                        level === name
-                                            ? 'ring-1 ring-violet-400/60'
-                                            : 'opacity-70 hover:opacity-100'
-                                    }`}
+                                    aria-pressed={level === name}
+                                    data-chosen={level === name || undefined}
+                                    className={`rounded-full border px-3 py-1 font-mono text-xs uppercase ${levelStyle(name)}`}
                                 >
                                     {name} · {levels[name]}
                                 </button>

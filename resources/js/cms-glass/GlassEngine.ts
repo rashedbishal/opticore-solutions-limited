@@ -49,6 +49,13 @@ export default class GlassEngine {
     private dirty = true;
     private observer!: MutationObserver;
     private scanTimer = 0;
+    /**
+     * While a page is being switched (and for a moment after the engine starts), the glass lenses do not refract the
+     * text under them: the scene they read from is still the old page's, or the new cards' own text taken for page
+     * text, and a lens showed it as slices of the old page's words, or as a second, bolder copy of a card's words.
+     * The page's own text is untouched; only what is seen through the glass waits until the new page is read.
+     */
+    private sceneHoldUntil = 0;
     private pointer = { x: 800, y: 450, s: 0 };
     private target = { x: 800, y: 450, s: 0 };
     private cursor = { x: -9999, y: -9999, down: false };
@@ -392,6 +399,31 @@ export default class GlassEngine {
             // the page changed: what lies under the glass has to be read again
             this.markStale();
 
+            // A large block of content came or went (a tab or view switched, a table's rows replaced, a section opened):
+            // for a moment the lenses would show the text that was there before, so they wait until it has been read.
+            if (!this.overlay && this.bigSwap(mutations)) {
+                this.sceneHoldUntil = Math.max(
+                    this.sceneHoldUntil,
+                    performance.now() + 450,
+                );
+            }
+
+            // a tab or filter was chosen: its tint starts to fade in at once, not after the usual short wait
+            if (
+                !this.overlay &&
+                mutations.some(
+                    (m) =>
+                        m.type === 'attributes' &&
+                        (m.attributeName === 'data-chosen' ||
+                            m.attributeName === 'data-state'),
+                )
+            ) {
+                clearTimeout(this.scanTimer);
+                this.scan();
+
+                return;
+            }
+
             // a modal that has just been added is picked up at once, before it is first painted, so it can
             // start as a small bead and bloom instead of flashing at full size
             if (
@@ -415,7 +447,64 @@ export default class GlassEngine {
         this.ok = true;
     }
 
+    /** Whether these changes added or removed a lot of the page (about thirty elements or more, counting what is inside). */
+    private bigSwap(mutations: MutationRecord[]): boolean {
+        let count = 0;
+
+        for (const m of mutations) {
+            if (m.type !== 'childList') {
+                continue;
+            }
+
+            for (const list of [m.addedNodes, m.removedNodes]) {
+                for (const node of Array.from(list)) {
+                    if (node instanceof Element) {
+                        count += 1 + node.querySelectorAll('*').length;
+
+                        if (count >= 30) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** A page switch has begun (a visit to another address): hold the lens scene until it has arrived and been read. */
+    holdScene(ms = 3000) {
+        this.sceneHoldUntil = Math.max(
+            this.sceneHoldUntil,
+            performance.now() + ms,
+        );
+        this.dirty = true;
+    }
+
+    /**
+     * The new page is in. The old page's marks are thrown away, the glass pieces are found again at once, the page
+     * is read again, and the lenses stay off a little longer, until that has happened.
+     */
+    pageSwitched() {
+        this.pageSpots = undefined;
+
+        for (const item of this.items) {
+            item.spots = undefined;
+        }
+
+        this.markStale();
+        // (React has just drawn the page: look once it is on screen)
+        requestAnimationFrame(() => {
+            clearTimeout(this.scanTimer);
+            this.scan();
+            this.markStale();
+        });
+        this.sceneHoldUntil = performance.now() + 650;
+        this.dirty = true;
+    }
+
     start() {
+        this.sceneHoldUntil = performance.now() + 600;
         this.resize();
         this.scan();
 
@@ -428,7 +517,14 @@ export default class GlassEngine {
             subtree: true,
             attributes: true,
             // ('open': a collapsible section opening or closing shows or hides the glass pieces inside it)
-            attributeFilter: ['class', 'disabled', 'hidden', 'open'],
+            attributeFilter: [
+                'class',
+                'disabled',
+                'hidden',
+                'open',
+                'data-chosen',
+                'data-state',
+            ],
         });
 
         const on = (
@@ -2340,10 +2436,18 @@ export default class GlassEngine {
             item.kind = kind;
             item.radius = radius;
             const tv = cs.getPropertyValue('--gl-tint').trim().split(/\s+/);
-            item.tint =
-                tv.length === 3 && tv.every((n) => n !== '' && !isNaN(+n))
-                    ? [+tv[0] / 255, +tv[1] / 255, +tv[2] / 255, 0.92]
-                    : undefined;
+
+            // The tint fades in and out (see tintK where it is drawn): a chosen tab turns blue smoothly. When the tint is
+            // taken away its colour is kept, so it can fade out instead of vanishing.
+            if (tv.length === 3 && tv.every((n) => n !== '' && !isNaN(+n))) {
+                item.tint = [+tv[0] / 255, +tv[1] / 255, +tv[2] / 255, 0.92];
+                item.tintGoal = 1;
+            } else {
+                item.tintGoal = 0;
+            }
+
+            // (a piece seen for the first time shows its tint at once: only a change is faded)
+            item.tintK ??= item.tintGoal;
             item.clips = clips;
             // Cards, table panels and modals behave like the demo's modal sheet. Page-level wrappers, bars that
             // stay in place (sidebar, top bar) and small chips do not.
@@ -2381,15 +2485,16 @@ export default class GlassEngine {
 
             // a table card keeps its milky fill as it was (1); any other card is hazier and lighter (0.6): frosted and
             // cloudy but still seen through (the project lead, 2026-12-31)
-            item.milk = tableCard ? 1 : 0.6;
-            item.haze = tableCard ? 0 : 2.2;
+            item.milk = 0.6;
+            item.haze = 2.2;
             item.tableCard = tableCard;
 
             // A field or button inside a hazy card is glass over the card, so it must see the card's tone: left alone
             // it looked through the card at the dark page behind and came out as a grey pill.
             item.inCard = false;
 
-            if (kind === 'ctl' && !this.overlay) {
+            // (a coloured button, the blue tick for example, keeps its own colour: a white wash would pale it)
+            if (kind === 'ctl' && !this.overlay && !item.tintGoal) {
                 for (
                     let a = el.parentElement;
                     a && a !== this.root;
@@ -2397,11 +2502,11 @@ export default class GlassEngine {
                 ) {
                     const up = this.lookup.get(a);
 
-                    if (up?.solid && !up.tableCard) {
+                    if (up?.solid) {
                         item.inCard = true;
                         // white like paper, with a fine edge line and a lift (uOutline): seen on the card without a
                         // grey fill that would look like the waves
-                        item.milk = 1;
+                        item.milk = 0.75;
                         break;
                     }
                 }
@@ -3380,7 +3485,11 @@ export default class GlassEngine {
             // what lies under this piece is drawn sharp and bent by its lens (a few pieces at most per frame)
             let lens = false;
 
-            if (!this.overlay && lensBudget > 0) {
+            if (
+                !this.overlay &&
+                lensBudget > 0 &&
+                performance.now() >= this.sceneHoldUntil
+            ) {
                 const under = this.underPiece(item, r, ordered, oi);
 
                 if (under.items.length > 0 || under.page) {
@@ -3519,7 +3628,8 @@ export default class GlassEngine {
             // at rest the plain rounded box is enough, and much cheaper
             gl.uniform1f(g.u.uDeform, droplet && (awake || dom.on) ? 1 : 0);
             gl.uniform1f(g.u.uFade, this.leaveFade);
-            gl.uniform1f(g.u.uFrost, this.a11y.frost || item.solid ? 1 : 0);
+            // (only the system's Reduce Transparency: a table card used to get a frost layer of its own, which made it white)
+            gl.uniform1f(g.u.uFrost, this.a11y.frost ? 1 : 0);
             gl.uniform1f(
                 g.u.uMilk,
                 item.solid || item.inCard ? (item.milk ?? 1) : 0,
@@ -3617,12 +3727,27 @@ export default class GlassEngine {
 
             gl.uniform1f(g.u.uFlip, flipNext);
             const tn = item.tint;
+            // the tint's strength moves toward its goal (about a quarter of a second): no sudden pop of colour
+            const tintGoal = item.tintGoal ?? (tn ? 1 : 0);
+            let tintK = item.tintK ?? tintGoal;
+
+            if (tintK !== tintGoal) {
+                tintK += (tintGoal - tintK) * Math.min(dt * 9, 1);
+
+                if (Math.abs(tintGoal - tintK) < 0.01) {
+                    tintK = tintGoal;
+                } else {
+                    sawAwake = true;
+                }
+            }
+
+            item.tintK = tintK;
             gl.uniform4f(
                 g.u.uTint,
                 tn ? tn[0] : 0,
                 tn ? tn[1] : 0,
                 tn ? tn[2] : 0,
-                tn ? tn[3] : 0,
+                tn ? tn[3] * tintK : 0,
             );
             gl.uniform1f(g.u.uHiCon, this.a11y.contrast ? 1 : 0);
             gl.uniform3f(

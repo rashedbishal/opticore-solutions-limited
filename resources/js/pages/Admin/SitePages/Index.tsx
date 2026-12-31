@@ -489,7 +489,7 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
                     <div className="space-y-3">
                         <span className={LABEL}>Message paragraphs</span>
                         {data.md.paragraphs.map((paragraph, index) => (
-                            <div key={index} className="flex gap-2">
+                            <div key={index} className="flex items-start gap-2">
                                 <textarea
                                     aria-label={`Paragraph ${index + 1}`}
                                     rows={3}
@@ -509,7 +509,9 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
                                 <button
                                     type="button"
                                     aria-label={`Remove paragraph ${index + 1}`}
-                                    className={QUIET_DANGER}
+                                    data-icon
+                                    data-tone="danger"
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
                                     onClick={() =>
                                         ask(`Paragraph ${index + 1}`, () =>
                                             setMd({
@@ -866,7 +868,7 @@ function LegalForm({
                         <div className="space-y-3">
                             <span className={LABEL}>Paragraphs</span>
                             {section.body.map((paragraph, p) => (
-                                <div key={p} className="flex gap-2">
+                                <div key={p} className="flex items-start gap-2">
                                     <textarea
                                         aria-label={`Section ${index + 1} paragraph ${p + 1}`}
                                         rows={3}
@@ -886,7 +888,9 @@ function LegalForm({
                                     <button
                                         type="button"
                                         aria-label={`Remove paragraph ${p + 1} of section ${index + 1}`}
-                                        className={QUIET_DANGER}
+                                        data-icon
+                                        data-tone="danger"
+                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
                                         onClick={() =>
                                             ask(
                                                 `Paragraph ${p + 1} of ${section.title || `section ${index + 1}`}`,
@@ -989,7 +993,8 @@ export default function SitePagesIndex({ pages }: Props) {
                         id={`tab-${t.key}`}
                         aria-selected={tab === t.key}
                         aria-controls={`panel-${t.key}`}
-                        className={`${QUIET} ${tab === t.key ? 'ring-1 ring-violet-400/60' : 'opacity-70'}`}
+                        data-chosen={tab === t.key || undefined}
+                        className={QUIET}
                         onClick={() => setTab(t.key)}
                     >
                         {t.label}

@@ -8,7 +8,7 @@
     overflow: hidden;
     border-radius: inherit;
     padding: 6px 20px;
-    background: rgb(247, 248, 253);
+    background: rgb(228, 230, 240);
     cursor: progress;
 }
 .cms-skeleton-row {
@@ -17,7 +17,7 @@
     align-items: center;
     gap: 28px;
     height: 48px;
-    border-bottom: 1px solid rgba(60, 64, 100, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
 }
 .cms-skeleton-row:first-child {
     height: 40px;
@@ -28,9 +28,9 @@
     border-radius: 999px;
     background: linear-gradient(
         90deg,
-        rgba(110, 120, 160, 0.12) 25%,
-        rgba(110, 120, 160, 0.26) 50%,
-        rgba(110, 120, 160, 0.12) 75%
+        rgba(255, 255, 255, 0.28) 25%,
+        rgba(255, 255, 255, 0.66) 50%,
+        rgba(255, 255, 255, 0.28) 75%
     );
     background-size: 200% 100%;
     animation: cms-skeleton-shimmer 1.2s ease-in-out infinite;
