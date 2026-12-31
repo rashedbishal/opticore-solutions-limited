@@ -10,7 +10,7 @@
 
 /* room for the sticky header when jumping to a heading or a focused control */
 :root:has(.osd-top) {
-    --jump-room: calc(clamp(2.75rem, 8dvh, 11rem) + 2em);
+    --jump-room: calc(clamp(2.75rem, 8svh, 11rem) + 2em);
     scroll-padding-top: var(--jump-room);
 }
 
@@ -23,7 +23,7 @@
 .osd {
     /* the header's height, the space above it included */
     --header: calc(
-        clamp(2.75rem, 8dvh, 11rem) +
+        clamp(2.75rem, 8svh, 11rem) +
             max(clamp(0.4rem, 1vmin, 0.875rem), env(safe-area-inset-top))
     );
     overflow-x: clip;
@@ -113,7 +113,7 @@
 
 .osd-logo {
     display: flex;
-    height: calc(clamp(2.75rem, 8dvh, 11rem) * 0.66);
+    height: calc(clamp(2.75rem, 8svh, 11rem) * 0.66);
 }
 
 .osd-logo {
@@ -595,6 +595,22 @@
     transition-delay: 0.12s;
 }
 
+/* a phone has no room for both: the logo slides away as the field opens over its place, and back as it closes */
+@media (max-width: 639px) {
+    :is(.osd-top, .osl-head) > :is(.osd-logo, a:first-child) {
+        transition:
+            translate 0.45s var(--ease),
+            opacity 0.3s !important;
+    }
+
+    :is(.osd-top, .osl-head):has(.osd-search[data-open])
+        > :is(.osd-logo, a:first-child) {
+        translate: -110% 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
 .osd-find-bar svg {
     flex: none;
 }
@@ -637,7 +653,7 @@
     top: calc(100% + 0.5em);
     right: 0;
     width: 24em;
-    max-height: max(11em, min(26em, calc(100dvh - 9em)));
+    max-height: max(11em, min(26em, calc(100svh - 9em)));
     overflow-y: auto;
     padding: 0.5em 0.7em 1em;
     border: 1px solid var(--edge);

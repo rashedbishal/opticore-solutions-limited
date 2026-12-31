@@ -200,7 +200,9 @@ export default class GlassEngine {
     ) {
         this.gl = gl;
         this.waveCanvas = waves;
-        this.waveCtx = waves?.getContext('2d', { alpha: false }) ?? null;
+        // not alpha: false: an opaque canvas is black until its first picture (and again after every resize), which
+        // flashed the whole portal dark on load; a clear one shows the still gradient under it (.cms-wave-bg)
+        this.waveCtx = waves?.getContext('2d') ?? null;
         const src = buildWaveSources();
         const waveProg = program(gl, src.vertexSrc, src.fragmentSrc);
         const blitProg = program(gl, VERT, BLIT);

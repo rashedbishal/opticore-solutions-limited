@@ -60,7 +60,6 @@ const GROUPS: { label: string; pages: Page[] }[] = [
             { label: 'Rooms', href: '/staff/rooms', icon: DoorOpen },
             { label: 'Meetings', href: '/staff/meetings', icon: Video },
             { label: 'News', href: '/staff/announcements', icon: Megaphone },
-            { label: 'Alerts', href: '/staff/alerts', icon: Bell },
         ],
     },
     {
@@ -82,6 +81,8 @@ const ALERTS = '/staff/alerts';
 const PAGES = [...GROUPS.flatMap((g) => g.pages), PROFILE];
 // pages reached from other pages, not from the panel: the header still names them
 const ELSEWHERE = [
+    // (the bell in the header opens it)
+    { label: 'Alerts', href: '/staff/alerts' },
     { label: 'My activity', href: '/staff/activity' },
     { label: 'Org chart', href: '/staff/org-chart' },
     { label: 'Call check', href: '/staff/call-check' },
@@ -175,7 +176,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
             : []),
     ];
 
-    const link = (page: Page, badge = 0) => {
+    const link = (page: Page) => {
         const here = page === current;
 
         return (
@@ -188,12 +189,6 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
             >
                 <page.icon className="cms-nav-icon" aria-hidden="true" />
                 <span className="cms-nav-text">{page.label}</span>
-                {badge > 0 && (
-                    <span className="staff-count ml-auto">
-                        {badge}
-                        <span className="sr-only"> new</span>
-                    </span>
-                )}
             </Link>
         );
     };
@@ -296,14 +291,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                         {group.label}
                                     </p>
                                     <div className="space-y-0.5">
-                                        {group.pages.map((page) =>
-                                            link(
-                                                page,
-                                                page.href === ALERTS
-                                                    ? unread
-                                                    : 0,
-                                            ),
-                                        )}
+                                        {group.pages.map((page) => link(page))}
                                     </div>
                                 </div>
                             ))}

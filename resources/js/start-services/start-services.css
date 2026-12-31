@@ -7,19 +7,19 @@
 @font-face {
     font-family: 'OSL Bento SF';
     font-weight: 300 400;
-    font-display: swap;
+    font-display: block;
     src: url('/fonts/sf-pro/regular.woff2') format('woff2');
 }
 @font-face {
     font-family: 'OSL Bento SF';
     font-weight: 500;
-    font-display: swap;
+    font-display: block;
     src: url('/fonts/sf-pro/medium.woff2') format('woff2');
 }
 @font-face {
     font-family: 'OSL Bento SF';
     font-weight: 600 900;
-    font-display: swap;
+    font-display: block;
     src: url('/fonts/sf-pro/bold.woff2') format('woff2');
 }
 
@@ -55,7 +55,7 @@
  * up the header's height.
  */
 .osl-bento > .osl-head {
-    --head: clamp(2.75rem, 8dvh, 11rem);
+    --head: clamp(2.75rem, 8svh, 11rem);
     --top: max(var(--gap), env(safe-area-inset-top));
     position: sticky;
     top: 0;
@@ -76,7 +76,7 @@
 
 .osl-bento > .osl-head + .osl-screen {
     height: calc(
-        100svh - clamp(2.75rem, 8dvh, 11rem) -
+        100svh - clamp(2.75rem, 8svh, 11rem) -
             max(var(--gap), env(safe-area-inset-top))
     );
     padding-top: var(--gap);
@@ -119,7 +119,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    height: clamp(2.75rem, 8dvh, 11rem);
+    height: clamp(2.75rem, 8svh, 11rem);
     padding: 0 clamp(0.25rem, 1vw, 1rem);
     animation: osl-up 0.7s var(--ease) both;
 }

@@ -1,13 +1,23 @@
 @php
     // The CMS (admin panel, staff portal and their security screens) is private: no analytics tag runs there.
     $cmsPage = request()->is('admin', 'admin/*', 'staff', 'staff/*', 'screen/*', 'two-factor/*');
+
+    // Pages with one look, the light one: the CMS, the staff portal, sign-in and the website. The visitor's dark
+    // choice is not applied to them, or they open dark for a moment.
+    $component = $page['component'] ?? '';
+    $lightOnly = (bool) preg_match('#^(Admin/|Staff/|Auth/|Blogs/|(About|Contact|FAQ|Career|PrivacyPolicy|TermsConditions|StartServices|StartServiceDetail|ServiceCheckout|ServiceThankYou)$)#', $component);
+    $cmsShell = (bool) preg_match('#^(Admin|Staff)/(?!.*Login)#', $component);
+
+    // In development a stylesheet asks for the fonts from Vite's address or from the site's own, depending on how it
+    // was loaded, so both are preloaded there. Built, there is only the site's own.
+    $fontHosts = array_unique(['', is_file(public_path('hot')) ? trim((string) file_get_contents(public_path('hot'))) : '']);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['cms-glass-root' => $cmsShell])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="color-scheme" content="light dark">
+        <meta name="color-scheme" content="{{ $lightOnly ? 'light' : 'light dark' }}">
         <meta name="theme-color" content="#fcfcfd">
 
         <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -94,6 +104,14 @@
              path. --}}
         <link rel="preload" as="font" type="font/woff2" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/Inter/Inter-VariableFont_opsz,wght.woff2') }}" crossorigin>
 
+        {{-- SF Pro is the face of the website, the sign-in screens and the portals: fetched at once, so that the text
+             is not first drawn in another font --}}
+        @foreach ($fontHosts as $fontHost)
+            @foreach (['regular', 'medium', 'bold'] as $weight)
+                <link rel="preload" as="font" type="font/woff2" href="{{ $fontHost }}/fonts/sf-pro/{{ $weight }}.woff2" crossorigin>
+            @endforeach
+        @endforeach
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         {{-- Only Roboto Mono is actually rendered: --font-sans resolves to the self-hosted Geist Variable font (see resources/css/app.css), so Plus Jakarta Sans was never visible. --}}
@@ -160,6 +178,7 @@
         @endunless
 
         {{-- Inlined to avoid an extra render-blocking network request before paint --}}
+        @unless ($lightOnly)
         <script>
             (function () {
                 try {
@@ -179,9 +198,12 @@
                 } catch (e) {}
             })();
         </script>
+        @endunless
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+        {{-- the page's own file is named too, so that its stylesheets are in the head: a server-rendered page would
+             otherwise show unstyled until its script had run --}}
+        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         {{-- Per-page structured data (e.g. Article on blog posts), already
              JSON-encoded and tag-escaped by the controller. --}}
         @isset($articleSchema)

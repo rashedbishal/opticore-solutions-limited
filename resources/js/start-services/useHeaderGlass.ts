@@ -2,11 +2,11 @@
  * The header of the website pages has nothing of its own behind it. What scrolls up
  * into its room blurs, more the higher it goes, and each control in it (logo, back,
  * search, account) turns white over dark content and dark over light content.
- * Weak phones get no blur: the content fades away there instead, and the controls
- * stay as they are.
+ * Every device gets this. Only where the browser cannot blur, or the visitor has
+ * asked for less transparency, the content fades away there instead and the
+ * controls stay as they are.
  */
 import { useEffect } from 'react';
-import { isWeakPhone } from '@/new-home/lite.js';
 import './header-glass.css';
 
 const CONTROLS = '.osd-logo, .osl-head > a, .osd-back, .osd-search, .oum';
@@ -195,7 +195,6 @@ export function useHeaderGlass() {
             window.CSS?.supports?.('(-webkit-backdrop-filter: blur(1px))');
         const fade =
             !blurs ||
-            isWeakPhone() ||
             window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
 
         // the app's own address: in a stylesheet the dev server would take it for its own
