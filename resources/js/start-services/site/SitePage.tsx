@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { PayFooter } from '../PayFooter';
 import { ServicesUserMenu } from '../ServicesUserMenu';
-import { useContentFade } from '../useContentFade';
+import { useHeaderGlass } from '../useHeaderGlass';
 import { useSmoothScroll } from '../useSmoothScroll';
 import { WaveBackdrop } from '../WaveBackdrop';
 import '../start-services.css';
@@ -14,7 +14,7 @@ import './site.css';
 
 export function SitePage({ children }: { children: ReactNode }) {
     useSmoothScroll();
-    useContentFade();
+    useHeaderGlass();
 
     return (
         <div className="osd osp">

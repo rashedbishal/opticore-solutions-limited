@@ -1,0 +1,128 @@
+/*
+ * The header's effect (useHeaderGlass.ts). No bar and no edge: three blurs, each
+ * reaching less far down than the one before, so what is higher is blurrier.
+ * No colour of its own: only what is behind it shows.
+ */
+.ohg {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 19; /* under the header, over the page */
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ohg[data-on] {
+    visibility: visible;
+}
+
+.ohg > * {
+    position: absolute;
+    inset: 0;
+}
+
+.ohg i {
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+    -webkit-mask-image: linear-gradient(
+        #000 var(--full),
+        transparent var(--none)
+    );
+    mask-image: linear-gradient(#000 var(--full), transparent var(--none));
+}
+
+.ohg i:nth-child(1) {
+    --blur: 1.5px;
+    --full: 55%;
+    --none: 100%;
+}
+
+.ohg i:nth-child(2) {
+    --blur: 4px;
+    --full: 30%;
+    --none: 78%;
+}
+
+.ohg i:nth-child(3) {
+    --blur: 9px;
+    --full: 10%;
+    --none: 58%;
+}
+
+/* ---------- the controls: dark on light content, white on dark ---------- */
+
+/* the logo, and over it the brand's logo for dark grounds */
+:is(.osd-logo, .osl-head > a)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--logo-dark) center / contain no-repeat;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+}
+
+:is(.osd-logo, .osl-head > a) img {
+    transition: opacity 0.25s;
+}
+
+:is(.osd-logo, .osl-head > a)[data-dark]::after {
+    opacity: 1;
+}
+
+:is(.osd-logo, .osl-head > a)[data-dark] img {
+    opacity: 0;
+}
+
+/* glass buttons; they sit on the blurred strip, so they need no blur of their own */
+:is(.osd-top, .osl-head)
+    :is(.osd-back, .osd-search:not([data-open]) .osd-find-bar, .oum-button) {
+    border: 1px solid rgb(255 255 255 / 0.95);
+    background: rgb(255 255 255 / 0.62);
+    box-shadow: 0 0.2rem 0.9rem rgb(8 11 58 / 0.14);
+    color: #080b3a;
+    transition:
+        width 0.45s var(--ease, ease),
+        background-color 0.25s,
+        border-color 0.25s,
+        color 0.25s,
+        transform 0.2s;
+}
+
+:is(.osd-top, .osl-head)
+    :is(
+        .osd-back[data-dark],
+        .osd-search[data-dark]:not([data-open]) .osd-find-bar,
+        .oum[data-dark] .oum-button
+    ) {
+    border-color: rgb(255 255 255 / 0.34);
+    background: rgb(10 12 30 / 0.4);
+    color: #fff;
+}
+
+.osd-top .osd-search:not([data-open]) .osd-seek {
+    color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.osd-logo, .osl-head > a)::after,
+    :is(.osd-logo, .osl-head > a) img {
+        transition: none;
+    }
+}
+
+@media print {
+    .ohg {
+        display: none;
+    }
+}
+
+/* the keyboard's ring stays as clear as it was */
+:is(.osd-top, .osl-head) .oum-button:focus-visible {
+    box-shadow: 0 0 0 5px var(--blue, #2452d9);
+}
+
+:is(.osd-top, .osl-head)
+    .osd-search:not([data-open])
+    .osd-find-bar:focus-within {
+    border-color: var(--blue, #2452d9);
+}

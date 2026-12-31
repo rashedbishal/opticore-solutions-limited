@@ -22,7 +22,7 @@ import { fit, useBox } from './fit';
 import { leaves, reportPath } from './frame';
 import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
-import { useContentFade } from './useContentFade';
+import { useHeaderGlass } from './useHeaderGlass';
 import { useSmoothScroll } from './useSmoothScroll';
 import './start-services.css';
 import './detail.css';
@@ -91,7 +91,7 @@ const arrivesAtOnce = () => {
 
 export default function StartServices() {
     useSmoothScroll();
-    useContentFade();
+    useHeaderGlass();
     useEffect(() => reportPath(), []);
     useLayoutEffect(() => {
         if (arrivesAtOnce()) {
