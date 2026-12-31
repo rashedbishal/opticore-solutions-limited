@@ -519,8 +519,9 @@
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
+    /* not clipped: a card's lift, shadow and focus ring reach into the room round the list (the cards are sized to
+       fit it, fit.ts) */
     min-height: 0;
-    overflow: hidden;
     gap: var(--gap);
 }
 
