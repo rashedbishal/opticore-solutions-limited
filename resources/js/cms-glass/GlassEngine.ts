@@ -408,6 +408,12 @@ export default class GlassEngine {
                     this.sceneHoldUntil,
                     performance.now() + 450,
                 );
+                // and the new pieces are found at once, before they are first painted, or their words would show
+                // for a moment with no glass under them
+                clearTimeout(this.scanTimer);
+                this.scan();
+
+                return;
             }
 
             // a tab or filter was chosen: its tint starts to fade in at once, not after the usual short wait
@@ -2539,6 +2545,15 @@ export default class GlassEngine {
                 this.lookup.set(el, item);
                 this.tag(el, kind);
             }
+        }
+
+        // Pieces came or went: what was read as the page's own text is thrown away, not merely marked old. It was
+        // read before the new pieces were known, so it holds their words, and the lenses showed those a second time.
+        if (
+            list.length !== this.items.length ||
+            this.items.some((item) => !found.has(item.el))
+        ) {
+            this.pageSpots = undefined;
         }
 
         for (const item of this.items) {

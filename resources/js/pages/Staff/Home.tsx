@@ -1,9 +1,19 @@
-import type { Layout } from '@/components/Staff/Widgets';
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { QUIET } from '@/cms-glass/buttons';
+import {
+    CalendarClock,
+    ClipboardList,
+    Clock,
+    Megaphone,
+    MessageCircle,
+    Receipt,
+    TreePalm,
+    Wallet,
+} from 'lucide-react';
+import { useState } from 'react';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import StaffLayout from '@/components/Layout/StaffLayout';
-import Widgets from '@/components/Staff/Widgets';
 
 interface Props {
     employee: {
@@ -27,11 +37,44 @@ interface Props {
     } | null;
     announcement?: { title: string } | null;
     tasks?: { id: number | string; title: string; due_on: string | null }[];
-    layout?: Layout;
 }
+
+// the pages used every day, one press away
+const SHORTCUTS: [string, string, LucideIcon][] = [
+    ['Attendance', '/staff/attendance', Clock],
+    ['Leave', '/staff/leave', TreePalm],
+    ['Tasks', '/staff/tasks', ClipboardList],
+    ['Chat', '/staff/chat', MessageCircle],
+    ['Payslips', '/staff/payslips', Wallet],
+    ['Expenses', '/staff/expenses', Receipt],
+];
+
+const greeting = (hour: number) =>
+    hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+const initials = (name: string) =>
+    name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((word) => word.charAt(0))
+        .join('')
+        .toUpperCase();
+
+// how many of the team are named here; the rest are on the organisation chart
+const TEAM_SHOWN = 4;
+
+const shortDate = (day: string, year?: 'numeric') =>
+    new Date(`${day}T00:00:00`).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year,
+    });
 
 function EndWork({ today }: { today: NonNullable<Props['today']> }) {
     const form = useForm({ password: '' });
+    const rest = today.break;
+    const over = !!rest && rest.minutes > rest.allowed;
 
     return (
         <form
@@ -39,62 +82,92 @@ function EndWork({ today }: { today: NonNullable<Props['today']> }) {
                 e.preventDefault();
                 form.post('/staff/attendance/end');
             }}
-            className="neo-panel mt-8 space-y-3 rounded-2xl p-6 text-sm"
+            className="neo-panel flex h-full flex-col gap-3 rounded-2xl p-5 text-sm"
         >
-            <p>
-                Your working day started at <strong>{today.started}</strong>
-                {today.late_minutes > 0 &&
-                    ` (${today.late_minutes} min after opening time)`}
-                .
-            </p>
-            {today.break && (
-                <p className="flex flex-wrap items-center gap-3">
-                    <button
-                        type="button"
-                        onClick={() =>
-                            router.post(
-                                '/staff/attendance/break',
-                                {},
-                                { preserveScroll: true },
-                            )
-                        }
-                        className="rounded-xl border border-theme px-4 py-2 text-xs font-bold"
-                    >
-                        {today.break.on_break ? 'End break' : 'Start break'}
-                    </button>
-                    <span
-                        className={
-                            today.break.minutes > today.break.allowed
-                                ? 'text-amber-500'
-                                : 'text-theme-muted'
-                        }
-                    >
-                        Break so far: {today.break.minutes} of{' '}
-                        {today.break.allowed} min
-                    </span>
+            <div>
+                <h2 className="text-xs font-bold text-theme-muted">
+                    Working day
+                </h2>
+                <p className="text-3xl font-light tabular-nums">
+                    {today.started}
                 </p>
+                <p className="text-theme-muted">
+                    started
+                    {today.late_minutes > 0 &&
+                        ` · ${today.late_minutes} min after opening time`}
+                </p>
+            </div>
+
+            {rest && (
+                <div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span
+                            className={
+                                over ? 'text-amber-600' : 'text-theme-muted'
+                            }
+                        >
+                            Break so far: {rest.minutes} of {rest.allowed} min
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                router.post(
+                                    '/staff/attendance/break',
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                            className={QUIET_SMALL}
+                        >
+                            {rest.on_break ? 'End break' : 'Start break'}
+                        </button>
+                    </div>
+                    <div
+                        aria-hidden="true"
+                        className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/10"
+                    >
+                        <div
+                            className={`h-full rounded-full ${over ? 'bg-amber-500' : 'bg-blue-600'}`}
+                            style={{
+                                width: `${Math.min(100, (rest.minutes / Math.max(1, rest.allowed)) * 100)}%`,
+                            }}
+                        />
+                    </div>
+                </div>
             )}
-            <label htmlFor="end_password" className="block text-xs font-bold">
-                Enter your password to end work and sign out
-            </label>
-            <input
-                id="end_password"
-                type="password"
-                autoComplete="current-password"
-                value={form.data.password}
-                onChange={(e) => form.setData('password', e.target.value)}
-                className="w-full max-w-xs rounded-xl border border-theme bg-theme-surface px-4 py-2"
-            />
-            {form.errors.password && (
-                <p className="text-xs text-red-500">{form.errors.password}</p>
-            )}
-            <button
-                type="submit"
-                disabled={form.processing || !form.data.password}
-                className="block rounded-xl bg-foreground px-5 py-2 text-xs font-black tracking-widest text-background uppercase disabled:opacity-50"
-            >
-                End work
-            </button>
+
+            <div className="mt-auto">
+                <label
+                    htmlFor="end_password"
+                    className="mb-2 block text-xs font-bold"
+                >
+                    Enter your password to end work and sign out
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                    <input
+                        id="end_password"
+                        type="password"
+                        autoComplete="current-password"
+                        value={form.data.password}
+                        onChange={(e) =>
+                            form.setData('password', e.target.value)
+                        }
+                        className="min-w-0 flex-1 rounded-xl border border-theme bg-theme-surface px-4 py-2"
+                    />
+                    <button
+                        type="submit"
+                        disabled={form.processing || !form.data.password}
+                        className={QUIET}
+                    >
+                        End work
+                    </button>
+                </div>
+                {form.errors.password && (
+                    <p className="mt-1 text-xs text-red-500">
+                        {form.errors.password}
+                    </p>
+                )}
+            </div>
         </form>
     );
 }
@@ -105,176 +178,233 @@ export default function StaffHome({
     today,
     announcement,
     tasks = [],
-    layout = { order: [], hidden: [] },
 }: Props) {
+    // (read once: the staff portal is drawn in the browser only, so this is the person's own clock)
+    const [now] = useState(() => new Date());
+    // the person's own day, as YYYY-MM-DD, to tell a late task from one still due
+    const todayIs = now.toLocaleDateString('en-CA');
+
     return (
-        <>
+        <div className="space-y-4">
             <Head title="Staff home" />
-            {announcement && (
-                <p className="neo-panel mb-4 rounded-2xl p-4 text-sm">
-                    New announcement:{' '}
+
+            <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                <div>
+                    <p className="text-sm font-bold text-blue-700">
+                        {greeting(now.getHours())} ·{' '}
+                        {now.toLocaleDateString('en-GB', {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long',
+                        })}
+                    </p>
+                    <h1 className="mt-1 text-2xl font-black sm:text-3xl">
+                        Hello, {employee.name}
+                    </h1>
+                    <p className="mt-1 text-sm text-theme-muted">
+                        {employee.designation} · {employee.department}
+                        {employee.is_team_leader && ' · Team Leader'}
+                    </p>
+                </div>
+                {announcement && (
                     <Link
                         href="/staff/announcements"
-                        className="font-bold text-cyan-700 dark:text-cyan-400"
+                        className={`${QUIET} max-w-full gap-2`}
                     >
-                        {announcement.title}
+                        <Megaphone
+                            className="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span className="truncate">
+                            New: {announcement.title}
+                        </span>
                     </Link>
-                </p>
-            )}
-            <h1 className="text-3xl font-black">Hello, {employee.name}</h1>
-            <p className="mt-1 text-sm text-theme-muted">
-                {employee.designation} · {employee.department}
-                {employee.is_team_leader && ' · Team Leader'}
-            </p>
+                )}
+            </header>
 
-            <Widgets
-                layout={layout}
-                widgets={[
-                    ...(today
-                        ? [
-                              {
-                                  key: 'today',
-                                  title: 'Working day',
-                                  body: <EndWork today={today} />,
-                              },
-                          ]
-                        : []),
-                    {
-                        key: 'tasks',
-                        title: 'My tasks',
-                        body: (
-                            <section className="neo-panel mt-8 rounded-2xl p-6">
-                                <h2 className="mb-2 text-lg font-bold">
-                                    My tasks
+            <nav
+                aria-label="Shortcuts"
+                className="grid grid-cols-3 gap-3 sm:grid-cols-6"
+            >
+                {SHORTCUTS.map(([label, href, Icon]) => (
+                    <Link
+                        key={href}
+                        href={href}
+                        className="neo-panel flex flex-col items-center justify-center gap-2 rounded-2xl px-2 py-3 text-xs font-bold transition-transform hover:-translate-y-0.5 motion-reduce:transition-none xl:flex-row"
+                    >
+                        <Icon
+                            className="h-5 w-5 shrink-0 text-blue-700"
+                            aria-hidden="true"
+                        />
+                        {label}
+                    </Link>
+                ))}
+            </nav>
+
+            <div className="grid gap-4 lg:grid-cols-12">
+                {today && (
+                    <div className="lg:col-span-5">
+                        <EndWork today={today} />
+                    </div>
+                )}
+                <section
+                    className={`neo-panel flex flex-col rounded-2xl p-5 ${today ? 'lg:col-span-7' : 'lg:col-span-12'}`}
+                >
+                    <div className="flex items-center justify-between gap-3">
+                        <h2 className="text-lg font-bold">My tasks</h2>
+                        <Link href="/staff/tasks" className={QUIET_SMALL}>
+                            All tasks →
+                        </Link>
+                    </div>
+                    {tasks.length === 0 ? (
+                        <p className="m-auto flex items-center gap-2 py-8 text-sm text-theme-muted">
+                            <CalendarClock
+                                className="h-5 w-5"
+                                aria-hidden="true"
+                            />
+                            Nothing assigned to you.
+                        </p>
+                    ) : (
+                        <ul className="mt-2 divide-y divide-black/5 text-sm">
+                            {tasks.map((task) => (
+                                <li
+                                    key={task.id}
+                                    className="flex items-center justify-between gap-4 py-2"
+                                >
+                                    <span className="min-w-0 truncate">
+                                        {task.title}
+                                    </span>
+                                    {task.due_on && (
+                                        <span
+                                            className={`shrink-0 text-xs tabular-nums ${task.due_on < todayIs ? 'font-bold text-red-600' : 'text-theme-muted'}`}
+                                        >
+                                            {task.due_on < todayIs
+                                                ? 'Overdue · '
+                                                : 'Due '}
+                                            {shortDate(task.due_on)}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-12">
+                <section
+                    className={`neo-panel rounded-2xl p-5 ${employee.team.length > 0 || links.cms || links.meals ? 'lg:col-span-7' : 'lg:col-span-12'}`}
+                >
+                    <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+                        {[
+                            ['Employee ID', employee.code],
+                            ['Employment', employee.type],
+                            [
+                                'Joined',
+                                shortDate(employee.joined_on, 'numeric'),
+                            ],
+                        ].map(([term, value]) => (
+                            <div key={term}>
+                                <dt className="text-xs font-bold text-theme-muted">
+                                    {term}
+                                </dt>
+                                <dd>{value}</dd>
+                            </div>
+                        ))}
+                        <div>
+                            <dt className="text-xs font-bold text-theme-muted">
+                                Reports to
+                            </dt>
+                            <dd>
+                                <span>
+                                    {employee.manager ?? 'Nobody set yet'}
+                                </span>
+                                {employee.secondary_managers.length > 0 &&
+                                    ` (also ${employee.secondary_managers.join(', ')})`}
+                            </dd>
+                        </div>
+                    </dl>
+                    <p className="mt-3 flex flex-wrap gap-2">
+                        <Link href="/staff/org-chart" className={QUIET_SMALL}>
+                            Organisation chart →
+                        </Link>
+                        <Link href="/staff/activity" className={QUIET_SMALL}>
+                            My activity →
+                        </Link>
+                    </p>
+                </section>
+
+                {(employee.team.length > 0 || links.cms || links.meals) && (
+                    <section className="neo-panel rounded-2xl p-5 lg:col-span-5">
+                        {employee.team.length > 0 && (
+                            <>
+                                <h2 className="mb-3 text-lg font-bold">
+                                    Your team
                                 </h2>
-                                <ul className="space-y-1 text-sm">
-                                    {tasks.map((task) => (
-                                        <li key={task.id}>
-                                            {task.title}
-                                            {task.due_on &&
-                                                ` · due ${task.due_on}`}
+                                <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                                    {employee.team
+                                        .slice(0, TEAM_SHOWN)
+                                        .map((member) => (
+                                            <li
+                                                key={member.name}
+                                                className="flex items-center gap-2"
+                                            >
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="grid h-7 w-7 place-items-center rounded-full bg-blue-100 text-xs font-bold text-blue-800"
+                                                >
+                                                    {initials(member.name)}
+                                                </span>
+                                                <span>{member.name}</span>
+                                            </li>
+                                        ))}
+                                    {employee.team.length > TEAM_SHOWN && (
+                                        <li className="flex items-center">
+                                            <Link
+                                                href="/staff/org-chart"
+                                                className="font-bold text-blue-700 underline underline-offset-2"
+                                            >
+                                                +
+                                                {employee.team.length -
+                                                    TEAM_SHOWN}{' '}
+                                                more
+                                            </Link>
                                         </li>
-                                    ))}
-                                    {tasks.length === 0 && (
-                                        <li>Nothing assigned to you.</li>
                                     )}
                                 </ul>
-                                <Link href="/staff/tasks" className={QUIET}>
-                                    All tasks →
-                                </Link>
-                            </section>
-                        ),
-                    },
-                    {
-                        key: 'details',
-                        title: 'My details',
-                        body: (
+                            </>
+                        )}
+                        {(links.cms || links.meals) && (
                             <>
-                                <dl className="neo-panel mt-8 grid gap-4 rounded-2xl p-6 text-sm sm:grid-cols-2">
-                                    <div>
-                                        <dt className="text-xs font-bold text-theme-muted">
-                                            Employee ID
-                                        </dt>
-                                        <dd>{employee.code}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs font-bold text-theme-muted">
-                                            Employment
-                                        </dt>
-                                        <dd>{employee.type}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs font-bold text-theme-muted">
-                                            Joined
-                                        </dt>
-                                        <dd>{employee.joined_on}</dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs font-bold text-theme-muted">
-                                            Reports to
-                                        </dt>
-                                        <dd>
-                                            {employee.manager ??
-                                                'Nobody set yet'}
-                                            {employee.secondary_managers
-                                                .length > 0 &&
-                                                ` (also ${employee.secondary_managers.join(', ')})`}
-                                        </dd>
-                                    </div>
-                                </dl>
-                                <p className="mt-4 text-sm">
-                                    <Link
-                                        href="/staff/org-chart"
-                                        className={QUIET}
-                                    >
-                                        Organisation chart →
-                                    </Link>
-                                    <Link
-                                        href="/staff/activity"
-                                        className={`${QUIET} ml-4`}
-                                    >
-                                        My activity →
-                                    </Link>
+                                <h2
+                                    className={`mb-3 text-lg font-bold ${employee.team.length > 0 ? 'mt-4' : ''}`}
+                                >
+                                    Your tools
+                                </h2>
+                                <p className="flex flex-wrap gap-2">
+                                    {links.cms && (
+                                        <a
+                                            href="/admin"
+                                            className={QUIET_SMALL}
+                                        >
+                                            Open the admin panel
+                                        </a>
+                                    )}
+                                    {links.meals && (
+                                        <a
+                                            href="/admin/meal-management"
+                                            className={QUIET_SMALL}
+                                        >
+                                            Office lunch
+                                        </a>
+                                    )}
                                 </p>
                             </>
-                        ),
-                    },
-                    ...(employee.team.length > 0
-                        ? [
-                              {
-                                  key: 'team',
-                                  title: 'Your team',
-                                  body: (
-                                      <section className="neo-panel mt-8 rounded-2xl p-6">
-                                          <h2 className="mb-2 text-lg font-bold">
-                                              Your team
-                                          </h2>
-                                          <ul className="space-y-1 text-sm">
-                                              {employee.team.map((member) => (
-                                                  <li key={member.name}>
-                                                      {member.name}
-                                                  </li>
-                                              ))}
-                                          </ul>
-                                      </section>
-                                  ),
-                              },
-                          ]
-                        : []),
-                    ...(links.cms || links.meals
-                        ? [
-                              {
-                                  key: 'tools',
-                                  title: 'Your tools',
-                                  body: (
-                                      <section className="neo-panel mt-8 rounded-2xl p-6">
-                                          <h2 className="mb-2 text-lg font-bold">
-                                              Your tools
-                                          </h2>
-                                          <ul className="space-y-1 text-sm font-bold text-cyan-700 dark:text-cyan-400">
-                                              {links.cms && (
-                                                  <li>
-                                                      <a href="/admin">
-                                                          Open the admin panel
-                                                      </a>
-                                                  </li>
-                                              )}
-                                              {links.meals && (
-                                                  <li>
-                                                      <a href="/admin/meal-management">
-                                                          Office lunch
-                                                      </a>
-                                                  </li>
-                                              )}
-                                          </ul>
-                                      </section>
-                                  ),
-                              },
-                          ]
-                        : []),
-                ]}
-            />
-        </>
+                        )}
+                    </section>
+                )}
+            </div>
+        </div>
     );
 }
 
