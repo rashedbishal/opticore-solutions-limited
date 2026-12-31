@@ -141,17 +141,6 @@ function toHtml(content: string): string {
         .join('');
 }
 
-/** Whether the editor holds nothing a reader would see. */
-export function isEmptyContent(html: string): boolean {
-    return (
-        !/<(img|iframe|hr|table)\b/i.test(html) &&
-        html
-            .replace(/<[^>]*>/g, '')
-            .replace(/&nbsp;/g, ' ')
-            .trim() === ''
-    );
-}
-
 const FONT_SIZES = [
     ['Small', '13px'],
     ['Normal', ''],

@@ -154,6 +154,8 @@ export function initLogoScroll(hero, modal) {
     // ---- input: progress moves towards a target, and eases there ----
     const TOUCH_SCREENS = (7.24 * PLAY_TIME) / BASE_PLAY_TIME; // a finger travels this many screen heights for the whole way
     const LERP = LITE ? 0.22 : 0.1; // (weak phones follow sooner) share of the remaining way covered each 60 fps frame (as Lenis on otisbay.studio)
+    // (the share of the scroll from which a rest means the end: the sprout view has lifted away, only the waves are left)
+    const RESTART_AT = 0.985;
     const WHEEL_TOTAL = Math.round((10200 * PLAY_TIME) / BASE_PLAY_TIME); // (10200 for 20 logos or fewer; longer pages scale it, so a notch of the wheel moves the page as far as it always did)
     // (for 20 logos or fewer: about 102 mouse-wheel notches: 25 for the video (12 of them the zoom), 3 at rest, 10 for the ball, 37 for the story, 12 for the sprout view — notches counted for the whole page)
     let target = 0,
@@ -390,6 +392,9 @@ export function initLogoScroll(hero, modal) {
                         detail: { settled: true },
                     }),
                 );
+                // The scroll came to rest with only the waves left: the page starts over by itself, without another
+                // notch of the wheel being needed to cover the last few frames.
+                if (progress >= RESTART_AT) restart();
             }
         };
         // (started only once every part of the page has started, so that each frame the wave background draws
@@ -631,7 +636,7 @@ export function initLogoScroll(hero, modal) {
             }),
         );
         if (progress === 0) resumeIdle();
-        if (progress >= 1) {
+        if (progress >= 1 || (progress === target && progress >= RESTART_AT)) {
             restart();
             return;
         }
