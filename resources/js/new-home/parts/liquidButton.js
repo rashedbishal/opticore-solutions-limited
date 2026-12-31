@@ -684,6 +684,16 @@ export function initLiquidButton(button, backdrop, opts = {}) {
             last = now;
             return;
         }
+        // hidden by the page's own CSS (Start Now before the category buttons are out, and after they have gone): there is
+        // nothing to see, so nothing is drawn. A frame is still drawn for a moment after it forms, while it is invisible,
+        // so that its first visible frame is the drop and not a flash of the last one.
+        if (
+            button.classList.contains('oc-start-off') &&
+            now - (state.formedAt || -1e9) > 600
+        ) {
+            last = now;
+            return;
+        }
         // still invisible: leave the whole frame to the logo
         if (
             intro &&
