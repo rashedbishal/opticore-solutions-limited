@@ -13,7 +13,12 @@ const cssBudgetGzipBytes = 50 * 1024;
 
 // The new home page (resources/js/new-home) is its own entry that the website's other pages never load, and it
 // carries the demo's whole scripted scene; it is left out of these budgets, which guard the shared site bundles.
-const excludedEntries = ['resources/js/new-home/main.tsx'];
+// The blog content editor (Tiptap and ProseMirror) is a CMS-only chunk that is fetched only when the blog form opens
+// (`lazy()` in Admin/Blog/Edit.tsx); no visitor to the website ever loads it, so it is left out as well.
+const excludedEntries = [
+    'resources/js/new-home/main.tsx',
+    'resources/js/components/Admin/RichTextEditor.tsx',
+];
 
 const formatKiB = (bytes) => `${(bytes / 1024).toFixed(2)} KiB`;
 

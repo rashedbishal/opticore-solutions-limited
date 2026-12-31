@@ -1,15 +1,16 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { AlertTriangle, Check, ImageIcon, Loader2, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
-import RichTextEditor, {
-    isEmptyContent,
-} from '@/components/Admin/RichTextEditor';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { isEmptyContent } from '@/lib/blogContent';
 import adminRoutes from '@/routes/admin';
+
+// the editor is large: its code is fetched when the form is opened, not with the rest of the CMS
+const RichTextEditor = lazy(() => import('@/components/Admin/RichTextEditor'));
 
 export interface BlogData {
     version?: number;
@@ -244,11 +245,22 @@ export function BlogForm({
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Content
                         </label>
-                        <RichTextEditor
-                            value={data.content}
-                            onChange={(html) => setData('content', html)}
-                            onBusyChange={setUploading}
-                        />
+                        <Suspense
+                            fallback={
+                                <div
+                                    className="flex min-h-[26rem] items-center justify-center rounded-[14px] bg-white/70 text-sm text-zinc-500"
+                                    role="status"
+                                >
+                                    Loading the editor…
+                                </div>
+                            }
+                        >
+                            <RichTextEditor
+                                value={data.content}
+                                onChange={(html) => setData('content', html)}
+                                onBusyChange={setUploading}
+                            />
+                        </Suspense>
                     </div>
 
                     <div>
