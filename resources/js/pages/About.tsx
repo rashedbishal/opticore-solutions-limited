@@ -1,7 +1,7 @@
 import type { Member } from '@/start-services/site/TeamSlider';
 import type { ReactNode } from 'react';
 import { Head } from '@inertiajs/react';
-import mdImage from '@/images/md-portrait.webp';
+import mdImage from '@/images/md-portrait-cutout.webp';
 import { SitePage } from '@/start-services/site/SitePage';
 import { TeamSlider } from '@/start-services/site/TeamSlider';
 
@@ -46,30 +46,30 @@ export default function About({ page }: { page: AboutPage }) {
                     <h1 id="identity-title">{page.heading}</h1>
                 </section>
 
-                <section className="osp-md" aria-labelledby="md-title">
-                    <figure>
-                        <div>
-                            <img
-                                src={md.image ?? mdImage}
-                                alt={md.name}
-                                width={640}
-                                height={800}
-                                decoding="async"
-                            />
-                        </div>
-                        <figcaption>
-                            <b>{md.name}</b>
-                            {md.title}
-                        </figcaption>
-                    </figure>
-                    <div>
-                        {md.kicker && <p className="osd-kicker">{md.kicker}</p>}
-                        <h2 id="md-title">{md.heading}</h2>
-                        {md.quote && <blockquote>{md.quote}</blockquote>}
-                        {md.paragraphs.map((paragraph) => (
-                            <p key={paragraph}>{paragraph}</p>
-                        ))}
+                <section className="osp-md" aria-label={md.heading}>
+                    <div className="osp-md-words">
+                        <blockquote>
+                            {[md.quote, ...md.paragraphs].map(
+                                (paragraph) =>
+                                    paragraph && (
+                                        <p key={paragraph}>{paragraph}</p>
+                                    ),
+                            )}
+                        </blockquote>
                     </div>
+                    <p className="osp-md-sign">
+                        <b>{md.name}</b>
+                        {md.title}
+                    </p>
+                    {/* the built-in portrait is cut out; an uploaded photo keeps its ground, so its edges fade */}
+                    <img
+                        src={md.image ?? mdImage}
+                        data-photo={md.image ? true : undefined}
+                        alt={md.name}
+                        width={640}
+                        height={800}
+                        decoding="async"
+                    />
                 </section>
 
                 {team.length > 0 && <TeamSlider team={team} />}
