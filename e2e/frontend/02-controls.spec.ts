@@ -42,7 +42,13 @@ const look = (el: Locator) => el.screenshot({ animations: 'disabled' });
 /* 2.4.1 checkboxes                                                                                                  */
 /* ----------------------------------------------------------------------------------------------------------------- */
 
-type Box = { page: string; box: (p: Page) => Locator; text?: string };
+type Box = {
+    page: string;
+    box: (p: Page) => Locator;
+    text?: string;
+    /** what to press first, when the box is in a window the page opens */
+    before?: (p: Page) => Promise<void>;
+};
 
 const ADMIN_BOXES: Box[] = [
     {
@@ -57,9 +63,12 @@ const ADMIN_BOXES: Box[] = [
     },
     {
         page: '/admin/roles',
+        before: (p) => p.getByRole('button', { name: 'New role' }).click(),
         box: (p) =>
             p
-                .locator('main label', { hasText: /^\s*Employees\s*$/ })
+                .locator('[role="dialog"] label', {
+                    hasText: /^\s*Employees\s*$/,
+                })
                 .first()
                 .locator('input[type=checkbox]'),
         text: 'Employees',
@@ -83,10 +92,11 @@ const ADMIN_BOXES: Box[] = [
 
 /** The text that belongs to the box: its <label for>, or the label around it. */
 function textOf(p: Page, box: Locator, text: string) {
-    return p
-        .locator('main label')
+    const labels = p.locator('main label, [role="dialog"] label');
+
+    return labels
         .filter({ has: box })
-        .or(p.locator('main label').filter({ hasText: text }))
+        .or(labels.filter({ hasText: text }))
         .first()
         .getByText(text, { exact: false })
         .first();
@@ -95,6 +105,7 @@ function textOf(p: Page, box: Locator, text: string) {
 async function checkBoxes(page: Page, boxes: Box[]) {
     for (const b of boxes) {
         await open(page, b.page);
+        await b.before?.(page);
         const box = b.box(page);
         await box.scrollIntoViewIfNeeded();
         await expect(box, b.page).toBeVisible();

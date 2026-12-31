@@ -322,7 +322,7 @@ export default function ClientShell({ children }: { children: ReactNode }) {
 
                 <div
                     ref={mainRef}
-                    className={`relative z-10 flex min-h-screen flex-col transition-[padding] duration-[800ms] ease-[cubic-bezier(0.3,0.05,0.15,1)] motion-reduce:transition-none ${sidebarVisible ? 'lg:pl-64' : 'lg:pl-0'}`}
+                    className={`client-column relative z-10 flex min-h-screen flex-col transition-[padding] duration-[800ms] ease-[cubic-bezier(0.3,0.05,0.15,1)] motion-reduce:transition-none ${sidebarVisible ? 'lg:pl-64' : 'lg:pl-0'}`}
                 >
                     <header className="client-header sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 px-4 sm:px-6 lg:px-8">
                         <button

@@ -241,7 +241,17 @@ export function initServiceIcons(icon, backdrop) {
                 exit(cres, 523 * k, dir),
                 exit([st.x, st.y], st.r, dir),
             );
-            const t = (inner + outer) / 2;
+            // (on phones they sit higher than the middle of the band, clear of Start Now, but still inside the ring)
+            const mid = (inner + outer) / 2;
+            const t = PHONE
+                ? Math.max(
+                      mid,
+                      Math.min(
+                          inner + (outer - inner) * 0.68,
+                          outer - d * 0.75,
+                      ),
+                  )
+                : mid;
             it.x = ball[0] + dir[0] * t;
             it.y = ball[1] + dir[1] * t;
             it.d = d;

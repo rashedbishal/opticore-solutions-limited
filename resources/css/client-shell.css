@@ -231,3 +231,14 @@ a.client-crumb:hover {
         left: calc(16rem + 1.25rem);
     }
 }
+
+/* A window opened by a page (review, question) must cover the top bar, the menu and the chat buttons. The page is in
+   layers of its own (the column, and in the light theme the isolated glass wrapper), so those are lifted while a window
+   is open. */
+.client-column:has([role='dialog'][aria-modal='true']) {
+    z-index: 200;
+}
+
+.client-column .client-glass:has([role='dialog'][aria-modal='true']) {
+    z-index: 40;
+}
