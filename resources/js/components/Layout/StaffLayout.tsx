@@ -1,3 +1,4 @@
+import type { AccountItem } from '@/components/Layout/SidebarAccountMenu';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -11,7 +12,6 @@ import {
     FileText,
     Home,
     Lock,
-    LogOut,
     Megaphone,
     Menu,
     MessageCircle,
@@ -22,6 +22,7 @@ import {
     Video,
     Wallet,
     X,
+    Activity,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import '../../../css/portal-layout.css';
@@ -36,7 +37,9 @@ import { Notice, Notices } from '@/components/Admin/Notices';
 import PasswordConfirmModal from '@/components/Admin/PasswordConfirmModal';
 import CallCenter from '@/components/Calls/CallCenter';
 import ResponsiveTables from '@/components/Layout/ResponsiveTables';
+import SidebarAccountMenu from '@/components/Layout/SidebarAccountMenu';
 import IdleLock from '@/components/Security/IdleLock';
+import { ACCOUNT_LINKS } from '@/lib/cmsExtraLinks';
 
 type Page = { label: string; href: string; icon: LucideIcon };
 
@@ -57,7 +60,6 @@ const GROUPS: { label: string; pages: Page[] }[] = [
             { label: 'Rooms', href: '/staff/rooms', icon: DoorOpen },
             { label: 'Meetings', href: '/staff/meetings', icon: Video },
             { label: 'News', href: '/staff/announcements', icon: Megaphone },
-            { label: 'Alerts', href: '/staff/alerts', icon: Bell },
         ],
     },
     {
@@ -79,6 +81,8 @@ const ALERTS = '/staff/alerts';
 const PAGES = [...GROUPS.flatMap((g) => g.pages), PROFILE];
 // pages reached from other pages, not from the panel: the header still names them
 const ELSEWHERE = [
+    // (the bell in the header opens it)
+    { label: 'Alerts', href: '/staff/alerts' },
     { label: 'My activity', href: '/staff/activity' },
     { label: 'Org chart', href: '/staff/org-chart' },
     { label: 'Call check', href: '/staff/call-check' },
@@ -143,7 +147,36 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
 
     useEffect(() => router.on('success', () => setVisit((v) => v + 1)), []);
 
-    const link = (page: Page, badge = 0) => {
+    // the account card's drop-up. While viewing as someone else, only what that view allows: the security pages
+    // would show the viewer's own, and My activity is refused.
+    const viewing = typeof props.viewingAs === 'string';
+    const account: AccountItem[] = [
+        { name: PROFILE.label, href: PROFILE.href, icon: PROFILE.icon },
+        ...(viewing
+            ? []
+            : [
+                  {
+                      name: 'My activity',
+                      href: '/staff/activity',
+                      icon: Activity,
+                  },
+                  ...ACCOUNT_LINKS,
+              ]),
+        ...(lockMinutes > 0
+            ? [
+                  {
+                      name: 'Lock screen',
+                      icon: Lock,
+                      onSelect: () =>
+                          window.dispatchEvent(
+                              new Event('opticore:lock-screen'),
+                          ),
+                  },
+              ]
+            : []),
+    ];
+
+    const link = (page: Page) => {
         const here = page === current;
 
         return (
@@ -156,12 +189,6 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
             >
                 <page.icon className="cms-nav-icon" aria-hidden="true" />
                 <span className="cms-nav-text">{page.label}</span>
-                {badge > 0 && (
-                    <span className="staff-count ml-auto">
-                        {badge}
-                        <span className="sr-only"> new</span>
-                    </span>
-                )}
             </Link>
         );
     };
@@ -264,70 +291,25 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
                                         {group.label}
                                     </p>
                                     <div className="space-y-0.5">
-                                        {group.pages.map((page) =>
-                                            link(
-                                                page,
-                                                page.href === ALERTS
-                                                    ? unread
-                                                    : 0,
-                                            ),
-                                        )}
+                                        {group.pages.map((page) => link(page))}
                                     </div>
                                 </div>
                             ))}
                         </nav>
                     </div>
 
-                    <div className="cms-side-foot relative shrink-0 space-y-1 p-4">
-                        <div className="cms-side-user mb-2 flex items-center gap-3">
-                            <span
-                                aria-hidden="true"
-                                className="staff-initial flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                            >
-                                {name.charAt(0).toUpperCase() || 'S'}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                                <span className="cms-side-user-name block truncate">
-                                    {name}
-                                </span>
-                                <span className="cms-side-user-role block">
-                                    Staff
-                                </span>
-                            </span>
-                        </div>
-                        <nav aria-label="My account" className="space-y-0.5">
-                            {link(PROFILE)}
-                            {lockMinutes > 0 && (
-                                <button
-                                    type="button"
-                                    data-plain
-                                    onClick={() =>
-                                        window.dispatchEvent(
-                                            new Event('opticore:lock-screen'),
-                                        )
-                                    }
-                                    className="cms-nav-link w-full"
-                                >
-                                    <Lock
-                                        className="cms-nav-icon"
-                                        aria-hidden="true"
-                                    />
-                                    <span className="cms-nav-text">
-                                        Lock screen
-                                    </span>
-                                </button>
-                            )}
-                        </nav>
-                        <Link
-                            href="/staff/logout"
-                            method="post"
-                            as="button"
-                            data-plain
-                            className="cms-side-signout mt-2 flex w-full items-center justify-center gap-2"
-                        >
-                            <LogOut className="h-3.5 w-3.5" />
-                            Sign out
-                        </Link>
+                    <div className="cms-side-foot relative shrink-0 p-2">
+                        <SidebarAccountMenu
+                            name={name}
+                            role="Staff"
+                            avatarClass="staff-initial"
+                            items={account}
+                            path={path}
+                            signOut={{
+                                href: '/staff/logout',
+                                label: 'Sign out',
+                            }}
+                        />
                     </div>
                 </div>
 

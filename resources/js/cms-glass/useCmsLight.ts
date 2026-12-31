@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 /**
  * The CMS has one look (light glass). While a CMS screen is open the dark class is taken off the
  * page, and it is put back when leaving so the public website keeps the visitor's own choice.
  */
 export default function useCmsLight() {
-    useEffect(() => {
+    // before the first paint, and before the glass engine (a passive effect) reads the page's colours: otherwise a
+    // visitor with a dark system saw, and the glass copied, dark cards for a moment
+    useLayoutEffect(() => {
         const root = document.documentElement;
-        const wasDark = root.classList.contains('dark');
         root.classList.remove('dark');
         root.classList.add('cms-glass-root');
 
@@ -35,7 +36,14 @@ export default function useCmsLight() {
             document.removeEventListener('pointermove', move);
             root.classList.remove('cms-glass-root');
 
-            if (wasDark) {
+            // the server does not set the class on CMS pages, so go back by the visitor's own choice
+            const stored = localStorage.getItem('preferred-theme');
+
+            if (
+                stored === 'dark' ||
+                (!stored &&
+                    window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+            ) {
                 root.classList.add('dark');
             }
         };

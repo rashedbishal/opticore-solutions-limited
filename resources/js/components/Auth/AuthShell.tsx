@@ -16,6 +16,7 @@ export function AuthShell({
     title,
     heading,
     intro,
+    wide = false,
     children,
 }: {
     /** The browser tab title. */
@@ -24,10 +25,12 @@ export function AuthShell({
     heading: string;
     /** A sentence under the heading. */
     intro?: string;
+    /** A longer form: a wider card for two fields to a row, and less air on a short screen. */
+    wide?: boolean;
     children: ReactNode;
 }) {
     return (
-        <div className="login-screen">
+        <div className="login-screen" data-wide={wide || undefined}>
             <Head>
                 <title>{title}</title>
                 <meta name="robots" content="noindex, nofollow" />

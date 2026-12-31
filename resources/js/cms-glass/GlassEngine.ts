@@ -200,7 +200,9 @@ export default class GlassEngine {
     ) {
         this.gl = gl;
         this.waveCanvas = waves;
-        this.waveCtx = waves?.getContext('2d', { alpha: false }) ?? null;
+        // not alpha: false: an opaque canvas is black until its first picture (and again after every resize), which
+        // flashed the whole portal dark on load; a clear one shows the still gradient under it (.cms-wave-bg)
+        this.waveCtx = waves?.getContext('2d') ?? null;
         const src = buildWaveSources();
         const waveProg = program(gl, src.vertexSrc, src.fragmentSrc);
         const blitProg = program(gl, VERT, BLIT);
@@ -2621,7 +2623,8 @@ export default class GlassEngine {
         // so the website's own header and footer are left exactly as they were
         if (this.root !== document.body) {
             const rr = this.root.getBoundingClientRect();
-            const clip = `inset(${Math.max(rr.top, 0)}px ${Math.max(view.w - rr.right, 0)}px ${Math.max(view.h - rr.bottom, 0)}px ${Math.max(rr.left, 0)}px)`;
+            const box = this.waveCanvas?.parentElement;
+            const clip = `inset(${Math.max(rr.top, 0)}px ${Math.max((box?.offsetWidth ?? view.w) - rr.right, 0)}px ${Math.max(view.h - rr.bottom, 0)}px ${Math.max(rr.left, 0)}px)`;
 
             if (clip !== this.lastClip) {
                 if (this.waveCanvas?.parentElement) {

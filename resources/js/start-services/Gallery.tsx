@@ -9,7 +9,7 @@ import 'swiper/css/free-mode';
 import type { KeyboardEvent } from 'react';
 import type { Swiper as Slider } from 'swiper';
 import { ChevronLeft, ChevronRight, Maximize2, Play, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { A11y, FreeMode } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
@@ -26,7 +26,24 @@ const still = (work: Work) =>
         ? `https://i.ytimg.com/vi/${work.youtube}/hqdefault.jpg`
         : (work.src ?? '');
 
+// where the thumbnails stand beside the frame instead of under it (the same condition as in detail.css)
+const BESIDE =
+    '(min-width: 640px) and (min-height: 501px) and (orientation: landscape)';
+
+const useBeside = () =>
+    useSyncExternalStore(
+        (changed) => {
+            const query = window.matchMedia?.(BESIDE);
+            query?.addEventListener('change', changed);
+
+            return () => query?.removeEventListener('change', changed);
+        },
+        () => window.matchMedia?.(BESIDE).matches ?? false,
+        () => false,
+    );
+
 export function Gallery({ works }: { works: Work[] }) {
+    const beside = useBeside();
     // where it is, and where the last slide came from
     const [[index, from], setAt] = useState([0, 0]);
     const [playing, setPlaying] = useState(false);
@@ -186,6 +203,9 @@ export function Gallery({ works }: { works: Work[] }) {
 
             {works.length > 1 && (
                 <Swiper
+                    // a strip is built one way or the other
+                    key={beside ? 'beside' : 'under'}
+                    direction={beside ? 'vertical' : 'horizontal'}
                     className="osd-strip"
                     wrapperTag="ul"
                     modules={[FreeMode, A11y]}

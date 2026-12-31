@@ -26,63 +26,67 @@ export default function Register() {
     };
 
     return (
-        <AuthShell title="Sign up" heading="Sign up">
+        <AuthShell title="Sign up" heading="Sign up" wide>
             <SocialButtons />
             <OrLine
-                className="mb-3 sm:mb-5 [@media(max-height:700px)]:mb-2"
+                className="mb-3 sm:mb-5 [@media(max-height:820px)]:mb-2"
                 label="Instead sign up with your email address"
             />
 
             <form
                 method="post"
                 onSubmit={submit}
-                className="space-y-2.5 sm:space-y-4 [@media(max-height:700px)]:space-y-2"
+                className="space-y-2.5 sm:space-y-4 [@media(max-height:820px)]:space-y-2"
             >
-                <AuthField
-                    icon={<User className="h-6 w-6" strokeWidth={1.6} />}
-                    label="Full name"
-                    error={errors.name}
-                    type="text"
-                    name="name"
-                    value={data.name}
-                    onChange={(v) => setData('name', v)}
-                    placeholder="Enter your full name"
-                    autoComplete="name"
-                    required
-                    autoFocus
-                />
-                <AuthField
-                    icon={<Mail className="h-6 w-6" strokeWidth={1.6} />}
-                    label="Email address"
-                    error={errors.email}
-                    type="email"
-                    name="email"
-                    value={data.email}
-                    onChange={(v) => setData('email', v)}
-                    placeholder="Enter your email address"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    required
-                />
-                <PasswordField
-                    error={errors.password}
-                    name="password"
-                    value={data.password}
-                    onChange={(v) => setData('password', v)}
-                    placeholder="Create a password"
-                    autoComplete="new-password"
-                    required
-                />
-                <PasswordField
-                    label="Confirm password"
-                    error={errors.password_confirmation}
-                    name="password_confirmation"
-                    value={data.password_confirmation}
-                    onChange={(v) => setData('password_confirmation', v)}
-                    placeholder="Confirm your password"
-                    autoComplete="new-password"
-                    required
-                />
+                <div className="grid items-start gap-2.5 sm:grid-cols-2 [@media(max-height:820px)]:gap-2">
+                    <AuthField
+                        icon={<User className="h-6 w-6" strokeWidth={1.6} />}
+                        label="Full name"
+                        error={errors.name}
+                        type="text"
+                        name="name"
+                        value={data.name}
+                        onChange={(v) => setData('name', v)}
+                        placeholder="Enter your full name"
+                        autoComplete="name"
+                        required
+                        autoFocus
+                    />
+                    <AuthField
+                        icon={<Mail className="h-6 w-6" strokeWidth={1.6} />}
+                        label="Email address"
+                        error={errors.email}
+                        type="email"
+                        name="email"
+                        value={data.email}
+                        onChange={(v) => setData('email', v)}
+                        placeholder="Enter your email address"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        required
+                    />
+                </div>
+                <div className="grid items-start gap-2.5 sm:grid-cols-2 [@media(max-height:820px)]:gap-2">
+                    <PasswordField
+                        error={errors.password}
+                        name="password"
+                        value={data.password}
+                        onChange={(v) => setData('password', v)}
+                        placeholder="Create a password"
+                        autoComplete="new-password"
+                        required
+                    />
+                    <PasswordField
+                        label="Confirm password"
+                        error={errors.password_confirmation}
+                        name="password_confirmation"
+                        value={data.password_confirmation}
+                        onChange={(v) => setData('password_confirmation', v)}
+                        placeholder="Confirm your password"
+                        autoComplete="new-password"
+                        required
+                    />
+                </div>
 
                 <label className="flex cursor-pointer items-start gap-3 px-1 py-1 text-sm text-[#68718a]">
                     <input
@@ -131,7 +135,7 @@ export default function Register() {
                 </button>
             </form>
 
-            <OrLine className="my-2.5 sm:my-4 [@media(max-height:700px)]:my-1.5" />
+            <OrLine className="my-2.5 sm:my-4 [@media(max-height:820px)]:my-1.5" />
 
             <Link href="/login" className="login-screen__secondary">
                 <span className="login-screen__gradient-text">Log in</span>

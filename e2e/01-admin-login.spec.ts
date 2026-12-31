@@ -21,6 +21,7 @@ test.describe('Admin login and logout', () => {
             page.locator('header').getByText('Dashboard Overview'),
         ).toBeVisible();
 
+        await page.locator('.cms-account-trigger').click();
         await page.getByRole('button', { name: 'Sign Out' }).click();
 
         await page.waitForURL((url) => url.pathname === '/admin/login');

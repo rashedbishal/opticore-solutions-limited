@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {{-- a light page: not black on a dark system while its styles load --}}
+  <meta name="color-scheme" content="light">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Opticore Solutions Ltd.</title>
   {{-- SEO: the same description and structured data the old home had (resources/js/pages/Home/Index.tsx and app.blade.php) --}}

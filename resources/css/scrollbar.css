@@ -1,0 +1,83 @@
+/*
+ * One slim, rounded scrollbar for the whole app: the website, the CMS and both portals. The track is always see-through,
+ * so a list shows its own background behind the bar.
+ * Chrome ignores ::-webkit-scrollbar once scrollbar-width or -color is set, so those two are only for browsers without
+ * it (Firefox): don't set them on a single element either.
+ */
+@supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: 999px;
+        background: rgb(104 113 138 / 0.45) padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: #2452d9;
+    }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(104 113 138 / 0.45) transparent;
+    }
+}
+
+/*
+ * The page's own scrollbar floats over the page (lib/floatingScrollbar): a native one takes a column of its own, which
+ * can only show a flat colour beside the page. The native one is hidden only once the floating one is there.
+ */
+html.float-bar.float-bar {
+    scrollbar-width: none;
+}
+html.float-bar.float-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.float-scrollbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    width: 12px;
+    touch-action: none;
+}
+.float-scrollbar[hidden] {
+    display: none;
+}
+.float-scrollbar-thumb {
+    position: absolute;
+    top: 0;
+    right: 3px;
+    width: 6px;
+    border-radius: 999px;
+    background: rgb(104 113 138 / 0.5);
+    /* a pale rim keeps it readable on a dark picture */
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+    transition:
+        width 0.15s ease,
+        background-color 0.15s ease;
+}
+.float-scrollbar:hover .float-scrollbar-thumb,
+.float-scrollbar[data-dragging] .float-scrollbar-thumb {
+    width: 8px;
+    right: 2px;
+    background: #2452d9;
+}
+@media print {
+    .float-scrollbar {
+        display: none;
+    }
+}

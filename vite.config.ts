@@ -1,3 +1,6 @@
+import { createReadStream, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { Plugin } from 'vite';
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
@@ -5,6 +8,49 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, loadEnv } from 'vite';
 import { configDefaults } from 'vitest/config';
+
+/**
+ * Development only. A stylesheet asks for `url('/fonts/…')` or `url('/images/…')`; the dev server takes that for its
+ * own address, and Laravel's plugin does not serve `public/` there, so the fonts and backgrounds were missing. Built
+ * files are not affected.
+ */
+function servePublicFiles(): Plugin {
+    const types: Record<string, string> = {
+        woff2: 'font/woff2',
+        webp: 'image/webp',
+        png: 'image/png',
+        jpg: 'image/jpeg',
+        svg: 'image/svg+xml',
+    };
+    const root = resolve(process.cwd(), 'public');
+
+    return {
+        name: 'serve-public-files',
+        apply: 'serve',
+        configureServer(server) {
+            server.middlewares.use((request, response, next) => {
+                const path = decodeURIComponent(
+                    (request.url ?? '').split('?')[0],
+                );
+                const file = resolve(root, `.${path}`);
+                const type = types[file.split('.').pop() ?? ''];
+
+                if (
+                    !/^\/(fonts|images|new-home)\//.test(path) ||
+                    !file.startsWith(`${root}/`) ||
+                    !type ||
+                    !existsSync(file)
+                ) {
+                    return next();
+                }
+
+                response.setHeader('Content-Type', type);
+                response.setHeader('Access-Control-Allow-Origin', '*');
+                createReadStream(file).pipe(response);
+            });
+        },
+    };
+}
 
 export default defineConfig(({ command, mode }) => {
     // Browsers can't load assets from the 0.0.0.0 bind address, so advertise
@@ -40,6 +86,7 @@ export default defineConfig(({ command, mode }) => {
                 refresh: true,
             }),
             inertia(),
+            servePublicFiles(),
             react({
                 babel: {
                     plugins: ['babel-plugin-react-compiler'],

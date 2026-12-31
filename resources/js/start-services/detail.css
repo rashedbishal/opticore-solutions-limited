@@ -10,7 +10,7 @@
 
 /* room for the sticky header when jumping to a heading or a focused control */
 :root:has(.osd-top) {
-    --jump-room: calc(clamp(2.75rem, 8dvh, 11rem) + 2em);
+    --jump-room: calc(clamp(2.75rem, 8svh, 11rem) + 2em);
     scroll-padding-top: var(--jump-room);
 }
 
@@ -23,7 +23,7 @@
 .osd {
     /* the header's height, the space above it included */
     --header: calc(
-        clamp(2.75rem, 8dvh, 11rem) +
+        clamp(2.75rem, 8svh, 11rem) +
             max(clamp(0.4rem, 1vmin, 0.875rem), env(safe-area-inset-top))
     );
     overflow-x: clip;
@@ -113,7 +113,7 @@
 
 .osd-logo {
     display: flex;
-    height: calc(clamp(2.75rem, 8dvh, 11rem) * 0.66);
+    height: calc(clamp(2.75rem, 8svh, 11rem) * 0.66);
 }
 
 .osd-logo {
@@ -595,6 +595,22 @@
     transition-delay: 0.12s;
 }
 
+/* a phone has no room for both: the logo slides away as the field opens over its place, and back as it closes */
+@media (max-width: 639px) {
+    :is(.osd-top, .osl-head) > :is(.osd-logo, a:first-child) {
+        transition:
+            translate 0.45s var(--ease),
+            opacity 0.3s !important;
+    }
+
+    :is(.osd-top, .osl-head):has(.osd-search[data-open])
+        > :is(.osd-logo, a:first-child) {
+        translate: -110% 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
 .osd-find-bar svg {
     flex: none;
 }
@@ -637,7 +653,7 @@
     top: calc(100% + 0.5em);
     right: 0;
     width: 24em;
-    max-height: max(11em, min(26em, calc(100dvh - 9em)));
+    max-height: max(11em, min(26em, calc(100svh - 9em)));
     overflow-y: auto;
     padding: 0.5em 0.7em 1em;
     border: 1px solid var(--edge);
@@ -1328,12 +1344,15 @@
 }
 
 /*
- * Bigger than a phone (a phone on its side is not): the work, or the drawing that stands in for it, is the first
- * window under the header, from one edge of the screen to the other, and never taller than it.
+ * Bigger than a phone (a phone on its side is not): the work, or the drawing that stands in for it, shares the first
+ * window with the three lines that name it (the category, the service, its line). The frame stays 16 to 9, the shape
+ * the work is made in: its height is what is left of the window, and its width follows.
  */
 @media (min-width: 640px) and (min-height: 501px) {
     /* the page's column moves from the whole of the main part to what follows the hero */
     .osd-main:has(> .osd-gallery, > .osd-art) {
+        /* the window, less the header and those three lines with the room round them */
+        --hero: max(16em, calc(100svh - var(--header) - 12em));
         width: 100%;
         padding-top: 0;
     }
@@ -1344,36 +1363,70 @@
         margin-inline: auto;
     }
 
+    /* the name sits close under the work: they are read together */
+    .osd-main > :is(.osd-gallery, .osd-art) + .osd-hero {
+        margin-top: -2.5em;
+    }
+
     .osd-main > :is(.osd-gallery, .osd-art) {
         box-sizing: border-box;
         flex: none;
         /* out past the page's side padding */
         width: auto;
-        height: calc(100svh - var(--header) - 0.75em);
         margin: 0 calc(-1 * max(1.25em, env(safe-area-inset-right))) 0
             calc(-1 * max(1.25em, env(safe-area-inset-left)));
     }
 
     .osd-main > .osd-gallery > .osd-stage {
-        flex: 1;
-        min-height: 0;
+        width: min(100%, var(--hero) * 16 / 9);
+        aspect-ratio: 16 / 9;
         max-height: none;
-        aspect-ratio: auto;
-        border-radius: 0;
+        margin-inline: auto;
+        border-radius: 1.2em;
     }
 
     .osd-main > .osd-gallery > .osd-strip {
         flex: none;
     }
 
-    /* a few thumbnails sit in the middle; many still start at the left and slide */
+    /* a few thumbnails sit in the middle; many still start at the first and slide */
     .osd-main > .osd-gallery > .osd-strip ul {
         justify-content: safe center;
     }
 
     .osd-main > .osd-art {
         aspect-ratio: auto;
+        height: var(--hero);
         border-radius: 0;
+    }
+}
+
+/* a wide window has room to spare at the sides, not below: the thumbnails stand beside the work (Gallery.tsx) */
+@media (min-width: 640px) and (min-height: 501px) and (orientation: landscape) {
+    .osd-main > .osd-gallery {
+        flex-direction: row;
+        justify-content: center;
+        padding-inline: 1em;
+    }
+
+    .osd-main > .osd-gallery > .osd-stage {
+        flex: 0 1 calc(var(--hero) * 16 / 9);
+        align-self: flex-start;
+        width: auto;
+        min-width: 0;
+        margin-inline: 0;
+    }
+
+    /* as tall as the frame, and no say in how tall that is */
+    .osd-main > .osd-gallery > .osd-strip {
+        width: calc(5em + 8px);
+        margin: 0;
+        contain: size;
+    }
+
+    .osd-main > .osd-gallery > .osd-strip li {
+        width: auto;
+        height: auto;
     }
 }
 
