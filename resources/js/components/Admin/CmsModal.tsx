@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { AnimatePresence, m as motion } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import useDialogKeys from '@/hooks/useDialogKeys';
 import {
     MODAL_BACKDROP_STYLE,
+    MODAL_BACKDROP_STYLE_NESTED,
     MODAL_ENTER,
     MODAL_EXIT,
 } from './cmsModalMotion';
@@ -48,6 +49,12 @@ export function CmsModalFrame({
 }: FrameProps) {
     const pane = useRef<HTMLDivElement>(null);
     useDialogKeys(pane, onClose);
+    // opened over another modal? (read once, as it opens)
+    const [nested] = useState(
+        () =>
+            typeof document !== 'undefined' &&
+            document.querySelector('[role="dialog"]') !== null,
+    );
 
     const modal = (
         <div
@@ -59,7 +66,9 @@ export function CmsModalFrame({
                 exit={MODAL_EXIT}
                 aria-hidden
                 className="fixed inset-0"
-                style={MODAL_BACKDROP_STYLE}
+                style={
+                    nested ? MODAL_BACKDROP_STYLE_NESTED : MODAL_BACKDROP_STYLE
+                }
                 onClick={onClose}
             />
             <motion.div

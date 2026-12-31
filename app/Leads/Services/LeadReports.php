@@ -168,7 +168,7 @@ class LeadReports
             })->count();
 
             $rows[] = [
-                'source' => $first->source->name,
+                'source' => data_get($first, 'source.name') ?? '—',
                 'currency' => $first->currency->code,
                 'total' => round($total, 2),
                 'leads' => $leads,

@@ -28,3 +28,11 @@ export const MODAL_BACKDROP_STYLE = {
     backdropFilter: 'blur(14px) saturate(1.1)',
     WebkitBackdropFilter: 'blur(14px) saturate(1.1)',
 };
+
+/**
+ * The backdrop of a modal that opens over another modal (an error notice over a form): the page is already dimmed and
+ * blurred by the first one, so this one only tints, and the form underneath stays clearly visible.
+ */
+export const MODAL_BACKDROP_STYLE_NESTED = {
+    background: 'rgba(20, 24, 52, 0.16)',
+};

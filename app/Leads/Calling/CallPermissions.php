@@ -44,7 +44,7 @@ class CallPermissions
 
         $lead->loadMissing('source');
 
-        return $lead->source->type === LeadSourceType::Whatsapp ? $lead->source : null;
+        return data_get($lead, 'source.type') === LeadSourceType::Whatsapp ? $lead->source : null;
     }
 
     /** The lead's WhatsApp id (digits only), if they have a phone. */

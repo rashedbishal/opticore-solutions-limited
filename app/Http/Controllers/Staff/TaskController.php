@@ -45,7 +45,7 @@ class TaskController extends Controller
         $row = fn (ProjectTask $t): array => [
             'id' => $t->id,
             'title' => $t->title,
-            'project' => "{$t->subProject->project->reference} · {$t->subProject->name}",
+            'project' => (data_get($t, 'subProject.project.reference') ?? '—').' · '.$t->subProject->name,
             'status_id' => $t->status_id,
             'priority' => $t->getAttribute('priority'),
             'due_on' => $t->due_on?->toDateString(),
@@ -71,12 +71,12 @@ class TaskController extends Controller
             'offers' => TaskTransfer::query()->where('status', 'pending')->whereIn('to_department_id', $leads)->get()->map(function (TaskTransfer $x): array {
                 $task = ProjectTask::query()->with('subProject.project')->findOrFail($x->project_task_id);
 
-                return ['id' => $x->id, 'task' => $task->title, 'project' => $task->subProject->project->reference, 'by' => $x->requested_by_name, 'reason' => $x->reason];
+                return ['id' => $x->id, 'task' => $task->title, 'project' => data_get($task, 'subProject.project.reference') ?? '—', 'by' => $x->requested_by_name, 'reason' => $x->reason];
             })->all(),
             'waiting' => SubProject::query()->with('project')->whereIn('department_id', $leads)->where('approval', 'pending')->get()->map(fn (SubProject $s): array => [
                 'id' => $s->id,
                 'name' => $s->name,
-                'project' => "{$s->project->reference} {$s->project->name}",
+                'project' => trim(data_get($s, 'project.reference').' '.data_get($s, 'project.name')) ?: '—',
             ])->all(),
             'members' => Employee::query()->inDepartments($leads)->where('status', 'active')->orderBy('full_name')->get()->map(fn (Employee $e): array => ['id' => $e->id, 'name' => $e->full_name, 'level' => $e->skill_level, 'skills' => $e->skills])->all(),
         ]);
@@ -208,7 +208,7 @@ class TaskController extends Controller
             // The task moves under the new department's part of the same project,
             // already approved because its Team Leader just agreed.
             $task = ProjectTask::query()->with('subProject.project')->findOrFail($transfer->project_task_id);
-            $project = $task->subProject->project;
+            $project = $task->subProject->project ?? abort(404);
             $sub = $project->subProjects()->where('department_id', $transfer->to_department_id)->where('approval', 'approved')->first();
 
             if ($sub === null) {

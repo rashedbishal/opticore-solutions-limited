@@ -19,8 +19,8 @@ class OrgChartController extends Controller
                 'id' => $e->id,
                 'manager_id' => $e->reports_to_employee_id,
                 'name' => $e->full_name,
-                'title' => $e->designation->name,
-                'department' => $e->department->name,
+                'title' => data_get($e, 'designation.name') ?? '—',
+                'department' => data_get($e, 'department.name') ?? '—',
             ])->all(),
         ]);
     }

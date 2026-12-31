@@ -6,12 +6,11 @@ const TEXT =
     'max-w-full truncate font-mono text-[10px] tracking-[0.08em] uppercase sm:tracking-[0.15em]';
 
 /**
- * The route to this page. Narrow screens show two steps: on phones the one before
- * it, as the way back, over the page itself.
+ * The route to this page. Not shown on a phone (the menu is the way back there); a tablet shows the last two steps.
  */
 export default function CmsBreadcrumbs({ trail }: { trail: Crumb[] }) {
     return (
-        <nav aria-label="Breadcrumb" className="min-w-0">
+        <nav aria-label="Breadcrumb" className="hidden min-w-0 md:block">
             <ol className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
                 {trail.map((crumb, index) => {
                     const early = index < trail.length - 2;

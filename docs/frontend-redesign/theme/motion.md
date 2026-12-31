@@ -65,7 +65,7 @@ While swinging free after a release, damping drops to 8.6 and stiffness to 170, 
 
 | Moment                                         | What happens                                                                   | Values                                                                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Hover                                          | the card leans toward the pointer (not while scrolling)                                     | `mx × 0.012`, `my × 0.016`                                                                                   |
+| Hover                                          | the card leans toward the pointer (not while scrolling)                        | `mx × 0.012`, `my × 0.016`                                                                                   |
 | Press anywhere (not on a control or scrollbar) | the card swells; contents fade into the light near the fingertip               | swell 0.07; mask radius 130 px, down to 15%                                                                  |
 | Drag                                           | the whole card follows, held back                                              | band limits **90 px** across, **62 px** down; extra pull `give × 20/24 px`, `give = d/(d+190)`; stretch 0.35 |
 | Release                                        | swings free (jelly) if pulled more than 6 px; a drag over 12 px is not a click | free **2.2 s**, settling from 1.2 s; jiggle 1.4                                                              |
@@ -114,10 +114,14 @@ Choreography shared by every CMS modal and the lock screen: [`cmsModalMotion.ts`
 
 ## Dropdown and date picker (GlassSelect, GlassDate)
 
-Both open and close with [`useGlassDrop.ts`](../../../resources/js/cms-glass/useGlassDrop.ts). **Opening:** the field
-melts into a bright drop that swells into one frosted panel, with a little overshoot (k44 c9.2). **Closing:** the
-contents blur away and the glass draws straight back into the field's own shape without overshoot (k74 c17.2); there
-is no bright flash, no small drop and no tail on the way home. The arrow turns back as soon as the closing starts.
+Both open and close with [`useGlassDrop.ts`](../../../resources/js/cms-glass/useGlassDrop.ts). The motion is the
+project lead's reference video (2026-12-31), measured frame by frame; the panel's own glass (03-select.css) is unchanged.
+The panel is already at its final place and size and grows out of the middle of its field, with `transform-origin` at
+the field's centre. **Opening:** scale from 0.25 to 1, opacity from 0 (full by about 0.4 of the way), blur 5 px to 0, in
+about 0.25 s, with a hair of overshoot (spring k190 c21, peak about 1.02). **Closing:** the same backwards and much
+quicker, about 0.11 s, no overshoot (k2600 c102): the panel shrinks back into the field while it fades. There is no bright
+flash, no drop and no slide of the contents. The field's own text blurs and fades while the panel is over it and comes back
+as it leaves. Reduced motion jumps straight to the end. Once settled the panel carries no transform, filter or fade.
 
 - [`GlassSelect.tsx`](../../../resources/js/cms-glass/GlassSelect.tsx): 44 px rows, 10 px padding; long lists scroll
   inside, with dissolving top and bottom edges. A hovered option turns bold by cross-fading a bold copy.

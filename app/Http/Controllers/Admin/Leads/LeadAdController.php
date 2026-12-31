@@ -10,6 +10,7 @@ use App\Leads\Models\LeadSource;
 use App\Leads\Models\LeadStatus;
 use App\Leads\Services\LeadAccess;
 use App\Leads\Services\LeadPeople;
+use App\Leads\Support\LeadClock;
 use App\Leads\Support\LeadFilters;
 use App\Models\Admin;
 use Illuminate\Database\Eloquent\Builder;
@@ -79,7 +80,7 @@ class LeadAdController extends Controller
         $leads = $this->filtered($source, $admin, LeadFilters::fromRequest($request))->with('status')->latest()->get();
 
         $sheet = (new Spreadsheet)->getActiveSheet();
-        $headings = ['Lead ID', 'Name', ...array_map(fn (string $c): string => ucwords(str_replace('_', ' ', $c)), $columns), 'Form', 'Status', 'Submitted At'];
+        $headings = ['Lead ID', 'Name', ...array_map(fn (string $c): string => ucwords(str_replace('_', ' ', $c)), $columns), 'Form', 'Status', 'Submitted At (Bangladesh time)'];
         $sheet->fromArray([$headings]);
 
         foreach ($leads as $index => $lead) {
@@ -90,7 +91,7 @@ class LeadAdController extends Controller
                 ...array_map(fn (string $c): ?string => $values[$c] ?? null, $columns),
                 $lead->source_data['form_name'] ?? null,
                 $lead->status->name,
-                $lead->created_at?->toDateTimeString(),
+                $lead->created_at?->timezone(LeadClock::TIMEZONE)->toDateTimeString(),
             ];
 
             // Every cell is written as text, so answers like "=1+1" or long

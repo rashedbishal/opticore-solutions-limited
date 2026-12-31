@@ -160,7 +160,7 @@ class PendingOrderResolver
             'plan' => $plan,
             'amount' => number_format($price, 2, '.', ''),
             'currency' => 'USD',
-            'date' => $offer->updated_at?->format('Y-m-d'),
+            'date' => $offer->updated_at?->toIso8601String(),
             'checkout_url' => route('checkout', $checkoutParams),
         ];
     }

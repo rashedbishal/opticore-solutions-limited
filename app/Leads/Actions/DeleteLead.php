@@ -34,7 +34,7 @@ class DeleteLead
                 'lead_name' => $locked->name,
                 'lead_email' => $locked->email,
                 'lead_phone' => $locked->phone,
-                'source_type' => $locked->source->type->value,
+                'source_type' => data_get($locked, 'source.type.value'),
                 'deleted_by' => $actor->id,
                 'deleted_by_name' => $actor->name,
                 'is_bulk' => $isBulk,

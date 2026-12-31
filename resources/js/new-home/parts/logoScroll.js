@@ -666,23 +666,58 @@ export function initLogoScroll(hero, modal) {
         document.dispatchEvent(
             new CustomEvent('opticore:logomove', { detail: { settled: true } }),
         );
-        hero.getAnimations({ subtree: true }).forEach((a) => {
-            // (the CSS parts of the opening, from their start)
-            if (OPENING.includes(a.animationName)) {
-                a.cancel();
-                a.play();
-            }
-        });
+        // (each step on its own: a phone's browser that refuses one of them must not stop the opening from being
+        // started, or the page is left half way, looking blank)
+        try {
+            hero.getAnimations({ subtree: true }).forEach((a) => {
+                // (the CSS parts of the opening, from their start)
+                if (OPENING.includes(a.animationName)) {
+                    a.cancel();
+                    a.play();
+                }
+            });
+        } catch (error) {
+            console.error('[new-home] the opening could not be rewound', error);
+        }
         icon.classList.add('oc-forming');
-        if (typeof window.initLogoIntro === 'function')
-            window.initLogoIntro(icon);
+        try {
+            if (typeof window.initLogoIntro === 'function')
+                introEnd = window.initLogoIntro(icon);
+        } catch (error) {
+            console.error('[new-home] the opening could not start', error);
+            introEnd?.();
+        }
+        openedAt = performance.now();
         cancelAnimationFrame(gate);
         gate = requestAnimationFrame(check); // (scrolling waits for the opening to finish, as at first)
     }
 
     // scrolling becomes available once the logo intro (mark and name) has finished
     let gate = 0;
+    // (to end an opening that has not finished: see check)
+    let introEnd = null;
+    let openedAt = performance.now();
     const check = () => {
+        // The opening lasts about 3 s. If it is still not over after 8 s its animations are stuck (a phone saving
+        // power can hold them back): it is ended at once, so the finished logo shows and the page can be scrolled,
+        // instead of a blank screen that never moves.
+        if (performance.now() - openedAt > 8000) {
+            try {
+                introEnd?.();
+                hero.getAnimations({ subtree: true }).forEach((a) => {
+                    if (a.effect?.getComputedTiming().iterations !== Infinity)
+                        a.finish();
+                });
+            } catch (error) {
+                console.error('[new-home] the opening was stuck', error);
+            }
+            icon.classList.remove('oc-forming');
+            icon.querySelectorAll('.oc-stage').forEach((n) => n.remove());
+            ready = true;
+            if (lenis && !open()) lenis.start();
+
+            return;
+        }
         const busy =
             icon.classList.contains('oc-forming') ||
             hero

@@ -33,14 +33,14 @@ class OfferController extends Controller
             // for it automatically — check the "Customer Support" permission
             // explicitly instead, since offers are part of that feature.
             abort_unless(Auth::guard('admin')->user()->canAccess('customer-conversations'), 403);
-        } elseif (! $user || $offer->conversation->user_id !== $user->id) {
+        } elseif (! $user || $offer->conversation === null || $offer->conversation->user_id !== $user->id) {
             abort(403);
         }
 
         $canRespond = ! $isAdmin
             && $user !== null
             && $offer->status === 'pending'
-            && $offer->conversation->user_id === $user->id;
+            && data_get($offer, 'conversation.user_id') === $user->id;
 
         return Inertia::render('Offer/Show', [
             'offer' => $offer,
@@ -55,7 +55,7 @@ class OfferController extends Controller
             ->with('conversation')
             ->firstOrFail();
 
-        abort_if($offer->conversation->user_id !== Auth::id(), 403);
+        abort_if($offer->conversation === null || $offer->conversation->user_id !== Auth::id(), 403);
         abort_if($offer->status !== 'pending', 422, 'This offer is no longer pending.');
 
         $offer->update(['status' => 'accepted']);
@@ -70,7 +70,7 @@ class OfferController extends Controller
             ->with('conversation')
             ->firstOrFail();
 
-        abort_if($offer->conversation->user_id !== Auth::id(), 403);
+        abort_if($offer->conversation === null || $offer->conversation->user_id !== Auth::id(), 403);
         abort_if($offer->status !== 'pending', 422, 'This offer is no longer pending.');
 
         $offer->update(['status' => 'declined']);

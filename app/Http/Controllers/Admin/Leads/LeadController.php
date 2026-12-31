@@ -21,6 +21,7 @@ use App\Leads\Models\LeadStatus;
 use App\Leads\Models\LeadTag;
 use App\Leads\Services\LeadAccess;
 use App\Leads\Services\LeadPeople;
+use App\Leads\Support\LeadClock;
 use App\Leads\Support\LeadFilters;
 use App\Leads\Support\LeadPresenter;
 use App\Leads\Support\LeadRules;
@@ -239,7 +240,7 @@ class LeadController extends Controller
         $validated = $request->validate(LeadRules::deal(), LeadRules::messages());
 
         // The free-text "lead source" is only editable on leads added by hand.
-        $isManual = $lead->source->type === LeadSourceType::Manual;
+        $isManual = data_get($lead, 'source.type') === LeadSourceType::Manual;
 
         return $this->saveDetails($update, $lead, LeadRules::dealColumns($validated, includeLeadSourceText: $isManual), $admin);
     }
@@ -319,7 +320,7 @@ class LeadController extends Controller
                 return;
             }
 
-            fputcsv($handle, ['Lead ID', 'Name', 'Email', 'Phone', 'Source', 'Status', 'Priority', 'Assigned To', 'Created At', 'Closed At']);
+            fputcsv($handle, ['Lead ID', 'Name', 'Email', 'Phone', 'Source', 'Status', 'Priority', 'Assigned To', 'Created At (Bangladesh time)', 'Closed At (Bangladesh time)']);
 
             $query->chunkById(200, function ($leads) use ($handle): void {
                 $names = $this->people->namesFor($leads->pluck('assigned_to'));
@@ -330,12 +331,12 @@ class LeadController extends Controller
                         self::csvSafe($lead->name),
                         self::csvSafe($lead->email),
                         self::csvSafe($lead->phone),
-                        $lead->source->type->label(),
+                        data_get($lead, 'source.type')?->label(),
                         $lead->status->name,
                         $lead->priority->value,
                         $lead->assigned_to !== null ? ($names[$lead->assigned_to] ?? 'Deleted admin') : 'Unassigned',
-                        $lead->created_at?->toDateTimeString(),
-                        $lead->closed_at?->toDateTimeString(),
+                        $lead->created_at?->timezone(LeadClock::TIMEZONE)->toDateTimeString(),
+                        $lead->closed_at?->timezone(LeadClock::TIMEZONE)->toDateTimeString(),
                     ]);
                 }
             });

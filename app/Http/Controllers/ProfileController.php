@@ -42,7 +42,8 @@ class ProfileController extends Controller
                     'category' => $task->category,
                     'sub_category' => $task->subCategory?->name,
                     'order_number' => $task->transaction?->order_number,
-                    'date' => $task->date?->format('Y-m-d'),
+                    // an exact moment, so the browser shows the client's own local date (a bare date reads a day early west of UTC)
+                    'date' => $task->created_at?->toIso8601String(),
                     'state' => $task->state,
                     'image_url' => $task->image_path ? asset('storage/'.$task->image_path) : null,
                 ]),
@@ -60,7 +61,7 @@ class ProfileController extends Controller
                     'amount' => $transaction->amount,
                     'currency' => $transaction->currency,
                     'transaction_id' => $transaction->transaction_id,
-                    'date' => $transaction->created_at?->format('Y-m-d'),
+                    'date' => $transaction->created_at?->toIso8601String(),
                 ]),
             'pendingOrders' => PendingOrderResolver::forUser($user),
             'notifyOrderUpdates' => (bool) $user->notify_order_updates,

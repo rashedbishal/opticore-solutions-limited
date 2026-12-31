@@ -44,7 +44,7 @@ class WorkloadController extends Controller
                 return [
                     'id' => $e->id,
                     'name' => $e->full_name,
-                    'department' => collect([$e->department->name])
+                    'department' => collect([data_get($e, 'department.name') ?? '—'])
                         ->merge(($also[$e->id] ?? collect())->pluck('department_id')->reject(fn ($id): bool => (int) $id === (int) $e->department_id)->map(fn ($id) => $names[$id] ?? null)->filter())
                         ->unique()->implode(', '),
                     'tasks' => (int) ($open[$e->id]->tasks ?? 0),

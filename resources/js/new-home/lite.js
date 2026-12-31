@@ -35,6 +35,11 @@ export function isWeakPhone() {
         return false;
     }
 
+    // this phone dropped frames on an earlier visit (see watchFrameRate), so it starts with the light version
+    if (remembered()) {
+        return true;
+    }
+
     if (navigator.connection?.saveData) {
         return true;
     }
@@ -44,4 +49,90 @@ export function isWeakPhone() {
     }
 
     return SMALL_CHIPS.test(graphicsChip());
+}
+
+const KEY = 'osl-lite';
+const KEEP_DAYS = 30;
+
+/** Whether an earlier visit found this phone too slow for the full version (kept for 30 days, then it is tried again). */
+function remembered() {
+    try {
+        const since = Number(localStorage.getItem(KEY));
+
+        return since > 0 && Date.now() - since < KEEP_DAYS * 86400000;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * A phone the checks above did not catch may still be too slow for the full version (an iPhone, which has none of those
+ * hints, or an Android phone with plenty of memory but a slow chip). So once the page has settled, the frames are timed
+ * for a few seconds; if most of them take longer than 33 ms (under 30 a second) the phone is remembered as weak and the
+ * page restarts at once, in the light version, which every later visit then starts in. Computers, phones that already
+ * have the light version and an address with "?lite=" are never touched. Returns what to undo.
+ */
+export function watchFrameRate() {
+    const forced = new URLSearchParams(location.search).get('lite') !== null;
+
+    if (forced || !matchMedia('(pointer: coarse)').matches) {
+        return () => {};
+    }
+
+    const SETTLE = 3000; // the opening and the first loads are over
+    const WATCH = 4000;
+    let frame = 0;
+    let timer = 0;
+    let last = 0;
+    let slow = 0;
+    let total = 0;
+    let began = 0;
+    let stopped = false;
+
+    const step = (now) => {
+        if (stopped) {
+            return;
+        }
+
+        if (document.hidden) {
+            // (a hidden tab draws nothing: start the count again when it is back)
+            last = 0;
+            slow = total = 0;
+            began = 0;
+        } else if (last) {
+            began = began || now;
+            total++;
+
+            if (now - last > 33) {
+                slow++;
+            }
+
+            if (now - began >= WATCH) {
+                if (total >= 20 && slow / total >= 0.6) {
+                    try {
+                        localStorage.setItem(KEY, String(Date.now()));
+                    } catch {
+                        return; // (it could not be remembered: no restart, or it would be asked every time)
+                    }
+
+                    location.reload();
+                }
+
+                return;
+            }
+        }
+
+        last = now;
+        frame = requestAnimationFrame(step);
+    };
+
+    timer = window.setTimeout(() => {
+        frame = requestAnimationFrame(step);
+    }, SETTLE);
+
+    return () => {
+        stopped = true;
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+    };
 }

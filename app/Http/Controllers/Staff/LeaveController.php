@@ -80,8 +80,8 @@ class LeaveController extends Controller
         $decidable = $this->leaves->decidable($waiting, $admin);
         $row = fn (LeaveRequest $l): array => [
             'id' => $l->id,
-            'employee' => $l->employee->full_name,
-            'type' => $l->type->name,
+            'employee' => data_get($l, 'employee.full_name') ?? '—',
+            'type' => data_get($l, 'type.name') ?? '—',
             'from' => $l->from_date->toDateString(),
             'to' => $l->to_date->toDateString(),
             'days' => $l->days,

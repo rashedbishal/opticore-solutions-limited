@@ -22,6 +22,19 @@ function label(table: HTMLTableElement) {
         Array.from(row.children).forEach((cell) => {
             const span = Number((cell as HTMLTableCellElement).colSpan) || 1;
 
+            const element = cell as HTMLElement;
+
+            // a cell that is only a picture (a logo, a cover) has nothing to say in a card
+            if (
+                element.querySelector('img') &&
+                !element.querySelector('a, button') &&
+                (element.textContent ?? '').trim() === ''
+            ) {
+                element.dataset.mediaOnly = '1';
+            } else {
+                delete element.dataset.mediaOnly;
+            }
+
             if (span > 1) {
                 (cell as HTMLElement).dataset.wide = '1';
             } else if (!(cell as HTMLElement).dataset.label) {

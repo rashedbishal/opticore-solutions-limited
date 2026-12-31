@@ -6,6 +6,7 @@ use App\Models\ProjectHold;
 use App\Models\User;
 use App\Support\Projects\Milestones;
 use App\Support\Projects\Projects;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
@@ -119,4 +120,13 @@ it('moves open milestones and logs dates when a hold ends', function () {
     expect($hold->refresh()->shifted_days)->toBe(3)
         ->and(DB::table('project_milestones')->value('due_on'))->toBe('2026-12-13')
         ->and(DB::table('deadline_changes')->where('source', 'hold')->count())->toBeGreaterThanOrEqual(2);
+});
+
+it('still lists and opens a project whose order is missing', function () {
+    DB::statement('SET session_replication_role = replica');
+    DB::table('service_orders')->where('id', $this->built['order'])->delete();
+
+    $this->actingAs($this->staff, 'admin')->get(route('admin.projects.index'))
+        ->assertOk()->assertInertia(fn ($page) => $page->where('projects.0.order', '—'));
+    $this->actingAs($this->staff, 'admin')->get(route('admin.projects.show', $this->project->id))->assertOk();
 });
