@@ -27,7 +27,8 @@ const still = (work: Work) =>
         : (work.src ?? '');
 
 export function Gallery({ works }: { works: Work[] }) {
-    const [index, setIndex] = useState(0);
+    // where it is, and where the last slide came from
+    const [[index, from], setAt] = useState([0, 0]);
     const [playing, setPlaying] = useState(false);
     const [full, setFull] = useState(false);
     const viewer = useRef<HTMLDialogElement>(null);
@@ -99,7 +100,8 @@ export function Gallery({ works }: { works: Work[] }) {
                 <img
                     src={item.src ?? ''}
                     alt=""
-                    loading={shown ? 'eager' : 'lazy'}
+                    // ready before it slides in
+                    decoding="async"
                     draggable={false}
                 />
             </button>
@@ -112,22 +114,23 @@ export function Gallery({ works }: { works: Work[] }) {
                 className="osd-slides"
                 modules={[A11y]}
                 initialSlide={index}
-                speed={550}
+                speed={750}
                 grabCursor={works.length > 1}
                 onSwiper={setSlider}
                 onSlideChange={(swiper) => {
                     swiper.el
                         .querySelectorAll('video')
                         .forEach((video) => video.pause());
-                    setIndex(swiper.activeIndex);
+                    setAt([swiper.activeIndex, swiper.previousIndex ?? 0]);
                     setPlaying(false);
                 }}
             >
                 {works.map((item, i) => (
                     <SwiperSlide key={item.id}>
                         <div className="osd-shot" inert={i !== index}>
-                            {/* only the neighbours are drawn ahead */}
-                            {Math.abs(i - index) <= 1 &&
+                            {/* the neighbours are drawn ahead, and all that a slide passes over */}
+                            {i >= Math.min(index - 1, from) &&
+                                i <= Math.max(index + 1, from) &&
                                 shot(item, i === index)}
                         </div>
                     </SwiperSlide>

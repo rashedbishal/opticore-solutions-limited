@@ -475,6 +475,11 @@
     .osd,
     .osd * {
         animation: none !important;
+    }
+
+    /* the gallery still glides: a picture that jumps is harder to follow than one that slides */
+    .osd,
+    .osd *:not(.swiper-wrapper) {
         transition: none !important;
     }
 
@@ -524,7 +529,7 @@
 
 /* room taken by what follows it (the account button) */
 .osd-search:not(:last-child) {
-    --after: calc(2.5rem + 0.6em);
+    --after: calc(2.75em + 0.6em);
 }
 
 .osd-find-bar {
@@ -735,6 +740,11 @@
 
 .osd-slides .swiper-slide {
     position: relative;
+}
+
+/* away at once, and a long soft landing */
+.osd-gallery .swiper-wrapper {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .osd-shot {
@@ -1315,4 +1325,189 @@
         padding-top: 0;
         border-top: 0;
     }
+}
+
+/*
+ * Bigger than a phone (a phone on its side is not): the work, or the drawing that stands in for it, is the first
+ * window under the header, from one edge of the screen to the other, and never taller than it.
+ */
+@media (min-width: 640px) and (min-height: 501px) {
+    /* the page's column moves from the whole of the main part to what follows the hero */
+    .osd-main:has(> .osd-gallery, > .osd-art) {
+        width: 100%;
+        padding-top: 0;
+    }
+
+    .osd-main:has(> .osd-gallery, > .osd-art) > :not(.osd-gallery, .osd-art) {
+        width: 100%;
+        max-width: 68em;
+        margin-inline: auto;
+    }
+
+    .osd-main > :is(.osd-gallery, .osd-art) {
+        box-sizing: border-box;
+        flex: none;
+        /* out past the page's side padding */
+        width: auto;
+        height: calc(100svh - var(--header) - 0.75em);
+        margin: 0 calc(-1 * max(1.25em, env(safe-area-inset-right))) 0
+            calc(-1 * max(1.25em, env(safe-area-inset-left)));
+    }
+
+    .osd-main > .osd-gallery > .osd-stage {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        aspect-ratio: auto;
+        border-radius: 0;
+    }
+
+    .osd-main > .osd-gallery > .osd-strip {
+        flex: none;
+    }
+
+    /* a few thumbnails sit in the middle; many still start at the left and slide */
+    .osd-main > .osd-gallery > .osd-strip ul {
+        justify-content: safe center;
+    }
+
+    .osd-main > .osd-art {
+        aspect-ratio: auto;
+        border-radius: 0;
+    }
+}
+
+/* tablets, and phones held sideways: the packages stay in one row, to be compared, with tighter cards so that they fit */
+@media (min-width: 600px) and (max-width: 1199px),
+    (orientation: landscape) and (max-height: 500px) {
+    .osd-packs {
+        grid-template-columns: none;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 0.6em;
+        font-size: 0.875em;
+    }
+
+    .osd-packs > li,
+    .osd-packs > li[data-best] {
+        padding: 1.4em 0.9em;
+    }
+
+    .osd-packs > li[data-best] {
+        margin: -0.5em 0;
+    }
+
+    .osd-packs .osd-price {
+        font-size: 1.6em;
+    }
+
+    .osd-packs .osd-price[data-none] {
+        font-size: 1.15em;
+    }
+
+    .osd-packs button {
+        padding-inline: 0.6em;
+    }
+}
+
+/* ---------- the other services of the category, each with its picture ---------- */
+.osd-kin {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(45%, 15em), 1fr));
+    gap: 1em;
+    margin-top: 1.2em !important;
+}
+
+.osd-kin a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0.5em 0.5em 1em;
+    border-radius: 1.6em;
+    /* solid, so the waves do not show through the words */
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition:
+        translate 0.3s var(--ease),
+        box-shadow 0.3s;
+}
+
+.osd-kin a:hover {
+    translate: 0 -4px;
+    box-shadow: 0 1.5em 2em -1.5em rgb(8 11 58 / 0.35);
+}
+
+.osd-kin-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 0.45em;
+    overflow: hidden;
+    border-radius: 1.2em;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.osd-kin-face svg {
+    width: 2.6em;
+    height: 2.6em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.osd-kin-face img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.osd-kin-face img[hidden] {
+    display: none;
+}
+
+.osd-kin :is(h3, p) {
+    padding-inline: 0.5em;
+    overflow-wrap: anywhere;
+}
+
+.osd-kin h3 {
+    font-size: 1.05em;
+}
+
+.osd-kin p {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--slate);
+    font-size: max(0.85em, 12px);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+/* a phone held sideways is short: more, smaller cards, so that a whole one is on the screen */
+@media (orientation: landscape) and (max-height: 500px) {
+    .osd-kin {
+        grid-template-columns: repeat(auto-fill, minmax(min(45%, 11em), 1fr));
+    }
+}
+
+/* the account button is the search button's size, on the same line */
+.osd-top .oum {
+    display: flex;
+    width: 2.75em;
+    height: 2.75em;
+}
+
+.osd-top .oum-button {
+    width: 100%;
+    height: 100%;
 }

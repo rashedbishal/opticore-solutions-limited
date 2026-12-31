@@ -314,13 +314,44 @@ export default function ServiceDetail({
                 {others.length > 0 && (
                     <nav aria-label={`More in ${category.name}`}>
                         <h2>More in {category.name}</h2>
-                        <ul className="osd-more">
+                        <ul className="osd-kin">
                             {others.map((item) => (
                                 <li key={item.slug}>
                                     <Link
                                         href={`${base}/${category.slug}/${item.slug}`}
                                     >
-                                        {item.name}
+                                        {/* the colour and the category's mark show where there is no picture */}
+                                        <span
+                                            className="osd-kin-face"
+                                            data-theme={themeOf(
+                                                category,
+                                                category.items.indexOf(item),
+                                            )}
+                                            aria-hidden="true"
+                                        >
+                                            {category.icon && (
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: category.icon,
+                                                    }}
+                                                />
+                                            )}
+                                            {item.image && (
+                                                <img
+                                                    src={item.image}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    // a picture that is gone leaves the colour
+                                                    onError={(event) => {
+                                                        event.currentTarget.hidden = true;
+                                                    }}
+                                                />
+                                            )}
+                                        </span>
+                                        <h3>{item.name}</h3>
+                                        {item.line && <p>{item.line}</p>}
                                     </Link>
                                 </li>
                             ))}

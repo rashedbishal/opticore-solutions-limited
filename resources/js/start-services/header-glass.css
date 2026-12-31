@@ -3,6 +3,10 @@
  * reaching less far down than the one before, so what is higher is blurrier.
  * No colour of its own: only what is behind it shows.
  */
+:is(.osd-top, .osl-head) {
+    --ink-time: 0.6s;
+}
+
 .ohg {
     position: fixed;
     inset: 0 0 auto;
@@ -57,12 +61,12 @@
     inset: 0;
     background: var(--logo-dark) center / contain no-repeat;
     opacity: 0;
-    transition: opacity 0.25s;
+    transition: opacity var(--ink-time) ease !important;
     pointer-events: none;
 }
 
 :is(.osd-logo, .osl-head > a) img {
-    transition: opacity 0.25s;
+    transition: opacity var(--ink-time) ease !important;
 }
 
 :is(.osd-logo, .osl-head > a)[data-dark]::after {
@@ -82,9 +86,9 @@
     color: #080b3a;
     transition:
         width 0.45s var(--ease, ease),
-        background-color 0.25s,
-        border-color 0.25s,
-        color 0.25s,
+        background-color var(--ink-time) ease,
+        border-color var(--ink-time) ease,
+        color var(--ink-time) ease,
         transform 0.2s;
 }
 
@@ -103,10 +107,13 @@
     color: inherit;
 }
 
+/* a change of colour is not movement: it stays gentle where the page stops its animations */
 @media (prefers-reduced-motion: reduce) {
-    :is(.osd-logo, .osl-head > a)::after,
-    :is(.osd-logo, .osl-head > a) img {
-        transition: none;
+    :is(.osd-top, .osl-head) :is(.osd-back, .osd-find-bar, .oum-button) {
+        transition:
+            background-color var(--ink-time) ease,
+            border-color var(--ink-time) ease,
+            color var(--ink-time) ease !important;
     }
 }
 
