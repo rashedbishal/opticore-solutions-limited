@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\SitemapController;
-use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Faq;
 use App\Models\JobListing;
@@ -42,22 +42,7 @@ class WarmCache extends Command
     private function warmBlogIndex(): void
     {
         Cache::forget('blog.index');
-        Cache::remember('blog.index', now()->addMinutes(60), function () {
-            return Blog::latest()->get()->map(function ($blog) {
-                return [
-                    'id' => (string) $blog->id,
-                    'title' => $blog->title,
-                    'slug' => $blog->slug,
-                    'excerpt' => $blog->excerpt ?? substr($blog->content, 0, 120).'...',
-                    'content' => $blog->content,
-                    'category' => $blog->category,
-                    'author' => $blog->author ?? 'Opticore Team',
-                    'readTime' => $blog->read_time ?? '5 min read',
-                    'publishedAt' => $blog->created_at->format('M j, Y'),
-                    'imageUrl' => $blog->image_url,
-                ];
-            })->toArray();
-        });
+        Cache::remember('blog.index', now()->addMinutes(60), BlogController::listing(...));
 
         $this->line('  ✓ blog.index');
     }

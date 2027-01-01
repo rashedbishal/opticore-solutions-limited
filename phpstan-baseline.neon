@@ -19,18 +19,6 @@ parameters:
 			path: app/Console/Commands/PruneOrphanedCheckoutUploads.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Blog\:\:\$image_url\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/WarmCache.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Blog\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/WarmCache.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1

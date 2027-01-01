@@ -12,26 +12,35 @@ use Inertia\Response;
 class BlogController extends Controller
 {
     /**
+     * The posts of the listing page, as cached under `blog.index`. The one definition of their shape: `cache:warm`
+     * fills the same key.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function listing(): array
+    {
+        return Blog::latest()->get()->map(function ($blog) {
+            return [
+                'id' => (string) $blog->id,
+                'title' => $blog->title,
+                'slug' => $blog->slug,
+                'excerpt' => $blog->excerpt ?? substr($blog->content, 0, 120).'...',
+                'content' => $blog->content,
+                'category' => $blog->category,
+                'author' => $blog->author ?? 'Opticore Team',
+                'readTime' => $blog->read_time ?? '5 min read',
+                'publishedAt' => $blog->created_at->format('M j, Y'),
+                'image' => $blog->image ?? 'https://placehold.co/800x600/111111/7C3AED?text=Opticore',
+            ];
+        })->values()->toArray();
+    }
+
+    /**
      * Display the blog listing page.
      */
     public function index(): Response
     {
-        $dbBlogs = Cache::remember('blog.index', now()->addMinutes(60), function () {
-            return Blog::latest()->get()->map(function ($blog) {
-                return [
-                    'id' => (string) $blog->id,
-                    'title' => $blog->title,
-                    'slug' => $blog->slug,
-                    'excerpt' => $blog->excerpt ?? substr($blog->content, 0, 120).'...',
-                    'content' => $blog->content,
-                    'category' => $blog->category,
-                    'author' => $blog->author ?? 'Opticore Team',
-                    'readTime' => $blog->read_time ?? '5 min read',
-                    'publishedAt' => $blog->created_at->format('M j, Y'),
-                    'image' => $blog->image ?? 'https://placehold.co/800x600/111111/7C3AED?text=Opticore',
-                ];
-            })->values()->toArray();
-        });
+        $dbBlogs = Cache::remember('blog.index', now()->addMinutes(60), self::listing(...));
 
         return Inertia::render('Blogs/Index', [
             'dbBlogs' => $dbBlogs,
