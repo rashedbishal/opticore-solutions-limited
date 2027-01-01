@@ -81,11 +81,23 @@ function still({ url, kind }) {
 export const clipItems = (pool) =>
     pool.videos.map((video) => ({ url: video.dataset.src, kind: 'video' }));
 
-/** The stills of these items, after the opening; `done` gets them all (null where one could not be read). */
-export function takeStills(items, done) {
+/**
+ * The stills of these items, after the opening; `done` gets them all (null where one could not be read), and `each`,
+ * if given, each one as soon as it is there.
+ */
+export function takeStills(items, done, each) {
     let stopped = false;
     const timer = setTimeout(() => {
-        Promise.all(items.map(still)).then((pictures) => {
+        const taken = items.map((item, i) =>
+            still(item).then((picture) => {
+                if (!stopped && picture) {
+                    each?.(i, picture);
+                }
+
+                return picture;
+            }),
+        );
+        Promise.all(taken).then((pictures) => {
             if (!stopped) {
                 done(pictures);
             }

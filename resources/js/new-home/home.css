@@ -342,11 +342,11 @@
     .oc-lite .oc-friends { will-change: transform; }
     .oc-lite .oc-mark, .oc-lite .oc-icon::before, .oc-lite .oc-icon::after { animation: none; }
     .oc-lite .oc-glow { animation: none; }   /* (an endless change inside the logo's SVG repaints all of it, every frame) */
-    .oc-lite .lg-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.72); }
+    .oc-lite:not(.oc-rest) .lg-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.72); }
     /* Start Now is the one glass the story's words slide behind ("friends"): nearly solid, so they pass behind it cleanly and
        are not seen smeared through it */
-    .oc-lite #startNow.lg-btn { background-color: rgba(255,255,255,.96); }
-    .oc-lite .oc-svc .lg-btn.oc-svc-btn { background-color: rgba(255,255,255,.1); }
+    .oc-lite:not(.oc-rest) #startNow.lg-btn { background-color: rgba(255,255,255,.96); }
+    .oc-lite:not(.oc-rest) .oc-svc .lg-btn.oc-svc-btn { background-color: rgba(255,255,255,.1); }
     /* the plain CSS glass (phones): on the purple ring its white fill and rims glared, so they are quieter there */
     .oc-svc .lg-btn.oc-svc-btn:not(.lg-liquid) {
       background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 60%, rgba(255,255,255,.1));

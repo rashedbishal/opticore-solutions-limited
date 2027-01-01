@@ -6,11 +6,23 @@
 
 import { ocClipPool } from '../clipPool.js';
 import { clipItems, takeStills } from './stills.js';
-import { REDUCE, VIDEOS, underCover } from '../shared.js';
+import { REDUCE, REST, VIDEOS, underCover } from '../shared.js';
+import { createRestVideos } from './restVideos.js';
 
 const SPEED = 40; // drift, px per second (right to left), as the full swarm
 const STABLE = 197.5; // same moment as the service buttons
 const WARM = 120; // from here it is painted unseeably faintly, so the graphics chip has it before it is wanted
+const MOST = 12; // pictures held at once (their download and memory do not grow with the CMS's list)
+
+// a different choice of the list on every visit, in random order as the full swarm has it, so that all of it is seen
+function pick(list) {
+    const left = [...list];
+
+    return Array.from({ length: Math.min(MOST, left.length) }, () =>
+        left.splice(Math.floor(Math.random() * left.length), 1),
+    ).flat();
+}
+
 // card shapes measured from the user's sample (width x height, in a 1600 x 897 image), as in videoSwarm.js
 const CARDS = [
     [358, 356],
@@ -46,7 +58,7 @@ export function initStillSwarm(icon) {
     // the CMS's swarm items (or the built-in clips), each as one still
     const items =
         VIDEOS.swarm.length > 0
-            ? VIDEOS.swarm.slice(0, 12)
+            ? pick(VIDEOS.swarm)
             : clipItems(ocClipPool('swarm'));
     let pictures = items.map(() => null);
 
@@ -141,7 +153,19 @@ export function initStillSwarm(icon) {
                   },
               );
         drift?.pause();
+        videos?.reset();
     }
+
+    const videos = REST
+        ? createRestVideos(canvas, () => ({
+              tiles,
+              items,
+              period,
+              drift,
+              width: page.clientWidth,
+              height: page.clientHeight,
+          }))
+        : null;
 
     let shown = false;
     function show(want, covered, near) {
@@ -149,6 +173,7 @@ export function initStillSwarm(icon) {
         canvas.style.visibility = covered ? 'hidden' : '';
         const next = want && !covered;
         canvas.style.opacity = next ? '1' : near ? '0.001' : '0';
+        videos?.visible(next);
 
         if (next === shown) return;
         shown = next;
@@ -163,18 +188,34 @@ export function initStillSwarm(icon) {
 
     function follow() {
         const f = icon.logoState ? icon.logoState.f : 0;
+        videos?.scrolled(f);
         show(f >= STABLE, underCover(f), f >= WARM);
     }
 
     on(document, 'opticore:logomove', follow);
     on(document, 'opticore:restart', () => show(false, false));
     // put together ahead of the scroll, once the pictures are there
-    const stopStills = takeStills(items, (taken) => {
-        pictures = taken;
-        if (tiles.length) paint();
-        else build();
+    // each picture is put on its tiles as soon as it is read, without waiting for the rest
+    function place(clip, picture) {
+        pictures[clip] = picture;
+
+        if (tiles.length) {
+            tiles.filter((tile) => tile.clip === clip).forEach(paintTile);
+        } else {
+            build();
+        }
+
         if (shown) drift?.play();
-    });
+    }
+    const stopStills = takeStills(
+        items,
+        () => {
+            if (tiles.length) return;
+            build(); // (none could be read: the tiles are there all the same, for the videos)
+            if (shown) drift?.play();
+        },
+        place,
+    );
     on(window, 'resize', () => {
         // (the address bar coming and going is not a new screen)
         if (
@@ -192,6 +233,7 @@ export function initStillSwarm(icon) {
         undo.abort();
         drift?.cancel();
         stopStills();
+        videos?.destroy();
         canvas.remove();
     };
 }

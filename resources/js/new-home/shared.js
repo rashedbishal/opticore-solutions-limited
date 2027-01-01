@@ -4,7 +4,7 @@
 // the parts import them as live bindings, so they always see this start's values (as when everything shared one scope).
 
 import { resetClipPool } from './clipPool.js';
-import { isWeakPhone } from './lite.js';
+import { isMidPhone, isWeakPhone } from './lite.js';
 
 /** what to undo when the page goes away (each part's cleanup; the reels add one of their own) */
 export let cleanups = [];
@@ -18,6 +18,8 @@ export let REDUCE = false;
 
 /** A weak phone: the light version of the page (lite.js). */
 export let LITE = false;
+/** A mid-range phone: LITE while scrolling, with videos and glass buttons given back (lite.js). */
+export let REST = false;
 // The videos from the CMS (Website > Home videos): the reels' list and the swarm's list, each video with its address,
 // a title and a description (a plain address is accepted too). An empty list makes that part play the built-in clips.
 export let VIDEOS = { reels: [], swarm: [] };
@@ -92,8 +94,10 @@ export function beginStart(videos, services, brands) {
     PHONE =
         matchMedia('(pointer: coarse)').matches &&
         Math.min(innerWidth, innerHeight) <= 820;
-    LITE = isWeakPhone();
+    REST = isMidPhone();
+    LITE = REST || isWeakPhone();
     document.documentElement.classList.toggle('oc-lite', LITE);
+    document.documentElement.classList.toggle('oc-rest', REST);
     resetClipPool();
     // At the start the first category (CMS order, sort order 0 first) is selected; if it has no swarm content, the next
     // one that has some, and so on. With none of them having any, the first.

@@ -1,4 +1,4 @@
-import { LITE } from '../shared.js';
+import { LITE, REST } from '../shared.js';
 
 /**
  * "Grow with us" becomes the services page. The page is loaded out of sight as soon as the button shows (an iframe,
@@ -56,7 +56,7 @@ export function initStartLink(button) {
     }
 
     function preload(now = false) {
-        if (preview || calm() || LITE || (!now && slowLink())) {
+        if (preview || calm() || (LITE && !REST) || (!now && slowLink())) {
             return;
         }
 
@@ -194,7 +194,7 @@ export function initStartLink(button) {
             window.location.assign('/services');
         };
 
-        if (calm() || LITE) {
+        if (calm() || (LITE && !REST)) {
             return go();
         }
 

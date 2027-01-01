@@ -3,7 +3,7 @@
 // Part of the new home (see engine.js, which starts the parts in order). Moved here unchanged from the single
 // engine.js; behaviour, numbers and shaders are exactly as before.
 
-import { LITE, PHONE, REDUCE } from '../shared.js';
+import { LITE, PHONE, REDUCE, REST } from '../shared.js';
 
 /**
  * Water-droplet / jelly behaviour for a .lg-btn. The button stays anchored;
@@ -13,7 +13,7 @@ import { LITE, PHONE, REDUCE } from '../shared.js';
 // opts (all optional, Start Now uses none): round (a round button: a smaller margin around it for
 // its glass), icon (keep the button's own content, e.g. an icon, instead of splitting text into letters)
 export function initLiquidButton(button, backdrop, opts = {}) {
-    if (LITE) return () => {}; // (the page's plain CSS glass)
+    if (LITE && !REST) return () => {}; // (the page's plain CSS glass)
     const canvas = document.createElement('canvas');
     canvas.className = 'lg-glass';
     canvas.setAttribute('aria-hidden', 'true');
@@ -652,8 +652,33 @@ export function initLiquidButton(button, backdrop, opts = {}) {
         ? button.getAnimations().find((a) => a.animationName === 'lg-in')
         : null;
 
+    let drawnAt = 0,
+        seenFrame = 0,
+        movedAt = 0;
+    const icon = document.querySelector('.oc-icon');
     function render(now) {
         frame = requestAnimationFrame(render);
+        // a mid-range phone (lite.js) draws the glass 20 times a second while the page is scrolled and 8 times while
+        // it rests, unless the button is touched: drawing it on every frame cost several frames a second
+        const scrolledTo = icon?.logoState?.f ?? 0;
+        if (Math.abs(scrolledTo - seenFrame) >= 0.2) {
+            seenFrame = scrolledTo;
+            movedAt = now;
+        }
+        if (
+            REST &&
+            !state.down &&
+            !state.over &&
+            !state.leaving &&
+            now >= state.tapUntil &&
+            now - (state.formedAt || -1e9) > 1500 &&
+            now - state.wobbleFrom > 3000
+        ) {
+            if (now - drawnAt < (now - movedAt < 300 ? 48 : 120)) {
+                return;
+            }
+        }
+        drawnAt = now;
         // the modal has taken its place; the press blur is cleared so the label returns clean
         if (
             button.style.opacity === '0' ||
@@ -982,6 +1007,50 @@ export function initLiquidButton(button, backdrop, opts = {}) {
                     x1 - x0,
                     y1 - y0,
                 );
+        }
+        // a mid-range phone's own drawing of the logo with its circles and reel band (lightLogo.js), which the full
+        // version's copies below do not know. (The videos over the mosaic are not copied, only the stills under them:
+        // copying them cost a third of the frames, and behind the glass the difference hardly shows.)
+        if (REST) {
+            const left = r.left + r.width / 2 - cw / 2,
+                top = r.top + r.height / 2 - ch / 2;
+            const over = (box) =>
+                box.right > left &&
+                box.left < left + cw &&
+                box.bottom > top &&
+                box.top < top + ch;
+            const drawing = document.querySelector('.oc-light-logo');
+            if (drawing && drawing.style.visibility !== 'hidden') {
+                const box = drawing.getBoundingClientRect();
+                if (over(box)) {
+                    g2d.drawImage(
+                        drawing,
+                        box.left - left,
+                        box.top - top,
+                        box.width,
+                        box.height,
+                    );
+                }
+            }
+        }
+        // the weak phones' growing ball (growBall.js) is a circle in front of the swarm: without it the glass of a
+        // mid-range phone (lite.js) would show tiles that are covered
+        const ball = document.querySelector('.oc-grow');
+        if (ball && ball.style.visibility !== 'hidden') {
+            const b = ball.getBoundingClientRect();
+            const x = b.left + b.width / 2 - (r.left + r.width / 2 - cw / 2),
+                y = b.top + b.height / 2 - (r.top + r.height / 2 - ch / 2),
+                radius = b.width / 2;
+            const paint = g2d.createRadialGradient(x, y, 0, x, y, radius);
+            paint.addColorStop(0, '#fffff7');
+            paint.addColorStop(0.25, '#e9a6ff');
+            paint.addColorStop(0.5, '#c657fa');
+            paint.addColorStop(0.74, '#9932ea');
+            paint.addColorStop(1, '#7425d7');
+            g2d.fillStyle = paint;
+            g2d.beginPath();
+            g2d.arc(x, y, radius, 0, Math.PI * 2);
+            g2d.fill();
         }
         // the soft glow round the logo's edges (initLogoGlow), behind the logo like the swarm
         const glowCanvas = document.querySelector('.oc-edge-glow');

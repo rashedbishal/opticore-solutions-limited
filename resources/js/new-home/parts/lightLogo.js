@@ -179,6 +179,8 @@ export function createLightLogo(icon, mark) {
         if (state && !underCover(state.f)) {
             reels.step(state, dt);
             refresh();
+        } else {
+            reels.cover();
         }
     }
 

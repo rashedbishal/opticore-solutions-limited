@@ -24,6 +24,27 @@ function graphicsChip() {
     return name;
 }
 
+// In-between chips (a Galaxy A34's Mali-G68): too slow for the full version while scrolling, fast enough to play
+// videos and draw the glass buttons. They scroll like a weak phone and get those back while the page rests.
+const MID_CHIPS = /Mali-(G68|G72|G76)\b|Adreno \(TM\) 6[2-4]\d\b/i;
+
+/** "?lite=mid" forces it. */
+export function isMidPhone() {
+    const forced = new URLSearchParams(location.search).get('lite');
+
+    if (forced !== null) {
+        return forced === 'mid';
+    }
+
+    return (
+        matchMedia('(pointer: coarse)').matches &&
+        !remembered() &&
+        !navigator.connection?.saveData &&
+        !(navigator.deviceMemory && navigator.deviceMemory <= 4) &&
+        MID_CHIPS.test(graphicsChip())
+    );
+}
+
 export function isWeakPhone() {
     const forced = new URLSearchParams(location.search).get('lite');
 

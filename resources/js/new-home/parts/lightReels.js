@@ -3,7 +3,8 @@
 // crescent and the hole, which trim it to the sky-blue part.
 
 import { ocClipPool } from '../clipPool.js';
-import { REDUCE } from '../shared.js';
+import { REDUCE, REST } from '../shared.js';
+import { createRestReels } from './restReels.js';
 import { clipItems, takeStills } from './stills.js';
 
 const SIZE = 768;
@@ -25,7 +26,8 @@ const smooth = (t) => {
 };
 
 export function createLightReels(icon) {
-    const items = clipItems(ocClipPool('reels'));
+    const pool = ocClipPool('reels');
+    const items = clipItems(pool);
     const count = items.length;
     let pictures = [];
     const band = document.createElement('canvas');
@@ -50,59 +52,53 @@ export function createLightReels(icon) {
         ctx.closePath();
     };
 
-    const stroke = (width, colour, draw) => {
-        ctx.lineWidth = (width * SIZE) / 1024;
-        ctx.strokeStyle = colour;
-        ctx.beginPath();
-        draw();
-        ctx.stroke();
-    };
+    const glow = document.createElement('canvas');
+    glow.width = glow.height = SIZE;
 
-    const wedgeRing = () => {
-        ctx.beginPath();
-        ctx.arc(mid, mid, outer, 0, Math.PI * 2);
-        ctx.arc(mid, mid, inner, 0, Math.PI * 2, true);
-    };
+    // a panel's picture or video: upright with its top facing outwards, covering the panel
+    function panel(i, picture, width, height) {
+        ctx.save();
+        wedge(i);
+        ctx.clip();
+        ctx.fillStyle = '#14285a';
+        ctx.fillRect(0, 0, SIZE, SIZE);
 
-    function paint() {
-        version++;
-        ctx.clearRect(0, 0, SIZE, SIZE);
-
-        for (let i = 0; i < 8; i++) {
-            const picture = pictures[i % count];
-            ctx.save();
-            wedge(i);
-            ctx.clip();
-            ctx.fillStyle = '#14285a';
-            ctx.fillRect(0, 0, SIZE, SIZE);
-
-            if (picture) {
-                // upright with its top facing outwards, covering the panel
-                const w = 2 * outer * Math.sin(ARC / 2),
-                    top = outer,
-                    bottom = inner * Math.cos(ARC / 2),
-                    h = top - bottom,
-                    scale = Math.max(w / picture.width, h / picture.height);
-                ctx.translate(mid, mid);
-                ctx.rotate((i + 0.5) * ARC + Math.PI / 2);
-                ctx.drawImage(
-                    picture,
-                    (-picture.width * scale) / 2,
-                    -(top + bottom) / 2 - (picture.height * scale) / 2,
-                    picture.width * scale,
-                    picture.height * scale,
-                );
-            }
-
-            ctx.restore();
+        if (picture) {
+            const w = 2 * outer * Math.sin(ARC / 2),
+                top = outer,
+                bottom = inner * Math.cos(ARC / 2),
+                h = top - bottom,
+                scale = Math.max(w / width, h / height);
+            ctx.translate(mid, mid);
+            ctx.rotate((i + 0.5) * ARC + Math.PI / 2);
+            ctx.drawImage(
+                picture,
+                (-width * scale) / 2,
+                -(top + bottom) / 2 - (height * scale) / 2,
+                width * scale,
+                height * scale,
+            );
         }
 
-        // the glow, as in the full version: a bright core line with a wide coloured light spilling in, over the
-        // band's two edges and (narrower) between the panels
-        ctx.save();
-        wedgeRing();
-        ctx.clip();
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.restore();
+    }
+
+    // the glow, as in the full version: a bright core line with a wide coloured light spilling in, over the
+    // band's two edges and (narrower) between the panels
+    function paintGlow() {
+        const light = glow.getContext('2d');
+        const stroke = (width, colour, draw) => {
+            light.lineWidth = (width * SIZE) / 1024;
+            light.strokeStyle = colour;
+            light.beginPath();
+            draw();
+            light.stroke();
+        };
+        light.beginPath();
+        light.arc(mid, mid, outer, 0, Math.PI * 2);
+        light.arc(mid, mid, inner, 0, Math.PI * 2, true);
+        light.clip();
+        light.globalCompositeOperation = 'lighter';
 
         for (const [width, colour] of [
             [110, 'rgba(70, 150, 255, .16)'],
@@ -112,7 +108,7 @@ export function createLightReels(icon) {
         ]) {
             for (const radius of [outer - 1, inner + 1]) {
                 stroke(width, colour, () =>
-                    ctx.arc(mid, mid, radius, 0, Math.PI * 2),
+                    light.arc(mid, mid, radius, 0, Math.PI * 2),
                 );
             }
 
@@ -120,15 +116,82 @@ export function createLightReels(icon) {
                 const c = Math.cos(i * ARC),
                     n = Math.sin(i * ARC);
                 stroke(width * 0.4, colour, () => {
-                    ctx.moveTo(mid + c * inner, mid + n * inner);
-                    ctx.lineTo(mid + c * outer, mid + n * outer);
+                    light.moveTo(mid + c * inner, mid + n * inner);
+                    light.lineTo(mid + c * outer, mid + n * outer);
                 });
             }
         }
-
-        ctx.restore();
     }
 
+    function light() {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(glow, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function paint() {
+        version++;
+        ctx.clearRect(0, 0, SIZE, SIZE);
+
+        for (let i = 0; i < 8; i++) {
+            const picture = pictures[i % count];
+            panel(i, picture, picture?.width, picture?.height);
+        }
+
+        light();
+    }
+
+    // new pictures for some panels, from their videos
+    function repaint(videos) {
+        if (!videos.length) {
+            return;
+        }
+
+        version++;
+
+        for (const [i, video] of videos) {
+            panel(i, video, video.videoWidth, video.videoHeight);
+            ctx.save();
+            wedge(i);
+            ctx.clip();
+            light();
+            ctx.restore();
+        }
+    }
+
+    const rest = REST ? createRestReels(pool, count, repaint) : null;
+
+    // what restReels.js needs to know about where the band is on screen
+    function place(state) {
+        if (alpha <= 0.1) {
+            return null;
+        }
+
+        const k2 = state.r / R,
+            turned = (-state.spin * Math.PI) / 180;
+        const at = (x, y) => [
+            state.x +
+                ((x - CX) * Math.cos(turned) - (y - CY) * Math.sin(turned)) *
+                    k2,
+            state.y +
+                ((x - CX) * Math.sin(turned) + (y - CY) * Math.cos(turned)) *
+                    k2,
+        ];
+
+        return {
+            x: state.x,
+            y: state.y,
+            r: state.r,
+            hole: at(722, 702.5),
+            holeR: INNER * k2,
+            crescent: at(920, 700),
+            crescentR: 523 * k2,
+            head: ((edgeAt + s) * Math.PI) / 180,
+            length: (len * Math.PI) / 180,
+        };
+    }
+
+    paintGlow();
     paint();
     const stopStills = takeStills(items, (taken) => {
         pictures = taken;
@@ -139,6 +202,7 @@ export function createLightReels(icon) {
         /** Moves the band on for this moment of the scroll. */
         step(state, dt) {
             const f = state.f;
+            const turning = rest?.held ? 0 : dt; // (a touched panel holds the band still)
 
             if (f >= ENTER_AT) {
                 if (s === 0) {
@@ -159,8 +223,8 @@ export function createLightReels(icon) {
                     len = 360;
                 } else {
                     const slide = 200 * (1 - s / 250);
-                    s += Math.max(360 / TURN, s < 360 ? slide : 0) * dt;
-                    len = Math.min(360, Math.max(len + 200 * dt, s));
+                    s += Math.max(360 / TURN, s < 360 ? slide : 0) * turning;
+                    len = Math.min(360, Math.max(len + 200 * turning, s));
                 }
             } else if (s > 0) {
                 if (f <= LEAVE_BY) {
@@ -175,6 +239,11 @@ export function createLightReels(icon) {
                     ? smooth(1 - (f - FADE_FROM) / (FADE_TO - FADE_FROM)) *
                       smooth((f - LEAVE_BY) / (ENTER_AT - LEAVE_BY))
                     : 0;
+            rest?.update(f, place(state));
+        },
+        /** The band is covered. */
+        cover() {
+            rest?.stop();
         },
         /** Changes whenever the band would look different (in steps of 0.2 degrees). */
         key() {
@@ -206,6 +275,7 @@ export function createLightReels(icon) {
         },
         destroy() {
             stopStills();
+            rest?.destroy();
         },
     };
 }
