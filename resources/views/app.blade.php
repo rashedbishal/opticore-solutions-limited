@@ -148,6 +148,7 @@
                         return;
                     }
                     fired = true;
+                    clearTimeout(waitTimer);
 
                     (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
                     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -156,9 +157,18 @@
                     })(window,document,'script','dataLayer','GTM-P6NS89RJ');
 
                     events.forEach(function (event) {
-                        window.removeEventListener(event, loadGTM);
+                        window.removeEventListener(event, whenStill);
                     });
                     clearTimeout(fallbackTimer);
+                }
+
+                // Running the tags froze a low-end phone for a third of a second, right under the visitor's first
+                // swipe: each touch or scroll puts them off until the page has been left alone for a moment.
+                var waitTimer;
+
+                function whenStill() {
+                    clearTimeout(waitTimer);
+                    waitTimer = setTimeout(loadGTM, 2000);
                 }
 
                 var events = ['mousemove', 'touchstart', 'keydown', 'scroll'];
@@ -166,15 +176,21 @@
 
                 function arm() {
                     events.forEach(function (event) {
-                        window.addEventListener(event, loadGTM, {
-                            once: true,
+                        window.addEventListener(event, whenStill, {
                             passive: true,
                         });
                     });
 
                     // Fallback so visitors who never interact (or bots) still get
-                    // tracked eventually, instead of never loading GTM at all.
-                    fallbackTimer = setTimeout(loadGTM, 8000);
+                    // tracked eventually, instead of never loading GTM at all. The last
+                    // one is for a visitor who never stops moving.
+                    fallbackTimer = setTimeout(function () {
+                        if (!waitTimer) {
+                            loadGTM();
+                        } else {
+                            fallbackTimer = setTimeout(loadGTM, 12000);
+                        }
+                    }, 8000);
                 }
 
                 // The home page loads this page out of sight (startLink.js): no tags until it is shown, or a phone

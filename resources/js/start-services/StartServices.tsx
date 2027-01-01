@@ -24,6 +24,7 @@ import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
 import { useHeaderGlass } from './useHeaderGlass';
 import { useSmoothScroll } from './useSmoothScroll';
+import { useStillArt } from './useStillArt';
 import './start-services.css';
 import './detail.css';
 import { WaveBackdrop } from './WaveBackdrop';
@@ -221,30 +222,13 @@ export default function StartServices() {
     }, [slug]);
     const plays = (index: number) => index === turn % services.length;
 
-    // the drawings stop for as long as the page is moving
-    useEffect(() => {
-        let rest = 0;
-        const onScroll = () => {
-            grid.current?.setAttribute('data-scrolling', '');
-            window.clearTimeout(rest);
-            rest = window.setTimeout(
-                () => grid.current?.removeAttribute('data-scrolling'),
-                200,
-            );
-        };
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            window.clearTimeout(rest);
-        };
-    }, []);
     const sheet = useRef<HTMLElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const tiles = useRef(new Map<string, HTMLButtonElement>());
     const previous = useRef<string | null>(null);
     const closing = useRef(false);
+    const page = useRef<HTMLDivElement>(null);
+    const holdArt = useStillArt(page, grid, Boolean(slug), turn);
 
     const show = async (next: string | null) => {
         if (next === slug || closing.current) {
@@ -266,6 +250,7 @@ export default function StartServices() {
                 ],
                 { ...TIMING, fill: 'forwards' },
             );
+            holdArt(shrink);
             await shrink.finished.catch(() => {});
             flushSync(() => setSlug(null));
             closing.current = false;
@@ -345,15 +330,17 @@ export default function StartServices() {
         const tile = tiles.current.get(slug);
 
         if (!from && node && tile && !still()) {
-            node.animate(
-                [{ clipPath: over(node, tile) }, { clipPath: FULL }],
-                TIMING,
+            holdArt(
+                node.animate(
+                    [{ clipPath: over(node, tile) }, { clipPath: FULL }],
+                    TIMING,
+                ),
             );
         }
-    }, [slug]);
+    }, [slug, holdArt]);
 
     return (
-        <div className="osl-bento">
+        <div ref={page} className="osl-bento">
             <WaveBackdrop />
             <header className="osl-head">
                 {/* The home page is its own app, so a plain link. */}

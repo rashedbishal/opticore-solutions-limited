@@ -7,6 +7,7 @@
  * controls stay as they are.
  */
 import { useEffect } from 'react';
+import { isWeakPhone } from '@/new-home/lite.js';
 import './header-glass.css';
 
 const CONTROLS = '.osd-logo, .osl-head > a, .osd-back, .osd-search, .oum';
@@ -207,6 +208,8 @@ export function useHeaderGlass() {
         const veil = document.createElement('div');
         veil.className = 'ohg';
         veil.setAttribute('aria-hidden', 'true');
+        // three blurs stacked cost a low-end phone a quarter of its frames while it scrolls: it gets the middle one
+        veil.toggleAttribute('data-light', isWeakPhone());
         veil.innerHTML = '<i></i><i></i><i></i>';
 
         if (!fade) {

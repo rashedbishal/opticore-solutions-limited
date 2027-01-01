@@ -394,11 +394,6 @@
     animation: none !important;
 }
 
-/* and everything holds still while the page is scrolled */
-.osl-grid[data-scrolling] .osl-art * {
-    animation-play-state: paused !important;
-}
-
 /* nothing moves behind an open service */
 .osl-home[inert] * {
     animation-play-state: paused !important;

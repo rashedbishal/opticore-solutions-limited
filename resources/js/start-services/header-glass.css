@@ -52,6 +52,11 @@
     --none: 58%;
 }
 
+/* low-end phones */
+.ohg[data-light] i:nth-child(odd) {
+    display: none;
+}
+
 /* ---------- the controls: dark on light content, white on dark ---------- */
 
 /* the logo, and over it the brand's logo for dark grounds */
