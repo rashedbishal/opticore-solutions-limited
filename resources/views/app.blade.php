@@ -162,16 +162,30 @@
                 }
 
                 var events = ['mousemove', 'touchstart', 'keydown', 'scroll'];
-                events.forEach(function (event) {
-                    window.addEventListener(event, loadGTM, {
-                        once: true,
-                        passive: true,
-                    });
-                });
+                var fallbackTimer;
 
-                // Fallback so visitors who never interact (or bots) still get
-                // tracked eventually, instead of never loading GTM at all.
-                var fallbackTimer = setTimeout(loadGTM, 8000);
+                function arm() {
+                    events.forEach(function (event) {
+                        window.addEventListener(event, loadGTM, {
+                            once: true,
+                            passive: true,
+                        });
+                    });
+
+                    // Fallback so visitors who never interact (or bots) still get
+                    // tracked eventually, instead of never loading GTM at all.
+                    fallbackTimer = setTimeout(loadGTM, 8000);
+                }
+
+                // The home page loads this page out of sight (startLink.js): no tags until it is shown, or a phone
+                // downloads and runs them twice over for a page nobody may open.
+                var frame = window.frameElement;
+
+                if (frame && frame.getAttribute('aria-hidden') === 'true') {
+                    window.addEventListener('osl:shown', arm, { once: true });
+                } else {
+                    arm();
+                }
             })();
         </script>
         {{-- End Google Tag Manager --}}

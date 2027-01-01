@@ -32,6 +32,7 @@ use App\Http\Middleware\EnsureClientCompanyIsActive;
 use App\Http\Middleware\GuardStaffSession;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
+use App\Http\Middleware\RedirectWwwToMainHost;
 use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\StaffApiUser;
@@ -116,6 +117,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'services/pay-via-ajax',
             'csp-report',
         ]);
+
+        // `www.` goes to the main address before anything else runs
+        $middleware->prepend(RedirectWwwToMainHost::class);
 
         $middleware->web(append: [
             ScanUploads::class,

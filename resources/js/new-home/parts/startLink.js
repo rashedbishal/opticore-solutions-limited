@@ -140,6 +140,8 @@ export function initStartLink(button) {
         preview.style.pointerEvents = 'auto';
         preview.removeAttribute('aria-hidden');
         preview.removeAttribute('tabindex');
+        // (the page waited with its tracking tags until it was seen: app.blade.php)
+        preview.contentWindow.dispatchEvent(new Event('osl:shown'));
 
         if (homePage) {
             homePage.inert = true;
