@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
-use App\Models\AttendanceSetting;
 use App\Models\CompanyHoliday;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
@@ -85,7 +84,6 @@ class LeaveController extends Controller
             'from' => $l->from_date->toDateString(),
             'to' => $l->to_date->toDateString(),
             'days' => $l->days,
-            'hours' => $l->getAttribute('hours'),
             'reason' => $l->reason,
             'status' => $l->status,
         ];
@@ -101,9 +99,6 @@ class LeaveController extends Controller
                     'taken' => $claimed->has($h->id),
                 ])->all(),
             ],
-            'allow_half_day' => (float) AttendanceSetting::current()->leave_min_unit <= 0.5,
-            'hour_step' => AttendanceSetting::current()->leave_hour_step,
-            'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
             'balances' => $types->map(fn (LeaveType $t): array => ['id' => $t->id, 'name' => $t->name] + $balances[$t->id])->all(),
             'mine' => LeaveRequest::query()->with(['employee', 'type'])->where('employee_id', $employee->id)->latest('from_date')->limit(30)->get()->map($row)->all(),
             'to_decide' => $waiting->filter(fn (LeaveRequest $l): bool => $decidable[$l->id] ?? false)->map($row)->values()->all(),
@@ -116,8 +111,6 @@ class LeaveController extends Controller
             'leave_type_id' => ['required', 'integer'],
             'from_date' => ['required', 'date'],
             'to_date' => ['required', 'date'],
-            'half_day' => ['boolean'],
-            'hours' => ['nullable', 'numeric', 'min:0.5'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -126,9 +119,7 @@ class LeaveController extends Controller
             $validated['leave_type_id'],
             Carbon::parse($validated['from_date']),
             Carbon::parse($validated['to_date']),
-            (bool) ($validated['half_day'] ?? false),
             $validated['reason'] ?? null,
-            isset($validated['hours']) ? (string) $validated['hours'] : null,
         );
 
         return back()->with('success', 'Leave requested. It has been sent for approval.');

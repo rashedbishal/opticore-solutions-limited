@@ -18,7 +18,7 @@
     $fontHosts = array_unique(['', is_file(public_path('hot')) ? trim((string) file_get_contents(public_path('hot'))) : '']);
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['cms-glass-root' => $cmsShell])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['cms-glass-root' => $cmsShell, 'no-native-bar' => in_array($component, ['StartServices', 'StartServiceDetail'], true)])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

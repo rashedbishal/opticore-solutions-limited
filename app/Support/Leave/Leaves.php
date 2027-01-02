@@ -4,7 +4,6 @@ namespace App\Support\Leave;
 
 use App\Models\Admin;
 use App\Models\ApprovalRequest;
-use App\Models\AttendanceSetting;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -13,8 +12,6 @@ use App\Support\Approvals\ApprovalEngine;
 use App\Support\Attendance\AttendanceClock;
 use App\Support\Orders\OrderNotifications;
 use App\Support\Staff\OrgStructure;
-use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,38 +31,32 @@ class Leaves
         private readonly OrderNotifications $notifications,
     ) {}
 
-    public function entitled(Employee $employee, int $leaveTypeId): string
+    /** The yearly allowance, in whole days. */
+    public function entitled(Employee $employee, int $leaveTypeId): int
     {
-        return (string) (DB::connection('admin')->table('leave_entitlements')
-            ->where('employment_type_id', $employee->employment_type_id)->where('leave_type_id', $leaveTypeId)->value('days') ?? '0');
+        return (int) (DB::connection('admin')->table('leave_entitlements')
+            ->where('employment_type_id', $employee->employment_type_id)->where('leave_type_id', $leaveTypeId)->value('days') ?? 0);
     }
 
-    public function used(Employee $employee, int $leaveTypeId, int $year): string
+    public function used(Employee $employee, int $leaveTypeId, int $year): int
     {
-        return (string) (float) (LeaveRequest::query()->where('employee_id', $employee->id)->where('leave_type_id', $leaveTypeId)
-            ->whereIn('status', LeaveRequest::COUNTED)->whereBetween('from_date', [sprintf('%04d-01-01', $year), sprintf('%04d-12-31', $year)])->sum('days'));
+        return (int) LeaveRequest::query()->where('employee_id', $employee->id)->where('leave_type_id', $leaveTypeId)
+            ->whereIn('status', LeaveRequest::COUNTED)->whereBetween('from_date', [sprintf('%04d-01-01', $year), sprintf('%04d-12-31', $year)])->sum('days');
     }
 
-    public function balance(Employee $employee, int $leaveTypeId, int $year): string
+    public function balance(Employee $employee, int $leaveTypeId, int $year): int
     {
-        return $this->left($this->entitled($employee, $leaveTypeId), $this->used($employee, $leaveTypeId, $year));
+        return $this->entitled($employee, $leaveTypeId) - $this->used($employee, $leaveTypeId, $year);
     }
 
-    public function request(Employee $employee, int $leaveTypeId, Carbon $from, Carbon $to, bool $halfDay, ?string $reason, ?string $hours = null): LeaveRequest
+    public function request(Employee $employee, int $leaveTypeId, Carbon $from, Carbon $to, ?string $reason): LeaveRequest
     {
-        $setting = AttendanceSetting::current();
-        $unit = (float) $setting->leave_min_unit;
-
         if ($to->lt($from)) {
             throw ValidationException::withMessages(['to_date' => 'The last day cannot be before the first day.']);
         }
 
         if ($from->year !== $to->year) {
             throw ValidationException::withMessages(['to_date' => 'A request cannot cross into the next year. Send two requests.']);
-        }
-
-        if ($halfDay && ($unit > 0.5 || ! $from->isSameDay($to))) {
-            throw ValidationException::withMessages(['half_day' => 'Half days are only possible for a single day, and only if the office allows them.']);
         }
 
         if ($from->copy()->startOfDay()->lt($this->officeToday()->subDays(30))) {
@@ -90,11 +81,8 @@ class Leaves
             throw ValidationException::withMessages(['from_date' => 'Those days are your weekly off days, so there is nothing to take leave for.']);
         }
 
-        $days = $halfDay ? '0.5' : (string) ($start->diffInDays($end) + 1);
-
-        if ($hours !== null) {
-            $days = $this->hourlyDays($setting, $hours, $halfDay, $from, $to);
-        }
+        // whole days: the first day to the last, both counted
+        $days = (int) $start->diffInDays($end) + 1;
 
         if (! DB::connection('admin')->table('leave_types')->where('id', $leaveTypeId)->where('is_active', true)->exists()) {
             throw ValidationException::withMessages(['leave_type_id' => 'Choose a leave type.']);
@@ -102,7 +90,7 @@ class Leaves
 
         $approverAccount = null;
 
-        $created = DB::connection('admin')->transaction(function () use ($employee, $leaveTypeId, $from, $to, $halfDay, $reason, $days, $hours, &$approverAccount): LeaveRequest {
+        $created = DB::connection('admin')->transaction(function () use ($employee, $leaveTypeId, $from, $to, $reason, $days, &$approverAccount): LeaveRequest {
             // The person's row is held while the checks run, so two requests sent at once cannot overlap or overdraw.
             Employee::query()->whereKey($employee->id)->lockForUpdate()->first();
 
@@ -111,7 +99,7 @@ class Leaves
                 throw ValidationException::withMessages(['from_date' => 'You already have leave on some of those days.']);
             }
 
-            if (BigDecimal::of($this->balance($employee, $leaveTypeId, $from->year))->isLessThan($days)) {
+            if ($this->balance($employee, $leaveTypeId, $from->year) < $days) {
                 throw ValidationException::withMessages(['leave_type_id' => 'You do not have enough days left of this leave this year.']);
             }
 
@@ -121,8 +109,6 @@ class Leaves
                 'from_date' => $from->toDateString(),
                 'to_date' => $to->toDateString(),
                 'days' => $days,
-                'half_day' => $halfDay,
-                'hours' => $hours,
                 'reason' => $reason,
                 'status' => 'pending',
             ]);
@@ -144,7 +130,7 @@ class Leaves
                 'leave',
                 $employee->account,
                 [$approver !== null ? 'admin:'.$approver->getKey() : 'super_admin'],
-                ($hours === null ? "{$employee->full_name}: {$days} day(s) from {$from->toDateString()}" : "{$employee->full_name}: {$hours} hour(s) on {$from->toDateString()}").($away ? ' (the usual approver is on leave)' : ''),
+                "{$employee->full_name}: {$days} day(s) from {$from->toDateString()}".($away ? ' (the usual approver is on leave)' : ''),
             );
             $leave->update(['approval_request_id' => $approval->id]);
 
@@ -212,36 +198,6 @@ class Leaves
     private function officeToday(): Carbon
     {
         return Carbon::parse(app(AttendanceClock::class)->today());
-    }
-
-    /**
-     * Hourly leave is one day, in the office's step, and shorter than a whole
-     * leave day (otherwise ask for the day). Returns the days it comes to.
-     */
-    private function hourlyDays(AttendanceSetting $setting, string $hours, bool $halfDay, Carbon $from, Carbon $to): string
-    {
-        $step = $setting->leave_hour_step;
-        $perDay = BigDecimal::of((string) $setting->leave_hours_per_day);
-
-        if ($step === null) {
-            throw ValidationException::withMessages(['hours' => 'Hourly leave is not switched on.']);
-        }
-
-        if ($halfDay || ! $from->isSameDay($to)) {
-            throw ValidationException::withMessages(['hours' => 'Hourly leave is for one day, and cannot be a half day too.']);
-        }
-
-        $amount = BigDecimal::of($hours);
-
-        if (! $amount->isGreaterThan(0) || $amount->isGreaterThanOrEqualTo($perDay)) {
-            throw ValidationException::withMessages(['hours' => "Ask for less than {$perDay} hours, or take a full day."]);
-        }
-
-        if (! $amount->remainder(BigDecimal::of((string) $step))->isZero()) {
-            throw ValidationException::withMessages(['hours' => "Hours must be in steps of {$step}."]);
-        }
-
-        return (string) $amount->dividedBy($perDay, 4, RoundingMode::HalfUp);
     }
 
     public function decide(LeaveRequest $leave, bool $approve, ?string $comment, Admin $by): LeaveRequest
@@ -389,7 +345,7 @@ class Leaves
      * Allowance and days left of each leave type for one person and year, in two queries however many types there are.
      *
      * @param  iterable<int, LeaveType>  $types
-     * @return array<int, array{entitled: string, left: string}>
+     * @return array<int, array{entitled: int, left: int}>
      */
     public function balances(Employee $employee, iterable $types, int $year): array
     {
@@ -400,19 +356,11 @@ class Leaves
         $result = [];
 
         foreach ($types as $type) {
-            $days = (string) ($entitled[$type->id] ?? '0');
-            $result[$type->id] = ['entitled' => $days, 'left' => $this->left($days, (string) (float) ($used[$type->id] ?? 0))];
+            $days = (int) ($entitled[$type->id] ?? 0);
+            $result[$type->id] = ['entitled' => $days, 'left' => $days - (int) ($used[$type->id] ?? 0)];
         }
 
         return $result;
-    }
-
-    private function left(string $entitled, string $used): string
-    {
-        $left = rtrim((string) BigDecimal::of($entitled)->minus($used)->toScale(4, RoundingMode::HalfUp), '0');
-
-        // At least one decimal ("10.0"), more only when hourly leave needs them.
-        return str_ends_with($left, '.') ? $left.'0' : $left;
     }
 
     public function mayDecide(LeaveRequest $leave, Admin $admin): bool

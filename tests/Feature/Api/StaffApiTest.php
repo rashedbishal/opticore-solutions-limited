@@ -158,7 +158,7 @@ describe('leave', function () {
     beforeEach(function () {
         $this->type = insertRow('leave_types', ['name' => 'Casual', 'is_active' => true]);
         insertRow('leave_entitlements', ['employment_type_id' => $this->me->employment_type_id, 'leave_type_id' => $this->type, 'days' => 10]);
-        $this->leave = app(Leaves::class)->request($this->me, $this->type, leaveDay(5), leaveDay(5), false, null)->id;
+        $this->leave = app(Leaves::class)->request($this->me, $this->type, leaveDay(5), leaveDay(5), null)->id;
     });
 
     it('lists the person\'s own requests only', function () {
@@ -179,16 +179,6 @@ describe('leave', function () {
 
         $this->postJson("/api/v1/staff/leave-requests/{$this->leave}/cancel")->assertNotFound();
         expect(DB::connection('admin')->table('leave_requests')->where('id', $this->leave)->value('status'))->toBe('pending');
-    });
-
-    it('takes hourly leave when the office allows it', function () {
-        AttendanceSetting::current()->forceFill(['leave_hour_step' => 0.5, 'leave_hours_per_day' => 8, 'leave_min_unit' => 0.5])->save();
-        asStaff($this->account);
-        $day = leaveDay(9)->toDateString();
-
-        $this->postJson('/api/v1/staff/leave-requests', ['leave_type_id' => $this->type, 'from' => $day, 'to' => $day, 'hours' => 2])->assertCreated();
-
-        expect((float) DB::connection('admin')->table('leave_requests')->where('employee_id', $this->me->id)->where('hours', 2)->value('days'))->toBe(0.25);
     });
 });
 

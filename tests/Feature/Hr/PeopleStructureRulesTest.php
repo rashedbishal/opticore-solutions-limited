@@ -143,7 +143,7 @@ it('costs the same number of queries however many leave requests are waiting', f
     $ask = function () use ($manager, $department, $type): void {
         [, $e] = staffMember(employee: ['reports_to_employee_id' => $manager->id], departmentId: $department);
         insertRow('leave_entitlements', ['employment_type_id' => $e->employment_type_id, 'leave_type_id' => $type, 'days' => 10]);
-        app(Leaves::class)->request($e, $type, Carbon::now()->addDays(2), Carbon::now()->addDays(2), false, null);
+        app(Leaves::class)->request($e, $type, Carbon::now()->addDays(2), Carbon::now()->addDays(2), null);
     };
     $count = function () use ($viewer, $route): int {
         DB::connection('admin')->enableQueryLog();

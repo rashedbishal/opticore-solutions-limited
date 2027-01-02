@@ -13,11 +13,7 @@ use Illuminate\Support\Facades\Cache;
  * @property string $office_end
  * @property int $grace_minutes
  * @property int $break_minutes
- * @property string|null $half_day_after
  * @property int $lates_per_deducted_day
- * @property string $leave_min_unit
- * @property string|null $leave_hour_step
- * @property string $leave_hours_per_day
  * @property string|null $office_ips
  * @property array<int, int> $weekly_off_days
  */

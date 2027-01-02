@@ -17,7 +17,7 @@ beforeEach(function () {
     $this->boss = Admin::factory()->create(['is_super_admin' => true, 'full_access' => true]);
     $this->hrAccount = Admin::factory()->withPermissions(['payroll'])->create();
     // Every day an off day, so absence does not cut pay unless a test wants it to.
-    AttendanceSetting::current()->forceFill(['weekly_off_days' => [0, 1, 2, 3, 4, 5, 6], 'half_day_after' => null, 'lates_per_deducted_day' => 0])->save();
+    AttendanceSetting::current()->forceFill(['weekly_off_days' => [0, 1, 2, 3, 4, 5, 6], 'lates_per_deducted_day' => 0])->save();
     [, $this->employee] = staffMember(employee: ['joined_on' => '2025-01-01']);
     DB::connection('admin')->table('employees')->where('id', $this->employee->id)->update(['weekly_off_days' => null]);
 });

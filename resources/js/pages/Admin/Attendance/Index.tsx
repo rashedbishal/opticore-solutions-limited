@@ -46,7 +46,6 @@ interface Props {
         office_ips: string;
         weekly_off_days: number[];
         break_minutes: number;
-        half_day_after: string;
         lates_per_deducted_day: number;
     };
     extra_hours?: { name: string; hours: number }[];
@@ -313,20 +312,6 @@ export default function AttendanceIndex({
                     />
                 </div>
                 <div className="flex flex-wrap gap-4">
-                    <div>
-                        <label htmlFor="half_day_after" className={LABEL}>
-                            Half day if arriving after (empty = never)
-                        </label>
-                        <GlassDate
-                            id="half_day_after"
-                            type="time"
-                            value={form.data.half_day_after ?? ''}
-                            onChange={(e) =>
-                                form.setData('half_day_after', e.target.value)
-                            }
-                            className={INPUT}
-                        />
-                    </div>
                     <div>
                         <label htmlFor="lates" className={LABEL}>
                             Late days that cost one day&apos;s pay (0 = none)

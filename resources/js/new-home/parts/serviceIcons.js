@@ -315,8 +315,9 @@ export function initServiceIcons(icon, backdrop) {
             }, 380),
         ];
     }
-    // Start Now comes and goes with the category buttons: hidden at the very beginning, formed as a drop of
-    // glass when they appear, un-formed when they leave (it is hidden by the class `oc-start-off`)
+    // Start Now is there from the very beginning of the page (the project lead's order, 2027-01-02): formed as a drop of
+    // glass as soon as the page starts, un-formed when "Make your sales grow" scrolls away (it is hidden by the class
+    // `oc-start-off`). The category buttons arrive later, and only then is the services page got ready (announce)
     let startTimer = 0;
     function startShow() {
         clearTimeout(startTimer);
@@ -325,14 +326,17 @@ export function initServiceIcons(icon, backdrop) {
         // it is formed (small, text and all) while still invisible, and shown only once a frame of that has
         // been drawn: otherwise its last, full-size look flashes for a frame before the drop blooms
         if (start.lgForm) start.lgForm();
-        document.dispatchEvent(new CustomEvent('opticore:start-ready'));
         requestAnimationFrame(() =>
             requestAnimationFrame(() => {
                 if (startOn) start.classList.remove('oc-start-off');
             }),
         );
     }
+    // the services page is started (startLink.js) when the category buttons arrive, not at the first frame, when
+    // the phone has enough to do with the opening
+    let announced = false;
     function startHide(now) {
+        announced = false;
         clearTimeout(startTimer);
         start.tabIndex = -1;
         start.setAttribute('aria-hidden', 'true');
@@ -346,8 +350,7 @@ export function initServiceIcons(icon, backdrop) {
         startTimer = setTimeout(() => start.classList.add('oc-start-off'), 800);
     }
     startHide(true);
-    // Start Now is there with the category buttons, and goes as soon as "Make your sales grow" starts to scroll up
-    // (the sprout view lifts from frame 605 on)
+    // Start Now goes as soon as "Make your sales grow" starts to scroll up (the sprout view lifts from frame 605 on)
     let startOn = false;
     const START_END = 605 + LOGO_EXTRA_FRAMES;
     function hideAll() {
@@ -374,13 +377,17 @@ export function initServiceIcons(icon, backdrop) {
         const st = icon.logoState;
         const f = st ? st.f : 0;
         const inState = f >= STABLE;
-        const wantStart = inState && f <= START_END;
+        const wantStart = f <= START_END;
         if (wantStart && !startOn) {
             startOn = true;
             startShow();
         } else if (!wantStart && startOn) {
             startOn = false;
             startHide();
+        }
+        if (startOn && inState && !announced) {
+            announced = true;
+            document.dispatchEvent(new CustomEvent('opticore:start-ready'));
         }
         if (inState && !shown) {
             shown = true;

@@ -267,7 +267,7 @@ class Payroll
         $deduct = BigDecimal::zero();
 
         if ($absent > 0) {
-            $lines[] = ['label' => "Unpaid days: absence, half days, lateness ({$absent})", 'amount' => '-'.$cut];
+            $lines[] = ['label' => "Unpaid days: absence and lateness ({$absent})", 'amount' => '-'.$cut];
         }
 
         foreach ($this->preload !== null ? ($this->preload['items'][$employee->id] ?? []) : PayItem::query()->where('employee_id', $employee->id)->where('is_active', true)->get() as $item) {
@@ -368,9 +368,9 @@ class Payroll
     }
 
     /**
-     * Working days with no attendance and no approved leave (half-day leave covers half).
+     * Whole working days with no attendance and no approved leave, plus the days the lateness rule adds.
      */
-    private function unpaidDays(Employee $employee, CarbonImmutable $start, CarbonImmutable $end): float
+    private function unpaidDays(Employee $employee, CarbonImmutable $start, CarbonImmutable $end): int
     {
         $settings = AttendanceSetting::current();
         $offDays = $employee->offDays();
@@ -391,7 +391,7 @@ class Payroll
                 ->where('from_date', '<=', $end->toDateString())->where('to_date', '>=', $start->toDateString())->get();
         }
 
-        $absent = 0.0;
+        $absent = 0;
         $today = app(AttendanceClock::class)->today();
 
         for ($day = $start; $day->lte($end); $day = $day->addDay()) {
@@ -405,20 +405,15 @@ class Payroll
             $record = $records->get($date);
 
             if ($record !== null) {
-                // Arriving after the half-day time costs half a day, unless half-day leave covers it.
-                $arrived = $record->started_at->timezone(AttendanceClock::TIMEZONE)->format('H:i');
-
-                if ($settings->half_day_after !== null && $arrived > $settings->half_day_after) {
-                    $absent += $cover === null ? 0.5 : 0.0;
-                } elseif ($record->late_minutes > 0 && $cover === null) {
+                if ($record->late_minutes > 0 && $cover === null) {
                     $lates++;
                 }
 
                 continue;
             }
 
-            // Hourly leave excuses only its share of the day (its `days` are the fraction), the rest of the day is absence.
-            $absent += $cover === null ? 1.0 : ($cover->half_day ? 0.5 : ($cover->getAttribute('hours') !== null ? max(0.0, 1.0 - (float) $cover->days) : 0.0));
+            // A working day with no attendance and no approved leave is a whole unpaid day.
+            $absent += $cover === null ? 1 : 0;
         }
 
         // So many late arrivals cost one day's pay, if the admin set that rule.

@@ -87,8 +87,8 @@ automatic rollback). For the first staging deploy:
 ## 5. First-day set-up on staging
 
 - [ ] Create the mother admin: `php artisan admin:reset-mother-admin-credentials`. Sign in, set up 2FA.
-- [ ] Create departments, job titles, skill levels, the holiday calendar, leave types and hourly-leave settings
-      (Agency settings: `leave_hour_step`, `leave_hours_per_day`).
+- [ ] Create departments, job titles, skill levels, the holiday calendar, leave types and the yearly allowances
+      (whole days per employment type).
 - [ ] Create roles (Roles screen), then staff accounts with employee records and Team Leaders.
 - [ ] Create services, project templates (with milestones), quotation sections and the standard price list
       (**(you)** the real price list is still undecided).

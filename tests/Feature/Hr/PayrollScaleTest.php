@@ -14,7 +14,7 @@ beforeEach(function () {
     Carbon::setTestNow(Carbon::parse('2026-12-14 10:00'));
     Mail::fake();
     $this->boss = Admin::factory()->create(['is_super_admin' => true, 'full_access' => true]);
-    AttendanceSetting::current()->forceFill(['weekly_off_days' => [5], 'half_day_after' => '10:00', 'lates_per_deducted_day' => 3])->save();
+    AttendanceSetting::current()->forceFill(['weekly_off_days' => [5], 'lates_per_deducted_day' => 3])->save();
 });
 
 afterEach(fn () => Carbon::setTestNow());
@@ -66,7 +66,7 @@ it('gives exactly the same payslips from the shared reads as from reading person
     insertRow('attendance_records', ['employee_id' => $a->id, 'work_date' => '2026-11-03', 'started_at' => '2026-11-03 05:30:00', 'start_source' => 'web', 'is_off_day' => false, 'late_minutes' => 20]);
     insertRow('attendance_records', ['employee_id' => $b->id, 'work_date' => '2026-11-06', 'started_at' => '2026-11-06 03:00:00', 'start_source' => 'web', 'is_off_day' => true]);
     insertRow('leave_requests', ['employee_id' => $b->id, 'leave_type_id' => $leaveType, 'from_date' => '2026-11-09', 'to_date' => '2026-11-10', 'days' => '2', 'status' => 'approved']);
-    insertRow('leave_requests', ['employee_id' => $c->id, 'leave_type_id' => $leaveType, 'from_date' => '2026-11-12', 'to_date' => '2026-11-12', 'days' => '0.5', 'half_day' => true, 'status' => 'approved']);
+    insertRow('leave_requests', ['employee_id' => $c->id, 'leave_type_id' => $leaveType, 'from_date' => '2026-11-12', 'to_date' => '2026-11-12', 'days' => '1', 'status' => 'approved']);
     $optional = insertRow('company_holidays', ['holiday_on' => '2026-11-16', 'name' => 'Optional', 'is_optional' => true]);
     insertRow('company_holidays', ['holiday_on' => '2026-11-17', 'name' => 'Fixed', 'is_optional' => false]);
     DB::connection('admin')->table('optional_holiday_claims')->insert(['employee_id' => $a->id, 'company_holiday_id' => $optional, 'created_at' => now(), 'updated_at' => now()]);

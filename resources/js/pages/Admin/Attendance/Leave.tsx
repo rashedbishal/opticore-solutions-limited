@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { QUIET } from '@/cms-glass/buttons';
-import GlassSelect from '@/cms-glass/GlassSelect';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { askDelete } from '@/lib/ask';
 import adminRoutes from '@/routes/admin';
@@ -17,17 +16,13 @@ interface Props {
     types: { id: number; name: string; is_active: boolean }[];
     employmentTypes: { id: number; name: string }[];
     entitlements: Record<string, string>;
-    min_unit: string;
-    hour_step: string;
-    hours_per_day: string;
     requests: {
         id: number;
         employee: string;
         type: string;
         from: string;
         to: string;
-        days: string;
-        hours?: string | null;
+        days: number;
         status: string;
         can_decide: boolean;
     }[];
@@ -45,30 +40,50 @@ function Cell({
     value: string;
 }) {
     const [days, setDays] = useState(value);
+    // leave is counted in whole days: a box holding anything else is not saved, and says why
+    const whole = /^\d{1,3}$/.test(days);
+    const bad = days !== '' && !whole;
 
     return (
-        <input
-            type="number"
-            min={0}
-            step="0.5"
-            aria-label="Days per year"
-            value={days}
-            onChange={(e) => setDays(e.target.value)}
-            onBlur={() =>
-                days !== value &&
-                days !== '' &&
-                router.put(
-                    routes.entitlements.url(),
-                    {
-                        employment_type_id: employmentTypeId,
-                        leave_type_id: leaveTypeId,
-                        days,
-                    },
-                    { preserveScroll: true },
-                )
-            }
-            className={`${INPUT} w-20`}
-        />
+        <div>
+            <input
+                type="number"
+                min={0}
+                max={365}
+                step={1}
+                inputMode="numeric"
+                aria-label="Days per year"
+                aria-invalid={bad || undefined}
+                aria-describedby={
+                    bad ? `whole-${employmentTypeId}-${leaveTypeId}` : undefined
+                }
+                value={days}
+                onChange={(e) => setDays(e.target.value)}
+                onBlur={() =>
+                    days !== value &&
+                    whole &&
+                    router.put(
+                        routes.entitlements.url(),
+                        {
+                            employment_type_id: employmentTypeId,
+                            leave_type_id: leaveTypeId,
+                            days,
+                        },
+                        { preserveScroll: true },
+                    )
+                }
+                className={`${INPUT} w-20`}
+            />
+            {bad && (
+                <p
+                    id={`whole-${employmentTypeId}-${leaveTypeId}`}
+                    role="alert"
+                    className="mt-1 text-xs text-red-400"
+                >
+                    Whole days only
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -76,9 +91,6 @@ export default function Leave({
     types,
     employmentTypes,
     entitlements,
-    min_unit,
-    hour_step,
-    hours_per_day,
     requests,
 }: Props) {
     const [name, setName] = useState('');
@@ -197,61 +209,6 @@ export default function Leave({
                     >
                         Add leave type
                     </button>
-                    <label className="ml-auto flex items-center gap-2">
-                        Smallest leave
-                        <GlassSelect
-                            value={min_unit}
-                            onChange={(e) =>
-                                router.put(
-                                    routes.unit.url(),
-                                    { leave_min_unit: e.target.value },
-                                    { preserveScroll: true },
-                                )
-                            }
-                            className={INPUT}
-                        >
-                            <option value="0.5">Half a day</option>
-                            <option value="1">One day</option>
-                        </GlassSelect>
-                    </label>
-                    <label className="flex items-center gap-2">
-                        Hourly leave
-                        <GlassSelect
-                            value={hour_step}
-                            onChange={(e) =>
-                                router.put(
-                                    routes.unit.url(),
-                                    { leave_hour_step: e.target.value || null },
-                                    { preserveScroll: true },
-                                )
-                            }
-                            className={INPUT}
-                        >
-                            <option value="">Off</option>
-                            <option value="1">Steps of 1 hour</option>
-                            <option value="0.5">Steps of 30 minutes</option>
-                        </GlassSelect>
-                    </label>
-                    <label className="flex items-center gap-2">
-                        Hours in one leave day
-                        <input
-                            type="number"
-                            min="1"
-                            max="24"
-                            step="0.5"
-                            defaultValue={hours_per_day}
-                            className={`${INPUT} w-20`}
-                            onBlur={(e) =>
-                                e.target.value &&
-                                e.target.value !== hours_per_day &&
-                                router.put(
-                                    routes.unit.url(),
-                                    { leave_hours_per_day: e.target.value },
-                                    { preserveScroll: true },
-                                )
-                            }
-                        />
-                    </label>
                 </div>
             </div>
 
@@ -261,10 +218,7 @@ export default function Leave({
                     {requests.map((r) => (
                         <li key={r.id}>
                             {r.employee}: {r.type}, {r.from} to {r.to} (
-                            {r.hours
-                                ? `${Number(r.hours)} hours`
-                                : `${Number(r.days)} ${Number(r.days) === 1 ? 'day' : 'days'}`}
-                            ) ·{' '}
+                            {`${r.days} ${r.days === 1 ? 'day' : 'days'}`}) ·{' '}
                             <span className="text-zinc-500">
                                 {r.status.replace('_', ' ')}
                             </span>

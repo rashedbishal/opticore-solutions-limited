@@ -24,7 +24,7 @@ it('lets a Super Admin approve or reject leave that has no manager, from the Lea
         $day = $day->copy()->addDay();
     }
 
-    $leave = app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), false, 'x');
+    $leave = app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), 'x');
     $super = Admin::factory()->create(['full_access' => true, 'is_super_admin' => false]);
 
     $this->actingAs($super, 'admin')->get('/admin/attendance/leave')->assertInertia(fn ($page) => $page->where('requests.0.status', 'pending')->where('requests.0.can_decide', true));
@@ -40,13 +40,6 @@ it('does not offer a decision on pending leave to someone who may not decide it'
     $hr = Admin::factory()->withPermissions(['attendance'])->create();
 
     $this->actingAs($hr, 'admin')->get('/admin/attendance/leave')->assertInertia(fn ($page) => $page->where('requests.0.can_decide', false));
-});
-
-it('shows the leave unit and hour step as the choices the screen knows', function () {
-    $hr = Admin::factory()->withPermissions(['attendance'])->create();
-    AttendanceSetting::current()->update(['leave_min_unit' => '0.5', 'leave_hour_step' => '1.0']);
-
-    $this->actingAs($hr, 'admin')->get('/admin/attendance/leave')->assertInertia(fn ($page) => $page->where('min_unit', '0.5')->where('hour_step', '1'));
 });
 
 it('refuses to save "own off days" with no day ticked, and treats an empty list as the company\'s days', function () {

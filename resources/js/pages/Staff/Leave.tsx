@@ -12,18 +12,14 @@ interface Row {
     type: string;
     from: string;
     to: string;
-    days: string;
-    hours?: string | null;
+    days: number;
     reason: string | null;
     status: string;
 }
 
 interface Props {
     year: number;
-    allow_half_day: boolean;
-    hour_step: string | null;
-    hours_per_day: string;
-    balances: { id: number; name: string; entitled: string; left: string }[];
+    balances: { id: number; name: string; entitled: number; left: number }[];
     optional?: {
         allowed: number;
         holidays: { id: number; name: string; date: string; taken: boolean }[];
@@ -43,16 +39,11 @@ const STATUS: Record<string, string> = {
     cancel_requested: 'Cancellation waiting for HR',
 };
 
-const length = (l: { days: string; hours?: string | null }) =>
-    l.hours
-        ? `${Number(l.hours)} hours`
-        : `${Number(l.days)} ${Number(l.days) === 1 ? 'day' : 'days'}`;
+const length = (l: { days: number }) =>
+    `${l.days} ${l.days === 1 ? 'day' : 'days'}`;
 
 export default function StaffLeave({
     year,
-    allow_half_day,
-    hour_step,
-    hours_per_day,
     balances,
     optional,
     mine,
@@ -62,8 +53,6 @@ export default function StaffLeave({
         leave_type_id: balances[0] ? String(balances[0].id) : '',
         from_date: '',
         to_date: '',
-        half_day: false,
-        hours: '',
         reason: '',
     });
     const errors = usePage().props.errors as Record<string, string | undefined>;
@@ -114,9 +103,9 @@ export default function StaffLeave({
                         <p className="text-xs font-bold text-theme-muted">
                             {b.name}
                         </p>
-                        <p className="text-2xl font-black">{Number(b.left)}</p>
+                        <p className="text-2xl font-black">{b.left}</p>
                         <p className="text-xs text-theme-muted">
-                            of {Number(b.entitled)} days left
+                            of {b.entitled} days left
                         </p>
                     </li>
                 ))}
@@ -254,50 +243,6 @@ export default function StaffLeave({
                             )}
                         </div>
                     </div>
-                    {allow_half_day && (
-                        <label className="flex items-center gap-2 text-sm">
-                            <input
-                                type="checkbox"
-                                checked={form.data.half_day}
-                                onChange={(e) =>
-                                    form.setData('half_day', e.target.checked)
-                                }
-                            />
-                            Half day (one day only)
-                        </label>
-                    )}
-                    {hour_step && (
-                        <div>
-                            <label
-                                htmlFor="hours"
-                                className="mb-1 block text-xs font-bold"
-                            >
-                                Or only some hours of one day (steps of{' '}
-                                {hour_step}, less than {Number(hours_per_day)})
-                            </label>
-                            <input
-                                id="hours"
-                                type="number"
-                                min={hour_step}
-                                step={hour_step}
-                                value={form.data.hours}
-                                onChange={(e) =>
-                                    form.setData('hours', e.target.value)
-                                }
-                                className={INPUT}
-                            />
-                            {errors.hours && (
-                                <p className="mt-1 text-xs text-red-500">
-                                    {errors.hours}
-                                </p>
-                            )}
-                        </div>
-                    )}
-                    {errors.half_day && (
-                        <p className="text-xs text-red-500">
-                            {errors.half_day}
-                        </p>
-                    )}
                     <div>
                         <label
                             htmlFor="reason"

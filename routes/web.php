@@ -741,7 +741,6 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission', PlainAdmin
     Route::put('attendance/leave/types/{type}', [AdminLeaveController::class, 'updateType'])->name('attendance.leave.types.update');
     Route::delete('attendance/leave/types/{type}', [AdminLeaveController::class, 'destroyType'])->name('attendance.leave.types.destroy');
     Route::put('attendance/leave/entitlements', [AdminLeaveController::class, 'setEntitlement'])->name('attendance.leave.entitlements');
-    Route::put('attendance/leave/unit', [AdminLeaveController::class, 'setUnit'])->name('attendance.leave.unit');
     Route::post('attendance/leave/{leave}/decision', [AdminLeaveController::class, 'decide'])->name('attendance.leave.decide');
     Route::put('attendance/settings', [AdminAttendanceController::class, 'updateSettings'])->name('attendance.settings');
     Route::post('attendance/requests/{attendanceRequest}/decision', [AdminAttendanceController::class, 'decideRequest'])->name('attendance.requests.decide');

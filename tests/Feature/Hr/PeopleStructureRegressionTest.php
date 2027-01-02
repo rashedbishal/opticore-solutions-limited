@@ -90,19 +90,6 @@ it('PS-02 lets a Super Admin suspend another Super Admin', function () {
     expect($other->fresh()->disabled_at)->not->toBeNull();
 });
 
-it('PS-03 counts hourly leave as only its share of a day in payroll', function () {
-    $mother = motherForAudit();
-    $employee = salaried();
-    $type = insertRow('leave_types', ['name' => 'Casual', 'is_active' => true]);
-    AttendanceSetting::current()->update(['weekly_off_days' => [5, 6]]);
-    $absent = fn () => (float) app(Payroll::class)->generate('2026-10', $mother)['run']->payslips()->where('employee_id', $employee->id)->first()->unpaid_absence_days;
-
-    $without = $absent();
-    insertRow('leave_requests', ['employee_id' => $employee->id, 'leave_type_id' => $type, 'from_date' => '2026-10-07', 'to_date' => '2026-10-07', 'days' => '0.25', 'hours' => '2', 'half_day' => false, 'status' => 'approved']);
-
-    expect($without - $absent())->toBe(0.25);
-});
-
 it('PS-04 skips a suspended approver and falls back to the Super Admins', function () {
     [$managerAccount, $manager] = staffMember();
     [, $employee] = staffMember([], ['reports_to_employee_id' => $manager->id, 'joined_on' => '2025-01-01'], $manager->department_id);
@@ -116,7 +103,7 @@ it('PS-04 skips a suspended approver and falls back to the Super Admins', functi
         $day = $day->copy()->addDay();
     }
 
-    $leave = app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), false, 'x');
+    $leave = app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), 'x');
     $approval = ApprovalRequest::on('admin')->find($leave->approval_request_id);
     $eligible = app(ApprovalEngine::class)->eligibleApprovers($approval, $approval->steps()->first());
 
@@ -299,9 +286,9 @@ it('PS-24 refuses leave that overlaps or overdraws', function () {
         $day = $day->copy()->addDay();
     }
 
-    app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), false, 'one');
+    app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), 'one');
 
-    expect(fn () => app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), false, 'same day'))->toThrow(ValidationException::class);
+    expect(fn () => app(Leaves::class)->request($employee->fresh(), $type, $day->copy(), $day->copy(), 'same day'))->toThrow(ValidationException::class);
 });
 
 it('PS-25 limits extra hours to recent days with attendance', function () {

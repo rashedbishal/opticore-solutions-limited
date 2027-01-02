@@ -86,7 +86,7 @@ class StaffApiController extends Controller
         $e = $this->employee($request);
 
         return response()->json(['data' => LeaveType::query()->where('is_active', true)->get()
-            ->map(fn (LeaveType $t): array => ['type' => $t->name, 'entitled' => $leaves->entitled($e, $t->id), 'left' => $leaves->balance($e, $t->id, (int) substr(app(AttendanceClock::class)->today(), 0, 4))])->all()]);
+            ->map(fn (LeaveType $t): array => ['type' => $t->name, 'entitled' => (string) $leaves->entitled($e, $t->id), 'left' => (string) $leaves->balance($e, $t->id, (int) substr(app(AttendanceClock::class)->today(), 0, 4))])->all()]);
     }
 
     public function payslips(Request $request): JsonResponse
@@ -107,13 +107,11 @@ class StaffApiController extends Controller
             'leave_type_id' => ['required', 'integer', 'exists:admin.leave_types,id'],
             'from' => ['required', 'date'],
             'to' => ['required', 'date', 'after_or_equal:from'],
-            'half_day' => ['sometimes', 'boolean'],
-            'hours' => ['nullable', 'numeric', 'min:0.5'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
-            $leave = $leaves->request($this->employee($request), (int) $validated['leave_type_id'], Carbon::parse($validated['from']), Carbon::parse($validated['to']), (bool) ($validated['half_day'] ?? false), $validated['reason'] ?? null, isset($validated['hours']) ? (string) $validated['hours'] : null);
+            $leave = $leaves->request($this->employee($request), (int) $validated['leave_type_id'], Carbon::parse($validated['from']), Carbon::parse($validated['to']), $validated['reason'] ?? null);
         } catch (ValidationException $e) {
             return response()->json(['message' => collect($e->errors())->flatten()->first()], 422);
         }
@@ -232,7 +230,7 @@ class StaffApiController extends Controller
     public function leaveRequests(Request $request): JsonResponse
     {
         return response()->json(['data' => LeaveRequest::query()->with('type')->where('employee_id', $this->employee($request)->id)->latest()->limit(50)->get()
-            ->map(fn (LeaveRequest $l): array => ['id' => $l->id, 'type' => $l->type->name, 'from' => $l->from_date->toDateString(), 'to' => $l->to_date->toDateString(), 'days' => $l->days, 'hours' => $l->getAttribute('hours'), 'status' => $l->status])->all()]);
+            ->map(fn (LeaveRequest $l): array => ['id' => $l->id, 'type' => $l->type->name, 'from' => $l->from_date->toDateString(), 'to' => $l->to_date->toDateString(), 'days' => $l->days, 'status' => $l->status])->all()]);
     }
 
     public function cancelLeave(Request $request, string $leave, Leaves $leaves): JsonResponse

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AttendanceSetting;
 use App\Models\EmploymentType;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -50,9 +49,6 @@ class LeaveController extends Controller
             'types' => $types->map(fn (LeaveType $t): array => ['id' => $t->id, 'name' => $t->name, 'is_active' => $t->is_active])->all(),
             'employmentTypes' => EmploymentType::query()->orderBy('name')->get(['id', 'name']),
             'entitlements' => $entitlements,
-            'min_unit' => $this->plain(AttendanceSetting::current()->leave_min_unit),
-            'hour_step' => AttendanceSetting::current()->leave_hour_step === null ? '' : $this->plain(AttendanceSetting::current()->leave_hour_step),
-            'hours_per_day' => (string) AttendanceSetting::current()->leave_hours_per_day,
             'requests' => $rows
                 ->map(fn (LeaveRequest $l): array => [
                     'id' => $l->id,
@@ -61,18 +57,11 @@ class LeaveController extends Controller
                     'from' => $l->from_date->toDateString(),
                     'to' => $l->to_date->toDateString(),
                     'days' => $l->days,
-                    'hours' => $l->getAttribute('hours'),
                     'status' => $l->status,
                     // A request waiting for a Super Admin (its person has no manager, or leads a team) is decided here too.
                     'can_decide' => $decidable[$l->id] ?? false,
                 ])->all(),
         ]);
-    }
-
-    /** "1.0" and "0.50" as the choices the screen knows them by ("1", "0.5"). */
-    private function plain(mixed $number): string
-    {
-        return (string) (float) $number;
     }
 
     public function storeType(Request $request): RedirectResponse
@@ -116,7 +105,7 @@ class LeaveController extends Controller
         $validated = $request->validate([
             'employment_type_id' => ['required', 'integer', 'exists:admin.employment_types,id'],
             'leave_type_id' => ['required', 'integer', 'exists:admin.leave_types,id'],
-            'days' => ['required', 'numeric', 'min:0', 'max:365'],
+            'days' => ['required', 'integer', 'min:0', 'max:365'],
         ]);
 
         DB::connection('admin')->table('leave_entitlements')->updateOrInsert(
@@ -125,19 +114,6 @@ class LeaveController extends Controller
         );
 
         return back()->with('success', 'Allowance saved. It applies to this leave year.');
-    }
-
-    public function setUnit(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'leave_min_unit' => ['sometimes', 'in:0.5,1'],
-            'leave_hour_step' => ['sometimes', 'nullable', 'in:0.5,1'],
-            'leave_hours_per_day' => ['sometimes', 'numeric', 'min:1', 'max:24'],
-        ]);
-
-        AttendanceSetting::current()->update($validated);
-
-        return back()->with('success', 'Saved.');
     }
 
     public function decide(Request $request, LeaveRequest $leave): RedirectResponse

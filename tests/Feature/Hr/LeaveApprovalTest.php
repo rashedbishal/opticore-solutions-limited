@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Admin;
-use App\Models\AttendanceSetting;
 use App\Models\LeaveRequest;
 use App\Models\StaffNotice;
 use App\Support\Leave\Leaves;
@@ -14,7 +13,6 @@ beforeEach(function () {
     Carbon::setTestNow(Carbon::parse('2026-06-01 10:00'));
     Mail::fake();
     $this->leaves = app(Leaves::class);
-    AttendanceSetting::current()->forceFill(['leave_min_unit' => 0.5, 'leave_hour_step' => null])->save();
     $this->department = insertRow('departments');
     [$this->managerAccount, $this->manager] = staffMember(departmentId: $this->department);
     [$this->account, $this->employee] = staffMember(employee: ['reports_to_employee_id' => $this->manager->id], departmentId: $this->department);
@@ -27,11 +25,11 @@ beforeEach(function () {
 
 afterEach(fn () => Carbon::setTestNow());
 
-function askLeave($test, ?Carbon $from = null, ?Carbon $to = null, bool $half = false): LeaveRequest
+function askLeave($test, ?Carbon $from = null, ?Carbon $to = null): LeaveRequest
 {
     $from ??= $test->day;
 
-    return $test->leaves->request($test->employee, $test->type, $from, $to ?? $from->copy(), $half, 'family');
+    return $test->leaves->request($test->employee, $test->type, $from, $to ?? $from->copy(), 'family');
 }
 
 describe('asking for leave', function () {
@@ -41,7 +39,7 @@ describe('asking for leave', function () {
         expect($leave->status)->toBe('pending')
             ->and($this->leaves->mayDecide($leave, $this->managerAccount))->toBeTrue()
             ->and($this->leaves->mayDecide($leave, $this->hr))->toBeFalse()
-            ->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe('8.0');
+            ->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe(8);
     });
 
     it('goes to a Super Admin for a Team Leader, who has no manager above to approve', function () {
@@ -71,17 +69,6 @@ describe('asking for leave', function () {
         askLeave($this, $this->day->copy()->addDay(), $this->day->copy()->addDays(2));
     })->throws(ValidationException::class);
 
-    it('allows a half day only for one day, and only when the office allows it', function () {
-        $half = askLeave($this, $this->day, null, true);
-
-        expect((float) $half->days)->toBe(0.5)
-            ->and(fn () => askLeave($this, $this->day->copy()->addDays(3), $this->day->copy()->addDays(4), true))->toThrow(ValidationException::class);
-
-        AttendanceSetting::current()->forceFill(['leave_min_unit' => 1])->save();
-
-        expect(fn () => askLeave($this, $this->day->copy()->addDays(8), null, true))->toThrow(ValidationException::class);
-    });
-
     it('refuses an unknown or inactive leave type', function () {
         DB::connection('admin')->table('leave_types')->where('id', $this->type)->update(['is_active' => false]);
 
@@ -101,7 +88,7 @@ describe('deciding', function () {
     it('rejects when the manager rejects, and gives the days back', function () {
         $this->leaves->decide($this->leave, false, 'busy week', $this->managerAccount);
 
-        expect($this->leave->refresh()->status)->toBe('rejected')->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe('10.0');
+        expect($this->leave->refresh()->status)->toBe('rejected')->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe(10);
     });
 
     it('refuses a decision from someone who is not the approver', function () {
@@ -130,7 +117,7 @@ describe('cancelling', function () {
 
         $this->leaves->cancel($leave, $this->employee);
 
-        expect($leave->refresh()->status)->toBe('cancelled')->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe('10.0');
+        expect($leave->refresh()->status)->toBe('cancelled')->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe(10);
     });
 
     it('asks HR to cancel approved leave, and gives the days back only when HR agrees', function () {
@@ -140,12 +127,12 @@ describe('cancelling', function () {
         $this->leaves->cancel($leave->refresh(), $this->employee);
 
         expect($leave->refresh()->status)->toBe('cancel_requested')
-            ->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe('9.0')
+            ->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe(9)
             ->and($this->leaves->mayDecide($leave, $this->hr))->toBeTrue();
 
         $this->leaves->decide($leave, true, null, $this->hr);
 
-        expect($leave->refresh()->status)->toBe('cancelled')->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe('10.0');
+        expect($leave->refresh()->status)->toBe('cancelled')->and($this->leaves->balance($this->employee, $this->type, $this->day->year))->toBe(10);
     });
 
     it('keeps the leave when HR refuses the cancellation', function () {
@@ -172,9 +159,9 @@ describe('cancelling', function () {
 });
 
 it('reads the yearly allowance for the person\'s employment type', function () {
-    expect($this->leaves->entitled($this->employee, $this->type))->toBe('10.0');
+    expect($this->leaves->entitled($this->employee, $this->type))->toBe(10);
 
     DB::connection('admin')->table('leave_entitlements')->where('leave_type_id', $this->type)->update(['days' => 21]);
 
-    expect($this->leaves->entitled($this->employee, $this->type))->toBe('21.0');
+    expect($this->leaves->entitled($this->employee, $this->type))->toBe(21);
 });

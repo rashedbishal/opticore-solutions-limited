@@ -114,7 +114,6 @@ it('sends an account with no employee record to the CMS from every staff screen'
 
 describe('leave in the staff portal', function () {
     beforeEach(function () {
-        AttendanceSetting::current()->forceFill(['leave_min_unit' => 0.5])->save();
         $this->department = insertRow('departments');
         [$this->managerAccount, $this->manager] = staffMember(departmentId: $this->department);
         [$this->account, $this->employee] = staffMember(employee: ['reports_to_employee_id' => $this->manager->id], departmentId: $this->department);
@@ -126,7 +125,7 @@ describe('leave in the staff portal', function () {
     it('is asked for, approved by the manager, and its cancellation asked of HR', function () {
         $this->actingAs($this->account, 'admin')->post(route('staff.leave.store'), $this->body)->assertSessionHas('success');
         $leave = LeaveRequest::query()->sole();
-        $this->get(route('staff.leave'))->assertInertia(fn ($page) => $page->where('balances', fn ($balances) => collect($balances)->firstWhere('id', $this->type)['left'] === '9.0')->has('mine', 1));
+        $this->get(route('staff.leave'))->assertInertia(fn ($page) => $page->where('balances', fn ($balances) => collect($balances)->firstWhere('id', $this->type)['left'] === 9)->has('mine', 1));
 
         $this->actingAs($this->managerAccount, 'admin')->get(route('staff.leave'))->assertInertia(fn ($page) => $page->has('to_decide', 1));
         $this->post(route('staff.leave.decide', $leave), ['approve' => true])->assertSessionHas('success');
@@ -154,10 +153,10 @@ describe('leave in the staff portal', function () {
     });
 
     it('shows a team-only approver their own people and nobody else', function () {
-        app(Leaves::class)->request($this->employee, $this->type, Carbon::parse('2026-12-16'), Carbon::parse('2026-12-16'), false, null);
+        app(Leaves::class)->request($this->employee, $this->type, Carbon::parse('2026-12-16'), Carbon::parse('2026-12-16'), null);
         [, $stranger] = staffMember();
         insertRow('leave_entitlements', ['employment_type_id' => $stranger->employment_type_id, 'leave_type_id' => $this->type, 'days' => 10]);
-        app(Leaves::class)->request($stranger, $this->type, Carbon::parse('2026-12-17'), Carbon::parse('2026-12-17'), false, null);
+        app(Leaves::class)->request($stranger, $this->type, Carbon::parse('2026-12-17'), Carbon::parse('2026-12-17'), null);
         $this->managerAccount->forceFill(['module_permissions' => ['attendance', 'leave.approve.team']])->save();
 
         $this->actingAs($this->managerAccount->fresh(), 'admin')->get(route('admin.attendance.leave.index'))
@@ -359,7 +358,7 @@ it('writes the bank list with a line for each person paid by bank', function () 
 
 describe('less common paths of pay', function () {
     beforeEach(function () {
-        AttendanceSetting::current()->forceFill(['weekly_off_days' => [0, 1, 2, 3, 4, 5, 6], 'half_day_after' => null, 'lates_per_deducted_day' => 0])->save();
+        AttendanceSetting::current()->forceFill(['weekly_off_days' => [0, 1, 2, 3, 4, 5, 6], 'lates_per_deducted_day' => 0])->save();
         [, $this->employee] = staffMember(employee: ['joined_on' => '2025-01-01']);
         DB::connection('admin')->table('employees')->where('id', $this->employee->id)->update(['weekly_off_days' => null]);
         $this->payroll = app(Payroll::class);
@@ -386,14 +385,6 @@ describe('less common paths of pay', function () {
             ->and(implode(' ', $result['warnings']))->toContain('deductions are more than the pay')->toContain('was not fully taken');
     });
 
-    it('counts an arrival after the half-day time as half a day', function () {
-        AttendanceSetting::current()->forceFill(['weekly_off_days' => [], 'half_day_after' => '12:00', 'lates_per_deducted_day' => 3])->save();
-        insertRow('attendance_records', ['employee_id' => $this->employee->id, 'work_date' => '2026-11-10', 'started_at' => '2026-11-10 08:00', 'late_minutes' => 240, 'is_off_day' => false]);
-        insertRow('attendance_records', ['employee_id' => $this->employee->id, 'work_date' => '2026-11-11', 'started_at' => '2026-11-11 04:30', 'late_minutes' => 20, 'is_off_day' => false]);
-
-        // 30 days: one present on time or late, one half day, the other 28 absent.
-        expect((float) ($this->slip)()->getAttribute('unpaid_absence_days'))->toBe(28.5);
-    });
 });
 
 it('does not count weekly off days at the end of a leave, and passes over an approver who is away', function () {
@@ -407,7 +398,7 @@ it('does not count weekly off days at the end of a leave, and passes over an app
     insertRow('leave_requests', ['employee_id' => $manager->id, 'leave_type_id' => $type, 'from_date' => '2026-12-14', 'to_date' => '2026-12-14', 'days' => 1, 'status' => 'approved']);
 
     // Thursday to Friday, Friday being the weekly off day.
-    $leave = app(Leaves::class)->request($employee, $type, Carbon::parse('2026-12-17'), Carbon::parse('2026-12-18'), false, null);
+    $leave = app(Leaves::class)->request($employee, $type, Carbon::parse('2026-12-17'), Carbon::parse('2026-12-18'), null);
 
     expect((float) $leave->days)->toBe(1.0)
         ->and(app(Leaves::class)->mayDecide($leave->refresh(), $topAccount))->toBeTrue();

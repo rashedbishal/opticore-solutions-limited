@@ -40,7 +40,7 @@ it('keeps people without the attendance permission out', function () {
 });
 
 it('saves the attendance rules and keeps the seasonal hours apart', function () {
-    $rules = ['office_start' => '09:30', 'office_end' => '18:30', 'grace_minutes' => 15, 'break_minutes' => 45, 'lates_per_deducted_day' => 4, 'half_day_after' => '12:00', 'weekly_off_days' => [5, 6]];
+    $rules = ['office_start' => '09:30', 'office_end' => '18:30', 'grace_minutes' => 15, 'break_minutes' => 45, 'lates_per_deducted_day' => 4, 'weekly_off_days' => [5, 6]];
 
     $this->actingAs($this->hr, 'admin')->put('/admin/attendance/settings', $rules)->assertRedirect();
     expect(AttendanceSetting::current()->office_start)->toBe('09:30')->and(AttendanceSetting::current()->weekly_off_days)->toBe([5, 6])->and(AttendanceSetting::current()->grace_minutes)->toBe(15);
@@ -125,15 +125,10 @@ it('sets a yearly allowance per employment type and refuses a silly one', functi
     $this->actingAs($this->hr, 'admin')->put('/admin/attendance/leave/entitlements', $payload)->assertRedirect();
     $this->actingAs($this->hr, 'admin')->put('/admin/attendance/leave/entitlements', ['days' => 12] + $payload)->assertRedirect();
     $this->actingAs($this->hr, 'admin')->put('/admin/attendance/leave/entitlements', ['days' => 400] + $payload)->assertSessionHasErrors('days');
+    // leave is counted in whole days
+    $this->actingAs($this->hr, 'admin')->put('/admin/attendance/leave/entitlements', ['days' => '20.5'] + $payload)->assertSessionHasErrors('days');
 
-    expect(app(Leaves::class)->entitled($this->employee, $type->id))->toBe('12.0');
-});
-
-it('sets the smallest leave unit and the hour step', function () {
-    $this->actingAs($this->hr, 'admin')->put('/admin/attendance/leave/unit', ['leave_min_unit' => '0.5', 'leave_hour_step' => '1', 'leave_hours_per_day' => 8])->assertRedirect();
-
-    expect((float) AttendanceSetting::current()->leave_min_unit)->toBe(0.5);
-    $this->actingAs($this->hr, 'admin')->put('/admin/attendance/leave/unit', ['leave_min_unit' => '0.3'])->assertSessionHasErrors('leave_min_unit');
+    expect(app(Leaves::class)->entitled($this->employee, $type->id))->toBe(12);
 });
 
 it('lists the leave requests and lets HR agree to cancel approved leave', function () {
@@ -145,7 +140,7 @@ it('lists the leave requests and lets HR agree to cancel approved leave', functi
         $day = $day->copy()->addDay();
     }
 
-    $leave = app(Leaves::class)->request($this->employee->fresh(), $type->id, $day->copy(), $day->copy(), false, 'Family');
+    $leave = app(Leaves::class)->request($this->employee->fresh(), $type->id, $day->copy(), $day->copy(), 'Family');
     $boss = Admin::factory()->create(['full_access' => true, 'is_super_admin' => false]);
     app(Leaves::class)->decide($leave->fresh(), true, null, $boss);
     app(Leaves::class)->cancel($leave->fresh(), $this->employee->fresh());

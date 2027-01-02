@@ -71,7 +71,6 @@ class AttendanceController extends Controller
                 'office_ips' => (string) $settings->office_ips,
                 'weekly_off_days' => $settings->weekly_off_days,
                 'break_minutes' => $settings->break_minutes,
-                'half_day_after' => (string) $settings->half_day_after,
                 'lates_per_deducted_day' => $settings->lates_per_deducted_day,
             ],
             'extra_hours' => $overtime->map(fn ($rows, $id): array => ['name' => $overtimeNames[$id] ?? '?', 'hours' => (float) $rows->sum('hours')])->values()->all(),
@@ -114,7 +113,6 @@ class AttendanceController extends Controller
                 }
             }],
             'break_minutes' => ['required', 'integer', 'min:0', 'max:480'],
-            'half_day_after' => ['nullable', 'date_format:H:i'],
             'lates_per_deducted_day' => ['required', 'integer', 'min:0', 'max:31'],
             'weekly_off_days' => ['array', 'max:6'],
             'weekly_off_days.*' => ['integer', 'between:0,6', 'distinct'],

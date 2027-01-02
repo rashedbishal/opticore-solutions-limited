@@ -13,8 +13,7 @@ use Illuminate\Support\Carbon;
  * @property int $leave_type_id
  * @property Carbon $from_date
  * @property Carbon $to_date
- * @property string $days
- * @property bool $half_day
+ * @property int $days
  * @property string|null $reason
  * @property string $status pending|approved|rejected|cancelled|cancel_requested
  * @property string|null $approval_request_id
@@ -33,7 +32,7 @@ class LeaveRequest extends Model
 
     protected function casts(): array
     {
-        return ['from_date' => 'date', 'to_date' => 'date', 'half_day' => 'boolean'];
+        return ['from_date' => 'date', 'to_date' => 'date', 'days' => 'integer'];
     }
 
     /**

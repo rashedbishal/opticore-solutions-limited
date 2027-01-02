@@ -30,3 +30,11 @@ it('still preloads them in the CMS', function () {
 
     expect($html)->toContain('Inter-VariableFont');
 });
+
+it('hides the browser scrollbar from the first paint on the services pages only', function () {
+    $services = $this->get('/services')->assertOk()->getContent();
+    $about = $this->get('/about-us')->assertOk()->getContent();
+
+    expect($services)->toMatch('/<html[^>]*class="[^"]*no-native-bar/')
+        ->and($about)->not->toContain('no-native-bar');
+});

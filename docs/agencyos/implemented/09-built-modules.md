@@ -61,7 +61,7 @@ reminders, staff digests, book posting and automation rules. (The nightly backup
 | Recovery plans | Project page | `Projects/RecoveryPlans`, approval type `project_recovery` |
 | Task priority | Project page, staff tasks | `project_tasks.priority`; extra timings in `config/projects.php` and Agency settings |
 | Revenue shares | Project page (accounting access) | `Finance/RevenueAllocations`, versioned; used by `ProfitBreakdown` |
-| Hourly leave | Admin leave settings, staff leave | `leave_hour_step`, `leave_hours_per_day`; `Leave/Leaves::hourlyDays()` |
+| Leave in whole days | Admin leave settings, staff leave | Half-day and hourly leave were removed on 2027-01-02: allowances, requests and balances are whole days (`leave_entitlements.days`, `leave_requests.days` integers); migration `make_leave_days_whole` |
 | Announcements | Admin announcements, staff page, client dashboard | `Announcements`: all, department, several departments, people, Team Leaders, clients |
 | Several services per order | Client draft page; Agency settings → Ordering | `orders.multi_service`, `order_drafts.parent_draft_id`, `order_request_items` |
 | Quotation sections | Quotation editor, client page, PDF | scope, assumptions, exclusions, deliverables, revisions on `quotation_versions` |

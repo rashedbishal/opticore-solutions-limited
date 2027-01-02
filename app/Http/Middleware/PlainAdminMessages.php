@@ -45,7 +45,7 @@ class PlainAdminMessages
     ];
 
     /** Fields that hold a time of day / a calendar date: the message shows how to write them. */
-    private const TIMES = ['office_start', 'office_end', 'half_day_after', 'accept_start_time', 'lock_time'];
+    private const TIMES = ['office_start', 'office_end', 'accept_start_time', 'lock_time'];
 
     private const DATES = ['holiday_on', 'work_date', 'issued_on', 'from_date', 'to_date', 'start_date', 'end_date', 'date'];
 
@@ -66,7 +66,6 @@ class PlainAdminMessages
         'to_date' => 'end date',
         'office_start' => 'office start time',
         'office_end' => 'office end time',
-        'half_day_after' => 'half-day time',
         'accept_start_time' => 'opening time',
         'lock_time' => 'closing time',
         'weekly_holiday_day' => 'weekly holiday',

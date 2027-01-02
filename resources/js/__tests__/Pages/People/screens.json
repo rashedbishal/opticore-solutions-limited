@@ -245,7 +245,6 @@
             "office_ips": "",
             "weekly_off_days": [5],
             "break_minutes": 60,
-            "half_day_after": "",
             "lates_per_deducted_day": 0
         },
         "extra_hours": [],
@@ -325,9 +324,6 @@
             }
         ],
         "entitlements": [],
-        "min_unit": "0.5",
-        "hour_step": "",
-        "hours_per_day": "8.0",
         "requests": [
             {
                 "id": 515,
@@ -335,8 +331,7 @@
                 "type": "Annual",
                 "from": "2026-12-21",
                 "to": "2026-12-21",
-                "days": "1.0000",
-                "hours": null,
+                "days": 1,
                 "status": "pending",
                 "can_decide": false
             }
@@ -1135,33 +1130,30 @@
                 }
             ]
         },
-        "allow_half_day": true,
-        "hour_step": null,
-        "hours_per_day": "8.0",
         "balances": [
             {
                 "id": 1,
                 "name": "Annual leave",
-                "entitled": "0",
-                "left": "0.0"
+                "entitled": 0,
+                "left": 0
             },
             {
                 "id": 2,
                 "name": "Sick leave",
-                "entitled": "0",
-                "left": "0.0"
+                "entitled": 0,
+                "left": 0
             },
             {
                 "id": 3,
                 "name": "Casual leave",
-                "entitled": "0",
-                "left": "0.0"
+                "entitled": 0,
+                "left": 0
             },
             {
                 "id": 379,
                 "name": "Annual",
-                "entitled": "0",
-                "left": "-1.0"
+                "entitled": 0,
+                "left": -1
             }
         ],
         "mine": [
@@ -1171,8 +1163,7 @@
                 "type": "Annual",
                 "from": "2026-12-21",
                 "to": "2026-12-21",
-                "days": "1.0000",
-                "hours": null,
+                "days": 1,
                 "reason": null,
                 "status": "pending"
             }

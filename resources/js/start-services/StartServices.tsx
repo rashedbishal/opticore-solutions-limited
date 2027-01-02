@@ -16,6 +16,7 @@ import {
     useState,
 } from 'react';
 import { flushSync } from 'react-dom';
+import { isWeakPhone } from '../new-home/lite.js';
 import { Art } from './art';
 import { themeOf } from './data';
 import { fit, useBox } from './fit';
@@ -50,8 +51,17 @@ function over(sheet: HTMLElement, tile: HTMLElement) {
 const FULL = 'inset(0px 0px 0px 0px round 20px)';
 const TIMING = { duration: 650, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' };
 
-/** How long one drawing has the turn to tell its story; then the next one. */
+/** How long one drawing has the turn to tell its story; then the next one (on a device that cannot play them all). */
 const TURN = 11000;
+
+/**
+ * Whether this device can animate all the drawings at once: any but a weak phone or computer (see lite.js). Measured on
+ * real phones with all seven playing: a Galaxy A34 55 fps (57 with one), a Redmi Note 12 35 fps and an OPPO with a Helio
+ * G35 7 fps, so those two take turns.
+ */
+function canPlayAll() {
+    return typeof window !== 'undefined' && !isWeakPhone();
+}
 
 const clamp = (low: number, value: number, high: number) =>
     Math.min(Math.max(value, low), high);
@@ -220,7 +230,11 @@ export default function StartServices() {
 
         return () => window.clearInterval(timer);
     }, [slug]);
-    const plays = (index: number) => index === turn % services.length;
+    // Every drawing tells its story at once (the project lead's wish, 2027-01-02) on a device that can draw them all:
+    // not a weak phone or computer, which take turns as before (one at a time, see the style sheet)
+    const [everyone] = useState(() => canPlayAll());
+    const plays = (index: number) =>
+        everyone || index === turn % services.length;
 
     const sheet = useRef<HTMLElement>(null);
     const title = useRef<HTMLHeadingElement>(null);

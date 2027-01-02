@@ -186,19 +186,12 @@ it('refuses payroll steps that come too late or twice', function () {
     expect(refusal(fn () => $payroll->requestReopen($run->fresh(), 'second', $this->hr)))->toBe('A request to reopen is already waiting.');
 });
 
-it('refuses leave that is only off days, and hourly leave that breaks the rules', function () {
+it('refuses leave that is only off days', function () {
     $type = insertRow('leave_types', ['name' => 'Annual', 'is_active' => true]);
-    AttendanceSetting::current()->forceFill(['weekly_off_days' => [5], 'leave_hour_step' => null, 'leave_hours_per_day' => 8, 'leave_min_unit' => '0.5'])->save();
-    $ask = fn (string $from, string $to, ?string $hours, bool $half = false) => refusal(fn () => app(Leaves::class)->request($this->employee, $type, Carbon::parse($from), Carbon::parse($to), $half, null, $hours));
+    AttendanceSetting::current()->forceFill(['weekly_off_days' => [5]])->save();
+    $ask = fn (string $from, string $to) => refusal(fn () => app(Leaves::class)->request($this->employee, $type, Carbon::parse($from), Carbon::parse($to), null));
 
-    expect($ask('2026-12-18', '2026-12-18', null))->toContain('weekly off days')
-        ->and($ask('2026-12-15', '2026-12-15', '2'))->toBe('Hourly leave is not switched on.');
-
-    AttendanceSetting::current()->forceFill(['leave_hour_step' => '1'])->save();
-
-    expect($ask('2026-12-15', '2026-12-16', '2'))->toContain('for one day')
-        ->and($ask('2026-12-15', '2026-12-15', '9'))->toContain('Ask for less than')
-        ->and($ask('2026-12-15', '2026-12-15', '1.5'))->toContain('steps of')
+    expect($ask('2026-12-18', '2026-12-18'))->toContain('weekly off days')
         ->and(DB::connection('admin')->table('leave_requests')->count())->toBe(0);
 });
 
