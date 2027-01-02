@@ -6,6 +6,7 @@ import { QUIET, QUIET_DANGER, QUIET_SMALL } from '@/cms-glass/buttons';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { SaveAction } from '@/components/Admin/RowActions';
+import StagedThumbnailInput from '@/components/Admin/StagedThumbnailInput';
 import AdminLayout from '@/components/Layout/AdminLayout';
 
 type MediaStatus = 'processing' | 'failed' | null;
@@ -144,8 +145,11 @@ function Picture({
     current,
     status,
     statusError,
-    file,
-    onFile,
+    kind,
+    staged,
+    onStaged,
+    onBusy,
+    onError,
     onRemove,
     error,
 }: {
@@ -154,12 +158,16 @@ function Picture({
     current: string | null | undefined;
     status?: MediaStatus;
     statusError?: string | null;
-    file: File | null;
-    onFile: (file: File | null) => void;
+    kind: 'md' | 'team';
+    staged: number | null;
+    onStaged: (id: number | null) => void;
+    onBusy: (busy: boolean) => void;
+    onError: (message: string) => void;
     onRemove: () => void;
     error?: string;
 }) {
-    const shown = file ? URL.createObjectURL(file) : current;
+    const [resetKey, setResetKey] = useState(0);
+    const shown = current;
 
     return (
         <div>
@@ -179,17 +187,20 @@ function Picture({
                     </span>
                 )}
                 <div className="space-y-2">
-                    <input
+                    <StagedThumbnailInput
+                        key={resetKey}
                         id={id}
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => onFile(e.target.files?.[0] ?? null)}
-                        className="block text-xs text-white/70 file:mr-3 file:rounded-md file:border file:border-white/15 file:bg-white/5 file:px-3 file:py-1.5 file:text-xs file:text-white"
+                        label={label}
+                        endpoint={`/admin/site-pages/photos/${kind}`}
+                        onBusy={onBusy}
+                        onError={onError}
+                        onReady={onStaged}
+                        inputClassName="block text-xs text-white/70 file:mr-3 file:rounded-md file:border file:border-white/15 file:bg-white/5 file:px-3 file:py-1.5 file:text-xs file:text-white"
                     />
                     <p className="text-[11px] text-white/45">
                         A picture in any format (JPG, PNG, WebP, GIF, HEIC and
-                        similar), up to 20 MB. It is converted to WebP in the
-                        background after you save.
+                        similar), up to 20 MB. It is converted to WebP as soon
+                        as you choose it; press Save when it shows Ready.
                     </p>
                     {status === 'processing' && (
                         <p
@@ -209,11 +220,14 @@ function Picture({
                             another one.
                         </p>
                     )}
-                    {(current || file || status) && (
+                    {(current || staged || status) && (
                         <button
                             type="button"
                             className={QUIET_DANGER}
-                            onClick={onRemove}
+                            onClick={() => {
+                                setResetKey((k) => k + 1);
+                                onRemove();
+                            }}
                         >
                             Remove picture
                         </button>
@@ -237,7 +251,7 @@ interface MemberRow {
     id: string | null;
     name: string;
     role: string;
-    photo_file: File | null;
+    staged_photo: number | null;
     remove_photo: boolean;
 }
 
@@ -255,7 +269,7 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
             paragraphs: string[];
             name: string;
             title: string;
-            image_file: File | null;
+            staged_image: number | null;
             remove_image: boolean;
         };
         team: MemberRow[];
@@ -269,7 +283,7 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
             paragraphs: c.md.paragraphs,
             name: c.md.name,
             title: c.md.title ?? '',
-            image_file: null,
+            staged_image: null,
             remove_image: false,
         },
         team: c.team.map((m) => ({
@@ -277,10 +291,17 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
             id: m.id,
             name: m.name,
             role: m.role,
-            photo_file: null,
+            staged_photo: null,
             remove_photo: false,
         })),
     });
+    // pictures that are still uploading or converting keep the page from being saved
+    const [busyPictures, setBusyPictures] = useState<Record<string, boolean>>(
+        {},
+    );
+    const picturesBusy = Object.values(busyPictures).some(Boolean);
+    const setBusy = (key: string, busy: boolean) =>
+        setBusyPictures((current) => ({ ...current, [key]: busy }));
 
     // only what the server reads: the pictures themselves come back from the server, never from this form
     transform((form) => ({
@@ -289,7 +310,7 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
             id: m.id ?? '',
             name: m.name,
             role: m.role,
-            photo_file: m.photo_file,
+            staged_photo: m.staged_photo,
             remove_photo: m.remove_photo,
         })),
         _method: 'PUT',
@@ -334,12 +355,12 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
                 ),
             // the new pictures are with the server now; the page shows them as Processing
             onSuccess: () => {
-                setMd({ image_file: null, remove_image: false });
+                setMd({ staged_image: null, remove_image: false });
                 setData(
                     'team',
                     data.team.map((m) => ({
                         ...m,
-                        photo_file: null,
+                        staged_photo: null,
                         remove_photo: false,
                     })),
                 );
@@ -397,19 +418,25 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
                         current={data.md.remove_image ? null : c.md.image_url}
                         status={data.md.remove_image ? null : c.md.image_status}
                         statusError={c.md.image_error}
-                        file={data.md.image_file}
-                        onFile={(file) =>
-                            setMd({ image_file: file, remove_image: false })
+                        kind="md"
+                        staged={data.md.staged_image}
+                        onStaged={(id) =>
+                            setMd({
+                                staged_image: id,
+                                ...(id ? { remove_image: false } : {}),
+                            })
                         }
+                        onBusy={(busy) => setBusy('md', busy)}
+                        onError={(m) => setErrorMessages([m])}
                         onRemove={() =>
                             ask('the Managing Director’s picture', () =>
                                 setMd({
-                                    image_file: null,
+                                    staged_image: null,
                                     remove_image: true,
                                 }),
                             )
                         }
-                        error={err('md.image_file')}
+                        error={err('md.staged_image') ?? err('md.image_file')}
                     />
                     <p className="text-[11px] text-white/45">
                         With no picture, the portrait that came with the site is
@@ -681,24 +708,34 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
                                             : live?.photo_status
                                     }
                                     statusError={live?.photo_error}
-                                    file={member.photo_file}
-                                    onFile={(file) =>
+                                    kind="team"
+                                    staged={member.staged_photo}
+                                    onStaged={(id) =>
                                         setMember(index, {
-                                            photo_file: file,
-                                            remove_photo: false,
+                                            staged_photo: id,
+                                            ...(id
+                                                ? { remove_photo: false }
+                                                : {}),
                                         })
                                     }
+                                    onBusy={(busy) =>
+                                        setBusy(member._key, busy)
+                                    }
+                                    onError={(m) => setErrorMessages([m])}
                                     onRemove={() =>
                                         ask(
                                             `the photo of ${member.name || `member ${index + 1}`}`,
                                             () =>
                                                 setMember(index, {
-                                                    photo_file: null,
+                                                    staged_photo: null,
                                                     remove_photo: true,
                                                 }),
                                         )
                                     }
-                                    error={err(`team.${index}.photo_file`)}
+                                    error={
+                                        err(`team.${index}.staged_photo`) ??
+                                        err(`team.${index}.photo_file`)
+                                    }
                                 />
                             </div>
                         );
@@ -714,7 +751,7 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
                                     id: null,
                                     name: '',
                                     role: '',
-                                    photo_file: null,
+                                    staged_photo: null,
                                     remove_photo: false,
                                 },
                             ])
@@ -728,7 +765,7 @@ function AboutForm({ state }: { state: PageState<AboutContent> }) {
             <div className="flex justify-end">
                 <SaveAction
                     label="Save About Us"
-                    disabled={processing}
+                    disabled={processing || picturesBusy}
                     processing={processing}
                 />
             </div>

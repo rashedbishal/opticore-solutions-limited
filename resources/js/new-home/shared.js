@@ -34,6 +34,7 @@ const normalize = (list) =>
                       description: '',
                       kind: 'video',
                       category: null,
+                      poster: null,
                   }
                 : {
                       url: v && v.url,
@@ -42,6 +43,8 @@ const normalize = (list) =>
                       // (a swarm item: a video or an image, and the slug of its category)
                       kind: v && v.kind === 'image' ? 'image' : 'video',
                       category: (v && v.category) || null,
+                      // (a small picture of a video, made when the CMS converted it: see parts/stills.js)
+                      poster: (v && v.poster) || null,
                   },
         )
         .filter((v) => v.url);

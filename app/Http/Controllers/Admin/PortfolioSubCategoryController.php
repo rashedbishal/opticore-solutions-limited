@@ -9,8 +9,11 @@ use App\Models\ClientReview;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\Service;
+use App\Models\StagedThumbnail;
 use App\Support\ConcurrentEdit;
 use App\Support\Media\PortfolioMediaConverter;
+use App\Support\Media\StagedImages;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -126,6 +129,7 @@ class PortfolioSubCategoryController extends Controller
             'og_title' => ['nullable', 'string', 'max:160'],
             'og_description' => ['nullable', 'string', 'max:320'],
             'image' => ['nullable', 'file'],
+            'staged_image' => ['nullable', 'integer', 'exists:staged_thumbnails,id'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ], [], ['image' => 'thumbnail']);
 
@@ -133,12 +137,15 @@ class PortfolioSubCategoryController extends Controller
             ? Str::slug($validated['slug'])
             : Str::slug($validated['name']);
 
-        unset($validated['image']);
-        $thumbnail = $request->hasFile('image') ? $this->checkedThumbnail($request->file('image')) : null;
+        $staged = $this->readyStaged($validated['staged_image'] ?? null);
+        unset($validated['image'], $validated['staged_image']);
+        $thumbnail = ! $staged && $request->hasFile('image') ? $this->checkedThumbnail($request->file('image')) : null;
 
         $subCategory = PortfolioSubCategory::create($validated);
 
-        if ($thumbnail) {
+        if ($staged) {
+            $this->attachStaged($subCategory, $staged);
+        } elseif ($thumbnail) {
             $this->convertThumbnail($subCategory, $thumbnail);
         }
 
@@ -227,6 +234,7 @@ class PortfolioSubCategoryController extends Controller
             'og_title' => ['nullable', 'string', 'max:160'],
             'og_description' => ['nullable', 'string', 'max:320'],
             'image' => ['nullable', 'file'],
+            'staged_image' => ['nullable', 'integer', 'exists:staged_thumbnails,id'],
             'remove_image' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'plans' => ['nullable', 'array'],
@@ -261,16 +269,19 @@ class PortfolioSubCategoryController extends Controller
         // an upload form leaves an empty list out altogether: no questions sent means they were all removed
         $validated['faqs'] ??= [];
 
-        unset($validated['image'], $validated['remove_image']);
-        $thumbnail = $request->hasFile('image') ? $this->checkedThumbnail($request->file('image')) : null;
-        $removeThumbnail = ! $thumbnail && $request->boolean('remove_image');
+        $staged = $this->readyStaged($validated['staged_image'] ?? null);
+        unset($validated['image'], $validated['remove_image'], $validated['staged_image']);
+        $thumbnail = ! $staged && $request->hasFile('image') ? $this->checkedThumbnail($request->file('image')) : null;
+        $removeThumbnail = ! $staged && ! $thumbnail && $request->boolean('remove_image');
 
         $oldCategorySlug = $subCategory->category_slug;
 
-        DB::transaction(function () use ($subCategory, $validated, $oldCategorySlug, $thumbnail, $removeThumbnail) {
+        DB::transaction(function () use ($subCategory, $validated, $oldCategorySlug, $thumbnail, $removeThumbnail, $staged) {
             $subCategory->update($validated);
 
-            if ($thumbnail) {
+            if ($staged) {
+                $this->attachStaged($subCategory, $staged);
+            } elseif ($thumbnail) {
                 $this->convertThumbnail($subCategory, $thumbnail);
             } elseif ($removeThumbnail) {
                 $this->removeThumbnail($subCategory);
@@ -419,6 +430,28 @@ class PortfolioSubCategoryController extends Controller
         Cache::forget("hire-us.siblings.{$subCategory->category_slug}");
 
         return back()->with('success', 'Media removed from gallery.');
+    }
+
+    /** Picking a thumbnail in the form: kept and queued for conversion at once; saving the form attaches it. */
+    public function stageThumbnail(Request $request): JsonResponse
+    {
+        return StagedImages::stage($request, ConvertPortfolioMedia::THUMBNAIL, 'The thumbnail must be a picture, not a video.');
+    }
+
+    /** Where one picked thumbnail stands (the form asks every two seconds while it is Processing). */
+    public function stagedThumbnailStatus(StagedThumbnail $staged): JsonResponse
+    {
+        return StagedImages::state($staged);
+    }
+
+    private function readyStaged(mixed $id): ?StagedThumbnail
+    {
+        return StagedImages::ready($id, ConvertPortfolioMedia::THUMBNAIL, 'image');
+    }
+
+    private function attachStaged(PortfolioSubCategory $subCategory, StagedThumbnail $staged): void
+    {
+        StagedImages::attach($subCategory, $staged, ['path' => 'image', 'status' => 'image_status', 'error' => 'image_error', 'source' => 'image_source', 'prefix' => '']);
     }
 
     /** The thumbnail must be a picture (of any format but SVG); anything else is refused. */

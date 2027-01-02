@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Brand;
+use App\Models\StagedThumbnail;
 use App\Support\Media\PortfolioMediaConverter;
+use App\Support\Media\StagedImages;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -38,12 +41,15 @@ class BrandController extends Controller
             'logo' => ['nullable', 'file'],
         ]);
 
+        $staged = StagedImages::ready($request->input('staged_logo'), ConvertPortfolioMedia::BRAND, 'logo');
         unset($validated['logo']);
-        $logo = $request->hasFile('logo') ? $this->checkedLogo($request->file('logo')) : null;
+        $logo = ! $staged && $request->hasFile('logo') ? $this->checkedLogo($request->file('logo')) : null;
 
         $brand = Brand::create($validated);
 
-        if ($logo) {
+        if ($staged) {
+            $this->attachStaged($brand, $staged);
+        } elseif ($logo) {
             $this->convertLogo($brand, $logo);
         }
 
@@ -61,13 +67,15 @@ class BrandController extends Controller
             'logo' => ['nullable', 'file'],
         ]);
 
+        $staged = StagedImages::ready($request->input('staged_logo'), ConvertPortfolioMedia::BRAND, 'logo');
         unset($validated['logo']);
-        $logo = $request->hasFile('logo') ? $this->checkedLogo($request->file('logo')) : null;
+        $logo = ! $staged && $request->hasFile('logo') ? $this->checkedLogo($request->file('logo')) : null;
 
         $brand->update($validated);
 
-        // (the old logo is deleted when the new one is Ready)
-        if ($logo) {
+        if ($staged) {
+            $this->attachStaged($brand, $staged);
+        } elseif ($logo) {
             $this->convertLogo($brand, $logo);
         }
 
@@ -95,6 +103,23 @@ class BrandController extends Controller
         Cache::forget(Brand::NEW_HOME_CACHE_KEY);
 
         return back()->with('success', 'Brand deleted successfully.');
+    }
+
+    /** Picking a logo in the form: kept and queued for conversion at once; saving the form attaches it. */
+    public function stageLogo(Request $request): JsonResponse
+    {
+        return StagedImages::stage($request, ConvertPortfolioMedia::BRAND, 'The logo must be a picture, not a video.', allowSvg: true);
+    }
+
+    /** Where one picked logo stands. */
+    public function stagedLogoStatus(StagedThumbnail $staged): JsonResponse
+    {
+        return StagedImages::state($staged);
+    }
+
+    private function attachStaged(Brand $brand, StagedThumbnail $staged): void
+    {
+        StagedImages::attach($brand, $staged, ['path' => 'logo_path', 'status' => 'logo_status', 'error' => 'logo_error', 'source' => 'logo_source', 'prefix' => '/storage/']);
     }
 
     /** The logo must be a picture (SVG too, as before); anything else is refused. */

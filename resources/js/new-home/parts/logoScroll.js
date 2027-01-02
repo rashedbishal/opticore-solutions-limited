@@ -697,11 +697,60 @@ export function initLogoScroll(hero, modal) {
         gate = requestAnimationFrame(check); // (scrolling waits for the opening to finish, as at first)
     }
 
+    // ---- coming back: leaving the page by any link (a service icon, Grow with us...) remembers where the scroll was;
+    // going Back (the browser's, or the bfcache one startLink turns into a reload) opens the page at that very spot,
+    // with the opening skipped, instead of at the top. A fresh visit, a reload or a click on a link starts at the top. ----
+    const SPOT = 'osl-home-spot',
+        BACK = 'osl-home-back';
+    let spot = null;
+    try {
+        const raw = sessionStorage.getItem(SPOT);
+        const viaBack =
+            performance.getEntriesByType('navigation')[0]?.type ===
+                'back_forward' || sessionStorage.getItem(BACK) === '1';
+        sessionStorage.removeItem(SPOT);
+        sessionStorage.removeItem(BACK);
+        const p = raw === null ? NaN : Number(JSON.parse(raw).p);
+        if (viaBack && p > 0.0005 && p < RESTART_AT) spot = p;
+    } catch (error) {
+        spot = null;
+    }
+    const rememberSpot = () => {
+        try {
+            if (progress > 0.0005 && progress < RESTART_AT)
+                sessionStorage.setItem(SPOT, JSON.stringify({ p: progress }));
+            else sessionStorage.removeItem(SPOT);
+        } catch (error) {
+            // (private mode: the page then simply opens at the top)
+        }
+    };
+    addEventListener('pagehide', rememberSpot);
+    // puts the page at the remembered spot (once the opening is over and the scroll can be used)
+    const goToSpot = () => {
+        if (spot === null) return;
+        const p = spot;
+        spot = null;
+        if (lenis)
+            lenis.scrollTo(p * (lenis.limit || WHEEL_TOTAL), {
+                immediate: true,
+                force: true,
+            });
+        else {
+            progress = target = p;
+            draw();
+            document.dispatchEvent(
+                new CustomEvent('opticore:logomove', {
+                    detail: { settled: true },
+                }),
+            );
+        }
+    };
     // scrolling becomes available once the logo intro (mark and name) has finished
     let gate = 0;
     // (to end an opening that has not finished: see check)
     let introEnd = null;
-    let openedAt = performance.now();
+    // (coming back to a spot: the opening is ended at once, the way a stuck one is)
+    let openedAt = spot === null ? performance.now() : -Infinity;
     let lastLook = 0;
     const check = () => {
         // The opening lasts about 3 s. If it is still not over after 8 s its animations are stuck (a phone saving
@@ -721,6 +770,7 @@ export function initLogoScroll(hero, modal) {
             icon.querySelectorAll('.oc-stage').forEach((n) => n.remove());
             ready = true;
             if (lenis && !open()) lenis.start();
+            goToSpot();
 
             return;
         }
@@ -747,6 +797,7 @@ export function initLogoScroll(hero, modal) {
         else {
             ready = true;
             if (lenis && !open()) lenis.start();
+            goToSpot();
         }
     };
     gate = requestAnimationFrame(check);
@@ -765,6 +816,7 @@ export function initLogoScroll(hero, modal) {
         removeEventListener('touchend', onSwipeEnd);
         removeEventListener('keydown', onKey);
         removeEventListener('resize', onResize);
+        removeEventListener('pagehide', rememberSpot);
         removeEventListener('touchstart', shield, { capture: true });
         if (modalWatch) modalWatch.disconnect();
         if (lenis) lenis.destroy();

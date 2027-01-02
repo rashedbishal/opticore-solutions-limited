@@ -7,17 +7,17 @@ import {
     X,
     Check,
     Undo2,
-    Upload,
     Image as ImageIcon,
     Loader2,
 } from 'lucide-react';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CmsDeleteDialog } from '@/components/Admin/CmsDeleteDialog';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import CmsModal from '@/components/Admin/CmsModal';
 import ExpandingSearch from '@/components/Admin/ExpandingSearch';
 import NoMatch from '@/components/Admin/NoMatch';
 import { AddAction } from '@/components/Admin/RowActions';
+import StagedThumbnailInput from '@/components/Admin/StagedThumbnailInput';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -63,7 +63,6 @@ export default function BrandIndex({ brands, search = '' }: Props) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
 
     // while a logo is being converted, look again every few seconds
@@ -97,10 +96,13 @@ export default function BrandIndex({ brands, search = '' }: Props) {
         useForm<{
             name: string;
             logo: File | null;
+            staged_logo: number | null;
         }>({
             name: '',
             logo: null,
+            staged_logo: null,
         });
+    const [logoBusy, setLogoBusy] = useState(false);
 
     const openCreateModal = () => {
         clearErrors();
@@ -116,6 +118,7 @@ export default function BrandIndex({ brands, search = '' }: Props) {
         setData({
             name: brand.name,
             logo: null,
+            staged_logo: null,
         });
         setPreviewUrl(brand.logo_path);
         setIsModalOpen(true);
@@ -126,28 +129,6 @@ export default function BrandIndex({ brands, search = '' }: Props) {
         reset();
         clearErrors();
         setPreviewUrl(null);
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-
-        if (file && file.size > 20 * 1024 * 1024) {
-            setErrorMessages([
-                `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
-            ]);
-            e.target.value = '';
-
-            return;
-        }
-
-        if (file) {
-            setData('logo', file);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPreviewUrl(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -429,47 +410,33 @@ export default function BrandIndex({ brands, search = '' }: Props) {
                             >
                                 Brand Logo
                             </label>
-                            <div
-                                onClick={() => fileInputRef.current?.click()}
-                                className="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/10 bg-white/2 p-8 transition-colors hover:border-violet-500/50 hover:bg-violet-500/5"
-                            >
-                                <input
-                                    id="brand-index-brand-logo"
-                                    type="file"
-                                    ref={fileInputRef}
-                                    className="hidden"
-                                    accept="image/*"
-                                    onChange={handleFileChange}
-                                />
-
-                                {previewUrl ? (
-                                    <div className="relative aspect-square w-32 overflow-hidden rounded-lg bg-black/40 p-2">
-                                        <img
-                                            src={previewUrl}
-                                            alt="Preview"
-                                            decoding="async"
-                                            className="h-full w-full object-contain"
-                                        />
-                                        <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
-                                            <Upload className="h-6 w-6 text-white" />
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="flex flex-col items-center text-center">
-                                        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-zinc-400 group-hover:text-violet-400">
-                                            <Upload className="h-6 w-6" />
-                                        </div>
-                                        <p className="text-sm font-medium text-zinc-300">
-                                            Click to upload logo
-                                        </p>
-                                        <p className="mt-1 text-xs text-zinc-500">
-                                            Any picture format, SVG too (max.
-                                            20MB). It is converted in the
-                                            background.
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
+                            {previewUrl && (
+                                <div className="mb-3 aspect-square w-32 overflow-hidden rounded-lg bg-black/40 p-2">
+                                    <img
+                                        src={previewUrl}
+                                        alt="Current logo"
+                                        decoding="async"
+                                        className="h-full w-full object-contain"
+                                    />
+                                </div>
+                            )}
+                            <StagedThumbnailInput
+                                key={editingBrand?.id ?? 'new'}
+                                endpoint="/admin/brands/logos"
+                                accept="image/*,.svg"
+                                id="brand-index-brand-logo"
+                                label="Brand Logo"
+                                onBusy={setLogoBusy}
+                                onError={(m) => setErrorMessages([m])}
+                                onReady={(stagedId) =>
+                                    setData('staged_logo', stagedId)
+                                }
+                            />
+                            <p className="mt-1 text-xs text-zinc-500">
+                                Any picture format, SVG too (max. 20MB). It is
+                                converted as soon as you choose it; press Save
+                                when it shows Ready.
+                            </p>
                         </div>
                     </div>
 
@@ -490,7 +457,7 @@ export default function BrandIndex({ brands, search = '' }: Props) {
                             data-icon
                             aria-label="Save brand"
                             title="Save brand"
-                            disabled={processing}
+                            disabled={processing || logoBusy}
                             className="inline-flex h-11 w-11 items-center justify-center bg-gradient-to-br from-violet-600 to-cyan-500 text-white disabled:opacity-50"
                         >
                             {processing ? (

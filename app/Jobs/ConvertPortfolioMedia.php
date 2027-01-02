@@ -8,6 +8,7 @@ use App\Models\PageContent;
 use App\Models\Portfolio;
 use App\Models\PortfolioSubCategory;
 use App\Models\ServicePreview;
+use App\Models\StagedThumbnail;
 use App\Support\Media\PortfolioMediaConverter;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -37,6 +38,9 @@ class ConvertPortfolioMedia implements ShouldQueue
     public const BRAND = 'brand';
 
     public const PREVIEW = 'preview';
+
+    /** A picture picked in a form (thumbnail, blog cover, brand logo), before the form is saved (StagedThumbnail). */
+    public const STAGED = 'staged';
 
     /** A picture on the About Us page: the id is the page's row in page_contents; the job finds the picture by its upload. */
     public const ABOUT = 'about';
@@ -68,6 +72,7 @@ class ConvertPortfolioMedia implements ShouldQueue
             match ($this->target) {
                 self::GALLERY => $this->gallery($converter),
                 self::PREVIEW => $this->preview($converter),
+                self::STAGED => $this->staged($converter),
                 self::ABOUT => $this->about($converter),
                 default => $this->field($converter),
             };
@@ -140,6 +145,34 @@ class ConvertPortfolioMedia implements ShouldQueue
 
         Storage::disk('local')->delete($this->source);
         $this->forget($work);
+    }
+
+    private function staged(PortfolioMediaConverter $converter): void
+    {
+        $staged = StagedThumbnail::find($this->id);
+
+        if (! $staged || $staged->status !== 'processing' || $staged->source_path !== $this->source) {
+            return;
+        }
+
+        $f = self::FIELDS[$staged->kind] ?? match ($staged->kind) {
+            'about_md' => ['dir' => 'pages/about', 'edge' => 'about_md_edge'],
+            'about_team' => ['dir' => 'pages/team', 'edge' => 'about_team_edge'],
+            default => self::FIELDS[self::THUMBNAIL],
+        };
+        $made = $converter->image($this->source, $f['dir'], (int) config('portfolio-media.'.$f['edge']));
+
+        $staged = StagedThumbnail::find($this->id);
+
+        if (! $staged || $staged->status !== 'processing' || $staged->source_path !== $this->source) {
+            Storage::disk(config('portfolio-media.disk'))->delete($made['path']);
+
+            return;
+        }
+
+        $staged->update(['path' => $made['path'], 'status' => 'ready', 'error' => null, 'source_path' => null]);
+
+        Storage::disk('local')->delete($this->source);
     }
 
     private function preview(PortfolioMediaConverter $converter): void
@@ -284,6 +317,12 @@ class ConvertPortfolioMedia implements ShouldQueue
 
             if ($work && $work->status === 'processing' && $work->source_path === $this->source) {
                 $work->update(['status' => 'failed', 'error' => $reason, 'source_path' => null]);
+            }
+        } elseif ($this->target === self::STAGED) {
+            $staged = StagedThumbnail::find($this->id);
+
+            if ($staged && $staged->status === 'processing' && $staged->source_path === $this->source) {
+                $staged->update(['status' => 'failed', 'error' => $reason, 'source_path' => null]);
             }
         } elseif ($this->target === self::PREVIEW) {
             $preview = ServicePreview::find($this->id);

@@ -2,6 +2,8 @@
 // video is then let go of. No video plays while the page is scrolled (starting several at once, each time a part
 // came back, was what stalled the scroll).
 
+import { VIDEOS } from '../shared.js';
+
 const WIDTH = 480; // (enough for a tile or a reel panel on a phone)
 const cache = new Map();
 let queue = Promise.resolve();
@@ -65,10 +67,34 @@ function fromVideo(url) {
     });
 }
 
-function still({ url, kind }) {
+/**
+ * A small picture of a clip, so the phone need not download the whole clip just to take one frame of it (the built-in
+ * clips were 4 to 7 MB of video on every first visit): the poster the CMS made when it converted the video, or, for a
+ * built-in clip, its still (public/new-home/clips/<id>.webp, 480 px wide).
+ */
+function posterOf({ url, poster }) {
+    if (poster) {
+        return poster;
+    }
+
+    const builtIn = /^\/new-home\/clips\/(\d+)\.mp4$/.exec(url || '');
+
+    return builtIn ? `/new-home/clips/${builtIn[1]}.webp` : null;
+}
+
+function still(item) {
+    const { url, kind } = item;
+
     if (!cache.has(url)) {
+        const poster = kind === 'image' ? null : posterOf(item);
         const taken = queue.then(() =>
-            kind === 'image' ? fromImage(url) : fromVideo(url),
+            kind === 'image'
+                ? fromImage(url)
+                : poster
+                  ? fromImage(poster).then(
+                        (picture) => picture || fromVideo(url),
+                    )
+                  : fromVideo(url),
         );
         queue = taken;
         cache.set(url, taken);
@@ -79,7 +105,14 @@ function still({ url, kind }) {
 
 /** The addresses of a pool's built-in clips (see clipPool.js), without starting any of them. */
 export const clipItems = (pool) =>
-    pool.videos.map((video) => ({ url: video.dataset.src, kind: 'video' }));
+    pool.videos.map((video) => ({
+        url: video.dataset.src,
+        kind: 'video',
+        poster:
+            [...VIDEOS.reels, ...VIDEOS.swarm].find(
+                (v) => v.url === video.dataset.src,
+            )?.poster || null,
+    }));
 
 /**
  * The stills of these items, after the opening; `done` gets them all (null where one could not be read), and `each`,

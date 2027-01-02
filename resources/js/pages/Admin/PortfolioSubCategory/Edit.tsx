@@ -20,6 +20,7 @@ import {
     CancelAction,
     SaveAction,
 } from '@/components/Admin/RowActions';
+import StagedThumbnailInput from '@/components/Admin/StagedThumbnailInput';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -82,6 +83,7 @@ export default function PortfolioSubCategoryEdit({
     };
     const cancelDelete = () => setDeleteTarget(null);
 
+    const [thumbBusy, setThumbBusy] = useState(false);
     const { data, setData, post, processing } = useForm({
         _method: 'PUT',
         _version: subCategory.version ?? '',
@@ -94,6 +96,7 @@ export default function PortfolioSubCategoryEdit({
         og_title: subCategory.og_title || '',
         og_description: subCategory.og_description || '',
         image: null as File | null,
+        staged_image: null as number | null,
         remove_image: false,
         sort_order: subCategory.sort_order,
         faqs: subCategory.faqs as Array<{ question: string; answer: string }>,
@@ -382,36 +385,28 @@ export default function PortfolioSubCategoryEdit({
                                 )}
                             </div>
                         </div>
-                        <input
-                            id="portfolio-sub-category-edit-thumbnail-image"
+                        <StagedThumbnailInput
+                            endpoint="/admin/sub-categories/thumbnails"
                             key={`thumb-${fileInputKey}`}
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                                const file = e.target.files?.[0] ?? null;
-
-                                if (file && file.size > 20 * 1024 * 1024) {
-                                    setErrorMessages([
-                                        `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
-                                    ]);
-                                    e.target.value = '';
-                                    setData('image', null);
-
-                                    return;
-                                }
-
-                                setData('image', file);
-
-                                if (file) {
-                                    setData('remove_image', false);
-                                }
+                            id="portfolio-sub-category-edit-thumbnail-image"
+                            label="Thumbnail Image"
+                            onBusy={setThumbBusy}
+                            onError={(m) => setErrorMessages([m])}
+                            onReady={(stagedId) => {
+                                setData((current) => ({
+                                    ...current,
+                                    staged_image: stagedId,
+                                    remove_image: stagedId
+                                        ? false
+                                        : current.remove_image,
+                                }));
                             }}
-                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
                         />
                         <p className="mt-1 text-xs text-zinc-500">
                             Any picture format (JPG, PNG, WebP, GIF, HEIC, AVIF
                             and more), up to 20 MB. It is converted to a small
-                            WebP.
+                            WebP as soon as you choose it; press Save when it
+                            shows Ready.
                             {subCategory.image_url &&
                                 ' Leave empty to keep the current image.'}
                         </p>
@@ -437,7 +432,7 @@ export default function PortfolioSubCategoryEdit({
                                         type="button"
                                         onClick={() => {
                                             setData('remove_image', true);
-                                            setData('image', null);
+                                            setData('staged_image', null);
                                             setFileInputKey((k) => k + 1);
                                         }}
                                         className="inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20"
@@ -480,7 +475,7 @@ export default function PortfolioSubCategoryEdit({
                         />
                         <SaveAction
                             label="Update Sub-Category"
-                            disabled={processing}
+                            disabled={processing || thumbBusy}
                             processing={processing}
                         />
                     </div>

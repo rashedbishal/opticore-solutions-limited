@@ -54,6 +54,9 @@ const TIMING = { duration: 650, easing: 'cubic-bezier(0.7, 0, 0.15, 1)' };
 /** How long one drawing has the turn to tell its story; then the next one (on a device that cannot play them all). */
 const TURN = 11000;
 
+/** More parts than this in one drawing, and a weak phone does not play it (see `heavy`). */
+const HEAVY_PARTS = 45;
+
 /**
  * Whether this device can animate all the drawings at once: any but a weak phone or computer (see lite.js). Measured on
  * real phones with all seven playing: a Galaxy A34 55 fps (57 with one), a Redmi Note 12 35 fps and an OPPO with a Helio
@@ -233,12 +236,38 @@ export default function StartServices() {
     // Every drawing tells its story at once (the project lead's wish, 2027-01-02) on a device that can draw them all:
     // not a weak phone or computer, which take turns as before (one at a time, see the style sheet)
     const [everyone] = useState(() => canPlayAll());
-    const plays = (index: number) =>
-        everyone || index === turn % services.length;
 
     const sheet = useRef<HTMLElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const tiles = useRef(new Map<string, HTMLButtonElement>());
+
+    // A drawing with too many parts is too much for a weak phone even on its own (Video & Motion, 61 parts: 26 frames a
+    // second on an OPPO with a Helio G35, against 48-60 for the rest, which had the whole page stuck at 17-21 fps for the
+    // 12 seconds it played first). Those keep their finished picture there; the lighter ones take turns. The parts are
+    // counted before the first paint, so the heavy one never starts.
+    const [heavy, setHeavy] = useState<string[]>([]);
+    useLayoutEffect(() => {
+        if (everyone) {
+            return;
+        }
+
+        setHeavy(
+            services
+                .filter(
+                    (service) =>
+                        (tiles.current
+                            .get(service.slug)
+                            ?.querySelector('.osl-art')
+                            ?.querySelectorAll('*').length ?? 0) > HEAVY_PARTS,
+                )
+                .map((service) => service.slug),
+        );
+    }, [everyone, services]);
+    const turns = services.filter((service) => !heavy.includes(service.slug));
+    const plays = (index: number) =>
+        everyone ||
+        (turns.length > 0 &&
+            services[index].slug === turns[turn % turns.length].slug);
     const previous = useRef<string | null>(null);
     const closing = useRef(false);
     const page = useRef<HTMLDivElement>(null);

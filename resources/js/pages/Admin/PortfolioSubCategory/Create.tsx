@@ -5,6 +5,7 @@ import { useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
+import StagedThumbnailInput from '@/components/Admin/StagedThumbnailInput';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import adminRoutes from '@/routes/admin';
 
@@ -28,12 +29,14 @@ export function PortfolioSubCategoryForm({
 
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
     const [slugEditedManually, setSlugEditedManually] = useState(false);
+    const [thumbBusy, setThumbBusy] = useState(false);
     const { data, setData, post, processing } = useForm({
         category_slug: categoryKeys[0] ?? '',
         name: '',
         slug: '',
         description: '',
         image: null as File | null,
+        staged_image: null as number | null,
         sort_order: 0,
         meta_title: '',
         meta_description: '',
@@ -174,31 +177,20 @@ export function PortfolioSubCategoryForm({
                         <label className="mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-violet-400/70 uppercase">
                             Image
                         </label>
-                        <input
-                            aria-label="Image"
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                                const file = e.target.files?.[0] ?? null;
-
-                                if (file && file.size > 20 * 1024 * 1024) {
-                                    setErrorMessages([
-                                        `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
-                                    ]);
-                                    e.target.value = '';
-                                    setData('image', null);
-
-                                    return;
-                                }
-
-                                setData('image', file);
-                            }}
-                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
+                        <StagedThumbnailInput
+                            endpoint="/admin/sub-categories/thumbnails"
+                            label="Image"
+                            onBusy={setThumbBusy}
+                            onError={(m) => setErrorMessages([m])}
+                            onReady={(stagedId) =>
+                                setData('staged_image', stagedId)
+                            }
                         />
                         <p className="mt-1 text-xs text-zinc-500">
                             Any picture format (JPG, PNG, WebP, GIF, HEIC, AVIF
                             and more), up to 20 MB. It is converted to a small
-                            WebP after you save.
+                            WebP as soon as you choose it; press Save when it
+                            shows Ready.
                         </p>
                     </div>
 
@@ -323,7 +315,7 @@ export function PortfolioSubCategoryForm({
                         )}
                         <SaveAction
                             label="Create Sub-Category"
-                            disabled={processing}
+                            disabled={processing || thumbBusy}
                             processing={processing}
                         />
                     </div>

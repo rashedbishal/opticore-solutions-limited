@@ -108,7 +108,9 @@ class HomeVideo extends Model
                     'description' => $video->description,
                     'kind' => $list === 'swarm' ? $video->kind : null,
                     'category' => $list === 'swarm' ? $video->category?->slug : null,
-                ], fn ($value, $key) => ! in_array($key, ['kind', 'category'], true) || $value !== null, ARRAY_FILTER_USE_BOTH))
+                    // a small picture of a video, so a weak phone need not download the video to take a frame of it
+                    'poster' => $video->kind === self::VIDEO ? $video->posterUrl() : null,
+                ], fn ($value, $key) => ! in_array($key, ['kind', 'category', 'poster'], true) || $value !== null, ARRAY_FILTER_USE_BOTH))
                 ->values()
                 ->all();
         }

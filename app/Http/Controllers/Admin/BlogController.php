@@ -8,9 +8,12 @@ use App\Http\Requests\UpdateBlogRequest;
 use App\Jobs\ConvertPortfolioMedia;
 use App\Models\Blog;
 use App\Models\Category;
+use App\Models\StagedThumbnail;
 use App\Support\Blog\BlogContent;
 use App\Support\ConcurrentEdit;
 use App\Support\Media\PortfolioMediaConverter;
+use App\Support\Media\StagedImages;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -73,13 +76,16 @@ class BlogController extends Controller
 
         $validated['slug'] = Str::slug($validated['title']).'-'.uniqid();
 
+        $staged = StagedImages::ready($request->input('staged_image'), ConvertPortfolioMedia::BLOG, 'image');
         unset($validated['image']);
-        $cover = $request->hasFile('image') ? $this->checkedCover($request->file('image')) : null;
+        $cover = ! $staged && $request->hasFile('image') ? $this->checkedCover($request->file('image')) : null;
 
         $blog = Blog::create($validated);
         app(BlogContent::class)->sync($blog);
 
-        if ($cover) {
+        if ($staged) {
+            $this->attachStaged($blog, $staged);
+        } elseif ($cover) {
             $this->convertCover($blog, $cover);
         }
 
@@ -111,15 +117,18 @@ class BlogController extends Controller
         $validated['content'] = BlogContent::sanitize($validated['content']);
 
         // No new file means keep the current picture, not clear it
+        $staged = StagedImages::ready($request->input('staged_image'), ConvertPortfolioMedia::BLOG, 'image');
         unset($validated['image'], $validated['remove_image']);
 
-        $cover = $request->hasFile('image') ? $this->checkedCover($request->file('image')) : null;
-        $removeCover = ! $cover && $request->boolean('remove_image');
+        $cover = ! $staged && $request->hasFile('image') ? $this->checkedCover($request->file('image')) : null;
+        $removeCover = ! $staged && ! $cover && $request->boolean('remove_image');
 
         $blog->update($validated);
         app(BlogContent::class)->sync($blog);
 
-        if ($cover) {
+        if ($staged) {
+            $this->attachStaged($blog, $staged);
+        } elseif ($cover) {
             $this->convertCover($blog, $cover);
         } elseif ($removeCover) {
             $this->removeCover($blog);
@@ -160,6 +169,23 @@ class BlogController extends Controller
     }
 
     /** The cover must be a picture (of any format but SVG); anything else is refused. */
+    /** Picking a cover in the form: kept and queued for conversion at once; saving the form attaches it. */
+    public function stageCover(Request $request): JsonResponse
+    {
+        return StagedImages::stage($request, ConvertPortfolioMedia::BLOG, 'The cover image must be a picture, not a video.');
+    }
+
+    /** Where one picked cover stands. */
+    public function stagedCoverStatus(StagedThumbnail $staged): JsonResponse
+    {
+        return StagedImages::state($staged);
+    }
+
+    private function attachStaged(Blog $blog, StagedThumbnail $staged): void
+    {
+        StagedImages::attach($blog, $staged, ['path' => 'image', 'status' => 'image_status', 'error' => 'image_error', 'source' => 'image_source', 'prefix' => '/storage/']);
+    }
+
     private function checkedCover(UploadedFile $file): UploadedFile
     {
         if (PortfolioMediaConverter::kindOf($file, 'image') !== PortfolioMediaConverter::IMAGE) {

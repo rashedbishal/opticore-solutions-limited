@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\ConvertPortfolioMedia;
 use App\Models\PageContent;
+use App\Models\StagedThumbnail;
 use App\Support\ConcurrentEdit;
 use App\Support\Media\PortfolioMediaConverter;
+use App\Support\Media\StagedImages;
 use App\Support\Pages\PageDefaults;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -95,12 +98,14 @@ class SitePagesController extends Controller
             'md.name' => ['required', 'string', 'max:100'],
             'md.title' => ['nullable', 'string', 'max:150'],
             'md.image_file' => ['nullable', 'file'],
+            'md.staged_image' => ['nullable', 'integer'],
             'md.remove_image' => ['nullable', 'boolean'],
             'team' => ['nullable', 'array', 'max:60'],
             'team.*.id' => ['nullable', 'string', 'max:40'],
             'team.*.name' => ['required', 'string', 'max:100'],
             'team.*.role' => ['nullable', 'string', 'max:100'],
             'team.*.photo_file' => ['nullable', 'file'],
+            'team.*.staged_photo' => ['nullable', 'integer'],
             'team.*.remove_photo' => ['nullable', 'boolean'],
         ], [
             'team.*.name.required' => 'Every team member needs a name.',
@@ -111,7 +116,7 @@ class SitePagesController extends Controller
         ]);
 
         $md = (array) $request->input('md');
-        $mdPicture = $this->picture($request, 'md.image_file', ! empty($md['remove_image']), $old['md'] ?? [], 'image', $uploads);
+        $mdPicture = $this->picture($request, 'md.image_file', ! empty($md['remove_image']), $old['md'] ?? [], 'image', $uploads, $md['staged_image'] ?? null, 'about_md', 'md.staged_image');
 
         // a kept member is found by the id the page gave it, so a reordered or renamed member keeps their photo
         $before = [];
@@ -127,7 +132,7 @@ class SitePagesController extends Controller
         foreach (array_values((array) $request->input('team', [])) as $index => $member) {
             $id = (string) ($member['id'] ?? '');
             $known = $before[$id] ?? [];
-            $picture = $this->picture($request, "team.{$index}.photo_file", ! empty($member['remove_photo']), $known, 'photo', $uploads);
+            $picture = $this->picture($request, "team.{$index}.photo_file", ! empty($member['remove_photo']), $known, 'photo', $uploads, $member['staged_photo'] ?? null, 'about_team', "team.{$index}.staged_photo");
 
             $team[] = ['id' => $known === [] ? (string) Str::uuid() : $id, 'name' => trim((string) $member['name']), 'role' => trim((string) ($member['role'] ?? ''))] + $picture;
         }
@@ -156,8 +161,17 @@ class SitePagesController extends Controller
      * @param  array<int, string>  $uploads
      * @return array<string, mixed>
      */
-    private function picture(Request $request, string $fileKey, bool $remove, array $held, string $field, array &$uploads): array
+    private function picture(Request $request, string $fileKey, bool $remove, array $held, string $field, array &$uploads, mixed $stagedId = null, string $stagedKind = 'about_md', string $stagedKey = ''): array
     {
+        // a picture picked in the form was converted at once: the finished file is put in the slot
+        $staged = StagedImages::ready($stagedId, $stagedKind, $stagedKey);
+
+        if ($staged) {
+            $staged->delete();
+
+            return [$field => $staged->path];
+        }
+
         $slot = array_filter([
             $field => $held[$field] ?? null,
             "{$field}_status" => $held["{$field}_status"] ?? null,
@@ -180,6 +194,21 @@ class SitePagesController extends Controller
 
         // the picture is taken away, finished or still waiting
         return $remove ? [] : $slot;
+    }
+
+    /** Picking the Managing Director's picture or a team photo: kept and converted at once; saving the page attaches it. */
+    public function stagePhoto(Request $request, string $kind): JsonResponse
+    {
+        abort_unless(in_array($kind, ['md', 'team'], true), 404);
+
+        return StagedImages::stage($request, 'about_'.$kind, 'Upload a picture here (JPG, PNG, WebP, GIF, HEIC, AVIF and similar), not a video.');
+    }
+
+    public function stagedPhotoStatus(string $kind, StagedThumbnail $staged): JsonResponse
+    {
+        abort_unless(in_array($kind, ['md', 'team'], true) && $staged->kind === 'about_'.$kind, 404);
+
+        return StagedImages::state($staged);
     }
 
     /**

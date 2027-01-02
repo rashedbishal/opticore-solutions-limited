@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import { CmsErrorDialog } from '@/components/Admin/CmsErrorDialog';
 import { CancelAction, SaveAction } from '@/components/Admin/RowActions';
+import StagedThumbnailInput from '@/components/Admin/StagedThumbnailInput';
 import AdminLayout from '@/components/Layout/AdminLayout';
 import { isEmptyContent } from '@/lib/blogContent';
 import adminRoutes from '@/routes/admin';
@@ -54,10 +55,12 @@ export function BlogForm({
         author: blog?.author || '',
         read_time: blog?.read_time || '',
         image: null as File | null,
+        staged_image: null as number | null,
         remove_image: false,
         image_alt: blog?.image_alt || '',
     });
     const [coverKey, setCoverKey] = useState(0);
+    const [coverBusy, setCoverBusy] = useState(false);
     // a picture is still being uploaded into the content
     const [uploading, setUploading] = useState(false);
 
@@ -322,36 +325,27 @@ export function BlogForm({
                                 </div>
                             </div>
                         )}
-                        <input
+                        <StagedThumbnailInput
                             key={`cover-${coverKey}`}
-                            aria-label="Cover Image (Leave empty to keep current)"
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                                const file = e.target.files?.[0] || null;
-
-                                if (file && file.size > 20 * 1024 * 1024) {
-                                    setErrorMessages([
-                                        `The picture is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). The maximum is 20 MB.`,
-                                    ]);
-                                    e.target.value = '';
-                                    setData('image', null);
-
-                                    return;
-                                }
-
-                                setData('image', file);
-
-                                if (file) {
-                                    setData('remove_image', false);
-                                }
+                            endpoint="/admin/blogs/covers"
+                            label="Cover Image (Leave empty to keep current)"
+                            onBusy={setCoverBusy}
+                            onError={(m) => setErrorMessages([m])}
+                            onReady={(stagedId) => {
+                                setData((current) => ({
+                                    ...current,
+                                    staged_image: stagedId,
+                                    remove_image: stagedId
+                                        ? false
+                                        : current.remove_image,
+                                }));
                             }}
-                            className="block w-full rounded-lg border border-white/8 bg-white/4 px-4 py-2.5 text-sm text-zinc-400 outline-none file:mr-3 file:rounded-md file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-500"
                         />
                         <p className="mt-1 text-xs text-zinc-500">
                             Any picture format (JPG, PNG, WebP, GIF, HEIC, AVIF
                             and more), up to 20 MB. It is converted to a smaller
-                            WebP.
+                            WebP as soon as you choose it; press Save when it
+                            shows Ready.
                         </p>
                         {isEditing && (blog?.image || blog?.image_status) && (
                             <div className="mt-2">
@@ -374,7 +368,7 @@ export function BlogForm({
                                         type="button"
                                         onClick={() => {
                                             setData('remove_image', true);
-                                            setData('image', null);
+                                            setData('staged_image', null);
                                             setCoverKey((k) => k + 1);
                                         }}
                                         className="inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20"
@@ -415,7 +409,7 @@ export function BlogForm({
                         )}
                         <SaveAction
                             label={isEditing ? 'Update Blog' : 'Save Post'}
-                            disabled={processing || uploading}
+                            disabled={processing || uploading || coverBusy}
                             processing={processing}
                         />
                     </div>

@@ -29,7 +29,7 @@
         <link rel="canonical" href="{{ url()->current() }}">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
         <link rel="icon" href="/favicon.ico?v=2" sizes="any">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
         @if (request()->is('admin', 'admin/*'))
             {{-- Admin only: lets admins "Add to Home Screen" for call alerts. --}}
             <link rel="manifest" href="/admin.webmanifest">
@@ -115,7 +115,8 @@
              is not first drawn in another font --}}
         @foreach ($fontHosts as $fontHost)
             @foreach (['regular', 'medium', 'bold'] as $weight)
-                <link rel="preload" as="font" type="font/woff2" href="{{ $fontHost }}/fonts/sf-pro/{{ $weight }}.woff2" crossorigin>
+                {{-- the website's pages use the Latin cut (a quarter of the size, start-services.css); the rest, the full font --}}
+                <link rel="preload" as="font" type="font/woff2" href="{{ $fontHost }}/fonts/sf-pro/{{ $weight }}{{ $siteFace ? '.latin' : '' }}.woff2" crossorigin>
             @endforeach
         @endforeach
 

@@ -292,6 +292,13 @@ export function initStartLink(button) {
     // coming back with the Back button shows the page as it was left: start it afresh
     on(window, 'pageshow', (e) => {
         if (e.persisted) {
+            // (logoScroll opens the page at the spot it was left)
+            try {
+                sessionStorage.setItem('osl-home-back', '1');
+            } catch {
+                // (the page then opens at the top)
+            }
+
             window.location.reload();
         }
     });
