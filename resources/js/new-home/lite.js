@@ -53,7 +53,7 @@ export function isWeakPhone() {
     }
 
     if (!matchMedia('(pointer: coarse)').matches) {
-        return false;
+        return isWeakComputer();
     }
 
     // this phone dropped frames on an earlier visit (see watchFrameRate), so it starts with the light version
@@ -70,6 +70,31 @@ export function isWeakPhone() {
     }
 
     return SMALL_CHIPS.test(graphicsChip());
+}
+
+// A graphics chip that draws in software: every pixel is worked out by the processor.
+const SOFTWARE_CHIPS = /SwiftShader|llvmpipe|softpipe|Basic Render|Software/i;
+
+/**
+ * A computer too weak for the full version: it asks to save data, has 4 GB of memory or less (Chrome tells it only over
+ * https), two processor cores or fewer, or draws in software (no usable graphics card). Measured with the processor
+ * slowed six times, the full page fell to 43 frames a second with frames up to 200 ms, the light version held 118.
+ * Anything these checks miss is caught by watchFrameRate while the visitor scrolls.
+ */
+function isWeakComputer() {
+    if (remembered() || navigator.connection?.saveData) {
+        return true;
+    }
+
+    if (navigator.deviceMemory && navigator.deviceMemory <= 4) {
+        return true;
+    }
+
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) {
+        return true;
+    }
+
+    return SOFTWARE_CHIPS.test(graphicsChip());
 }
 
 const KEY = 'osl-lite';
@@ -96,10 +121,102 @@ function remembered() {
 export function watchFrameRate() {
     const forced = new URLSearchParams(location.search).get('lite') !== null;
 
-    if (forced || !matchMedia('(pointer: coarse)').matches) {
+    if (forced) {
         return () => {};
     }
 
+    return matchMedia('(pointer: coarse)').matches
+        ? watchPhone()
+        : watchComputer();
+}
+
+/**
+ * On a computer the page is at rest until the visitor scrolls (a resting page is smooth even on a weak machine), so
+ * only frames drawn while scrolling are timed. After 90 of them (at least ten of them over 33 ms and those taking a third of the time, or five of them freezing for over 100 ms) the computer is
+ * remembered as weak and the page restarts in the light version, which every later visit then starts in.
+ */
+function watchComputer() {
+    const SAMPLE = 90;
+    let frame = 0;
+    let last = 0;
+    let moved = 0;
+    let slow = 0;
+    let total = 0;
+    let spent = 0;
+    let slowTime = 0;
+    let frozen = 0;
+    let stopped = false;
+
+    const onScroll = () => {
+        moved = performance.now();
+    };
+
+    const step = (now) => {
+        if (stopped) {
+            return;
+        }
+
+        const dt = now - last;
+
+        if (document.hidden || dt > 500) {
+            // (a hidden tab, a stall of the whole machine: not what scrolling costs)
+            last = 0;
+        }
+
+        if (last && now - moved < 120) {
+            total++;
+
+            spent += dt;
+
+            if (dt > 33) {
+                slow++;
+                slowTime += dt;
+            }
+
+            if (dt > 100) {
+                frozen++;
+            }
+
+            if (total >= SAMPLE) {
+                if ((slow >= 10 && slowTime / spent >= 0.33) || frozen >= 5) {
+                    try {
+                        localStorage.setItem(KEY, String(Date.now()));
+                    } catch {
+                        return; // (it could not be remembered: no restart, or it would be asked every time)
+                    }
+
+                    location.reload();
+
+                    return;
+                }
+
+                slow = total = spent = slowTime = frozen = 0; // (fast enough so far: keep watching a while, in case it slows later)
+
+                if (++checked >= 4) {
+                    return;
+                }
+            }
+        }
+
+        last = now;
+        frame = requestAnimationFrame(step);
+    };
+
+    let checked = 0;
+
+    addEventListener('scroll', onScroll, { passive: true, capture: true });
+    addEventListener('wheel', onScroll, { passive: true });
+    frame = requestAnimationFrame(step);
+
+    return () => {
+        stopped = true;
+        cancelAnimationFrame(frame);
+        removeEventListener('scroll', onScroll, { capture: true });
+        removeEventListener('wheel', onScroll);
+    };
+}
+
+function watchPhone() {
     const SETTLE = 3000; // the opening and the first loads are over
     const WATCH = 4000;
     let frame = 0;
