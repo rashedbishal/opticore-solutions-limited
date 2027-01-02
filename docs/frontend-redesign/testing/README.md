@@ -117,6 +117,7 @@ question when the answer is not clear, mark it, go on. The AI does the preparing
 | Date | Who | Sections | Browser and device | Passed | Failed |
 | ---- | --- | -------- | ------------------ | ------ | ------ |
 | 2026-12-28 | Project lead + Copilot | 1.1 (1.1.1 retest, 1.1.2–1.1.4) | Chrome, 1440x900 | 4 | 0 |
+| 2027-01-01 | Claude in Chrome, at the project lead's request | 1.1 (1.1.6; 1.1.7 judged from screenshots; 1.1.5, 1.1.8, 1.1.9 still open), 1.3.1 | Chrome, 1920 wide | 3 | 0 |
 
 ## Writing the automated tests
 

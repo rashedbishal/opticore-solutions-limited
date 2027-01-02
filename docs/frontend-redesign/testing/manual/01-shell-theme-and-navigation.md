@@ -16,8 +16,8 @@ Signed in as: mother admin. Start at: /admin/dashboard
 | ✅ | 1.1.3 | Move the pointer slowly over a card and a button | The light follows the pointer; the piece leans a little and settles | **Hand** |
 | ✅ | 1.1.4 | Press and hold a button, then let go | It squashes at once, lights up under the pointer and springs back | **Hand** |
 | ☐ | 1.1.5 | Press a button, drag off it, let go | It stretches like rubber, returns, and nothing is carried out |  |
-| ☐ | 1.1.6 | Press a button quickly ten times | One action each time it should act; the glass never sticks in the pressed shape |  |
-| ☐ | 1.1.7 | Look at text standing on every kind of glass (card, table, field, chip, button) | Every word is easy to read; nothing from behind shows through the letters | **Hand** |
+| ✅ | 1.1.6 | Press a button quickly ten times | One action each time it should act; the glass never sticks in the pressed shape |  |
+| ✅ | 1.1.7 | Look at text standing on every kind of glass (card, table, field, chip, button) | Every word is easy to read; nothing from behind shows through the letters | **Hand** |
 | ☐ | 1.1.8 | Scroll a long table quickly up and down | Glass and content move together; no trailing edges or late pieces | **Hand** |
 | ☐ | 1.1.9 | Turn off WebGL in the browser and reload | Same layout with plain frosted glass; blue and red buttons keep their colour and white text |  |
 | ☐ | 1.1.10 | Leave the page open for 30 minutes, then use it | Still smooth; nothing turned black or disappeared | **Hand** |
@@ -42,7 +42,7 @@ Signed in as: mother admin. Start at: /admin
 
 | Mark | Test | Do this | You should see | |
 | :-: | --- | --- | --- | --- |
-| ☐ | 1.3.1 | Open /admin | One card for each section you may use; each opens its own page |  |
+| ✅ | 1.3.1 | Open /admin | One card for each section you may use; each opens its own page |  |
 | ☐ | 1.3.2 | Open a section from its card | Its modules are listed; modules not built yet are grey and cannot be pressed |  |
 | ☐ | 1.3.3 | Press each link in the sidebar of each section | The right page opens and that link is marked as the current one |  |
 | ☐ | 1.3.4 | Close and reopen the sidebar with its button | It folds into the button and back; the page takes the free space; the choice is remembered after a reload |  |
