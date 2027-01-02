@@ -8,6 +8,7 @@ use App\Models\SalaryAdvance;
 use App\Support\Payroll\Payroll;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 beforeEach(function () {
     $this->hr = Admin::factory()->withPermissions(['payroll'])->create();
@@ -178,4 +179,26 @@ it('shows an employee only their own paid payslips', function () {
 
     $this->actingAs($this->account, 'admin')->get('/staff/payslips')->assertOk()->assertInertia(fn ($page) => $page->has('payslips', 1));
     $this->actingAs($strangerAccount, 'admin')->get("/staff/payslips/{$slip->id}/pdf")->assertNotFound();
+});
+
+it('sends a payslip as a file to download, not to show in the page', function () {
+    Bus::fake();
+    Pdf::fake();
+    $run = paidRunFor($this);
+    $run->update(['status' => 'paid']);
+    $slip = $run->payslips()->firstOrFail();
+
+    $this->actingAs($this->account, 'admin')->get("/staff/payslips/{$slip->id}/pdf")->assertOk();
+
+    Pdf::assertRespondedWithPdf(fn ($pdf) => $pdf->isDownload() && ! $pdf->isInline() && $pdf->downloadName === 'payslip-2026-10.pdf');
+});
+
+it('sends the yearly salary statement as a file to download, not to show in the page', function () {
+    Bus::fake();
+    Pdf::fake();
+    paidRunFor($this)->update(['status' => 'paid']);
+
+    $this->actingAs($this->account, 'admin')->get('/staff/payslips/statement/2026')->assertOk();
+
+    Pdf::assertRespondedWithPdf(fn ($pdf) => $pdf->isDownload() && ! $pdf->isInline() && $pdf->downloadName === 'salary-statement-2026.pdf');
 });

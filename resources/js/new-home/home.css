@@ -347,7 +347,33 @@
     .oc-lite:not(.oc-rest) .lg-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.72); }
     /* Start Now is the one glass the story's words slide behind ("friends"): nearly solid, so they pass behind it cleanly and
        are not seen smeared through it */
-    .oc-lite:not(.oc-rest) #startNow.lg-btn { background-color: rgba(255,255,255,.96); }
+    /* ...and on a weak phone, which cannot draw the live glass (a redraw of it made the phone miss screen refreshes: measured by
+       taking a screen recording apart), it is glass made of layers that cost nothing after the first paint: see-through, so what is
+       behind it shows and gives it its colour, with light from above, a lavender glow at the bottom (the lens's caustic), the two
+       bright rims, and an inner shadow. No blur, no canvas, nothing that repaints while the page scrolls */
+    .oc-lite:not(.oc-rest) #startNow.lg-btn {
+      background-color: transparent;
+      background:
+        radial-gradient(85% 130% at 50% -35%, rgba(255,255,255,.95), rgba(255,255,255,0) 64%),
+        radial-gradient(70% 95% at 50% 135%, rgba(168,140,255,.30), rgba(168,140,255,0) 72%),
+        radial-gradient(45% 60% at 50% 50%, rgba(255,255,255,.22), rgba(255,255,255,0) 100%),
+        linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.38) 52%, rgba(255,255,255,.5));
+      box-shadow:
+        inset 0 -9px 14px -9px rgba(60, 40, 150, .26),
+        inset 0 2px 3px rgba(255,255,255,.95),
+        inset 0 0 0 1px rgba(255,255,255,.3),
+        0 0 0 1px rgba(255,255,255,.6),
+        0 14px 24px -10px rgba(20, 20, 40, .32),
+        0 2px 5px rgba(20, 20, 26, .1);
+    }
+    .oc-lite:not(.oc-rest) #startNow.lg-btn:active {
+      transform: scale(.955);
+      box-shadow:
+        inset 0 -4px 10px -8px rgba(60, 40, 150, .3),
+        inset 0 3px 6px rgba(255,255,255,.7),
+        0 0 0 1px rgba(255,255,255,.7),
+        0 6px 12px -8px rgba(20, 20, 40, .3);
+    }
     .oc-lite:not(.oc-rest) .oc-svc .lg-btn.oc-svc-btn { background-color: rgba(255,255,255,.1); }
     /* the plain CSS glass (phones): on the purple ring its white fill and rims glared, so they are quieter there */
     .oc-svc .lg-btn.oc-svc-btn:not(.lg-liquid) {

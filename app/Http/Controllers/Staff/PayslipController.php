@@ -27,7 +27,7 @@ class PayslipController extends Controller
         // Only your own, and only once the month is paid.
         abort_unless($employee !== null && $payslip->employee_id === $employee->id && $payslip->run->status === 'paid', 404);
 
-        return Pdf::view('pdf.payslip', ['payslip' => $payslip, 'employee' => $employee])->format('a4')->name("payslip-{$payslip->run->period}.pdf");
+        return Pdf::view('pdf.payslip', ['payslip' => $payslip, 'employee' => $employee])->format('a4')->download("payslip-{$payslip->run->period}.pdf");
     }
 
     public function statement(Request $request, int $year): PdfBuilder
@@ -42,7 +42,7 @@ class PayslipController extends Controller
         $total = $payslips->reduce(fn (BigDecimal $sum, Payslip $p): BigDecimal => $sum->plus($p->net), BigDecimal::zero()->toScale(2));
 
         return Pdf::view('pdf.salary-statement', ['employee' => $employee, 'payslips' => $payslips, 'year' => $year, 'total' => (string) $total])
-            ->format('a4')->name("salary-statement-{$year}.pdf");
+            ->format('a4')->download("salary-statement-{$year}.pdf");
     }
 
     public function password(Request $request): RedirectResponse
