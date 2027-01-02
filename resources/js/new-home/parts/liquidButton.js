@@ -1019,8 +1019,11 @@ export function initLiquidButton(button, backdrop, opts = {}) {
                 box.left < left + cw &&
                 box.bottom > top &&
                 box.top < top + ch;
-            const drawing = document.querySelector('.oc-light-logo');
-            if (drawing && drawing.style.visibility !== 'hidden') {
+            // (the logo's canvas, and the glass cone that lies over it: lightLens.js)
+            for (const drawing of document.querySelectorAll(
+                '.oc-light-logo, .oc-light-lens',
+            )) {
+                if (drawing.style.visibility === 'hidden') continue;
                 const box = drawing.getBoundingClientRect();
                 if (over(box)) {
                     g2d.drawImage(

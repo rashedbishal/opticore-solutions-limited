@@ -3,7 +3,8 @@
 // pictures together again (a few copies on one canvas) and moves the canvas. The reel band is drawn the same way, on
 // the same canvas, between the ring and the crescent, which trims it as in the full version.
 
-import { underCover } from '../shared.js';
+import { REST, underCover } from '../shared.js';
+import { createLightLens } from './lightLens.js';
 import { createLightReels } from './lightReels.js';
 
 const SIZE = 768; // the canvas and each picture: the logo's circle, edge to edge
@@ -89,6 +90,7 @@ export function createLightLogo(icon, mark) {
     const reels = createLightReels(icon);
 
     let layers = null,
+        lens = null, // the glass cone
         pose = null, // how the parts stand: { f, spin, turn, dx, dy, cone }
         drawn = '',
         frame = 0,
@@ -105,6 +107,12 @@ export function createLightLogo(icon, mark) {
         parts(mark).then(
             (made) => {
                 layers = made;
+                lens = REST ? createLightLens({ ...made, apex: BALL }) : null; // (mid-range phones only)
+
+                if (lens) {
+                    canvas.after(lens.canvas);
+                }
+
                 frame = requestAnimationFrame(loop);
             },
             () => {}, // (the SVG itself stays in use)
@@ -120,6 +128,9 @@ export function createLightLogo(icon, mark) {
 
     function compose() {
         const { spin, turn, dx, dy, cone } = pose;
+        // as the logo zooms in the coloured cone turns into the glass one, as on a computer
+        const zoom = Math.min(Math.max(pose.f / 48, 0), 1);
+        const glass = lens && cone > 0.001 ? zoom * zoom * (3 - 2 * zoom) : 0;
         const scale = SIZE / BOX[2];
         ctx.setTransform(scale, 0, 0, scale, -BOX[0] * scale, -BOX[1] * scale);
         ctx.clearRect(...BOX);
@@ -143,16 +154,22 @@ export function createLightLogo(icon, mark) {
         put(layers.ball);
         ctx.restore();
 
-        if (cone > 0.001) {
+        if (cone > 0.001 && glass < 0.999) {
             ctx.save();
             ctx.beginPath();
             ctx.arc(...RING, 0, Math.PI * 2);
             ctx.clip();
-            ctx.globalAlpha = cone;
+            ctx.globalAlpha = cone * (1 - glass);
             ctx.translate(dx, dy);
             about(BALL[0], BALL[1], -turn);
             put(layers.beam);
             ctx.restore();
+        }
+
+        if (glass > 0.001) {
+            lens.draw(ctx, pose, reels.now(), scale, glass);
+        } else {
+            lens?.clear();
         }
     }
 
@@ -162,7 +179,7 @@ export function createLightLogo(icon, mark) {
             return;
         }
 
-        const key = `${pose.spin.toFixed(1)} ${pose.turn.toFixed(1)} ${pose.cone.toFixed(2)} ${reels.key()}`;
+        const key = `${pose.spin.toFixed(1)} ${pose.turn.toFixed(1)} ${pose.cone.toFixed(2)} ${pose.dx.toFixed(0)} ${pose.dy.toFixed(0)} ${Math.min(pose.f, 48).toFixed(0)} ${reels.key()}`;
 
         if (key !== drawn) {
             drawn = key;
@@ -192,17 +209,20 @@ export function createLightLogo(icon, mark) {
         },
         /** The circle's centre (within the hero) and radius in screen pixels, and how the parts stand. */
         show(x, y, r, next) {
-            pose = next;
+            pose = { ...next, r };
             canvas.style.transform = `translate3d(${(x - r).toFixed(1)}px, ${(y - r).toFixed(1)}px, 0) scale(${((2 * r) / SIZE).toFixed(4)})`;
             canvas.style.visibility = underCover(next.f) ? 'hidden' : '';
+            lens?.follow(canvas.style.transform, !underCover(next.f));
             refresh();
         },
         hide() {
             canvas.style.visibility = 'hidden';
+            lens?.follow(canvas.style.transform, false);
         },
         remove() {
             cancelAnimationFrame(frame);
             reels.destroy();
+            lens?.remove();
             canvas.remove();
         },
     };

@@ -251,6 +251,18 @@ export function createLightReels(icon) {
                 ? `${Math.round((edgeAt + s) * 5)} ${Math.round(len)} ${alpha.toFixed(2)} ${version}`
                 : '';
         },
+        /** The band as it is now, for the glass cone (lightLens.js); null while it does not show. */
+        now() {
+            return alpha > 0.002
+                ? {
+                      picture: band,
+                      version,
+                      alpha,
+                      head: -((edgeAt + s) * Math.PI) / 180,
+                      length: (Math.min(len, 360) * Math.PI) / 180,
+                  }
+                : null;
+        },
         draw(target) {
             if (alpha <= 0.002) {
                 return;
