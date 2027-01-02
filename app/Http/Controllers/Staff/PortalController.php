@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\Announcement;
 use App\Models\AttendanceSetting;
 use App\Models\Employee;
+use App\Models\Policy;
 use App\Models\ProfileChangeRequest;
 use App\Models\ProjectTask;
 use App\Rules\GenuineUpload;
@@ -81,6 +82,9 @@ class PortalController extends Controller
                 'order' => $admin->getAttribute('home_layout')['order'] ?? [],
                 'hidden' => $admin->getAttribute('home_layout')['hidden'] ?? [],
             ],
+            'policies_waiting' => Policy::query()->where('is_active', true)
+                ->whereNotIn('id', DB::connection('admin')->table('policy_acknowledgements')->where('employee_id', $employee->id)->select('policy_id'))
+                ->count(),
             'announcement' => app(Announcements::class)->forEmployee($employee)->first(fn (Announcement $a): bool => $a->created_at->gt(now()->subDays(7)))?->only(['title']),
             'links' => [
                 'cms' => $this->hasCmsAccess($admin),

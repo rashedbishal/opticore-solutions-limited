@@ -13,6 +13,7 @@ import {
     EditAction,
 } from '@/components/Admin/RowActions';
 import AdminLayout from '@/components/Layout/AdminLayout';
+import { amountOf, formatBdt } from '@/lib/currency';
 import adminRoutes from '@/routes/admin';
 import { ServiceForm } from './Create';
 
@@ -117,7 +118,7 @@ export default function ServiceIndex({
                             <th className={HEAD}>Service</th>
                             <th className={HEAD}>Category</th>
                             <th className={HEAD}>Sub category</th>
-                            <th className={HEAD}>Price</th>
+                            <th className={HEAD}>Price (BDT)</th>
                             <th className={HEAD}>Questions</th>
                             <th className={HEAD}>Published form</th>
                             <th className={HEAD}>Status</th>
@@ -165,7 +166,11 @@ export default function ServiceIndex({
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {service.is_custom
                                         ? 'Custom'
-                                        : (service.price ?? '—')}
+                                        : amountOf(service.price) !== null
+                                          ? formatBdt(
+                                                amountOf(service.price) ?? 0,
+                                            )
+                                          : (service.price ?? '—')}
                                 </td>
                                 <td className="px-6 py-2 text-sm text-zinc-400">
                                     {service.questions}

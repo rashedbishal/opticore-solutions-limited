@@ -36,6 +36,7 @@ interface Props {
         break?: { minutes: number; on_break: boolean; allowed: number };
     } | null;
     announcement?: { title: string } | null;
+    policies_waiting?: number;
     tasks?: { id: number | string; title: string; due_on: string | null }[];
 }
 
@@ -177,6 +178,7 @@ export default function StaffHome({
     links,
     today,
     announcement,
+    policies_waiting = 0,
     tasks = [],
 }: Props) {
     // (read once: the staff portal is drawn in the browser only, so this is the person's own clock)
@@ -221,6 +223,19 @@ export default function StaffHome({
                     </Link>
                 )}
             </header>
+
+            {policies_waiting > 0 && (
+                <Link
+                    href="/staff/documents"
+                    role="status"
+                    className="neo-panel block rounded-2xl p-4 text-sm font-bold"
+                >
+                    {policies_waiting === 1
+                        ? 'A policy is waiting for you to read and acknowledge.'
+                        : `${policies_waiting} policies are waiting for you to read and acknowledge.`}{' '}
+                    <span className="text-blue-700">Open documents →</span>
+                </Link>
+            )}
 
             <nav
                 aria-label="Shortcuts"

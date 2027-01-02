@@ -153,10 +153,10 @@ it('accepts only a plain amount as a service price', function (string $price, bo
 ]);
 
 it('never charges a sum other than the plain amount', function (string $price, float $charged) {
-    expect(ServiceCheckout::usd(new Service(['price' => $price])))->toBe($charged);
+    expect(ServiceCheckout::bdt(new Service(['price' => $price])))->toBe($charged);
 })->with([
     ['120', 120.0],
-    ['$1,200.50', 1200.5],
+    ['৳1,200.50', 1200.5],
     ['50-80', 0.0],
     ['abc', 0.0],
     ['', 0.0],

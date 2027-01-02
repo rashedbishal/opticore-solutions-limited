@@ -11,6 +11,7 @@ use App\Support\AgencySettings;
 use App\Support\Approvals\ApprovalEngine;
 use App\Support\Audit\AuditLogger;
 use App\Support\DocumentNumbers;
+use App\Support\Orders\OrderNotifications;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -23,7 +24,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Expenses
 {
-    public function __construct(private readonly ApprovalEngine $approvals) {}
+    public function __construct(private readonly ApprovalEngine $approvals, private readonly OrderNotifications $notifications) {}
 
     public function submit(Employee $employee, int $categoryId, string $amount, string $spentOn, string $description, ?UploadedFile $receipt, ?string $projectId = null): Expense
     {
@@ -61,8 +62,33 @@ class Expenses
         $first = $leader !== null && ! $leader->is($employee->account) ? 'admin:'.$leader->getKey() : 'super_admin';
         $approval = $this->approvals->request($expense, 'expense', $employee->account, [$first, 'permission:expenses'], "{$expense->reference}: {$amount} BDT by {$employee->full_name}");
         $expense->update(['approval_request_id' => $approval->id]);
+        $this->tellApprovers($expense, $approval, $employee);
 
         return $expense;
+    }
+
+    /**
+     * The people who may decide the first step get an email, an entry under Alerts and a phone push.
+     * (The subject says "waiting for you", so it is never held for the daily summary.)
+     */
+    private function tellApprovers(Expense $expense, ApprovalRequest $approval, Employee $employee): void
+    {
+        $step = $approval->steps->firstWhere('status', 'pending');
+
+        if ($step === null) {
+            return;
+        }
+
+        foreach ($this->approvals->eligibleApprovers($approval, $step) as $admin) {
+            rescue(fn () => $this->notifications->toStaff(
+                $admin,
+                "Expense claim waiting for you: {$expense->reference}",
+                'An expense claim needs your decision',
+                ["{$employee->full_name} claimed {$expense->amount} BDT for {$expense->description} ({$expense->spent_on->toDateString()})."],
+                'Open',
+                url('/staff/expenses'),
+            ));
+        }
     }
 
     /**

@@ -24,7 +24,7 @@ function checkoutServices(): array
     return [
         $category, $sub,
         'basic' => $make('Basic', ['price' => '500', 'delivery' => '3 days', 'features' => ['One concept']]),
-        'advanced' => $make('Advanced', ['price' => '$900']),
+        'advanced' => $make('Advanced', ['price' => '৳900']),
         'custom' => $make('Custom', ['is_custom' => true, 'price' => '777']),
         'off' => $make('Hidden', ['price' => '10', 'is_active' => false]),
     ];
@@ -60,8 +60,7 @@ it('shows the checkout of a service with the price held in the CMS', function ()
             ->where('item.service_id', $services['advanced']->id)
             ->where('item.service', 'Advanced')
             ->where('item.sub_category', 'Logo')
-            ->where('item.price_usd', 900)          // ("$900" is 900)
-            ->where('item.price', '$900.00')
+            ->where('item.price_bdt', 900)          // ("৳900" is 900: the price is in taka)
             ->where('item.back', '/services/video-motion/logo')
             ->has('sslEmbedScriptUrl'));
 });
@@ -90,6 +89,9 @@ it('starts the SSLCommerz payment for the service price held in the CMS, never t
     });
 
     $customer = payingCustomer();
+    Cache::forget('exchange_rate_usd_bdt');
+    Cache::forget('exchange_rate_usd_bdt_failed');
+    Http::fake(['v6.exchangerate-api.com/*' => Http::response(['conversion_rate' => '125'])]);
 
     $response = $this->actingAs($customer)
         ->post(route('services.pay'), ['cart_json' => json_encode([
@@ -100,7 +102,8 @@ it('starts the SSLCommerz payment for the service price held in the CMS, never t
     // the gateway's reply is passed on as it is: it is what the embedded script reads to open the payment window
     expect($response->getContent())->toBe('{"status":"success","data":"https://gateway.test/pay"}');
 
-    expect($sent['total_amount'])->toBe('500')
+    // (500 taka at 125 taka to the dollar)
+    expect($sent['total_amount'])->toBe('4.00')
         ->and($sent['currency'])->toBe('USD')
         ->and($sent['cus_email'])->toBe('jane@example.com')
         ->and($sent['value_a'])->toBe('video-motion')
@@ -117,10 +120,9 @@ it('starts the SSLCommerz payment for the service price held in the CMS, never t
     $this->assertDatabaseHas('checkout_metadata', ['transaction_id' => $sent['tran_id'], 'notes' => 'Make it blue']);
 });
 
-it('converts the price to BDT at the exchange rate when the customer pays in taka', function () {
+it('charges exactly the taka price, with no exchange rate, when the customer pays in taka', function () {
     $services = checkoutServices();
-    Cache::forget('exchange_rate_usd_bdt');
-    Http::fake(['v6.exchangerate-api.com/*' => Http::response(['conversion_rate' => '110'])]);
+    Http::fake();
     $sent = null;
     $this->mock(SslCommerzNotification::class, function ($mock) use (&$sent) {
         $mock->shouldReceive('makePayment')->once()->andReturnUsing(function (array $post) use (&$sent) {
@@ -134,8 +136,30 @@ it('converts the price to BDT at the exchange rate when the customer pays in tak
         ->post(route('services.pay'), ['cart_json' => json_encode(['currency' => 'BDT', 'service_id' => $services['advanced']->id])])
         ->assertSuccessful();
 
-    expect($sent['total_amount'])->toBe('99000')
+    expect($sent['total_amount'])->toBe('900.00')
         ->and($sent['currency'])->toBe('BDT');
+    Http::assertNothingSent();
+});
+
+it('pays in taka when the customer names no currency, and refuses dollars when there is no rate', function () {
+    $services = checkoutServices();
+    $sent = null;
+    $this->mock(SslCommerzNotification::class, function ($mock) use (&$sent) {
+        $mock->shouldReceive('makePayment')->once()->andReturnUsing(function (array $post) use (&$sent) {
+            $sent = $post;
+
+            return [];
+        });
+    });
+    $customer = payingCustomer();
+
+    $this->actingAs($customer)->post(route('services.pay'), ['cart_json' => json_encode(['service_id' => $services['basic']->id])])->assertSuccessful();
+    expect($sent['total_amount'])->toBe('500.00')->and($sent['currency'])->toBe('BDT');
+
+    Cache::forget('exchange_rate_usd_bdt');
+    Cache::forget('exchange_rate_usd_bdt_failed');
+    Http::fake(['v6.exchangerate-api.com/*' => Http::response([], 500)]);
+    $this->actingAs($customer)->post(route('services.pay'), ['cart_json' => json_encode(['currency' => 'USD', 'service_id' => $services['basic']->id])])->assertStatus(422);
 });
 
 it('will not start a payment for a Custom, hidden or unknown service, or for a guest', function () {
@@ -155,13 +179,11 @@ it('will not start a payment for a Custom, hidden or unknown service, or for a g
 it('charges a service through Google Pay in taka and records what was bought', function () {
     $services = checkoutServices();
     config(['sslcommerz_googlepay.base_url' => 'https://sandbox.sslcommerz.com']);
-    Cache::forget('exchange_rate_usd_bdt');
     Http::fake([
         'https://sandbox.sslcommerz.com/api/v1/merchant-hosted-payment' => Http::response(['APIConnect' => 'SUCCESS', 'data' => ['googlepay' => [
             'session_key' => 'abc', 'actionurl' => 'https://epay.sslcommerz.com/gpay-action-token',
         ]]]),
         'https://epay.sslcommerz.com/gpay-action-token' => Http::response(['status' => 'SUCCESS', 'data' => ['type' => 'regular', 'return_url' => 'https://merchant.example.com/success']]),
-        'https://v6.exchangerate-api.com/*' => Http::response(['conversion_rate' => 110]),
     ]);
 
     $customer = payingCustomer();
@@ -174,7 +196,7 @@ it('charges a service through Google Pay in taka and records what was bought', f
     $transaction = Transaction::query()->firstOrFail();
 
     expect($transaction->currency)->toBe('BDT')
-        ->and($transaction->amount)->toBe('55000.00')
+        ->and($transaction->amount)->toBe('500.00')
         ->and($transaction->service_id)->toBe($services['basic']->id)
         ->and($transaction->service_name)->toBe('Logo — Basic');
 

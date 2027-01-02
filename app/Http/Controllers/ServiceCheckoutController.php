@@ -54,9 +54,9 @@ class ServiceCheckoutController extends Controller
             return redirect('/contact');
         }
 
-        $usd = ServiceCheckout::usd($found);
+        $bdt = ServiceCheckout::bdt($found);
 
-        abort_if(! $found->is_active || $usd <= 0, 404);
+        abort_if(! $found->is_active || $bdt <= 0, 404);
 
         return Inertia::render('ServiceCheckout', [
             'item' => [
@@ -65,8 +65,7 @@ class ServiceCheckoutController extends Controller
                 'sub_category' => $found->subCategory->name,
                 'category' => $found->category->label,
                 'back' => '/services/'.$found->category->slug.'/'.$found->subCategory->slug,
-                'price_usd' => $usd,
-                'price' => '$'.number_format($usd, 2),
+                'price_bdt' => $bdt,
                 'delivery' => (string) $found->delivery,
                 'features' => $found->features ?? [],
             ],
@@ -82,13 +81,12 @@ class ServiceCheckoutController extends Controller
     {
         $user = $request->user();
         $cart = json_decode((string) $request->input('cart_json'));
-        $currency = in_array($cart->currency ?? 'USD', ['USD', 'BDT'], true) ? ($cart->currency ?? 'USD') : 'USD';
+        $currency = in_array($cart->currency ?? 'BDT', ['USD', 'BDT'], true) ? ($cart->currency ?? 'BDT') : 'BDT';
 
         $service = ServiceCheckout::payable((string) ($cart->service_id ?? ''));
         abort_if($service === null, 422);
 
-        $usd = ServiceCheckout::usd($service);
-        $total = ServiceCheckout::amount($usd, $currency, $currency === 'BDT' ? ServiceCheckout::bdtRate() : null);
+        $total = ServiceCheckout::amount(ServiceCheckout::bdt($service), $currency, $currency === 'USD' ? ServiceCheckout::bdtRate() : null);
         abort_if($total === null, 422);
 
         $tranId = IdGenerator::transactionId();
@@ -144,10 +142,8 @@ class ServiceCheckoutController extends Controller
         $service = ServiceCheckout::payable($validated['service_id']);
         abort_if($service === null, 422);
 
-        $rate = ServiceCheckout::bdtRate();
-        abort_if($rate === null, 422, 'Unable to resolve the current exchange rate.');
-
-        $total = (string) ServiceCheckout::amount(ServiceCheckout::usd($service), 'BDT', $rate);
+        // the price is in taka already, so Google Pay needs no exchange rate
+        $total = (string) ServiceCheckout::amount(ServiceCheckout::bdt($service), 'BDT', null);
         $tranId = IdGenerator::transactionId();
 
         ServiceCheckout::createPending($tranId, $user, $service, $total, 'BDT');

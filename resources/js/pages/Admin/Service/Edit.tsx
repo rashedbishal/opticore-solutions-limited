@@ -172,7 +172,7 @@ function EstimateCard({
     });
     const labels = {
         price_from: 'Price from (BDT)',
-        price_to: 'Price to',
+        price_to: 'Price to (BDT)',
         days_from: 'Days from',
         days_to: 'Days to',
     };

@@ -1,12 +1,14 @@
+import type { Currency } from '@/lib/currency';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { QUIET } from '@/cms-glass/buttons';
+import { QUIET, QUIET_SMALL } from '@/cms-glass/buttons';
 import { clientLayout } from '@/cms-glass/ClientGlass';
 import GlassDate from '@/cms-glass/GlassDate';
 import GlassSelect from '@/cms-glass/GlassSelect';
 import OptionPreviews from '@/components/Catalogue/OptionPreviews';
 import { api } from '@/lib/apiFetch';
-import { money, shortDate } from '@/lib/money';
+import { formatPrice, useCurrency } from '@/lib/currency';
+import { shortDate } from '@/lib/money';
 import orderDrafts from '@/routes/order-drafts';
 
 interface Option {
@@ -34,6 +36,8 @@ interface Field {
 type Answers = Record<string, string | string[]>;
 
 interface Props {
+    /** Taka for one US dollar, for the BDT | USD switch on the estimate; null when it cannot be had. */
+    usdRate?: number | null;
     estimate?: {
         price_from: number | null;
         price_to: number | null;
@@ -80,6 +84,7 @@ function visibleFields(fields: Field[], answers: Answers): Field[] {
 }
 
 export default function OrderDraftShow({
+    usdRate = null,
     estimate,
     draft,
     form,
@@ -89,6 +94,7 @@ export default function OrderDraftShow({
     companions = [],
     otherServices = [],
 }: Props) {
+    const [currency, setCurrency] = useCurrency(usdRate);
     const [more, setMore] = useState(otherServices[0]?.id ?? '');
     const [answers, setAnswers] = useState<Answers>({ ...draft.answers });
     const [status, setStatus] = useState<'saved' | 'saving' | 'error'>('saved');
@@ -206,10 +212,32 @@ export default function OrderDraftShow({
                     <p className="mb-6 rounded-xl border border-theme p-3 text-sm text-theme">
                         Estimate only:
                         {estimate.price_from !== null &&
-                            ` BDT ${money(estimate.price_from, 0)}${estimate.price_to ? ` to ${money(estimate.price_to, 0)}` : ''}`}
+                            ` ${formatPrice(estimate.price_from, currency, usdRate)}${estimate.price_to ? ` to ${formatPrice(estimate.price_to, currency, usdRate)}` : ''}`}
                         {estimate.days_from !== null &&
                             `, ${estimate.days_from}${estimate.days_to ? ` to ${estimate.days_to}` : ''} days`}
                         . Your quotation gives the real figures.
+                        {estimate.price_from !== null && usdRate !== null && (
+                            <span
+                                role="group"
+                                aria-label="Show the estimate in"
+                                className="ml-3 inline-flex gap-1 align-middle"
+                            >
+                                {(['BDT', 'USD'] as Currency[]).map((code) => (
+                                    <button
+                                        key={code}
+                                        type="button"
+                                        className={QUIET_SMALL}
+                                        aria-pressed={currency === code}
+                                        data-chosen={
+                                            currency === code || undefined
+                                        }
+                                        onClick={() => setCurrency(code)}
+                                    >
+                                        {code}
+                                    </button>
+                                ))}
+                            </span>
+                        )}
                     </p>
                 )}
 

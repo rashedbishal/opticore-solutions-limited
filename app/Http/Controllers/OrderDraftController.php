@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\OrderDraft;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\Checkout\ServiceCheckout;
 use App\Support\Orders\OrderDrafts;
 use App\Support\Orders\OrderFiles;
 use App\Support\Orders\OrderNotifications;
@@ -98,6 +99,8 @@ class OrderDraftController extends Controller
                 'expires_at' => $draft->expires_at->toIso8601String(),
             ],
             'form' => $draft->formVersion->form()->toArray(),
+            // BDT per US dollar, for the BDT | USD switch on the estimate (null when the rate cannot be had)
+            'usdRate' => ServiceCheckout::bdtRate(),
             'estimate' => [
                 'price_from' => $draft->service->getAttribute('price_from'),
                 'price_to' => $draft->service->getAttribute('price_to'),

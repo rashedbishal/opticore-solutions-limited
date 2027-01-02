@@ -504,8 +504,11 @@ export default function StartServices() {
                                                 />
                                             )}
                                             <h3>
+                                                {/* fetched while the pointer rests on it: the page is there by the time of the click */}
                                                 <Link
                                                     href={`${base}/${active.slug}/${item.slug}`}
+                                                    prefetch="hover"
+                                                    cacheFor="1m"
                                                 >
                                                     {item.name}
                                                 </Link>

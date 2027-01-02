@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * What buying one service of a sub category (CMS: Services) needs, in one place: finding the service, its price, the checkout
  * address, and the pending order and transaction records that both the SSLCommerz button and Google Pay create. The prices
- * are in USD and are never taken from the browser.
+ * are in BDT (taka) and are never taken from the browser; a customer who pays in USD is charged the price divided by the rate.
  */
 class ServiceCheckout
 {
@@ -34,14 +34,14 @@ class ServiceCheckout
             return null;
         }
 
-        return self::usd($service) > 0 ? $service : null;
+        return self::bdt($service) > 0 ? $service : null;
     }
 
-    /** The price in USD, from the CMS (the digits of the price field: "500" and "$500" are both 500). */
-    public static function usd(Service $service): float
+    /** The price in BDT, from the CMS (the digits of the price field: "500" and "৳500" are both 500). */
+    public static function bdt(Service $service): float
     {
-        // only a plain amount is charged ("120", "$1,200.50"): "50-80" or text must never turn into some other sum
-        $amount = str_replace([',', '$', ' '], '', (string) $service->price);
+        // only a plain amount is charged ("120", "৳1,200.50"): "50-80" or text must never turn into some other sum
+        $amount = str_replace([',', '৳', ' '], '', (string) $service->price);
 
         return preg_match('/^\d+(\.\d+)?$/', $amount) === 1 ? (float) $amount : 0.0;
     }
@@ -58,12 +58,20 @@ class ServiceCheckout
         return $service->subCategory->name.' — '.$service->name;
     }
 
-    /** USD to BDT at the cached rate (the same cache as the old checkout page), or null when the rate is unknown. */
+    /**
+     * BDT per one US dollar, at the cached rate (the same cache as the old checkout page), or null when the rate is unknown.
+     * A page shows the price on a public page too, so a rate service that is down must not hold it up: the answer is waited
+     * for a few seconds at most, and a failure is remembered for five minutes before asking again.
+     */
     public static function bdtRate(): ?float
     {
+        if (Cache::has('exchange_rate_usd_bdt_failed')) {
+            return null;
+        }
+
         $rate = Cache::remember('exchange_rate_usd_bdt', now()->addHours(6), function () {
             try {
-                $response = Http::get('https://v6.exchangerate-api.com/v6/'.config('services.exchangerate.key').'/pair/USD/BDT');
+                $response = Http::connectTimeout(3)->timeout(5)->get('https://v6.exchangerate-api.com/v6/'.config('services.exchangerate.key').'/pair/USD/BDT');
             } catch (ConnectionException) {
                 return null;
             }
@@ -71,17 +79,26 @@ class ServiceCheckout
             return $response->json('conversion_rate');
         });
 
-        return $rate === null ? null : (float) $rate;
-    }
+        if ($rate === null) {
+            Cache::put('exchange_rate_usd_bdt_failed', true, now()->addMinutes(5));
 
-    /** The amount to charge in the chosen currency, as the string the gateway takes. */
-    public static function amount(float $usd, string $currency, ?float $rate): ?string
-    {
-        if ($currency === 'BDT') {
-            return $rate === null ? null : (string) round($usd * $rate);
+            return null;
         }
 
-        return (string) $usd;
+        return (float) $rate;
+    }
+
+    /**
+     * The amount to charge in the chosen currency, as the string the gateway takes: the BDT price exactly, or in USD that
+     * price divided by the rate (two decimals). Null when USD is asked for and there is no rate.
+     */
+    public static function amount(float $bdt, string $currency, ?float $rate): ?string
+    {
+        if ($currency === 'BDT') {
+            return number_format($bdt, 2, '.', '');
+        }
+
+        return $rate === null || $rate <= 0 ? null : number_format($bdt / $rate, 2, '.', '');
     }
 
     /** The order and the transaction in their "pending" state, with the service that is being bought. */

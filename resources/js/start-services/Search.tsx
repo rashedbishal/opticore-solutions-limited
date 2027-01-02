@@ -179,6 +179,8 @@ export function Search({ groups }: { groups: SearchGroup[] }) {
                                         <li key={item.slug}>
                                             <Link
                                                 href={href}
+                                                prefetch="hover"
+                                                cacheFor="1m"
                                                 data-on={
                                                     flat[at] === href ||
                                                     undefined

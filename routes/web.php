@@ -168,6 +168,7 @@ use App\Http\Middleware\ViewAsEmployee;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\HomeVideo;
+use App\Support\Checkout\ServiceCheckout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
@@ -290,7 +291,8 @@ Route::middleware(RedirectAdminToPanel::class)->group(function () {
 
         return Inertia::render('StartServices', ['services' => $services, 'active' => $category]);
     })->name('startServicesOpen');
-    Route::get('/services/{category}/{service}', fn (string $category, string $service) => Inertia::render('StartServiceDetail', Category::startServiceDetail($category, $service) ?? abort(404)))->name('startServiceDetail');
+    // (usdRate: BDT per US dollar, for the BDT | USD switch on the package cards; null when the rate cannot be had)
+    Route::get('/services/{category}/{service}', fn (string $category, string $service) => Inertia::render('StartServiceDetail', (Category::startServiceDetail($category, $service) ?? abort(404)) + ['usdRate' => ServiceCheckout::bdtRate()]))->name('startServiceDetail');
 
     // The first addresses (/start-services) keep working too.
     Route::get('/start-services', fn () => redirect('/services', 301));
@@ -834,6 +836,8 @@ Route::middleware(['auth:admin', 'admin.session', 'admin.permission', PlainAdmin
     Route::post('employees/paperwork/changes/{change}', [AdminHrPaperworkController::class, 'decideChange'])->name('employees.paperwork.changes.decide');
     Route::get('employees/documents', [AdminEmployeeDocumentController::class, 'index'])->name('employees.documents.index');
     Route::post('employees/documents/policies', [AdminEmployeeDocumentController::class, 'storePolicy'])->name('employees.documents.policies.store');
+    Route::put('employees/documents/policies/{policy}', [AdminEmployeeDocumentController::class, 'updatePolicy'])->name('employees.documents.policies.update');
+    Route::delete('employees/documents/policies/{policy}', [AdminEmployeeDocumentController::class, 'destroyPolicy'])->name('employees.documents.policies.destroy');
     Route::post('employees/documents/policies/{policy}/toggle', [AdminEmployeeDocumentController::class, 'togglePolicy'])->name('employees.documents.policies.toggle');
     Route::get('employees/documents/{document}/download', [AdminEmployeeDocumentController::class, 'download'])->name('employees.documents.download');
     Route::delete('employees/documents/{document}', [AdminEmployeeDocumentController::class, 'destroy'])->name('employees.documents.destroy');

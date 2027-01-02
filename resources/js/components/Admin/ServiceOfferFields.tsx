@@ -88,16 +88,16 @@ export default function ServiceOfferFields({
             </label>
             <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                    <label className={LABEL}>Price</label>
+                    <label className={LABEL}>Price (BDT)</label>
                     <input
-                        aria-label="Price"
+                        aria-label="Price in BDT (taka)"
                         type="text"
                         maxLength={50}
                         disabled={data.is_custom}
                         value={data.is_custom ? '' : data.price}
                         onChange={(e) => setData('price', e.target.value)}
                         placeholder={
-                            data.is_custom ? 'Custom quote' : 'e.g. 500'
+                            data.is_custom ? 'Custom quote' : 'e.g. 3500 (taka)'
                         }
                         className={INPUT}
                     />

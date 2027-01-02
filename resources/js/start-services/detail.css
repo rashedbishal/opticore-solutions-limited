@@ -362,6 +362,44 @@
     font-size: 1.25em;
 }
 
+/* the price with the small BDT | USD switch beside it (one choice for the whole page) */
+.osd-priceline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em 0.8em;
+}
+
+.osd .osd-packs .osd-currency {
+    display: inline-flex;
+    gap: 0.15em;
+    padding: 0.2em;
+    border-radius: 999px;
+    background: var(--cloud);
+}
+
+.osd .osd-packs .osd-currency button {
+    min-height: 0;
+    padding: 0.3em 0.75em;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--slate);
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.osd .osd-packs .osd-currency button:hover {
+    background: transparent;
+    color: var(--navy);
+}
+
+.osd .osd-packs .osd-currency button[aria-pressed='true'] {
+    background: var(--navy);
+    color: #fff;
+}
+
 .osd-terms {
     display: flex;
     flex-wrap: wrap;

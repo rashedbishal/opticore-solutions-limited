@@ -3,6 +3,7 @@
  * details, notes and files, and the two ways to pay: the SSLCommerz button (its embedded script, started the way the older
  * checkout does) and Google Pay. The price is shown here but never sent: the server reads it from the service in the CMS.
  */
+import type { Currency } from '@/lib/currency';
 import type { SharedPageProps, User } from '@/types';
 import { usePage } from '@inertiajs/react';
 import {
@@ -15,6 +16,7 @@ import {
     X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { formatPrice, useCurrency } from '@/lib/currency';
 import { PayFooter } from './PayFooter';
 import { ServicesUserMenu } from './ServicesUserMenu';
 import { useHeaderGlass } from './useHeaderGlass';
@@ -30,8 +32,8 @@ interface Item {
     sub_category: string;
     category: string;
     back: string;
-    price_usd: number;
-    price: string;
+    /** The price in taka, as the CMS holds it. */
+    price_bdt: number;
     delivery: string;
     features: string[];
 }
@@ -56,8 +58,6 @@ interface UploadedFile {
     mime_type: string;
     size: number;
 }
-
-type Currency = 'USD' | 'BDT';
 
 const REQUIRED_FIELDS: { key: keyof User; label: string }[] = [
     { key: 'name', label: 'Full name' },
@@ -89,8 +89,9 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
     useSmoothScroll();
     useHeaderGlass();
     const { auth } = usePage<SharedPageProps>().props;
-    const [currency, setCurrency] = useState<Currency>('USD');
     const [bdtRate, setBdtRate] = useState<number | null>(null);
+    // the same choice as on the package cards (remembered; taka until a rate is known)
+    const [currency, setCurrency] = useCurrency(bdtRate);
     const [rateLoading, setRateLoading] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
     const [missing, setMissing] = useState<string[]>([]);
@@ -398,12 +399,7 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
     );
 
     useEffect(() => {
-        if (
-            !gpayScriptLoaded ||
-            !gpayConfig ||
-            bdtRate === null ||
-            !gpayContainer.current
-        ) {
+        if (!gpayScriptLoaded || !gpayConfig || !gpayContainer.current) {
             return;
         }
 
@@ -438,7 +434,7 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
             },
             transactionInfo: {
                 totalPriceStatus: 'FINAL',
-                totalPrice: (item.price_usd * bdtRate).toFixed(2),
+                totalPrice: item.price_bdt.toFixed(2),
                 currencyCode: 'BDT',
                 countryCode: 'BD',
             },
@@ -451,18 +447,9 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
 
         gpayContainer.current.innerHTML = '';
         gpayContainer.current.appendChild(button);
-    }, [
-        gpayScriptLoaded,
-        gpayConfig,
-        bdtRate,
-        item.price_usd,
-        handleGooglePayClick,
-    ]);
+    }, [gpayScriptLoaded, gpayConfig, item.price_bdt, handleGooglePayClick]);
 
-    const displayPrice =
-        currency === 'BDT' && bdtRate !== null
-            ? `৳${(item.price_usd * bdtRate).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`
-            : item.price;
+    const displayPrice = formatPrice(item.price_bdt, currency, bdtRate);
     const waitingForUpload = files.length > 0 && !uploadToken && !isUploading;
     const canPay = !fileSizeError && !isUploading && !waitingForUpload;
     const details: [string, string | null | undefined][] = [
@@ -510,13 +497,13 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
                             role="group"
                             aria-label="Pay in"
                         >
-                            {(['USD', 'BDT'] as Currency[]).map((code) => (
+                            {(['BDT', 'USD'] as Currency[]).map((code) => (
                                 <button
                                     key={code}
                                     type="button"
                                     aria-pressed={currency === code}
                                     disabled={
-                                        code === 'BDT' &&
+                                        code === 'USD' &&
                                         (rateLoading || bdtRate === null)
                                     }
                                     onClick={() => setCurrency(code)}
@@ -525,7 +512,7 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
                                 </button>
                             ))}
                         </div>
-                        {currency === 'BDT' && bdtRate !== null && (
+                        {currency === 'USD' && bdtRate !== null && (
                             <p className="osc-note">
                                 At today&rsquo;s rate: $1 = ৳
                                 {bdtRate.toFixed(2)}. Google Pay is always in
@@ -534,8 +521,8 @@ export default function ServiceCheckout({ item, sslEmbedScriptUrl }: Props) {
                         )}
                         {!rateLoading && bdtRate === null && (
                             <p className="osc-note">
-                                The taka rate is not available right now, so you
-                                can pay in dollars.
+                                The dollar rate is not available right now, so
+                                you can pay in taka.
                             </p>
                         )}
 

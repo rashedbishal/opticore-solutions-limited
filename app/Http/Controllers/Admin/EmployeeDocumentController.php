@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\Policy;
 use App\Rules\GenuineUpload;
+use App\Support\Orders\OrderNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,7 @@ class EmployeeDocumentController extends Controller
             'policies' => Policy::query()->latest()->get()->map(fn (Policy $p): array => [
                 'id' => $p->id,
                 'title' => $p->title,
+                'body' => $p->body,
                 'is_active' => $p->is_active,
                 'acknowledged' => $ackedBy->get($p->id)?->count() ?? 0,
                 'missing' => $p->is_active ? $employees->reject(fn (Employee $e): bool => $ackedBy->get($p->id)?->has($e->id) ?? false)->pluck('full_name')->values()->all() : [],
@@ -117,5 +119,39 @@ class EmployeeDocumentController extends Controller
         $policy->update(['is_active' => ! $policy->is_active]);
 
         return back();
+    }
+
+    /**
+     * Edit a policy. When the admin ticks "acknowledge again", every acknowledgement is cleared, so each employee
+     * sees it as waiting on their home page after sign-in, and the ones who had agreed are told in Alerts and by email.
+     */
+    public function updatePolicy(Request $request, Policy $policy, OrderNotifications $notifications): RedirectResponse
+    {
+        $validated = $request->validate(['title' => ['required', 'string', 'max:160'], 'body' => ['required', 'string', 'max:20000'], 'acknowledge_again' => ['nullable', 'boolean']]);
+        $again = (bool) ($validated['acknowledge_again'] ?? false);
+        $policy->update(['title' => $validated['title'], 'body' => $validated['body']]);
+
+        if ($again) {
+            $who = DB::connection('admin')->table('policy_acknowledgements')->where('policy_id', $policy->id)->pluck('employee_id');
+            DB::connection('admin')->table('policy_acknowledgements')->where('policy_id', $policy->id)->delete();
+
+            if ($policy->is_active) {
+                Employee::query()->whereIn('id', $who)->where('status', 'active')->with('account')->get()->each(function (Employee $e) use ($notifications, $policy): void {
+                    if ($e->account !== null) {
+                        rescue(fn () => $notifications->toStaff($e->account, "Policy changed: {$policy->title}", 'A policy was changed', ['Please read the new version and acknowledge it again.'], 'Open', url('/staff/documents')));
+                    }
+                });
+            }
+        }
+
+        return back()->with('success', $again ? 'Policy saved. Employees must acknowledge it again.' : 'Policy saved.');
+    }
+
+    public function destroyPolicy(Policy $policy): RedirectResponse
+    {
+        // (its acknowledgements go with it: the table cascades)
+        $policy->delete();
+
+        return back()->with('success', 'Policy deleted.');
     }
 }

@@ -28,7 +28,11 @@ vi.mock('@/start-services/art', () => ({ Art: () => null }));
  */
 const category = {
     slug: 'creative-design',
-    items: [],
+    name: 'Creative Design',
+    items: [
+        { slug: 'logo-design', name: 'Logo Design', line: 'x' },
+        { slug: 'brand-identity', name: 'Brand Identity', line: 'y' },
+    ],
 } as never;
 const service = {
     slug: 'logo-design',
@@ -154,5 +158,17 @@ describe('choosing a package', () => {
         expect(
             screen.getByRole('button', { name: 'Choose Premium' }).textContent,
         ).toBe('Choose');
+    });
+
+    it('fetches the next service page while the pointer rests on it (the click then shows it at once)', () => {
+        draw();
+
+        const kin = document.querySelector<HTMLAnchorElement>(
+            'a[href="/services/creative-design/brand-identity"]',
+        );
+
+        expect(kin).not.toBeNull();
+        expect(kin?.getAttribute('prefetch')).toBe('hover');
+        expect(kin?.getAttribute('cachefor')).toBe('1m');
     });
 });

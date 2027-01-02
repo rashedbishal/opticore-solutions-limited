@@ -29,6 +29,7 @@ interface Props {
     policies: {
         id: number;
         title: string;
+        body: string;
         is_active: boolean;
         acknowledged: number;
         missing: string[];
@@ -50,6 +51,11 @@ export default function Documents({
     const [fileKey, setFileKey] = useState(0);
     const [pTitle, setPTitle] = useState('');
     const [pBody, setPBody] = useState('');
+    // the policy being edited, with its own copy of the words
+    const [editing, setEditing] = useState<number | null>(null);
+    const [eTitle, setETitle] = useState('');
+    const [eBody, setEBody] = useState('');
+    const [again, setAgain] = useState(false);
 
     return (
         <div className="mx-auto max-w-4xl space-y-6">
@@ -179,6 +185,97 @@ export default function Documents({
                             >
                                 {p.is_active ? 'Switch off' : 'Switch on'}
                             </button>
+                            <button
+                                type="button"
+                                className={`${QUIET_SMALL} ml-2`}
+                                onClick={() => {
+                                    setEditing(p.id);
+                                    setETitle(p.title);
+                                    setEBody(p.body);
+                                    setAgain(false);
+                                }}
+                            >
+                                Edit
+                            </button>
+                            <button
+                                type="button"
+                                className={`${QUIET_DANGER} ml-2`}
+                                onClick={async () =>
+                                    (await askDelete(
+                                        `${p.title} (${p.acknowledged} acknowledged; the acknowledgements are deleted with it)`,
+                                        'Delete',
+                                    )) &&
+                                    router.delete(
+                                        routes.policies.destroy.url(p.id),
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                Delete
+                            </button>
+                            {editing === p.id && (
+                                <div className="mt-2 space-y-2">
+                                    <input
+                                        aria-label="Policy title"
+                                        value={eTitle}
+                                        onChange={(e) =>
+                                            setETitle(e.target.value)
+                                        }
+                                        className={`${INPUT} w-full`}
+                                    />
+                                    <textarea
+                                        aria-label="Policy text"
+                                        rows={5}
+                                        value={eBody}
+                                        onChange={(e) =>
+                                            setEBody(e.target.value)
+                                        }
+                                        className={`${INPUT} w-full`}
+                                    />
+                                    <label className="flex items-center gap-2 text-xs">
+                                        <input
+                                            type="checkbox"
+                                            checked={again}
+                                            onChange={(e) =>
+                                                setAgain(e.target.checked)
+                                            }
+                                        />
+                                        Employees must acknowledge again (leave
+                                        off for a typo fix)
+                                    </label>
+                                    <button
+                                        type="button"
+                                        className={BUTTON}
+                                        disabled={!eTitle || !eBody}
+                                        onClick={() =>
+                                            router.put(
+                                                routes.policies.update.url(
+                                                    p.id,
+                                                ),
+                                                {
+                                                    title: eTitle,
+                                                    body: eBody,
+                                                    acknowledge_again: again,
+                                                },
+                                                {
+                                                    preserveScroll: true,
+                                                    onSuccess: () =>
+                                                        setEditing(null),
+                                                },
+                                            )
+                                        }
+                                    >
+                                        Save policy
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`${QUIET_SMALL} ml-2`}
+                                        onClick={() => setEditing(null)}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            )}
                             {p.missing.length > 0 && (
                                 <p className="text-xs text-amber-300">
                                     Not yet: {p.missing.join(', ')}

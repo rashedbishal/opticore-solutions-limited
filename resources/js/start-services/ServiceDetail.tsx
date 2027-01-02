@@ -6,10 +6,12 @@
 import type { Service } from './data';
 import type { Work } from './Gallery';
 import type { SearchGroup } from './Search';
+import type { Currency } from '@/lib/currency';
 import { Link } from '@inertiajs/react';
 import { Check, Clock, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Fold } from '@/components/UI/Fold';
+import { amountOf, formatPrice, useCurrency } from '@/lib/currency';
 import { Art } from './art';
 import { themeOf } from './data';
 import { leaves, reportPath } from './frame';
@@ -61,9 +63,53 @@ interface Props {
     }[];
     gallery: Work[];
     search: SearchGroup[];
+    /** Taka for one US dollar, for the BDT | USD switch; null when the rate cannot be had (then only taka is shown). */
+    usdRate?: number | null;
 }
 
-function Price({ value, custom }: { value: string; custom: boolean }) {
+/** The small BDT | USD switch. One choice for the whole page (and the site): every card follows it. */
+function CurrencySwitch({
+    currency,
+    onChange,
+}: {
+    currency: Currency;
+    onChange: (next: Currency) => void;
+}) {
+    return (
+        <div className="osd-currency" role="group" aria-label="Show prices in">
+            {(
+                [
+                    ['BDT', 'Bangladeshi taka'],
+                    ['USD', 'US dollars'],
+                ] as [Currency, string][]
+            ).map(([code, name]) => (
+                <button
+                    key={code}
+                    type="button"
+                    aria-pressed={currency === code}
+                    aria-label={`${code}: ${name}`}
+                    onClick={() => onChange(code)}
+                >
+                    {code}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function Price({
+    value,
+    custom,
+    currency,
+    rate,
+    onCurrency,
+}: {
+    value: string;
+    custom: boolean;
+    currency: Currency;
+    rate: number | null;
+    onCurrency: (next: Currency) => void;
+}) {
     if (custom) {
         return (
             <p className="osd-price" data-none>
@@ -72,10 +118,24 @@ function Price({ value, custom }: { value: string; custom: boolean }) {
         );
     }
 
+    const bdt = amountOf(value);
+
+    // (text that is not a plain amount is shown as written; it is never converted or charged)
+    if (bdt === null) {
+        return (
+            <p className="osd-price" data-none={!value || undefined}>
+                {value || 'Price on request'}
+            </p>
+        );
+    }
+
     return (
-        <p className="osd-price" data-none={!value || undefined}>
-            {value || 'Price on request'}
-        </p>
+        <div className="osd-priceline">
+            <p className="osd-price">{formatPrice(bdt, currency, rate)}</p>
+            {rate !== null && (
+                <CurrencySwitch currency={currency} onChange={onCurrency} />
+            )}
+        </div>
     );
 }
 
@@ -87,8 +147,10 @@ export default function ServiceDetail({
     gallery,
     search,
     reviews = [],
+    usdRate = null,
 }: Props) {
     useSmoothScroll();
+    const [currency, setCurrency] = useCurrency(usdRate);
     useHeaderGlass();
     const base = '/services';
     useEffect(() => reportPath(), []);
@@ -192,6 +254,9 @@ export default function ServiceDetail({
                                     <Price
                                         value={pack.price}
                                         custom={pack.custom}
+                                        currency={currency}
+                                        rate={usdRate}
+                                        onCurrency={setCurrency}
                                     />
                                     {pack.delivery && (
                                         <p className="osd-terms">
@@ -334,6 +399,8 @@ export default function ServiceDetail({
                                 <li key={item.slug}>
                                     <Link
                                         href={`${base}/${category.slug}/${item.slug}`}
+                                        prefetch="hover"
+                                        cacheFor="1m"
                                     >
                                         {/* the colour and the category's mark show where there is no picture */}
                                         <span
