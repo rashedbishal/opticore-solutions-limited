@@ -8,6 +8,11 @@
     $lightOnly = (bool) preg_match('#^(Admin/|Staff/|Auth/|Blogs/|(About|Contact|FAQ|Career|PrivacyPolicy|TermsConditions|StartServices|StartServiceDetail|ServiceCheckout|ServiceThankYou)$)#', $component);
     $cmsShell = (bool) preg_match('#^(Admin|Staff)/(?!.*Login)#', $component);
 
+    // The website's own pages (the services, the company pages, the blog, checkout) are set entirely in SF Pro (measured
+    // with the browser's own font report on every one of them: no glyph is drawn in Inter, Metropolis or Roboto Mono), so
+    // none of those three is fetched for them. The CMS, the staff portal, sign-in and the client portal still are.
+    $siteFace = (bool) preg_match('#^(Blogs/|(About|Contact|FAQ|Career|PrivacyPolicy|TermsConditions|StartServices|StartServiceDetail|ServiceCheckout|ServiceThankYou)$)#', $component);
+
     // In development a stylesheet asks for the fonts from Vite's address or from the site's own, depending on how it
     // was loaded, so both are preloaded there. Built, there is only the site's own.
     $fontHosts = array_unique(['', is_file(public_path('hot')) ? trim((string) file_get_contents(public_path('hot'))) : '']);
@@ -84,6 +89,7 @@
         <link rel="preload" as="image" href="/images/logo/opticore-logo.webp" fetchpriority="high">
         <link rel="preload" as="image" href="/images/logo/opticore-logo-dark.webp" fetchpriority="high">
 
+        @unless ($siteFace)
         {{-- Metropolis ExtraBold (weight 800, see .site-typography's h1-h6 rule
              in app.css) is the heaviest-used heading weight — the homepage hero
              <h1> and SectionHeader.tsx both render in it above the fold. It's
@@ -103,6 +109,7 @@
              fetching both weights isn't worth the extra bytes on the critical
              path. --}}
         <link rel="preload" as="font" type="font/woff2" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/Inter/Inter-VariableFont_opsz,wght.woff2') }}" crossorigin>
+        @endunless
 
         {{-- SF Pro is the face of the website, the sign-in screens and the portals: fetched at once, so that the text
              is not first drawn in another font --}}
@@ -112,6 +119,7 @@
             @endforeach
         @endforeach
 
+        @unless ($siteFace)
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         {{-- Only Roboto Mono is actually rendered: --font-sans resolves to the self-hosted Geist Variable font (see resources/css/app.css), so Plus Jakarta Sans was never visible. --}}
@@ -130,6 +138,7 @@
         <noscript>
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&display=swap">
         </noscript>
+        @endunless
 
         @unless ($cmsPage)
         {{-- Google Tag Manager: injected on first user interaction (mirroring the

@@ -88,29 +88,51 @@ export function initWaveBackground(canvas, { fps = 0 } = {}) {
                 ? (4 - 6 * d * d + 3 * d * d * d) / 6
                 : Math.pow(2 - d, 3) / 6;
         const at = (v, max) => Math.min(Math.max(v, 0), max);
-        for (let row = 0; row < MAP_H; row++)
+        // The blend weights of a pixel are the product of one for its column and one for its row, so each is worked out
+        // once per column and once per row instead of for every pixel (the result is the same to the last digit; it only
+        // stops taking a quarter of a second on a weak phone, in the first moments of the page).
+        const taps = (count, span) =>
+            Array.from({ length: count }, (_, k) => {
+                const v = (k / (count - 1)) * span,
+                    i0 = Math.floor(v),
+                    f = v - i0;
+
+                return {
+                    i0,
+                    w: [-1, 0, 1, 2].map((d) => weight(Math.abs(d - f))),
+                };
+            });
+        const across = taps(MAP_W, 10),
+            down = taps(MAP_H, 6);
+        for (let row = 0; row < MAP_H; row++) {
+            const { i0: iy, w: wy } = down[row];
+
             for (let col = 0; col < MAP_W; col++) {
-                const x = (col / (MAP_W - 1)) * 10,
-                    y = (row / (MAP_H - 1)) * 6;
-                const ix = Math.floor(x),
-                    iy = Math.floor(y),
-                    fx = x - ix,
-                    fy = y - iy;
-                const sum = [0, 0, 0];
-                let total = 0;
-                for (let j = -1; j <= 2; j++)
-                    for (let i = -1; i <= 2; i++) {
-                        const w =
-                            weight(Math.abs(i - fx)) * weight(Math.abs(j - fy));
-                        const c = grid[at(iy + j, 6) * 11 + at(ix + i, 10)];
-                        for (let n = 0; n < 3; n++) sum[n] += c[n] * w;
+                const { i0: ix, w: wx } = across[col];
+                let r = 0,
+                    g = 0,
+                    b = 0,
+                    total = 0;
+
+                for (let j = 0; j < 4; j++) {
+                    const rowAt = at(iy + j - 1, 6) * 11;
+
+                    for (let i = 0; i < 4; i++) {
+                        const w = wx[i] * wy[j];
+                        const c = grid[rowAt + at(ix + i - 1, 10)];
+                        r += c[0] * w;
+                        g += c[1] * w;
+                        b += c[2] * w;
                         total += w;
                     }
-                for (let n = 0; n < 3; n++)
-                    out[(row * MAP_W + col) * 3 + n] = Math.round(
-                        sum[n] / total,
-                    );
+                }
+
+                const o = (row * MAP_W + col) * 3;
+                out[o] = Math.round(r / total);
+                out[o + 1] = Math.round(g / total);
+                out[o + 2] = Math.round(b / total);
             }
+        }
         return out;
     }
 
@@ -273,24 +295,43 @@ export function initWaveBackground(canvas, { fps = 0 } = {}) {
     }
   `;
 
+    // The shaders are handed to the graphics driver and the page goes on: asking whether they compiled (or using the
+    // program) would make the page stand still until the driver has finished, which takes about half a second on a weak
+    // phone, in the very first moments. With KHR_parallel_shader_compile the driver works on its own thread and the page
+    // looks again every frame until it says it is done. Without the extension (an old phone) it waits, as it always did.
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+
     function compile(type, src) {
         const shader = gl.createShader(type);
         gl.shaderSource(shader, src);
         gl.compileShader(shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-            console.error(gl.getShaderInfoLog(shader));
-        }
+
         return shader;
     }
 
     let uRes, uTime, uPointer;
 
-    function setup() {
+    /** Starts compiling and linking; the program is not used until it is finished (see `boot`). */
+    function link() {
         const program = gl.createProgram();
-        gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexSrc));
-        gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSrc));
+        const shaders = [
+            compile(gl.VERTEX_SHADER, vertexSrc),
+            compile(gl.FRAGMENT_SHADER, fragmentSrc),
+        ];
+        shaders.forEach((shader) => gl.attachShader(program, shader));
         gl.linkProgram(program);
+        program.shaders = shaders;
+
+        return program;
+    }
+
+    function setup(program) {
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            program.shaders.forEach((shader) => {
+                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                    console.error(gl.getShaderInfoLog(shader));
+                }
+            });
             console.error(gl.getProgramInfoLog(program));
             return false;
         }
@@ -344,11 +385,6 @@ export function initWaveBackground(canvas, { fps = 0 } = {}) {
         return true;
     }
 
-    if (!setup()) {
-        canvas.style.display = 'none';
-        return () => {};
-    }
-
     // Animation speed: 1 = original, higher = faster
     const SPEED = 1.8;
 
@@ -378,7 +414,46 @@ export function initWaveBackground(canvas, { fps = 0 } = {}) {
         if (e.pointerType !== 'mouse') target.s = 0;
     };
 
+    let ready = false,
+        booting = 0,
+        gone = false;
+
+    /** Waits (a frame at a time, without blocking) until the driver has built the program, then starts the waves. */
+    function boot() {
+        const program = link();
+        const wait = () => {
+            if (gone) {
+                return;
+            }
+
+            if (
+                parallel &&
+                !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)
+            ) {
+                booting = requestAnimationFrame(wait);
+
+                return;
+            }
+
+            if (!setup(program)) {
+                canvas.style.display = 'none';
+
+                return;
+            }
+
+            ready = true;
+            start();
+        };
+        // (hidden until the first picture is drawn: the canvas is black before that)
+        canvas.style.visibility = 'hidden';
+        wait();
+    }
+
     function draw() {
+        if (!ready) {
+            return;
+        }
+
         // Cap resolution: the artwork is soft, so this stays sharp and saves GPU
         // and never more than ~700k pixels, so it leaves time for everything on top of it
         const dpr = Math.min(
@@ -400,6 +475,7 @@ export function initWaveBackground(canvas, { fps = 0 } = {}) {
         gl.uniform1f(uTime, elapsed);
         gl.uniform3f(uPointer, pointer.x, pointer.y, pointer.s);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, (COLUMNS + 1) * 2);
+        canvas.style.visibility = '';
     }
 
     function loop(now) {
@@ -435,7 +511,8 @@ export function initWaveBackground(canvas, { fps = 0 } = {}) {
         cancelAnimationFrame(frame);
     };
     const onRestored = () => {
-        if (setup()) start();
+        ready = false;
+        boot();
     };
 
     window.addEventListener('resize', onResize);
@@ -446,9 +523,11 @@ export function initWaveBackground(canvas, { fps = 0 } = {}) {
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
-    start();
+    boot();
 
     return function destroy() {
+        gone = true;
+        cancelAnimationFrame(booting);
         cancelAnimationFrame(frame);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pointermove', onPointerMove);

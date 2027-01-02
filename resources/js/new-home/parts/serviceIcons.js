@@ -201,7 +201,17 @@ export function initServiceIcons(icon, backdrop) {
     );
 
     // where they sit: from the logo's current place (the ring, the turned hole and crescent, the ball)
+    let laidFor = '';
     function layout(st) {
+        // the same logo place and screen width as last time: the buttons are already exactly there (writing their styles
+        // again would make the browser work out the page's layout again, on every step of the scroll)
+        const signature = `${st.x} ${st.y} ${st.r} ${st.spin} ${PHONE ? page.clientWidth : 0}`;
+
+        if (signature === laidFor) {
+            return;
+        }
+
+        laidFor = signature;
         const k = st.r / 679,
             a = (-st.spin * Math.PI) / 180,
             ca = Math.cos(a),

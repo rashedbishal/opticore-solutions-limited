@@ -125,6 +125,14 @@ export function initBrandStory(icon, backdrop) {
         drawn = false,
         frame = 0,
         painted = '', // (weak phones: the moment last drawn)
+        // What the headline measured at this screen size, and what was last written to it. Measuring (offsetHeight,
+        // offsetWidth) right after writing a style makes the browser lay the page out again, on every frame, even
+        // while the headline cannot be seen; now it measures once per screen size and writes only what changed.
+        metricsFor = '',
+        headHeight = 0,
+        line1Width = 1,
+        dotsBlank = '', // (the size at which the dots canvas was last left empty and hidden: nothing to clear again)
+        headWrote = {},
         curveDrawn = ''; // (and the curve's shape last copied)
     // ---- the particle text effect (after the user's reference), driven by the scroll: each fine dot has a
     // starting point well outside the screen and a place in the headline, and travels between them as the
@@ -224,6 +232,8 @@ export function initBrandStory(icon, backdrop) {
         const W = page.clientWidth,
             H = page.clientHeight,
             dpr = LITE ? 1 : Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
+        // nothing built yet and the canvas already left empty and hidden at this size: nothing to do
+        if (b <= 0 && lastBuilt <= 0 && dotsBlank === `${W}x${H}`) return;
         if (
             dots.width !== Math.round(W * dpr) ||
             dots.height !== Math.round(H * dpr)
@@ -241,6 +251,7 @@ export function initBrandStory(icon, backdrop) {
         lastBuilt = b;
         const fade = 1 - Math.min(Math.max((b - 0.93) / 0.07, 0), 1); // the dots give way to the crisp text
         dots.style.visibility = b <= 0 || fade <= 0 ? 'hidden' : '';
+        dotsBlank = b <= 0 ? `${W}x${H}` : '';
         if (b <= 0 || fade <= 0) return;
         const key = `${W}x${H}`;
         if (!parts || partsFor !== key) {
@@ -313,6 +324,11 @@ export function initBrandStory(icon, backdrop) {
         }
         dctx.globalAlpha = 1;
     }
+    const remeasure = () => {
+        metricsFor = '';
+        painted = '';
+    };
+    document.fonts?.addEventListener?.('loadingdone', remeasure);
     function render() {
         frame = requestAnimationFrame(render);
         const st = icon.logoState,
@@ -339,15 +355,26 @@ export function initBrandStory(icon, backdrop) {
         // (its final place is set by its top edge, 13.5% down as on desktop, so a smaller headline on a phone
         // still rises as far up; the centre then follows from its own height)
         // (phones: centred between the top of the screen and the top of the curve, which stops at 24% there)
-        const endY =
-            W < H ? (H * 0.24) / 2 : H * HEAD_TOP + head.offsetHeight / 2;
+        if (metricsFor !== `${W}x${H}`) {
+            headHeight = head.offsetHeight;
+            line1Width = head.querySelector('.oc-l1').offsetWidth || 1;
+            metricsFor = `${W}x${H}`;
+        }
+        const setHead = (prop, value) => {
+            if (headWrote[prop] !== value) {
+                head.style[prop] = value;
+                headWrote[prop] = value;
+            }
+        };
+        const endY = W < H ? (H * 0.24) / 2 : H * HEAD_TOP + headHeight / 2;
         const headY = H * 0.5 + (endY - H * 0.5) * k - lift;
-        head.style.top = headY.toFixed(1) + 'px';
-        const l1 = head.querySelector('.oc-l1').offsetWidth || 1;
+        setHead('top', headY.toFixed(1) + 'px');
+        const l1 = line1Width;
         const big = Math.max(((W < H ? 0.92 : START_WIDTH) * W) / l1, 1); // (phones: starts at 92% of the width)
-        head.style.scale = (big + (1 - big) * k).toFixed(4);
+        setHead('scale', (big + (1 - big) * k).toFixed(4));
         const rgb = FROM_RGB.map((v, i) => Math.round(v + (TO_RGB[i] - v) * k));
-        head.style.color = COLOR = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        COLOR = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+        setHead('color', COLOR);
         // The dots' starting points take about 30 ms to work out (the headline is drawn and read back). They are made a
         // little before the first dot is wanted, in the frames just ahead of it, with the headline in the very state it
         // has when the dots begin (it does not change before frame 265), so they are the same dots, only not made in the
@@ -472,6 +499,7 @@ export function initBrandStory(icon, backdrop) {
     frame = requestAnimationFrame(render);
 
     return function destroy() {
+        document.fonts?.removeEventListener?.('loadingdone', remeasure);
         cancelAnimationFrame(frame);
         window.ocCurve = null;
         canvas.remove();

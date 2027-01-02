@@ -702,6 +702,7 @@ export function initLogoScroll(hero, modal) {
     // (to end an opening that has not finished: see check)
     let introEnd = null;
     let openedAt = performance.now();
+    let lastLook = 0;
     const check = () => {
         // The opening lasts about 3 s. If it is still not over after 8 s its animations are stuck (a phone saving
         // power can hold them back): it is ended at once, so the finished logo shows and the page can be scrolled,
@@ -723,6 +724,15 @@ export function initLogoScroll(hero, modal) {
 
             return;
         }
+        // Asking every animation of the page whether it is still running costs a lot on a weak phone, and doing it on
+        // every frame of the opening took a seventh of all its time; a look every tenth of a second notices the end
+        // just as well (the scroll is ready at most 0.1 s later).
+        if (performance.now() - lastLook < 100) {
+            gate = requestAnimationFrame(check);
+
+            return;
+        }
+        lastLook = performance.now();
         const busy =
             icon.classList.contains('oc-forming') ||
             hero
