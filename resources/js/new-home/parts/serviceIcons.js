@@ -224,13 +224,16 @@ export function initServiceIcons(icon, backdrop) {
                 Math.sqrt(Math.max(b * b - (mx * mx + my * my - rr * rr), 0))
             );
         };
-        // narrow phones set the names smaller, so that neighbours do not run into each other
-        const narrow = PHONE && page.clientWidth < 420;
-        const d = Math.max(MIN_SIZE, st.r * SIZE),
+        // on a narrow phone the buttons and their names shrink with the screen, so that the arc keeps
+        // the proportions it has on a wide phone and neighbours do not run into each other
+        const scale = PHONE
+            ? Math.max(0.8, Math.min(1, page.clientWidth / 440))
+            : 1;
+        const d = Math.max(MIN_SIZE * scale, st.r * SIZE),
             full =
                 Math.max(MIN_FONT, st.r * FONT) *
                 Math.max(1, d / (st.r * SIZE)),
-            fs = narrow ? Math.max(10.5, full * 0.78) : full;
+            fs = scale < 1 ? Math.max(9.5, MIN_FONT * scale) : full;
         items.forEach((it, i) => {
             const ang =
                     ((90 + ((items.length - 1) / 2 - i) * STEP) * Math.PI) /

@@ -266,6 +266,8 @@
     /* the longer invitation needs a wider drop than the shared glass button */
     #startNow.lg-btn { --w: clamp(268px, 19vw, 500px); font-size: calc(var(--w) * .07); }
     #startNow.lg-btn { animation: none; }
+    /* narrow upright phones: it shrinks with the screen, like the service buttons (full size from 440 px) */
+    @media (max-width: 439px) and (orientation: portrait) { #startNow.lg-btn { --w: clamp(204px, 61vw, 268px); } }
     /* narrow upright screens: lower, so it stays clear of the service buttons' names */
     @media (max-width: 500px) and (orientation: portrait) { #startNow.lg-btn { top: 87%; } }   /* Start Now has no entrance of its own: it comes with the category buttons */
     @media (max-width: 360px) and (orientation: portrait) { #startNow.lg-btn { top: 90.5%; } }
